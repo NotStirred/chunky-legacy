@@ -1,0 +1,34 @@
+<project name="se.llbit.chunky.nbt" default="gen">
+
+	<property name="src.dir"		value="src"/>
+	<property name="bin.dir"		value="bin"/>
+	<property name="tools.dir"		value="tools"/>
+	<property name="spec.dir"		value="spec"/>
+	<property name="nbt.dir"		value="${src.dir}/se/llbit/chunky/nbt"/>
+	<property name="nbt.package"	value="se.llbit.chunky.nbt"/>
+
+	<taskdef name="jastadd" classname="jastadd.JastAddTask" classpath="${tools.dir}/jastadd2.jar"/>
+
+	<target name="clean">
+		<delete dir="${nbt.dir}"/>
+		<delete>
+			<fileset dir="." includes="**/*.class"/>
+		</delete>
+	</target>
+
+	<target name="gen">
+		<jastadd
+			outdir="${src.dir}"
+			package="${nbt.package}"
+			rewrite="false"
+			novisitcheck="false"
+			debug="false">
+			<fileset dir="${spec.dir}">
+				<include name="*.ast"/>
+				<include name="*.jrag"/>
+				<include name="*.jadd"/>
+			</fileset>
+		</jastadd>
+	</target>
+
+</project>

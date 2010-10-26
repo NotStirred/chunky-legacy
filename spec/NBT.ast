@@ -1,0 +1,19 @@
+Tag;
+
+abstract AnyTag : Tag;
+
+NamedTag : AnyTag ::= Name:SpecificTag Tag:SpecificTag;
+
+abstract SpecificTag : AnyTag;
+ErrorTag : SpecificTag ::= <Error:String>;
+EndTag : SpecificTag;
+ByteTag : SpecificTag ::= <Data:byte>;
+ShortTag : SpecificTag ::= <Data:short>;
+IntTag : SpecificTag ::= <Data:int>;
+LongTag : SpecificTag ::= <Data:long>;
+FloatTag : SpecificTag ::= <Data:float>;
+DoubleTag : SpecificTag ::= <Data:double>;
+ByteArrayTag : SpecificTag ::= <Data:byte[]>;
+StringTag : SpecificTag ::= <Data:String>;
+ListTag : SpecificTag ::= <Type:byte> Item:SpecificTag*;
+CompoundTag : SpecificTag ::= Item:AnyTag*;

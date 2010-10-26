@@ -1,0 +1,10 @@
+
+aspect NBT {
+
+	syn boolean AnyTag.isEnd() = false;
+	eq ErrorTag.isEnd() = true;
+	eq EndTag.isEnd() = true;
+
+	syn boolean Tag.isError() = false;
+	eq ErrorTag.isError() = true;
+}

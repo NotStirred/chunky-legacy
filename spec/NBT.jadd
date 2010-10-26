@@ -1,0 +1,156 @@
+import java.io.DataInputStream;
+import java.io.IOException;
+
+aspect NBTParsing {
+
+	public static AnyTag NamedTag.read(DataInputStream in) {
+		try {
+			byte type = in.readByte();
+			if (type == 0) {
+				return new EndTag();
+			} else {
+				SpecificTag name = StringTag.read(in);
+				SpecificTag payload = SpecificTag.read(type, in);
+				return new NamedTag(name, payload);
+			}
+		} catch (IOException e) {
+			return new ErrorTag("IOException while reading named tag:\n"+
+					e.getMessage());
+		}
+	}
+
+	public static SpecificTag SpecificTag.read(byte type, DataInputStream in) {
+		switch (type) {
+			case 1:
+				return ByteTag.read(in);
+			case 2:
+				return ShortTag.read(in);
+			case 3:
+				return IntTag.read(in);
+			case 4:
+				return LongTag.read(in);
+			case 5:
+				return FloatTag.read(in);
+			case 6:
+				return DoubleTag.read(in);
+			case 7:
+				return ByteArrayTag.read(in);
+			case 8:
+				return StringTag.read(in);
+			case 9:
+				return ListTag.read(in);
+			case 10:
+				return CompoundTag.read(in);
+			default:
+				return new ErrorTag("Unknown tag type: "+type);
+		}
+	}
+
+	public static SpecificTag ByteTag.read(DataInputStream in) {
+		try {
+			return new ByteTag(in.readByte());
+		} catch (IOException e) {
+			return new ErrorTag("IOException while reading TAG_Byte:\n"+
+					e.getMessage());
+		}
+	}
+
+	public static SpecificTag ShortTag.read(DataInputStream in) {
+		try {
+			return new ShortTag(in.readShort());
+		} catch (IOException e) {
+			return new ErrorTag("IOException while reading TAG_Short:\n"+
+					e.getMessage());
+		}
+	}
+
+	public static SpecificTag IntTag.read(DataInputStream in) {
+		try {
+			return new IntTag(in.readInt());
+		} catch (IOException e) {
+			return new ErrorTag("IOException while reading TAG_Int:\n"+
+					e.getMessage());
+		}
+	}
+
+	public static SpecificTag LongTag.read(DataInputStream in) {
+		try {
+			return new LongTag(in.readLong());
+		} catch (IOException e) {
+			return new ErrorTag("IOException while reading TAG_Long:\n"+
+					e.getMessage());
+		}
+	}
+
+	public static SpecificTag FloatTag.read(DataInputStream in) {
+		try {
+			return new FloatTag(in.readFloat());
+		} catch (IOException e) {
+			return new ErrorTag("IOException while reading TAG_Float:\n"+
+					e.getMessage());
+		}
+	}
+
+	public static SpecificTag DoubleTag.read(DataInputStream in) {
+		try {
+			return new DoubleTag(in.readDouble());
+		} catch (IOException e) {
+			return new ErrorTag("IOException while reading TAG_Double:\n"+
+					e.getMessage());
+		}
+	}
+
+	public static SpecificTag ByteArrayTag.read(DataInputStream in) {
+		try {
+			int length = in.readInt();
+			byte[] data = new byte[length];
+			in.readFully(data, 0, length);
+			return new ByteArrayTag(data);
+		} catch (IOException e) {
+			return new ErrorTag("IOException while reading TAG_Byte_Array:\n"+
+					e.getMessage());
+		}
+	}
+
+	public static SpecificTag StringTag.read(DataInputStream in) {
+		try {
+			// NB: This is not exactly following the minecraft.net spec
+			// since the string length is there specified to be a two
+			// bytes unsigned integer, but readUTF uses readUnsignedShort
+			// for the string length.
+			return new StringTag(in.readUTF());
+		} catch (IOException e) {
+			return new ErrorTag("IOException while reading TAG_String:\n"+
+					e.getMessage());
+		}
+	}
+
+	public static SpecificTag ListTag.read(DataInputStream in) {
+		try {
+			byte itemType = in.readByte();
+			if (itemType == 0)
+				return new ErrorTag("Cannot create list of TAG_End");
+			int nitems = in.readInt();
+			ListTag tagThis = new ListTag(itemType, new List<SpecificTag>());
+			for (int i = 0; i < nitems; ++i) {
+				SpecificTag last = SpecificTag.read(itemType, in);
+				tagThis.addItem(last);
+			}
+			return tagThis;
+		} catch (IOException e) {
+			return new ErrorTag("IOException while reading TAG_List:\n"+
+					e.getMessage());
+		}
+	}
+
+	public static SpecificTag CompoundTag.read(DataInputStream in) {
+		CompoundTag tagThis = new CompoundTag(new List<AnyTag>());
+		while (true) {
+			AnyTag last = NamedTag.read(in);
+			tagThis.addItem(last);
+			if (last.isEnd())
+				break;
+		}
+		return tagThis;
+	}
+}
