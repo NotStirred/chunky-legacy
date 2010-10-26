@@ -31,4 +31,13 @@
 		</jastadd>
 	</target>
 
+	<target name="archive">
+		<jar destfile="Chunky.jar">
+			<fileset dir="." includes="*.png" />
+			<fileset dir="bin" includes="**/*.class" />
+			<manifest>
+				<attribute name="Main-Class" value="se.llbit.chunky.main.Chunky" />
+			</manifest>
+		</jar>
+	</target>
 </project>

@@ -1,0 +1,49 @@
+package se.llbit.chunky.world;
+
+import java.awt.Graphics;
+import java.awt.Image;
+import java.io.DataInputStream;
+import java.io.FileInputStream;
+import java.io.FileNotFoundException;
+import java.io.IOException;
+import java.util.zip.GZIPInputStream;
+
+import se.llbit.chunky.main.Chunky;
+import se.llbit.chunky.nbt.AnyTag;
+import se.llbit.chunky.nbt.NamedTag;
+
+public class Chunk {
+	byte[] blocks;
+
+	public Chunk(String path) {
+		try {
+			DataInputStream in = new DataInputStream(new GZIPInputStream(new FileInputStream(path)));
+			AnyTag tag = NamedTag.read(in);
+			Object blocks = tag.unpack().get("Level").get("Blocks").payload();
+			if (blocks instanceof byte[]) {
+				this.blocks = (byte[])blocks;
+			}
+		} catch (FileNotFoundException e) {
+			// TODO Auto-generated catch block
+			e.printStackTrace();
+		} catch (IOException e) {
+			// TODO Auto-generated catch block
+			e.printStackTrace();
+		}
+	}
+
+	public void renderLayer(Graphics g, Image[] terrain, int layer, int x0, int z0) {
+		g.clearRect(x0, z0, x0+256, z0+256);
+		int y = layer;
+		for (int x = 0; x < 16; ++x) {
+			for (int z = 0; z < 16; ++z) {
+				byte block = blocks[y + (z * 128 + ( x * 128 * 16 ) ) ];
+				int terrainIndex = Chunky.terrainmap[(int) block & 0xFF];
+				if (terrainIndex < 0)
+					continue;
+				g.drawImage(terrain[terrainIndex], x0+x*16, z0+z*16, null);
+			}
+		}
+	}
+
+}
