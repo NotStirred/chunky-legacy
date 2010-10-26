@@ -53,9 +53,9 @@ public class Chunky extends Canvas {
 	private BufferStrategy strategy;
 	private Image[] terrain;
 	private World world = new World();
-	private int layer = 60;
-	private int x0 = 5;
-	private int z0 = 5;
+	private int layer = 63;
+	private int x0 = 0;
+	private int z0 = 0;
 
 	public Chunky() {
 		JFrame frame = new JFrame("Chunky");

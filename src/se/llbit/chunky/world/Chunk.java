@@ -26,6 +26,7 @@ public class Chunk {
 				loaded = true;
 			}
 		} catch (FileNotFoundException e) {
+			System.err.println("could not find chunk "+path);
 		} catch (IOException e) {
 		}
 	}
