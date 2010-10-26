@@ -1,5 +1,6 @@
 package se.llbit.chunky.world;
 
+import java.awt.Color;
 import java.awt.Graphics;
 import java.awt.Image;
 import java.io.DataInputStream;
@@ -32,7 +33,7 @@ public class Chunk {
 		}
 	}
 
-	public void renderLayer(Graphics g, Image[] terrain, int layer, int x0,
+	public void renderLayer(Graphics g, Image[] tiles, int layer, int x0,
 			int z0, int width, int height) {
 		g.clearRect(Math.max(0, x0), Math.max(0, z0),
 				Math.min(width, x0 + 256), Math.min(height, z0 + 256));
@@ -49,7 +50,7 @@ public class Chunk {
 					continue;
 				int xp = x0+x*16;
 				int yp = z0+z*16;
-				g.drawImage(terrain[terrainIndex], xp, yp, null);
+				g.drawImage(tiles[terrainIndex], xp, yp, null);
 			}
 		}
 	}

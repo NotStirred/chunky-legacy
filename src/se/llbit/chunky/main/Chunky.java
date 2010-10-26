@@ -1,6 +1,7 @@
 package se.llbit.chunky.main;
 
 import java.awt.Canvas;
+import java.awt.Color;
 import java.awt.Container;
 import java.awt.Dimension;
 import java.awt.Graphics;
@@ -51,7 +52,6 @@ public class Chunky extends Canvas {
 	/*F*/	  -1,   -1,   -1,   -1,   -1,   -1,   -1,   -1,   -1,   -1,   -1,   -1,   -1,   -1,   -1,   -1
 	};
 	private BufferStrategy strategy;
-	private Image[] terrain;
 	private World world = new World();
 	private int layer = 11;
 	private int x0 = 0;
@@ -77,7 +77,6 @@ public class Chunky extends Canvas {
 		strategy = getBufferStrategy();
 		requestFocus();
 		
-		loadBitmaps();
 		loadWorld();
 		
 		MyListener listener = new MyListener();
@@ -88,35 +87,8 @@ public class Chunky extends Canvas {
 	}
 	
 	private void loadWorld() {
+		world.loadBitmaps();
 		world.load(System.getProperty("user.home")+"\\AppData\\Roaming\\.minecraft\\saves\\World1");
-	}
-
-	private void loadBitmaps() {
-		
-		BufferedImage source = null;
-		try {
-			URL url = new File("terrain.png").toURI().toURL();
-			source = ImageIO.read(url);
-		} catch (IOException e) {
-			try {
-				URL url = getClass().getClassLoader().getResource("terrain.png");
-				source = ImageIO.read(url);
-			} catch (IOException e1) {
-				e1.printStackTrace();
-				System.exit(1);
-			}
-		}
-		
-		GraphicsConfiguration gc = GraphicsEnvironment.getLocalGraphicsEnvironment().getDefaultScreenDevice().getDefaultConfiguration();
-		terrain = new Image[16*16];
-		int k = 0;
-		for (int i = 0; i < 16; ++i) {
-			for (int j = 0; j < 16; ++j) {
-				terrain[k] = gc.createCompatibleImage(16, 16, Transparency.BITMASK);
-				terrain[k++].getGraphics().drawImage(source, 0, 0, 16, 16, j*16, i*16, j*16+16, i*16+16, null);
-			}
-		}
-		
 	}
 
 	public static void main(String[] args) {
@@ -140,7 +112,7 @@ public class Chunky extends Canvas {
 		int width = getWidth();
 		int height = getHeight();
 		Graphics g = strategy.getDrawGraphics();
-		world.renderLayer(g, terrain, layer, x0, z0, x0+width, z0+height, width, height);
+		world.renderLayer(g, layer, x0, z0, x0+width, z0+height, width, height);
 		g.dispose();
 		strategy.show();
 	}
