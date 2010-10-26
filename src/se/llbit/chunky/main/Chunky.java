@@ -7,8 +7,14 @@ import java.awt.Graphics;
 import java.awt.GraphicsConfiguration;
 import java.awt.GraphicsEnvironment;
 import java.awt.Image;
+import java.awt.Point;
 import java.awt.Toolkit;
 import java.awt.Transparency;
+import java.awt.event.ComponentEvent;
+import java.awt.event.ComponentListener;
+import java.awt.event.MouseEvent;
+import java.awt.event.MouseListener;
+import java.awt.event.MouseMotionListener;
 import java.awt.image.BufferStrategy;
 import java.awt.image.BufferedImage;
 import java.io.File;
@@ -47,7 +53,9 @@ public class Chunky extends Canvas {
 	private BufferStrategy strategy;
 	private Image[] terrain;
 	private World world = new World();
-	private int layer = 0;
+	private int layer = 60;
+	private int x0 = 5;
+	private int z0 = 5;
 
 	public Chunky() {
 		JFrame frame = new JFrame("Chunky");
@@ -71,6 +79,11 @@ public class Chunky extends Canvas {
 		
 		loadBitmaps();
 		loadWorld();
+		
+		MyListener listener = new MyListener();
+		frame.addComponentListener(listener);
+		this.addMouseListener(listener);
+		this.addMouseMotionListener(listener);
 	}
 	
 	private void loadWorld() {
@@ -106,26 +119,82 @@ public class Chunky extends Canvas {
 
 	public static void main(String[] args) {
 		Chunky thisObj = new Chunky();
+		thisObj.refresh();
 		thisObj.loop();
 	}
 
 	private void loop() {
 		try {
 			while (true) {
-				doFrame();
+				//refresh();
+				//layer = (layer+1)%128;
 				Thread.sleep(1000);
 			}
 		} catch (InterruptedException e) {
 		}
 	}
 
-	private void doFrame() {
+	private synchronized void refresh() {
 		Graphics g = strategy.getDrawGraphics();
-		world.renderLayer(g, terrain, layer, 0, 0, (getWidth()+254)/256, (getHeight()+254)/256);
+		world.renderLayer(g, terrain, layer, x0, z0, x0+getWidth(), z0+getHeight());
 		g.dispose();
 		strategy.show();
-		
-		layer = (layer+1)%128;
+	}
+	
+	public class MyListener implements MouseListener, MouseMotionListener, ComponentListener {
+		private int ox = 0;
+		private int oy = 0;
+		public MyListener() {
+		}
+		private void setOrigin(MouseEvent e) {
+			ox = e.getX();
+			oy = e.getY();			
+		}
+		@Override
+		public void mouseClicked(MouseEvent e) {
+		}
+		@Override
+		public void mouseEntered(MouseEvent e) {
+		}
+		@Override
+		public void mouseExited(MouseEvent e) {
+		}
+		@Override
+		public void mousePressed(MouseEvent e) {
+			setOrigin(e);
+		}
+		@Override
+		public void mouseReleased(MouseEvent e) {
+			x0 -= e.getX()-ox;
+			z0 -= e.getY()-oy;
+			setOrigin(e);
+			refresh();
+		}
+		@Override
+		public void mouseDragged(MouseEvent e) {
+			x0 -= e.getX()-ox;
+			z0 -= e.getY()-oy;
+			setOrigin(e);
+			refresh();
+		}
+		@Override
+		public void mouseMoved(MouseEvent e) {
+		}
+		@Override
+		public void componentHidden(ComponentEvent arg0) {
+		}
+		@Override
+		public void componentMoved(ComponentEvent arg0) {
+			refresh();
+		}
+		@Override
+		public void componentResized(ComponentEvent arg0) {
+			refresh();
+		}
+		@Override
+		public void componentShown(ComponentEvent arg0) {
+			refresh();
+		}
 	}
 
 }

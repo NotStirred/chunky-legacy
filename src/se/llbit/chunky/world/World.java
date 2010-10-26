@@ -13,11 +13,13 @@ public class World {
 		worldPath = path;
 	}
 
-	public void renderLayer(Graphics g, Image[] terrain, int layer, int x0, int z0, int width, int height) {
-		for (int x = x0; x < x0 + width; ++x) {
-			for (int z = z0; z < z0 + height; ++z) {
-				Position pos = new Position(x, z);
-				getChunk(pos).renderLayer(g, terrain, layer, x * 256, z * 256);
+	public void renderLayer(Graphics g, Image[] terrain, int layer, int x0, int z0, int x1, int z1) {
+		int cx = x0/256;
+		for (int x = x0; x < x1; x += 256, cx++) {
+			int cz = z0/256;
+			for (int z = z0; z < z1; z += 256, cz++) {
+				Position pos = new Position(cx, cz);
+				getChunk(pos).renderLayer(g, terrain, layer, cx*256-x0, cz*256-z0);
 			}
 		}
 

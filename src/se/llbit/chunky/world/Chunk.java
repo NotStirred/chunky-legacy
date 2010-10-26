@@ -13,6 +13,7 @@ import se.llbit.chunky.nbt.AnyTag;
 import se.llbit.chunky.nbt.NamedTag;
 
 public class Chunk {
+	boolean loaded = false;
 	byte[] blocks;
 
 	public Chunk(String path) {
@@ -22,18 +23,19 @@ public class Chunk {
 			Object blocks = tag.unpack().get("Level").get("Blocks").payload();
 			if (blocks instanceof byte[]) {
 				this.blocks = (byte[])blocks;
+				loaded = true;
 			}
 		} catch (FileNotFoundException e) {
-			// TODO Auto-generated catch block
-			e.printStackTrace();
 		} catch (IOException e) {
-			// TODO Auto-generated catch block
-			e.printStackTrace();
 		}
 	}
 
 	public void renderLayer(Graphics g, Image[] terrain, int layer, int x0, int z0) {
 		g.clearRect(x0, z0, x0+256, z0+256);
+		
+		if (!loaded)
+			return;
+		
 		int y = layer;
 		for (int x = 0; x < 16; ++x) {
 			for (int z = 0; z < 16; ++z) {
