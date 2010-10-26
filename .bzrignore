@@ -2,3 +2,4 @@ test.chunk
 output.test
 bin
 *.class
+src/se/llbit/chunky/nbt/*.java
