@@ -7,7 +7,6 @@ import java.awt.Graphics;
 import java.awt.GraphicsConfiguration;
 import java.awt.GraphicsEnvironment;
 import java.awt.Image;
-import java.awt.Point;
 import java.awt.Toolkit;
 import java.awt.Transparency;
 import java.awt.event.ComponentEvent;
@@ -15,6 +14,8 @@ import java.awt.event.ComponentListener;
 import java.awt.event.MouseEvent;
 import java.awt.event.MouseListener;
 import java.awt.event.MouseMotionListener;
+import java.awt.event.MouseWheelEvent;
+import java.awt.event.MouseWheelListener;
 import java.awt.image.BufferStrategy;
 import java.awt.image.BufferedImage;
 import java.io.File;
@@ -32,13 +33,13 @@ import se.llbit.chunky.world.World;
 public class Chunky extends Canvas {
 	
 	public static int[] terrainmap = new int[] {
-	/*		   0     1     2     3     4     5     6     7     8     9     A     B     C     D     E     F   */
-	/*0*/	  -1, 0x01, 0x00, 0x02, 0x10, 0x04,   -1, 0x11, 0xCD, 0xCD, 0xED, 0xED, 0x12, 0x13, 0x20, 0x21,
-	/*1*/	0x22, 0x15, 0x35, 0x30, 0x31, 0x40,   -1,   -1,   -1,   -1,   -1,   -1,   -1,   -1,   -1,   -1,
-	/*2*/	0x24, 0x25,   -1,   -1,   -1,   -1,   -1,   -1,   -1,   -1,   -1, 0x05, 0x06, 0x07, 0x08, 0x23,
-	/*3*/	  -1,   -1,   -1,   -1,   -1,   -1,   -1,   -1,   -1,   -1,   -1,   -1,   -1,   -1,   -1,   -1,
-	/*4*/	  -1,   -1,   -1,   -1,   -1,   -1,   -1,   -1,   -1,   -1,   -1,   -1,   -1,   -1,   -1,   -1,
-	/*5*/	  -1,   -1,   -1,   -1,   -1,   -1,   -1,   -1,   -1,   -1,   -1,   -1,   -1,   -1,   -1,   -1,
+	/*	   0     1     2     3     4     5     6     7     8     9     A     B     C     D     E     F   */
+	/*0*/	  -1, 0x01, 0x00, 0x02, 0x10, 0x04, 0x0F, 0x11, 0xCD, 0xCD, 0xED, 0xED, 0x12, 0x13, 0x20, 0x21,
+	/*1*/	0x22, 0x15, 0x34, 0x30, 0x31,   -1,   -1,   -1,   -1,   -1,   -1,   -1,   -1,   -1,   -1,   -1,
+	/*2*/	  -1,   -1,   -1, 0x40,   -1, 0x0D, 0x0C, 0x1D, 0x1C, 0x17, 0x16, 0x05, 0x06, 0x07, 0x09, 0x23,
+	/*3*/	0x24, 0x25, 0x50, 0x1F, 0x41, 0x04, 0x19, 0x64, 0x32, 0x18, 0x2B, 0x5F, 0x57, 0x01, 0x01,   -1,
+	/*4*/	0x51, 0x53, 0x80, 0x10,   -1, 0x60,   -1, 0x52,   -1, 0x33, 0x33, 0x73, 0x63,   -1, 0x42, 0x43,
+	/*5*/	0x42, 0x45, 0x48, 0x49, 0x4B,   -1,   -1,   -1,   -1,   -1,   -1,   -1,   -1,   -1,   -1,   -1,
 	/*6*/	  -1,   -1,   -1,   -1,   -1,   -1,   -1,   -1,   -1,   -1,   -1,   -1,   -1,   -1,   -1,   -1,
 	/*7*/	  -1,   -1,   -1,   -1,   -1,   -1,   -1,   -1,   -1,   -1,   -1,   -1,   -1,   -1,   -1,   -1,
 	/*8*/	  -1,   -1,   -1,   -1,   -1,   -1,   -1,   -1,   -1,   -1,   -1,   -1,   -1,   -1,   -1,   -1,
@@ -47,13 +48,12 @@ public class Chunky extends Canvas {
 	/*B*/	  -1,   -1,   -1,   -1,   -1,   -1,   -1,   -1,   -1,   -1,   -1,   -1,   -1,   -1,   -1,   -1,
 	/*C*/	  -1,   -1,   -1,   -1,   -1,   -1,   -1,   -1,   -1,   -1,   -1,   -1,   -1,   -1,   -1,   -1,
 	/*D*/	  -1,   -1,   -1,   -1,   -1,   -1,   -1,   -1,   -1,   -1,   -1,   -1,   -1,   -1,   -1,   -1,
-	/*F*/	  -1,   -1,   -1,   -1,   -1,   -1,   -1,   -1,   -1,   -1,   -1,   -1,   -1,   -1,   -1,   -1,
-			  -1,   -1,   -1,   -1,   -1,   -1,   -1,   -1,   -1,   -1,   -1,   -1,   -1,   -1,   -1,   -1
+	/*F*/	  -1,   -1,   -1,   -1,   -1,   -1,   -1,   -1,   -1,   -1,   -1,   -1,   -1,   -1,   -1,   -1
 	};
 	private BufferStrategy strategy;
 	private Image[] terrain;
 	private World world = new World();
-	private int layer = 63;
+	private int layer = 11;
 	private int x0 = 0;
 	private int z0 = 0;
 
@@ -84,6 +84,7 @@ public class Chunky extends Canvas {
 		frame.addComponentListener(listener);
 		this.addMouseListener(listener);
 		this.addMouseMotionListener(listener);
+		this.addMouseWheelListener(listener);
 	}
 	
 	private void loadWorld() {
@@ -102,6 +103,7 @@ public class Chunky extends Canvas {
 				source = ImageIO.read(url);
 			} catch (IOException e1) {
 				e1.printStackTrace();
+				System.exit(1);
 			}
 		}
 		
@@ -135,13 +137,15 @@ public class Chunky extends Canvas {
 	}
 
 	private synchronized void refresh() {
+		int width = getWidth();
+		int height = getHeight();
 		Graphics g = strategy.getDrawGraphics();
-		world.renderLayer(g, terrain, layer, x0, z0, x0+getWidth(), z0+getHeight());
+		world.renderLayer(g, terrain, layer, x0, z0, x0+width, z0+height, width, height);
 		g.dispose();
 		strategy.show();
 	}
 	
-	public class MyListener implements MouseListener, MouseMotionListener, ComponentListener {
+	public class MyListener implements MouseListener, MouseMotionListener, ComponentListener, MouseWheelListener {
 		private int ox = 0;
 		private int oy = 0;
 		public MyListener() {
@@ -193,6 +197,13 @@ public class Chunky extends Canvas {
 		}
 		@Override
 		public void componentShown(ComponentEvent arg0) {
+			refresh();
+		}
+		@Override
+		public void mouseWheelMoved(MouseWheelEvent e) {
+			layer = layer + e.getWheelRotation();
+			layer = Math.min(127, layer);
+			layer = Math.max(0, layer);
 			refresh();
 		}
 	}
