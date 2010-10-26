@@ -101,7 +101,7 @@ public class Chunky extends Canvas {
 		int width = getWidth();
 		int height = getHeight();
 		Graphics g = strategy.getDrawGraphics();
-		world.renderTileLayer(g, layer, x0, z0, x0+width, z0+height, width, height);
+		world.renderPixelLayer(g, layer, x0, z0, x0+width, z0+height, width, height);
 		g.dispose();
 		strategy.show();
 	}
@@ -114,6 +114,16 @@ public class Chunky extends Canvas {
 		private void setOrigin(MouseEvent e) {
 			ox = e.getX();
 			oy = e.getY();			
+		}
+		private void onDrag(MouseEvent e) {
+			int dx = ox - e.getX();
+			int dy = oy - e.getY();
+			if (dx != 0 || dy != 0) {
+				x0 += dx;
+				z0 += dy;
+				setOrigin(e);
+				refresh();
+			}
 		}
 		@Override
 		public void mouseClicked(MouseEvent e) {
@@ -130,17 +140,12 @@ public class Chunky extends Canvas {
 		}
 		@Override
 		public void mouseReleased(MouseEvent e) {
-			x0 -= e.getX()-ox;
-			z0 -= e.getY()-oy;
-			setOrigin(e);
-			refresh();
+			onDrag(e);
+			
 		}
 		@Override
 		public void mouseDragged(MouseEvent e) {
-			x0 -= e.getX()-ox;
-			z0 -= e.getY()-oy;
-			setOrigin(e);
-			refresh();
+			onDrag(e);
 		}
 		@Override
 		public void mouseMoved(MouseEvent e) {

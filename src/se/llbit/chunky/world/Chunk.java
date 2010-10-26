@@ -13,12 +13,10 @@ import se.llbit.chunky.nbt.AnyTag;
 import se.llbit.chunky.nbt.NamedTag;
 
 public class Chunk {
-	BufferedImage buff;
 	boolean loaded = false;
 	byte[] blocks;
 
 	public Chunk(String path) {
-		buff = new BufferedImage(16, 16, BufferedImage.TYPE_INT_ARGB);
 		try {
 			DataInputStream in = new DataInputStream(new GZIPInputStream(
 					new FileInputStream(path)));
@@ -29,7 +27,7 @@ public class Chunk {
 				loaded = true;
 			}
 		} catch (FileNotFoundException e) {
-			System.err.println("could not find chunk " + path);
+			//System.err.println("could not find chunk " + path);
 		} catch (IOException e) {
 		}
 	}
@@ -45,7 +43,7 @@ public class Chunk {
 		int y = layer;
 		for (int x = 0; x < 16; ++x) {
 			int xp0 = x0+x*16;
-			if (xp0 > width)
+			if (xp0 >= width)
 				break;
 			int xp1 = xp0+16;
 			if (xp1 < 0)
@@ -53,7 +51,7 @@ public class Chunk {
 			
 			for (int z = 0; z < 16; ++z) {
 				int yp0 = z0+z*16;
-				if (yp0 > height)
+				if (yp0 >= height)
 					break;
 				int yp1 = yp0+16;
 				if (yp1 < 0)
@@ -80,7 +78,7 @@ public class Chunk {
 		int y = layer;
 		for (int x = 0; x < 16; ++x) {
 			int xp0 = x0+x*16;
-			if (xp0 > width)
+			if (xp0 >= width)
 				break;
 			int xp1 = xp0+16;
 			if (xp1 < 0)
@@ -88,7 +86,7 @@ public class Chunk {
 			
 			for (int z = 0; z < 16; ++z) {
 				int yp0 = z0+z*16;
-				if (yp0 > height)
+				if (yp0 >= height)
 					break;
 				int yp1 = yp0+16;
 				if (yp1 < 0)
@@ -113,10 +111,8 @@ public class Chunk {
 		}
 	}
 
-	public void renderPixelLayer(Graphics g, World w, int layer, int x0,
+	public void renderPixelLayer(BufferedImage buf, World w, int layer, int x0,
 			int z0, int width, int height) {
-		g.clearRect(Math.max(0, x0), Math.max(0, z0),
-				Math.min(width, x0 + 16), Math.min(height, z0 + 16));
 
 		if (!loaded)
 			return;
@@ -126,14 +122,14 @@ public class Chunk {
 			int xp = x0+x;
 			if (xp < 0)
 				continue;
-			if (xp > width)
+			if (xp >= width)
 				break;
 			
 			for (int z = 0; z < 16; ++z) {
 				int yp = z0+z;
 				if (yp < 0)
 					continue;
-				if (yp > height)
+				if (yp >= height)
 					break;
 				
 				byte block = blocks[y + (z * 128 + (x * 128 * 16))];
@@ -141,10 +137,9 @@ public class Chunk {
 				if (terrainIndex < 0)
 					continue;
 				
-				buff.setRGB(x, y, w.colors[terrainIndex].getRGB());
+				buf.setRGB(xp, yp, w.colors[terrainIndex].getRGB());
 			}
 		}
-		g.drawImage(buff, x0, z0, null);
 	}
 
 }

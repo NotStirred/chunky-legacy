@@ -78,6 +78,8 @@ public class World {
 	
 	public void renderPixelLayer(Graphics g, int layer, int x0,
 			int z0, int x1, int z1, int width, int height) {
+		BufferedImage buf = new BufferedImage(width, height, BufferedImage.TYPE_INT_ARGB);
+		
 		int cx0 = x0 / 16;
 		if (x0 < 0)
 			cx0 = (x0 - 15) / 16;
@@ -93,10 +95,13 @@ public class World {
 		for (int cx = cx0; cx <= cx1; cx++) {
 			for (int cz = cz0; cz <= cz1; cz++) {
 				Position pos = new Position(cx, cz);
-				getChunk(pos).renderPixelLayer(g, this, layer, cx * 16- x0,
+				getChunk(pos).renderPixelLayer(buf, this, layer, cx * 16- x0,
 						cz * 16 - z0, width, height);
 			}
 		}
+		
+		g.clearRect(0, 0, width, height);
+		g.drawImage(buf, 0, 0, null);
 
 	}
 
