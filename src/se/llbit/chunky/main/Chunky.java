@@ -1,15 +1,10 @@
 package se.llbit.chunky.main;
 
 import java.awt.Canvas;
-import java.awt.Color;
 import java.awt.Container;
 import java.awt.Dimension;
 import java.awt.Graphics;
-import java.awt.GraphicsConfiguration;
-import java.awt.GraphicsEnvironment;
-import java.awt.Image;
 import java.awt.Toolkit;
-import java.awt.Transparency;
 import java.awt.event.ComponentEvent;
 import java.awt.event.ComponentListener;
 import java.awt.event.MouseEvent;
@@ -18,12 +13,7 @@ import java.awt.event.MouseMotionListener;
 import java.awt.event.MouseWheelEvent;
 import java.awt.event.MouseWheelListener;
 import java.awt.image.BufferStrategy;
-import java.awt.image.BufferedImage;
-import java.io.File;
-import java.io.IOException;
-import java.net.URL;
 
-import javax.imageio.ImageIO;
 import javax.swing.BoxLayout;
 import javax.swing.ImageIcon;
 import javax.swing.JFrame;
@@ -52,7 +42,7 @@ public class Chunky extends Canvas {
 	/*F*/	  -1,   -1,   -1,   -1,   -1,   -1,   -1,   -1,   -1,   -1,   -1,   -1,   -1,   -1,   -1,   -1
 	};
 	private BufferStrategy strategy;
-	private World world = new World();
+	private World world;
 	private int layer = 11;
 	private int x0 = 0;
 	private int z0 = 0;
@@ -87,8 +77,7 @@ public class Chunky extends Canvas {
 	}
 	
 	private void loadWorld() {
-		world.loadBitmaps();
-		world.load(System.getProperty("user.home")+"\\AppData\\Roaming\\.minecraft\\saves\\World1");
+		world = new World(System.getProperty("user.home")+"\\AppData\\Roaming\\.minecraft\\saves\\World1");
 	}
 
 	public static void main(String[] args) {
@@ -112,7 +101,7 @@ public class Chunky extends Canvas {
 		int width = getWidth();
 		int height = getHeight();
 		Graphics g = strategy.getDrawGraphics();
-		world.renderLayer(g, layer, x0, z0, x0+width, z0+height, width, height);
+		world.renderTileLayer(g, layer, x0, z0, x0+width, z0+height, width, height);
 		g.dispose();
 		strategy.show();
 	}
