@@ -7,4 +7,43 @@ aspect NBT {
 
 	syn boolean Tag.isError() = false;
 	eq ErrorTag.isError() = true;
+
+	syn AnyTag AnyTag.unpack() = this;
+	eq NamedTag.unpack() = getTag();
+
+	syn Object AnyTag.payload() = this;
+	eq ByteTag.payload() = getData();
+	eq ShortTag.payload() = getData();
+	eq IntTag.payload() = getData();
+	eq LongTag.payload() = getData();
+	eq FloatTag.payload() = getData();
+	eq DoubleTag.payload() = getData();
+	eq StringTag.payload() = getData();
+	eq ByteArrayTag.payload() = getData();
+
+	// Name lookup
+	syn AnyTag AnyTag.get(String name) =
+		new ErrorTag("No child tag named \""+name+"\"");
+	eq CompoundTag.get(String name) {
+		for (AnyTag item : getItemList()) {
+			if (item.isNamed(name))
+				return item.unpack();
+		}
+		return super.get(name);
+	}
+
+	// Index lookup
+	syn AnyTag AnyTag.get(int i) =
+		new ErrorTag("No child tag at index "+i);
+	eq ListTag.get(int i) {
+		if (i < 0 || i >= getNumItem())
+			return super.get(i);
+		return getItemList().getChild(i);
+	}
+
+	syn boolean Tag.isNamed(String name) = false;
+	eq NamedTag.isNamed(String name) = getName().same(name);
+
+	syn boolean Tag.same(String name) = false;
+	eq StringTag.same(String name) = getData().equals(name);
 }
