@@ -13,6 +13,9 @@ import java.awt.event.MouseMotionListener;
 import java.awt.event.MouseWheelEvent;
 import java.awt.event.MouseWheelListener;
 import java.awt.image.BufferStrategy;
+import java.io.File;
+import java.net.URISyntaxException;
+import java.net.URL;
 
 import javax.swing.BoxLayout;
 import javax.swing.ImageIcon;
@@ -55,9 +58,11 @@ public class Chunky extends Canvas {
 		setIgnoreRepaint(true);
 		panel.add(this);
 		frame.pack();
-		frame.setIconImage(Toolkit.getDefaultToolkit().getImage(
-			       getClass().getClassLoader().getResource("chunky.png")));
-		frame.setIconImage(new ImageIcon("chunky.png").getImage());
+		
+		URL url = getClass().getResource("/chunky.png");
+		if (url != null)
+			frame.setIconImage(Toolkit.getDefaultToolkit().getImage(url));
+		
 		frame.setResizable(true);
 		frame.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
 		frame.setLocationByPlatform(true);

@@ -119,52 +119,52 @@ public class World {
 
 	private void loadBitmaps() {
 
-		BufferedImage source = null;
-		try {
-			URL url = new File("terrain.png").toURI().toURL();
-			source = ImageIO.read(url);
-		} catch (IOException e) {
-			try {
-				URL url = getClass().getClassLoader()
-						.getResource("terrain.png");
-				source = ImageIO.read(url);
-			} catch (IOException e1) {
-				e1.printStackTrace();
-				System.exit(1);
-			}
+		URL url = getClass().getResource("/terrain.png");
+		if (url == null) {
+			System.err.println("Could not find image file: \"terrain.png");
+			System.exit(1);
 		}
+	
+		try {
+			BufferedImage source = ImageIO.read(url);
 
-		GraphicsConfiguration gc = GraphicsEnvironment
-				.getLocalGraphicsEnvironment().getDefaultScreenDevice()
-				.getDefaultConfiguration();
-		colors = new Color[256];
-		tiles = new Image[256];
-		int k = 0;
-		for (int i = 0; i < 16; ++i) {
-			for (int j = 0; j < 16; ++j) {
-				int x0 = j * 16;
-				int y0 = i * 16;
-				int x1 = x0 + 16;
-				int y1 = y0 + 16;
-				int ra = 0;
-				int ga = 0;
-				int ba = 0;
-				int aa = 0;
-				for (int x = x0; x < x1; ++x) {
-					for (int y = y0; y < y1; ++y) {
-						int color = source.getRGB(x, y);
-						aa += color >>> 24;
-						ra += 0xFF & (color >>> 16);
-						ga += 0xFF & (color >>> 8);
-						ba += 0xFF & color;
+			GraphicsConfiguration gc = GraphicsEnvironment
+					.getLocalGraphicsEnvironment().getDefaultScreenDevice()
+					.getDefaultConfiguration();
+			colors = new Color[256];
+			tiles = new Image[256];
+			int k = 0;
+			for (int i = 0; i < 16; ++i) {
+				for (int j = 0; j < 16; ++j) {
+					int x0 = j * 16;
+					int y0 = i * 16;
+					int x1 = x0 + 16;
+					int y1 = y0 + 16;
+					int ra = 0;
+					int ga = 0;
+					int ba = 0;
+					int aa = 0;
+					for (int x = x0; x < x1; ++x) {
+						for (int y = y0; y < y1; ++y) {
+							int color = source.getRGB(x, y);
+							aa += color >>> 24;
+							ra += 0xFF & (color >>> 16);
+							ga += 0xFF & (color >>> 8);
+							ba += 0xFF & color;
+						}
 					}
+					colors[k] = new Color(ra >>> 8, ga >>> 8, ba >>> 8,
+							aa >>> 8);
+					tiles[k] = gc.createCompatibleImage(16, 16,
+							Transparency.BITMASK);
+					tiles[k++].getGraphics().drawImage(source, 0, 0, 16, 16,
+							x0, y0, x1, y1, null);
 				}
-				colors[k] = new Color(ra >>> 8, ga >>> 8, ba >>> 8, aa >>> 8);
-				tiles[k] = gc.createCompatibleImage(16, 16,
-						Transparency.BITMASK);
-				tiles[k++].getGraphics().drawImage(source, 0, 0, 16, 16, x0,
-						y0, x1, y1, null);
 			}
+		
+		} catch (IOException e) {
+			e.printStackTrace();
+			System.exit(1);
 		}
 
 	}
