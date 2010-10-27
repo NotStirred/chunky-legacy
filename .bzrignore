@@ -1,7 +1,7 @@
+*.swp
 test.chunk
 output.test
 bin/**/*
-*.class
-src/se/llbit/chunky/nbt/*.java
+src/se/llbit/nbt/*.java
 blocks.test
 Chunky.jar

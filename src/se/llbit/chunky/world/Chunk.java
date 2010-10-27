@@ -10,8 +10,8 @@ import java.io.IOException;
 import java.util.zip.GZIPInputStream;
 
 import se.llbit.chunky.main.Chunky;
-import se.llbit.chunky.nbt.AnyTag;
-import se.llbit.chunky.nbt.NamedTag;
+import se.llbit.nbt.AnyTag;
+import se.llbit.nbt.NamedTag;
 
 public class Chunk {
 	boolean loaded = false;

@@ -1,4 +1,4 @@
-package se.llbit.chunky.nbttest;
+package se.llbit.nbt.test;
 
 import java.io.DataInputStream;
 import java.io.DataOutputStream;
@@ -10,8 +10,8 @@ import java.io.IOException;
 import java.io.PrintStream;
 import java.util.zip.GZIPInputStream;
 
-import se.llbit.chunky.nbt.AnyTag;
-import se.llbit.chunky.nbt.NamedTag;
+import se.llbit.nbt.AnyTag;
+import se.llbit.nbt.NamedTag;
 
 public class NBTTest {
 	
