@@ -1,4 +1,5 @@
 import java.io.DataInputStream;
+import java.io.DataOutputStream;
 import java.io.IOException;
 
 aspect NBTParsing {
@@ -154,3 +155,115 @@ aspect NBTParsing {
 		return tagThis;
 	}
 }
+
+aspect NBTWriter {
+
+	public abstract void AnyTag.write(DataOutputStream out) throws IOException;
+	public abstract void SpecificTag.writeType(DataOutputStream out) throws IOException;
+
+	public void NamedTag.write(DataOutputStream out) throws IOException {
+		getName().write(out);
+		getTag().write(out);
+	}
+
+	public void ErrorTag.write(DataOutputStream out) {
+		throw new RuntimeException("Cannot write an error tag to NBT stream ("+getError()+")");
+	}
+
+	public void EndTag.write(DataOutputStream out) throws IOException {
+	}
+
+	public void ByteTag.write(DataOutputStream out) throws IOException {
+		out.writeByte(getData());
+	}
+
+	public void ShortTag.write(DataOutputStream out) throws IOException {
+		out.writeShort(getData());
+	}
+
+	public void IntTag.write(DataOutputStream out) throws IOException {
+		out.writeInt(getData());
+	}
+
+	public void LongTag.write(DataOutputStream out) throws IOException {
+		out.writeLong(getData());
+	}
+
+	public void FloatTag.write(DataOutputStream out) throws IOException {
+		out.writeFloat(getData());
+	}
+
+	public void DoubleTag.write(DataOutputStream out) throws IOException {
+		out.writeDouble(getData());
+	}
+
+	public void ByteArrayTag.write(DataOutputStream out) throws IOException {
+		out.writeInt(getData().length);
+		out.write(getData());
+	}
+
+	public void StringTag.write(DataOutputStream out) throws IOException {
+		out.writeUTF(getData());
+	}
+
+	public void ListTag.write(DataOutputStream out) throws IOException {
+		out.writeByte(getType());
+		out.writeInt(getNumItem());
+		for (SpecificTag item: getItemList())
+			item.write(out);
+	}
+
+	public void CompoundTag.write(DataOutputStream out) throws IOException {
+		for (AnyTag item: getItemList())
+			item.write(out);
+	}
+
+	public void ErrorTag.writeType(DataOutputStream out) {
+		throw new RuntimeException("Cannot write an error tag to NBT stream ("+getError()+")");
+	}
+
+	public void EndTag.writeType(DataOutputStream out) throws IOException {
+		out.writeByte(0);
+	}
+	public void ByteTag.writeType(DataOutputStream out) throws IOException {
+		out.writeByte(1);
+	}
+
+	public void ShortTag.writeType(DataOutputStream out) throws IOException {
+		out.writeByte(2);
+	}
+
+	public void IntTag.writeType(DataOutputStream out) throws IOException {
+		out.writeByte(3);
+	}
+
+	public void LongTag.writeType(DataOutputStream out) throws IOException {
+		out.writeByte(4);
+	}
+
+	public void FloatTag.writeType(DataOutputStream out) throws IOException {
+		out.writeByte(5);
+	}
+
+	public void DoubleTag.writeType(DataOutputStream out) throws IOException {
+		out.writeByte(6);
+	}
+
+	public void ByteArrayTag.writeType(DataOutputStream out) throws IOException {
+		out.writeByte(7);
+	}
+
+	public void StringTag.writeType(DataOutputStream out) throws IOException {
+		out.writeByte(8);
+	}
+
+	public void ListTag.writeType(DataOutputStream out) throws IOException {
+		out.writeByte(9);
+	}
+
+	public void CompoundTag.writeType(DataOutputStream out) throws IOException {
+		out.writeByte(10);
+	}
+
+}
+
