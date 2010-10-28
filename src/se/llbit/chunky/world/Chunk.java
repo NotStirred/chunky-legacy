@@ -18,10 +18,16 @@ public class Chunk {
 	private Position pos;
 	private int loadedLayer = -1;
 	private byte[] layerData;
+	private byte[] map;
 	boolean nullChunk = false;
 	
 	public Chunk(Position pos) {
 		this.pos = pos;
+	}
+	
+	public synchronized void renderMap(BufferedImage buf, World w, int x0, int z0, int width, int height) {
+		if (map != null)
+			renderPixels(buf, w, map, x0, z0, width, height);
 	}
 
 	public synchronized void renderTileLayer(Graphics g, World w, int layer, int x0,
@@ -154,10 +160,12 @@ public class Chunk {
 	public synchronized void renderPixelLayer(BufferedImage buf, World w, int layer, int x0,
 			int z0, int width, int height) {
 
-		if (loadedLayer != layer) {
-			return;
+		if (loadedLayer == layer) {
+			renderPixels(buf, w, layerData, x0, z0, width, height);
 		}
-		
+	}
+	
+	private static void renderPixels(BufferedImage buf, World w, byte[] layer, int x0, int z0, int width, int height) {
 		for (int x = 0; x < 16; ++x) {
 			int xp = x0+x;
 			if (xp < 0)
@@ -172,7 +180,7 @@ public class Chunk {
 				if (yp >= height)
 					break;
 				
-				int block = (int)layerData[x*16+z] & 0xFF;
+				int block = (int)layer[x*16+z] & 0xFF;
 				int terrainIndex = Chunky.terrainmap[block];
 				if (terrainIndex < 0)
 					continue;
@@ -199,9 +207,25 @@ public class Chunk {
 						layerData[x*16+z] = blocks[layer + ( z * 128 + ( x * 128 * 16 ) ) ];
 					}
 				}
+				
+				if (map == null) {
+					Object heightmapData = tag.unpack().get("Level").get("HeightMap").payload();
+					if (heightmapData instanceof byte[]) {
+						byte[] heightmap = (byte[]) heightmapData;
+						map = new byte[16*16];
+						for (int x = 0; x < 16; ++x) {
+							for (int z = 0; z < 16; ++z) {
+								int y = (int)heightmap[z*16+x] & 0xFF;
+								y = Math.max(0, y-1);
+								map[x*16+z] = blocks[y + ( z * 128 + ( x * 128 * 16 ) ) ];
+							}
+						}
+					}
+				}
+				loadedLayer = layer;
+			} else {
+				nullChunk = true;
 			}
-			
-			loadedLayer = layer;
 		} catch (FileNotFoundException e) {
 			// chunk not generated
 			nullChunk = true;

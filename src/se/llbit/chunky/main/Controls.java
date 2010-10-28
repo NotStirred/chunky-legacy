@@ -57,15 +57,27 @@ public class Controls extends JPanel {
 			}
 		});
 		
+		JRadioButton mapMode = new JRadioButton("map");
+		mapMode.addActionListener(new ActionListener() {
+			@Override
+			public void actionPerformed(ActionEvent arg0) {
+				parent.setMode(Chunky.RENDER_MAP);
+			}
+		});
+		
+		tileMode.setSelected(true);
+		
 		ButtonGroup group = new ButtonGroup();
 		group.add(pixelMode);
 		group.add(colorMode);
 		group.add(tileMode);
+		group.add(mapMode);
 		
 		add(loadBtn);
-		add(pixelMode);
-		add(colorMode);
 		add(tileMode);
+		add(colorMode);
+		add(pixelMode);
+		add(mapMode);
 	}
 	
 	public static File getSavesDirectory()

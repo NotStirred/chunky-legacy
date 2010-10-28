@@ -28,7 +28,7 @@ public class Chunky extends Canvas {
 	public static final int[] terrainmap = new int[] {
 	/*	   0     1     2     3     4     5     6     7     8     9     A     B     C     D     E     F   */
 	/*0*/	  -1, 0x01, 0x00, 0x02, 0x10, 0x04, 0x0F, 0x11, 0xCD, 0xCD, 0xED, 0xED, 0x12, 0x13, 0x20, 0x21,
-	/*1*/	0x22, 0x15, 0x34, 0x30, 0x31,   -1,   -1,   -1,   -1,   -1,   -1,   -1,   -1,   -1,   -1,   -1,
+	/*1*/	0x22, 0x15, 0x35, 0x30, 0x31,   -1,   -1,   -1,   -1,   -1,   -1,   -1,   -1,   -1,   -1,   -1,
 	/*2*/	  -1,   -1,   -1, 0x40,   -1, 0x0D, 0x0C, 0x1D, 0x1C, 0x17, 0x16, 0x05, 0x06, 0x07, 0x09, 0x23,
 	/*3*/	0x24, 0x25, 0x50, 0x1F, 0x41, 0x04, 0x19, 0x64, 0x32, 0x18, 0x2B, 0x5F, 0x57, 0x01, 0x01,   -1,
 	/*4*/	0x51, 0x53, 0x80, 0x10,   -1, 0x60,   -1, 0x52,   -1, 0x33, 0x33, 0x73, 0x63,   -1, 0x42, 0x43,
@@ -47,8 +47,9 @@ public class Chunky extends Canvas {
 	protected static final int RENDER_PIXELS = 0;
 	protected static final int RENDER_COLORS = 1;
 	protected static final int RENDER_TILES = 2;
+	protected static final int RENDER_MAP = 3;
 	
-	private int rendermode = RENDER_PIXELS;
+	private int rendermode = RENDER_TILES;
 	
 	private BufferStrategy strategy;
 	private int layer = 11;
@@ -124,7 +125,10 @@ public class Chunky extends Canvas {
 	}
 	
 	public synchronized void updateView() {
-		world.setView(x0, z0, x0+getWidth(), z0+getHeight(), rendermode == 0 ? 1 : 16);
+		int scale = 16;
+		if (rendermode == RENDER_PIXELS || rendermode == RENDER_MAP)
+			scale = 1;
+		world.setView(x0, z0, x0+getWidth(), z0+getHeight(), scale);
 	}
 
 	public static void main(String[] args) {
@@ -154,6 +158,8 @@ public class Chunky extends Canvas {
 			world.renderColors(g, x0, z0, x0+width, z0+height, width, height);
 		} else if (rendermode == RENDER_TILES) {
 			world.renderTiles(g, x0, z0, x0+width, z0+height, width, height);
+		} else if (rendermode == RENDER_MAP) {
+				world.renderMap(g, x0, z0, x0+width, z0+height, width, height);
 		}
 		g.dispose();
 		strategy.show();

@@ -31,7 +31,7 @@ public class Minimap extends Canvas {
 		int width = getWidth();
 		int height = getHeight();
 		Graphics g = strategy.getDrawGraphics();
-		world.renderPixels(g, x0, z0, x0+width, z0+height, width, height);
+		world.renderMap(g, x0, z0, x0+width, z0+height, width, height);
 		g.dispose();
 		strategy.show();
 	}

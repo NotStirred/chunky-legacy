@@ -151,6 +151,40 @@ public class World {
 
 	}
 	
+	public void renderMap(Graphics g, int x0,
+			int z0, int x1, int z1, int width, int height) {
+		
+		if (loader == null) {
+			renderEmpty(g, width, height);
+			return;
+		}
+		
+		BufferedImage buf = new BufferedImage(width, height, BufferedImage.TYPE_INT_ARGB);
+		
+		int cx0 = x0 / 16;
+		if (x0 < 0)
+			cx0 = (x0 - 15) / 16;
+		int cz0 = z0 / 16;
+		if (z0 < 0)
+			cz0 = (z0 - 15) / 16;
+		int cx1 = x1 / 16;
+		if (x1 < 0)
+			cx1 = (x1 - 15) / 16;
+		int cz1 = z1 / 16;
+		if (z1 < 0)
+			cz1 = (z1 - 15) / 16;
+		for (int cx = cx0; cx <= cx1; cx++) {
+			for (int cz = cz0; cz <= cz1; cz++) {
+				Position pos = new Position(cx, cz);
+				getChunk(pos).renderMap(buf, this, cx * 16- x0,	cz * 16 - z0, width, height);
+			}
+		}
+		
+		g.clearRect(0, 0, width, height);
+		g.drawImage(buf, 0, 0, null);
+
+	}
+	
 	public synchronized Chunk getNextFromLoadQueue() throws InterruptedException {
 		while (loadQueue.isEmpty())
 			wait();
