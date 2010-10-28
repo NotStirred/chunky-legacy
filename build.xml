@@ -31,7 +31,7 @@
 	</target>
 
 	<target name="archive">
-		<jar destfile="Chunky.OCT.jar">
+		<jar destfile="Chunky.jar">
 			<fileset dir="bin" includes="*.png" />
 			<fileset dir="bin" includes="**/*.class" />
 			<manifest>
