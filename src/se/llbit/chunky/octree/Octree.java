@@ -60,6 +60,12 @@ public class Octree {
 				return;
 			} else if (node.type != -1) {
 				node.subdivide();
+				for (int j = parents.size()-1; j >= 0; --j) {
+					OctNode parent = parents.get(j);
+					if (parent.type == -1)
+						break;
+					parent.type = -1;
+				}
 			}
 			
 			int xbit = 0x01 & (x >> i);
@@ -89,7 +95,8 @@ public class Octree {
 				}
 				if (allSame) {
 					// merge
-					type = newType;
+					parent.type = newType;
+					
 					children[0] = null;
 					children[1] = null;
 					children[2] = null;
