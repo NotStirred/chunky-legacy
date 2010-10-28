@@ -1,7 +1,6 @@
 package se.llbit.chunky.octree;
 
 import java.util.ArrayList;
-import java.util.LinkedList;
 import java.util.List;
 
 public class Octree {
