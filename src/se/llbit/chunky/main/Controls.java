@@ -29,17 +29,7 @@ public class Controls extends JPanel {
 			}
 		});
 		
-		JButton loadBtn2 = new JButton("Load World2");
-		loadBtn2.addActionListener(new ActionListener() {
-			@Override
-			public void actionPerformed(ActionEvent arg0) {
-				FileDialog fd = new FileDialog(parent.frame, "Select World", FileDialog.LOAD);
-				fd.show();
-			}
-		});
-		
 		add(loadBtn);
-		add(loadBtn2);
 	}
 	
 	

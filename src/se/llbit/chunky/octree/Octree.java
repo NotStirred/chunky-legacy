@@ -23,18 +23,12 @@ public class Octree {
 			children[5] = new OctNode(type);
 			children[6] = new OctNode(type);
 			children[7] = new OctNode(type);
+			type = -1;
 		}
 		
 		public void merge(int newType) {
 			type = newType;
-			children[0] = null;
-			children[1] = null;
-			children[2] = null;
-			children[3] = null;
-			children[4] = null;
-			children[5] = null;
-			children[6] = null;
-			children[7] = null;
+			children = null;
 			
 		}
 	}

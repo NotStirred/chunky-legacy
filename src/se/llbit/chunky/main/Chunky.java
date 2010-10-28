@@ -83,6 +83,7 @@ public class Chunky extends Canvas {
 	
 	public void loadWorld() {
 		world = new World(System.getProperty("user.home")+"\\AppData\\Roaming\\.minecraft\\saves\\World1");
+		refresh();
 	}
 
 	public static void main(String[] args) {
@@ -107,7 +108,7 @@ public class Chunky extends Canvas {
 		int height = getHeight();
 		Graphics g = strategy.getDrawGraphics();
 		if (world != null) {
-			world.renderColorLayer(g, layer, x0, z0, x0+width, z0+height, width, height);
+			world.renderPixelLayer(g, layer, x0, z0, x0+width, z0+height, width, height);
 		} else {
 			drawEmpty(g, width, height);
 		}

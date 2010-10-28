@@ -17,8 +17,9 @@ public class World {
 
 	public Image[] tiles;
 	public Color[] colors;
-	String worldPath;
-	HashMap<Position, Chunk> map = new HashMap<Position, Chunk>();
+	private String worldPath;
+	private HashMap<Position, Chunk> map = new HashMap<Position, Chunk>();
+	private int nloaded = 0;
 
 	public World(String path) {
 		worldPath = path;
@@ -113,6 +114,7 @@ public class World {
 	private Chunk loadChunk(Position pos) {
 		Chunk chunk = new Chunk(worldPath + pos.getPosPathPart());
 		map.put(pos, chunk);
+		System.out.println("loaded chunks: "+(++nloaded));
 		return chunk;
 	}
 

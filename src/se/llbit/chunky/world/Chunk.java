@@ -7,6 +7,7 @@ import java.io.DataInputStream;
 import java.io.FileInputStream;
 import java.io.FileNotFoundException;
 import java.io.IOException;
+import java.util.Random;
 import java.util.zip.GZIPInputStream;
 
 import se.llbit.chunky.main.Chunky;
@@ -20,9 +21,10 @@ public class Chunk {
 	
 	public Chunk(String path) {
 		for (int i = 0; i < 8; ++i) {
-			octs[i] = new Octree(15);
+			octs[i] = new Octree(5);
 		}
-		loadChunk(path);
+		genChunk();
+		//loadChunk(path);
 	}
 
 	public void renderTileLayer(Graphics g, World w, int layer, int x0,
@@ -184,6 +186,22 @@ public class Chunk {
 		}		
 	}
 
+	private void genChunk() {
+		byte[] blocks = new byte[16*16*128];
+		for (int i = 0; i < 16*16*128; ++i) {
+			blocks[i] = 0;
+		}
+		Random rand = new Random(System.currentTimeMillis());
+		for (int i = 0; i < 2000; ++i) {
+			blocks[Math.abs(rand.nextInt())%(16*16*128)] = 1;
+		}
+		for (int i = 0; i < 2000; ++i) {
+			blocks[Math.abs(rand.nextInt())%(16*16*128)] = 2;
+		}
+		
+		appendToOctree(blocks);
+	}
+		
 	private void appendToOctree(byte[] blocks) {
 		int k = 0;
 		for (int x = 0; x < 16; ++x) {
