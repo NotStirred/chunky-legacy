@@ -25,7 +25,7 @@ public class Chunk {
 		loadChunk(path);
 	}
 
-	public void renderTileLayer(Graphics g, World w, byte[] blocks, int layer, int x0,
+	public void renderTileLayer(Graphics g, World w, int layer, int x0,
 			int z0, int width, int height) {
 		g.clearRect(Math.max(0, x0), Math.max(0, z0),
 				Math.min(width, x0 + 256), Math.min(height, z0 + 256));
@@ -47,18 +47,18 @@ public class Chunk {
 				if (yp1 < 0)
 					continue;
 				
-				byte block = blocks[y + (z * 128 + (x * 128 * 16))];
-				int terrainIndex = Chunky.terrainmap[(int) block & 0xFF];
+				int block = octs[y >>> 5].get(x, y%16, z);
+				int terrainIndex = Chunky.terrainmap[block];
 				if (terrainIndex < 0)
 					continue;
 				
 				g.drawImage(w.tiles[terrainIndex], xp0, yp0, null);
 			}
 		}
-		renderBorderLayer(g, w, blocks, layer, x0, z0, width, height);
+		renderBorderLayer(g, w, layer, x0, z0, width, height);
 	}
 	
-	public void renderBorderLayer(Graphics g, World w, byte[] blocks, int layer, int x0,
+	public void renderBorderLayer(Graphics g, World w, int layer, int x0,
 			int z0, int width, int height) {
 
 		int y = layer;
@@ -78,8 +78,8 @@ public class Chunk {
 				if (yp1 < 0)
 					continue;
 				
-				byte block = blocks[y + (z * 128 + (x * 128 * 16))];
-				int terrainIndex = Chunky.terrainmap[(int) block & 0xFF];
+				int block = octs[y >>> 5].get(x, y%16, z);
+				int terrainIndex = Chunky.terrainmap[block];
 				if (terrainIndex < 0)
 					continue;
 				
@@ -97,7 +97,7 @@ public class Chunk {
 		}
 	}
 	
-	public void renderColorLayer(Graphics g, World w, byte[] blocks, int layer, int x0,
+	public void renderColorLayer(Graphics g, World w, int layer, int x0,
 			int z0, int width, int height) {
 		g.clearRect(Math.max(0, x0), Math.max(0, z0),
 				Math.min(width, x0 + 256), Math.min(height, z0 + 256));
@@ -119,8 +119,8 @@ public class Chunk {
 				if (yp1 < 0)
 					continue;
 				
-				byte block = blocks[y + (z * 128 + (x * 128 * 16))];
-				int terrainIndex = Chunky.terrainmap[(int) block & 0xFF];
+				int block = octs[y >>> 5].get(x, y%16, z);
+				int terrainIndex = Chunky.terrainmap[block];
 				if (terrainIndex < 0)
 					continue;
 				
@@ -138,7 +138,7 @@ public class Chunk {
 		}
 	}
 
-	public void renderPixelLayer(BufferedImage buf, World w, byte[] blocks, int layer, int x0,
+	public void renderPixelLayer(BufferedImage buf, World w, int layer, int x0,
 			int z0, int width, int height) {
 
 		int y = layer;
@@ -156,8 +156,8 @@ public class Chunk {
 				if (yp >= height)
 					break;
 				
-				byte block = blocks[y + (z * 128 + (x * 128 * 16))];
-				int terrainIndex = Chunky.terrainmap[(int) block & 0xFF];
+				int block = octs[y >>> 5].get(x, y%16, z);
+				int terrainIndex = Chunky.terrainmap[block];
 				if (terrainIndex < 0)
 					continue;
 				

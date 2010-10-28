@@ -23,7 +23,7 @@ import se.llbit.chunky.world.World;
 @SuppressWarnings("serial")
 public class Chunky extends Canvas {
 	
-	public static int[] terrainmap = new int[] {
+	public static final int[] terrainmap = new int[] {
 	/*	   0     1     2     3     4     5     6     7     8     9     A     B     C     D     E     F   */
 	/*0*/	  -1, 0x01, 0x00, 0x02, 0x10, 0x04, 0x0F, 0x11, 0xCD, 0xCD, 0xED, 0xED, 0x12, 0x13, 0x20, 0x21,
 	/*1*/	0x22, 0x15, 0x34, 0x30, 0x31,   -1,   -1,   -1,   -1,   -1,   -1,   -1,   -1,   -1,   -1,   -1,
