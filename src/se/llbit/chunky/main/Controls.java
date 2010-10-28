@@ -1,12 +1,15 @@
 package se.llbit.chunky.main;
 
+import java.awt.Dimension;
 import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
 import java.io.File;
 
+import javax.swing.ButtonGroup;
 import javax.swing.JButton;
 import javax.swing.JFileChooser;
 import javax.swing.JPanel;
+import javax.swing.JRadioButton;
 
 @SuppressWarnings("serial")
 public class Controls extends JPanel {
@@ -15,6 +18,7 @@ public class Controls extends JPanel {
 	
 	public Controls(Chunky chunky) {
 		parent = chunky;
+		setPreferredSize(new Dimension(100, 600));
 		JButton loadBtn = new JButton("Load World");
 		loadBtn.addActionListener(new ActionListener() {
 			@Override
@@ -29,7 +33,39 @@ public class Controls extends JPanel {
 			}
 		});
 		
+		JRadioButton pixelMode = new JRadioButton("pixels");
+		pixelMode.addActionListener(new ActionListener() {
+			@Override
+			public void actionPerformed(ActionEvent arg0) {
+				parent.setMode(Chunky.RENDER_PIXELS);
+			}
+		});
+		
+		JRadioButton colorMode = new JRadioButton("colors");
+		colorMode.addActionListener(new ActionListener() {
+			@Override
+			public void actionPerformed(ActionEvent arg0) {
+				parent.setMode(Chunky.RENDER_COLORS);
+			}
+		});
+		
+		JRadioButton tileMode = new JRadioButton("tiles");
+		tileMode.addActionListener(new ActionListener() {
+			@Override
+			public void actionPerformed(ActionEvent arg0) {
+				parent.setMode(Chunky.RENDER_TILES);
+			}
+		});
+		
+		ButtonGroup group = new ButtonGroup();
+		group.add(pixelMode);
+		group.add(colorMode);
+		group.add(tileMode);
+		
 		add(loadBtn);
+		add(pixelMode);
+		add(colorMode);
+		add(tileMode);
 	}
 	
 	public static File getSavesDirectory()

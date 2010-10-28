@@ -42,7 +42,8 @@ public class World {
 		
 		loader = new WorldLoader(this, path);
 		loader.start();
-		flushChunkCache();
+		map.clear();
+		loadQueue.clear();
 	}
 	
 
@@ -84,7 +85,7 @@ public class World {
 
 	}
 	
-	public void renderColorLayer(Graphics g, int x0,
+	public void renderColors(Graphics g, int x0,
 			int z0, int x1, int z1, int width, int height) {
 		
 		if (loader == null) {
@@ -156,17 +157,27 @@ public class World {
 		
 		return loadQueue.remove(0);
 	}
-
+	
 	private synchronized Chunk getChunk(Position pos) {
 		if (map.containsKey(pos))
 			return map.get(pos);
 		return loadChunk(pos);
 	}
 
+	private synchronized void updateChunk(Position pos) {
+		Chunk chunk;
+		if (map.containsKey(pos))
+			chunk = map.get(pos);
+		else
+			chunk = loadChunk(pos);
+		if (chunk.getLoadedLayer() != currentLayer()) {
+			loadQueue.add(chunk);
+			notifyAll();
+		}
+	}
+
 	private synchronized Chunk loadChunk(Position pos) {
 		Chunk chunk = new Chunk(pos);
-		loadQueue.add(chunk);
-		notifyAll();
 		map.put(pos, chunk);
 		return chunk;
 	}
@@ -236,7 +247,7 @@ public class World {
 	public synchronized void setCurrentLayer(int layer) {
 		if (layer != currentLayer) {
 			currentLayer = layer;
-			flushChunkCache();
+			flushChunkCaches();
 			loadVisibleChunks();
 		}
 	}
@@ -257,14 +268,16 @@ public class World {
 			cz1 = (z1 - cw - 1) / cw;
 		for (int cx = cx0; cx <= cx1; cx++) {
 			for (int cz = cz0; cz <= cz1; cz++) {
-				Position pos = new Position(cx, cz);
-				getChunk(pos);
+				updateChunk(new Position(cx, cz));
 			}
 		}
 	}
 
-	private synchronized void flushChunkCache() {
-		map.clear();
+	private synchronized void flushChunkCaches() {
+		loadQueue.clear();
+		for (Chunk chunk: map.values()) {
+			chunk.flushCache();
+		}
 	}
 	
 	public synchronized void setView(int x0, int y0, int x1, int y1, int scale) {
@@ -273,6 +286,9 @@ public class World {
 		this.x1 = x1;
 		this.z1 = y1;
 		this.scale  = scale;
+		
+		if (loader != null)
+			loadVisibleChunks();
 	}
 	
 	public synchronized int getX0() {

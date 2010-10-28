@@ -18,6 +18,7 @@ public class Chunk {
 	private Position pos;
 	private int loadedLayer = -1;
 	private byte[] layerData;
+	boolean nullChunk = false;
 	
 	public Chunk(Position pos) {
 		this.pos = pos;
@@ -28,8 +29,11 @@ public class Chunk {
 		g.clearRect(Math.max(0, x0), Math.max(0, z0),
 				Math.min(width, x0 + 256), Math.min(height, z0 + 256));
 		
-		if (loadedLayer != layer)
+		if (loadedLayer != layer) {
+			if (nullChunk)
+				drawLoading(g, x0, z0, width, height);
 			return;
+		}
 
 		for (int x = 0; x < 16; ++x) {
 			int xp0 = x0+x*16;
@@ -58,12 +62,14 @@ public class Chunk {
 		renderBorderLayer(g, w, layer, x0, z0, width, height);
 	}
 	
-	public synchronized void renderBorderLayer(Graphics g, World w, int layer, int x0,
+	private void drawLoading(Graphics g, int x0, int z0, int width, int height) {
+		g.setColor(Color.orange);
+		g.fillRect(x0, z0, 256, 256);
+	}
+
+	private synchronized void renderBorderLayer(Graphics g, World w, int layer, int x0,
 			int z0, int width, int height) {
 
-		if (loadedLayer != layer)
-			return;
-		
 		for (int x = 0; x < 16; ++x) {
 			int xp0 = x0+x*16;
 			if (xp0 >= width)
@@ -104,8 +110,11 @@ public class Chunk {
 		g.clearRect(Math.max(0, x0), Math.max(0, z0),
 				Math.min(width, x0 + 256), Math.min(height, z0 + 256));
 
-		if (loadedLayer != layer)
+		if (loadedLayer != layer) {
+			if (nullChunk)
+				drawLoading(g, x0, z0, width, height);
 			return;
+		}
 		
 		for (int x = 0; x < 16; ++x) {
 			int xp0 = x0+x*16;
@@ -145,8 +154,9 @@ public class Chunk {
 	public synchronized void renderPixelLayer(BufferedImage buf, World w, int layer, int x0,
 			int z0, int width, int height) {
 
-		if (loadedLayer != layer)
+		if (loadedLayer != layer) {
 			return;
+		}
 		
 		for (int x = 0; x < 16; ++x) {
 			int xp = x0+x;
@@ -172,7 +182,10 @@ public class Chunk {
 		}
 	}
 
-	public void loadLayer(int layer, String worldPath) {
+	public synchronized void loadLayer(int layer, String worldPath) {
+		if (nullChunk)
+			return;
+		
 		try {
 			DataInputStream in = new DataInputStream(new GZIPInputStream(
 					new FileInputStream(worldPath+pos.getPosPathPart())));
@@ -191,9 +204,19 @@ public class Chunk {
 			loadedLayer = layer;
 		} catch (FileNotFoundException e) {
 			// chunk not generated
+			nullChunk = true;
 		} catch (IOException e) {
-			// oops, oh well
+			// Oops. Oh well.
 		}
+	}
+
+	public synchronized void flushCache() {
+		loadedLayer = -1;
+		layerData = null;
+	}
+	
+	public synchronized int getLoadedLayer() {
+		return loadedLayer;
 	}
 
 }
