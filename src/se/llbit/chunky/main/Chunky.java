@@ -1,8 +1,10 @@
 package se.llbit.chunky.main;
 
 import java.awt.Canvas;
+import java.awt.Color;
 import java.awt.Container;
 import java.awt.Dimension;
+import java.awt.Font;
 import java.awt.Graphics;
 import java.awt.Toolkit;
 import java.awt.event.ComponentEvent;
@@ -46,14 +48,16 @@ public class Chunky extends Canvas {
 	private int layer = 11;
 	private int x0 = 0;
 	private int z0 = 0;
+	public JFrame frame;
 
 	public Chunky() {
-		JFrame frame = new JFrame("Chunky");
+		frame = new JFrame("Chunky");
 		Container panel = frame.getContentPane();
 		panel.setLayout(new BoxLayout(frame.getContentPane(),BoxLayout.Y_AXIS));
 		setPreferredSize(new Dimension(800, 600));
 		setIgnoreRepaint(true);
 		panel.add(this);
+		panel.add(new Controls(this));
 		frame.pack();
 		
 		URL url = getClass().getResource("/chunky.png");
@@ -69,16 +73,15 @@ public class Chunky extends Canvas {
 		strategy = getBufferStrategy();
 		requestFocus();
 		
-		loadWorld();
-		
 		MyListener listener = new MyListener();
 		frame.addComponentListener(listener);
 		this.addMouseListener(listener);
 		this.addMouseMotionListener(listener);
 		this.addMouseWheelListener(listener);
+		setBackground(Color.white);
 	}
 	
-	private void loadWorld() {
+	public void loadWorld() {
 		world = new World(System.getProperty("user.home")+"\\AppData\\Roaming\\.minecraft\\saves\\World1");
 	}
 
@@ -103,11 +106,22 @@ public class Chunky extends Canvas {
 		int width = getWidth();
 		int height = getHeight();
 		Graphics g = strategy.getDrawGraphics();
-		world.renderColorLayer(g, layer, x0, z0, x0+width, z0+height, width, height);
+		if (world != null) {
+			world.renderColorLayer(g, layer, x0, z0, x0+width, z0+height, width, height);
+		} else {
+			drawEmpty(g, width, height);
+		}
 		g.dispose();
 		strategy.show();
 	}
 	
+	private void drawEmpty(Graphics g, int width, int height) {
+		g.clearRect(0, 0, width, height);
+		g.setFont(new Font("Sans serif", Font.BOLD, 11));
+		g.setColor(Color.black);
+		g.drawString("no world loaded", 20, 20);
+	}
+
 	public class MyListener implements MouseListener, MouseMotionListener, ComponentListener, MouseWheelListener {
 		private int ox = 0;
 		private int oy = 0;
