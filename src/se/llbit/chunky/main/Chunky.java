@@ -4,7 +4,6 @@ import java.awt.Canvas;
 import java.awt.Color;
 import java.awt.Container;
 import java.awt.Dimension;
-import java.awt.Font;
 import java.awt.Graphics;
 import java.awt.Toolkit;
 import java.awt.event.ComponentEvent;
@@ -49,7 +48,7 @@ public class Chunky extends Canvas {
 	private int z0 = 0;
 	private World world = new World();
 	public JFrame frame;
-	private boolean worldLoaded = false;
+	private int rendermode = 0;
 
 	public Chunky() {
 		frame = new JFrame("Chunky");
@@ -84,7 +83,8 @@ public class Chunky extends Canvas {
 	
 	public void loadWorld(String path) {
 		world.loadWorld(path);
-		worldLoaded = true;
+		world.setCurrentLayer(layer);
+		world.setView(x0, z0, x0+getWidth(), z0+getHeight(), rendermode == 0 ? 1 : 16);
 		refresh();
 	}
 
@@ -99,7 +99,7 @@ public class Chunky extends Canvas {
 			while (true) {
 				if (world.updated())
 					refresh();
-				Thread.sleep(500);
+				Thread.sleep(200);
 			}
 		} catch (InterruptedException e) {
 		}
@@ -109,20 +109,13 @@ public class Chunky extends Canvas {
 		int width = getWidth();
 		int height = getHeight();
 		Graphics g = strategy.getDrawGraphics();
-		if (worldLoaded) {
-			world.renderTileLayer(g, layer, x0, z0, x0+width, z0+height, width, height);
+		if (rendermode == 0) {
+			world.renderPixels(g, x0, z0, x0+width, z0+height, width, height);
 		} else {
-			drawEmpty(g, width, height);
+			world.renderTiles(g, x0, z0, x0+width, z0+height, width, height);
 		}
 		g.dispose();
 		strategy.show();
-	}
-	
-	private void drawEmpty(Graphics g, int width, int height) {
-		g.clearRect(0, 0, width, height);
-		g.setFont(new Font("Sans serif", Font.BOLD, 11));
-		g.setColor(Color.black);
-		g.drawString("no world loaded", 20, 20);
 	}
 
 	public class MyListener implements MouseListener, MouseMotionListener, ComponentListener, MouseWheelListener {
@@ -178,6 +171,7 @@ public class Chunky extends Canvas {
 		}
 		@Override
 		public void componentResized(ComponentEvent arg0) {
+			world.setView(x0, z0, x0+getWidth(), z0+getHeight(), rendermode == 0 ? 1 : 16);
 			refresh();
 		}
 		@Override
@@ -189,6 +183,7 @@ public class Chunky extends Canvas {
 			layer = layer + e.getWheelRotation();
 			layer = Math.min(127, layer);
 			layer = Math.max(0, layer);
+			world.setCurrentLayer(layer);
 			refresh();
 		}
 	}

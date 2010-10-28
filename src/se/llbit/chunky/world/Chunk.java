@@ -7,24 +7,19 @@ import java.io.DataInputStream;
 import java.io.FileInputStream;
 import java.io.FileNotFoundException;
 import java.io.IOException;
-import java.util.Random;
 import java.util.zip.GZIPInputStream;
 
 import se.llbit.chunky.main.Chunky;
-import se.llbit.chunky.octree.Octree;
 import se.llbit.nbt.AnyTag;
 import se.llbit.nbt.NamedTag;
 
 public class Chunk {
 	
 	private Position pos;
-	private Octree octs[] = new Octree[8];
-	private boolean loaded = false;
+	private int loadedLayer = -1;
+	private byte[] layerData;
 	
 	public Chunk(Position pos) {
-		for (int i = 0; i < 8; ++i) {
-			octs[i] = new Octree(4);
-		}
 		this.pos = pos;
 	}
 
@@ -33,10 +28,9 @@ public class Chunk {
 		g.clearRect(Math.max(0, x0), Math.max(0, z0),
 				Math.min(width, x0 + 256), Math.min(height, z0 + 256));
 		
-		if (!loaded)
+		if (loadedLayer != layer)
 			return;
 
-		int y = layer;
 		for (int x = 0; x < 16; ++x) {
 			int xp0 = x0+x*16;
 			if (xp0 >= width)
@@ -53,7 +47,7 @@ public class Chunk {
 				if (yp1 < 0)
 					continue;
 				
-				int block = octs[y >>> 4].get(x, y%16, z);
+				int block = (int)layerData[x*16+z] & 0xFF;
 				int terrainIndex = Chunky.terrainmap[block];
 				if (terrainIndex < 0)
 					continue;
@@ -67,10 +61,9 @@ public class Chunk {
 	public synchronized void renderBorderLayer(Graphics g, World w, int layer, int x0,
 			int z0, int width, int height) {
 
-		if (!loaded)
+		if (loadedLayer != layer)
 			return;
 		
-		int y = layer;
 		for (int x = 0; x < 16; ++x) {
 			int xp0 = x0+x*16;
 			if (xp0 >= width)
@@ -87,7 +80,7 @@ public class Chunk {
 				if (yp1 < 0)
 					continue;
 				
-				int block = octs[y >>> 4].get(x, y%16, z);
+				int block = (int)layerData[x*16+z] & 0xFF;
 				int terrainIndex = Chunky.terrainmap[block];
 				if (terrainIndex < 0)
 					continue;
@@ -111,10 +104,9 @@ public class Chunk {
 		g.clearRect(Math.max(0, x0), Math.max(0, z0),
 				Math.min(width, x0 + 256), Math.min(height, z0 + 256));
 
-		if (!loaded)
+		if (loadedLayer != layer)
 			return;
 		
-		int y = layer;
 		for (int x = 0; x < 16; ++x) {
 			int xp0 = x0+x*16;
 			if (xp0 >= width)
@@ -131,7 +123,7 @@ public class Chunk {
 				if (yp1 < 0)
 					continue;
 				
-				int block = octs[y >>> 4].get(x, y%16, z);
+				int block = (int)layerData[x*16 + z];
 				int terrainIndex = Chunky.terrainmap[block];
 				if (terrainIndex < 0)
 					continue;
@@ -153,10 +145,9 @@ public class Chunk {
 	public synchronized void renderPixelLayer(BufferedImage buf, World w, int layer, int x0,
 			int z0, int width, int height) {
 
-		if (!loaded)
+		if (loadedLayer != layer)
 			return;
 		
-		int y = layer;
 		for (int x = 0; x < 16; ++x) {
 			int xp = x0+x;
 			if (xp < 0)
@@ -171,7 +162,7 @@ public class Chunk {
 				if (yp >= height)
 					break;
 				
-				int block = octs[y >>> 4].get(x, y%16, z);
+				int block = (int)layerData[x*16+z] & 0xFF;
 				int terrainIndex = Chunky.terrainmap[block];
 				if (terrainIndex < 0)
 					continue;
@@ -181,7 +172,7 @@ public class Chunk {
 		}
 	}
 
-	public synchronized void loadChunk(String worldPath) {
+	public void loadLayer(int layer, String worldPath) {
 		try {
 			DataInputStream in = new DataInputStream(new GZIPInputStream(
 					new FileInputStream(worldPath+pos.getPosPathPart())));
@@ -189,47 +180,19 @@ public class Chunk {
 			Object blockData = tag.unpack().get("Level").get("Blocks").payload();
 			if (blockData instanceof byte[]) {
 				byte[] blocks = (byte[]) blockData;
-				
-				appendToOctree(blocks);
+				layerData = new byte[16*16];
+				for (int x = 0; x < 16; ++x) {
+					for (int z = 0; z < 16; ++z) {
+						layerData[x*16+z] = blocks[layer + ( z * 128 + ( x * 128 * 16 ) ) ];
+					}
+				}
 			}
 			
-			loaded = true;
+			loadedLayer = layer;
 		} catch (FileNotFoundException e) {
 			// chunk not generated
 		} catch (IOException e) {
 			// oops, oh well
-		}
-	}
-
-	@SuppressWarnings("unused")
-	private synchronized void genChunk() {
-		byte[] blocks = new byte[16*16*128];
-		for (int i = 0; i < 16*16*128; ++i) {
-			blocks[i] = 0;
-		}
-		Random rand = new Random(System.currentTimeMillis());
-		for (int i = 0; i < 2000; ++i) {
-			blocks[Math.abs(rand.nextInt())%(16*16*128)] = 1;
-		}
-		for (int i = 0; i < 2000; ++i) {
-			blocks[Math.abs(rand.nextInt())%(16*16*128)] = 2;
-		}
-		
-		appendToOctree(blocks);
-		
-		loaded = true;
-	}
-		
-	private synchronized void appendToOctree(byte[] blocks) {
-		int k = 0;
-		for (int x = 0; x < 16; ++x) {
-			for (int z = 0; z < 16; ++z) {
-				for (int y = 0; y < 128; ++y) {
-					byte block = blocks[k++];
-					int type = (int) block & 0xFF;
-					octs[y >>> 4].set(type, x, y%16, z);
-				}
-			}
 		}
 	}
 

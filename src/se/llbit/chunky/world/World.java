@@ -1,6 +1,7 @@
 package se.llbit.chunky.world;
 
 import java.awt.Color;
+import java.awt.Font;
 import java.awt.Graphics;
 import java.awt.GraphicsConfiguration;
 import java.awt.GraphicsEnvironment;
@@ -23,6 +24,12 @@ public class World {
 	private WorldLoader loader;
 	private List<Chunk> loadQueue = new ArrayList<Chunk>();
 	private boolean updated = false;
+	private int currentLayer = 64;
+	private int x0 = 0;
+	private int z0 = 0;
+	private int x1 = 0;
+	private int z1 = 0;
+	private int scale = 16;
 
 	public World() {
 		loadBitmaps();
@@ -35,11 +42,25 @@ public class World {
 		
 		loader = new WorldLoader(this, path);
 		loader.start();
-		map.clear();
+		flushChunkCache();
+	}
+	
+
+	private void renderEmpty(Graphics g, int width, int height) {
+		g.clearRect(0, 0, width, height);
+		g.setFont(new Font("Sans serif", Font.BOLD, 11));
+		g.setColor(Color.black);
+		g.drawString("no world loaded", 20, 20);
 	}
 
-	public void renderTileLayer(Graphics g, int layer, int x0,
+	public void renderTiles(Graphics g, int x0,
 			int z0, int x1, int z1, int width, int height) {
+		
+		if (loader == null) {
+			renderEmpty(g, width, height);
+			return;
+		}
+			
 		int cx0 = x0 / 256;
 		if (x0 < 0)
 			cx0 = (x0 - 255) / 256;
@@ -56,15 +77,21 @@ public class World {
 
 			for (int cz = cz0; cz <= cz1; cz++) {
 				Position pos = new Position(cx, cz);
-				getChunk(pos).renderTileLayer(g, this, layer, cx * 256 - x0,
+				getChunk(pos).renderTileLayer(g, this, currentLayer(), cx * 256 - x0,
 						cz * 256 - z0, width, height);
 			}
 		}
 
 	}
 	
-	public void renderColorLayer(Graphics g, int layer, int x0,
+	public void renderColorLayer(Graphics g, int x0,
 			int z0, int x1, int z1, int width, int height) {
+		
+		if (loader == null) {
+			renderEmpty(g, width, height);
+			return;
+		}
+		
 		int cx0 = x0 / 256;
 		if (x0 < 0)
 			cx0 = (x0 - 255) / 256;
@@ -81,15 +108,21 @@ public class World {
 
 			for (int cz = cz0; cz <= cz1; cz++) {
 				Position pos = new Position(cx, cz);
-				getChunk(pos).renderColorLayer(g, this, layer, cx * 256 - x0,
+				getChunk(pos).renderColorLayer(g, this, currentLayer(), cx * 256 - x0,
 						cz * 256 - z0, width, height);
 			}
 		}
 
 	}
 	
-	public void renderPixelLayer(Graphics g, int layer, int x0,
+	public void renderPixels(Graphics g, int x0,
 			int z0, int x1, int z1, int width, int height) {
+		
+		if (loader == null) {
+			renderEmpty(g, width, height);
+			return;
+		}
+		
 		BufferedImage buf = new BufferedImage(width, height, BufferedImage.TYPE_INT_ARGB);
 		
 		int cx0 = x0 / 16;
@@ -107,7 +140,7 @@ public class World {
 		for (int cx = cx0; cx <= cx1; cx++) {
 			for (int cz = cz0; cz <= cz1; cz++) {
 				Position pos = new Position(cx, cz);
-				getChunk(pos).renderPixelLayer(buf, this, layer, cx * 16- x0,
+				getChunk(pos).renderPixelLayer(buf, this, currentLayer(), cx * 16- x0,
 						cz * 16 - z0, width, height);
 			}
 		}
@@ -198,5 +231,67 @@ public class World {
 		boolean res = updated;
 		updated = false;
 		return res;
+	}
+	
+	public synchronized void setCurrentLayer(int layer) {
+		if (layer != currentLayer) {
+			currentLayer = layer;
+			flushChunkCache();
+			loadVisibleChunks();
+		}
+	}
+
+	private synchronized void loadVisibleChunks() {
+		int cw = 16*scale;
+		int cx0 = x0 / cw;
+		if (x0 < 0)
+			cx0 = (x0 - cw - 1) / cw;
+		int cz0 = z0 / cw;
+		if (z0 < 0)
+			cz0 = (z0 - cw - 1) / cw;
+		int cx1 = x1 / cw;
+		if (x1 < 0)
+			cx1 = (x1 - cw - 1) / cw;
+		int cz1 = z1 / cw;
+		if (z1 < 0)
+			cz1 = (z1 - cw - 1) / cw;
+		for (int cx = cx0; cx <= cx1; cx++) {
+			for (int cz = cz0; cz <= cz1; cz++) {
+				Position pos = new Position(cx, cz);
+				getChunk(pos);
+			}
+		}
+	}
+
+	private synchronized void flushChunkCache() {
+		map.clear();
+	}
+	
+	public synchronized void setView(int x0, int y0, int x1, int y1, int scale) {
+		this.x0 = x0;
+		this.z0 = y0;
+		this.x1 = x1;
+		this.z1 = y1;
+		this.scale  = scale;
+	}
+	
+	public synchronized int getX0() {
+		return x0;
+	}
+	
+	public synchronized int getX1() {
+		return x1;
+	}
+	
+	public synchronized int getZ0() {
+		return z0;
+	}
+	
+	public synchronized int getZ1() {
+		return z1;
+	}
+
+	public synchronized int currentLayer() {
+		return currentLayer;
 	}
 }
