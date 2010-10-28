@@ -44,9 +44,7 @@ public class Octree {
 	public Octree(int levels) {
 		this.levels = levels;
 		root = new OctNode(0);
-		
-		cache = root;
-		cacheLevel = levels;
+		flushCache();
 	}
 	
 	/**
@@ -61,7 +59,7 @@ public class Octree {
 	public void set(int type, int x, int y, int z) {
 		List<OctNode> parents = new ArrayList<OctNode>();
 		OctNode node = root;
-		for (int i = levels; i > 0; --i) {
+		for (int i = levels-1; i >= 0; --i) {
 			parents.add(node);
 
 			if (node.type == type) {
@@ -80,7 +78,7 @@ public class Octree {
 		node.type = type;
 		
 		// apply changes
-		int parentLevel = 1;
+		int parentLevel = 0;
 		for (int i = parents.size()-1; i >= 0; --i, ++parentLevel) {
 			OctNode parent = parents.get(i);
 			
@@ -104,31 +102,34 @@ public class Octree {
 	}
 	
 	public int get(int x, int y, int z) {
-		if ((x >>> cacheLevel) != cx ||
+		if (cache != root && ((x >>> cacheLevel) != cx ||
 				(y >>> cacheLevel) != cy ||
-				(z >>> cacheLevel) != cz)
+				(z >>> cacheLevel) != cz))
 			flushCache();
 		
-		OctNode node = cache;
 		int level = cacheLevel;
 		for (; level >= 0; --level) {
-			if (node.type != -1)
+			if (cache.type != -1)
 				break;
 			
 			int xbit = 0x01 & (x >> level);
 			int ybit = 0x01 & (y >> level);
 			int zbit = 0x01 & (z >> level);
-			node = node.children[(xbit<<2) | (ybit<<1) | zbit];
-			
+			cache = cache.children[(xbit<<2) | (ybit<<1) | zbit];
+			cacheLevel = level;
 		}
-		cache = node;
-		cacheLevel = level;
-		return node.type;
+		cx = x >>> cacheLevel;
+		cy = y >>> cacheLevel;
+		cz = z >>> cacheLevel;
+		return cache.type;
 	}
 	
 	private void flushCache() {
 		cache = root;
-		cacheLevel = levels;
+		cacheLevel = levels-1;
+		cx = 0;
+		cy = 0;
+		cz = 0;
 	}
 
 }

@@ -21,10 +21,10 @@ public class Chunk {
 	
 	public Chunk(String path) {
 		for (int i = 0; i < 8; ++i) {
-			octs[i] = new Octree(5);
+			octs[i] = new Octree(4);
 		}
-		genChunk();
-		//loadChunk(path);
+		//genChunk();
+		loadChunk(path);
 	}
 
 	public void renderTileLayer(Graphics g, World w, int layer, int x0,
@@ -49,7 +49,7 @@ public class Chunk {
 				if (yp1 < 0)
 					continue;
 				
-				int block = octs[y >>> 5].get(x, y%16, z);
+				int block = octs[y >>> 4].get(x, y%16, z);
 				int terrainIndex = Chunky.terrainmap[block];
 				if (terrainIndex < 0)
 					continue;
@@ -80,7 +80,7 @@ public class Chunk {
 				if (yp1 < 0)
 					continue;
 				
-				int block = octs[y >>> 5].get(x, y%16, z);
+				int block = octs[y >>> 4].get(x, y%16, z);
 				int terrainIndex = Chunky.terrainmap[block];
 				if (terrainIndex < 0)
 					continue;
@@ -121,7 +121,7 @@ public class Chunk {
 				if (yp1 < 0)
 					continue;
 				
-				int block = octs[y >>> 5].get(x, y%16, z);
+				int block = octs[y >>> 4].get(x, y%16, z);
 				int terrainIndex = Chunky.terrainmap[block];
 				if (terrainIndex < 0)
 					continue;
@@ -158,7 +158,7 @@ public class Chunk {
 				if (yp >= height)
 					break;
 				
-				int block = octs[y >>> 5].get(x, y%16, z);
+				int block = octs[y >>> 4].get(x, y%16, z);
 				int terrainIndex = Chunky.terrainmap[block];
 				if (terrainIndex < 0)
 					continue;
@@ -183,9 +183,10 @@ public class Chunk {
 			// chunk not generated
 		} catch (IOException e) {
 			// oops, oh well
-		}		
+		}
 	}
 
+	@SuppressWarnings("unused")
 	private void genChunk() {
 		byte[] blocks = new byte[16*16*128];
 		for (int i = 0; i < 16*16*128; ++i) {
@@ -209,7 +210,7 @@ public class Chunk {
 				for (int y = 0; y < 128; ++y) {
 					byte block = blocks[k++];
 					int type = (int) block & 0xFF;
-					octs[y >>> 5].set(type, x, y%16, z);
+					octs[y >>> 4].set(type, x, y%16, z);
 				}
 			}
 		}

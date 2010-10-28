@@ -108,7 +108,7 @@ public class Chunky extends Canvas {
 		int height = getHeight();
 		Graphics g = strategy.getDrawGraphics();
 		if (world != null) {
-			world.renderPixelLayer(g, layer, x0, z0, x0+width, z0+height, width, height);
+			world.renderTileLayer(g, layer, x0, z0, x0+width, z0+height, width, height);
 		} else {
 			drawEmpty(g, width, height);
 		}
