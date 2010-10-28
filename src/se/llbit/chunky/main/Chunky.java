@@ -103,7 +103,7 @@ public class Chunky extends Canvas {
 		int width = getWidth();
 		int height = getHeight();
 		Graphics g = strategy.getDrawGraphics();
-		world.renderTileLayer(g, layer, x0, z0, x0+width, z0+height, width, height);
+		world.renderColorLayer(g, layer, x0, z0, x0+width, z0+height, width, height);
 		g.dispose();
 		strategy.show();
 	}

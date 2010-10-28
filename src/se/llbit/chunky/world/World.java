@@ -9,16 +9,21 @@ import java.awt.Transparency;
 import java.awt.image.BufferedImage;
 import java.io.IOException;
 import java.net.URL;
-import java.util.HashMap;
+import java.util.HashSet;
+import java.util.Set;
 
 import javax.imageio.ImageIO;
+
+import se.llbit.chunky.main.Chunky;
+import se.llbit.chunky.octree.Octree;
 
 public class World {
 
 	public Image[] tiles;
 	public Color[] colors;
-	String worldPath;
-	HashMap<Position, Chunk> map = new HashMap<Position, Chunk>();
+	private String worldPath;
+	private Set<Position> loaded = new HashSet<Position>();
+	public Octree octree = new Octree();
 
 	public World(String path) {
 		worldPath = path;
@@ -43,8 +48,9 @@ public class World {
 
 			for (int cz = cz0; cz <= cz1; cz++) {
 				Position pos = new Position(cx, cz);
-				getChunk(pos).renderTileLayer(g, this, layer, cx * 256 - x0,
-						cz * 256 - z0, width, height);
+				loadChunk(pos);
+				//getChunk(pos).renderTileLayer(g, this, layer, cx * 256 - x0,
+				//		cz * 256 - z0, width, height);
 			}
 		}
 
@@ -68,8 +74,24 @@ public class World {
 
 			for (int cz = cz0; cz <= cz1; cz++) {
 				Position pos = new Position(cx, cz);
-				getChunk(pos).renderColorLayer(g, this, layer, cx * 256 - x0,
-						cz * 256 - z0, width, height);
+				loadChunk(pos);
+				//getChunk(pos).renderColorLayer(g, this, layer, cx * 256 - x0,
+				//		cz * 256 - z0, width, height);
+			}
+		}
+		
+		Octree node = octree;
+		g.clearRect(0, 0, width, height);
+		for (int x = cx0<<4; x < (cx1+1)<<4; ++x) {
+			for (int z = cz0<<4; z < (cz1+1)<<4; ++z) {
+				node = node.find(x, layer, z);
+				int index = Chunky.terrainmap[node.type];
+				if (index >= 0) {
+					g.setColor(colors[index]);
+					g.fillRect((node.x0<<4)-x0, (node.z0<<4)-z0, 1<<(node.level+4), 1<<(node.level+4));
+				}
+				g.setColor(Color.black);
+				g.drawRect((node.x0<<4)-x0, (node.z0<<4)-z0, 1<<(node.level+4), 1<<(node.level+4));
 			}
 		}
 
@@ -77,7 +99,6 @@ public class World {
 	
 	public void renderPixelLayer(Graphics g, int layer, int x0,
 			int z0, int x1, int z1, int width, int height) {
-		BufferedImage buf = new BufferedImage(width, height, BufferedImage.TYPE_INT_ARGB);
 		
 		int cx0 = x0 / 16;
 		if (x0 < 0)
@@ -94,26 +115,35 @@ public class World {
 		for (int cx = cx0; cx <= cx1; cx++) {
 			for (int cz = cz0; cz <= cz1; cz++) {
 				Position pos = new Position(cx, cz);
-				getChunk(pos).renderPixelLayer(buf, this, layer, cx * 16- x0,
-						cz * 16 - z0, width, height);
+				loadChunk(pos);
+				//getChunk(pos).renderPixelLayer(buf, this, layer, cx * 16- x0,
+				//		cz * 16 - z0, width, height);
 			}
 		}
 		
+		Octree node = octree;
 		g.clearRect(0, 0, width, height);
-		g.drawImage(buf, 0, 0, null);
+		for (int x = x0; x < x1; ++x) {
+			for (int z = z0; z < z1; ++z) {
+				node = node.find(x, layer, z);
+				int index = Chunky.terrainmap[node.type];
+				if (index >= 0) {
+					g.setColor(colors[index]);
+					g.fillRect((node.x0-x0)<<4, (node.z0-z0)<<4, 1<<(node.level+4), 1<<(node.level+4));
+					g.setColor(Color.black);
+					g.drawRect((node.x0-x0)<<4, (node.z0-z0)<<4, 1<<(node.level+4), 1<<(node.level+4));
+				}
+			}
+		}
 
 	}
 
-	private Chunk getChunk(Position pos) {
-		if (map.containsKey(pos))
-			return map.get(pos);
-		return loadChunk(pos);
-	}
-
-	private Chunk loadChunk(Position pos) {
-		Chunk chunk = new Chunk(worldPath + pos.getPosPathPart());
-		map.put(pos, chunk);
-		return chunk;
+	private void loadChunk(Position pos) {
+		if (loaded.contains(pos))
+			return;
+		Chunk.loadChunk(this, worldPath+pos.getPosPathPart(), pos.x*16, pos.z*16);
+		loaded.add(pos);
+		System.out.println("chunks loaded: "+loaded.size());
 	}
 
 	private void loadBitmaps() {

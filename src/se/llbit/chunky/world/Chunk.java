@@ -10,36 +10,25 @@ import java.io.IOException;
 import java.util.zip.GZIPInputStream;
 
 import se.llbit.chunky.main.Chunky;
+import se.llbit.chunky.octree.Octree;
 import se.llbit.nbt.AnyTag;
 import se.llbit.nbt.NamedTag;
 
 public class Chunk {
-	boolean loaded = false;
-	byte[] blocks;
-
+	
+	Octree octs[] = new Octree[8];
+	
 	public Chunk(String path) {
-		try {
-			DataInputStream in = new DataInputStream(new GZIPInputStream(
-					new FileInputStream(path)));
-			AnyTag tag = NamedTag.read(in);
-			Object blocks = tag.unpack().get("Level").get("Blocks").payload();
-			if (blocks instanceof byte[]) {
-				this.blocks = (byte[]) blocks;
-				loaded = true;
-			}
-		} catch (FileNotFoundException e) {
-			//System.err.println("could not find chunk " + path);
-		} catch (IOException e) {
+		for (int i = 0; i < 8; ++i) {
+			octs[i] = new Octree(15);
 		}
+		loadChunk(path);
 	}
 
-	public void renderTileLayer(Graphics g, World w, int layer, int x0,
+	public void renderTileLayer(Graphics g, World w, byte[] blocks, int layer, int x0,
 			int z0, int width, int height) {
 		g.clearRect(Math.max(0, x0), Math.max(0, z0),
 				Math.min(width, x0 + 256), Math.min(height, z0 + 256));
-
-		if (!loaded)
-			return;
 
 		int y = layer;
 		for (int x = 0; x < 16; ++x) {
@@ -66,13 +55,11 @@ public class Chunk {
 				g.drawImage(w.tiles[terrainIndex], xp0, yp0, null);
 			}
 		}
-		renderBorderLayer(g, w, layer, x0, z0, width, height);
+		renderBorderLayer(g, w, blocks, layer, x0, z0, width, height);
 	}
 	
-	public void renderBorderLayer(Graphics g, World w, int layer, int x0,
+	public void renderBorderLayer(Graphics g, World w, byte[] blocks, int layer, int x0,
 			int z0, int width, int height) {
-		if (!loaded)
-			return;
 
 		int y = layer;
 		for (int x = 0; x < 16; ++x) {
@@ -110,13 +97,10 @@ public class Chunk {
 		}
 	}
 	
-	public void renderColorLayer(Graphics g, World w, int layer, int x0,
+	public void renderColorLayer(Graphics g, World w, byte[] blocks, int layer, int x0,
 			int z0, int width, int height) {
 		g.clearRect(Math.max(0, x0), Math.max(0, z0),
 				Math.min(width, x0 + 256), Math.min(height, z0 + 256));
-
-		if (!loaded)
-			return;
 
 		int y = layer;
 		for (int x = 0; x < 16; ++x) {
@@ -154,11 +138,8 @@ public class Chunk {
 		}
 	}
 
-	public void renderPixelLayer(BufferedImage buf, World w, int layer, int x0,
+	public void renderPixelLayer(BufferedImage buf, World w, byte[] blocks, int layer, int x0,
 			int z0, int width, int height) {
-
-		if (!loaded)
-			return;
 
 		int y = layer;
 		for (int x = 0; x < 16; ++x) {
@@ -181,6 +162,37 @@ public class Chunk {
 					continue;
 				
 				buf.setRGB(xp, yp, w.colors[terrainIndex].getRGB());
+			}
+		}
+	}
+
+	private void loadChunk(String path) {
+		try {
+			DataInputStream in = new DataInputStream(new GZIPInputStream(
+					new FileInputStream(path)));
+			AnyTag tag = NamedTag.read(in);
+			Object blockData = tag.unpack().get("Level").get("Blocks").payload();
+			if (blockData instanceof byte[]) {
+				byte[] blocks = (byte[]) blockData;
+				
+				appendToOctree(blocks);
+			}
+		} catch (FileNotFoundException e) {
+			// chunk not generated
+		} catch (IOException e) {
+			// oops, oh well
+		}		
+	}
+
+	private void appendToOctree(byte[] blocks) {
+		int k = 0;
+		for (int x = 0; x < 16; ++x) {
+			for (int z = 0; z < 16; ++z) {
+				for (int y = 0; y < 128; ++y) {
+					byte block = blocks[k++];
+					int type = (int) block & 0xFF;
+					octs[y >>> 5].set(type, x, y%16, z);
+				}
 			}
 		}
 	}

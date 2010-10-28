@@ -31,8 +31,8 @@
 	</target>
 
 	<target name="archive">
-		<jar destfile="Chunky.jar">
-			<fileset dir="." includes="*.png" />
+		<jar destfile="Chunky.OCT.jar">
+			<fileset dir="bin" includes="*.png" />
 			<fileset dir="bin" includes="**/*.class" />
 			<manifest>
 				<attribute name="Main-Class" value="se.llbit.chunky.main.Chunky" />
