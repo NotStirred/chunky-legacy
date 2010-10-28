@@ -57,6 +57,8 @@ public class Chunky extends Canvas {
 	private World world = new World();
 	public JFrame frame;
 
+	private Minimap minimap;
+
 	public Chunky() {
 		frame = new JFrame("Chunky");
 		Container panel = frame.getContentPane();
@@ -65,6 +67,7 @@ public class Chunky extends Canvas {
 		gbc.fill = GridBagConstraints.HORIZONTAL | GridBagConstraints.VERTICAL;
 		gbc.weightx = 5;
 		gbc.weighty = 1;
+		gbc.gridheight = 2;
 		gbc.gridx = 0;
 		gbc.gridy = 0;
 		setPreferredSize(new Dimension(800, 600));
@@ -74,8 +77,19 @@ public class Chunky extends Canvas {
 		gbc.fill = 0;
 		gbc.weightx = 1;
 		gbc.weighty = 1;
+		gbc.gridheight = 1;
 		gbc.gridx = 1;
+		minimap = new Minimap(world);
+		panel.add(minimap, gbc);
+		
+		gbc.fill = 0;
+		gbc.weightx = 1;
+		gbc.weighty = 1;
+		gbc.gridheight = 1;
+		gbc.gridx = 1;
+		gbc.gridy = 1;
 		panel.add(new Controls(this), gbc);
+		
 		frame.pack();
 		
 		URL url = getClass().getResource("/chunky.png");
@@ -91,6 +105,8 @@ public class Chunky extends Canvas {
 		createBufferStrategy(2);
 		strategy = getBufferStrategy();
 		requestFocus();
+		
+		minimap.init();
 		
 		MyListener listener = new MyListener();
 		frame.addComponentListener(listener);
@@ -141,6 +157,7 @@ public class Chunky extends Canvas {
 		}
 		g.dispose();
 		strategy.show();
+		minimap.refresh(x0, z0);
 	}
 
 	public class MyListener implements MouseListener, MouseMotionListener, ComponentListener, MouseWheelListener {
