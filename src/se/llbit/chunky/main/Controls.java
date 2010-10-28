@@ -1,6 +1,5 @@
 package se.llbit.chunky.main;
 
-import java.awt.FileDialog;
 import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
 
