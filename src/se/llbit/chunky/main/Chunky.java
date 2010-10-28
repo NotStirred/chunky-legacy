@@ -44,11 +44,12 @@ public class Chunky extends Canvas {
 	/*F*/	  -1,   -1,   -1,   -1,   -1,   -1,   -1,   -1,   -1,   -1,   -1,   -1,   -1,   -1,   -1,   -1
 	};
 	private BufferStrategy strategy;
-	private World world;
 	private int layer = 11;
 	private int x0 = 0;
 	private int z0 = 0;
+	private World world = new World();
 	public JFrame frame;
+	private boolean worldLoaded = false;
 
 	public Chunky() {
 		frame = new JFrame("Chunky");
@@ -81,8 +82,9 @@ public class Chunky extends Canvas {
 		setBackground(Color.white);
 	}
 	
-	public void loadWorld() {
-		world = new World(System.getProperty("user.home")+"\\AppData\\Roaming\\.minecraft\\saves\\World1");
+	public void loadWorld(String path) {
+		world.loadWorld(path);
+		worldLoaded = true;
 		refresh();
 	}
 
@@ -95,19 +97,19 @@ public class Chunky extends Canvas {
 	private void loop() {
 		try {
 			while (true) {
-				//refresh();
-				//layer = (layer+1)%128;
-				Thread.sleep(1000);
+				if (world.updated())
+					refresh();
+				Thread.sleep(500);
 			}
 		} catch (InterruptedException e) {
 		}
 	}
 
-	private synchronized void refresh() {
+	public synchronized void refresh() {
 		int width = getWidth();
 		int height = getHeight();
 		Graphics g = strategy.getDrawGraphics();
-		if (world != null) {
+		if (worldLoaded) {
 			world.renderTileLayer(g, layer, x0, z0, x0+width, z0+height, width, height);
 		} else {
 			drawEmpty(g, width, height);

@@ -24,7 +24,7 @@ public class Controls extends JPanel {
 				fileChooser.setFileSelectionMode(JFileChooser.DIRECTORIES_ONLY);
 				int result = fileChooser.showOpenDialog(parent.frame);
 				if (result == JFileChooser.APPROVE_OPTION) {
-					parent.loadWorld();
+					parent.loadWorld(fileChooser.getSelectedFile().getAbsolutePath());
 				}
 			}
 		});

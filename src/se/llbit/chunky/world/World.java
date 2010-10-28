@@ -9,7 +9,9 @@ import java.awt.Transparency;
 import java.awt.image.BufferedImage;
 import java.io.IOException;
 import java.net.URL;
+import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.List;
 
 import javax.imageio.ImageIO;
 
@@ -17,13 +19,23 @@ public class World {
 
 	public Image[] tiles;
 	public Color[] colors;
-	private String worldPath;
 	private HashMap<Position, Chunk> map = new HashMap<Position, Chunk>();
-	private int nloaded = 0;
+	private WorldLoader loader;
+	private List<Chunk> loadQueue = new ArrayList<Chunk>();
+	private boolean updated = false;
 
-	public World(String path) {
-		worldPath = path;
+	public World() {
 		loadBitmaps();
+	}
+	
+	public void loadWorld(String path) {
+		if (loader != null) {
+			loader.interrupt();
+		}
+		
+		loader = new WorldLoader(this, path);
+		loader.start();
+		map.clear();
 	}
 
 	public void renderTileLayer(Graphics g, int layer, int x0,
@@ -104,17 +116,25 @@ public class World {
 		g.drawImage(buf, 0, 0, null);
 
 	}
+	
+	public synchronized Chunk getNextFromLoadQueue() throws InterruptedException {
+		while (loadQueue.isEmpty())
+			wait();
+		
+		return loadQueue.remove(0);
+	}
 
-	private Chunk getChunk(Position pos) {
+	private synchronized Chunk getChunk(Position pos) {
 		if (map.containsKey(pos))
 			return map.get(pos);
 		return loadChunk(pos);
 	}
 
-	private Chunk loadChunk(Position pos) {
-		Chunk chunk = new Chunk(worldPath + pos.getPosPathPart());
+	private synchronized Chunk loadChunk(Position pos) {
+		Chunk chunk = new Chunk(pos);
+		loadQueue.add(chunk);
+		notifyAll();
 		map.put(pos, chunk);
-		System.out.println("loaded chunks: "+(++nloaded));
 		return chunk;
 	}
 
@@ -168,5 +188,15 @@ public class World {
 			System.exit(1);
 		}
 
+	}
+
+	public synchronized void setUpdated() {
+		updated  = true;
+	}
+	
+	public synchronized boolean updated() {
+		boolean res = updated;
+		updated = false;
+		return res;
 	}
 }

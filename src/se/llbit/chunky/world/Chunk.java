@@ -17,20 +17,24 @@ import se.llbit.nbt.NamedTag;
 
 public class Chunk {
 	
-	Octree octs[] = new Octree[8];
+	private Position pos;
+	private Octree octs[] = new Octree[8];
+	private boolean loaded = false;
 	
-	public Chunk(String path) {
+	public Chunk(Position pos) {
 		for (int i = 0; i < 8; ++i) {
 			octs[i] = new Octree(4);
 		}
-		//genChunk();
-		loadChunk(path);
+		this.pos = pos;
 	}
 
-	public void renderTileLayer(Graphics g, World w, int layer, int x0,
+	public synchronized void renderTileLayer(Graphics g, World w, int layer, int x0,
 			int z0, int width, int height) {
 		g.clearRect(Math.max(0, x0), Math.max(0, z0),
 				Math.min(width, x0 + 256), Math.min(height, z0 + 256));
+		
+		if (!loaded)
+			return;
 
 		int y = layer;
 		for (int x = 0; x < 16; ++x) {
@@ -60,9 +64,12 @@ public class Chunk {
 		renderBorderLayer(g, w, layer, x0, z0, width, height);
 	}
 	
-	public void renderBorderLayer(Graphics g, World w, int layer, int x0,
+	public synchronized void renderBorderLayer(Graphics g, World w, int layer, int x0,
 			int z0, int width, int height) {
 
+		if (!loaded)
+			return;
+		
 		int y = layer;
 		for (int x = 0; x < 16; ++x) {
 			int xp0 = x0+x*16;
@@ -99,11 +106,14 @@ public class Chunk {
 		}
 	}
 	
-	public void renderColorLayer(Graphics g, World w, int layer, int x0,
+	public synchronized void renderColorLayer(Graphics g, World w, int layer, int x0,
 			int z0, int width, int height) {
 		g.clearRect(Math.max(0, x0), Math.max(0, z0),
 				Math.min(width, x0 + 256), Math.min(height, z0 + 256));
 
+		if (!loaded)
+			return;
+		
 		int y = layer;
 		for (int x = 0; x < 16; ++x) {
 			int xp0 = x0+x*16;
@@ -140,9 +150,12 @@ public class Chunk {
 		}
 	}
 
-	public void renderPixelLayer(BufferedImage buf, World w, int layer, int x0,
+	public synchronized void renderPixelLayer(BufferedImage buf, World w, int layer, int x0,
 			int z0, int width, int height) {
 
+		if (!loaded)
+			return;
+		
 		int y = layer;
 		for (int x = 0; x < 16; ++x) {
 			int xp = x0+x;
@@ -168,10 +181,10 @@ public class Chunk {
 		}
 	}
 
-	private void loadChunk(String path) {
+	public synchronized void loadChunk(String worldPath) {
 		try {
 			DataInputStream in = new DataInputStream(new GZIPInputStream(
-					new FileInputStream(path)));
+					new FileInputStream(worldPath+pos.getPosPathPart())));
 			AnyTag tag = NamedTag.read(in);
 			Object blockData = tag.unpack().get("Level").get("Blocks").payload();
 			if (blockData instanceof byte[]) {
@@ -179,6 +192,8 @@ public class Chunk {
 				
 				appendToOctree(blocks);
 			}
+			
+			loaded = true;
 		} catch (FileNotFoundException e) {
 			// chunk not generated
 		} catch (IOException e) {
@@ -187,7 +202,7 @@ public class Chunk {
 	}
 
 	@SuppressWarnings("unused")
-	private void genChunk() {
+	private synchronized void genChunk() {
 		byte[] blocks = new byte[16*16*128];
 		for (int i = 0; i < 16*16*128; ++i) {
 			blocks[i] = 0;
@@ -201,9 +216,11 @@ public class Chunk {
 		}
 		
 		appendToOctree(blocks);
+		
+		loaded = true;
 	}
 		
-	private void appendToOctree(byte[] blocks) {
+	private synchronized void appendToOctree(byte[] blocks) {
 		int k = 0;
 		for (int x = 0; x < 16; ++x) {
 			for (int z = 0; z < 16; ++z) {
