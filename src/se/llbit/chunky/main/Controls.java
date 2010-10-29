@@ -36,39 +36,23 @@ public class Controls extends JPanel {
 			}
 		});
 		
-		JRadioButton pixelMode = new JRadioButton("pixels");
-		pixelMode.addActionListener(new ActionListener() {
-			@Override
-			public void actionPerformed(ActionEvent arg0) {
-				parent.setMode(Chunky.RENDER_PIXELS);
-			}
-		});
-		
-		JRadioButton colorMode = new JRadioButton("colors");
-		colorMode.addActionListener(new ActionListener() {
-			@Override
-			public void actionPerformed(ActionEvent arg0) {
-				parent.setMode(Chunky.RENDER_COLORS);
-			}
-		});
-		
-		JRadioButton tileMode = new JRadioButton("tiles");
-		tileMode.addActionListener(new ActionListener() {
-			@Override
-			public void actionPerformed(ActionEvent arg0) {
-				parent.setMode(Chunky.RENDER_TILES);
-			}
-		});
-		
-		JRadioButton mapMode = new JRadioButton("map");
+		JRadioButton mapMode = new JRadioButton("slice");
 		mapMode.addActionListener(new ActionListener() {
+			@Override
+			public void actionPerformed(ActionEvent arg0) {
+				parent.setMode(Chunky.RENDER_SLICE);
+			}
+		});
+		
+		JRadioButton sliceMode = new JRadioButton("map");
+		sliceMode.addActionListener(new ActionListener() {
 			@Override
 			public void actionPerformed(ActionEvent arg0) {
 				parent.setMode(Chunky.RENDER_MAP);
 			}
 		});
 		
-		tileMode.setSelected(true);
+		mapMode.setSelected(true);
 		
 		JSlider scaleSlider = new JSlider(1, 16, Chunky.DEFAULT_SCALE);
 		scaleSlider.addChangeListener(new ChangeListener() {
@@ -80,15 +64,11 @@ public class Controls extends JPanel {
 		});
 		
 		ButtonGroup group = new ButtonGroup();
-		group.add(pixelMode);
-		group.add(colorMode);
-		group.add(tileMode);
 		group.add(mapMode);
+		group.add(sliceMode);
 		
 		add(loadBtn);
-		add(tileMode);
-		add(colorMode);
-		add(pixelMode);
+		add(sliceMode);
 		add(mapMode);
 		add(scaleSlider);
 	}

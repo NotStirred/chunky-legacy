@@ -44,14 +44,12 @@ public class Chunky extends Canvas {
 	/*F*/	  -1,   -1,   -1,   -1,   -1,   -1,   -1,   -1,   -1,   -1,   -1,   -1,   -1,   -1,   -1,   -1
 	};
 	
-	public static final int RENDER_PIXELS = 0;
-	public static final int RENDER_COLORS = 1;
-	public static final int RENDER_TILES = 2;
-	public static final int RENDER_MAP = 3;
+	public static final int RENDER_SLICE = 0;
+	public static final int RENDER_MAP = 1;
 	
 	public static final int DEFAULT_SCALE = 8;
 	
-	private int rendermode = RENDER_TILES;
+	private int rendermode = RENDER_SLICE;
 	
 	private BufferStrategy strategy;
 	private int layer = 11;
@@ -167,23 +165,15 @@ public class Chunky extends Canvas {
 		int height = getHeight();
 		double mw = width/(double)(16*scale*2);
 		double mh = height/(double)(16*scale*2);
-		int _x0 = (int)(x0 - mw);
-		int _x1 = (int)(x0 + mw);
-		int _z0 = (int)(z0 - mh);
-		int _z1 = (int)(z0 + mh);
 		Graphics g = strategy.getDrawGraphics();
-		if (rendermode == RENDER_PIXELS) {
-			world.renderPixels(g, _x0, _z0, _x1, _z1, width, height);
-		} else if (rendermode == RENDER_COLORS) {
-			world.renderColors(g, _x0, _z0, _x1, _z1, width, height);
-		} else if (rendermode == RENDER_TILES) {
-			world.renderTiles(g, x0 - mw, z0 - mh, x0 + mw, z0 + mh, width, height);
+		if (rendermode == RENDER_SLICE) {
+			world.renderSlice(g, x0-mw, z0-mh, x0+mw, z0+mh, scale, width, height);
 		} else if (rendermode == RENDER_MAP) {
-			world.renderMap(g, _x0, _z0, _x1, _z1, width, height);
+			//world.renderMap(g, x0-mw, z0-mh, x0+mw, z0+mh, scale, width, height);
 		}
 		g.dispose();
 		strategy.show();
-		minimap.refresh((int)x0, (int)z0);
+		minimap.refresh(x0, z0);
 	}
 
 	public class MyListener implements MouseListener, MouseMotionListener, ComponentListener, MouseWheelListener {
@@ -253,6 +243,7 @@ public class Chunky extends Canvas {
 			layer = Math.min(127, layer);
 			layer = Math.max(0, layer);
 			world.setCurrentLayer(layer);
+			updateView();
 			refresh();
 		}
 	}

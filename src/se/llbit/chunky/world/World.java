@@ -25,11 +25,6 @@ public class World {
 	private List<Chunk> loadQueue = new ArrayList<Chunk>();
 	private boolean updated = false;
 	private int currentLayer = 64;
-	private double x0 = 0;
-	private double z0 = 0;
-	private double x1 = 0;
-	private double z1 = 0;
-	private int scale = 16;
 
 	public World() {
 		loadBitmaps();
@@ -54,8 +49,8 @@ public class World {
 		g.drawString("no world loaded", 20, 20);
 	}
 
-	public void renderTiles(Graphics g, double x0,
-			double z0, double x1, double z1, int width, int height) {
+	public void renderSlice(Graphics g, double x0,
+			double z0, double x1, double z1, int scale, int width, int height) {
 		
 		if (loader == null) {
 			renderEmpty(g, width, height);
@@ -63,73 +58,48 @@ public class World {
 		}
 		
 		g.clearRect(0, 0, width, height);
-		
-		for (int cx = (int)Math.floor(x0); cx <= (int)Math.ceil(x1); cx++) {
-			for (int cz = (int)Math.floor(z0); cz <= (int)Math.ceil(z1); cz++) {
-				Position pos = new Position(cx, cz);
-				getChunk(pos).renderTileLayer(g, this, currentLayer(), cx - x0,
-						cz - z0, width, height, getScale());
-			}
-		}
 
-	}
-	
-	public void renderColors(Graphics g, int x0,
-			int z0, int x1, int z1, int width, int height) {
-		
-		if (loader == null) {
-			renderEmpty(g, width, height);
-			return;
-		}
-		
-		int cw = scale*16;
-		for (int cx = x0; cx <= x1; cx++) {
-			for (int cz = z0; cz <= z1; cz++) {
-				Position pos = new Position(cx, cz);
-				getChunk(pos).renderColorLayer(g, this, currentLayer(), cx * cw - x0,
-						cz * cw - z0, width, height, getScale());
-			}
-		}
+		if (scale == 1) {
 
-	}
-	
-	public void renderPixels(Graphics g, int x0,
-			int z0, int x1, int z1, int width, int height) {
-		
-		if (loader == null) {
-			renderEmpty(g, width, height);
-			return;
-		}
-		
-		BufferedImage buf = new BufferedImage(width, height, BufferedImage.TYPE_INT_ARGB);
-		
-		int cx0 = x0 / 16;
-		if (x0 < 0)
-			cx0 = (x0 - 15) / 16;
-		int cz0 = z0 / 16;
-		if (z0 < 0)
-			cz0 = (z0 - 15) / 16;
-		int cx1 = x1 / 16;
-		if (x1 < 0)
-			cx1 = (x1 - 15) / 16;
-		int cz1 = z1 / 16;
-		if (z1 < 0)
-			cz1 = (z1 - 15) / 16;
-		for (int cx = cx0; cx <= cx1; cx++) {
-			for (int cz = cz0; cz <= cz1; cz++) {
-				Position pos = new Position(cx, cz);
-				getChunk(pos).renderPixelLayer(buf, this, currentLayer(), cx * 16- x0,
-						cz * 16 - z0, width, height);
+			// render pixels
+			BufferedImage buf = new BufferedImage(width, height, BufferedImage.TYPE_INT_ARGB);
+			for (int cx = (int)Math.floor(x0); cx < (int)Math.ceil(x1); cx++) {
+				for (int cz = (int)Math.floor(z0); cz < (int)Math.ceil(z1); cz++) {
+					Position pos = new Position(cx, cz);
+					getChunk(pos).renderPixelLayer(buf, this, currentLayer(),
+							cx - x0, cz - z0, width, height);
+				}
+			}
+			g.drawImage(buf, 0, 0, null);
+
+		} else if (scale < 12) {
+			
+			// render colors
+			for (int cx = (int)Math.floor(x0); cx <= (int)Math.ceil(x1); cx++) {
+				for (int cz = (int)Math.floor(z0); cz <= (int)Math.ceil(z1); cz++) {
+					Position pos = new Position(cx, cz);
+					getChunk(pos).renderColorLayer(g, this, currentLayer(), cx - x0,
+							cz - z0, width, height, scale);
+				}
+			}
+
+		} else {
+
+			// render tiles
+			for (int cx = (int)Math.floor(x0); cx <= (int)Math.ceil(x1); cx++) {
+				for (int cz = (int)Math.floor(z0); cz <= (int)Math.ceil(z1); cz++) {
+					Position pos = new Position(cx, cz);
+					getChunk(pos).renderTileLayer(g, this, currentLayer(), cx - x0,
+							cz - z0, width, height, scale);
+				}
 			}
 		}
-		
-		g.clearRect(0, 0, width, height);
-		g.drawImage(buf, 0, 0, null);
 
 	}
 	
 	public void renderMap(Graphics g, int x0,
-			int z0, int x1, int z1, int width, int height) {
+			int z0, int x1, int z1, int scale,
+			int width, int height) {
 		
 		if (loader == null) {
 			renderEmpty(g, width, height);
@@ -259,11 +229,10 @@ public class World {
 		if (layer != currentLayer) {
 			currentLayer = layer;
 			flushChunkCaches();
-			loadVisibleChunks();
 		}
 	}
 
-	private synchronized void loadVisibleChunks() {
+	private synchronized void loadVisibleChunks(double x0, double z0, double x1, double z1, int scale) {
 		for (int cx = (int)Math.floor(x0); cx <= (int)Math.ceil(x1); cx++) {
 			for (int cz = (int)Math.floor(z0); cz <= (int)Math.ceil(z1); cz++) {
 				updateChunk(new Position(cx, cz));
@@ -278,37 +247,11 @@ public class World {
 		}
 	}
 	
-	public synchronized void setView(double x0, double y0, double x1, double y1, int scale) {
-		this.x0 = x0;
-		this.z0 = y0;
-		this.x1 = x1;
-		this.z1 = y1;
-		this.scale  = scale;
-		
+	public synchronized void setView(double x0, double z0, double x1, double z1, int scale) {
 		if (loader != null)
-			loadVisibleChunks();
+			loadVisibleChunks(x0, z0, x1, z1, scale);
 	}
 	
-	public synchronized double getX0() {
-		return x0;
-	}
-	
-	public synchronized double getX1() {
-		return x1;
-	}
-	
-	public synchronized double getZ0() {
-		return z0;
-	}
-	
-	public synchronized double getZ1() {
-		return z1;
-	}
-	
-	public synchronized int getScale() {
-		return scale;
-	}
-
 	public synchronized int currentLayer() {
 		return currentLayer;
 	}

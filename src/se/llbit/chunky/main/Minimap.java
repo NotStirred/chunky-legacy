@@ -25,11 +25,12 @@ public class Minimap extends Canvas {
 		strategy = getBufferStrategy();
 	}
 	
-	public void refresh(int x0, int z0) {
+	public void refresh(double x0, double z0) {
 		int width = getWidth()/2;
 		int height = getHeight()/2;
 		Graphics g = strategy.getDrawGraphics();
-		world.renderMap(g, x0-width, z0-height, x0+width, z0+height, width, height);
+		g.clearRect(0, 0, width, height);
+		//world.renderMap(g, x0-width, z0-height, x0+width, z0+height, 1, width, height);
 		g.dispose();
 		strategy.show();
 	}
