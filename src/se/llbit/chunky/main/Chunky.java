@@ -67,7 +67,7 @@ public class Chunky extends Canvas {
 	private Controls controls;
 
 	public Chunky() {
-		frame = new JFrame(Messages.getString("Chunky.appname")+Messages.getString("Chunky.versionstring")); //$NON-NLS-1$ //$NON-NLS-2$
+		frame = new JFrame(Messages.getString("Chunky.appname")+" "+Messages.getString("Chunky.versionstring")); //$NON-NLS-1$ //$NON-NLS-2$
 		Container panel = frame.getContentPane();
 		panel.setLayout(new GridBagLayout());
 		GridBagConstraints gbc = new GridBagConstraints();
