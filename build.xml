@@ -34,6 +34,7 @@
 		<jar destfile="Chunky.jar">
 			<fileset dir="bin" includes="*.png" />
 			<fileset dir="bin" includes="**/*.class" />
+			<fileset dir="bin" includes="**/*.properties" />
 			<manifest>
 				<attribute name="Main-Class" value="se.llbit.chunky.main.Chunky" />
 			</manifest>
