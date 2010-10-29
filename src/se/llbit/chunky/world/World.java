@@ -61,25 +61,27 @@ public class World {
 			renderEmpty(g, width, height);
 			return;
 		}
-			
-		int cx0 = x0 / 256;
+		
+		int cw = scale*16;
+		
+		int cx0 = x0 / cw;
 		if (x0 < 0)
-			cx0 = (x0 - 255) / 256;
-		int cz0 = z0 / 256;
+			cx0 = (x0 - cw - 1) / cw;
+		int cz0 = z0 / cw;
 		if (z0 < 0)
-			cz0 = (z0 - 255) / 256;
-		int cx1 = x1 / 256;
+			cz0 = (z0 - cw - 1) / cw;
+		int cx1 = x1 / cw;
 		if (x1 < 0)
-			cx1 = (x1 - 255) / 256;
-		int cz1 = z1 / 256;
+			cx1 = (x1 - cw - 1) / cw;
+		int cz1 = z1 / cw;
 		if (z1 < 0)
-			cz1 = (z1 - 255) / 256;
+			cz1 = (z1 - cw - 1) / cw;
 		for (int cx = cx0; cx <= cx1; cx++) {
 
 			for (int cz = cz0; cz <= cz1; cz++) {
 				Position pos = new Position(cx, cz);
-				getChunk(pos).renderTileLayer(g, this, currentLayer(), cx * 256 - x0,
-						cz * 256 - z0, width, height);
+				getChunk(pos).renderTileLayer(g, this, currentLayer(), cx * cw - x0,
+						cz * cw - z0, width, height, getScale());
 			}
 		}
 
@@ -93,24 +95,26 @@ public class World {
 			return;
 		}
 		
-		int cx0 = x0 / 256;
+		int cw = scale*16;
+		
+		int cx0 = x0 / cw;
 		if (x0 < 0)
-			cx0 = (x0 - 255) / 256;
-		int cz0 = z0 / 256;
+			cx0 = (x0 - cw - 1) / cw;
+		int cz0 = z0 / cw;
 		if (z0 < 0)
-			cz0 = (z0 - 255) / 256;
-		int cx1 = x1 / 256;
+			cz0 = (z0 - cw - 1) / cw;
+		int cx1 = x1 / cw;
 		if (x1 < 0)
-			cx1 = (x1 - 255) / 256;
-		int cz1 = z1 / 256;
+			cx1 = (x1 - cw - 1) / cw;
+		int cz1 = z1 / cw;
 		if (z1 < 0)
-			cz1 = (z1 - 255) / 256;
+			cz1 = (z1 - cw - 1) / cw;
 		for (int cx = cx0; cx <= cx1; cx++) {
 
 			for (int cz = cz0; cz <= cz1; cz++) {
 				Position pos = new Position(cx, cz);
-				getChunk(pos).renderColorLayer(g, this, currentLayer(), cx * 256 - x0,
-						cz * 256 - z0, width, height);
+				getChunk(pos).renderColorLayer(g, this, currentLayer(), cx * cw - x0,
+						cz * cw - z0, width, height, getScale());
 			}
 		}
 
@@ -339,6 +343,10 @@ public class World {
 	
 	public synchronized int getZ1() {
 		return z1;
+	}
+	
+	public synchronized int getScale() {
+		return scale;
 	}
 
 	public synchronized int currentLayer() {

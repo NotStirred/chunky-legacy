@@ -44,10 +44,12 @@ public class Chunky extends Canvas {
 	/*F*/	  -1,   -1,   -1,   -1,   -1,   -1,   -1,   -1,   -1,   -1,   -1,   -1,   -1,   -1,   -1,   -1
 	};
 	
-	protected static final int RENDER_PIXELS = 0;
-	protected static final int RENDER_COLORS = 1;
-	protected static final int RENDER_TILES = 2;
-	protected static final int RENDER_MAP = 3;
+	public static final int RENDER_PIXELS = 0;
+	public static final int RENDER_COLORS = 1;
+	public static final int RENDER_TILES = 2;
+	public static final int RENDER_MAP = 3;
+	
+	public static final int DEFAULT_SCALE = 8;
 	
 	private int rendermode = RENDER_TILES;
 	
@@ -59,6 +61,8 @@ public class Chunky extends Canvas {
 	public JFrame frame;
 
 	private Minimap minimap;
+
+	private int scale = DEFAULT_SCALE;
 
 	public Chunky() {
 		frame = new JFrame("Chunky");
@@ -124,11 +128,12 @@ public class Chunky extends Canvas {
 		refresh();
 	}
 	
+	public synchronized int getScale() {
+		return scale;
+	}
+	
 	public synchronized void updateView() {
-		int scale = 16;
-		if (rendermode == RENDER_PIXELS || rendermode == RENDER_MAP)
-			scale = 1;
-		world.setView(x0, z0, x0+getWidth(), z0+getHeight(), scale);
+		world.setView(x0, z0, x0+getWidth(), z0+getHeight(), getScale());
 	}
 
 	public static void main(String[] args) {
@@ -239,6 +244,12 @@ public class Chunky extends Canvas {
 
 	public synchronized void setMode(int mode) {
 		rendermode = mode;
+		updateView();
+		refresh();
+	}
+
+	public synchronized void setScale(int value) {
+		scale  = value;
 		updateView();
 		refresh();
 	}

@@ -10,6 +10,9 @@ import javax.swing.JButton;
 import javax.swing.JFileChooser;
 import javax.swing.JPanel;
 import javax.swing.JRadioButton;
+import javax.swing.JSlider;
+import javax.swing.event.ChangeEvent;
+import javax.swing.event.ChangeListener;
 
 @SuppressWarnings("serial")
 public class Controls extends JPanel {
@@ -18,7 +21,7 @@ public class Controls extends JPanel {
 	
 	public Controls(Chunky chunky) {
 		parent = chunky;
-		setPreferredSize(new Dimension(100, 600));
+		setPreferredSize(new Dimension(200, 600));
 		JButton loadBtn = new JButton("Load World");
 		loadBtn.addActionListener(new ActionListener() {
 			@Override
@@ -67,6 +70,15 @@ public class Controls extends JPanel {
 		
 		tileMode.setSelected(true);
 		
+		JSlider scaleSlider = new JSlider(1, 16, Chunky.DEFAULT_SCALE);
+		scaleSlider.addChangeListener(new ChangeListener() {
+			@Override
+			public void stateChanged(ChangeEvent e) {
+				JSlider source = (JSlider) e.getSource();
+				parent.setScale(source.getValue());
+			}
+		});
+		
 		ButtonGroup group = new ButtonGroup();
 		group.add(pixelMode);
 		group.add(colorMode);
@@ -78,6 +90,7 @@ public class Controls extends JPanel {
 		add(colorMode);
 		add(pixelMode);
 		add(mapMode);
+		add(scaleSlider);
 	}
 	
 	public static File getSavesDirectory()

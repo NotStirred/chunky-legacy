@@ -31,7 +31,7 @@ public class Chunk {
 	}
 
 	public synchronized void renderTileLayer(Graphics g, World w, int layer, int x0,
-			int z0, int width, int height) {
+			int z0, int width, int height, int scale) {
 		g.clearRect(Math.max(0, x0), Math.max(0, z0),
 				Math.min(width, x0 + 256), Math.min(height, z0 + 256));
 		
@@ -42,18 +42,18 @@ public class Chunk {
 		}
 
 		for (int x = 0; x < 16; ++x) {
-			int xp0 = x0+x*16;
+			int xp0 = x0+x*scale;
 			if (xp0 >= width)
 				break;
-			int xp1 = xp0+16;
+			int xp1 = xp0+scale;
 			if (xp1 < 0)
 				continue;
 			
 			for (int z = 0; z < 16; ++z) {
-				int yp0 = z0+z*16;
+				int yp0 = z0+z*scale;
 				if (yp0 >= height)
 					break;
-				int yp1 = yp0+16;
+				int yp1 = yp0+scale;
 				if (yp1 < 0)
 					continue;
 				
@@ -62,10 +62,11 @@ public class Chunk {
 				if (terrainIndex < 0)
 					continue;
 				
-				g.drawImage(w.tiles[terrainIndex], xp0, yp0, null);
+				g.drawImage(w.tiles[terrainIndex], xp0, yp0, xp1, yp1, 0, 0, 16, 16, null);
 			}
 		}
-		renderBorderLayer(g, w, layer, x0, z0, width, height);
+		
+		//renderBorderLayer(g, w, layer, x0, z0, width, height);
 	}
 	
 	private void drawLoading(Graphics g, int x0, int z0, int width, int height) {
@@ -73,7 +74,7 @@ public class Chunk {
 		g.fillRect(x0, z0, 256, 256);
 	}
 
-	private synchronized void renderBorderLayer(Graphics g, World w, int layer, int x0,
+	public synchronized void renderBorderLayer(Graphics g, World w, int layer, int x0,
 			int z0, int width, int height) {
 
 		for (int x = 0; x < 16; ++x) {
@@ -112,7 +113,7 @@ public class Chunk {
 	}
 	
 	public synchronized void renderColorLayer(Graphics g, World w, int layer, int x0,
-			int z0, int width, int height) {
+			int z0, int width, int height, int scale) {
 		g.clearRect(Math.max(0, x0), Math.max(0, z0),
 				Math.min(width, x0 + 256), Math.min(height, z0 + 256));
 
@@ -123,18 +124,18 @@ public class Chunk {
 		}
 		
 		for (int x = 0; x < 16; ++x) {
-			int xp0 = x0+x*16;
+			int xp0 = x0+x*scale;
 			if (xp0 >= width)
 				break;
-			int xp1 = xp0+16;
+			int xp1 = xp0+scale;
 			if (xp1 < 0)
 				continue;
 			
 			for (int z = 0; z < 16; ++z) {
-				int yp0 = z0+z*16;
+				int yp0 = z0+z*scale;
 				if (yp0 >= height)
 					break;
-				int yp1 = yp0+16;
+				int yp1 = yp0+scale;
 				if (yp1 < 0)
 					continue;
 				
