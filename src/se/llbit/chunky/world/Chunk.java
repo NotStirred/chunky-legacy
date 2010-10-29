@@ -30,19 +30,18 @@ public class Chunk {
 			renderPixels(buf, w, map, x0, z0, width, height);
 	}
 
-	public synchronized void renderTileLayer(Graphics g, World w, int layer, int x0,
-			int z0, int width, int height, int scale) {
-		g.clearRect(Math.max(0, x0), Math.max(0, z0),
-				Math.min(width, x0 + 256), Math.min(height, z0 + 256));
+	public synchronized void renderTileLayer(Graphics g, World w, int layer, double x0,
+			double z0, int width, int height, int scale) {
 		
 		if (loadedLayer != layer) {
-			if (nullChunk)
-				drawLoading(g, x0, z0, width, height);
 			return;
 		}
+		
+		int xo = (int) (x0*scale*16);
+		int zo = (int) (z0*scale*16);
 
 		for (int x = 0; x < 16; ++x) {
-			int xp0 = x0+x*scale;
+			int xp0 = xo+x*scale;
 			if (xp0 >= width)
 				break;
 			int xp1 = xp0+scale;
@@ -50,7 +49,7 @@ public class Chunk {
 				continue;
 			
 			for (int z = 0; z < 16; ++z) {
-				int yp0 = z0+z*scale;
+				int yp0 = zo+z*scale;
 				if (yp0 >= height)
 					break;
 				int yp1 = yp0+scale;

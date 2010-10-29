@@ -25,10 +25,10 @@ public class World {
 	private List<Chunk> loadQueue = new ArrayList<Chunk>();
 	private boolean updated = false;
 	private int currentLayer = 64;
-	private int x0 = 0;
-	private int z0 = 0;
-	private int x1 = 0;
-	private int z1 = 0;
+	private double x0 = 0;
+	private double z0 = 0;
+	private double x1 = 0;
+	private double z1 = 0;
 	private int scale = 16;
 
 	public World() {
@@ -54,34 +54,21 @@ public class World {
 		g.drawString("no world loaded", 20, 20);
 	}
 
-	public void renderTiles(Graphics g, int x0,
-			int z0, int x1, int z1, int width, int height) {
+	public void renderTiles(Graphics g, double x0,
+			double z0, double x1, double z1, int width, int height) {
 		
 		if (loader == null) {
 			renderEmpty(g, width, height);
 			return;
 		}
 		
-		int cw = scale*16;
+		g.clearRect(0, 0, width, height);
 		
-		int cx0 = x0 / cw;
-		if (x0 < 0)
-			cx0 = (x0 - cw - 1) / cw;
-		int cz0 = z0 / cw;
-		if (z0 < 0)
-			cz0 = (z0 - cw - 1) / cw;
-		int cx1 = x1 / cw;
-		if (x1 < 0)
-			cx1 = (x1 - cw - 1) / cw;
-		int cz1 = z1 / cw;
-		if (z1 < 0)
-			cz1 = (z1 - cw - 1) / cw;
-		for (int cx = cx0; cx <= cx1; cx++) {
-
-			for (int cz = cz0; cz <= cz1; cz++) {
+		for (int cx = (int)Math.floor(x0); cx <= (int)Math.ceil(x1); cx++) {
+			for (int cz = (int)Math.floor(z0); cz <= (int)Math.ceil(z1); cz++) {
 				Position pos = new Position(cx, cz);
-				getChunk(pos).renderTileLayer(g, this, currentLayer(), cx * cw - x0,
-						cz * cw - z0, width, height, getScale());
+				getChunk(pos).renderTileLayer(g, this, currentLayer(), cx - x0,
+						cz - z0, width, height, getScale());
 			}
 		}
 
@@ -96,22 +83,8 @@ public class World {
 		}
 		
 		int cw = scale*16;
-		
-		int cx0 = x0 / cw;
-		if (x0 < 0)
-			cx0 = (x0 - cw - 1) / cw;
-		int cz0 = z0 / cw;
-		if (z0 < 0)
-			cz0 = (z0 - cw - 1) / cw;
-		int cx1 = x1 / cw;
-		if (x1 < 0)
-			cx1 = (x1 - cw - 1) / cw;
-		int cz1 = z1 / cw;
-		if (z1 < 0)
-			cz1 = (z1 - cw - 1) / cw;
-		for (int cx = cx0; cx <= cx1; cx++) {
-
-			for (int cz = cz0; cz <= cz1; cz++) {
+		for (int cx = x0; cx <= x1; cx++) {
+			for (int cz = z0; cz <= z1; cz++) {
 				Position pos = new Position(cx, cz);
 				getChunk(pos).renderColorLayer(g, this, currentLayer(), cx * cw - x0,
 						cz * cw - z0, width, height, getScale());
@@ -291,21 +264,8 @@ public class World {
 	}
 
 	private synchronized void loadVisibleChunks() {
-		int cw = 16*scale;
-		int cx0 = x0 / cw;
-		if (x0 < 0)
-			cx0 = (x0 - cw - 1) / cw;
-		int cz0 = z0 / cw;
-		if (z0 < 0)
-			cz0 = (z0 - cw - 1) / cw;
-		int cx1 = x1 / cw;
-		if (x1 < 0)
-			cx1 = (x1 - cw - 1) / cw;
-		int cz1 = z1 / cw;
-		if (z1 < 0)
-			cz1 = (z1 - cw - 1) / cw;
-		for (int cx = cx0; cx <= cx1; cx++) {
-			for (int cz = cz0; cz <= cz1; cz++) {
+		for (int cx = (int)Math.floor(x0); cx <= (int)Math.ceil(x1); cx++) {
+			for (int cz = (int)Math.floor(z0); cz <= (int)Math.ceil(z1); cz++) {
 				updateChunk(new Position(cx, cz));
 			}
 		}
@@ -318,7 +278,7 @@ public class World {
 		}
 	}
 	
-	public synchronized void setView(int x0, int y0, int x1, int y1, int scale) {
+	public synchronized void setView(double x0, double y0, double x1, double y1, int scale) {
 		this.x0 = x0;
 		this.z0 = y0;
 		this.x1 = x1;
@@ -329,19 +289,19 @@ public class World {
 			loadVisibleChunks();
 	}
 	
-	public synchronized int getX0() {
+	public synchronized double getX0() {
 		return x0;
 	}
 	
-	public synchronized int getX1() {
+	public synchronized double getX1() {
 		return x1;
 	}
 	
-	public synchronized int getZ0() {
+	public synchronized double getZ0() {
 		return z0;
 	}
 	
-	public synchronized int getZ1() {
+	public synchronized double getZ1() {
 		return z1;
 	}
 	

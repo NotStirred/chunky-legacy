@@ -55,10 +55,13 @@ public class Chunky extends Canvas {
 	
 	private BufferStrategy strategy;
 	private int layer = 11;
-	private int x0 = 0;
-	private int z0 = 0;
 	private World world = new World();
 	public JFrame frame;
+	
+	private static final double origin_x = 0.5;
+	private static final double origin_z = 0.5;
+	private double x0 = origin_x;
+	private double z0 = origin_z;
 
 	private Minimap minimap;
 
@@ -122,6 +125,8 @@ public class Chunky extends Canvas {
 	}
 	
 	public synchronized void loadWorld(String path) {
+		x0 = origin_x;
+		z0 = origin_z;
 		world.loadWorld(path);
 		world.setCurrentLayer(layer);
 		updateView();
@@ -133,7 +138,11 @@ public class Chunky extends Canvas {
 	}
 	
 	public synchronized void updateView() {
-		world.setView(x0, z0, x0+getWidth(), z0+getHeight(), getScale());
+		int width = getWidth();
+		int height = getHeight();
+		double mw = width/(double)(16*scale*2);
+		double mh = height/(double)(16*scale*2);
+		world.setView(x0 - mw, z0 - mh, x0 + mw, z0 + mh, getScale());
 	}
 
 	public static void main(String[] args) {
@@ -156,19 +165,25 @@ public class Chunky extends Canvas {
 	public synchronized void refresh() {
 		int width = getWidth();
 		int height = getHeight();
+		double mw = width/(double)(16*scale*2);
+		double mh = height/(double)(16*scale*2);
+		int _x0 = (int)(x0 - mw);
+		int _x1 = (int)(x0 + mw);
+		int _z0 = (int)(z0 - mh);
+		int _z1 = (int)(z0 + mh);
 		Graphics g = strategy.getDrawGraphics();
 		if (rendermode == RENDER_PIXELS) {
-			world.renderPixels(g, x0, z0, x0+width, z0+height, width, height);
+			world.renderPixels(g, _x0, _z0, _x1, _z1, width, height);
 		} else if (rendermode == RENDER_COLORS) {
-			world.renderColors(g, x0, z0, x0+width, z0+height, width, height);
+			world.renderColors(g, _x0, _z0, _x1, _z1, width, height);
 		} else if (rendermode == RENDER_TILES) {
-			world.renderTiles(g, x0, z0, x0+width, z0+height, width, height);
+			world.renderTiles(g, x0 - mw, z0 - mh, x0 + mw, z0 + mh, width, height);
 		} else if (rendermode == RENDER_MAP) {
-				world.renderMap(g, x0, z0, x0+width, z0+height, width, height);
+			world.renderMap(g, _x0, _z0, _x1, _z1, width, height);
 		}
 		g.dispose();
 		strategy.show();
-		minimap.refresh(x0, z0);
+		minimap.refresh((int)x0, (int)z0);
 	}
 
 	public class MyListener implements MouseListener, MouseMotionListener, ComponentListener, MouseWheelListener {
@@ -184,8 +199,8 @@ public class Chunky extends Canvas {
 			int dx = ox - e.getX();
 			int dy = oy - e.getY();
 			if (dx != 0 || dy != 0) {
-				x0 += dx;
-				z0 += dy;
+				x0 += dx / (double)(scale*16);
+				z0 += dy / (double)(scale*16);
 				setOrigin(e);
 				updateView();
 				refresh();
