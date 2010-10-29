@@ -141,7 +141,7 @@ public class Chunky extends Canvas {
 		int height = getHeight();
 		double mw = width/(double)(16*scale*2);
 		double mh = height/(double)(16*scale*2);
-		world.setView(x0 - mw, z0 - mh, x0 + mw, z0 + mh, getScale());
+		world.setView(x0 - mh, z0 - mw, x0 + mh, z0 + mw, getScale());
 	}
 
 	public static void main(String[] args) {
@@ -164,14 +164,20 @@ public class Chunky extends Canvas {
 	public synchronized void refresh() {
 		int width = getWidth();
 		int height = getHeight();
+		Graphics g = strategy.getDrawGraphics();
+		
 		double mw = width/(double)(16*scale*2);
 		double mh = height/(double)(16*scale*2);
-		Graphics g = strategy.getDrawGraphics();
+		double wx0 = x0-mh;
+		double wx1 = x0+mh;
+		double wz0 = z0-mw;
+		double wz1 = z0+mw;
 		if (rendermode == RENDER_SLICE) {
-			world.renderSlice(g, x0-mw, z0-mh, x0+mw, z0+mh, scale, width, height);
+			world.renderSlice(g, wx0, wz0, wx1, wz1, scale, width, height);
 		} else if (rendermode == RENDER_MAP) {
-			world.renderMap(g, x0-mw, z0-mh, x0+mw, z0+mh, scale, width, height);
+			world.renderMap(g, wx0, wz0, wx1, wz1, scale, width, height);
 		}
+		
 		g.dispose();
 		strategy.show();
 		minimap.refresh(x0, z0, rendermode);
@@ -190,8 +196,8 @@ public class Chunky extends Canvas {
 			int dx = ox - e.getX();
 			int dy = oy - e.getY();
 			if (dx != 0 || dy != 0) {
-				x0 += dx / (double)(scale*16);
-				z0 += dy / (double)(scale*16);
+				x0 += dy / (double)(scale*16);
+				z0 -= dx / (double)(scale*16);
 				setOrigin(e);
 				updateView();
 				refresh();

@@ -68,20 +68,20 @@ public class Chunk {
 			int z0, int width, int height, int scale) {
 		
 		for (int x = 0; x < 16; ++x) {
-			int xp0 = x0+x*scale;
-			if (xp0 >= width)
+			int yp0 = x0+x*scale;
+			if (yp0 >= height)
 				break;
-			int xp1 = xp0+scale;
-			if (xp1 < 0)
+			int yp1 = yp0+scale;
+			if (yp1 < 0)
 				continue;
 			
 			for (int z = 0; z < 16; ++z) {
-				int yp0 = z0+z*scale;
-				if (yp0 >= height)
-					break;
-				int yp1 = yp0+scale;
-				if (yp1 < 0)
+				int xp0 = width-z0-z*scale-scale;
+				if (xp0 >= width)
 					continue;
+				int xp1 = xp0+scale;
+				if (xp1 < 0)
+					break;
 				
 				int block = (int)layer[x*16+z] & 0xFF;
 				int terrainIndex = Chunky.terrainmap[block];
@@ -97,20 +97,20 @@ public class Chunk {
 			int z0, int width, int height, int scale) {
 
 		for (int x = 0; x < 16; ++x) {
-			int xp0 = x0+x*scale;
-			if (xp0 >= width)
+			int yp0 = x0+x*scale;
+			if (yp0 >= height)
 				break;
-			int xp1 = xp0+scale;
-			if (xp1 < 0)
+			int yp1 = yp0+scale;
+			if (yp1 < 0)
 				continue;
 			
 			for (int z = 0; z < 16; ++z) {
-				int yp0 = z0+z*scale;
-				if (yp0 >= height)
-					break;
-				int yp1 = yp0+scale;
-				if (yp1 < 0)
+				int xp0 = width-z0-z*scale-scale;
+				if (xp0 >= width)
 					continue;
+				int xp1 = xp0+scale;
+				if (xp1 < 0)
+					break;
 				
 				int block = (int)layer[x*16+z] & 0xFF;
 				int terrainIndex = Chunky.terrainmap[block];
@@ -133,18 +133,18 @@ public class Chunk {
 	
 	private static void renderPixels(BufferedImage buf, World w, byte[] layer, int x0, int z0, int width, int height) {
 		for (int x = 0; x < 16; ++x) {
-			int xp = x0+x;
-			if (xp < 0)
+			int yp = x0+x;
+			if (yp < 0)
 				continue;
-			if (xp >= width)
+			if (yp >= height)
 				break;
 			
 			for (int z = 0; z < 16; ++z) {
-				int yp = z0+z;
-				if (yp < 0)
-					continue;
-				if (yp >= height)
+				int xp = width-z0-z;
+				if (xp < 0)
 					break;
+				if (xp >= width)
+					continue;
 				
 				int block = (int)layer[x*16+z] & 0xFF;
 				int terrainIndex = Chunky.terrainmap[block];
