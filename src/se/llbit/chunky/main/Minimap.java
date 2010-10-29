@@ -25,12 +25,16 @@ public class Minimap extends Canvas {
 		strategy = getBufferStrategy();
 	}
 	
-	public void refresh(double x0, double z0) {
-		int width = getWidth()/2;
-		int height = getHeight()/2;
+	public void refresh(double x0, double z0, int rendermode) {
+		int width = getWidth();
+		int height = getHeight();
+		double mw = width/(double)(16*2);
+		double mh = height/(double)(16*2);
 		Graphics g = strategy.getDrawGraphics();
-		g.clearRect(0, 0, width, height);
-		//world.renderMap(g, x0-width, z0-height, x0+width, z0+height, 1, width, height);
+		if (rendermode == Chunky.RENDER_SLICE)
+			world.renderMap(g, x0-mw, z0-mh, x0+mw, z0+mh, 1, width, height);
+		else if (rendermode == Chunky.RENDER_MAP)
+			world.renderSlice(g, x0-mw, z0-mh, x0+mw, z0+mh, 1, width, height);
 		g.dispose();
 		strategy.show();
 	}

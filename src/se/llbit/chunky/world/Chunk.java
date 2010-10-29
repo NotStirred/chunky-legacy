@@ -1,6 +1,5 @@
 package se.llbit.chunky.world;
 
-import java.awt.Color;
 import java.awt.Graphics;
 import java.awt.image.BufferedImage;
 import java.io.DataInputStream;
@@ -25,23 +24,51 @@ public class Chunk {
 		this.pos = pos;
 	}
 	
-	public synchronized void renderMap(BufferedImage buf, World w, int x0, int z0, int width, int height) {
+	public synchronized void renderTileMap(Graphics g, World w, int x0,
+			int z0, int width, int height, int scale) {
+		
+		if (map != null)
+			renderTiles(g, w, map, x0, z0, width, height, scale);
+	}
+	
+	public synchronized void renderColorMap(Graphics g, World w, int x0,
+			int z0, int width, int height, int scale) {
+		
+		if (map != null)
+			renderColors(g, w, map, x0, z0, width, height, scale);
+	}
+	
+	public synchronized void renderPixelMap(BufferedImage buf, World w, int x0, int z0, int width, int height) {
 		if (map != null)
 			renderPixels(buf, w, map, x0, z0, width, height);
 	}
 
-	public synchronized void renderTileLayer(Graphics g, World w, int layer, double x0,
-			double z0, int width, int height, int scale) {
+	public synchronized void renderTileLayer(Graphics g, World w, int layer, int x0,
+			int z0, int width, int height, int scale) {
 		
-		if (loadedLayer != layer) {
-			return;
-		}
+		if (loadedLayer == layer)
+			renderTiles(g, w, layerData, x0, z0, width, height, scale);
+	}
+	
+	public synchronized void renderColorLayer(Graphics g, World w, int layer, int x0,
+			int z0, int width, int height, int scale) {
 		
-		int xo = (int) Math.round(x0*scale*16);
-		int zo = (int) Math.round(z0*scale*16);
+		if (loadedLayer == layer)
+			renderColors(g, w, layerData, x0, z0, width, height, scale);
+	}
+	
+	public synchronized void renderPixelLayer(BufferedImage buf, World w, int layer, int x0,
+			int z0, int width, int height) {
 
+		if (loadedLayer == layer)
+			renderPixels(buf, w, layerData, x0, z0, width, height);
+	}
+	
+	private static void renderTiles(Graphics g, World w, byte[] layer, int x0,
+			int z0, int width, int height, int scale) {
+		
 		for (int x = 0; x < 16; ++x) {
-			int xp0 = xo+x*scale;
+			int xp0 = x0+x*scale;
 			if (xp0 >= width)
 				break;
 			int xp1 = xp0+scale;
@@ -49,14 +76,14 @@ public class Chunk {
 				continue;
 			
 			for (int z = 0; z < 16; ++z) {
-				int yp0 = zo+z*scale;
+				int yp0 = z0+z*scale;
 				if (yp0 >= height)
 					break;
 				int yp1 = yp0+scale;
 				if (yp1 < 0)
 					continue;
 				
-				int block = (int)layerData[x*16+z] & 0xFF;
+				int block = (int)layer[x*16+z] & 0xFF;
 				int terrainIndex = Chunky.terrainmap[block];
 				if (terrainIndex < 0)
 					continue;
@@ -64,65 +91,13 @@ public class Chunk {
 				g.drawImage(w.tiles[terrainIndex], xp0, yp0, xp1, yp1, 0, 0, 16, 16, null);
 			}
 		}
-		
-		//renderBorderLayer(g, w, layer, x0, z0, width, height);
 	}
 	
-	private void drawLoading(Graphics g, int x0, int z0, int width, int height) {
-		g.setColor(Color.orange);
-		g.fillRect(x0, z0, 256, 256);
-	}
-
-	public synchronized void renderBorderLayer(Graphics g, World w, int layer, int x0,
-			int z0, int width, int height) {
+	private static void renderColors(Graphics g, World w, byte[] layer, int x0,
+			int z0, int width, int height, int scale) {
 
 		for (int x = 0; x < 16; ++x) {
-			int xp0 = x0+x*16;
-			if (xp0 >= width)
-				break;
-			int xp1 = xp0+16;
-			if (xp1 < 0)
-				continue;
-			
-			for (int z = 0; z < 16; ++z) {
-				int yp0 = z0+z*16;
-				if (yp0 >= height)
-					break;
-				int yp1 = yp0+16;
-				if (yp1 < 0)
-					continue;
-				
-				int block = (int)layerData[x*16+z] & 0xFF;
-				int terrainIndex = Chunky.terrainmap[block];
-				if (terrainIndex < 0)
-					continue;
-				
-				if (xp0 < 0)
-					xp0 = 0;
-				if (yp0 < 0)
-					yp0 = 0;
-				if (xp1 > width)
-					xp1 = width;
-				if (yp1 > height)
-					yp1 = height;
-				g.setColor(Color.black);
-				g.drawRect(xp0, yp0, xp1-xp0, yp1-yp0);
-			}
-		}
-	}
-	
-	public synchronized void renderColorLayer(Graphics g, World w, int layer, double x0,
-			double z0, int width, int height, int scale) {
-
-		if (loadedLayer != layer) {
-			return;
-		}
-		
-		int xo = (int) Math.round(x0*scale*16);
-		int zo = (int) Math.round(z0*scale*16);
-
-		for (int x = 0; x < 16; ++x) {
-			int xp0 = xo+x*scale;
+			int xp0 = x0+x*scale;
 			if (xp0 >= width)
 				break;
 			int xp1 = xp0+scale;
@@ -130,14 +105,14 @@ public class Chunk {
 				continue;
 			
 			for (int z = 0; z < 16; ++z) {
-				int yp0 = zo+z*scale;
+				int yp0 = z0+z*scale;
 				if (yp0 >= height)
 					break;
 				int yp1 = yp0+scale;
 				if (yp1 < 0)
 					continue;
 				
-				int block = (int)layerData[x*16+z] & 0xFF;
+				int block = (int)layer[x*16+z] & 0xFF;
 				int terrainIndex = Chunky.terrainmap[block];
 				if (terrainIndex < 0)
 					continue;
@@ -155,28 +130,17 @@ public class Chunk {
 			}
 		}
 	}
-
-	public synchronized void renderPixelLayer(BufferedImage buf, World w, int layer, double x0,
-			double z0, int width, int height) {
-
-		if (loadedLayer == layer) {
-			renderPixels(buf, w, layerData, x0, z0, width, height);
-		}
-	}
 	
-	private static void renderPixels(BufferedImage buf, World w, byte[] layer, double x0, double z0, int width, int height) {
-		int xo = (int) Math.floor(x0*16);
-		int zo = (int) Math.floor(z0*16);
-
+	private static void renderPixels(BufferedImage buf, World w, byte[] layer, int x0, int z0, int width, int height) {
 		for (int x = 0; x < 16; ++x) {
-			int xp = xo+x;
+			int xp = x0+x;
 			if (xp < 0)
 				continue;
 			if (xp >= width)
 				break;
 			
 			for (int z = 0; z < 16; ++z) {
-				int yp = zo+z;
+				int yp = z0+z;
 				if (yp < 0)
 					continue;
 				if (yp >= height)
