@@ -18,6 +18,7 @@ import javax.swing.event.ChangeListener;
 public class Controls extends JPanel {
 	
 	Chunky parent;
+	private JSlider layerSlider;
 	
 	public Controls(Chunky chunky) {
 		parent = chunky;
@@ -63,6 +64,15 @@ public class Controls extends JPanel {
 			}
 		});
 		
+		layerSlider = new JSlider(0, 128, parent.getLayer());
+		layerSlider.addChangeListener(new ChangeListener() {
+			@Override
+			public void stateChanged(ChangeEvent e) {
+				JSlider source = (JSlider) e.getSource();
+				parent.setLayer(source.getValue());
+			}
+		});
+		
 		ButtonGroup group = new ButtonGroup();
 		group.add(mapMode);
 		group.add(sliceMode);
@@ -71,6 +81,7 @@ public class Controls extends JPanel {
 		add(sliceMode);
 		add(mapMode);
 		add(scaleSlider);
+		add(layerSlider);
 	}
 	
 	public static File getSavesDirectory()
@@ -90,4 +101,8 @@ public class Controls extends JPanel {
 			return new File(home, ".minecraft/saves/");
 		}
     }
+
+	public void setLayer(int layer) {
+		layerSlider.setValue(layer);
+	}
 }

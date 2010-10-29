@@ -274,4 +274,8 @@ public class World {
 	public synchronized int currentLayer() {
 		return currentLayer;
 	}
+
+	public synchronized int getCurrentLayer() {
+		return currentLayer;
+	}
 }

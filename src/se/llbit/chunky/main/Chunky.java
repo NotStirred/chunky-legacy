@@ -52,7 +52,6 @@ public class Chunky extends Canvas {
 	private int rendermode = RENDER_SLICE;
 	
 	private BufferStrategy strategy;
-	private int layer = 11;
 	private World world = new World();
 	public JFrame frame;
 	
@@ -64,6 +63,8 @@ public class Chunky extends Canvas {
 	private Minimap minimap;
 
 	private int scale = DEFAULT_SCALE;
+
+	private Controls controls;
 
 	public Chunky() {
 		frame = new JFrame("Chunky");
@@ -94,7 +95,8 @@ public class Chunky extends Canvas {
 		gbc.gridheight = 1;
 		gbc.gridx = 1;
 		gbc.gridy = 1;
-		panel.add(new Controls(this), gbc);
+		controls = new Controls(this);
+		panel.add(controls, gbc);
 		
 		frame.pack();
 		
@@ -126,7 +128,6 @@ public class Chunky extends Canvas {
 		x0 = origin_x;
 		z0 = origin_z;
 		world.loadWorld(path);
-		world.setCurrentLayer(layer);
 		updateView();
 		refresh();
 	}
@@ -239,9 +240,10 @@ public class Chunky extends Canvas {
 		}
 		@Override
 		public void mouseWheelMoved(MouseWheelEvent e) {
-			layer = layer + e.getWheelRotation();
+			int layer = world.getCurrentLayer() + e.getWheelRotation();
 			layer = Math.min(127, layer);
 			layer = Math.max(0, layer);
+			controls.setLayer(layer);
 			world.setCurrentLayer(layer);
 			updateView();
 			refresh();
@@ -255,9 +257,19 @@ public class Chunky extends Canvas {
 	}
 
 	public synchronized void setScale(int value) {
-		scale  = value;
+		scale = value;
 		updateView();
 		refresh();
+	}
+	
+	public synchronized void setLayer(int value) {
+		world.setCurrentLayer(value);
+		updateView();
+		refresh();
+	}
+	
+	public synchronized int getLayer() {
+		return world.getCurrentLayer();
 	}
 
 }
