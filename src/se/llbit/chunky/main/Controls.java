@@ -30,6 +30,7 @@ public class Controls extends JPanel {
 	private JSlider scaleSlider;
 	private JTextField layerField;
 	private JSlider layerSlider;
+	private JButton deleteChunksBtn;
 	
 	public Controls(Chunky chunky, Minimap minimap) {
 		parent = chunky;
@@ -38,7 +39,7 @@ public class Controls extends JPanel {
 		
 		ButtonGroup buttonGroup1 = new ButtonGroup();
         JButton loaderingBtn = new JButton();
-        JButton deleteChunksBtn = new JButton();
+        deleteChunksBtn = new JButton();
         JLabel viewLabel = new JLabel();
         JRadioButton layerModeBtn = new JRadioButton();
         JRadioButton surfaceModeBtn = new JRadioButton();
@@ -51,13 +52,14 @@ public class Controls extends JPanel {
         JLabel layerLabel = new JLabel();
         layerField = new JFormattedTextField(NumberFormat.getInstance());
         layerSlider = new JSlider(0, 128);
+        JLabel aboutLabel = new JLabel();
 
-        loaderingBtn.setText("Load World");
+        loaderingBtn.setText(Messages.getString("Controls.0")); //$NON-NLS-1$
         loaderingBtn.addActionListener(new ActionListener() {
 			@Override
 			public void actionPerformed(ActionEvent arg0) {
 				JFileChooser fileChooser = new JFileChooser(getSavesDirectory());
-				fileChooser.setDialogTitle("Select World");
+				fileChooser.setDialogTitle(Messages.getString("Controls.1")); //$NON-NLS-1$
 				fileChooser.setFileSelectionMode(JFileChooser.DIRECTORIES_ONLY);
 				int result = fileChooser.showOpenDialog(parent.frame);
 				if (result == JFileChooser.APPROVE_OPTION) {
@@ -66,10 +68,10 @@ public class Controls extends JPanel {
 			}
 		});
 
-        viewLabel.setText("View:");
+        viewLabel.setText(Messages.getString("Controls.2")); //$NON-NLS-1$
 
         buttonGroup1.add(layerModeBtn);
-        layerModeBtn.setText("layer");
+        layerModeBtn.setText(Messages.getString("Controls.3")); //$NON-NLS-1$
         layerModeBtn.setSelected(true);
         layerModeBtn.addActionListener(new ActionListener() {
 			@Override
@@ -79,7 +81,7 @@ public class Controls extends JPanel {
 		});
 
         buttonGroup1.add(surfaceModeBtn);
-        surfaceModeBtn.setText("surface");
+        surfaceModeBtn.setText(Messages.getString("Controls.4")); //$NON-NLS-1$
         surfaceModeBtn.addActionListener(new ActionListener() {
 			@Override
 			public void actionPerformed(ActionEvent arg0) {
@@ -88,7 +90,7 @@ public class Controls extends JPanel {
 		});
 
         buttonGroup1.add(caveModeBtn);
-        caveModeBtn.setText("caves");
+        caveModeBtn.setText(Messages.getString("Controls.5")); //$NON-NLS-1$
         caveModeBtn.addActionListener(new ActionListener() {
 			@Override
 			public void actionPerformed(ActionEvent arg0) {
@@ -97,9 +99,9 @@ public class Controls extends JPanel {
 		});
         
 
-        scaleLabel.setText("Scale:");
+        scaleLabel.setText(Messages.getString("Controls.6")); //$NON-NLS-1$
 
-        scaleField.setText(""+chunky.getScale());
+        scaleField.setText(Messages.getString("Controls.7")+chunky.getScale()); //$NON-NLS-1$
         scaleField.addActionListener(new ActionListener() {
 			@Override
 			public void actionPerformed(ActionEvent e) {
@@ -118,9 +120,9 @@ public class Controls extends JPanel {
 			}
 		});
 
-        layerLabel.setText("Layer:");
+        layerLabel.setText(Messages.getString("Controls.8")); //$NON-NLS-1$
 
-        layerField.setText(""+chunky.getLayer());
+        layerField.setText(Messages.getString("Controls.9")+chunky.getLayer()); //$NON-NLS-1$
         layerField.addActionListener(new ActionListener() {
 			@Override
 			public void actionPerformed(ActionEvent e) {
@@ -139,15 +141,16 @@ public class Controls extends JPanel {
 			}
 		});
         
-        deleteChunksBtn.setText("Delete Selected Chunks");
+        deleteChunksBtn.setText(Messages.getString("Controls.10")); //$NON-NLS-1$
+        deleteChunksBtn.setEnabled(false);
         deleteChunksBtn.addActionListener(new ActionListener() {
 			@Override
 			public void actionPerformed(ActionEvent arg0) {
-				Object[] options = {"Nevermind",
-						"Delete the Chunks!"};
+				Object[] options = {Messages.getString("Controls.11"), //$NON-NLS-1$
+						Messages.getString("Controls.12")}; //$NON-NLS-1$
 				int n = JOptionPane.showOptionDialog(null,
-						"Delete the selected chunks? This can not be undone!",
-						"Are you sure?",
+						Messages.getString("Controls.13"), //$NON-NLS-1$
+						Messages.getString("Controls.14"), //$NON-NLS-1$
 						JOptionPane.YES_NO_OPTION,
 						JOptionPane.WARNING_MESSAGE,
 						null,
@@ -155,8 +158,8 @@ public class Controls extends JPanel {
 						options[0]);
 				if (n == 1) {
 					int n2 = JOptionPane.showOptionDialog(null,
-							"Are you REALLY sure?",
-							"For real this time.",
+							Messages.getString("Controls.15"), //$NON-NLS-1$
+							Messages.getString("Controls.16"), //$NON-NLS-1$
 							JOptionPane.YES_NO_OPTION,
 							JOptionPane.WARNING_MESSAGE,
 							null,
@@ -167,6 +170,9 @@ public class Controls extends JPanel {
 				}
 			}
 		});
+        
+        aboutLabel.setText(Messages.getString("Controls.AboutText")); //$NON-NLS-1$
+        aboutLabel.setEnabled(false);
         
         GroupLayout layout = new GroupLayout(this);
         setLayout(layout);
@@ -182,6 +188,7 @@ public class Controls extends JPanel {
                     .addComponent(viewLabel)
                     .addComponent(jSeparator1, GroupLayout.DEFAULT_SIZE, 237, Short.MAX_VALUE)
                     .addComponent(jSeparator2, GroupLayout.DEFAULT_SIZE, 237, Short.MAX_VALUE)
+                    .addComponent(aboutLabel, GroupLayout.DEFAULT_SIZE, 237, Short.MAX_VALUE)
                     .addGroup(layout.createSequentialGroup()
                         .addGroup(layout.createParallelGroup(GroupLayout.Alignment.TRAILING, false)
                             .addComponent(scaleField, GroupLayout.Alignment.LEADING, 0, 0, Short.MAX_VALUE)
@@ -234,35 +241,41 @@ public class Controls extends JPanel {
                 .addComponent(jSeparator2, GroupLayout.PREFERRED_SIZE, 10, GroupLayout.PREFERRED_SIZE)
                 .addPreferredGap(LayoutStyle.ComponentPlacement.RELATED)
                 .addComponent(deleteChunksBtn, GroupLayout.PREFERRED_SIZE, 33, GroupLayout.PREFERRED_SIZE)
-                .addContainerGap(75, Short.MAX_VALUE))
+                .addPreferredGap(LayoutStyle.ComponentPlacement.RELATED, 18, Short.MAX_VALUE)
+                .addComponent(aboutLabel)
+                .addContainerGap(10, 10))
         );
 	}
 	
 	public static File getSavesDirectory()
 	{
-		String home = System.getProperty("user.home", ".");
-		String os = System.getProperty("os.name").toLowerCase();
+		String home = System.getProperty(Messages.getString("Controls.18"), Messages.getString("Controls.19")); //$NON-NLS-1$ //$NON-NLS-2$
+		String os = System.getProperty(Messages.getString("Controls.20")).toLowerCase(); //$NON-NLS-1$
 		
-		if (os.contains("win")) {
-			String appdata = System.getenv("APPDATA");
+		if (os.contains(Messages.getString("Controls.21"))) { //$NON-NLS-1$
+			String appdata = System.getenv(Messages.getString("Controls.22")); //$NON-NLS-1$
 			if (appdata != null)
-				return new File(appdata, ".minecraft/saves/");
+				return new File(appdata, Messages.getString("Controls.23")); //$NON-NLS-1$
 			else
-				return new File(home, ".minecraft/saves/");
-		} else if (os.contains("mac")) {
-			return new File(home, "Library/Application Support/minecraft/saves/");
+				return new File(home, Messages.getString("Controls.24")); //$NON-NLS-1$
+		} else if (os.contains(Messages.getString("Controls.25"))) { //$NON-NLS-1$
+			return new File(home, Messages.getString("Controls.26")); //$NON-NLS-1$
 		} else {
-			return new File(home, ".minecraft/saves/");
+			return new File(home, Messages.getString("Controls.27")); //$NON-NLS-1$
 		}
     }
 
 	public void setLayer(int layer) {
-		layerField.setText(""+layer);
+		layerField.setText(Messages.getString("Controls.28")+layer); //$NON-NLS-1$
 		layerSlider.setValue(layer);
 	}
 	
 	public void setScale(int scale) {
-		scaleField.setText(""+scale);
+		scaleField.setText(Messages.getString("Controls.29")+scale); //$NON-NLS-1$
 		scaleSlider.setValue(scale);
+	}
+	
+	public void setChunksSelected(boolean value) {
+		deleteChunksBtn.setEnabled(value);
 	}
 }

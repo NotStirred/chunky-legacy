@@ -403,4 +403,8 @@ public class World {
 			setUpdated();
 		}
 	}
+
+	public synchronized int numSelectedChunks() {
+		return selected.size();
+	}
 }

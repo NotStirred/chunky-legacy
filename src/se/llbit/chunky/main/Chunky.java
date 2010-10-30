@@ -192,6 +192,7 @@ public class Chunky extends Canvas {
 			int y = e.getY();
 			world.selectChunk(x0 + (y - getHeight()/2) / (double)(scale*16),
 				z0 - (x - getWidth()/2) / (double)(scale*16));
+			controls.setChunksSelected(world.numSelectedChunks() > 0);
 			
 		}
 		@Override
