@@ -8,7 +8,10 @@ import java.awt.GraphicsEnvironment;
 import java.awt.Image;
 import java.awt.Transparency;
 import java.awt.image.BufferedImage;
+import java.io.DataInputStream;
 import java.io.File;
+import java.io.FileInputStream;
+import java.io.FileNotFoundException;
 import java.io.IOException;
 import java.net.URL;
 import java.util.ArrayList;
@@ -16,8 +19,13 @@ import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
+import java.util.zip.GZIPInputStream;
 
 import javax.imageio.ImageIO;
+
+import se.llbit.nbt.AnyTag;
+import se.llbit.nbt.ListTag;
+import se.llbit.nbt.NamedTag;
 
 public class World {
 
@@ -30,6 +38,11 @@ public class World {
 	private boolean updated = false;
 	private int currentLayer = 63;
 	private String path;
+	private boolean playerLoc = false;
+	private double playerX;
+	private double playerY;
+	private double playerZ;
+	private Image face;
 
 	public World() {
 		loadBitmaps();
@@ -46,8 +59,35 @@ public class World {
 		map.clear();
 		selected.clear();
 		loadQueue.clear();
+		
+		loadPlayerPos();
 	}
 	
+
+	/**
+	 * Attempt to load player pos. This should not be fatal if it fails.
+	 * 
+	 */
+	private void loadPlayerPos() {
+		playerLoc = false;
+		try {
+			DataInputStream in = new DataInputStream(new GZIPInputStream(
+					new FileInputStream(path+"/level.dat")));
+			AnyTag tag = NamedTag.read(in);
+			AnyTag posList = tag.unpack().get("Data").get("Player").get("Pos");
+			if (posList instanceof ListTag) {
+				playerX = posList.get(0).doubleValue();
+				playerY = posList.get(1).doubleValue();
+				playerZ = posList.get(2).doubleValue();
+				playerLoc = true;
+			}
+			
+		} catch (FileNotFoundException e) {
+			// chunk not generated
+		} catch (IOException e) {
+			// Oops. Oh well.
+		}
+	}
 
 	private void renderEmpty(Graphics g, int width, int height) {
 		g.clearRect(0, 0, width, height);
@@ -121,6 +161,10 @@ public class World {
 				}
 			}
 		}
+		
+		if (playerLoc && (int)(playerY-0.5) == currentLayer()) {
+			renderPlayer(g, ix0, iz0, width, height, scale);
+		}
 
 	}
 	
@@ -193,6 +237,10 @@ public class World {
 				}
 			}
 		}
+		
+		if (playerLoc) {
+			renderPlayer(g, ix0, iz0, width, height, scale);
+		}
 
 	}
 	
@@ -229,18 +277,28 @@ public class World {
 
 	private void loadBitmaps() {
 
-		URL url = getClass().getResource("/terrain.png");
-		if (url == null) {
-			System.err.println("Could not find image file: \"terrain.png");
-			System.exit(1);
-		}
 	
 		try {
-			BufferedImage source = ImageIO.read(url);
-
 			GraphicsConfiguration gc = GraphicsEnvironment
 					.getLocalGraphicsEnvironment().getDefaultScreenDevice()
 					.getDefaultConfiguration();
+			
+			URL url = getClass().getResource("/face.png");
+			if (url == null) {
+				System.err.println("Could not find image file: \"terrain.png");
+				System.exit(1);
+			}
+			
+			face = ImageIO.read(url);
+			
+			// load tiles
+			url = getClass().getResource("/terrain.png");
+			if (url == null) {
+				System.err.println("Could not find image file: \"terrain.png");
+				System.exit(1);
+			}
+			BufferedImage source = ImageIO.read(url);
+			
 			colors = new Color[256];
 			tiles = new Image[256];
 			int k = 0;
@@ -389,6 +447,17 @@ public class World {
 				}
 			}
 		}
+		
+		if (playerLoc) {
+			renderPlayer(g, ix0, iz0, width, height, scale);
+		}
+	}
+
+	private void renderPlayer(Graphics g, int ix0, int iz0, int width, int height, int scale) {
+		int ppx = (int)(width - ((playerZ-0.5)*scale - iz0));
+		int ppy = (int)((playerX-0.5)*scale - ix0);
+		int pw = Math.max(8, Math.min(16, scale*2));
+		g.drawImage(face, ppx, ppy, ppx+pw, ppy+pw, 0, 0, 8, 8, null);	
 	}
 
 	public synchronized void selectChunk(double x, double z) {

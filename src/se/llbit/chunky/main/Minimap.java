@@ -3,6 +3,7 @@ package se.llbit.chunky.main;
 import java.awt.Canvas;
 import java.awt.Color;
 import java.awt.Dimension;
+import java.awt.Font;
 import java.awt.Graphics;
 import java.awt.image.BufferStrategy;
 
@@ -13,6 +14,7 @@ public class Minimap extends Canvas {
 	
 	private World world;
 	private BufferStrategy strategy;
+	private Font dirFont = new Font("Sans serif", Font.BOLD, 11);
 
 	public Minimap(World w) {
 		world = w;
@@ -60,6 +62,10 @@ public class Minimap extends Canvas {
 		g.setColor(Color.orange);
 		g.drawRect((int)Math.round((vz0 - wz0)*16), (int)Math.round((vx0 - wx0)*16),
 				(int)Math.round((vz1-vz0)*16), (int)Math.round((vx1-vx0)*16));
+		
+		g.setFont(dirFont);
+		g.setColor(Color.red);
+		g.drawString("N", width/2, 10);
 		
 		g.dispose();
 		strategy.show();

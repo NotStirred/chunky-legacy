@@ -11,6 +11,19 @@ aspect NBT {
 	syn AnyTag AnyTag.unpack() = this;
 	eq NamedTag.unpack() = getTag();
 
+	syn byte AnyTag.byteValue() = 0;
+	eq ByteTag.byteValue() = getData();
+	syn short AnyTag.shortValue() = 0;
+	eq ShortTag.shortValue() = getData();
+	syn int AnyTag.intValue() = 0;
+	eq IntTag.intValue() = getData();
+	syn long AnyTag.longValue() = 0;
+	eq LongTag.longValue() = getData();
+	syn float AnyTag.floatValue() = 0;
+	eq FloatTag.floatValue() = getData();
+	syn double AnyTag.doubleValue() = 0;
+	eq DoubleTag.doubleValue() = getData();
+
 	syn Object AnyTag.payload() = this;
 	eq ByteTag.payload() = getData();
 	eq ShortTag.payload() = getData();
