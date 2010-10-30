@@ -207,13 +207,12 @@ public class Layer {
 	}
 
 	public static Layer loadCaves(byte[] blocks, byte[] heightmap) {
-		byte[] cavesBuff = new byte[16*16];
+		Color[] caves = new Color[16*16];
 		for (int x = 0; x < 16; ++x) {
 			for (int z = 0; z < 16; ++z) {
 				int y = (int)heightmap[z*16+x] & 0xFF;
 				y = Math.max(0, y-1);
-				cavesBuff[x*16+z] = 0;
-				
+
 				// find ground level
 				for (; y > 1; --y) {
 					byte block = blocks[y + ( z * 128 + ( x * 128 * 16 ) ) ];
@@ -224,20 +223,27 @@ public class Layer {
 				}
 				
 				// find caves
+				int luftspalt = 0; 
 				for (; y > 1; --y) {
 					byte block = blocks[y + ( z * 128 + ( x * 128 * 16 ) ) ];
 					if (Blocks.isUnoccupied(block)) {
 						y -= 1;
 						byte block1 = blocks[y + ( z * 128 + ( x * 128 * 16 ) ) ];
 						if (Blocks.isUnoccupied(block1)) {
-							cavesBuff[x*16+z] = 1;
-							break;
+							luftspalt++;
+							y -= 1;
 						}
 					}
 				}
+				
+				if (luftspalt == 0) {
+					caves[x*16+z] = Color.white;
+				} else {
+					caves[x*16+z] = Color.blue;
+				}
 			}
 		}
-		return new Layer(cavesBuff);
+		return new Layer(caves);
 	}
 
 }

@@ -1,7 +1,7 @@
 <project name="se.llbit.chunky.nbt" default="gen">
 
 	<property name="src.dir"		value="src"/>
-	<property name="bin.dir"		value="bin"/>
+	<property name="bin.dir"		value="tmpbin"/>
 	<property name="tools.dir"		value="tools"/>
 	<property name="spec.dir"		value="spec"/>
 	<property name="nbt.dir"		value="${src.dir}/se/llbit/nbt"/>
@@ -29,12 +29,23 @@
 			</fileset>
 		</jastadd>
 	</target>
+	
+	<target name="build" depends="gen">
+		<mkdir dir="${bin.dir}"/>
+		<javac
+			debug="false"
+			nowarn="true"
+			srcdir="${src.dir}"
+			destdir="${bin.dir}"
+			includes="**/*.java"
+			/>
+	</target>
 
-	<target name="archive">
+	<target name="archive" depends="build">
 		<jar destfile="Chunky.jar">
-			<fileset dir="bin" includes="*.png" />
-			<fileset dir="bin" includes="**/*.class" />
-			<fileset dir="bin" includes="**/*.properties" />
+			<fileset dir="${bin.dir}" includes="**/*.class" />
+			<fileset dir="${src.dir}" includes="*.png" />
+			<fileset dir="${src.dir}" includes="**/*.properties" />
 			<manifest>
 				<attribute name="Main-Class" value="se.llbit.chunky.main.Chunky" />
 			</manifest>
