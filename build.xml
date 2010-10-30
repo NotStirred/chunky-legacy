@@ -11,7 +11,7 @@
 
 	<target name="clean">
 		<delete dir="${nbt.dir}">
-			<exclude name="**/test/*">
+			<exclude name="**/test/*"></exclude>
 		</delete>
 	</target>
 
