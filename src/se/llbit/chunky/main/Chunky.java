@@ -50,7 +50,7 @@ public class Chunky extends Canvas {
 	private Controls controls;
 
 	public Chunky() {
-		minimap = new Minimap(world);
+		minimap = new Minimap();
 		controls = new Controls(this, minimap);
 		setMinimumSize(new Dimension(10, 10));
 		setPreferredSize(new Dimension(800, 600));
@@ -160,7 +160,7 @@ public class Chunky extends Canvas {
 		minimap.drawViewRect(g, x0, z0, wx0, wz0, wx1, wz1, scale);
 		g.dispose();
 		strategy.show();
-		minimap.refresh(x0, z0, rendermode,
+		minimap.refresh(world, x0, z0, rendermode,
 				wx0, wz0, wx1, wz1);
 	}
 
@@ -179,9 +179,8 @@ public class Chunky extends Canvas {
 			int dx = ox - e.getX();
 			int dy = oy - e.getY();
 			if (dx != 0 || dy != 0) {
-				x0 += dy / (double)(scale*16);
-				z0 -= dx / (double)(scale*16);
 				setOrigin(e);
+				adjustOrigin(dy / (double)(scale*16), - dx / (double)(scale*16));
 				updateView();
 				refresh();
 			}
@@ -263,6 +262,11 @@ public class Chunky extends Canvas {
 		rendermode = mode;
 		updateView();
 		refresh();
+	}
+
+	public synchronized void adjustOrigin(double dx, double dz) {
+		x0 += dx;
+		z0 += dz;
 	}
 
 	public synchronized void setScale(int value) {

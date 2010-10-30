@@ -18,94 +18,148 @@ public class Layer {
 		tonemap = data;
 	}
 	
-	public void renderTiles(Graphics g, World w, int x0,
+	public void render(Graphics g, BufferedImage buf, int x0,
 			int z0, int width, int height, int scale) {
 		
-		for (int x = 0; x < 16; ++x) {
-			int yp0 = x0+x*scale;
-			if (yp0 >= height)
-				break;
-			int yp1 = yp0+scale;
-			if (yp1 < 0)
-				continue;
-			
-			for (int z = 0; z < 16; ++z) {
-				int xp0 = width-z0-z*scale-scale;
-				if (xp0 >= width)
-					continue;
-				int xp1 = xp0+scale;
-				if (xp1 < 0)
-					break;
-				
-				int block = (int)blocks[x*16+z] & 0xFF;
-				int terrainIndex = Blocks.terrainmap[block];
-				if (terrainIndex < 0)
-					continue;
-				
-				g.drawImage(w.tiles[terrainIndex], xp0, yp0, xp1, yp1, 0, 0, 16, 16, null);
-			}
+		if (blocks != null) {
+			renderTiles(g, buf, x0, z0, width, height, scale);
+		} else if (tonemap != null) {
+			renderTonemap(g, buf, x0, z0, width, height, scale);
 		}
 	}
-	
-	public void renderColors(Graphics g, World w, int x0,
-			int z0, int width, int height, int scale) {
 
-		for (int x = 0; x < 16; ++x) {
-			int yp0 = x0+x*scale;
-			if (yp0 >= height)
-				break;
-			int yp1 = yp0+scale;
-			if (yp1 < 0)
-				continue;
+	public void renderTiles(Graphics g, BufferedImage buf, int x0, int z0, int width,
+			int height, int scale) {
+
+		if (scale == 1) {
 			
-			for (int z = 0; z < 16; ++z) {
-				int xp0 = width-z0-z*scale-scale;
-				if (xp0 >= width)
+			for (int x = 0; x < 16; ++x) {
+				int yp = x0 + x;
+				if (yp < 0)
 					continue;
-				int xp1 = xp0+scale;
-				if (xp1 < 0)
+				if (yp >= height)
 					break;
-				
-				int block = (int)blocks[x*16+z] & 0xFF;
-				int terrainIndex = Blocks.terrainmap[block];
-				if (terrainIndex < 0)
+
+				for (int z = 0; z < 16; ++z) {
+					int xp = width - z0 - z;
+					if (xp < 0)
+						break;
+					if (xp >= width)
+						continue;
+
+					int block = (int) blocks[x * 16 + z] & 0xFF;
+					int terrainIndex = Blocks.terrainmap[block];
+					if (terrainIndex < 0)
+						continue;
+
+					buf.setRGB(xp, yp, World.colors[terrainIndex].getRGB());
+				}
+			}
+		} else if (scale < 12) {
+			for (int x = 0; x < 16; ++x) {
+				int yp0 = x0 + x * scale;
+				if (yp0 >= height)
+					break;
+				int yp1 = yp0 + scale;
+				if (yp1 < 0)
 					continue;
-				
-				if (xp0 < 0)
-					xp0 = 0;
-				if (yp0 < 0)
-					yp0 = 0;
-				if (xp1 > width)
-					xp1 = width;
-				if (yp1 > height)
-					yp1 = height;
-				g.setColor(w.colors[terrainIndex]);
-				g.fillRect(xp0, yp0, xp1-xp0, yp1-yp0);
+
+				for (int z = 0; z < 16; ++z) {
+					int xp0 = width - z0 - z * scale - scale;
+					if (xp0 >= width)
+						continue;
+					int xp1 = xp0 + scale;
+					if (xp1 < 0)
+						break;
+
+					int block = (int) blocks[x * 16 + z] & 0xFF;
+					int terrainIndex = Blocks.terrainmap[block];
+					if (terrainIndex < 0)
+						continue;
+
+					if (xp0 < 0)
+						xp0 = 0;
+					if (yp0 < 0)
+						yp0 = 0;
+					if (xp1 > width)
+						xp1 = width;
+					if (yp1 > height)
+						yp1 = height;
+					g.setColor(World.colors[terrainIndex]);
+					g.fillRect(xp0, yp0, xp1 - xp0, yp1 - yp0);
+				}
+			}
+		} else {
+			for (int x = 0; x < 16; ++x) {
+				int yp0 = x0 + x * scale;
+				if (yp0 >= height)
+					break;
+				int yp1 = yp0 + scale;
+				if (yp1 < 0)
+					continue;
+
+				for (int z = 0; z < 16; ++z) {
+					int xp0 = width - z0 - z * scale - scale;
+					if (xp0 >= width)
+						continue;
+					int xp1 = xp0 + scale;
+					if (xp1 < 0)
+						break;
+
+					int block = (int) blocks[x * 16 + z] & 0xFF;
+					int terrainIndex = Blocks.terrainmap[block];
+					if (terrainIndex < 0)
+						continue;
+
+					g.drawImage(World.tiles[terrainIndex], xp0, yp0, xp1, yp1,
+							0, 0, 16, 16, null);
+				}
 			}
 		}
 	}
-	
-	public void renderPixels(BufferedImage buf, World w, int x0, int z0, int width, int height) {
-		for (int x = 0; x < 16; ++x) {
-			int yp = x0+x;
-			if (yp < 0)
-				continue;
-			if (yp >= height)
-				break;
+
+	public void renderTonemap(Graphics g, BufferedImage buf, int x0, int z0, int width,
+			int height, int scale) {
+
+		if (scale == 1) {
 			
-			for (int z = 0; z < 16; ++z) {
-				int xp = width-z0-z;
-				if (xp < 0)
+			for (int x = 0; x < 16; ++x) {
+				int yp = x0 + x;
+				if (yp < 0)
+					continue;
+				if (yp >= height)
 					break;
-				if (xp >= width)
+
+				for (int z = 0; z < 16; ++z) {
+					int xp = width - z0 - z;
+					if (xp < 0)
+						break;
+					if (xp >= width)
+						continue;
+
+					buf.setRGB(xp, yp, tonemap[x*16+z].getRGB());
+				}
+			}
+		} else {
+			for (int x = 0; x < 16; ++x) {
+				int yp0 = x0 + x * scale;
+				if (yp0 >= height)
+					break;
+				int yp1 = yp0 + scale;
+				if (yp1 < 0)
 					continue;
-				
-				int block = (int)blocks[x*16+z] & 0xFF;
-				int terrainIndex = Blocks.terrainmap[block];
-				if (terrainIndex < 0)
-					continue;
-				
-				buf.setRGB(xp, yp, w.colors[terrainIndex].getRGB());
+	
+				for (int z = 0; z < 16; ++z) {
+					int xp0 = width - z0 - z * scale - scale;
+					if (xp0 >= width)
+						continue;
+					int xp1 = xp0 + scale;
+					if (xp1 < 0)
+						break;
+	
+					g.setColor(tonemap[x * 16 + z]);
+					g.fillRect(xp0, yp0, scale, scale);
+				}
 			}
 		}
 	}
@@ -123,6 +177,54 @@ public class Layer {
 	public static void renderSelection(Graphics g, int x0,	int z0, int width, int height, int scale) {
 		g.setColor(selectionColor);
 		g.fillRect(width-z0-scale*16, x0, scale*16, scale*16);
+	}
+
+	public static Layer loadSurface(byte[] blocks, byte[] heightmap) {
+		Color[] surface = new Color[16*16];
+		for (int x = 0; x < 16; ++x) {
+			for (int z = 0; z < 16; ++z) {
+				int y = (int)heightmap[z*16+x] & 0xFF;
+				y = Math.max(0, y-1);
+				byte block = blocks[y + ( z * 128 + ( x * 128 * 16 ) ) ];
+				int terrainIndex = Blocks.terrainmap[(int) block & 0xFF];
+				surface[x*16+z] = World.colors[terrainIndex];
+			}
+		}
+		return new Layer(surface);
+	}
+
+	public static Layer loadCaves(byte[] blocks, byte[] heightmap) {
+		byte[] cavesBuff = new byte[16*16];
+		for (int x = 0; x < 16; ++x) {
+			for (int z = 0; z < 16; ++z) {
+				int y = (int)heightmap[z*16+x] & 0xFF;
+				y = Math.max(0, y-1);
+				cavesBuff[x*16+z] = 0;
+				
+				// find ground level
+				for (; y > 1; --y) {
+					byte block = blocks[y + ( z * 128 + ( x * 128 * 16 ) ) ];
+					if (block != 0x00 /*air*/
+							&& block != 0x12 /*leaves*/
+							&& block != 0x11 /*log*/)
+						break;
+				}
+				
+				// find caves
+				for (; y > 1; --y) {
+					byte block = blocks[y + ( z * 128 + ( x * 128 * 16 ) ) ];
+					if (Blocks.isUnoccupied(block)) {
+						y -= 1;
+						byte block1 = blocks[y + ( z * 128 + ( x * 128 * 16 ) ) ];
+						if (Blocks.isUnoccupied(block1)) {
+							cavesBuff[x*16+z] = 1;
+							break;
+						}
+					}
+				}
+			}
+		}
+		return new Layer(cavesBuff);
 	}
 
 }

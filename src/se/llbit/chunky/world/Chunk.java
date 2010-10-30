@@ -24,65 +24,25 @@ public class Chunk {
 		this.pos = pos;
 	}
 	
-	public synchronized void renderTileCaves(Graphics g, World w, int x0,
+	public synchronized void renderCaves(Graphics g, BufferedImage buf, World w, int x0,
 			int z0, int width, int height, int scale) {
 		
 		if (caves != null)
-			caves.renderTiles(g, w, x0, z0, width, height, scale);
+			caves.render(g, buf, x0, z0, width, height, scale);
 	}
 	
-	public synchronized void renderColorCaves(Graphics g, World w, int x0,
-			int z0, int width, int height, int scale) {
-		
-		if (caves != null)
-			caves.renderColors(g, w, x0, z0, width, height, scale);
-	}
-	
-	public synchronized void renderPixelCaves(BufferedImage buf, World w,
-			int x0, int z0, int width, int height) {
-		if (caves != null)
-			caves.renderPixels(buf, w, x0, z0, width, height);
-	}
-	
-	public synchronized void renderTileSurface(Graphics g, World w, int x0,
+	public synchronized void renderSurface(Graphics g, BufferedImage buf, World w, int x0,
 			int z0, int width, int height, int scale) {
 		
 		if (surface != null)
-			surface.renderTiles(g, w, x0, z0, width, height, scale);
+			surface.render(g, buf, x0, z0, width, height, scale);
 	}
 	
-	public synchronized void renderColorSurface(Graphics g, World w, int x0,
-			int z0, int width, int height, int scale) {
-		
-		if (surface != null)
-			surface.renderColors(g, w, x0, z0, width, height, scale);
-	}
-	
-	public synchronized void renderPixelSurface(BufferedImage buf, World w,
-			int x0, int z0, int width, int height) {
-		if (surface != null)
-			surface.renderPixels(buf, w, x0, z0, width, height);
-	}
-
-	public synchronized void renderTileLayer(Graphics g, World w, int layer, int x0,
+	public synchronized void renderLayer(Graphics g, BufferedImage buf, int layer, int x0,
 			int z0, int width, int height, int scale) {
 		
 		if (loadedLayer == layer)
-			layerData.renderTiles(g, w, x0, z0, width, height, scale);
-	}
-	
-	public synchronized void renderColorLayer(Graphics g, World w, int layer, int x0,
-			int z0, int width, int height, int scale) {
-		
-		if (loadedLayer == layer)
-			layerData.renderColors(g, w, x0, z0, width, height, scale);
-	}
-	
-	public synchronized void renderPixelLayer(BufferedImage buf, World w, int layer, int x0,
-			int z0, int width, int height) {
-
-		if (loadedLayer == layer)
-			layerData.renderPixels(buf, w, x0, z0, width, height);
+			layerData.render(g, buf, x0, z0, width, height, scale);
 	}
 	
 	public synchronized void loadLayer(int layer, String worldPath) {
@@ -103,41 +63,8 @@ public class Chunk {
 					Object heightmapData = tag.unpack().get("Level").get("HeightMap").payload();
 					if (heightmapData instanceof byte[]) {
 						byte[] heightmap = (byte[]) heightmapData;
-						byte[] surfaceBuff = new byte[16*16];
-						byte[] cavesBuff = new byte[16*16];
-						for (int x = 0; x < 16; ++x) {
-							for (int z = 0; z < 16; ++z) {
-								int y = (int)heightmap[z*16+x] & 0xFF;
-								y = Math.max(0, y-1);
-								surfaceBuff[x*16+z] = blocks[y + ( z * 128 + ( x * 128 * 16 ) ) ];
-								
-								cavesBuff[x*16+z] = 0;
-								
-								// find ground level
-								for (; y > 1; --y) {
-									byte block = blocks[y + ( z * 128 + ( x * 128 * 16 ) ) ];
-									if (block != 0x00 /*air*/
-											&& block != 0x12 /*leaves*/
-											&& block != 0x11 /*log*/)
-										break;
-								}
-								
-								// find caves
-								for (; y > 1; --y) {
-									byte block = blocks[y + ( z * 128 + ( x * 128 * 16 ) ) ];
-									if (Blocks.isUnoccupied(block)) {
-										y -= 1;
-										byte block1 = blocks[y + ( z * 128 + ( x * 128 * 16 ) ) ];
-										if (Blocks.isUnoccupied(block1)) {
-											cavesBuff[x*16+z] = 1;
-											break;
-										}
-									}
-								}
-							}
-						}
-						surface = new Layer(surfaceBuff);
-						caves = new Layer(cavesBuff);
+						surface = Layer.loadSurface(blocks, heightmap);
+						caves = Layer.loadCaves(blocks, heightmap);
 					}
 				}
 				loadedLayer = layer;

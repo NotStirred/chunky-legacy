@@ -29,8 +29,8 @@ import se.llbit.nbt.NamedTag;
 
 public class World {
 
-	public Image[] tiles;
-	public Color[] colors;
+	public static Image[] tiles;
+	public static Color[] colors;
 	private HashMap<Position, Chunk> map = new HashMap<Position, Chunk>();
 	private Set<Position> selected = new HashSet<Position>();
 	private WorldLoader loader;
@@ -109,47 +109,20 @@ public class World {
 		int w = 16 * scale;
 		int ix0 = (int) (w * x0);
 		int iz0 = (int) (w * z0);
-		if (scale == 1) {
-
-			// render pixels
-			BufferedImage buf = new BufferedImage(width, height, BufferedImage.TYPE_INT_ARGB);
-			for (int cx = (int)Math.floor(x0); cx < (int)Math.ceil(x1); cx++) {
-				for (int cz = (int)Math.floor(z0); cz < (int)Math.ceil(z1); cz++) {
-					Position pos = new Position(cx, cz);
-					Chunk chunk = getChunk(pos);
-					if (!isInLoadQueue(chunk))
-						chunk.renderPixelLayer(buf, this, currentLayer(),
-								cx*w - ix0, cz*w - iz0, width, height);
-				}
-			}
-			g.drawImage(buf, 0, 0, null);
-
-		} else if (scale < 12) {
 			
-			// render colors
-			for (int cx = (int)Math.floor(x0); cx <= (int)Math.ceil(x1); cx++) {
-				for (int cz = (int)Math.floor(z0); cz <= (int)Math.ceil(z1); cz++) {
-					Position pos = new Position(cx, cz);
-					Chunk chunk = getChunk(pos);
-					if (!isInLoadQueue(chunk))
-						chunk.renderColorLayer(g, this, currentLayer(), cx*w - ix0,
-							cz*w - iz0, width, height, scale);
-				}
-			}
+		BufferedImage buf = new BufferedImage(width, height, BufferedImage.TYPE_INT_ARGB);
 
-		} else {
-
-			// render tiles
-			for (int cx = (int)Math.floor(x0); cx <= (int)Math.ceil(x1); cx++) {
-				for (int cz = (int)Math.floor(z0); cz <= (int)Math.ceil(z1); cz++) {
-					Position pos = new Position(cx, cz);
-					Chunk chunk = getChunk(pos);
-					if (!isInLoadQueue(chunk))
-						chunk.renderTileLayer(g, this, currentLayer(), cx*w - ix0,
-							cz*w - iz0, width, height, scale);
-				}
+		for (int cx = (int) Math.floor(x0); cx <= (int) Math.ceil(x1); cx++) {
+			for (int cz = (int) Math.floor(z0); cz <= (int) Math.ceil(z1); cz++) {
+				Position pos = new Position(cx, cz);
+				Chunk chunk = getChunk(pos);
+				if (!isInLoadQueue(chunk))
+					chunk.renderLayer(g, buf, currentLayer(), cx * w - ix0, cz * w - iz0,
+							width, height, scale);
 			}
 		}
+		
+		g.drawImage(buf, 0, 0, null);
 		
 		for (int cx = (int)Math.floor(x0); cx <= (int)Math.ceil(x1); cx++) {
 			for (int cz = (int)Math.floor(z0); cz <= (int)Math.ceil(z1); cz++) {
@@ -167,10 +140,6 @@ public class World {
 		}
 
 	}
-	
-	private synchronized boolean isInLoadQueue(Chunk chunk) {
-		return loadQueue.contains(chunk);
-	}
 
 	public void renderSurface(Graphics g, double x0, double z0, double x1, double z1, int scale,
 			int width, int height) {
@@ -185,47 +154,20 @@ public class World {
 		int w = 16 * scale;
 		int ix0 = (int) (w * x0);
 		int iz0 = (int) (w * z0);
-		if (scale == 1) {
-
-			// render pixels
-			BufferedImage buf = new BufferedImage(width, height, BufferedImage.TYPE_INT_ARGB);
-			for (int cx = (int)Math.floor(x0); cx < (int)Math.ceil(x1); cx++) {
-				for (int cz = (int)Math.floor(z0); cz < (int)Math.ceil(z1); cz++) {
-					Position pos = new Position(cx, cz);
-					Chunk chunk = getChunk(pos);
-					if (!isInLoadQueue(chunk))
-						chunk.renderPixelSurface(buf, this,
-							cx*w - ix0, cz*w - iz0, width, height);
-				}
-			}
-			g.drawImage(buf, 0, 0, null);
-
-		} else if (scale < 12) {
 			
-			// render colors
-			for (int cx = (int)Math.floor(x0); cx <= (int)Math.ceil(x1); cx++) {
-				for (int cz = (int)Math.floor(z0); cz <= (int)Math.ceil(z1); cz++) {
-					Position pos = new Position(cx, cz);
-					Chunk chunk = getChunk(pos);
-					if (!isInLoadQueue(chunk))
-						chunk.renderColorSurface(g, this, cx*w - ix0,
-							cz*w - iz0, width, height, scale);
-				}
-			}
+		BufferedImage buf = new BufferedImage(width, height, BufferedImage.TYPE_INT_ARGB);
 
-		} else {
-
-			// render tiles
-			for (int cx = (int)Math.floor(x0); cx <= (int)Math.ceil(x1); cx++) {
-				for (int cz = (int)Math.floor(z0); cz <= (int)Math.ceil(z1); cz++) {
-					Position pos = new Position(cx, cz);
-					Chunk chunk = getChunk(pos);
-					if (!isInLoadQueue(chunk))
-						chunk.renderTileSurface(g, this, cx*w - ix0,
-							cz*w - iz0, width, height, scale);
-				}
+		for (int cx = (int) Math.floor(x0); cx <= (int) Math.ceil(x1); cx++) {
+			for (int cz = (int) Math.floor(z0); cz <= (int) Math.ceil(z1); cz++) {
+				Position pos = new Position(cx, cz);
+				Chunk chunk = getChunk(pos);
+				if (!isInLoadQueue(chunk))
+					chunk.renderSurface(g, buf, this, cx * w - ix0, cz * w - iz0,
+							width, height, scale);
 			}
 		}
+		
+		g.drawImage(buf, 0, 0, null);
 		
 		for (int cx = (int)Math.floor(x0); cx <= (int)Math.ceil(x1); cx++) {
 			for (int cz = (int)Math.floor(z0); cz <= (int)Math.ceil(z1); cz++) {
@@ -244,6 +186,54 @@ public class World {
 
 	}
 	
+	public void renderCaves(Graphics g, double x0, double z0, double x1, double z1, int scale,
+			int width, int height) {
+
+		if (loader == null) {
+			renderEmpty(g, width, height);
+			return;
+		}
+		
+		g.clearRect(0, 0, width, height);
+		
+		int w = 16 * scale;
+		int ix0 = (int) (w * x0);
+		int iz0 = (int) (w * z0);
+
+		BufferedImage buf = new BufferedImage(width, height, BufferedImage.TYPE_INT_ARGB);
+		
+		for (int cx = (int) Math.floor(x0); cx <= (int) Math.ceil(x1); cx++) {
+			for (int cz = (int) Math.floor(z0); cz <= (int) Math.ceil(z1); cz++) {
+				Position pos = new Position(cx, cz);
+				Chunk chunk = getChunk(pos);
+				if (!isInLoadQueue(chunk))
+					chunk.renderCaves(g, buf, this, cx * w - ix0, cz * w - iz0,
+							width, height, scale);
+			}
+		}
+		
+		g.drawImage(buf, 0, 0, null);
+		
+		for (int cx = (int)Math.floor(x0); cx <= (int)Math.ceil(x1); cx++) {
+			for (int cz = (int)Math.floor(z0); cz <= (int)Math.ceil(z1); cz++) {
+				Position pos = new Position(cx, cz);
+				if (selected.contains(pos)) {
+					Chunk chunk = getChunk(pos);
+					if (!isInLoadQueue(chunk))
+						Layer.renderSelection(g, cx*w - ix0, cz*w - iz0, width, height, scale);
+				}
+			}
+		}
+		
+		if (playerLoc) {
+			renderPlayer(g, ix0, iz0, width, height, scale);
+		}
+	}
+	
+	private synchronized boolean isInLoadQueue(Chunk chunk) {
+		return loadQueue.contains(chunk);
+	}
+
 	public synchronized Chunk getNextFromLoadQueue() throws InterruptedException {
 		while (loadQueue.isEmpty())
 			wait();
@@ -380,77 +370,6 @@ public class World {
 
 	public synchronized int getCurrentLayer() {
 		return currentLayer;
-	}
-
-	public void renderCaves(Graphics g, double x0, double z0, double x1, double z1, int scale,
-			int width, int height) {
-
-		if (loader == null) {
-			renderEmpty(g, width, height);
-			return;
-		}
-		
-		g.clearRect(0, 0, width, height);
-		
-		int w = 16 * scale;
-		int ix0 = (int) (w * x0);
-		int iz0 = (int) (w * z0);
-		if (scale == 1) {
-
-			// render pixels
-			BufferedImage buf = new BufferedImage(width, height, BufferedImage.TYPE_INT_ARGB);
-			for (int cx = (int)Math.floor(x0); cx < (int)Math.ceil(x1); cx++) {
-				for (int cz = (int)Math.floor(z0); cz < (int)Math.ceil(z1); cz++) {
-					Position pos = new Position(cx, cz);
-					Chunk chunk = getChunk(pos);
-					if (!isInLoadQueue(chunk))
-						chunk.renderPixelCaves(buf, this,
-							cx*w - ix0, cz*w - iz0, width, height);
-				}
-			}
-			g.drawImage(buf, 0, 0, null);
-
-		} else if (scale < 12) {
-			
-			// render colors
-			for (int cx = (int)Math.floor(x0); cx <= (int)Math.ceil(x1); cx++) {
-				for (int cz = (int)Math.floor(z0); cz <= (int)Math.ceil(z1); cz++) {
-					Position pos = new Position(cx, cz);
-					Chunk chunk = getChunk(pos);
-					if (!isInLoadQueue(chunk))
-						chunk.renderColorCaves(g, this, cx*w - ix0,
-							cz*w - iz0, width, height, scale);
-				}
-			}
-
-		} else {
-
-			// render tiles
-			for (int cx = (int)Math.floor(x0); cx <= (int)Math.ceil(x1); cx++) {
-				for (int cz = (int)Math.floor(z0); cz <= (int)Math.ceil(z1); cz++) {
-					Position pos = new Position(cx, cz);
-					Chunk chunk = getChunk(pos);
-					if (!isInLoadQueue(chunk))
-						chunk.renderTileCaves(g, this, cx*w - ix0,
-							cz*w - iz0, width, height, scale);
-				}
-			}
-		}
-		
-		for (int cx = (int)Math.floor(x0); cx <= (int)Math.ceil(x1); cx++) {
-			for (int cz = (int)Math.floor(z0); cz <= (int)Math.ceil(z1); cz++) {
-				Position pos = new Position(cx, cz);
-				if (selected.contains(pos)) {
-					Chunk chunk = getChunk(pos);
-					if (!isInLoadQueue(chunk))
-						Layer.renderSelection(g, cx*w - ix0, cz*w - iz0, width, height, scale);
-				}
-			}
-		}
-		
-		if (playerLoc) {
-			renderPlayer(g, ix0, iz0, width, height, scale);
-		}
 	}
 
 	private void renderPlayer(Graphics g, int ix0, int iz0, int width, int height, int scale) {
