@@ -39,7 +39,7 @@ public class Controls extends JPanel {
         JButton loaderingBtn = new JButton();
         JLabel viewLabel = new JLabel();
         JRadioButton layerModeBtn = new JRadioButton();
-        JRadioButton mapModeBtn = new JRadioButton();
+        JRadioButton surfaceModeBtn = new JRadioButton();
         JRadioButton caveModeBtn = new JRadioButton();
         JSeparator jSeparator1 = new JSeparator();
         JLabel scaleLabel = new JLabel();
@@ -75,12 +75,12 @@ public class Controls extends JPanel {
 			}
 		});
 
-        buttonGroup1.add(mapModeBtn);
-        mapModeBtn.setText("map");
-        mapModeBtn.addActionListener(new ActionListener() {
+        buttonGroup1.add(surfaceModeBtn);
+        surfaceModeBtn.setText("surface");
+        surfaceModeBtn.addActionListener(new ActionListener() {
 			@Override
 			public void actionPerformed(ActionEvent arg0) {
-				parent.setMode(Chunky.RENDER_MAP);
+				parent.setMode(Chunky.RENDER_SURFACE);
 			}
 		});
 
@@ -148,7 +148,7 @@ public class Controls extends JPanel {
                 .addContainerGap()
                 .addGroup(layout.createParallelGroup(GroupLayout.Alignment.LEADING)
                     .addComponent(caveModeBtn)
-                    .addComponent(mapModeBtn)
+                    .addComponent(surfaceModeBtn)
                     .addComponent(layerModeBtn)
                     .addComponent(minimap, GroupLayout.DEFAULT_SIZE, GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
                     .addComponent(viewLabel)
@@ -180,7 +180,7 @@ public class Controls extends JPanel {
                 .addPreferredGap(LayoutStyle.ComponentPlacement.RELATED)
                 .addComponent(layerModeBtn)
                 .addPreferredGap(LayoutStyle.ComponentPlacement.RELATED)
-                .addComponent(mapModeBtn)
+                .addComponent(surfaceModeBtn)
                 .addPreferredGap(LayoutStyle.ComponentPlacement.RELATED)
                 .addComponent(caveModeBtn)
                 .addPreferredGap(LayoutStyle.ComponentPlacement.UNRELATED)

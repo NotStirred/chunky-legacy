@@ -7,6 +7,8 @@ import java.awt.Graphics;
 import java.awt.Toolkit;
 import java.awt.event.ComponentEvent;
 import java.awt.event.ComponentListener;
+import java.awt.event.KeyEvent;
+import java.awt.event.KeyListener;
 import java.awt.event.MouseEvent;
 import java.awt.event.MouseListener;
 import java.awt.event.MouseMotionListener;
@@ -44,7 +46,7 @@ public class Chunky extends Canvas {
 	};
 	
 	public static final int RENDER_LAYER = 0;
-	public static final int RENDER_MAP = 1;
+	public static final int RENDER_SURFACE = 1;
 	public static final int RENDER_CAVES = 1;
 	
 	public static final int DEFAULT_SCALE = 8;
@@ -71,6 +73,7 @@ public class Chunky extends Canvas {
 		controls = new Controls(this, minimap);
 		setMinimumSize(new Dimension(10, 10));
 		setPreferredSize(new Dimension(800, 600));
+		setBackground(Color.white);
 		setupFrame();
 		
 		URL url = getClass().getResource(Messages.getString("Chunky.icon")); //$NON-NLS-1$
@@ -88,7 +91,7 @@ public class Chunky extends Canvas {
 		this.addMouseListener(listener);
 		this.addMouseMotionListener(listener);
 		this.addMouseWheelListener(listener);
-		setBackground(Color.white);
+		this.addKeyListener(listener);
 	}
 	
 	private void setupFrame() {
@@ -167,8 +170,8 @@ public class Chunky extends Canvas {
 		double wz1 = z0+mw;
 		if (rendermode == RENDER_LAYER) {
 			world.renderSlice(g, wx0, wz0, wx1, wz1, scale, width, height);
-		} else if (rendermode == RENDER_MAP) {
-			world.renderMap(g, wx0, wz0, wx1, wz1, scale, width, height);
+		} else if (rendermode == RENDER_SURFACE) {
+			world.renderSurface(g, wx0, wz0, wx1, wz1, scale, width, height);
 		}
 		minimap.drawViewRect(g, x0, z0, wx0, wz0, wx1, wz1, scale);
 		g.dispose();
@@ -177,9 +180,11 @@ public class Chunky extends Canvas {
 				wx0, wz0, wx1, wz1);
 	}
 
-	public class MyListener implements MouseListener, MouseMotionListener, ComponentListener, MouseWheelListener {
+	public class MyListener implements MouseListener, MouseMotionListener, ComponentListener,
+		MouseWheelListener, KeyListener {
 		private int ox = 0;
 		private int oy = 0;
+		private boolean ctrlModifier = false;
 		public MyListener() {
 		}
 		private void setOrigin(MouseEvent e) {
@@ -240,13 +245,26 @@ public class Chunky extends Canvas {
 		}
 		@Override
 		public void mouseWheelMoved(MouseWheelEvent e) {
-			int layer = world.getCurrentLayer() + e.getWheelRotation();
-			layer = Math.min(127, layer);
-			layer = Math.max(0, layer);
-			controls.setLayer(layer);
-			world.setCurrentLayer(layer);
-			updateView();
-			refresh();
+			int diff = e.getWheelRotation();
+			
+			if (!ctrlModifier) {
+				setLayer(getLayer() + diff);
+			} else {
+				setScale(getScale() - diff);
+			}
+		}
+		@Override
+		public void keyPressed(KeyEvent e) {
+			if (e.getKeyCode() == KeyEvent.VK_CONTROL)
+				ctrlModifier  = true;
+		}
+		@Override
+		public void keyReleased(KeyEvent e) {
+			if (e.getKeyCode() == KeyEvent.VK_CONTROL)
+				ctrlModifier  = false;
+		}
+		@Override
+		public void keyTyped(KeyEvent e) {
 		}
 	}
 
@@ -257,16 +275,21 @@ public class Chunky extends Canvas {
 	}
 
 	public synchronized void setScale(int value) {
-		scale = Math.max(1, Math.min(16, value));
-		updateView();
-		refresh();
+		int scaleNew = Math.max(1, Math.min(16, value));
+		if (scaleNew != scale) {
+			scale = scaleNew;
+			updateView();
+			refresh();
+		}
 	}
 	
 	public synchronized void setLayer(int value) {
-		int layer = Math.max(0, Math.min(127, value));
-		world.setCurrentLayer(layer);
-		updateView();
-		refresh();
+		int layerNew = Math.max(0, Math.min(127, value));
+		if (layerNew != world.getCurrentLayer()) {
+			world.setCurrentLayer(layerNew);
+			updateView();
+			refresh();
+		}
 	}
 	
 	public synchronized int getLayer() {

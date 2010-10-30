@@ -69,8 +69,10 @@ public class World {
 			for (int cx = (int)Math.floor(x0); cx < (int)Math.ceil(x1); cx++) {
 				for (int cz = (int)Math.floor(z0); cz < (int)Math.ceil(z1); cz++) {
 					Position pos = new Position(cx, cz);
-					getChunk(pos).renderPixelLayer(buf, this, currentLayer(),
-							cx*w - ix0, cz*w - iz0, width, height);
+					Chunk chunk = getChunk(pos);
+					if (!isInLoadQueue(chunk))
+						chunk.renderPixelLayer(buf, this, currentLayer(),
+								cx*w - ix0, cz*w - iz0, width, height);
 				}
 			}
 			g.drawImage(buf, 0, 0, null);
@@ -81,7 +83,9 @@ public class World {
 			for (int cx = (int)Math.floor(x0); cx <= (int)Math.ceil(x1); cx++) {
 				for (int cz = (int)Math.floor(z0); cz <= (int)Math.ceil(z1); cz++) {
 					Position pos = new Position(cx, cz);
-					getChunk(pos).renderColorLayer(g, this, currentLayer(), cx*w - ix0,
+					Chunk chunk = getChunk(pos);
+					if (!isInLoadQueue(chunk))
+						chunk.renderColorLayer(g, this, currentLayer(), cx*w - ix0,
 							cz*w - iz0, width, height, scale);
 				}
 			}
@@ -92,7 +96,9 @@ public class World {
 			for (int cx = (int)Math.floor(x0); cx <= (int)Math.ceil(x1); cx++) {
 				for (int cz = (int)Math.floor(z0); cz <= (int)Math.ceil(z1); cz++) {
 					Position pos = new Position(cx, cz);
-					getChunk(pos).renderTileLayer(g, this, currentLayer(), cx*w - ix0,
+					Chunk chunk = getChunk(pos);
+					if (!isInLoadQueue(chunk))
+						chunk.renderTileLayer(g, this, currentLayer(), cx*w - ix0,
 							cz*w - iz0, width, height, scale);
 				}
 			}
@@ -100,7 +106,11 @@ public class World {
 
 	}
 	
-	public void renderMap(Graphics g, double x0, double z0, double x1, double z1, int scale,
+	private synchronized boolean isInLoadQueue(Chunk chunk) {
+		return loadQueue.contains(chunk);
+	}
+
+	public void renderSurface(Graphics g, double x0, double z0, double x1, double z1, int scale,
 			int width, int height) {
 		
 		if (loader == null) {
@@ -120,7 +130,9 @@ public class World {
 			for (int cx = (int)Math.floor(x0); cx < (int)Math.ceil(x1); cx++) {
 				for (int cz = (int)Math.floor(z0); cz < (int)Math.ceil(z1); cz++) {
 					Position pos = new Position(cx, cz);
-					getChunk(pos).renderPixelMap(buf, this,
+					Chunk chunk = getChunk(pos);
+					if (!isInLoadQueue(chunk))
+						chunk.renderPixelMap(buf, this,
 							cx*w - ix0, cz*w - iz0, width, height);
 				}
 			}
@@ -132,7 +144,9 @@ public class World {
 			for (int cx = (int)Math.floor(x0); cx <= (int)Math.ceil(x1); cx++) {
 				for (int cz = (int)Math.floor(z0); cz <= (int)Math.ceil(z1); cz++) {
 					Position pos = new Position(cx, cz);
-					getChunk(pos).renderColorMap(g, this, cx*w - ix0,
+					Chunk chunk = getChunk(pos);
+					if (!isInLoadQueue(chunk))
+						chunk.renderColorMap(g, this, cx*w - ix0,
 							cz*w - iz0, width, height, scale);
 				}
 			}
@@ -143,7 +157,9 @@ public class World {
 			for (int cx = (int)Math.floor(x0); cx <= (int)Math.ceil(x1); cx++) {
 				for (int cz = (int)Math.floor(z0); cz <= (int)Math.ceil(z1); cz++) {
 					Position pos = new Position(cx, cz);
-					getChunk(pos).renderTileMap(g, this, cx*w - ix0,
+					Chunk chunk = getChunk(pos);
+					if (!isInLoadQueue(chunk))
+						chunk.renderTileMap(g, this, cx*w - ix0,
 							cz*w - iz0, width, height, scale);
 				}
 			}
