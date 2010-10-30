@@ -52,12 +52,10 @@ public class Minimap extends Canvas {
 		double wx1 = x0+mh;
 		double wz0 = z0-mw;
 		double wz1 = z0+mw;
-		if (rendermode == Chunky.RENDER_LAYER)
+		if (rendermode == Chunky.RENDER_SURFACE)
+			world.renderLayer(g, wx0, wz0, wx1, wz1, 1, width, height);
+		else
 			world.renderSurface(g, wx0, wz0, wx1, wz1, 1, width, height);
-		else if (rendermode == Chunky.RENDER_SURFACE)
-			world.renderSlice(g, wx0, wz0, wx1, wz1, 1, width, height);
-		else if (rendermode == Chunky.RENDER_CAVES)
-			world.renderCaves(g, wx0, wz0, wx1, wz1, 1, width, height);
 		
 		g.setColor(Color.orange);
 		g.drawRect((int)Math.round((vz0 - wz0)*16), (int)Math.round((vx0 - wx0)*16),

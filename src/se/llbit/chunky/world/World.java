@@ -49,7 +49,7 @@ public class World {
 		g.drawString("no world loaded", 20, 20);
 	}
 
-	public void renderSlice(Graphics g, double x0,
+	public void renderLayer(Graphics g, double x0,
 			double z0, double x1, double z1, int scale, int width, int height) {
 		
 		if (loader == null) {
@@ -132,7 +132,7 @@ public class World {
 					Position pos = new Position(cx, cz);
 					Chunk chunk = getChunk(pos);
 					if (!isInLoadQueue(chunk))
-						chunk.renderPixelMap(buf, this,
+						chunk.renderPixelSurface(buf, this,
 							cx*w - ix0, cz*w - iz0, width, height);
 				}
 			}
@@ -146,7 +146,7 @@ public class World {
 					Position pos = new Position(cx, cz);
 					Chunk chunk = getChunk(pos);
 					if (!isInLoadQueue(chunk))
-						chunk.renderColorMap(g, this, cx*w - ix0,
+						chunk.renderColorSurface(g, this, cx*w - ix0,
 							cz*w - iz0, width, height, scale);
 				}
 			}
@@ -159,7 +159,7 @@ public class World {
 					Position pos = new Position(cx, cz);
 					Chunk chunk = getChunk(pos);
 					if (!isInLoadQueue(chunk))
-						chunk.renderTileMap(g, this, cx*w - ix0,
+						chunk.renderTileSurface(g, this, cx*w - ix0,
 							cz*w - iz0, width, height, scale);
 				}
 			}
@@ -297,7 +297,57 @@ public class World {
 
 	public void renderCaves(Graphics g, double x0, double z0, double x1, double z1, int scale,
 			int width, int height) {
-		// TODO Auto-generated method stub
+
+		if (loader == null) {
+			renderEmpty(g, width, height);
+			return;
+		}
 		
+		g.clearRect(0, 0, width, height);
+		
+		int w = 16 * scale;
+		int ix0 = (int) (w * x0);
+		int iz0 = (int) (w * z0);
+		if (scale == 1) {
+
+			// render pixels
+			BufferedImage buf = new BufferedImage(width, height, BufferedImage.TYPE_INT_ARGB);
+			for (int cx = (int)Math.floor(x0); cx < (int)Math.ceil(x1); cx++) {
+				for (int cz = (int)Math.floor(z0); cz < (int)Math.ceil(z1); cz++) {
+					Position pos = new Position(cx, cz);
+					Chunk chunk = getChunk(pos);
+					if (!isInLoadQueue(chunk))
+						chunk.renderPixelCaves(buf, this,
+							cx*w - ix0, cz*w - iz0, width, height);
+				}
+			}
+			g.drawImage(buf, 0, 0, null);
+
+		} else if (scale < 12) {
+			
+			// render colors
+			for (int cx = (int)Math.floor(x0); cx <= (int)Math.ceil(x1); cx++) {
+				for (int cz = (int)Math.floor(z0); cz <= (int)Math.ceil(z1); cz++) {
+					Position pos = new Position(cx, cz);
+					Chunk chunk = getChunk(pos);
+					if (!isInLoadQueue(chunk))
+						chunk.renderColorCaves(g, this, cx*w - ix0,
+							cz*w - iz0, width, height, scale);
+				}
+			}
+
+		} else {
+
+			// render tiles
+			for (int cx = (int)Math.floor(x0); cx <= (int)Math.ceil(x1); cx++) {
+				for (int cz = (int)Math.floor(z0); cz <= (int)Math.ceil(z1); cz++) {
+					Position pos = new Position(cx, cz);
+					Chunk chunk = getChunk(pos);
+					if (!isInLoadQueue(chunk))
+						chunk.renderTileCaves(g, this, cx*w - ix0,
+							cz*w - iz0, width, height, scale);
+				}
+			}
+		}
 	}
 }

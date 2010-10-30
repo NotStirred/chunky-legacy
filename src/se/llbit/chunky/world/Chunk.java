@@ -17,30 +17,50 @@ public class Chunk {
 	private Position pos;
 	private int loadedLayer = -1;
 	private byte[] layerData;
-	private byte[] map;
+	private byte[] surface;
+	private byte[] caves;
 	boolean nullChunk = false;
 	
 	public Chunk(Position pos) {
 		this.pos = pos;
 	}
 	
-	public synchronized void renderTileMap(Graphics g, World w, int x0,
+	public synchronized void renderTileCaves(Graphics g, World w, int x0,
 			int z0, int width, int height, int scale) {
 		
-		if (map != null)
-			renderTiles(g, w, map, x0, z0, width, height, scale);
+		if (caves != null)
+			renderTiles(g, w, caves, x0, z0, width, height, scale);
 	}
 	
-	public synchronized void renderColorMap(Graphics g, World w, int x0,
+	public synchronized void renderColorCaves(Graphics g, World w, int x0,
 			int z0, int width, int height, int scale) {
 		
-		if (map != null)
-			renderColors(g, w, map, x0, z0, width, height, scale);
+		if (caves != null)
+			renderColors(g, w, caves, x0, z0, width, height, scale);
 	}
 	
-	public synchronized void renderPixelMap(BufferedImage buf, World w, int x0, int z0, int width, int height) {
-		if (map != null)
-			renderPixels(buf, w, map, x0, z0, width, height);
+	public synchronized void renderPixelCaves(BufferedImage buf, World w, int x0, int z0, int width, int height) {
+		if (caves != null)
+			renderPixels(buf, w, caves, x0, z0, width, height);
+	}
+	
+	public synchronized void renderTileSurface(Graphics g, World w, int x0,
+			int z0, int width, int height, int scale) {
+		
+		if (surface != null)
+			renderTiles(g, w, surface, x0, z0, width, height, scale);
+	}
+	
+	public synchronized void renderColorSurface(Graphics g, World w, int x0,
+			int z0, int width, int height, int scale) {
+		
+		if (surface != null)
+			renderColors(g, w, surface, x0, z0, width, height, scale);
+	}
+	
+	public synchronized void renderPixelSurface(BufferedImage buf, World w, int x0, int z0, int width, int height) {
+		if (surface != null)
+			renderPixels(buf, w, surface, x0, z0, width, height);
 	}
 
 	public synchronized void renderTileLayer(Graphics g, World w, int layer, int x0,
@@ -174,16 +194,37 @@ public class Chunk {
 					}
 				}
 				
-				if (map == null) {
+				if (surface == null) {
 					Object heightmapData = tag.unpack().get("Level").get("HeightMap").payload();
 					if (heightmapData instanceof byte[]) {
 						byte[] heightmap = (byte[]) heightmapData;
-						map = new byte[16*16];
+						surface = new byte[16*16];
+						caves = new byte[16*16];
 						for (int x = 0; x < 16; ++x) {
 							for (int z = 0; z < 16; ++z) {
 								int y = (int)heightmap[z*16+x] & 0xFF;
 								y = Math.max(0, y-1);
-								map[x*16+z] = blocks[y + ( z * 128 + ( x * 128 * 16 ) ) ];
+								surface[x*16+z] = blocks[y + ( z * 128 + ( x * 128 * 16 ) ) ];
+								
+								caves[x*16+z] = 0;
+								
+								// find ground level
+								for (; y >= 0; --y) {
+									byte block = blocks[y + ( z * 128 + ( x * 128 * 16 ) ) ];
+									if (block != 0x00 /*air*/
+											&& block != 0x12 /*leaves*/
+											&& block != 0x11 /*log*/)
+										break;
+								}
+								
+								// find caves
+								for (; y >= 0; --y) {
+									byte block = blocks[y + ( z * 128 + ( x * 128 * 16 ) ) ];
+									if (block == 0x00) {
+										caves[x*16+z] = 1;
+										break;
+									}
+								}
 							}
 						}
 					}

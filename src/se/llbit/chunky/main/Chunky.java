@@ -47,7 +47,7 @@ public class Chunky extends Canvas {
 	
 	public static final int RENDER_LAYER = 0;
 	public static final int RENDER_SURFACE = 1;
-	public static final int RENDER_CAVES = 1;
+	public static final int RENDER_CAVES = 2;
 	
 	public static final int DEFAULT_SCALE = 8;
 	
@@ -169,9 +169,11 @@ public class Chunky extends Canvas {
 		double wz0 = z0-mw;
 		double wz1 = z0+mw;
 		if (rendermode == RENDER_LAYER) {
-			world.renderSlice(g, wx0, wz0, wx1, wz1, scale, width, height);
+			world.renderLayer(g, wx0, wz0, wx1, wz1, scale, width, height);
 		} else if (rendermode == RENDER_SURFACE) {
 			world.renderSurface(g, wx0, wz0, wx1, wz1, scale, width, height);
+		} else if (rendermode == RENDER_CAVES) {
+			world.renderCaves(g, wx0, wz0, wx1, wz1, scale, width, height);
 		}
 		minimap.drawViewRect(g, x0, z0, wx0, wz0, wx1, wz1, scale);
 		g.dispose();
