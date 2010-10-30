@@ -38,7 +38,8 @@ public class Chunk {
 			caves.renderColors(g, w, x0, z0, width, height, scale);
 	}
 	
-	public synchronized void renderPixelCaves(BufferedImage buf, World w, int x0, int z0, int width, int height) {
+	public synchronized void renderPixelCaves(BufferedImage buf, World w,
+			int x0, int z0, int width, int height) {
 		if (caves != null)
 			caves.renderPixels(buf, w, x0, z0, width, height);
 	}
@@ -57,7 +58,8 @@ public class Chunk {
 			surface.renderColors(g, w, x0, z0, width, height, scale);
 	}
 	
-	public synchronized void renderPixelSurface(BufferedImage buf, World w, int x0, int z0, int width, int height) {
+	public synchronized void renderPixelSurface(BufferedImage buf, World w,
+			int x0, int z0, int width, int height) {
 		if (surface != null)
 			surface.renderPixels(buf, w, x0, z0, width, height);
 	}
@@ -157,6 +159,13 @@ public class Chunk {
 	
 	public synchronized int getLoadedLayer() {
 		return loadedLayer;
+	}
+
+	public void flushAll() {
+		flushCache();
+		surface = null;
+		caves = null;
+		nullChunk = true;
 	}
 
 }

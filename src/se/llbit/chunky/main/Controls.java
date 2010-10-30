@@ -12,6 +12,7 @@ import javax.swing.JButton;
 import javax.swing.JFileChooser;
 import javax.swing.JFormattedTextField;
 import javax.swing.JLabel;
+import javax.swing.JOptionPane;
 import javax.swing.JPanel;
 import javax.swing.JRadioButton;
 import javax.swing.JSeparator;
@@ -37,11 +38,13 @@ public class Controls extends JPanel {
 		
 		ButtonGroup buttonGroup1 = new ButtonGroup();
         JButton loaderingBtn = new JButton();
+        JButton deleteChunksBtn = new JButton();
         JLabel viewLabel = new JLabel();
         JRadioButton layerModeBtn = new JRadioButton();
         JRadioButton surfaceModeBtn = new JRadioButton();
         JRadioButton caveModeBtn = new JRadioButton();
         JSeparator jSeparator1 = new JSeparator();
+        JSeparator jSeparator2 = new JSeparator();
         JLabel scaleLabel = new JLabel();
         scaleField = new JFormattedTextField(NumberFormat.getInstance());
         scaleSlider = new JSlider(1, 16);
@@ -136,6 +139,35 @@ public class Controls extends JPanel {
 			}
 		});
         
+        deleteChunksBtn.setText("Delete Selected Chunks");
+        deleteChunksBtn.addActionListener(new ActionListener() {
+			@Override
+			public void actionPerformed(ActionEvent arg0) {
+				Object[] options = {"Nevermind",
+						"Delete the Chunks!"};
+				int n = JOptionPane.showOptionDialog(null,
+						"Delete the selected chunks? This can not be undone!",
+						"Are you sure?",
+						JOptionPane.YES_NO_OPTION,
+						JOptionPane.WARNING_MESSAGE,
+						null,
+						options,
+						options[0]);
+				if (n == 1) {
+					int n2 = JOptionPane.showOptionDialog(null,
+							"Are you REALLY sure?",
+							"For real this time.",
+							JOptionPane.YES_NO_OPTION,
+							JOptionPane.WARNING_MESSAGE,
+							null,
+							options,
+							options[0]);
+					if (n2 == 1)
+						parent.deleteSelectedChunks();
+				}
+			}
+		});
+        
         GroupLayout layout = new GroupLayout(this);
         setLayout(layout);
         layout.setHorizontalGroup(
@@ -149,6 +181,7 @@ public class Controls extends JPanel {
                     .addComponent(minimap, GroupLayout.DEFAULT_SIZE, GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
                     .addComponent(viewLabel)
                     .addComponent(jSeparator1, GroupLayout.DEFAULT_SIZE, 237, Short.MAX_VALUE)
+                    .addComponent(jSeparator2, GroupLayout.DEFAULT_SIZE, 237, Short.MAX_VALUE)
                     .addGroup(layout.createSequentialGroup()
                         .addGroup(layout.createParallelGroup(GroupLayout.Alignment.TRAILING, false)
                             .addComponent(scaleField, GroupLayout.Alignment.LEADING, 0, 0, Short.MAX_VALUE)
@@ -156,6 +189,7 @@ public class Controls extends JPanel {
                         .addPreferredGap(LayoutStyle.ComponentPlacement.RELATED)
                         .addComponent(scaleSlider, GroupLayout.DEFAULT_SIZE, 202, Short.MAX_VALUE))
                     .addComponent(loaderingBtn, GroupLayout.DEFAULT_SIZE, 237, Short.MAX_VALUE)
+                    .addComponent(deleteChunksBtn, GroupLayout.DEFAULT_SIZE, 237, Short.MAX_VALUE)
                     .addGroup(layout.createSequentialGroup()
                         .addGroup(layout.createParallelGroup(GroupLayout.Alignment.TRAILING, false)
                             .addComponent(layerField, GroupLayout.Alignment.LEADING, 0, 0, Short.MAX_VALUE)
@@ -195,7 +229,12 @@ public class Controls extends JPanel {
                         .addPreferredGap(LayoutStyle.ComponentPlacement.RELATED)
                         .addComponent(layerField, GroupLayout.PREFERRED_SIZE, GroupLayout.DEFAULT_SIZE, GroupLayout.PREFERRED_SIZE))
                     .addComponent(layerSlider, GroupLayout.PREFERRED_SIZE, GroupLayout.DEFAULT_SIZE, GroupLayout.PREFERRED_SIZE))
-                .addContainerGap(149, Short.MAX_VALUE))
+                .addPreferredGap(LayoutStyle.ComponentPlacement.UNRELATED)
+                .addGap(25, 25, 25)
+                .addComponent(jSeparator2, GroupLayout.PREFERRED_SIZE, 10, GroupLayout.PREFERRED_SIZE)
+                .addPreferredGap(LayoutStyle.ComponentPlacement.RELATED)
+                .addComponent(deleteChunksBtn, GroupLayout.PREFERRED_SIZE, 33, GroupLayout.PREFERRED_SIZE)
+                .addContainerGap(75, Short.MAX_VALUE))
         );
 	}
 	

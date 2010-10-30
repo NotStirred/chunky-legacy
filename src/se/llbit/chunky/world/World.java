@@ -8,11 +8,14 @@ import java.awt.GraphicsEnvironment;
 import java.awt.Image;
 import java.awt.Transparency;
 import java.awt.image.BufferedImage;
+import java.io.File;
 import java.io.IOException;
 import java.net.URL;
 import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 
 import javax.imageio.ImageIO;
 
@@ -21,10 +24,12 @@ public class World {
 	public Image[] tiles;
 	public Color[] colors;
 	private HashMap<Position, Chunk> map = new HashMap<Position, Chunk>();
+	private Set<Position> selected = new HashSet<Position>();
 	private WorldLoader loader;
 	private List<Chunk> loadQueue = new ArrayList<Chunk>();
 	private boolean updated = false;
 	private int currentLayer = 63;
+	private String path;
 
 	public World() {
 		loadBitmaps();
@@ -35,9 +40,11 @@ public class World {
 			loader.interrupt();
 		}
 		
+		this.path = path;
 		loader = new WorldLoader(this, path);
 		loader.start();
 		map.clear();
+		selected.clear();
 		loadQueue.clear();
 	}
 	
@@ -103,6 +110,17 @@ public class World {
 				}
 			}
 		}
+		
+		for (int cx = (int)Math.floor(x0); cx <= (int)Math.ceil(x1); cx++) {
+			for (int cz = (int)Math.floor(z0); cz <= (int)Math.ceil(z1); cz++) {
+				Position pos = new Position(cx, cz);
+				if (selected.contains(pos)) {
+					Chunk chunk = getChunk(pos);
+					if (!isInLoadQueue(chunk))
+						Layer.renderSelection(g, cx*w - ix0, cz*w - iz0, width, height, scale);
+				}
+			}
+		}
 
 	}
 	
@@ -161,6 +179,17 @@ public class World {
 					if (!isInLoadQueue(chunk))
 						chunk.renderTileSurface(g, this, cx*w - ix0,
 							cz*w - iz0, width, height, scale);
+				}
+			}
+		}
+		
+		for (int cx = (int)Math.floor(x0); cx <= (int)Math.ceil(x1); cx++) {
+			for (int cz = (int)Math.floor(z0); cz <= (int)Math.ceil(z1); cz++) {
+				Position pos = new Position(cx, cz);
+				if (selected.contains(pos)) {
+					Chunk chunk = getChunk(pos);
+					if (!isInLoadQueue(chunk))
+						Layer.renderSelection(g, cx*w - ix0, cz*w - iz0, width, height, scale);
 				}
 			}
 		}
@@ -348,6 +377,42 @@ public class World {
 							cz*w - iz0, width, height, scale);
 				}
 			}
+		}
+		
+		for (int cx = (int)Math.floor(x0); cx <= (int)Math.ceil(x1); cx++) {
+			for (int cz = (int)Math.floor(z0); cz <= (int)Math.ceil(z1); cz++) {
+				Position pos = new Position(cx, cz);
+				if (selected.contains(pos)) {
+					Chunk chunk = getChunk(pos);
+					if (!isInLoadQueue(chunk))
+						Layer.renderSelection(g, cx*w - ix0, cz*w - iz0, width, height, scale);
+				}
+			}
+		}
+	}
+
+	public synchronized void selectChunk(double x, double z) {
+		int cx = (int)Math.floor(x);
+		int cz = (int)Math.floor(z);
+		Position pos = new Position(cx, cz);
+		if (selected.contains(pos)) {
+			selected.remove(pos);
+			setUpdated();
+		} else if (map.containsKey(pos)) {
+			selected.add(pos);
+			setUpdated();
+		}
+	}
+	
+	public synchronized void deleteSelected() {
+		if (!selected.isEmpty()) {
+			for (Position pos: selected) {
+				if (map.containsKey(pos))
+					map.get(pos).flushAll();
+				new File(path+pos.getPosPathPart()).delete();
+			}
+			selected.clear();
+			setUpdated();
 		}
 	}
 }

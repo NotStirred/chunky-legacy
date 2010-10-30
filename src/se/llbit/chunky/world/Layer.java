@@ -8,6 +8,7 @@ public class Layer {
 	
 	byte[] blocks;
 	Color[] tonemap;
+	private static Color selectionColor = new Color(0xFF, 0x00, 0x00, 0x75);
 	
 	public Layer(byte[] data) {
 		blocks = data;
@@ -117,6 +118,11 @@ public class Layer {
 			}
 		}
 		return new Layer(data);
+	}
+
+	public static void renderSelection(Graphics g, int x0,	int z0, int width, int height, int scale) {
+		g.setColor(selectionColor);
+		g.fillRect(width-z0-scale*16, x0, scale*16, scale*16);
 	}
 
 }

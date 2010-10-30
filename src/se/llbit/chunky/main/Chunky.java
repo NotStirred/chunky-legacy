@@ -133,7 +133,7 @@ public class Chunky extends Canvas {
 			while (true) {
 				if (world.updated())
 					refresh();
-				Thread.sleep(200);
+				Thread.sleep(75);
 			}
 		} catch (InterruptedException e) {
 		}
@@ -188,6 +188,11 @@ public class Chunky extends Canvas {
 		}
 		@Override
 		public void mouseClicked(MouseEvent e) {
+			int x = e.getX();
+			int y = e.getY();
+			world.selectChunk(x0 + (y - getHeight()/2) / (double)(scale*16),
+				z0 - (x - getWidth()/2) / (double)(scale*16));
+			
 		}
 		@Override
 		public void mouseEntered(MouseEvent e) {
@@ -280,6 +285,10 @@ public class Chunky extends Canvas {
 	
 	public synchronized int getLayer() {
 		return world.getCurrentLayer();
+	}
+
+	public void deleteSelectedChunks() {
+		world.deleteSelected();
 	}
 
 }
