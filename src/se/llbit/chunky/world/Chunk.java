@@ -94,13 +94,8 @@ public class Chunk {
 			Object blockData = tag.unpack().get("Level").get("Blocks").payload();
 			if (blockData instanceof byte[]) {
 				byte[] blocks = (byte[]) blockData;
-				byte[] layerBuff = new byte[16*16];
-				for (int x = 0; x < 16; ++x) {
-					for (int z = 0; z < 16; ++z) {
-						layerBuff[x*16+z] = blocks[layer + ( z * 128 + ( x * 128 * 16 ) ) ];
-					}
-				}
-				layerData = new Layer(layerBuff);
+				
+				layerData = Layer.loadLayer(blocks, layer);
 				
 				if (surface == null) {
 					Object heightmapData = tag.unpack().get("Level").get("HeightMap").payload();

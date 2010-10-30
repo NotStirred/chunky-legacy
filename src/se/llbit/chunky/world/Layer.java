@@ -109,4 +109,14 @@ public class Layer {
 		}
 	}
 
+	public static Layer loadLayer(byte[] blockData, int layer) {
+		byte[] data = new byte[16*16];
+		for (int x = 0; x < 16; ++x) {
+			for (int z = 0; z < 16; ++z) {
+				data[x*16+z] = blockData[layer + ( z * 128 + ( x * 128 * 16 ) ) ];
+			}
+		}
+		return new Layer(data);
+	}
+
 }
