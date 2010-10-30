@@ -2,11 +2,8 @@ package se.llbit.chunky.main;
 
 import java.awt.Canvas;
 import java.awt.Color;
-import java.awt.Container;
 import java.awt.Dimension;
 import java.awt.Graphics;
-import java.awt.GridBagConstraints;
-import java.awt.GridBagLayout;
 import java.awt.Toolkit;
 import java.awt.event.ComponentEvent;
 import java.awt.event.ComponentListener;
@@ -18,7 +15,9 @@ import java.awt.event.MouseWheelListener;
 import java.awt.image.BufferStrategy;
 import java.net.URL;
 
+import javax.swing.GroupLayout;
 import javax.swing.JFrame;
+import javax.swing.LayoutStyle;
 
 import se.llbit.chunky.world.World;
 
@@ -44,12 +43,13 @@ public class Chunky extends Canvas {
 	/*F*/	  -1,   -1,   -1,   -1,   -1,   -1,   -1,   -1,   -1,   -1,   -1,   -1,   -1,   -1,   -1,   -1
 	};
 	
-	public static final int RENDER_SLICE = 0;
+	public static final int RENDER_LAYER = 0;
 	public static final int RENDER_MAP = 1;
+	public static final int RENDER_CAVES = 1;
 	
 	public static final int DEFAULT_SCALE = 8;
 	
-	private int rendermode = RENDER_SLICE;
+	private int rendermode = RENDER_LAYER;
 	
 	private BufferStrategy strategy;
 	private World world = new World();
@@ -67,48 +67,15 @@ public class Chunky extends Canvas {
 	private Controls controls;
 
 	public Chunky() {
-		frame = new JFrame(Messages.getString("Chunky.appname")+" "+Messages.getString("Chunky.versionstring")); //$NON-NLS-1$ //$NON-NLS-2$
-		Container panel = frame.getContentPane();
-		panel.setLayout(new GridBagLayout());
-		GridBagConstraints gbc = new GridBagConstraints();
-		gbc.fill = GridBagConstraints.HORIZONTAL | GridBagConstraints.VERTICAL;
-		gbc.weightx = 5;
-		gbc.weighty = 1;
-		gbc.gridheight = 2;
-		gbc.gridx = 0;
-		gbc.gridy = 0;
-		setPreferredSize(new Dimension(800, 600));
-		setIgnoreRepaint(true);
-		panel.add(this, gbc);
-		
-		gbc.fill = 0;
-		gbc.weightx = 1;
-		gbc.weighty = 1;
-		gbc.gridheight = 1;
-		gbc.gridx = 1;
 		minimap = new Minimap(world);
-		panel.add(minimap, gbc);
-		
-		gbc.fill = 0;
-		gbc.weightx = 1;
-		gbc.weighty = 1;
-		gbc.gridheight = 1;
-		gbc.gridx = 1;
-		gbc.gridy = 1;
-		controls = new Controls(this);
-		panel.add(controls, gbc);
-		
-		frame.pack();
+		controls = new Controls(this, minimap);
+		setMinimumSize(new Dimension(10, 10));
+		setPreferredSize(new Dimension(800, 600));
+		setupFrame();
 		
 		URL url = getClass().getResource(Messages.getString("Chunky.icon")); //$NON-NLS-1$
 		if (url != null)
 			frame.setIconImage(Toolkit.getDefaultToolkit().getImage(url));
-		
-		frame.setResizable(true);
-		frame.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
-		frame.setLocationByPlatform(true);
-		frame.setResizable(false);
-		frame.setVisible(true);
 		
 		createBufferStrategy(2);
 		strategy = getBufferStrategy();
@@ -124,6 +91,32 @@ public class Chunky extends Canvas {
 		setBackground(Color.white);
 	}
 	
+	private void setupFrame() {
+		frame = new JFrame(Messages.getString("Chunky.appname")+" "+Messages.getString("Chunky.versionstring")); //$NON-NLS-1$ //$NON-NLS-2$
+		
+        GroupLayout layout = new GroupLayout(frame.getContentPane());
+        frame.getContentPane().setLayout(layout);
+        layout.setHorizontalGroup(
+            layout.createParallelGroup(GroupLayout.Alignment.LEADING)
+            .addGroup(GroupLayout.Alignment.TRAILING, layout.createSequentialGroup()
+                .addComponent(this, GroupLayout.DEFAULT_SIZE, GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+                .addPreferredGap(LayoutStyle.ComponentPlacement.RELATED)
+                .addComponent(controls, GroupLayout.PREFERRED_SIZE, GroupLayout.DEFAULT_SIZE, GroupLayout.PREFERRED_SIZE))
+        );
+        layout.setVerticalGroup(
+            layout.createParallelGroup(GroupLayout.Alignment.LEADING)
+            .addComponent(controls, GroupLayout.DEFAULT_SIZE, GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+            .addComponent(this, GroupLayout.DEFAULT_SIZE, GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+        );
+
+        frame.pack();
+        
+        frame.setResizable(true);
+		frame.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
+		frame.setLocationByPlatform(true);
+		frame.setVisible(true);
+	}
+
 	public synchronized void loadWorld(String path) {
 		x0 = origin_x;
 		z0 = origin_z;
@@ -172,7 +165,7 @@ public class Chunky extends Canvas {
 		double wx1 = x0+mh;
 		double wz0 = z0-mw;
 		double wz1 = z0+mw;
-		if (rendermode == RENDER_SLICE) {
+		if (rendermode == RENDER_LAYER) {
 			world.renderSlice(g, wx0, wz0, wx1, wz1, scale, width, height);
 		} else if (rendermode == RENDER_MAP) {
 			world.renderMap(g, wx0, wz0, wx1, wz1, scale, width, height);
@@ -263,13 +256,14 @@ public class Chunky extends Canvas {
 	}
 
 	public synchronized void setScale(int value) {
-		scale = value;
+		scale = Math.max(1, Math.min(16, value));
 		updateView();
 		refresh();
 	}
 	
 	public synchronized void setLayer(int value) {
-		world.setCurrentLayer(value);
+		int layer = Math.max(0, Math.min(127, value));
+		world.setCurrentLayer(layer);
 		updateView();
 		refresh();
 	}

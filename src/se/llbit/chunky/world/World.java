@@ -24,7 +24,7 @@ public class World {
 	private WorldLoader loader;
 	private List<Chunk> loadQueue = new ArrayList<Chunk>();
 	private boolean updated = false;
-	private int currentLayer = 64;
+	private int currentLayer = 63;
 
 	public World() {
 		loadBitmaps();

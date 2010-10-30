@@ -36,7 +36,7 @@ public class Minimap extends Canvas {
 		double wx1 = x0+mh;
 		double wz0 = z0-mw;
 		double wz1 = z0+mw;
-		if (rendermode == Chunky.RENDER_SLICE)
+		if (rendermode == Chunky.RENDER_LAYER)
 			world.renderMap(g, wx0, wz0, wx1, wz1, 1, width, height);
 		else if (rendermode == Chunky.RENDER_MAP)
 			world.renderSlice(g, wx0, wz0, wx1, wz1, 1, width, height);
