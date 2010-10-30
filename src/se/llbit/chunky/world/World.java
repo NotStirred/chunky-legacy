@@ -278,4 +278,10 @@ public class World {
 	public synchronized int getCurrentLayer() {
 		return currentLayer;
 	}
+
+	public void renderCaves(Graphics g, double x0, double z0, double x1, double z1, int scale,
+			int width, int height) {
+		// TODO Auto-generated method stub
+		
+	}
 }

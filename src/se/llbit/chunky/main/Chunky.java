@@ -170,10 +170,11 @@ public class Chunky extends Canvas {
 		} else if (rendermode == RENDER_MAP) {
 			world.renderMap(g, wx0, wz0, wx1, wz1, scale, width, height);
 		}
-		
+		minimap.drawViewRect(g, x0, z0, wx0, wz0, wx1, wz1, scale);
 		g.dispose();
 		strategy.show();
-		minimap.refresh(x0, z0, rendermode);
+		minimap.refresh(x0, z0, rendermode,
+				wx0, wz0, wx1, wz1);
 	}
 
 	public class MyListener implements MouseListener, MouseMotionListener, ComponentListener, MouseWheelListener {
