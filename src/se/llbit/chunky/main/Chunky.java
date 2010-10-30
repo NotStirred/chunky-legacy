@@ -55,6 +55,7 @@ public class Chunky extends Canvas {
 		setMinimumSize(new Dimension(10, 10));
 		setPreferredSize(new Dimension(800, 600));
 		setBackground(Color.white);
+		setIgnoreRepaint(true);
 		setupFrame();
 		
 		URL url = getClass().getResource(Messages.getString("Chunky.icon")); //$NON-NLS-1$

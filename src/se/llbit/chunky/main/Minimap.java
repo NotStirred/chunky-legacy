@@ -19,6 +19,7 @@ public class Minimap extends Canvas {
 		setBackground(Color.white);
 		setPreferredSize(new Dimension(150, 150));
 		setMinimumSize(new Dimension(100, 100));
+		setIgnoreRepaint(true);
 	}
 	
 	public void init() {
