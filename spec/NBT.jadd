@@ -172,6 +172,7 @@ aspect NBTWriter {
 	}
 
 	public void EndTag.write(DataOutputStream out) throws IOException {
+		writeType(out);
 	}
 
 	public void ByteTag.write(DataOutputStream out) throws IOException {
