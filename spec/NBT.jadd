@@ -15,7 +15,7 @@ aspect NBTParsing {
 				return new NamedTag(name, payload);
 			}
 		} catch (IOException e) {
-			return new ErrorTag("IOException while reading named tag:\n"+
+			return new ErrorTag("IOException while reading tag type:\n"+
 					e.getMessage());
 		}
 	}
@@ -162,6 +162,7 @@ aspect NBTWriter {
 	public abstract void SpecificTag.writeType(DataOutputStream out) throws IOException;
 
 	public void NamedTag.write(DataOutputStream out) throws IOException {
+		getTag().writeType(out);
 		getName().write(out);
 		getTag().write(out);
 	}
