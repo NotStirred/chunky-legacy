@@ -63,4 +63,9 @@ public class Blocks {
 			|| block == 0x53; //reed
 	}
 
+	public static boolean isWater(byte block) {
+		return block == 0x08 //water
+			|| block == 0x09; //still water
+	}
+
 }

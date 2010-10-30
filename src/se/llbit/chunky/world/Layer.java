@@ -188,6 +188,19 @@ public class Layer {
 				byte block = blocks[y + ( z * 128 + ( x * 128 * 16 ) ) ];
 				int terrainIndex = Blocks.terrainmap[(int) block & 0xFF];
 				surface[x*16+z] = World.colors[terrainIndex];
+				
+				if (Blocks.isWater(block)) {
+					int depth = 1;
+					for (; y >= 0; --y) {
+						if (!Blocks.isWater(blocks[y + ( z * 128 + ( x * 128 * 16 ) ) ]))
+							break;
+						depth += 1;
+					}
+					float[] col = new float[4];
+					float fade = Math.max(0, 1.f - depth/64.f);
+					surface[x*16+z].getColorComponents(col);
+					surface[x*16+z] = new Color(col[0] * fade, col[1] * fade, col[2] * fade);
+				}
 			}
 		}
 		return new Layer(surface);
