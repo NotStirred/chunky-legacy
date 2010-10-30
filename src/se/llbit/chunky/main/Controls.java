@@ -5,6 +5,7 @@ import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
 import java.io.File;
 import java.text.NumberFormat;
+import java.util.Hashtable;
 
 import javax.swing.ButtonGroup;
 import javax.swing.GroupLayout;
@@ -277,5 +278,17 @@ public class Controls extends JPanel {
 	
 	public void setChunksSelected(boolean value) {
 		deleteChunksBtn.setEnabled(value);
+	}
+	
+	public void setPlayerY(int layer) {
+		if (layer >= 0) {
+			Hashtable<Integer, JLabel> labelTable = new Hashtable<Integer, JLabel>();
+			labelTable.put(layer, new JLabel("you"));
+			layerSlider.setLabelTable(labelTable);
+			layerSlider.setPaintLabels(true);
+		} else {
+			layerSlider.setLabelTable(null);
+			layerSlider.setPaintLabels(false);
+		}
 	}
 }

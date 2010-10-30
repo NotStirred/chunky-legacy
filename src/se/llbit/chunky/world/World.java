@@ -135,7 +135,7 @@ public class World {
 			}
 		}
 		
-		if (playerLoc && (int)(playerY-0.5) == currentLayer()) {
+		if (playerLoc && (int)(playerY+0.5) == currentLayer()) {
 			renderPlayer(g, ix0, iz0, width, height, scale);
 		}
 
@@ -374,7 +374,7 @@ public class World {
 
 	private void renderPlayer(Graphics g, int ix0, int iz0, int width, int height, int scale) {
 		int ppx = (int)(width - ((playerZ-0.5)*scale - iz0));
-		int ppy = (int)((playerX-0.5)*scale - ix0);
+		int ppy = (int)((playerX+0.5)*scale - ix0);
 		int pw = Math.max(8, Math.min(16, scale*2));
 		g.drawImage(face, ppx, ppy, ppx+pw, ppy+pw, 0, 0, 8, 8, null);	
 	}
@@ -406,5 +406,11 @@ public class World {
 
 	public synchronized int numSelectedChunks() {
 		return selected.size();
+	}
+	
+	public synchronized int playerLayer() {
+		if (playerLoc)
+			return (int) (playerY+0.5);
+		return -1;
 	}
 }

@@ -109,6 +109,7 @@ public class Chunky extends Canvas {
 		world.loadWorld(path);
 		updateView();
 		refresh();
+		controls.setPlayerY(world.playerLayer());
 	}
 	
 	public synchronized int getScale() {
