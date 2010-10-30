@@ -209,7 +209,7 @@ public class Chunk {
 								caves[x*16+z] = 0;
 								
 								// find ground level
-								for (; y > 0; --y) {
+								for (; y > 1; --y) {
 									byte block = blocks[y + ( z * 128 + ( x * 128 * 16 ) ) ];
 									if (block != 0x00 /*air*/
 											&& block != 0x12 /*leaves*/
@@ -218,11 +218,15 @@ public class Chunk {
 								}
 								
 								// find caves
-								for (; y > 0; --y) {
+								for (; y > 1; --y) {
 									byte block = blocks[y + ( z * 128 + ( x * 128 * 16 ) ) ];
-									if (block == 0x00) {
-										caves[x*16+z] = 1;
-										break;
+									if (Blocks.isUnoccupied(block)) {
+										y -= 1;
+										byte block1 = blocks[y + ( z * 128 + ( x * 128 * 16 ) ) ];
+										if (Blocks.isUnoccupied(block1)) {
+											caves[x*16+z] = 1;
+											break;
+										}
 									}
 								}
 							}

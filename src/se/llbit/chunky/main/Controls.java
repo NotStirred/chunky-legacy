@@ -102,9 +102,7 @@ public class Controls extends JPanel {
 			public void actionPerformed(ActionEvent e) {
 				String text = scaleField.getText();
 				parent.setScale(Integer.parseInt(text));
-				int scale = parent.getScale();
-				scaleField.setText(""+scale);
-				scaleSlider.setValue(scale);
+				setScale(parent.getScale());
 			}
 		});
         
@@ -113,7 +111,7 @@ public class Controls extends JPanel {
 			public void stateChanged(ChangeEvent e) {
 				JSlider source = (JSlider) e.getSource();
 				parent.setScale(source.getValue());
-				scaleField.setText(""+parent.getScale());
+				setScale(parent.getScale());
 			}
 		});
 
@@ -125,9 +123,7 @@ public class Controls extends JPanel {
 			public void actionPerformed(ActionEvent e) {
 				String text = layerField.getText();
 				parent.setLayer(Integer.parseInt(text));
-				int layer = parent.getLayer();
-				layerField.setText(""+layer);
-				layerSlider.setValue(layer);
+				setLayer(parent.getLayer());
 			}
 		});
         
@@ -136,7 +132,7 @@ public class Controls extends JPanel {
 			public void stateChanged(ChangeEvent e) {
 				JSlider source = (JSlider) e.getSource();
 				parent.setLayer(source.getValue());
-				layerField.setText(""+parent.getLayer());
+				setLayer(parent.getLayer());
 			}
 		});
         
@@ -222,6 +218,12 @@ public class Controls extends JPanel {
     }
 
 	public void setLayer(int layer) {
+		layerField.setText(""+layer);
 		layerSlider.setValue(layer);
+	}
+	
+	public void setScale(int scale) {
+		scaleField.setText(""+scale);
+		scaleSlider.setValue(scale);
 	}
 }

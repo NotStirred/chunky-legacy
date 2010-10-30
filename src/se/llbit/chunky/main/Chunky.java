@@ -82,7 +82,6 @@ public class Chunky extends Canvas {
 		
 		createBufferStrategy(2);
 		strategy = getBufferStrategy();
-		requestFocus();
 		
 		minimap.init();
 		
@@ -92,6 +91,8 @@ public class Chunky extends Canvas {
 		this.addMouseMotionListener(listener);
 		this.addMouseWheelListener(listener);
 		this.addKeyListener(listener);
+		
+		requestFocus();
 	}
 	
 	private void setupFrame() {
@@ -251,8 +252,10 @@ public class Chunky extends Canvas {
 			
 			if (!ctrlModifier) {
 				setLayer(getLayer() + diff);
+				controls.setLayer(getLayer());
 			} else {
 				setScale(getScale() - diff);
+				controls.setScale(getScale());
 			}
 		}
 		@Override
