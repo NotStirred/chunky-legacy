@@ -239,7 +239,9 @@ public class Layer {
 				if (luftspalt == 0) {
 					caves[x*16+z] = Color.white;
 				} else {
-					caves[x*16+z] = Color.blue;
+					luftspalt = Math.min(64, luftspalt*3+5);
+					float fade = Math.max(0, 1.f - luftspalt/64.f);
+					caves[x*16+z] = new Color(1.f*fade, 1.f*fade, 1.f);
 				}
 			}
 		}
