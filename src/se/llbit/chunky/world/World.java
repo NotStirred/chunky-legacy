@@ -47,22 +47,21 @@ public class World {
 	public World() {
 		loadBitmaps();
 	}
-	
+
 	public void loadWorld(String path) {
 		if (loader != null) {
 			loader.interrupt();
 		}
-		
+
 		this.path = path;
 		loader = new WorldLoader(this, path);
 		loader.start();
 		map.clear();
 		selected.clear();
 		loadQueue.clear();
-		
+
 		loadPlayerPos();
 	}
-	
 
 	/**
 	 * Attempt to load player pos. This should not be fatal if it fails.
@@ -72,7 +71,7 @@ public class World {
 		playerLoc = false;
 		try {
 			DataInputStream in = new DataInputStream(new GZIPInputStream(
-					new FileInputStream(path+"/level.dat")));
+					new FileInputStream(path + "/level.dat")));
 			AnyTag tag = NamedTag.read(in);
 			AnyTag posList = tag.unpack().get("Data").get("Player").get("Pos");
 			if (posList instanceof ListTag) {
@@ -81,7 +80,7 @@ public class World {
 				playerZ = posList.get(2).doubleValue();
 				playerLoc = true;
 			}
-			
+
 		} catch (FileNotFoundException e) {
 			// chunk not generated
 		} catch (IOException e) {
@@ -96,151 +95,79 @@ public class World {
 		g.drawString("no world loaded", 20, 20);
 	}
 
-	public void renderLayer(Graphics g, double x0,
+	public void renderLayer(Graphics g, double x0, double z0, double x1,
+			double z1, int scale, int width, int height) {
+		render(Chunk.layerRenderer, g, x0, z0, x1, z1, scale, width, height);
+	}
+
+	public void renderSurface(Graphics g, double x0, double z0, double x1,
+			double z1, int scale, int width, int height) {
+		render(Chunk.surfaceRenderer, g, x0, z0, x1, z1, scale, width, height);
+	}
+	
+	public void renderCaves(Graphics g, double x0, double z0, double x1,
+			double z1, int scale, int width, int height) {
+		render(Chunk.caveRenderer, g, x0, z0, x1, z1, scale, width, height);
+	}
+
+	public void render(Chunk.Renderer renderer, Graphics g, double x0,
 			double z0, double x1, double z1, int scale, int width, int height) {
-		
+
 		if (loader == null) {
 			renderEmpty(g, width, height);
 			return;
 		}
-		
+
 		g.clearRect(0, 0, width, height);
 
 		int w = 16 * scale;
 		int ix0 = (int) (w * x0);
 		int iz0 = (int) (w * z0);
-			
-		BufferedImage buf = new BufferedImage(width, height, BufferedImage.TYPE_INT_ARGB);
+
+		BufferedImage buf = new BufferedImage(width, height,
+				BufferedImage.TYPE_INT_ARGB);
 
 		for (int cx = (int) Math.floor(x0); cx <= (int) Math.ceil(x1); cx++) {
 			for (int cz = (int) Math.floor(z0); cz <= (int) Math.ceil(z1); cz++) {
 				Position pos = new Position(cx, cz);
 				Chunk chunk = getChunk(pos);
 				if (!isInLoadQueue(chunk))
-					chunk.renderLayer(g, buf, currentLayer(), cx * w - ix0, cz * w - iz0,
-							width, height, scale);
+					renderer.render(chunk, g, buf, currentLayer(),
+							cx * w - ix0, cz * w - iz0, width, height, scale);
 			}
 		}
-		
+
 		g.drawImage(buf, 0, 0, null);
-		
-		for (int cx = (int)Math.floor(x0); cx <= (int)Math.ceil(x1); cx++) {
-			for (int cz = (int)Math.floor(z0); cz <= (int)Math.ceil(z1); cz++) {
-				Position pos = new Position(cx, cz);
-				if (selected.contains(pos)) {
-					Chunk chunk = getChunk(pos);
-					if (!isInLoadQueue(chunk))
-						Layer.renderSelection(g, cx*w - ix0, cz*w - iz0, width, height, scale);
-				}
-			}
-		}
-		
-		if (playerLoc && playerLayer() == currentLayer()) {
-			renderPlayer(g, w * x0, w * z0, width, height, scale);
-		}
-
-	}
-
-	public void renderSurface(Graphics g, double x0, double z0, double x1, double z1, int scale,
-			int width, int height) {
-		
-		if (loader == null) {
-			renderEmpty(g, width, height);
-			return;
-		}
-		
-		g.clearRect(0, 0, width, height);
-		
-		int w = 16 * scale;
-		int ix0 = (int) (w * x0);
-		int iz0 = (int) (w * z0);
-			
-		BufferedImage buf = new BufferedImage(width, height, BufferedImage.TYPE_INT_ARGB);
 
 		for (int cx = (int) Math.floor(x0); cx <= (int) Math.ceil(x1); cx++) {
 			for (int cz = (int) Math.floor(z0); cz <= (int) Math.ceil(z1); cz++) {
 				Position pos = new Position(cx, cz);
-				Chunk chunk = getChunk(pos);
-				if (!isInLoadQueue(chunk))
-					chunk.renderSurface(g, buf, this, cx * w - ix0, cz * w - iz0,
-							width, height, scale);
-			}
-		}
-		
-		g.drawImage(buf, 0, 0, null);
-		
-		for (int cx = (int)Math.floor(x0); cx <= (int)Math.ceil(x1); cx++) {
-			for (int cz = (int)Math.floor(z0); cz <= (int)Math.ceil(z1); cz++) {
-				Position pos = new Position(cx, cz);
 				if (selected.contains(pos)) {
 					Chunk chunk = getChunk(pos);
 					if (!isInLoadQueue(chunk))
-						Layer.renderSelection(g, cx*w - ix0, cz*w - iz0, width, height, scale);
+						Layer.renderSelection(g, cx * w - ix0, cz * w - iz0,
+								width, height, scale);
 				}
 			}
 		}
 		
-		if (playerLoc) {
-			renderPlayer(g, w * x0, w * z0, width, height, scale);
-		}
-
-	}
-	
-	public void renderCaves(Graphics g, double x0, double z0, double x1, double z1, int scale,
-			int width, int height) {
-
-		if (loader == null) {
-			renderEmpty(g, width, height);
-			return;
-		}
-		
-		g.clearRect(0, 0, width, height);
-		
-		int w = 16 * scale;
-		int ix0 = (int) (w * x0);
-		int iz0 = (int) (w * z0);
-
-		BufferedImage buf = new BufferedImage(width, height, BufferedImage.TYPE_INT_ARGB);
-		
-		for (int cx = (int) Math.floor(x0); cx <= (int) Math.ceil(x1); cx++) {
-			for (int cz = (int) Math.floor(z0); cz <= (int) Math.ceil(z1); cz++) {
-				Position pos = new Position(cx, cz);
-				Chunk chunk = getChunk(pos);
-				if (!isInLoadQueue(chunk))
-					chunk.renderCaves(g, buf, this, cx * w - ix0, cz * w - iz0,
-							width, height, scale);
-			}
-		}
-		
-		g.drawImage(buf, 0, 0, null);
-		
-		for (int cx = (int)Math.floor(x0); cx <= (int)Math.ceil(x1); cx++) {
-			for (int cz = (int)Math.floor(z0); cz <= (int)Math.ceil(z1); cz++) {
-				Position pos = new Position(cx, cz);
-				if (selected.contains(pos)) {
-					Chunk chunk = getChunk(pos);
-					if (!isInLoadQueue(chunk))
-						Layer.renderSelection(g, cx*w - ix0, cz*w - iz0, width, height, scale);
-				}
-			}
-		}
-		
-		if (playerLoc) {
+		if (playerLoc && (renderer == Chunk.surfaceRenderer || playerLayer() == currentLayer())) {
 			renderPlayer(g, w * x0, w * z0, width, height, scale);
 		}
 	}
-	
+
 	private synchronized boolean isInLoadQueue(Chunk chunk) {
 		return loadQueue.contains(chunk);
 	}
 
-	public synchronized Chunk getNextFromLoadQueue() throws InterruptedException {
+	public synchronized Chunk getNextFromLoadQueue()
+			throws InterruptedException {
 		while (loadQueue.isEmpty())
 			wait();
-		
+
 		return loadQueue.remove(0);
 	}
-	
+
 	private synchronized Chunk getChunk(Position pos) {
 		if (map.containsKey(pos))
 			return map.get(pos);
@@ -267,20 +194,19 @@ public class World {
 
 	private void loadBitmaps() {
 
-	
 		try {
 			GraphicsConfiguration gc = GraphicsEnvironment
 					.getLocalGraphicsEnvironment().getDefaultScreenDevice()
 					.getDefaultConfiguration();
-			
+
 			URL url = getClass().getResource("/face.png");
 			if (url == null) {
 				System.err.println("Could not find image file: \"terrain.png");
 				System.exit(1);
 			}
-			
+
 			face = ImageIO.read(url);
-			
+
 			// load tiles
 			url = getClass().getResource("/terrain.png");
 			if (url == null) {
@@ -288,7 +214,7 @@ public class World {
 				System.exit(1);
 			}
 			BufferedImage source = ImageIO.read(url);
-			
+
 			colors = new Color[256];
 			tiles = new Image[256];
 			int k = 0;
@@ -319,7 +245,7 @@ public class World {
 							x0, y0, x1, y1, null);
 				}
 			}
-		
+
 		} catch (IOException e) {
 			e.printStackTrace();
 			System.exit(1);
@@ -328,15 +254,15 @@ public class World {
 	}
 
 	public synchronized void setUpdated() {
-		updated  = true;
+		updated = true;
 	}
-	
+
 	public synchronized boolean updated() {
 		boolean res = updated;
 		updated = false;
 		return res;
 	}
-	
+
 	public synchronized void setCurrentLayer(int layer) {
 		if (layer != currentLayer) {
 			currentLayer = layer;
@@ -344,9 +270,10 @@ public class World {
 		}
 	}
 
-	private synchronized void loadVisibleChunks(double x0, double z0, double x1, double z1, int scale) {
-		for (int cx = (int)Math.floor(x0); cx <= (int)Math.ceil(x1); cx++) {
-			for (int cz = (int)Math.floor(z0); cz <= (int)Math.ceil(z1); cz++) {
+	private synchronized void loadVisibleChunks(double x0, double z0,
+			double x1, double z1, int scale) {
+		for (int cx = (int) Math.floor(x0); cx <= (int) Math.ceil(x1); cx++) {
+			for (int cz = (int) Math.floor(z0); cz <= (int) Math.ceil(z1); cz++) {
 				updateChunk(new Position(cx, cz));
 			}
 		}
@@ -354,16 +281,17 @@ public class World {
 
 	private synchronized void flushChunkCaches() {
 		loadQueue.clear();
-		for (Chunk chunk: map.values()) {
+		for (Chunk chunk : map.values()) {
 			chunk.flushCache();
 		}
 	}
-	
-	public synchronized void setView(double x0, double z0, double x1, double z1, int scale) {
+
+	public synchronized void setView(double x0, double z0, double x1,
+			double z1, int scale) {
 		if (loader != null)
 			loadVisibleChunks(x0, z0, x1, z1, scale);
 	}
-	
+
 	public synchronized int currentLayer() {
 		return currentLayer;
 	}
@@ -372,16 +300,19 @@ public class World {
 		return currentLayer;
 	}
 
-	private void renderPlayer(Graphics g, double x0, double z0, int width, int height, int scale) {
-		int ppx = (int)(width - ((playerZ+0.5)*scale - z0));
-		int ppy = (int)((playerX-0.5)*scale - x0);
-		int pw = Math.max(8, Math.min(16, scale*2));
-		g.drawImage(face, ppx, ppy, ppx+pw, ppy+pw, 0, 0, 8, 8, null);	
+	private void renderPlayer(Graphics g, double x0, double z0, int width,
+			int height, int scale) {
+		int ppx = (int) (width - ((playerZ + 0.5) * scale - z0));
+		int ppy = (int) ((playerX - 0.5) * scale - x0);
+		int pw = Math.max(8, Math.min(16, scale * 2));
+		ppx = Math.min(width-pw, Math.max(0, ppx));
+		ppy = Math.min(height-pw, Math.max(0, ppy));
+		g.drawImage(face, ppx, ppy, ppx + pw, ppy + pw, 0, 0, 8, 8, null);
 	}
 
 	public synchronized void selectChunk(double x, double z) {
-		int cx = (int)Math.floor(x);
-		int cz = (int)Math.floor(z);
+		int cx = (int) Math.floor(x);
+		int cz = (int) Math.floor(z);
 		Position pos = new Position(cx, cz);
 		if (selected.contains(pos)) {
 			selected.remove(pos);
@@ -391,13 +322,13 @@ public class World {
 			setUpdated();
 		}
 	}
-	
+
 	public synchronized void deleteSelected() {
 		if (!selected.isEmpty()) {
-			for (Position pos: selected) {
+			for (Position pos : selected) {
 				if (map.containsKey(pos))
 					map.get(pos).flushAll();
-				new File(path+pos.getPosPathPart()).delete();
+				new File(path + pos.getPosPathPart()).delete();
 			}
 			selected.clear();
 			setUpdated();
@@ -407,10 +338,10 @@ public class World {
 	public synchronized int numSelectedChunks() {
 		return selected.size();
 	}
-	
+
 	public synchronized int playerLayer() {
 		if (playerLoc)
-			return (int) (playerY-0.5);
+			return (int) (playerY - 0.5);
 		return -1;
 	}
 }

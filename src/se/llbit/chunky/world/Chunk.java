@@ -12,6 +12,32 @@ import se.llbit.nbt.AnyTag;
 import se.llbit.nbt.NamedTag;
 
 public class Chunk {
+
+	public interface Renderer {
+		public void render(Chunk chunk, Graphics g, BufferedImage buf, int layer, int x0,
+				int z0, int width, int height, int scale);
+	}
+	
+	public static Renderer caveRenderer = new Renderer() {
+		public void render(Chunk chunk, Graphics g, BufferedImage buf, int layer, int x0,
+				int z0, int width, int height, int scale) {
+			chunk.renderCaves(g, buf, x0, z0, width, height, scale);
+		}
+	};
+	
+	public static Renderer surfaceRenderer = new Renderer() {
+		public void render(Chunk chunk, Graphics g, BufferedImage buf, int layer, int x0,
+				int z0, int width, int height, int scale) {
+			chunk.renderSurface(g, buf, x0, z0, width, height, scale);
+		}
+	};
+	
+	public static Renderer layerRenderer = new Renderer() {
+		public void render(Chunk chunk, Graphics g, BufferedImage buf, int layer, int x0,
+				int z0, int width, int height, int scale) {
+			chunk.renderLayer(g, buf, layer, x0, z0, width, height, scale);
+		}
+	};
 	
 	private Position pos;
 	private int loadedLayer = -1;
@@ -24,14 +50,14 @@ public class Chunk {
 		this.pos = pos;
 	}
 	
-	public synchronized void renderCaves(Graphics g, BufferedImage buf, World w, int x0,
+	public synchronized void renderCaves(Graphics g, BufferedImage buf, int x0,
 			int z0, int width, int height, int scale) {
 		
 		if (caves != null)
 			caves.render(g, buf, x0, z0, width, height, scale);
 	}
 	
-	public synchronized void renderSurface(Graphics g, BufferedImage buf, World w, int x0,
+	public synchronized void renderSurface(Graphics g, BufferedImage buf, int x0,
 			int z0, int width, int height, int scale) {
 		
 		if (surface != null)
