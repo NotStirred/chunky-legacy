@@ -15,16 +15,17 @@ public class NBTDump {
 	
 	public static void main(String[] args) {
 		if (args.length < 1) {
-			System.out.println("arguments: <NBT file> <output file>");
+			System.out.println("arguments: <NBT file>");
 		}
 		
 		String fn = args[0];
+		String outFn = fn+".out";
 		try {
 			System.out.println("parsing "+fn);
 			DataInputStream in = new DataInputStream(new GZIPInputStream(new FileInputStream(fn)));
 			AnyTag tag = NamedTag.read(in);
-			System.out.println("writing output to "+args[1]);
-			PrintStream out = new PrintStream(new File(args[1]));
+			System.out.println("writing output to "+outFn);
+			PrintStream out = new PrintStream(new File(outFn));
 			out.print(tag.dumpTree());
 			System.out.println("done");
 		} catch (FileNotFoundException e) {

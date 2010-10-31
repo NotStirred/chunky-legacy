@@ -11,8 +11,11 @@
 
 	<target name="clean">
 		<delete dir="${nbt.dir}">
-			<exclude name="**/test/*"></exclude>
+			<exclude name="**/test/*">
+			</exclude>
 		</delete>
+		<delete file="Chunky.jar" />
+		<delete file="NBTDump.jar" />
 	</target>
 
 	<target name="gen">
@@ -29,7 +32,7 @@
 			</fileset>
 		</jastadd>
 	</target>
-	
+
 	<target name="build" depends="gen">
 		<mkdir dir="${bin.dir}"/>
 		<javac
@@ -42,6 +45,13 @@
 	</target>
 
 	<target name="archive" depends="build">
+		<jar destfile="NBTDump.jar">
+			<fileset dir="${bin.dir}" includes="se/llbit/nbt/*.class" />
+			<fileset dir="${bin.dir}" includes="se/llbit/nbt/test/NBTDump.class" />
+			<manifest>
+				<attribute name="Main-Class" value="se.llbit.nbt.test.NBTDump" />
+			</manifest>
+		</jar>
 		<jar destfile="Chunky.jar">
 			<fileset dir="${bin.dir}" includes="**/*.class" />
 			<fileset dir="${src.dir}" includes="*.png" />
