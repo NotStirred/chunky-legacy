@@ -9,6 +9,7 @@ import java.util.Hashtable;
 
 import javax.swing.ButtonGroup;
 import javax.swing.GroupLayout;
+import javax.swing.ImageIcon;
 import javax.swing.JButton;
 import javax.swing.JFileChooser;
 import javax.swing.JFormattedTextField;
@@ -32,11 +33,14 @@ public class Controls extends JPanel {
 	private JTextField layerField;
 	private JSlider layerSlider;
 	private JButton deleteChunksBtn;
+	private ImageIcon faceIcon;
 	
 	public Controls(Chunky chunky, Minimap minimap) {
 		parent = chunky;
 		
 		setMinimumSize(new Dimension(257, 500));
+		
+		faceIcon = new ImageIcon(getClass().getResource("/face.png"));
 		
 		ButtonGroup buttonGroup1 = new ButtonGroup();
         JButton loaderingBtn = new JButton();
@@ -283,7 +287,7 @@ public class Controls extends JPanel {
 	public void setPlayerY(int layer) {
 		if (layer >= 0) {
 			Hashtable<Integer, JLabel> labelTable = new Hashtable<Integer, JLabel>();
-			labelTable.put(layer, new JLabel("you"));
+			labelTable.put(layer, new JLabel(faceIcon));
 			layerSlider.setLabelTable(labelTable);
 			layerSlider.setPaintLabels(true);
 		} else {

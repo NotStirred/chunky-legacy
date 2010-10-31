@@ -1,10 +1,9 @@
 *.swp
-test.chunk
-output.test
 bin
 bin/**/*
 src/se/llbit/nbt/*.java
-blocks.test
 Chunky.jar
 level.dat
 tmpbin
+corrupt
+terrain.old.png
