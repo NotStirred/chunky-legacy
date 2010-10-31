@@ -5,6 +5,4 @@ src/se/llbit/nbt/*.java
 Chunky.jar
 level.dat
 tmpbin
-corrupt
-terrain.old.png
 NBTDump.jar
