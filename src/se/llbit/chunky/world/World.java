@@ -237,8 +237,7 @@ public class World {
 							ba += 0xFF & color;
 						}
 					}
-					colors[k] = new Color(ra >>> 8, ga >>> 8, ba >>> 8,
-							aa >>> 8);
+					colors[k] = new Color(ra >>> 8, ga >>> 8, ba >>> 8);
 					tiles[k] = gc.createCompatibleImage(16, 16,
 							Transparency.BITMASK);
 					tiles[k++].getGraphics().drawImage(source, 0, 0, 16, 16,
@@ -310,9 +309,7 @@ public class World {
 		g.drawImage(face, ppx, ppy, ppx + pw, ppy + pw, 0, 0, 8, 8, null);
 	}
 
-	public synchronized void selectChunk(double x, double z) {
-		int cx = (int) Math.floor(x);
-		int cz = (int) Math.floor(z);
+	public synchronized void selectChunk(int cx, int cz) {
 		Position pos = new Position(cx, cz);
 		if (selected.contains(pos)) {
 			selected.remove(pos);
@@ -343,5 +340,16 @@ public class World {
 		if (playerLoc)
 			return (int) (playerY - 0.5);
 		return -1;
+	}
+
+	public synchronized void getBlockInfo(double x, double z) {
+		int cx = (int)Math.floor(x);
+		int cz = (int)Math.floor(z);
+		int cx1 = (int) Math.floor(16 * (x - cx));
+		int cz1 = (int) Math.floor(16 * (z - cz));
+		Position pos = new Position(cx, cz);
+		if (map.containsKey(pos)) {
+			map.get(pos).getBlockInfo(cx1, cz1, currentLayer(), path);
+		}
 	}
 }

@@ -8,6 +8,8 @@ import java.io.FileNotFoundException;
 import java.io.IOException;
 import java.util.zip.GZIPInputStream;
 
+import javax.swing.JOptionPane;
+
 import se.llbit.nbt.AnyTag;
 import se.llbit.nbt.NamedTag;
 
@@ -119,6 +121,41 @@ public class Chunk {
 		surface = null;
 		caves = null;
 		nullChunk = true;
+	}
+
+	public void getBlockInfo(int x, int z, int layer, String worldPath) {
+		if (nullChunk)
+			JOptionPane.showMessageDialog(null, "Chunk not generated.");
+			
+		try {
+			DataInputStream in = new DataInputStream(new GZIPInputStream(
+					new FileInputStream(worldPath+pos.getPosPathPart())));
+			AnyTag tag = NamedTag.read(in);
+			Object blockObj = tag.unpack().get("Level").get("Blocks").payload();
+			Object dataObj = tag.unpack().get("Level").get("Data").payload();
+			if (blockObj instanceof byte[]) {
+				byte[] blocks = (byte[]) blockObj;
+				byte[] data = (byte[]) dataObj;
+				int offs = layer + ( z * 128 + ( x * 128 * 16 ) );
+				byte block = blocks[offs];
+				byte datum = data[offs/2];
+				if (offs%2 == 1)
+					datum >>>= 4;
+				else
+					datum &= 0xF;
+				String message = "block id: "+block+" ("+Blocks.blocknames[block]+"), data: "+datum;
+				JOptionPane.showMessageDialog(null, message);
+			} else {
+				nullChunk = true;
+				JOptionPane.showMessageDialog(null, "Chunk not generated.");
+			}
+		} catch (FileNotFoundException e) {
+			// chunk not generated
+			nullChunk = true;
+		} catch (IOException e) {
+			// Oops. Oh well.
+		}
+		
 	}
 
 }

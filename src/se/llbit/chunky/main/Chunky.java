@@ -191,10 +191,7 @@ public class Chunky extends Canvas {
 		public void mouseClicked(MouseEvent e) {
 			int x = e.getX();
 			int y = e.getY();
-			world.selectChunk(x0 + (y - getHeight()/2) / (double)(scale*16),
-				z0 - (x - getWidth()/2) / (double)(scale*16));
-			controls.setChunksSelected(world.numSelectedChunks() > 0);
-			
+			selectChunk(x, y, e.getButton() == MouseEvent.BUTTON1);
 		}
 		@Override
 		public void mouseEntered(MouseEvent e) {
@@ -265,6 +262,17 @@ public class Chunky extends Canvas {
 		rendermode = mode;
 		updateView();
 		refresh();
+	}
+
+	public synchronized void selectChunk(int x, int y, boolean select) {
+		double cx = x0 + (y - getHeight()/2) / (double)(scale*16);
+		double cz = z0 - (x - getWidth()/2) / (double)(scale*16);
+		if (select) {
+			world.selectChunk((int) Math.floor(cx), (int) Math.floor(cz));
+			controls.setChunksSelected(world.numSelectedChunks() > 0);
+		} else {
+			world.getBlockInfo(cx, cz);
+		}		
 	}
 
 	public synchronized void adjustOrigin(double dx, double dz) {
