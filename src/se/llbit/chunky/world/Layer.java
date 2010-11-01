@@ -47,6 +47,9 @@ public class Layer {
 					if (xp >= width)
 						continue;
 
+					if (Blocks.isUnoccupied(blocks[x * 16 + z]))
+						continue;
+					
 					int block = (int) blocks[x * 16 + z] & 0xFF;
 					int terrainIndex = Blocks.terrainmap[block];
 					if (terrainIndex < 0)
@@ -72,11 +75,14 @@ public class Layer {
 					if (xp1 < 0)
 						break;
 
+					if (Blocks.isUnoccupied(blocks[x * 16 + z]))
+						continue;
+					
 					int block = (int) blocks[x * 16 + z] & 0xFF;
 					int terrainIndex = Blocks.terrainmap[block];
 					if (terrainIndex < 0)
 						continue;
-
+					
 					if (xp0 < 0)
 						xp0 = 0;
 					if (yp0 < 0)
