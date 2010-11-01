@@ -42,6 +42,7 @@ aspect DumpTree {
 	eq LongTag.extraInfo() = ": "+getData();
 	eq FloatTag.extraInfo() = ": "+getData();
 	eq DoubleTag.extraInfo() = ": "+getData();
+	eq ByteArrayTag.extraInfo() = ": "+getData().length;
 	eq StringTag.extraInfo() = ": \""+getData()+'"';
 }
 

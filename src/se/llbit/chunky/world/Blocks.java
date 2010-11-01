@@ -22,13 +22,13 @@ public class Blocks {
 	};
 	
 	public static final String[] blocknames = new String[] {
-		/*	    0     1     2     3     4     5     6     7     8     9     A     B     C     D     E     F   */
-		/*0*/	"air", "stone",   "grass",   "dirt",   "cobblestone",   "wood",   "sapling",   "bedrock", "water", "still water",   "",   "",   "",   "",   "",   "",
-		/*1*/     "",   "",   "",   "",   "",   "",   "",   "",   "",   "",   "",   "",   "",   "",   "",   "",
-		/*2*/     "",   "",   "",   "",   "",   "",   "",   "",   "",   "",   "",   "",   "",   "",   "",   "",
-		/*3*/     "",   "",   "",   "",   "",   "",   "",   "",   "",   "",   "",   "",   "",   "",   "",   "",
-		/*4*/     "",   "",   "",   "",   "",   "",   "",   "",   "",   "",   "",   "",   "",   "",   "",   "",
-		/*5*/     "",   "",   "",   "",   "",   "",   "",   "",   "",   "",   "",   "",   "",   "",   "",   "",
+		/*	       0     1     2     3     4     5     6     7     8     9     A     B     C     D     E     F   */
+		/*0*/	"air", "stone",   "grass",   "dirt",   "cobblestone",   "wood",   "sapling",   "bedrock", "water", "still water",   "lava",   "still lava",   "sand",   "gravel",   "gold ore",   "iron ore",
+		/*1*/ "coal ore",   "log",   "leaves",   "sponge",   "glass",   "",   "",   "",   "",   "",   "",   "",   "",   "",   "",   "",
+		/*2*/     "",   "",   "",   "",   "",   "yellow flower",   "red flower",   "brown shroom",   "red shroom",   "gold block",   "iron block",   "double step",   "step",   "brick",   "tnt",   "bookshelf",
+		/*3*/     "mossy cobblestone",   "obsidian",   "torch",   "fire",   "mob spawner",   "wooden stairs",   "chest",   "redstone wire",   "diamond ore",   "diamond block", "workbench",   "crops",   "soil",   "furnace",   "furnace lit",   "sign post",
+		/*4*/     "wooden door",   "ladder",   "minecart track",   "stone stairs",   "wall sign",   "lever",   "stone pressure plate",   "iron door",   "wooden pressure plate",   "redstone ore",   "glowing redstone ore",   "redstone torch (off)",   "redstone torch (on)",   "stone button",   "snow",   "ice",
+		/*5*/     "snow block",   "cactus",   "clay",   "reed",   "jukebox",   "fence",   "pumpkin",   "bloodstone",   "slow sand",   "lightstone",   "portal",   "jack-o-lantern",   "",   "",   "",   "",
 		/*6*/     "",   "",   "",   "",   "",   "",   "",   "",   "",   "",   "",   "",   "",   "",   "",   "",
 		/*7*/     "",   "",   "",   "",   "",   "",   "",   "",   "",   "",   "",   "",   "",   "",   "",   "",
 		/*8*/     "",   "",   "",   "",   "",   "",   "",   "",   "",   "",   "",   "",   "",   "",   "",   "",
