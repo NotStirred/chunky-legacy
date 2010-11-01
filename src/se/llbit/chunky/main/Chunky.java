@@ -48,6 +48,8 @@ public class Chunky extends Canvas {
 	private int scale = DEFAULT_SCALE;
 
 	private Controls controls;
+	private int currentDimension = 0;
+	private String currentPath = "";
 
 	public Chunky() {
 		minimap = new Minimap();
@@ -104,13 +106,14 @@ public class Chunky extends Canvas {
 	}
 
 	public synchronized void loadWorld(String path) {
+		currentPath = path;
 		x0 = origin_x;
 		z0 = origin_z;
-		world.loadWorld(path);
+		world.loadWorld(path, currentDimension);
 		controls.setLayer(world.currentLayer());
 		if (world.hasPlayerLoc()) {
-			x0 = world.playerPosX() /16;
-			z0 = world.playerPosZ() /16;
+			x0 = world.playerPosX() / 16;
+			z0 = world.playerPosZ() / 16;
 		}
 		updateView();
 		refresh();
@@ -309,6 +312,13 @@ public class Chunky extends Canvas {
 
 	public void deleteSelectedChunks() {
 		world.deleteSelected();
+	}
+
+	public void setDimension(int value) {
+		if (currentPath.length() > 0 && value != currentDimension) {
+			currentDimension = value;
+			loadWorld(currentPath);
+		}
 	}
 
 }

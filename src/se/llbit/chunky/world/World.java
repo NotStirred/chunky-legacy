@@ -24,11 +24,13 @@ import java.util.zip.GZIPInputStream;
 import javax.imageio.ImageIO;
 
 import se.llbit.nbt.AnyTag;
+import se.llbit.nbt.IntTag;
 import se.llbit.nbt.ListTag;
 import se.llbit.nbt.NamedTag;
 
 public class World {
 
+	private static final int DEFAULT_LAYER = 63;
 	public static Image[] tiles;
 	public static Color[] colors;
 	private HashMap<Position, Chunk> map = new HashMap<Position, Chunk>();
@@ -36,30 +38,34 @@ public class World {
 	private WorldLoader loader;
 	private List<Chunk> loadQueue = new ArrayList<Chunk>();
 	private boolean updated = false;
-	private int currentLayer = 63;
-	private String path;
+	private int currentLayer = DEFAULT_LAYER;
+	private String worldPath;
 	private boolean playerLoc = false;
 	private double playerX;
 	private double playerY;
 	private double playerZ;
 	private Image face;
+	private int playerDimension = 0;
+	private int currentDimension;
 
 	public World() {
 		loadBitmaps();
 	}
 
-	public void loadWorld(String path) {
+	public void loadWorld(String path, int dimension) {
 		if (loader != null) {
 			loader.interrupt();
 		}
 
-		this.path = path;
-		loader = new WorldLoader(this, path);
+		currentDimension = dimension;
+		worldPath = path;
+		loader = new WorldLoader(this, getDataPath());
 		loader.start();
 		map.clear();
 		selected.clear();
 		loadQueue.clear();
 
+		currentLayer = DEFAULT_LAYER;
 		loadPlayerPos();
 	}
 
@@ -71,15 +77,22 @@ public class World {
 		playerLoc = false;
 		try {
 			DataInputStream in = new DataInputStream(new GZIPInputStream(
-					new FileInputStream(path + "/level.dat")));
+					new FileInputStream(worldPath + "/level.dat")));
 			AnyTag tag = NamedTag.read(in);
+			AnyTag dimObj = tag.unpack().get("Data").get("Player").get("Dimension");
+			if (dimObj instanceof IntTag) {
+				playerDimension = dimObj.intValue();
+			} else {
+				playerDimension = 0;
+			}
 			AnyTag posList = tag.unpack().get("Data").get("Player").get("Pos");
 			if (posList instanceof ListTag) {
 				playerX = posList.get(0).doubleValue();
 				playerY = posList.get(1).doubleValue();
 				playerZ = posList.get(2).doubleValue();
 				playerLoc = true;
-				currentLayer = playerLocY();
+				if (hasPlayerLoc())
+					currentLayer = playerLocY();
 			}
 
 		} catch (FileNotFoundException e) {
@@ -152,7 +165,7 @@ public class World {
 			}
 		}
 		
-		if (playerLoc && (renderer == Chunk.surfaceRenderer || playerLocY() == currentLayer())) {
+		if (hasPlayerLoc() && (renderer == Chunk.surfaceRenderer || playerLocY() == currentLayer())) {
 			renderPlayer(g, w * x0, w * z0, width, height, scale);
 		}
 	}
@@ -326,11 +339,15 @@ public class World {
 			for (Position pos : selected) {
 				if (map.containsKey(pos))
 					map.get(pos).flushAll();
-				new File(path + pos.getPosPathPart()).delete();
+				new File(getDataPath() + pos.getPosPathPart()).delete();
 			}
 			selected.clear();
 			setUpdated();
 		}
+	}
+
+	private synchronized String getDataPath() {
+		return currentDimension == 0 ? worldPath : worldPath+"/DIM"+currentDimension;
 	}
 
 	public synchronized int numSelectedChunks() {
@@ -338,7 +355,11 @@ public class World {
 	}
 	
 	public synchronized boolean hasPlayerLoc() {
-		return playerLoc;
+		return playerLoc && playerDimension == currentDimension;
+	}
+	
+	public synchronized int currentDimension() {
+		return currentDimension;
 	}
 	
 	public synchronized double playerPosX() {
@@ -350,7 +371,7 @@ public class World {
 	}
 
 	public synchronized int playerLocY() {
-		if (playerLoc)
+		if (hasPlayerLoc())
 			return (int) (playerY - 0.5);
 		return -1;
 	}
@@ -362,7 +383,7 @@ public class World {
 		int cz1 = (int) Math.floor(16 * (z - cz));
 		Position pos = new Position(cx, cz);
 		if (map.containsKey(pos)) {
-			map.get(pos).getBlockInfo(cx1, cz1, currentLayer(), path);
+			map.get(pos).getBlockInfo(cx1, cz1, currentLayer(), getDataPath());
 		}
 	}
 }

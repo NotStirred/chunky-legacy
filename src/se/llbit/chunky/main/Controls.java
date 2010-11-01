@@ -58,6 +58,32 @@ public class Controls extends JPanel {
         layerField = new JFormattedTextField(NumberFormat.getInstance());
         layerSlider = new JSlider(0, 128);
         JLabel aboutLabel = new JLabel();
+        JLabel dimLabel = new JLabel();
+        
+        ButtonGroup buttonGroup2 = new ButtonGroup();
+        JRadioButton earthBtn = new JRadioButton();
+        JRadioButton netherBtn = new JRadioButton();
+        
+        dimLabel.setText("Dimension:");
+        
+        buttonGroup2.add(earthBtn);
+        earthBtn.setText("earth");
+        earthBtn.setSelected(true);
+        earthBtn.addActionListener(new ActionListener() {
+			@Override
+			public void actionPerformed(ActionEvent arg0) {
+				parent.setDimension(0);
+			}
+		});
+        
+        buttonGroup2.add(netherBtn);
+        netherBtn.setText("nether");
+        netherBtn.addActionListener(new ActionListener() {
+			@Override
+			public void actionPerformed(ActionEvent arg0) {
+				parent.setDimension(-1);
+			}
+		});
 
         loaderingBtn.setText(Messages.getString("Controls.0")); //$NON-NLS-1$
         loaderingBtn.addActionListener(new ActionListener() {
@@ -186,14 +212,21 @@ public class Controls extends JPanel {
             .addGroup(layout.createSequentialGroup()
                 .addContainerGap()
                 .addGroup(layout.createParallelGroup(GroupLayout.Alignment.LEADING)
-                    .addComponent(caveModeBtn)
-                    .addComponent(surfaceModeBtn)
-                    .addComponent(layerModeBtn)
                     .addComponent(minimap, GroupLayout.DEFAULT_SIZE, GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
-                    .addComponent(viewLabel)
                     .addComponent(jSeparator1, GroupLayout.DEFAULT_SIZE, 237, Short.MAX_VALUE)
                     .addComponent(jSeparator2, GroupLayout.DEFAULT_SIZE, 237, Short.MAX_VALUE)
                     .addComponent(aboutLabel, GroupLayout.DEFAULT_SIZE, 237, Short.MAX_VALUE)
+                    .addGroup(layout.createSequentialGroup()
+                    		.addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                    				.addComponent(viewLabel)
+                                    .addComponent(layerModeBtn)
+                                    .addComponent(surfaceModeBtn)
+                                    .addComponent(caveModeBtn))
+                            .addGap(18)
+                    		.addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                    				.addComponent(dimLabel)
+                    				.addComponent(earthBtn)
+                    				.addComponent(netherBtn)))
                     .addGroup(layout.createSequentialGroup()
                         .addGroup(layout.createParallelGroup(GroupLayout.Alignment.TRAILING, false)
                             .addComponent(scaleField, GroupLayout.Alignment.LEADING, 0, 0, Short.MAX_VALUE)
@@ -218,11 +251,17 @@ public class Controls extends JPanel {
                 .addPreferredGap(LayoutStyle.ComponentPlacement.UNRELATED)
                 .addComponent(loaderingBtn, GroupLayout.PREFERRED_SIZE, 33, GroupLayout.PREFERRED_SIZE)
                 .addGap(18, 18, 18)
-                .addComponent(viewLabel)
+                .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
+                		.addComponent(viewLabel)
+                		.addComponent(dimLabel))
                 .addPreferredGap(LayoutStyle.ComponentPlacement.RELATED)
-                .addComponent(layerModeBtn)
+                .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
+                		.addComponent(layerModeBtn)
+                		.addComponent(earthBtn))
                 .addPreferredGap(LayoutStyle.ComponentPlacement.RELATED)
-                .addComponent(surfaceModeBtn)
+                .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
+                		.addComponent(surfaceModeBtn)
+                		.addComponent(netherBtn))
                 .addPreferredGap(LayoutStyle.ComponentPlacement.RELATED)
                 .addComponent(caveModeBtn)
                 .addPreferredGap(LayoutStyle.ComponentPlacement.UNRELATED)
