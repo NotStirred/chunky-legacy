@@ -67,7 +67,7 @@ public class World {
 	 * Attempt to load player pos. This should not be fatal if it fails.
 	 * 
 	 */
-	private void loadPlayerPos() {
+	private synchronized void loadPlayerPos() {
 		playerLoc = false;
 		try {
 			DataInputStream in = new DataInputStream(new GZIPInputStream(
@@ -79,6 +79,7 @@ public class World {
 				playerY = posList.get(1).doubleValue();
 				playerZ = posList.get(2).doubleValue();
 				playerLoc = true;
+				currentLayer = playerLocY();
 			}
 
 		} catch (FileNotFoundException e) {
@@ -151,7 +152,7 @@ public class World {
 			}
 		}
 		
-		if (playerLoc && (renderer == Chunk.surfaceRenderer || playerLayer() == currentLayer())) {
+		if (playerLoc && (renderer == Chunk.surfaceRenderer || playerLocY() == currentLayer())) {
 			renderPlayer(g, w * x0, w * z0, width, height, scale);
 		}
 	}
@@ -335,8 +336,20 @@ public class World {
 	public synchronized int numSelectedChunks() {
 		return selected.size();
 	}
+	
+	public synchronized boolean hasPlayerLoc() {
+		return playerLoc;
+	}
+	
+	public synchronized double playerPosX() {
+		return playerX;
+	}
+	
+	public synchronized double playerPosZ() {
+		return playerZ;
+	}
 
-	public synchronized int playerLayer() {
+	public synchronized int playerLocY() {
 		if (playerLoc)
 			return (int) (playerY - 0.5);
 		return -1;
