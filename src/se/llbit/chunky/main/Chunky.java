@@ -107,6 +107,7 @@ public class Chunky extends Canvas {
 		x0 = origin_x;
 		z0 = origin_z;
 		world.loadWorld(path);
+		controls.setLayer(world.currentLayer());
 		if (world.hasPlayerLoc()) {
 			x0 = world.playerPosX() /16;
 			z0 = world.playerPosZ() /16;
