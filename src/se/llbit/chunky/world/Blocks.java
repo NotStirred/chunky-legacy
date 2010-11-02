@@ -89,13 +89,9 @@ public class Blocks {
 	}
 
 	public static boolean isSnowCovered(byte[] blocks, int x, int y, int z) {
-		int offs = y + ( z * 128 + ( x * 128 * 16 ) );
 		int offs1 = Math.min(127, y+1) + ( z * 128 + ( x * 128 * 16 ) ); 
-		byte block = blocks[offs];
 		byte block1 = blocks[offs1];
-		if (block1 == 0x4E && block == 0x02)
-			return true;
-		return false;
+		return block1 == 0x4E;
 	}
 
 }
