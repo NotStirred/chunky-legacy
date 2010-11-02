@@ -45,6 +45,7 @@ public class World {
 	private double playerY;
 	private double playerZ;
 	private Image face;
+	private Image clock;
 	public static Image load;
 	private int playerDimension = 0;
 	private int currentDimension;
@@ -164,9 +165,17 @@ public class World {
 			}
 		}
 		
+		if (loadingChunks()) {
+			g.drawImage(clock, width-32, 0, 32, 32, null);
+		}
+		
 		if (hasPlayerLoc() && (renderer == Chunk.surfaceRenderer || playerLocY() == currentLayer())) {
 			renderPlayer(g, w * x0, w * z0, width, height, scale);
 		}
+	}
+
+	private boolean loadingChunks() {
+		return !loadQueue.isEmpty();
 	}
 
 	private synchronized boolean isInLoadQueue(Chunk chunk) {
@@ -219,6 +228,14 @@ public class World {
 			}
 
 			face = ImageIO.read(url);
+			
+			url = getClass().getResource("/clock.png");
+			if (url == null) {
+				System.err.println("Could not find image file: \"clock.png");
+				System.exit(1);
+			}
+
+			clock = ImageIO.read(url);
 			
 			url = getClass().getResource("/load.png");
 			if (url == null) {
@@ -286,7 +303,7 @@ public class World {
 	public synchronized void setCurrentLayer(int layer) {
 		if (layer != currentLayer) {
 			currentLayer = layer;
-			flushChunkCaches();
+			//flushChunkCaches();
 		}
 	}
 
@@ -296,13 +313,6 @@ public class World {
 			for (int cz = (int) Math.floor(z0); cz <= (int) Math.ceil(z1); cz++) {
 				updateChunk(new Position(cx, cz));
 			}
-		}
-	}
-
-	private synchronized void flushChunkCaches() {
-		loadQueue.clear();
-		for (Chunk chunk : map.values()) {
-			chunk.flushCache();
 		}
 	}
 
