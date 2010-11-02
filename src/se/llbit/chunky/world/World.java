@@ -45,6 +45,7 @@ public class World {
 	private double playerY;
 	private double playerZ;
 	private Image face;
+	public static Image load;
 	private int playerDimension = 0;
 	private int currentDimension;
 
@@ -146,8 +147,7 @@ public class World {
 				Position pos = new Position(cx, cz);
 				Chunk chunk = getChunk(pos);
 				if (!isInLoadQueue(chunk))
-					renderer.render(chunk, g, buf, currentLayer(),
-							cx * w - ix0, cz * w - iz0, width, height, scale);
+					renderer.render(chunk, g, buf, cx * w - ix0, cz * w - iz0, width, height, scale);
 			}
 		}
 
@@ -215,11 +215,19 @@ public class World {
 
 			URL url = getClass().getResource("/face.png");
 			if (url == null) {
-				System.err.println("Could not find image file: \"terrain.png");
+				System.err.println("Could not find image file: \"face.png");
 				System.exit(1);
 			}
 
 			face = ImageIO.read(url);
+			
+			url = getClass().getResource("/load.png");
+			if (url == null) {
+				System.err.println("Could not find image file: \"load.png");
+				System.exit(1);
+			}
+
+			load = ImageIO.read(url);
 
 			// load tiles
 			url = getClass().getResource("/terrain.png");

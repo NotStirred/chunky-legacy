@@ -16,36 +16,36 @@ import se.llbit.nbt.NamedTag;
 public class Chunk {
 
 	public interface Renderer {
-		public void render(Chunk chunk, Graphics g, BufferedImage buf, int layer, int x0,
+		public void render(Chunk chunk, Graphics g, BufferedImage buf, int x0,
 				int z0, int width, int height, int scale);
 	}
 	
 	public static Renderer caveRenderer = new Renderer() {
-		public void render(Chunk chunk, Graphics g, BufferedImage buf, int layer, int x0,
+		public void render(Chunk chunk, Graphics g, BufferedImage buf, int x0,
 				int z0, int width, int height, int scale) {
 			chunk.renderCaves(g, buf, x0, z0, width, height, scale);
 		}
 	};
 	
 	public static Renderer surfaceRenderer = new Renderer() {
-		public void render(Chunk chunk, Graphics g, BufferedImage buf, int layer, int x0,
+		public void render(Chunk chunk, Graphics g, BufferedImage buf, int x0,
 				int z0, int width, int height, int scale) {
 			chunk.renderSurface(g, buf, x0, z0, width, height, scale);
 		}
 	};
 	
 	public static Renderer layerRenderer = new Renderer() {
-		public void render(Chunk chunk, Graphics g, BufferedImage buf, int layer, int x0,
+		public void render(Chunk chunk, Graphics g, BufferedImage buf, int x0,
 				int z0, int width, int height, int scale) {
-			chunk.renderLayer(g, buf, layer, x0, z0, width, height, scale);
+			chunk.renderLayer(g, buf, x0, z0, width, height, scale);
 		}
 	};
 	
 	private Position pos;
 	private int loadedLayer = -1;
-	private Layer layerData;
-	private Layer surface;
-	private Layer caves;
+	private Layer layer = new Layer();
+	private Layer surface = new Layer();
+	private Layer caves = new Layer();
 	boolean nullChunk = false;
 	
 	public Chunk(Position pos) {
@@ -55,25 +55,22 @@ public class Chunk {
 	public synchronized void renderCaves(Graphics g, BufferedImage buf, int x0,
 			int z0, int width, int height, int scale) {
 		
-		if (caves != null)
-			caves.render(g, buf, x0, z0, width, height, scale);
+		caves.render(g, buf, x0, z0, width, height, scale);
 	}
 	
 	public synchronized void renderSurface(Graphics g, BufferedImage buf, int x0,
 			int z0, int width, int height, int scale) {
 		
-		if (surface != null)
-			surface.render(g, buf, x0, z0, width, height, scale);
+		surface.render(g, buf, x0, z0, width, height, scale);
 	}
 	
-	public synchronized void renderLayer(Graphics g, BufferedImage buf, int layer, int x0,
+	public synchronized void renderLayer(Graphics g, BufferedImage buf, int x0,
 			int z0, int width, int height, int scale) {
 		
-		if (loadedLayer == layer)
-			layerData.render(g, buf, x0, z0, width, height, scale);
+		layer.render(g, buf, x0, z0, width, height, scale);
 	}
 	
-	public synchronized void loadLayer(int layer, String worldPath) {
+	public synchronized void loadLayer(int y, String worldPath) {
 		if (nullChunk)
 			return;
 		
@@ -87,7 +84,7 @@ public class Chunk {
 				byte[] blocks = (byte[]) blockData;
 				byte[] data = (byte[]) dataObj;
 				
-				layerData = Layer.loadLayer(blocks, layer);
+				layer = Layer.loadLayer(blocks, y);
 				
 				if (surface == null) {
 					Object heightmapData = tag.unpack().get("Level").get("HeightMap").payload();
@@ -97,7 +94,7 @@ public class Chunk {
 						caves = Layer.loadCaves(blocks, heightmap);
 					}
 				}
-				loadedLayer = layer;
+				loadedLayer = y;
 			} else {
 				nullChunk = true;
 			}
@@ -111,7 +108,7 @@ public class Chunk {
 
 	public synchronized void flushCache() {
 		loadedLayer = -1;
-		layerData = null;
+		layer = null;
 	}
 	
 	public synchronized int getLoadedLayer() {

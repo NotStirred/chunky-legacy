@@ -6,18 +6,32 @@ import java.awt.image.BufferedImage;
 
 public class Layer {
 	
-	byte[] blocks;
-	Color[] tonemap;
+	byte[] blocks = null;
+	Color[] tonemap = null;
 	private static Color selectionColor = new Color(0xFF, 0x00, 0x00, 0x75);
 	
-	public Layer(byte[] data) {
+	private Layer(byte[] data) {
 		blocks = data;
 	}
 	
-	public Layer(Color[] data) {
+	private Layer(Color[] data) {
 		tonemap = data;
 	}
 	
+	/**
+	 * Create an empty layer.
+	 */
+	public Layer() {
+	}
+	
+	public void setBlocks(byte[] data) {
+		blocks = data;
+	}
+	
+	public void setTonemap(Color[] data) {
+		tonemap = data;
+	}
+
 	public void render(Graphics g, BufferedImage buf, int x0,
 			int z0, int width, int height, int scale) {
 		
@@ -25,6 +39,8 @@ public class Layer {
 			renderTiles(g, buf, x0, z0, width, height, scale);
 		} else if (tonemap != null) {
 			renderTonemap(g, buf, x0, z0, width, height, scale);
+		} else {
+			g.drawImage(World.load, width-z0, x0, width, height, null);
 		}
 	}
 
