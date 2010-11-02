@@ -386,4 +386,23 @@ public class World {
 			map.get(pos).getBlockInfo(cx1, cz1, currentLayer(), getDataPath());
 		}
 	}
+
+	public synchronized void selectChunks(int cx0, int cz0, int cx1, int cz1) {
+		for (int cx = cx0; cx <= cx1; ++cx) {
+			for (int cz = cz0; cz <= cz1; ++cz) {
+				Position pos = new Position(cx, cz);
+				if (!selected.contains(pos) && map.containsKey(pos)) {
+					selected.add(pos);
+					setUpdated();
+				}
+			}
+		}
+	}
+
+	public void clearSelected() {
+		if (!selected.isEmpty()) {
+			selected.clear();
+			setUpdated();
+		}
+	}
 }

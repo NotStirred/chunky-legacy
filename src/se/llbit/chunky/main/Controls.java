@@ -34,6 +34,7 @@ public class Controls extends JPanel {
 	private JSlider layerSlider;
 	private JButton deleteChunksBtn;
 	private ImageIcon faceIcon;
+	private JButton clearSelectionBtn;
 	
 	public Controls(Chunky chunky, Minimap minimap) {
 		parent = chunky;
@@ -45,6 +46,7 @@ public class Controls extends JPanel {
 		ButtonGroup buttonGroup1 = new ButtonGroup();
         JButton loaderingBtn = new JButton();
         deleteChunksBtn = new JButton();
+        clearSelectionBtn = new JButton();
         JLabel viewLabel = new JLabel();
         JRadioButton layerModeBtn = new JRadioButton();
         JRadioButton surfaceModeBtn = new JRadioButton();
@@ -202,6 +204,17 @@ public class Controls extends JPanel {
 			}
 		});
         
+        clearSelectionBtn.setText("Clear selection");
+        clearSelectionBtn.setEnabled(false);
+        clearSelectionBtn.addActionListener(new ActionListener() {
+			@Override
+			public void actionPerformed(ActionEvent arg0) {
+				parent.clearSelectedChunks();
+				clearSelectionBtn.setEnabled(false);
+				deleteChunksBtn.setEnabled(false);
+			}
+		});
+        
         aboutLabel.setText(Messages.getString("Controls.AboutText")); //$NON-NLS-1$
         aboutLabel.setEnabled(false);
         
@@ -235,6 +248,7 @@ public class Controls extends JPanel {
                         .addComponent(scaleSlider, GroupLayout.DEFAULT_SIZE, 202, Short.MAX_VALUE))
                     .addComponent(loaderingBtn, GroupLayout.DEFAULT_SIZE, 237, Short.MAX_VALUE)
                     .addComponent(deleteChunksBtn, GroupLayout.DEFAULT_SIZE, 237, Short.MAX_VALUE)
+                    .addComponent(clearSelectionBtn, GroupLayout.DEFAULT_SIZE, 237, Short.MAX_VALUE)
                     .addGroup(layout.createSequentialGroup()
                         .addGroup(layout.createParallelGroup(GroupLayout.Alignment.TRAILING, false)
                             .addComponent(layerField, GroupLayout.Alignment.LEADING, 0, 0, Short.MAX_VALUE)
@@ -285,6 +299,7 @@ public class Controls extends JPanel {
                 .addComponent(jSeparator2, GroupLayout.PREFERRED_SIZE, 10, GroupLayout.PREFERRED_SIZE)
                 .addPreferredGap(LayoutStyle.ComponentPlacement.RELATED)
                 .addComponent(deleteChunksBtn, GroupLayout.PREFERRED_SIZE, 33, GroupLayout.PREFERRED_SIZE)
+                .addComponent(clearSelectionBtn, GroupLayout.PREFERRED_SIZE, 33, GroupLayout.PREFERRED_SIZE)
                 .addPreferredGap(LayoutStyle.ComponentPlacement.RELATED, 18, Short.MAX_VALUE)
                 .addComponent(aboutLabel)
                 .addContainerGap(10, 10))
@@ -321,6 +336,7 @@ public class Controls extends JPanel {
 	
 	public void setChunksSelected(boolean value) {
 		deleteChunksBtn.setEnabled(value);
+		clearSelectionBtn.setEnabled(value);
 	}
 	
 	public void setPlayerY(int layer) {

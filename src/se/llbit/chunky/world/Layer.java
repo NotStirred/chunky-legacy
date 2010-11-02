@@ -185,7 +185,7 @@ public class Layer {
 		g.fillRect(width-z0-scale*16, x0, scale*16, scale*16);
 	}
 
-	public static Layer loadSurface(byte[] blocks, byte[] heightmap) {
+	public static Layer loadSurface(byte[] blocks, byte[] data, byte[] heightmap) {
 		Color[] surface = new Color[16*16];
 		for (int x = 0; x < 16; ++x) {
 			for (int z = 0; z < 16; ++z) {
@@ -195,7 +195,9 @@ public class Layer {
 				int terrainIndex = Blocks.terrainmap[(int) block & 0xFF];
 				surface[x*16+z] = World.colors[terrainIndex];
 				
-				if (Blocks.isWater(block)) {
+				if (Blocks.isSnowCovered(blocks, data, x, y, z)) {
+					surface[x*16+z] = World.colors[Blocks.terrainmap[0x4E]];
+				} else if (Blocks.isWater(block)) {
 					int depth = 1;
 					for (; y >= 0; --y) {
 						if (!Blocks.isWater(blocks[y + ( z * 128 + ( x * 128 * 16 ) ) ]))

@@ -82,8 +82,10 @@ public class Chunk {
 					new FileInputStream(worldPath+pos.getPosPathPart())));
 			AnyTag tag = NamedTag.read(in);
 			Object blockData = tag.unpack().get("Level").get("Blocks").payload();
-			if (blockData instanceof byte[]) {
+			Object dataObj = tag.unpack().get("Level").get("Data").payload();
+			if (blockData instanceof byte[] && dataObj instanceof byte[]) {
 				byte[] blocks = (byte[]) blockData;
+				byte[] data = (byte[]) dataObj;
 				
 				layerData = Layer.loadLayer(blocks, layer);
 				
@@ -91,7 +93,7 @@ public class Chunk {
 					Object heightmapData = tag.unpack().get("Level").get("HeightMap").payload();
 					if (heightmapData instanceof byte[]) {
 						byte[] heightmap = (byte[]) heightmapData;
-						surface = Layer.loadSurface(blocks, heightmap);
+						surface = Layer.loadSurface(blocks, data, heightmap);
 						caves = Layer.loadCaves(blocks, heightmap);
 					}
 				}

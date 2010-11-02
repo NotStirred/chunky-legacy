@@ -1,10 +1,12 @@
 package se.llbit.chunky.main;
 
+import java.awt.AWTEvent;
 import java.awt.Canvas;
 import java.awt.Color;
 import java.awt.Dimension;
 import java.awt.Graphics;
 import java.awt.Toolkit;
+import java.awt.event.AWTEventListener;
 import java.awt.event.ComponentEvent;
 import java.awt.event.ComponentListener;
 import java.awt.event.KeyEvent;
@@ -50,6 +52,11 @@ public class Chunky extends Canvas {
 	private Controls controls;
 	private int currentDimension = 0;
 	private String currentPath = "";
+	private int rx;
+	private int ry;
+	private int rw;
+	private int rh;
+	private boolean selectRect = false;
 
 	public Chunky() {
 		minimap = new Minimap();
@@ -74,7 +81,8 @@ public class Chunky extends Canvas {
 		this.addMouseListener(listener);
 		this.addMouseMotionListener(listener);
 		this.addMouseWheelListener(listener);
-		this.addKeyListener(listener);
+		
+		Toolkit.getDefaultToolkit().addAWTEventListener(listener, AWTEvent.KEY_EVENT_MASK);
 		
 		requestFocus();
 	}
@@ -168,17 +176,26 @@ public class Chunky extends Canvas {
 			world.renderCaves(g, wx0, wz0, wx1, wz1, scale, width, height);
 		}
 		minimap.drawViewRect(g, x0, z0, wx0, wz0, wx1, wz1, scale);
+		drawSelectionRect(g);
 		g.dispose();
 		strategy.show();
 		minimap.refresh(world, x0, z0, rendermode,
 				wx0, wz0, wx1, wz1);
 	}
 
+	private void drawSelectionRect(Graphics g) {
+		if (selectRect) {
+			g.setColor(Color.red);
+			g.drawRect(rx, ry, rw, rh);
+		}
+	}
+
 	public class MyListener implements MouseListener, MouseMotionListener, ComponentListener,
-		MouseWheelListener, KeyListener {
+		MouseWheelListener, KeyListener, AWTEventListener {
 		private int ox = 0;
 		private int oy = 0;
 		private boolean ctrlModifier = false;
+		private boolean shiftModifier = false;
 		public MyListener() {
 		}
 		private void setOrigin(MouseEvent e) {
@@ -188,9 +205,17 @@ public class Chunky extends Canvas {
 		private void onDrag(MouseEvent e) {
 			int dx = ox - e.getX();
 			int dy = oy - e.getY();
-			if (dx != 0 || dy != 0) {
+			
+			if (dx == 0 && dy == 0)
+				return;
+			
+			if (shiftModifier) {
+				setSelectionRect(ox, oy, -dx, -dy);
+				updateView();
+				refresh();
+			} else {
 				setOrigin(e);
-				adjustOrigin(dy / (double)(scale*16), - dx / (double)(scale*16));
+				adjustWorldOrigin(dx, dy);
 				updateView();
 				refresh();
 			}
@@ -213,8 +238,8 @@ public class Chunky extends Canvas {
 		}
 		@Override
 		public void mouseReleased(MouseEvent e) {
-			onDrag(e);
-			
+			selectWithinRect();
+			clearSelectionRect();
 		}
 		@Override
 		public void mouseDragged(MouseEvent e) {
@@ -253,16 +278,40 @@ public class Chunky extends Canvas {
 		}
 		@Override
 		public void keyPressed(KeyEvent e) {
-			if (e.getKeyCode() == KeyEvent.VK_CONTROL)
-				ctrlModifier  = true;
+			switch (e.getKeyCode()) {
+			case KeyEvent.VK_CONTROL:
+				ctrlModifier = true;
+				break;
+			case KeyEvent.VK_SHIFT:
+				shiftModifier = true;
+				break;
+			}
 		}
 		@Override
 		public void keyReleased(KeyEvent e) {
-			if (e.getKeyCode() == KeyEvent.VK_CONTROL)
-				ctrlModifier  = false;
+			switch (e.getKeyCode()) {
+			case KeyEvent.VK_CONTROL:
+				ctrlModifier = false;
+				break;
+			case KeyEvent.VK_SHIFT:
+				shiftModifier = false;
+				clearSelectionRect();
+				break;
+			}
 		}
 		@Override
 		public void keyTyped(KeyEvent e) {
+		}
+		@Override
+		public void eventDispatched(AWTEvent event) {
+			if (event instanceof KeyEvent) {
+				KeyEvent e = (KeyEvent) event;
+				if (e.getID() == KeyEvent.KEY_PRESSED) {
+					keyPressed(e);
+				} else if (e.getID() == KeyEvent.KEY_RELEASED) {
+					keyReleased(e);
+				}
+			}
 		}
 	}
 
@@ -270,6 +319,34 @@ public class Chunky extends Canvas {
 		rendermode = mode;
 		updateView();
 		refresh();
+	}
+
+	public synchronized void selectWithinRect() {
+		if (selectRect) {
+			int width = getWidth();
+			int height = getHeight();
+			int cx0 = (int) Math.floor(x0 + (ry - height/2) / (scale * 16.0));
+			int cz0 = (int) Math.floor(z0 + (width/2 - rx - rw) / (scale * 16.0));
+			int cx1 = (int) Math.floor(x0 + (ry - height/2 + rh) / (scale * 16.0));
+			int cz1 = (int) Math.floor(z0 + (width/2 - rx) / (scale * 16.0));
+			world.selectChunks(cx0, cz0, cx1, cz1);
+			controls.setChunksSelected(world.numSelectedChunks() > 0);
+		}
+	}
+
+	public void clearSelectionRect() {
+		if (selectRect) {
+			selectRect = false;
+			refresh();
+		}
+	}
+
+	public void setSelectionRect(int ox, int oy, int dx, int dy) {
+		rx = Math.min(ox, ox+dx);
+		ry = Math.min(oy, oy+dy);
+		rw = Math.abs(dx);
+		rh = Math.abs(dy);
+		selectRect = true;
 	}
 
 	public synchronized void selectChunk(int x, int y, boolean select) {
@@ -283,9 +360,15 @@ public class Chunky extends Canvas {
 		}		
 	}
 
-	public synchronized void adjustOrigin(double dx, double dz) {
-		x0 += dx;
-		z0 += dz;
+	/**
+	 * Adjust the world origin according to a change in pixel space of dx, dy.
+	 * 
+	 * @param dx
+	 * @param dy
+	 */
+	public synchronized void adjustWorldOrigin(int dx, int dy) {
+		x0 += dy / (double)(scale*16);
+		z0 -= dx / (double)(scale*16);
 	}
 
 	public synchronized void setScale(int value) {
@@ -319,6 +402,10 @@ public class Chunky extends Canvas {
 			currentDimension = value;
 			loadWorld(currentPath);
 		}
+	}
+
+	public synchronized void clearSelectedChunks() {
+		world.clearSelected();
 	}
 
 }

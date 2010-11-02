@@ -87,4 +87,18 @@ public class Blocks {
 			|| block == 0x09; //still water
 	}
 
+	public static boolean isSnowCovered(byte[] blocks, byte[] data, int x,
+			int y, int z) {
+		int offs = y + ( z * 128 + ( x * 128 * 16 ) );
+		byte block = blocks[offs];
+		byte datum = data[offs/2];
+		if (offs%2 == 1)
+			datum >>>= 4;
+		else
+			datum &= 0xF;
+		if (block == 0x02 && datum == 0x01)
+			return true;
+		return false;
+	}
+
 }
