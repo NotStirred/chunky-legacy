@@ -196,6 +196,7 @@ public class Chunky extends Canvas {
 		private int oy = 0;
 		private boolean ctrlModifier = false;
 		private boolean shiftModifier = false;
+		private boolean dragging = false;
 		public MyListener() {
 		}
 		private void setOrigin(MouseEvent e) {
@@ -214,6 +215,9 @@ public class Chunky extends Canvas {
 				updateView();
 				refresh();
 			} else {
+				if (!dragging && Math.abs(dx) < 5 && Math.abs(dy) < 5)
+					return;
+				dragging = true;
 				setOrigin(e);
 				adjustWorldOrigin(dx, dy);
 				updateView();
@@ -222,9 +226,6 @@ public class Chunky extends Canvas {
 		}
 		@Override
 		public void mouseClicked(MouseEvent e) {
-			int x = e.getX();
-			int y = e.getY();
-			selectChunk(x, y, e.getButton() == MouseEvent.BUTTON1);
 		}
 		@Override
 		public void mouseEntered(MouseEvent e) {
@@ -238,8 +239,15 @@ public class Chunky extends Canvas {
 		}
 		@Override
 		public void mouseReleased(MouseEvent e) {
-			selectWithinRect();
-			clearSelectionRect();
+			if (!shiftModifier) {
+				if (!dragging)
+					selectChunk(e.getX(), e.getY());
+				
+			} else {
+				selectWithinRect();
+				clearSelectionRect();
+			}
+			dragging = false;
 		}
 		@Override
 		public void mouseDragged(MouseEvent e) {
@@ -349,15 +357,15 @@ public class Chunky extends Canvas {
 		selectRect = true;
 	}
 
-	public synchronized void selectChunk(int x, int y, boolean select) {
+	public synchronized void selectChunk(int x, int y) {
 		double cx = x0 + (y - getHeight()/2) / (double)(scale*16);
 		double cz = z0 - (x - getWidth()/2) / (double)(scale*16);
-		if (select) {
-			world.selectChunk((int) Math.floor(cx), (int) Math.floor(cz));
-			controls.setChunksSelected(world.numSelectedChunks() > 0);
-		} else {
-			world.getBlockInfo(cx, cz);
-		}		
+		world.selectChunk((int) Math.floor(cx), (int) Math.floor(cz));
+		controls.setChunksSelected(world.numSelectedChunks() > 0);
+	}
+	
+	public synchronized void getBlockInfo(int x, int y) {
+		world.getBlockInfo(x, y);
 	}
 
 	/**
