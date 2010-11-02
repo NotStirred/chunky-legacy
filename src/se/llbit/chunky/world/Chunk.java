@@ -118,15 +118,24 @@ public class Chunk {
 			} else {
 				synchronized (this) {
 					layer = Layer.nullChunk;
+					surface = Layer.nullChunk;
+					caves = Layer.nullChunk;
 				}
 			}
 		} catch (FileNotFoundException e) {
 			// chunk not generated
 			synchronized (this) {
 				layer = Layer.nullChunk;
+				surface = Layer.nullChunk;
+				caves = Layer.nullChunk;
 			}
 		} catch (IOException e) {
 			// Oops. Oh well.
+			synchronized (this) {
+				layer = Layer.nullChunk;
+				surface = Layer.nullChunk;
+				caves = Layer.nullChunk;
+			}
 		}
 	}
 
@@ -174,6 +183,8 @@ public class Chunk {
 			} else {
 				synchronized (this) {
 					layer = Layer.nullChunk;
+					surface = Layer.nullChunk;
+					caves = Layer.nullChunk;
 				}
 				JOptionPane.showMessageDialog(null, "Chunk not generated.");
 			}
@@ -181,9 +192,16 @@ public class Chunk {
 			// chunk not generated
 			synchronized (this) {
 				layer = Layer.nullChunk;
+				surface = Layer.nullChunk;
+				caves = Layer.nullChunk;
 			}
 		} catch (IOException e) {
 			// Oops. Oh well.
+			synchronized (this) {
+				layer = Layer.nullChunk;
+				surface = Layer.nullChunk;
+				caves = Layer.nullChunk;
+			}
 		}
 		
 	}
