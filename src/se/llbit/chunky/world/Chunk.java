@@ -46,7 +46,7 @@ public class Chunk {
 	private Layer layer = new Layer();
 	private Layer surface = new Layer();
 	private Layer caves = new Layer();
-	boolean nullChunk = false;
+	private boolean loadedStatic = false;
 	
 	public Chunk(Position pos) {
 		this.pos = pos;
@@ -70,13 +70,15 @@ public class Chunk {
 		layer.render(g, buf, x0, z0, width, height, scale);
 	}
 	
-	public synchronized void loadLayer(int y, String worldPath) {
-		if (nullChunk)
+	public void loadLayer(int y, String worldPath) {
+		synchronized (this) {
+		if (layer == Layer.nullChunk)
 			return;
+		}
 		
 		try {
 			DataInputStream in = new DataInputStream(new GZIPInputStream(
-					new FileInputStream(worldPath+pos.getPosPathPart())));
+					new FileInputStream(worldPath+getChunkPath())));
 			AnyTag tag = NamedTag.read(in);
 			Object blockData = tag.unpack().get("Level").get("Blocks").payload();
 			Object dataObj = tag.unpack().get("Level").get("Data").payload();
@@ -84,31 +86,57 @@ public class Chunk {
 				byte[] blocks = (byte[]) blockData;
 				byte[] data = (byte[]) dataObj;
 				
-				layer = Layer.loadLayer(blocks, y);
+				Layer loadLayer = Layer.loadLayer(blocks, y); 
+				synchronized (this) {
+					layer = loadLayer;
+				}
 				
-				if (surface == null) {
+				boolean ls;
+				synchronized (this) {
+					ls = loadedStatic;
+				}
+				if (!ls) {
 					Object heightmapData = tag.unpack().get("Level").get("HeightMap").payload();
 					if (heightmapData instanceof byte[]) {
 						byte[] heightmap = (byte[]) heightmapData;
-						surface = Layer.loadSurface(blocks, data, heightmap);
-						caves = Layer.loadCaves(blocks, heightmap);
+						loadLayer = Layer.loadSurface(blocks, data, heightmap);
+						synchronized (this) {
+							surface = loadLayer;
+						}
+						loadLayer = Layer.loadCaves(blocks, heightmap);
+						synchronized (this) {
+							caves = loadLayer;
+						}
+					}
+					synchronized (this) {
+						loadedStatic = true;
 					}
 				}
-				loadedLayer = y;
+				synchronized (this) {
+					loadedLayer = y;
+				}
 			} else {
-				nullChunk = true;
+				synchronized (this) {
+					layer = Layer.nullChunk;
+				}
 			}
 		} catch (FileNotFoundException e) {
 			// chunk not generated
-			nullChunk = true;
+			synchronized (this) {
+				layer = Layer.nullChunk;
+			}
 		} catch (IOException e) {
 			// Oops. Oh well.
 		}
 	}
 
+	private synchronized String getChunkPath() {
+		return pos.getPosPathPart();
+	}
+
 	public synchronized void flushCache() {
 		loadedLayer = -1;
-		layer = null;
+		layer = new Layer();
 	}
 	
 	public synchronized int getLoadedLayer() {
@@ -117,25 +145,24 @@ public class Chunk {
 
 	public void flushAll() {
 		flushCache();
-		surface = null;
-		caves = null;
-		nullChunk = true;
+		surface = new Layer();
+		caves = new Layer();
 	}
 
-	public void getBlockInfo(int x, int z, int layer, String worldPath) {
-		if (nullChunk)
+	public void getBlockInfo(int x, int z, int y, String worldPath) {
+		if (layer == Layer.nullChunk)
 			JOptionPane.showMessageDialog(null, "Chunk not generated.");
 			
 		try {
 			DataInputStream in = new DataInputStream(new GZIPInputStream(
-					new FileInputStream(worldPath+pos.getPosPathPart())));
+					new FileInputStream(worldPath+getChunkPath())));
 			AnyTag tag = NamedTag.read(in);
 			Object blockObj = tag.unpack().get("Level").get("Blocks").payload();
 			Object dataObj = tag.unpack().get("Level").get("Data").payload();
 			if (blockObj instanceof byte[]) {
 				byte[] blocks = (byte[]) blockObj;
 				byte[] data = (byte[]) dataObj;
-				int offs = layer + ( z * 128 + ( x * 128 * 16 ) );
+				int offs = y + ( z * 128 + ( x * 128 * 16 ) );
 				byte block = blocks[offs];
 				byte datum = data[offs/2];
 				if (offs%2 == 1)
@@ -145,12 +172,16 @@ public class Chunk {
 				String message = "block id: "+block+" ("+Blocks.blocknames[block]+"), data: "+datum;
 				JOptionPane.showMessageDialog(null, message);
 			} else {
-				nullChunk = true;
+				synchronized (this) {
+					layer = Layer.nullChunk;
+				}
 				JOptionPane.showMessageDialog(null, "Chunk not generated.");
 			}
 		} catch (FileNotFoundException e) {
 			// chunk not generated
-			nullChunk = true;
+			synchronized (this) {
+				layer = Layer.nullChunk;
+			}
 		} catch (IOException e) {
 			// Oops. Oh well.
 		}

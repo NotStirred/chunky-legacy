@@ -9,6 +9,7 @@ public class Layer {
 	byte[] blocks = null;
 	Color[] tonemap = null;
 	private static Color selectionColor = new Color(0xFF, 0x00, 0x00, 0x75);
+	public static Layer nullChunk = new Layer();
 	
 	private Layer(byte[] data) {
 		blocks = data;
@@ -35,12 +36,19 @@ public class Layer {
 	public void render(Graphics g, BufferedImage buf, int x0,
 			int z0, int width, int height, int scale) {
 		
-		if (blocks != null) {
+		if (this == nullChunk) {
+			int lx0 = width-z0-16*scale;
+			int ly0 = x0;
+			g.setColor(Color.black);
+			g.drawLine(lx0, ly0+8*scale, lx0+8*scale, ly0+16*scale);
+			g.drawLine(lx0, ly0, lx0+16*scale, ly0+16*scale);
+			g.drawLine(lx0+8*scale, ly0, lx0+16*scale, ly0+8*scale);
+		} else if (blocks != null) {
 			renderTiles(g, buf, x0, z0, width, height, scale);
 		} else if (tonemap != null) {
 			renderTonemap(g, buf, x0, z0, width, height, scale);
 		} else {
-			g.drawImage(World.load, width-z0, x0, width, height, null);
+			g.drawImage(World.load, width-z0-16*scale, x0, 16*scale, 16*scale, null);
 		}
 	}
 

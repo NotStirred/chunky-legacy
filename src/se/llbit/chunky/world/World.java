@@ -53,7 +53,7 @@ public class World {
 		loadBitmaps();
 	}
 
-	public void loadWorld(String path, int dimension) {
+	public synchronized void loadWorld(String path, int dimension) {
 		if (loader != null) {
 			loader.interrupt();
 		}
@@ -146,8 +146,7 @@ public class World {
 			for (int cz = (int) Math.floor(z0); cz <= (int) Math.ceil(z1); cz++) {
 				Position pos = new Position(cx, cz);
 				Chunk chunk = getChunk(pos);
-				if (!isInLoadQueue(chunk))
-					renderer.render(chunk, g, buf, cx * w - ix0, cz * w - iz0, width, height, scale);
+				renderer.render(chunk, g, buf, cx * w - ix0, cz * w - iz0, width, height, scale);
 			}
 		}
 
