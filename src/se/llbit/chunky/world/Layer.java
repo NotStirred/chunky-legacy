@@ -195,7 +195,7 @@ public class Layer {
 				int terrainIndex = Blocks.terrainmap[(int) block & 0xFF];
 				surface[x*16+z] = World.colors[terrainIndex];
 				
-				if (Blocks.isSnowCovered(blocks, data, x, y, z)) {
+				if (Blocks.isSnowCovered(blocks, x, y, z)) {
 					surface[x*16+z] = World.colors[Blocks.terrainmap[0x4E]];
 				} else if (Blocks.isWater(block)) {
 					int depth = 1;

@@ -79,6 +79,7 @@ public class Blocks {
 			|| block == 0x4B //redstone torch (off)
 			|| block == 0x4C //redstone torch (on)
 			|| block == 0x4D //stone button
+			|| block == 0x4E //snow
 			|| block == 0x53; //reed
 	}
 
@@ -87,16 +88,12 @@ public class Blocks {
 			|| block == 0x09; //still water
 	}
 
-	public static boolean isSnowCovered(byte[] blocks, byte[] data, int x,
-			int y, int z) {
+	public static boolean isSnowCovered(byte[] blocks, int x, int y, int z) {
 		int offs = y + ( z * 128 + ( x * 128 * 16 ) );
+		int offs1 = Math.min(127, y+1) + ( z * 128 + ( x * 128 * 16 ) ); 
 		byte block = blocks[offs];
-		byte datum = data[offs/2];
-		if (offs%2 == 1)
-			datum >>>= 4;
-		else
-			datum &= 0xF;
-		if (block == 0x02 && datum == 0x01)
+		byte block1 = blocks[offs1];
+		if (block1 == 0x4E && block == 0x02)
 			return true;
 		return false;
 	}
