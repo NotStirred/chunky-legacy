@@ -196,6 +196,15 @@ public class Layer {
 	
 					g.setColor(tonemap[x * 16 + z]);
 					g.fillRect(xp0, yp0, scale, scale);
+					
+					if (x < 15 && heightmap[z*16+x] != heightmap[z*16+x+1]) {
+						g.setColor(Color.black);
+						g.drawLine(xp0, yp1-1, xp1, yp1-1);
+					}
+					if (z < 15 && heightmap[z*16+x] != heightmap[z*16+x+16]) {
+						g.setColor(Color.black);
+						g.drawLine(xp0, yp0, xp0, yp1);
+					}
 				}
 			}
 		}
