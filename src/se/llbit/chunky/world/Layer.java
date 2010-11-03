@@ -6,8 +6,9 @@ import java.awt.image.BufferedImage;
 
 public class Layer {
 	
-	byte[] blocks = null;
-	Color[] tonemap = null;
+	private byte[] blocks = null;
+	private byte[] heightmap = null;
+	private Color[] tonemap = null;
 	private static Color selectionColor = new Color(0xFF, 0x00, 0x00, 0x75);
 	public static Layer nullChunk = new Layer();
 	
@@ -15,8 +16,14 @@ public class Layer {
 		blocks = data;
 	}
 	
-	private Layer(Color[] data) {
+	private Layer(Color[] data, byte[] heightmapArray) {
 		tonemap = data;
+		heightmap = new byte[16*16];
+		System.arraycopy(heightmapArray, 0, heightmap, 0, 16*16);
+	}
+	
+	public Layer(Color[] caves) {
+		tonemap = caves;
 	}
 	
 	/**
@@ -209,22 +216,22 @@ public class Layer {
 		g.fillRect(width-z0-scale*16, x0, scale*16, scale*16);
 	}
 
-	public static Layer loadSurface(byte[] blocks, byte[] data, byte[] heightmap) {
+	public static Layer loadSurface(byte[] blockArray, byte[] dataArray, byte[] heightmapArray) {
 		Color[] surface = new Color[16*16];
 		for (int x = 0; x < 16; ++x) {
 			for (int z = 0; z < 16; ++z) {
-				int y = (int)heightmap[z*16+x] & 0xFF;
+				int y = (int)heightmapArray[z*16+x] & 0xFF;
 				y = Math.max(0, y-1);
-				byte block = blocks[y + ( z * 128 + ( x * 128 * 16 ) ) ];
+				byte block = blockArray[y + ( z * 128 + ( x * 128 * 16 ) ) ];
 				int terrainIndex = Blocks.terrainmap[(int) block & 0xFF];
 				surface[x*16+z] = World.colors[terrainIndex];
 				
-				if (Blocks.isSnowCovered(blocks, x, y, z)) {
+				if (Blocks.isSnowCovered(blockArray, x, y, z)) {
 					surface[x*16+z] = World.colors[Blocks.terrainmap[0x4E]];
 				} else if (Blocks.isWater(block)) {
 					int depth = 1;
 					for (; y >= 0; --y) {
-						if (!Blocks.isWater(blocks[y + ( z * 128 + ( x * 128 * 16 ) ) ]))
+						if (!Blocks.isWater(blockArray[y + ( z * 128 + ( x * 128 * 16 ) ) ]))
 							break;
 						depth += 1;
 					}
@@ -235,19 +242,19 @@ public class Layer {
 				}
 			}
 		}
-		return new Layer(surface);
+		return new Layer(surface, heightmapArray);
 	}
 
-	public static Layer loadCaves(byte[] blocks, byte[] heightmap) {
+	public static Layer loadCaves(byte[] blocksArray, byte[] heightmapArray) {
 		Color[] caves = new Color[16*16];
 		for (int x = 0; x < 16; ++x) {
 			for (int z = 0; z < 16; ++z) {
-				int y = (int)heightmap[z*16+x] & 0xFF;
+				int y = (int)heightmapArray[z*16+x] & 0xFF;
 				y = Math.max(0, y-1);
 
 				// find ground level
 				for (; y > 1; --y) {
-					byte block = blocks[y + ( z * 128 + ( x * 128 * 16 ) ) ];
+					byte block = blocksArray[y + ( z * 128 + ( x * 128 * 16 ) ) ];
 					if (block != 0x00 /*air*/
 							&& block != 0x12 /*leaves*/
 							&& block != 0x11 /*log*/)
@@ -257,10 +264,10 @@ public class Layer {
 				// find caves
 				int luftspalt = 0; 
 				for (; y > 1; --y) {
-					byte block = blocks[y + ( z * 128 + ( x * 128 * 16 ) ) ];
+					byte block = blocksArray[y + ( z * 128 + ( x * 128 * 16 ) ) ];
 					if (Blocks.isUnoccupied(block)) {
 						y -= 1;
-						byte block1 = blocks[y + ( z * 128 + ( x * 128 * 16 ) ) ];
+						byte block1 = blocksArray[y + ( z * 128 + ( x * 128 * 16 ) ) ];
 						if (Blocks.isUnoccupied(block1)) {
 							luftspalt++;
 							y -= 1;
