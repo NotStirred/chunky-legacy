@@ -50,7 +50,7 @@ public class World {
 	public static Image load;
 	private int playerDimension = 0;
 	private int currentDimension;
-	private Quadtree quadtree = new Quadtree(16);
+	private Quadtree quadtree = new Quadtree(32);
 
 	public World() {
 		loadBitmaps();
@@ -149,11 +149,15 @@ public class World {
 			for (int cz = (int) Math.floor(z0); cz <= (int) Math.ceil(z1); cz++) {
 				Position pos = new Position(cx, cz);
 				Chunk chunk = getChunk(pos);
-				renderer.render(chunk, g, buf, cx * w - ix0, cz * w - iz0, width, height, scale);
+				int x0_ = cx * w - ix0;
+				int z0_ = cz * w - iz0;
+				renderer.render(chunk, g, buf, x0_, z0_, width, height, scale);
 			}
 		}
 
 		g.drawImage(buf, 0, 0, null);
+		
+		renderHeightmap(g, x0, z0, x1, z1, scale, width, height);
 
 		for (int cx = (int) Math.floor(x0); cx <= (int) Math.ceil(x1); cx++) {
 			for (int cz = (int) Math.floor(z0); cz <= (int) Math.ceil(z1); cz++) {
@@ -174,6 +178,47 @@ public class World {
 		if (hasPlayerLoc() && (renderer == Chunk.surfaceRenderer || playerLocY() == getCurrentLayer())) {
 			renderPlayer(g, w * x0, w * z0, width, height, scale);
 		}
+	}
+
+	private void renderHeightmap(Graphics g, double x0, double z0, double x1,
+			double z1, int scale, int width, int height) {
+		g.setColor(Color.black);
+		int w = 16 * scale;
+		int ix0 = (int) (w * x0);
+		int iz0 = (int) (w * z0);
+		for (int cx = (int) Math.floor(x0); cx <= (int) Math.ceil(x1); cx++) {
+			for (int cz = (int) Math.floor(z0); cz <= (int) Math.ceil(z1); cz++) {
+				int x0_ = cx * w - ix0;
+				int z0_ = cz * w - iz0;
+				for (int x = 0; x < 16; ++x) {
+					int yp0 = x0_ + x * scale;
+					if (yp0 >= height)
+						break;
+					int yp1 = yp0 + scale;
+					if (yp1 < 0)
+						continue;
+		
+					for (int z = 0; z < 16; ++z) {
+						int xp0 = width - z0_ - z * scale - scale;
+						if (xp0 >= width)
+							continue;
+						int xp1 = xp0 + scale;
+						if (xp1 < 0)
+							break;
+						
+						int v = quadtree.get(cx*16 + x, cz * 16+ z);
+						int v1 = quadtree.get(cx*16 + x + 1, cz * 16 + z);
+						int v2 = quadtree.get(cx*16 + x, cz * 16 + z + 1);
+						if (v != v1) {
+							g.drawLine(xp0, yp1, xp1, yp1);
+						}
+						if (v != v2) {
+							g.drawLine(xp0, yp0, xp0, yp1);
+						}
+					}
+				}
+			}
+		}		
 	}
 
 	private boolean loadingChunks() {

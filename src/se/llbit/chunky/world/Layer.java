@@ -286,7 +286,6 @@ public class Layer {
 		for (int x = 0; x < 16; ++x) {
 			for (int z = 0; z < 16; ++z) {
 				quadtree.set((int)heightmap[z*16+x] & 0xFF, pos.x*16+x, pos.z*16+z);
-				
 			}
 		}
 	}
