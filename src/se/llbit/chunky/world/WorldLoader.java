@@ -14,7 +14,7 @@ public class WorldLoader extends Thread {
 		try {
 			while (!isInterrupted()) {
 				Chunk next = world.getNextFromLoadQueue();
-				next.loadLayer(world.currentLayer(), worldPath);
+				next.loadLayer(world.getCurrentLayer(), worldPath, world.quadtree());
 				world.setUpdated();
 			}
 		} catch (InterruptedException e) {

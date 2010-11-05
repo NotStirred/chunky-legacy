@@ -23,6 +23,7 @@ import java.util.zip.GZIPInputStream;
 
 import javax.imageio.ImageIO;
 
+import se.llbit.chunky.quadtree.Quadtree;
 import se.llbit.nbt.AnyTag;
 import se.llbit.nbt.IntTag;
 import se.llbit.nbt.ListTag;
@@ -49,6 +50,7 @@ public class World {
 	public static Image load;
 	private int playerDimension = 0;
 	private int currentDimension;
+	private Quadtree quadtree = new Quadtree(16);
 
 	public World() {
 		loadBitmaps();
@@ -169,7 +171,7 @@ public class World {
 			g.drawImage(clock, width-32, 0, 32, 32, null);
 		}
 		
-		if (hasPlayerLoc() && (renderer == Chunk.surfaceRenderer || playerLocY() == currentLayer())) {
+		if (hasPlayerLoc() && (renderer == Chunk.surfaceRenderer || playerLocY() == getCurrentLayer())) {
 			renderPlayer(g, w * x0, w * z0, width, height, scale);
 		}
 	}
@@ -202,7 +204,7 @@ public class World {
 			chunk = map.get(pos);
 		else
 			chunk = loadChunk(pos);
-		if (chunk.getLoadedLayer() != currentLayer()) {
+		if (chunk.getLoadedLayer() != getCurrentLayer()) {
 			loadQueue.add(chunk);
 			notifyAll();
 		}
@@ -303,6 +305,7 @@ public class World {
 	public synchronized void setCurrentLayer(int layer) {
 		if (layer != currentLayer) {
 			currentLayer = layer;
+			loadQueue.clear();
 			//flushChunkCaches();
 		}
 	}
@@ -320,10 +323,6 @@ public class World {
 			double z1, int scale) {
 		if (loader != null)
 			loadVisibleChunks(x0, z0, x1, z1, scale);
-	}
-
-	public synchronized int currentLayer() {
-		return currentLayer;
 	}
 
 	public synchronized int getCurrentLayer() {
@@ -400,7 +399,7 @@ public class World {
 		int cz1 = (int) Math.floor(16 * (z - cz));
 		Position pos = new Position(cx, cz);
 		if (map.containsKey(pos)) {
-			map.get(pos).getBlockInfo(cx1, cz1, currentLayer(), getDataPath());
+			map.get(pos).getBlockInfo(cx1, cz1, getCurrentLayer(), getDataPath());
 		}
 	}
 
@@ -421,5 +420,9 @@ public class World {
 			selected.clear();
 			setUpdated();
 		}
+	}
+
+	public Quadtree quadtree() {
+		return quadtree;
 	}
 }

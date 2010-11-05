@@ -10,6 +10,7 @@ import java.util.zip.GZIPInputStream;
 
 import javax.swing.JOptionPane;
 
+import se.llbit.chunky.quadtree.Quadtree;
 import se.llbit.nbt.AnyTag;
 import se.llbit.nbt.NamedTag;
 
@@ -70,7 +71,7 @@ public class Chunk {
 		layer.render(g, buf, x0, z0, width, height, scale);
 	}
 	
-	public void loadLayer(int y, String worldPath) {
+	public void loadLayer(int y, String worldPath, Quadtree quadtree) {
 		synchronized (this) {
 		if (layer == Layer.nullChunk)
 			return;
@@ -107,6 +108,7 @@ public class Chunk {
 						synchronized (this) {
 							caves = loadLayer;
 						}
+						Layer.loadHeightmap(quadtree, pos, heightmap);
 					}
 					synchronized (this) {
 						loadedStatic = true;

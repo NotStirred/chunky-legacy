@@ -4,10 +4,11 @@ import java.awt.Color;
 import java.awt.Graphics;
 import java.awt.image.BufferedImage;
 
+import se.llbit.chunky.quadtree.Quadtree;
+
 public class Layer {
 	
 	private byte[] blocks = null;
-	private byte[] heightmap = null;
 	private Color[] tonemap = null;
 	private static Color selectionColor = new Color(0xFF, 0x00, 0x00, 0x75);
 	public static Layer nullChunk = new Layer();
@@ -16,14 +17,8 @@ public class Layer {
 		blocks = data;
 	}
 	
-	private Layer(Color[] data, byte[] heightmapArray) {
+	private Layer(Color[] data) {
 		tonemap = data;
-		heightmap = new byte[16*16];
-		System.arraycopy(heightmapArray, 0, heightmap, 0, 16*16);
-	}
-	
-	public Layer(Color[] caves) {
-		tonemap = caves;
 	}
 	
 	/**
@@ -196,15 +191,6 @@ public class Layer {
 	
 					g.setColor(tonemap[x * 16 + z]);
 					g.fillRect(xp0, yp0, scale, scale);
-					
-					if (x < 15 && heightmap[z*16+x] != heightmap[z*16+x+1]) {
-						g.setColor(Color.black);
-						g.drawLine(xp0, yp1-1, xp1, yp1-1);
-					}
-					if (z < 15 && heightmap[z*16+x] != heightmap[z*16+x+16]) {
-						g.setColor(Color.black);
-						g.drawLine(xp0, yp0, xp0, yp1);
-					}
 				}
 			}
 		}
@@ -251,14 +237,14 @@ public class Layer {
 				}
 			}
 		}
-		return new Layer(surface, heightmapArray);
+		return new Layer(surface);
 	}
 
-	public static Layer loadCaves(byte[] blocksArray, byte[] heightmapArray) {
+	public static Layer loadCaves(byte[] blocksArray, byte[] heightmap) {
 		Color[] caves = new Color[16*16];
 		for (int x = 0; x < 16; ++x) {
 			for (int z = 0; z < 16; ++z) {
-				int y = (int)heightmapArray[z*16+x] & 0xFF;
+				int y = (int)heightmap[z*16+x] & 0xFF;
 				y = Math.max(0, y-1);
 
 				// find ground level
@@ -294,6 +280,15 @@ public class Layer {
 			}
 		}
 		return new Layer(caves);
+	}
+
+	public static void loadHeightmap(Quadtree quadtree, Position pos, byte[] heightmap) {
+		for (int x = 0; x < 16; ++x) {
+			for (int z = 0; z < 16; ++z) {
+				quadtree.set((int)heightmap[z*16+x] & 0xFF, pos.x*16+x, pos.z*16+z);
+				
+			}
+		}
 	}
 
 }
