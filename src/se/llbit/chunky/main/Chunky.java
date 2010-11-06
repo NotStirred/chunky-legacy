@@ -21,6 +21,7 @@ import java.net.URL;
 
 import javax.swing.GroupLayout;
 import javax.swing.JFrame;
+import javax.swing.JOptionPane;
 import javax.swing.LayoutStyle;
 
 import se.llbit.chunky.world.World;
@@ -293,6 +294,9 @@ public class Chunky extends Canvas {
 			case KeyEvent.VK_SHIFT:
 				shiftModifier = true;
 				break;
+			case KeyEvent.VK_DELETE:
+				deleteSelectedChunks();
+				break;
 			}
 		}
 		@Override
@@ -402,7 +406,19 @@ public class Chunky extends Canvas {
 	}
 
 	public void deleteSelectedChunks() {
-		world.deleteSelected();
+		Object[] options = {Messages.getString("Controls.11"), //$NON-NLS-1$
+				Messages.getString("Controls.12")}; //$NON-NLS-1$
+		int n = JOptionPane.showOptionDialog(null,
+				Messages.getString("Controls.13"), //$NON-NLS-1$
+				Messages.getString("Controls.14"), //$NON-NLS-1$
+				JOptionPane.YES_NO_OPTION,
+				JOptionPane.WARNING_MESSAGE,
+				null,
+				options,
+				options[0]);
+		if (n == 1) {
+			world.deleteSelected();
+		}
 	}
 
 	public void setDimension(int value) {

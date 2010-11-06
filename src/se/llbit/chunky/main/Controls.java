@@ -15,7 +15,6 @@ import javax.swing.JCheckBox;
 import javax.swing.JFileChooser;
 import javax.swing.JFormattedTextField;
 import javax.swing.JLabel;
-import javax.swing.JOptionPane;
 import javax.swing.JPanel;
 import javax.swing.JRadioButton;
 import javax.swing.JSeparator;
@@ -191,19 +190,7 @@ public class Controls extends JPanel {
         deleteChunksBtn.addActionListener(new ActionListener() {
 			@Override
 			public void actionPerformed(ActionEvent arg0) {
-				Object[] options = {Messages.getString("Controls.11"), //$NON-NLS-1$
-						Messages.getString("Controls.12")}; //$NON-NLS-1$
-				int n = JOptionPane.showOptionDialog(null,
-						Messages.getString("Controls.13"), //$NON-NLS-1$
-						Messages.getString("Controls.14"), //$NON-NLS-1$
-						JOptionPane.YES_NO_OPTION,
-						JOptionPane.WARNING_MESSAGE,
-						null,
-						options,
-						options[0]);
-				if (n == 1) {
-					parent.deleteSelectedChunks();
-				}
+				parent.deleteSelectedChunks();
 			}
 		});
         
