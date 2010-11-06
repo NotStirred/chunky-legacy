@@ -416,4 +416,9 @@ public class Chunky extends Canvas {
 		world.clearSelected();
 	}
 
+	public synchronized void setTopographicalOverlay(boolean selected) {
+		world.setTopographicalOverlay(selected);
+		refresh();
+	}
+
 }

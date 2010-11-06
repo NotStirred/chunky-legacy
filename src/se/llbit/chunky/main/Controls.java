@@ -11,6 +11,7 @@ import javax.swing.ButtonGroup;
 import javax.swing.GroupLayout;
 import javax.swing.ImageIcon;
 import javax.swing.JButton;
+import javax.swing.JCheckBox;
 import javax.swing.JFileChooser;
 import javax.swing.JFormattedTextField;
 import javax.swing.JLabel;
@@ -35,6 +36,7 @@ public class Controls extends JPanel {
 	private JButton deleteChunksBtn;
 	private ImageIcon faceIcon;
 	private JButton clearSelectionBtn;
+	private JCheckBox topoOverlay;
 	
 	public Controls(Chunky chunky, Minimap minimap) {
 		parent = chunky;
@@ -61,6 +63,7 @@ public class Controls extends JPanel {
         layerSlider = new JSlider(0, 128);
         JLabel aboutLabel = new JLabel();
         JLabel dimLabel = new JLabel();
+        topoOverlay = new JCheckBox();
         
         ButtonGroup buttonGroup2 = new ButtonGroup();
         JRadioButton earthBtn = new JRadioButton();
@@ -174,6 +177,15 @@ public class Controls extends JPanel {
 			}
 		});
         
+        topoOverlay.setText("topographic overlay");
+        topoOverlay.setSelected(false);
+        topoOverlay.addActionListener(new ActionListener() {
+			@Override
+			public void actionPerformed(ActionEvent e) {
+				parent.setTopographicalOverlay(topoOverlay.isSelected());
+			}
+		});
+        
         deleteChunksBtn.setText(Messages.getString("Controls.10")); //$NON-NLS-1$
         deleteChunksBtn.setEnabled(false);
         deleteChunksBtn.addActionListener(new ActionListener() {
@@ -234,7 +246,8 @@ public class Controls extends JPanel {
                     				.addComponent(viewLabel)
                                     .addComponent(layerModeBtn)
                                     .addComponent(surfaceModeBtn)
-                                    .addComponent(caveModeBtn))
+                                    .addComponent(caveModeBtn)
+                                    .addComponent(topoOverlay))
                             .addGap(18)
                     		.addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
                     				.addComponent(dimLabel)
@@ -278,6 +291,7 @@ public class Controls extends JPanel {
                 		.addComponent(netherBtn))
                 .addPreferredGap(LayoutStyle.ComponentPlacement.RELATED)
                 .addComponent(caveModeBtn)
+                .addComponent(topoOverlay)
                 .addPreferredGap(LayoutStyle.ComponentPlacement.UNRELATED)
                 .addComponent(jSeparator1, GroupLayout.PREFERRED_SIZE, 10, GroupLayout.PREFERRED_SIZE)
                 .addPreferredGap(LayoutStyle.ComponentPlacement.RELATED)

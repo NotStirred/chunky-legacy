@@ -51,6 +51,7 @@ public class World {
 	private int playerDimension = 0;
 	private int currentDimension;
 	private Quadtree quadtree = new Quadtree(32);
+	private boolean topoOverlay;
 
 	public World() {
 		loadBitmaps();
@@ -157,7 +158,8 @@ public class World {
 
 		g.drawImage(buf, 0, 0, null);
 		
-		renderHeightmap(g, x0, z0, x1, z1, scale, width, height);
+		if (topoOverlay)
+			renderTopography(g, x0, z0, x1, z1, scale, width, height);
 
 		for (int cx = (int) Math.floor(x0); cx <= (int) Math.ceil(x1); cx++) {
 			for (int cz = (int) Math.floor(z0); cz <= (int) Math.ceil(z1); cz++) {
@@ -180,7 +182,7 @@ public class World {
 		}
 	}
 
-	private void renderHeightmap(Graphics g, double x0, double z0, double x1,
+	private void renderTopography(Graphics g, double x0, double z0, double x1,
 			double z1, int scale, int width, int height) {
 		g.setColor(Color.black);
 		int w = 16 * scale;
@@ -469,5 +471,9 @@ public class World {
 
 	public Quadtree quadtree() {
 		return quadtree;
+	}
+
+	public synchronized void setTopographicalOverlay(boolean value) {
+		topoOverlay = value;
 	}
 }
