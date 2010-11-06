@@ -82,6 +82,7 @@ public class Chunk {
 			DataInputStream in = new DataInputStream(new GZIPInputStream(
 					new FileInputStream(worldPath+getChunkPath())));
 			AnyTag tag = NamedTag.read(in);
+			in.close();
 			Object blockData = tag.unpack().get("Level").get("Blocks").payload();
 			Object dataObj = tag.unpack().get("Level").get("Data").payload();
 			if (blockData instanceof byte[] && dataObj instanceof byte[]) {
@@ -146,17 +147,13 @@ public class Chunk {
 		return pos.getPosPathPart();
 	}
 
-	public synchronized void flushCache() {
-		loadedLayer = -1;
-		layer = new Layer();
-	}
-	
 	public synchronized int getLoadedLayer() {
 		return loadedLayer;
 	}
 
 	public void flushAll() {
-		flushCache();
+		loadedLayer = -1;
+		layer = new Layer();
 		surface = new Layer();
 		caves = new Layer();
 	}
@@ -169,6 +166,7 @@ public class Chunk {
 			DataInputStream in = new DataInputStream(new GZIPInputStream(
 					new FileInputStream(worldPath+getChunkPath())));
 			AnyTag tag = NamedTag.read(in);
+			in.close();
 			Object blockObj = tag.unpack().get("Level").get("Blocks").payload();
 			Object dataObj = tag.unpack().get("Level").get("Data").payload();
 			if (blockObj instanceof byte[]) {
@@ -210,7 +208,8 @@ public class Chunk {
 	}
 
 	public synchronized void delete(String worldPath) {
-		new File(worldPath + getChunkPath()).delete();
+		if (new File(worldPath + getChunkPath()).delete())
+			flushAll();
 	}
 
 }
