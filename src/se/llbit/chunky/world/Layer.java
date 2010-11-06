@@ -67,7 +67,7 @@ public class Layer {
 					break;
 
 				for (int z = 0; z < 16; ++z) {
-					int xp = width - z0 - z;
+					int xp = width - z0 - (z+1);
 					if (xp < 0)
 						break;
 					if (xp >= width)
@@ -94,7 +94,7 @@ public class Layer {
 					continue;
 
 				for (int z = 0; z < 16; ++z) {
-					int xp0 = width - z0 - z * scale - scale;
+					int xp0 = width - z0 - (z+1) * scale;
 					if (xp0 >= width)
 						continue;
 					int xp1 = xp0 + scale;
@@ -163,7 +163,7 @@ public class Layer {
 					break;
 
 				for (int z = 0; z < 16; ++z) {
-					int xp = width - z0 - z;
+					int xp = width - z0 - (z+1);
 					if (xp < 0)
 						break;
 					if (xp >= width)
