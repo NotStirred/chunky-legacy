@@ -183,7 +183,6 @@ public class World {
 
 	private void renderTopography(Graphics g, double x0, double z0, double x1,
 			double z1, int scale, int width, int height) {
-		g.setColor(Color.black);
 		int w = 16 * scale;
 		int ix0 = (int) (w * x0);
 		int iz0 = (int) (w * z0);
@@ -211,9 +210,17 @@ public class World {
 						int v1 = quadtree.get(cx*16 + x + 1, cz * 16 + z);
 						int v2 = quadtree.get(cx*16 + x, cz * 16 + z + 1);
 						if (v != v1) {
+							int diff = Math.abs(v1-v);
+							diff = Math.min(255, 20+diff*6);
+							Color c = new Color(0, 0, 0, diff);
+							g.setColor(c);
 							g.drawLine(xp0, yp1, xp1, yp1);
 						}
 						if (v != v2) {
+							int diff = Math.abs(v2-v);
+							diff = Math.min(255, 20+diff*6);
+							Color c = new Color(0, 0, 0, diff);
+							g.setColor(c);
 							g.drawLine(xp0, yp0, xp0, yp1);
 						}
 					}
