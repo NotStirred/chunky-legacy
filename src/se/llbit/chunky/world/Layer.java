@@ -282,10 +282,17 @@ public class Layer {
 		return new Layer(caves);
 	}
 
-	public static void loadHeightmap(Quadtree quadtree, Position pos, byte[] heightmap) {
+	public static void loadHeightmap(Quadtree quadtree, Position pos, byte[] blocksArray, byte[] heightmap) {
 		for (int x = 0; x < 16; ++x) {
 			for (int z = 0; z < 16; ++z) {
-				quadtree.set((int)heightmap[z*16+x] & 0xFF, pos.x*16+x, pos.z*16+z);
+				int y = (int)heightmap[z*16+x] & 0xFF;
+				y = Math.max(1, y-1);
+				for (; y > 1; --y) {
+					byte block = blocksArray[y + ( z * 128 + ( x * 128 * 16 ) ) ];
+					if (Blocks.isNaturalTerrain(block))
+						break;
+				}
+				quadtree.set(y, pos.x*16+x, pos.z*16+z);
 			}
 		}
 	}

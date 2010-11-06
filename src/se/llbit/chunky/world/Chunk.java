@@ -108,7 +108,7 @@ public class Chunk {
 						synchronized (this) {
 							caves = loadLayer;
 						}
-						Layer.loadHeightmap(quadtree, pos, heightmap);
+						Layer.loadHeightmap(quadtree, pos, blocks, heightmap);
 					}
 					synchronized (this) {
 						loadedStatic = true;
