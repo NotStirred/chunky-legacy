@@ -9,7 +9,6 @@ import java.awt.Image;
 import java.awt.Transparency;
 import java.awt.image.BufferedImage;
 import java.io.DataInputStream;
-import java.io.File;
 import java.io.FileInputStream;
 import java.io.FileNotFoundException;
 import java.io.IOException;
@@ -401,8 +400,7 @@ public class World {
 		if (!selected.isEmpty()) {
 			for (Position pos : selected) {
 				if (map.containsKey(pos))
-					map.get(pos).flushAll();
-				new File(getDataPath() + pos.getPosPathPart()).delete();
+					map.get(pos).delete(getDataPath());
 			}
 			selected.clear();
 			setUpdated();

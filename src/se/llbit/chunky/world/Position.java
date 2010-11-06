@@ -8,6 +8,7 @@ public class Position {
 		this.z = z;
 	}
 	
+	@Override
 	public boolean equals(Object o) {
 		if (o.hashCode() != hashCode())
 			return false;

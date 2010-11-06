@@ -3,6 +3,7 @@ package se.llbit.chunky.world;
 import java.awt.Graphics;
 import java.awt.image.BufferedImage;
 import java.io.DataInputStream;
+import java.io.File;
 import java.io.FileInputStream;
 import java.io.FileNotFoundException;
 import java.io.IOException;
@@ -206,6 +207,10 @@ public class Chunk {
 			}
 		}
 		
+	}
+
+	public synchronized void delete(String worldPath) {
+		new File(worldPath + getChunkPath()).delete();
 	}
 
 }

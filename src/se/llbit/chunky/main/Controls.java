@@ -202,16 +202,7 @@ public class Controls extends JPanel {
 						options,
 						options[0]);
 				if (n == 1) {
-					int n2 = JOptionPane.showOptionDialog(null,
-							Messages.getString("Controls.15"), //$NON-NLS-1$
-							Messages.getString("Controls.16"), //$NON-NLS-1$
-							JOptionPane.YES_NO_OPTION,
-							JOptionPane.WARNING_MESSAGE,
-							null,
-							options,
-							options[0]);
-					if (n2 == 1)
-						parent.deleteSelectedChunks();
+					parent.deleteSelectedChunks();
 				}
 			}
 		});
