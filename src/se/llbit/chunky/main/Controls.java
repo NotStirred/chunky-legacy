@@ -42,7 +42,7 @@ public class Controls extends JPanel {
 		
 		setMinimumSize(new Dimension(257, 500));
 		
-		faceIcon = new ImageIcon(getClass().getResource("/face.png"));
+		faceIcon = new ImageIcon(getClass().getResource(Messages.getString("Controls.17"))); //$NON-NLS-1$
 		
 		ButtonGroup buttonGroup1 = new ButtonGroup();
         JButton loaderingBtn = new JButton();
@@ -68,10 +68,10 @@ public class Controls extends JPanel {
         JRadioButton earthBtn = new JRadioButton();
         JRadioButton netherBtn = new JRadioButton();
         
-        dimLabel.setText("Dimension:");
+        dimLabel.setText(Messages.getString("Controls.30")); //$NON-NLS-1$
         
         buttonGroup2.add(earthBtn);
-        earthBtn.setText("earth");
+        earthBtn.setText(Messages.getString("Controls.31")); //$NON-NLS-1$
         earthBtn.setSelected(true);
         earthBtn.addActionListener(new ActionListener() {
 			@Override
@@ -81,7 +81,7 @@ public class Controls extends JPanel {
 		});
         
         buttonGroup2.add(netherBtn);
-        netherBtn.setText("nether");
+        netherBtn.setText(Messages.getString("Controls.32")); //$NON-NLS-1$
         netherBtn.addActionListener(new ActionListener() {
 			@Override
 			public void actionPerformed(ActionEvent arg0) {
@@ -176,7 +176,7 @@ public class Controls extends JPanel {
 			}
 		});
         
-        topoOverlay.setText("topographic overlay");
+        topoOverlay.setText(Messages.getString("Controls.33")); //$NON-NLS-1$
         topoOverlay.setSelected(false);
         topoOverlay.addActionListener(new ActionListener() {
 			@Override
@@ -194,7 +194,7 @@ public class Controls extends JPanel {
 			}
 		});
         
-        clearSelectionBtn.setText("Clear selection");
+        clearSelectionBtn.setText(Messages.getString("Controls.34")); //$NON-NLS-1$
         clearSelectionBtn.setEnabled(false);
         clearSelectionBtn.addActionListener(new ActionListener() {
 			@Override
