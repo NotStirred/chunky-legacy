@@ -83,10 +83,10 @@ public class Controls extends JPanel {
         JRadioButton earthBtn = new JRadioButton();
         JRadioButton netherBtn = new JRadioButton();
         
-        dimLabel.setText(Messages.getString("Controls.dimension_lbl")); //$NON-NLS-1$
+        dimLabel.setText(Messages.getString("Controls.Dimension_lbl")); //$NON-NLS-1$
         
         buttonGroup2.add(earthBtn);
-        earthBtn.setText(Messages.getString("Controls.earth_lbl")); //$NON-NLS-1$
+        earthBtn.setText(Messages.getString("Controls.Earth_lbl")); //$NON-NLS-1$
         earthBtn.setSelected(true);
         earthBtn.addActionListener(new ActionListener() {
 			@Override
@@ -96,7 +96,7 @@ public class Controls extends JPanel {
 		});
         
         buttonGroup2.add(netherBtn);
-        netherBtn.setText(Messages.getString("Controls.nether_lbl")); //$NON-NLS-1$
+        netherBtn.setText(Messages.getString("Controls.Nether_lbl")); //$NON-NLS-1$
         netherBtn.addActionListener(new ActionListener() {
 			@Override
 			public void actionPerformed(ActionEvent arg0) {
@@ -104,7 +104,7 @@ public class Controls extends JPanel {
 			}
 		});
 
-        loaderingBtn.setText(Messages.getString("Controls.selectworld_lbl")); //$NON-NLS-1$
+        loaderingBtn.setText(Messages.getString("Controls.SelectWorld_lbl")); //$NON-NLS-1$
         loaderingBtn.addActionListener(new ActionListener() {
 			@Override
 			public void actionPerformed(ActionEvent arg0) {
@@ -112,10 +112,10 @@ public class Controls extends JPanel {
 			}
 		});
 
-        viewLabel.setText(Messages.getString("Controls.view_lbl")); //$NON-NLS-1$
+        viewLabel.setText(Messages.getString("Controls.ViewMode_lbl")); //$NON-NLS-1$
 
         buttonGroup1.add(layerModeBtn);
-        layerModeBtn.setText(Messages.getString("Controls.3")); //$NON-NLS-1$
+        layerModeBtn.setText(Messages.getString("Controls.LayerMode_lbl")); //$NON-NLS-1$
         layerModeBtn.setSelected(true);
         layerModeBtn.addActionListener(new ActionListener() {
 			@Override
@@ -125,7 +125,7 @@ public class Controls extends JPanel {
 		});
 
         buttonGroup1.add(surfaceModeBtn);
-        surfaceModeBtn.setText(Messages.getString("Controls.4")); //$NON-NLS-1$
+        surfaceModeBtn.setText(Messages.getString("Controls.SurfaceMode_lbl")); //$NON-NLS-1$
         surfaceModeBtn.addActionListener(new ActionListener() {
 			@Override
 			public void actionPerformed(ActionEvent arg0) {
@@ -134,7 +134,7 @@ public class Controls extends JPanel {
 		});
 
         buttonGroup1.add(caveModeBtn);
-        caveModeBtn.setText(Messages.getString("Controls.5")); //$NON-NLS-1$
+        caveModeBtn.setText(Messages.getString("Controls.CaveMode_lbl")); //$NON-NLS-1$
         caveModeBtn.addActionListener(new ActionListener() {
 			@Override
 			public void actionPerformed(ActionEvent arg0) {
@@ -143,9 +143,9 @@ public class Controls extends JPanel {
 		});
         
 
-        scaleLabel.setText(Messages.getString("Controls.6")); //$NON-NLS-1$
+        scaleLabel.setText(Messages.getString("Controls.Scale_lbl")); //$NON-NLS-1$
 
-        scaleField.setText(Messages.getString("Controls.7")+chunky.getScale()); //$NON-NLS-1$
+        scaleField.setText(""+chunky.getScale()); 
         scaleField.addActionListener(new ActionListener() {
 			@Override
 			public void actionPerformed(ActionEvent e) {
@@ -164,9 +164,9 @@ public class Controls extends JPanel {
 			}
 		});
 
-        layerLabel.setText(Messages.getString("Controls.8")); //$NON-NLS-1$
+        layerLabel.setText(Messages.getString("Controls.Layer_lbl")); //$NON-NLS-1$
 
-        layerField.setText(Messages.getString("Controls.9")+chunky.getLayer()); //$NON-NLS-1$
+        layerField.setText(""+chunky.getLayer()); 
         layerField.addActionListener(new ActionListener() {
 			@Override
 			public void actionPerformed(ActionEvent e) {
@@ -185,7 +185,7 @@ public class Controls extends JPanel {
 			}
 		});
         
-        topoOverlay.setText(Messages.getString("Controls.33")); //$NON-NLS-1$
+        topoOverlay.setText(Messages.getString("Controls.TopoOverlay_lbl")); //$NON-NLS-1$
         topoOverlay.setSelected(false);
         topoOverlay.addActionListener(new ActionListener() {
 			@Override
@@ -194,7 +194,7 @@ public class Controls extends JPanel {
 			}
 		});
         
-        deleteChunksBtn.setText(Messages.getString("Controls.10")); //$NON-NLS-1$
+        deleteChunksBtn.setText(Messages.getString("Controls.DeleteSelected_lbl")); //$NON-NLS-1$
         deleteChunksBtn.setEnabled(false);
         deleteChunksBtn.addActionListener(new ActionListener() {
 			@Override
@@ -203,7 +203,7 @@ public class Controls extends JPanel {
 			}
 		});
         
-        clearSelectionBtn.setText(Messages.getString("Controls.34")); //$NON-NLS-1$
+        clearSelectionBtn.setText(Messages.getString("Controls.ClearSelected_lbl")); //$NON-NLS-1$
         clearSelectionBtn.setEnabled(false);
         clearSelectionBtn.addActionListener(new ActionListener() {
 			@Override

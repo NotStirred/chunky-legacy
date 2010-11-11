@@ -70,7 +70,7 @@ public class Chunky extends Canvas {
 
 	private Controls controls;
 	private int currentDimension = 0;
-	private String currentPath = "";
+	private String currentPath = ""; //$NON-NLS-1$
 	private int rx;
 	private int ry;
 	private int rw;
@@ -109,7 +109,7 @@ public class Chunky extends Canvas {
 	}
 	
 	private void setupFrame() {
-		frame = new JFrame(Messages.getString("Chunky.appname")+" "+Messages.getString("Chunky.versionstring")); //$NON-NLS-1$ //$NON-NLS-2$
+		frame = new JFrame(Messages.getString("Chunky.appname")+" "+Messages.getString("Chunky.versionstring")); //$NON-NLS-1$ //$NON-NLS-2$ //$NON-NLS-3$
 		
         GroupLayout layout = new GroupLayout(frame.getContentPane());
         frame.getContentPane().setLayout(layout);
@@ -426,11 +426,11 @@ public class Chunky extends Canvas {
 	}
 
 	public void deleteSelectedChunks() {
-		Object[] options = {Messages.getString("Controls.11"), //$NON-NLS-1$
-				Messages.getString("Controls.12")}; //$NON-NLS-1$
+		Object[] options = {Messages.getString("Chunky.CancelDelete_lbl"), //$NON-NLS-1$
+				Messages.getString("Chunky.AcceptDelete_lbl")}; //$NON-NLS-1$
 		int n = JOptionPane.showOptionDialog(null,
-				Messages.getString("Controls.13"), //$NON-NLS-1$
-				Messages.getString("Controls.14"), //$NON-NLS-1$
+				Messages.getString("Chunky.DeleteDialog_msg"), //$NON-NLS-1$
+				Messages.getString("Chunky.DeleteDialog_title"), //$NON-NLS-1$
 				JOptionPane.YES_NO_OPTION,
 				JOptionPane.WARNING_MESSAGE,
 				null,
@@ -458,19 +458,19 @@ public class Chunky extends Canvas {
 	}
 	
 	public static File getSavesDirectory() {
-		String home = System.getProperty(Messages.getString("Controls.18"), Messages.getString("Controls.19")); //$NON-NLS-1$ //$NON-NLS-2$
-		String os = System.getProperty(Messages.getString("Controls.20")).toLowerCase(); //$NON-NLS-1$
+		String home = System.getProperty("user.home", ".");  
+		String os = System.getProperty("os.name").toLowerCase(); 
 		
-		if (os.contains(Messages.getString("Controls.21"))) { //$NON-NLS-1$
-			String appdata = System.getenv(Messages.getString("Controls.22")); //$NON-NLS-1$
+		if (os.contains("win")) { 
+			String appdata = System.getenv("APPDATA"); 
 			if (appdata != null)
-				return new File(appdata, Messages.getString("Controls.23")); //$NON-NLS-1$
+				return new File(appdata, ".minecraft/saves/"); 
 			else
-				return new File(home, Messages.getString("Controls.24")); //$NON-NLS-1$
-		} else if (os.contains(Messages.getString("Controls.25"))) { //$NON-NLS-1$
-			return new File(home, Messages.getString("Controls.26")); //$NON-NLS-1$
+				return new File(home, ".minecraft/saves/"); 
+		} else if (os.contains("mac")) { 
+			return new File(home, "Library/Application Support/minecraft/saves/"); 
 		} else {
-			return new File(home, Messages.getString("Controls.27")); //$NON-NLS-1$
+			return new File(home, ".minecraft/saves/"); 
 		}
     }
 
