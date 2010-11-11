@@ -29,6 +29,12 @@ import javax.swing.JFileChooser;
 
 @SuppressWarnings("serial")
 public class WorldSelector extends JDialog {
+	
+	private File world1;
+	private File world2;
+	private File world3;
+	private File world4;
+	private File world5;
 
     private Chunky chunky;
 	/** Creates new form WorldSelector 
@@ -36,6 +42,14 @@ public class WorldSelector extends JDialog {
     public WorldSelector(Chunky chunky) {
     	super(chunky.frame);
     	this.chunky = chunky;
+    	
+    	File saveDir = Chunky.getSavesDirectory();
+    	world1 = new File(saveDir, "World1");
+    	world2 = new File(saveDir, "World2");
+    	world3 = new File(saveDir, "World3");
+    	world4 = new File(saveDir, "World4");
+    	world5 = new File(saveDir, "World5");
+    	
         initComponents();
 
         int x;
@@ -86,12 +100,11 @@ public class WorldSelector extends JDialog {
         world1Btn.setText("World 1");
         world1Btn.addActionListener(new java.awt.event.ActionListener() {
             public void actionPerformed(java.awt.event.ActionEvent evt) {
-            	File saveDir = Chunky.getSavesDirectory();
-            	String path = saveDir.getPath()+System.getProperty("file.separator")+"World1";
-            	chunky.loadWorld(path);
+            	chunky.loadWorld(world1.getPath());
             	WorldSelector.this.dispose();
             }
         });
+        world1Btn.setEnabled(world1.exists());
 
         jLabel1.setText("Select a world:");
 
@@ -99,45 +112,41 @@ public class WorldSelector extends JDialog {
         world2Btn.addActionListener(new ActionListener() {
 			@Override
 			public void actionPerformed(ActionEvent arg0) {
-				File saveDir = Chunky.getSavesDirectory();
-            	String path = saveDir.getPath()+System.getProperty("file.separator")+"World2";
-            	chunky.loadWorld(path);
+				chunky.loadWorld(world2.getPath());
             	WorldSelector.this.dispose();
 			}
 		});
+        world2Btn.setEnabled(world2.exists());
 
         world3Btn.setText("World 3");
         world3Btn.addActionListener(new ActionListener() {
 			@Override
 			public void actionPerformed(ActionEvent arg0) {
-				File saveDir = Chunky.getSavesDirectory();
-            	String path = saveDir.getPath()+System.getProperty("file.separator")+"World3";
-            	chunky.loadWorld(path);
+				chunky.loadWorld(world3.getPath());
             	WorldSelector.this.dispose();
 			}
 		});
+        world3Btn.setEnabled(world3.exists());
 
         world4Btn.setText("World 4");
         world4Btn.addActionListener(new ActionListener() {
 			@Override
 			public void actionPerformed(ActionEvent arg0) {
-				File saveDir = Chunky.getSavesDirectory();
-            	String path = saveDir.getPath()+System.getProperty("file.separator")+"World4";
-            	chunky.loadWorld(path);
+				chunky.loadWorld(world4.getPath());
             	WorldSelector.this.dispose();
 			}
 		});
+        world4Btn.setEnabled(world4.exists());
 
         world5Btn.setText("World 5");
         world5Btn.addActionListener(new ActionListener() {
 			@Override
 			public void actionPerformed(ActionEvent arg0) {
-				File saveDir = Chunky.getSavesDirectory();
-            	String path = saveDir.getPath()+System.getProperty("file.separator")+"World5";
-            	chunky.loadWorld(path);
+				chunky.loadWorld(world5.getPath());
             	WorldSelector.this.dispose();
 			}
 		});
+        world5Btn.setEnabled(world5.exists());
 
         browseBtn.setText("Browse...");
         browseBtn.addActionListener(new ActionListener() {
