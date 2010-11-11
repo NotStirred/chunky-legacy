@@ -29,7 +29,6 @@ import java.io.DataInputStream;
 import java.io.FileInputStream;
 import java.io.FileNotFoundException;
 import java.io.IOException;
-import java.net.URL;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.HashSet;
@@ -37,13 +36,12 @@ import java.util.List;
 import java.util.Set;
 import java.util.zip.GZIPInputStream;
 
-import javax.imageio.ImageIO;
-
 import se.llbit.chunky.quadtree.Quadtree;
 import se.llbit.nbt.AnyTag;
 import se.llbit.nbt.IntTag;
 import se.llbit.nbt.ListTag;
 import se.llbit.nbt.NamedTag;
+import se.llbit.resources.ImageLoader;
 
 public class World {
 
@@ -68,7 +66,7 @@ public class World {
 	private int currentDimension;
 	private Quadtree quadtree = new Quadtree(32);
 	private boolean topoOverlay;
-	private BufferedImage transparentFace;
+	private Image transparentFace;
 
 	public World() {
 		loadBitmaps();
@@ -290,84 +288,44 @@ public class World {
 
 	private void loadBitmaps() {
 
-		try {
-			GraphicsConfiguration gc = GraphicsEnvironment
-					.getLocalGraphicsEnvironment().getDefaultScreenDevice()
-					.getDefaultConfiguration();
+		GraphicsConfiguration gc = GraphicsEnvironment
+				.getLocalGraphicsEnvironment().getDefaultScreenDevice()
+				.getDefaultConfiguration();
 
-			URL url = getClass().getResource("/face.png");
-			if (url == null) {
-				System.err.println("Could not find image file: \"face.png");
-				System.exit(1);
-			}
+		face = ImageLoader.instance.get("./face.png");
+		transparentFace = ImageLoader.instance.get("./face_t.png");
+		clock = ImageLoader.instance.get("./clock.png");
+		load = ImageLoader.instance.get("./load.png");
+		BufferedImage source = ImageLoader.instance.get("./terrain.png");
 
-			face = ImageIO.read(url);
-			
-			url = getClass().getResource("/face_t.png");
-			if (url == null) {
-				System.err.println("Could not find image file: \"face_t.png");
-				System.exit(1);
-			}
-
-			transparentFace = ImageIO.read(url);
-			
-			url = getClass().getResource("/clock.png");
-			if (url == null) {
-				System.err.println("Could not find image file: \"clock.png");
-				System.exit(1);
-			}
-
-			clock = ImageIO.read(url);
-			
-			url = getClass().getResource("/load.png");
-			if (url == null) {
-				System.err.println("Could not find image file: \"load.png");
-				System.exit(1);
-			}
-
-			load = ImageIO.read(url);
-
-			// load tiles
-			url = getClass().getResource("/terrain.png");
-			if (url == null) {
-				System.err.println("Could not find image file: \"terrain.png");
-				System.exit(1);
-			}
-			BufferedImage source = ImageIO.read(url);
-
-			colors = new Color[256];
-			tiles = new Image[256];
-			int k = 0;
-			for (int i = 0; i < 16; ++i) {
-				for (int j = 0; j < 16; ++j) {
-					int x0 = j * 16;
-					int y0 = i * 16;
-					int x1 = x0 + 16;
-					int y1 = y0 + 16;
-					int ra = 0;
-					int ga = 0;
-					int ba = 0;
-					int aa = 0;
-					for (int x = x0; x < x1; ++x) {
-						for (int y = y0; y < y1; ++y) {
-							int color = source.getRGB(x, y);
-							aa += color >>> 24;
-							ra += 0xFF & (color >>> 16);
-							ga += 0xFF & (color >>> 8);
-							ba += 0xFF & color;
-						}
+		colors = new Color[256];
+		tiles = new Image[256];
+		int k = 0;
+		for (int i = 0; i < 16; ++i) {
+			for (int j = 0; j < 16; ++j) {
+				int x0 = j * 16;
+				int y0 = i * 16;
+				int x1 = x0 + 16;
+				int y1 = y0 + 16;
+				int ra = 0;
+				int ga = 0;
+				int ba = 0;
+				int aa = 0;
+				for (int x = x0; x < x1; ++x) {
+					for (int y = y0; y < y1; ++y) {
+						int color = source.getRGB(x, y);
+						aa += color >>> 24;
+						ra += 0xFF & (color >>> 16);
+						ga += 0xFF & (color >>> 8);
+						ba += 0xFF & color;
 					}
-					colors[k] = new Color(ra >>> 8, ga >>> 8, ba >>> 8);
-					tiles[k] = gc.createCompatibleImage(16, 16,
-							Transparency.BITMASK);
-					tiles[k++].getGraphics().drawImage(source, 0, 0, 16, 16,
-							x0, y0, x1, y1, null);
 				}
+				colors[k] = new Color(ra >>> 8, ga >>> 8, ba >>> 8);
+				tiles[k] = gc.createCompatibleImage(16, 16,
+						Transparency.BITMASK);
+				tiles[k++].getGraphics().drawImage(source, 0, 0, 16, 16,
+						x0, y0, x1, y1, null);
 			}
-
-		} catch (IOException e) {
-			e.printStackTrace();
-			System.exit(1);
 		}
 
 	}
