@@ -51,6 +51,7 @@ public class World {
 	private int currentDimension;
 	private Quadtree quadtree = new Quadtree(32);
 	private boolean topoOverlay;
+	private BufferedImage transparentFace;
 
 	public World() {
 		loadBitmaps();
@@ -176,8 +177,9 @@ public class World {
 			g.drawImage(clock, width-32, 0, 32, 32, null);
 		}
 		
-		if (hasPlayerLoc() && (renderer == Chunk.surfaceRenderer || playerLocY() == getCurrentLayer())) {
-			renderPlayer(g, w * x0, w * z0, width, height, scale);
+		if (hasPlayerLoc()) {
+			renderPlayer(g, w * x0, w * z0, width, height, scale,
+					renderer == Chunk.surfaceRenderer || playerLocY() == getCurrentLayer());
 		}
 	}
 
@@ -284,6 +286,14 @@ public class World {
 
 			face = ImageIO.read(url);
 			
+			url = getClass().getResource("/face_t.png");
+			if (url == null) {
+				System.err.println("Could not find image file: \"face_t.png");
+				System.exit(1);
+			}
+
+			transparentFace = ImageIO.read(url);
+			
 			url = getClass().getResource("/clock.png");
 			if (url == null) {
 				System.err.println("Could not find image file: \"clock.png");
@@ -383,13 +393,17 @@ public class World {
 	}
 
 	private void renderPlayer(Graphics g, double x0, double z0, int width,
-			int height, int scale) {
+			int height, int scale, boolean sameLayer) {
 		int ppx = (int) (width - ((playerZ + 0.5) * scale - z0));
 		int ppy = (int) ((playerX - 0.5) * scale - x0);
 		int pw = Math.max(8, Math.min(16, scale * 2));
 		ppx = Math.min(width-pw, Math.max(0, ppx));
 		ppy = Math.min(height-pw, Math.max(0, ppy));
-		g.drawImage(face, ppx, ppy, ppx + pw, ppy + pw, 0, 0, 8, 8, null);
+		
+		if (sameLayer)
+			g.drawImage(face, ppx, ppy, ppx + pw, ppy + pw, 0, 0, 8, 8, null);
+		else
+			g.drawImage(transparentFace, ppx, ppy, ppx + pw, ppy + pw, 0, 0, 8, 8, null);
 	}
 
 	public synchronized void selectChunk(int cx, int cz) {

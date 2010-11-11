@@ -88,7 +88,7 @@ public class Chunky extends Canvas {
 		
 		requestFocus();
 		
-		WorldSelector ws = new WorldSelector(this);
+		new WorldSelector(this);
 	}
 	
 	private void setupFrame() {
