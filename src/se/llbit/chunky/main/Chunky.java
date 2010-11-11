@@ -17,6 +17,7 @@ import java.awt.event.MouseMotionListener;
 import java.awt.event.MouseWheelEvent;
 import java.awt.event.MouseWheelListener;
 import java.awt.image.BufferStrategy;
+import java.io.File;
 import java.net.URL;
 
 import javax.swing.GroupLayout;
@@ -86,6 +87,8 @@ public class Chunky extends Canvas {
 		Toolkit.getDefaultToolkit().addAWTEventListener(listener, AWTEvent.KEY_EVENT_MASK);
 		
 		requestFocus();
+		
+		WorldSelector ws = new WorldSelector(this);
 	}
 	
 	private void setupFrame() {
@@ -436,5 +439,22 @@ public class Chunky extends Canvas {
 		world.setTopographicalOverlay(selected);
 		refresh();
 	}
+	
+	public static File getSavesDirectory() {
+		String home = System.getProperty(Messages.getString("Controls.18"), Messages.getString("Controls.19")); //$NON-NLS-1$ //$NON-NLS-2$
+		String os = System.getProperty(Messages.getString("Controls.20")).toLowerCase(); //$NON-NLS-1$
+		
+		if (os.contains(Messages.getString("Controls.21"))) { //$NON-NLS-1$
+			String appdata = System.getenv(Messages.getString("Controls.22")); //$NON-NLS-1$
+			if (appdata != null)
+				return new File(appdata, Messages.getString("Controls.23")); //$NON-NLS-1$
+			else
+				return new File(home, Messages.getString("Controls.24")); //$NON-NLS-1$
+		} else if (os.contains(Messages.getString("Controls.25"))) { //$NON-NLS-1$
+			return new File(home, Messages.getString("Controls.26")); //$NON-NLS-1$
+		} else {
+			return new File(home, Messages.getString("Controls.27")); //$NON-NLS-1$
+		}
+    }
 
 }

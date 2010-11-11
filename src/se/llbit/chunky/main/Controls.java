@@ -3,7 +3,6 @@ package se.llbit.chunky.main;
 import java.awt.Dimension;
 import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
-import java.io.File;
 import java.text.NumberFormat;
 import java.util.Hashtable;
 
@@ -12,7 +11,6 @@ import javax.swing.GroupLayout;
 import javax.swing.ImageIcon;
 import javax.swing.JButton;
 import javax.swing.JCheckBox;
-import javax.swing.JFileChooser;
 import javax.swing.JFormattedTextField;
 import javax.swing.JLabel;
 import javax.swing.JPanel;
@@ -42,7 +40,7 @@ public class Controls extends JPanel {
 		
 		setMinimumSize(new Dimension(257, 500));
 		
-		faceIcon = new ImageIcon(getClass().getResource(Messages.getString("Controls.17"))); //$NON-NLS-1$
+		faceIcon = new ImageIcon(getClass().getResource(Messages.getString("Controls.face_png"))); //$NON-NLS-1$
 		
 		ButtonGroup buttonGroup1 = new ButtonGroup();
         JButton loaderingBtn = new JButton();
@@ -68,10 +66,10 @@ public class Controls extends JPanel {
         JRadioButton earthBtn = new JRadioButton();
         JRadioButton netherBtn = new JRadioButton();
         
-        dimLabel.setText(Messages.getString("Controls.30")); //$NON-NLS-1$
+        dimLabel.setText(Messages.getString("Controls.dimension_lbl")); //$NON-NLS-1$
         
         buttonGroup2.add(earthBtn);
-        earthBtn.setText(Messages.getString("Controls.31")); //$NON-NLS-1$
+        earthBtn.setText(Messages.getString("Controls.earth_lbl")); //$NON-NLS-1$
         earthBtn.setSelected(true);
         earthBtn.addActionListener(new ActionListener() {
 			@Override
@@ -81,7 +79,7 @@ public class Controls extends JPanel {
 		});
         
         buttonGroup2.add(netherBtn);
-        netherBtn.setText(Messages.getString("Controls.32")); //$NON-NLS-1$
+        netherBtn.setText(Messages.getString("Controls.nether_lbl")); //$NON-NLS-1$
         netherBtn.addActionListener(new ActionListener() {
 			@Override
 			public void actionPerformed(ActionEvent arg0) {
@@ -89,21 +87,15 @@ public class Controls extends JPanel {
 			}
 		});
 
-        loaderingBtn.setText(Messages.getString("Controls.0")); //$NON-NLS-1$
+        loaderingBtn.setText(Messages.getString("Controls.selectworld_lbl")); //$NON-NLS-1$
         loaderingBtn.addActionListener(new ActionListener() {
 			@Override
 			public void actionPerformed(ActionEvent arg0) {
-				JFileChooser fileChooser = new JFileChooser(getSavesDirectory());
-				fileChooser.setDialogTitle(Messages.getString("Controls.1")); //$NON-NLS-1$
-				fileChooser.setFileSelectionMode(JFileChooser.DIRECTORIES_ONLY);
-				int result = fileChooser.showOpenDialog(parent.frame);
-				if (result == JFileChooser.APPROVE_OPTION) {
-					parent.loadWorld(fileChooser.getSelectedFile().getAbsolutePath());
-				}
+				new WorldSelector(parent);
 			}
 		});
 
-        viewLabel.setText(Messages.getString("Controls.2")); //$NON-NLS-1$
+        viewLabel.setText(Messages.getString("Controls.view_lbl")); //$NON-NLS-1$
 
         buttonGroup1.add(layerModeBtn);
         layerModeBtn.setText(Messages.getString("Controls.3")); //$NON-NLS-1$
@@ -298,31 +290,13 @@ public class Controls extends JPanel {
         );
 	}
 	
-	public static File getSavesDirectory()
-	{
-		String home = System.getProperty(Messages.getString("Controls.18"), Messages.getString("Controls.19")); //$NON-NLS-1$ //$NON-NLS-2$
-		String os = System.getProperty(Messages.getString("Controls.20")).toLowerCase(); //$NON-NLS-1$
-		
-		if (os.contains(Messages.getString("Controls.21"))) { //$NON-NLS-1$
-			String appdata = System.getenv(Messages.getString("Controls.22")); //$NON-NLS-1$
-			if (appdata != null)
-				return new File(appdata, Messages.getString("Controls.23")); //$NON-NLS-1$
-			else
-				return new File(home, Messages.getString("Controls.24")); //$NON-NLS-1$
-		} else if (os.contains(Messages.getString("Controls.25"))) { //$NON-NLS-1$
-			return new File(home, Messages.getString("Controls.26")); //$NON-NLS-1$
-		} else {
-			return new File(home, Messages.getString("Controls.27")); //$NON-NLS-1$
-		}
-    }
-
 	public void setLayer(int layer) {
-		layerField.setText(Messages.getString("Controls.28")+layer); //$NON-NLS-1$
+		layerField.setText(""+layer); 
 		layerSlider.setValue(layer);
 	}
 	
 	public void setScale(int scale) {
-		scaleField.setText(Messages.getString("Controls.29")+scale); //$NON-NLS-1$
+		scaleField.setText(""+scale); 
 		scaleSlider.setValue(scale);
 	}
 	
