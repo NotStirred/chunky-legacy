@@ -292,11 +292,11 @@ public class World {
 				.getLocalGraphicsEnvironment().getDefaultScreenDevice()
 				.getDefaultConfiguration();
 
-		face = ImageLoader.instance.get("./face.png");
-		transparentFace = ImageLoader.instance.get("./face_t.png");
-		clock = ImageLoader.instance.get("./clock.png");
-		load = ImageLoader.instance.get("./load.png");
-		BufferedImage source = ImageLoader.instance.get("./terrain.png");
+		face = ImageLoader.instance.get("face.png");
+		transparentFace = ImageLoader.instance.get("face_t.png");
+		clock = ImageLoader.instance.get("clock.png");
+		load = ImageLoader.instance.get("load.png");
+		BufferedImage source = ImageLoader.instance.get("terrain.png");
 
 		colors = new Color[256];
 		tiles = new Image[256];
