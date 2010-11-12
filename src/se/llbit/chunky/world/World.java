@@ -36,6 +36,7 @@ import java.util.List;
 import java.util.Set;
 import java.util.zip.GZIPInputStream;
 
+import se.llbit.chunky.main.RenderBuffer;
 import se.llbit.chunky.quadtree.Quadtree;
 import se.llbit.nbt.AnyTag;
 import se.llbit.nbt.IntTag;
@@ -123,36 +124,41 @@ public class World {
 	}
 
 	private void renderEmpty(Graphics g, int width, int height) {
-		g.clearRect(0, 0, width, height);
+		//g.clearRect(0, 0, width, height);
 		g.setFont(new Font("Sans serif", Font.BOLD, 11));
 		g.setColor(Color.black);
 		g.drawString("no world loaded", 20, 20);
 	}
 
-	public void renderLayer(Graphics g, double x0, double z0, double x1,
-			double z1, int scale, int width, int height) {
-		render(Chunk.layerRenderer, g, x0, z0, x1, z1, scale, width, height);
+	public void renderLayer(RenderBuffer rbuff) {
+		render(rbuff, Chunk.layerRenderer);
 	}
 
-	public void renderSurface(Graphics g, double x0, double z0, double x1,
-			double z1, int scale, int width, int height) {
-		render(Chunk.surfaceRenderer, g, x0, z0, x1, z1, scale, width, height);
+	public void renderSurface(RenderBuffer rbuff) {
+		render(rbuff, Chunk.surfaceRenderer);
 	}
 	
-	public void renderCaves(Graphics g, double x0, double z0, double x1,
-			double z1, int scale, int width, int height) {
-		render(Chunk.caveRenderer, g, x0, z0, x1, z1, scale, width, height);
+	public void renderCaves(RenderBuffer rbuff) {
+		render(rbuff, Chunk.caveRenderer);
 	}
 
-	public void render(Chunk.Renderer renderer, Graphics g, double x0,
-			double z0, double x1, double z1, int scale, int width, int height) {
+	public void render(RenderBuffer rbuff, Chunk.Renderer renderer) {
+		
+		int width = rbuff.getWidth();
+		int height = rbuff.getHeight();
+		int scale = rbuff.getScale();
+		double x0 = rbuff.getX0();
+		double z0 = rbuff.getZ0();
+		double x1 = rbuff.getX1();
+		double z1 = rbuff.getZ1();
 
+		Graphics g = rbuff.getGraphics();
 		if (loader == null) {
 			renderEmpty(g, width, height);
 			return;
 		}
 
-		g.clearRect(0, 0, width, height);
+		//g.clearRect(0, 0, width, height);
 
 		int w = 16 * scale;
 		int ix0 = (int) (w * x0);

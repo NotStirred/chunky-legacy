@@ -29,6 +29,7 @@ import se.llbit.chunky.world.World;
 @SuppressWarnings("serial")
 public class Minimap extends Canvas {
 	
+	private RenderBuffer rbuff = new RenderBuffer();
 	private BufferStrategy strategy;
 	private Font dirFont = new Font("Sans serif", Font.BOLD, 11);
 
@@ -64,6 +65,7 @@ public class Minimap extends Canvas {
 		int width = getWidth();
 		int height = getHeight();
 		Graphics g = strategy.getDrawGraphics();
+		g.clearRect(0, 0, width, height);
 		
 		double mw = width/(double)(16*2);
 		double mh = height/(double)(16*2);
@@ -71,10 +73,13 @@ public class Minimap extends Canvas {
 		double wx1 = x0+mh;
 		double wz0 = z0-mw;
 		double wz1 = z0+mw;
+		rbuff.setView(wx0, wz0, wx1, wz1, width, height, 1);
 		if (rendermode == Chunky.RENDER_SURFACE)
-			w.renderLayer(g, wx0, wz0, wx1, wz1, 1, width, height);
+			w.renderLayer(rbuff);
 		else
-			w.renderSurface(g, wx0, wz0, wx1, wz1, 1, width, height);
+			w.renderSurface(rbuff);
+		
+		rbuff.renderBuffered(g);
 		
 		g.setColor(Color.orange);
 		g.drawRect((int)Math.round((vz0 - wz0)*16), (int)Math.round((vx0 - wx0)*16),
