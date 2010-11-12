@@ -17,8 +17,11 @@
  */
 package se.llbit.chunky.main;
 
+import java.awt.Color;
 import java.awt.Graphics;
 import java.awt.image.BufferedImage;
+
+import se.llbit.chunky.world.Rect;
 
 /**
  * @author Jesper
@@ -30,25 +33,39 @@ public class RenderBuffer {
 	private int buffW;
 	private int buffH;
 	private int buffScale;
+	private int buffMode;
+	private int buffLayer;
 	private double wx0;
 	private double wx1;
 	private double wz0;
 	private double wz1;
+	private Rect buffered = new Rect(0, 0, 0, 0);
 	
 	public RenderBuffer() {
 		buffer = null;
 		buffW = buffH = 0;
 	}
 	
-	public void setView(double x0, double z0, double x1, double z1, int width, int height, int scale) {
-		if (wx0 == x0 &&
-				wz0 == z0 &&
-				wx1 == x1 &&
-				wz1 == z1 &&
-				buffW == width &&
-				buffH == height &&
-				buffScale == scale)
-			return;
+	public void flushCache() {
+		buffer = null;
+		buffered = new Rect(0, 0, 0, 0);
+	}
+	
+	public void setView(double x0, double z0, double x1, double z1, int width, int height, int scale,
+			int mode, int layer) {
+		BufferedImage prev = buffer;
+		buffer = new BufferedImage(width, height, BufferedImage.TYPE_INT_ARGB);
+		if (prev != null && scale == buffScale && buffMode == mode &&
+				(buffMode != Chunky.RENDER_LAYER || buffLayer == layer)) {
+			buffered = new Rect(wx0, wz0, wx1, wz1);
+			int w = 16 * scale;
+			int ix0 = (int) (w * (wx0-x0));
+			int iz0 = (int) (w * (wz0-z0));
+			Graphics g = buffer.getGraphics();
+			g.drawImage(prev, -iz0, ix0, null);
+		} else {
+			buffered = new Rect(0, 0, 0, 0);
+		}
 		wx0 = x0;
 		wz0 = z0;
 		wx1 = x1;
@@ -56,7 +73,12 @@ public class RenderBuffer {
 		buffW = width;
 		buffH = height;
 		buffScale = scale;
-		buffer = new BufferedImage(buffW, buffH, BufferedImage.TYPE_INT_ARGB);
+		buffMode = mode;
+		buffLayer = layer;
+	}
+	
+	public boolean isBuffered(Rect area) {
+		return buffered.contains(area);
 	}
 	
 	public void renderBuffered(Graphics g) {

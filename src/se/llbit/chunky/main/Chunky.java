@@ -191,7 +191,7 @@ public class Chunky extends Canvas {
 		double wx1 = x0+mh;
 		double wz0 = z0-mw;
 		double wz1 = z0+mw;
-		rbuff.setView(wx0, wz0, wx1, wz1, width, height, scale);
+		rbuff.setView(wx0, wz0, wx1, wz1, width, height, scale, rendermode, world.getCurrentLayer());
 		if (rendermode == RENDER_LAYER) {
 			world.renderLayer(rbuff);
 		} else if (rendermode == RENDER_SURFACE) {

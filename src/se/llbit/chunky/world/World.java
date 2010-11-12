@@ -171,6 +171,8 @@ public class World {
 			for (int cz = (int) Math.floor(z0); cz <= (int) Math.ceil(z1); cz++) {
 				Position pos = new Position(cx, cz);
 				Chunk chunk = getChunk(pos);
+				if (rbuff.isBuffered(new Rect(cx, cz, cx+1, cz+1)))
+					continue;
 				int x0_ = cx * w - ix0;
 				int z0_ = cz * w - iz0;
 				renderer.render(chunk, g, buf, x0_, z0_, width, height, scale);
@@ -180,7 +182,7 @@ public class World {
 		g.drawImage(buf, 0, 0, null);
 		
 		if (topoOverlay)
-			renderTopography(g, x0, z0, x1, z1, scale, width, height);
+			renderTopography(rbuff);
 
 		for (int cx = (int) Math.floor(x0); cx <= (int) Math.ceil(x1); cx++) {
 			for (int cz = (int) Math.floor(z0); cz <= (int) Math.ceil(z1); cz++) {
@@ -204,13 +206,25 @@ public class World {
 		}
 	}
 
-	private void renderTopography(Graphics g, double x0, double z0, double x1,
-			double z1, int scale, int width, int height) {
+	private void renderTopography(RenderBuffer rbuff) {
+		
+		int width = rbuff.getWidth();
+		int height = rbuff.getHeight();
+		int scale = rbuff.getScale();
+		double x0 = rbuff.getX0();
+		double z0 = rbuff.getZ0();
+		double x1 = rbuff.getX1();
+		double z1 = rbuff.getZ1();
+		
+		Graphics g = rbuff.getGraphics();
+		
 		int w = 16 * scale;
 		int ix0 = (int) (w * x0);
 		int iz0 = (int) (w * z0);
 		for (int cx = (int) Math.floor(x0); cx <= (int) Math.ceil(x1); cx++) {
 			for (int cz = (int) Math.floor(z0); cz <= (int) Math.ceil(z1); cz++) {
+				if (rbuff.isBuffered(new Rect(cx, cz, cx+1, cz+1)))
+					continue;
 				int x0_ = cx * w - ix0;
 				int z0_ = cz * w - iz0;
 				for (int x = 0; x < 16; ++x) {
