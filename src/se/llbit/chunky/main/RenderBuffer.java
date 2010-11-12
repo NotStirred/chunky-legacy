@@ -59,8 +59,8 @@ public class RenderBuffer {
 				(buffMode != Chunky.RENDER_LAYER || buffLayer == layer)) {
 			buffered = new Rect(wx0, wz0, wx1, wz1);
 			int w = 16 * scale;
-			int ix0 = (int) (w * (wx0-x0));
-			int iz0 = (int) (w * (wz0-z0));
+			int ix0 = (int) (w * wx0) - (int) (w * x0);
+			int iz0 = (int) (w * wz0) - (int) (w * z0);
 			Graphics g = buffer.getGraphics();
 			g.drawImage(prev, -iz0, ix0, null);
 		} else {
