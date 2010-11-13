@@ -145,6 +145,8 @@ public class Chunky extends Canvas {
 			x0 = world.playerPosX() / 16;
 			z0 = world.playerPosZ() / 16;
 		}
+		rbuff.flushCache();
+		minimap.flushCache();
 		updateView();
 		refresh();
 		controls.setPlayerY(world.playerLocY());

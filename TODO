@@ -1,3 +1,5 @@
 - progress bar for chunk deletion
 - reset heightmap for deleted chunks
 - invert selection
+- run chunk deletion job concurrently with rendering?
+- refresh chunk render buffer for deleted chunks
