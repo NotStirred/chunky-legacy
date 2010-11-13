@@ -159,6 +159,7 @@ public class WorldSelector extends JDialog {
 				int result = fileChooser.showOpenDialog(null);
 				if (result == JFileChooser.APPROVE_OPTION) {
 					chunky.loadWorld(fileChooser.getSelectedFile().getAbsolutePath());
+					WorldSelector.this.dispose();
 				}
 			}
 		});
