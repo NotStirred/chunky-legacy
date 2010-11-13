@@ -425,6 +425,7 @@ public class World {
 
 	private synchronized void loadVisibleChunks(double x0, double z0,
 			double x1, double z1, int scale) {
+		loadQueue.clear();
 		for (int cx = (int) Math.floor(x0); cx <= (int) Math.ceil(x1); cx++) {
 			for (int cz = (int) Math.floor(z0); cz <= (int) Math.ceil(z1); cz++) {
 				updateChunk(new ChunkPosition(cx, cz));
