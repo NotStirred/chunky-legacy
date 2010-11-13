@@ -17,11 +17,13 @@
  */
 package se.llbit.chunky.main;
 
-import java.awt.Color;
 import java.awt.Graphics;
 import java.awt.image.BufferedImage;
+import java.util.HashSet;
+import java.util.Iterator;
+import java.util.Set;
 
-import se.llbit.chunky.world.Rect;
+import se.llbit.chunky.world.ChunkPosition;
 
 /**
  * @author Jesper
@@ -39,7 +41,7 @@ public class RenderBuffer {
 	private double wx1;
 	private double wz0;
 	private double wz1;
-	private Rect buffered = new Rect(0, 0, 0, 0);
+	private Set<ChunkPosition> visible = new HashSet<ChunkPosition>();
 	
 	public RenderBuffer() {
 		buffer = null;
@@ -47,8 +49,7 @@ public class RenderBuffer {
 	}
 	
 	public void flushCache() {
-		buffer = null;
-		buffered = new Rect(0, 0, 0, 0);
+		visible.clear();
 	}
 	
 	public void setView(double x0, double z0, double x1, double z1, int width, int height, int scale,
@@ -57,14 +58,14 @@ public class RenderBuffer {
 		buffer = new BufferedImage(width, height, BufferedImage.TYPE_INT_ARGB);
 		if (prev != null && scale == buffScale && buffMode == mode &&
 				(buffMode != Chunky.RENDER_LAYER || buffLayer == layer)) {
-			buffered = new Rect(wx0, wz0, wx1, wz1);
 			int w = 16 * scale;
 			int ix0 = (int) (w * wx0) - (int) (w * x0);
 			int iz0 = (int) (w * wz0) - (int) (w * z0);
+			flushHidden();
 			Graphics g = buffer.getGraphics();
 			g.drawImage(prev, -iz0, ix0, null);
 		} else {
-			buffered = new Rect(0, 0, 0, 0);
+			flushCache();
 		}
 		wx0 = x0;
 		wz0 = z0;
@@ -77,15 +78,34 @@ public class RenderBuffer {
 		buffLayer = layer;
 	}
 	
-	public boolean isBuffered(Rect area) {
-		return buffered.contains(area);
+	private void flushHidden() {
+		Iterator<ChunkPosition> iter = visible.iterator();
+		while (iter.hasNext()) {
+			ChunkPosition next = iter.next();
+			if (!isVisible(next))
+				iter.remove();
+		}
+	}
+
+	public boolean isBuffered(ChunkPosition chunk) {
+		return visible.contains(chunk);
 	}
 	
+	public void addVisible(ChunkPosition chunk) {
+		if (isVisible(chunk))
+			visible.add(chunk);
+	}
+	
+	private boolean isVisible(ChunkPosition chunk) {
+		int cx = chunk.x;
+		int cz = chunk.z;
+		return cx >= wx0 && cx+1 <= wx1 &&
+			cz >= wz0 && cz+1 <= wz1;
+	}
+
 	public void renderBuffered(Graphics g) {
-		if (buffer == null)
-			return;
-		
-		g.drawImage(buffer, 0, 0, null);
+		if (buffer != null)
+			g.drawImage(buffer, 0, 0, null);
 	}
 
 	public Graphics getGraphics() {
@@ -118,6 +138,14 @@ public class RenderBuffer {
 
 	public double getZ1() {
 		return wz1;
+	}
+
+	public BufferedImage getBuffer() {
+		return buffer;
+	}
+
+	public void setRGB(int xp, int yp, int rgb) {
+		buffer.setRGB(xp, yp, rgb);
 	}
 
 }

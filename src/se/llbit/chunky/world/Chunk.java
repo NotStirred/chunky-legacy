@@ -17,8 +17,6 @@
  */
 package se.llbit.chunky.world;
 
-import java.awt.Graphics;
-import java.awt.image.BufferedImage;
 import java.io.DataInputStream;
 import java.io.File;
 import java.io.FileInputStream;
@@ -28,6 +26,7 @@ import java.util.zip.GZIPInputStream;
 
 import javax.swing.JOptionPane;
 
+import se.llbit.chunky.main.RenderBuffer;
 import se.llbit.chunky.quadtree.Quadtree;
 import se.llbit.nbt.AnyTag;
 import se.llbit.nbt.NamedTag;
@@ -35,58 +34,36 @@ import se.llbit.nbt.NamedTag;
 public class Chunk {
 
 	public interface Renderer {
-		public void render(Chunk chunk, Graphics g, BufferedImage buf, int x0,
-				int z0, int width, int height, int scale);
+		public boolean render(Chunk chunk, RenderBuffer rbuff, int cx, int cz);
 	}
 	
 	public static Renderer caveRenderer = new Renderer() {
-		public void render(Chunk chunk, Graphics g, BufferedImage buf, int x0,
-				int z0, int width, int height, int scale) {
-			chunk.renderCaves(g, buf, x0, z0, width, height, scale);
+		public boolean render(Chunk chunk, RenderBuffer rbuff, int cx, int cz) {
+			return chunk.caves.render(rbuff, cx, cz);
 		}
 	};
 	
 	public static Renderer surfaceRenderer = new Renderer() {
-		public void render(Chunk chunk, Graphics g, BufferedImage buf, int x0,
-				int z0, int width, int height, int scale) {
-			chunk.renderSurface(g, buf, x0, z0, width, height, scale);
+		public boolean render(Chunk chunk, RenderBuffer rbuff, int cx, int cz) {
+			return chunk.surface.render(rbuff, cx, cz);
 		}
 	};
 	
 	public static Renderer layerRenderer = new Renderer() {
-		public void render(Chunk chunk, Graphics g, BufferedImage buf, int x0,
-				int z0, int width, int height, int scale) {
-			chunk.renderLayer(g, buf, x0, z0, width, height, scale);
+		public boolean render(Chunk chunk, RenderBuffer rbuff, int cx, int cz) {
+			return chunk.layer.render(rbuff, cx, cz);
 		}
 	};
 	
-	private Position pos;
+	private ChunkPosition pos;
 	private int loadedLayer = -1;
 	private Layer layer = new Layer();
 	private Layer surface = new Layer();
 	private Layer caves = new Layer();
 	private boolean loadedStatic = false;
 	
-	public Chunk(Position pos) {
+	public Chunk(ChunkPosition pos) {
 		this.pos = pos;
-	}
-	
-	public synchronized void renderCaves(Graphics g, BufferedImage buf, int x0,
-			int z0, int width, int height, int scale) {
-		
-		caves.render(g, buf, x0, z0, width, height, scale);
-	}
-	
-	public synchronized void renderSurface(Graphics g, BufferedImage buf, int x0,
-			int z0, int width, int height, int scale) {
-		
-		surface.render(g, buf, x0, z0, width, height, scale);
-	}
-	
-	public synchronized void renderLayer(Graphics g, BufferedImage buf, int x0,
-			int z0, int width, int height, int scale) {
-		
-		layer.render(g, buf, x0, z0, width, height, scale);
 	}
 	
 	public void loadLayer(int y, String worldPath, Quadtree quadtree) {
@@ -229,4 +206,7 @@ public class Chunk {
 			flushAll();
 	}
 
+	public ChunkPosition getPosition() {
+		return pos;
+	}
 }

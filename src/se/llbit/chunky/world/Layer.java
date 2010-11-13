@@ -19,8 +19,8 @@ package se.llbit.chunky.world;
 
 import java.awt.Color;
 import java.awt.Graphics;
-import java.awt.image.BufferedImage;
 
+import se.llbit.chunky.main.RenderBuffer;
 import se.llbit.chunky.quadtree.Quadtree;
 
 public class Layer {
@@ -52,8 +52,24 @@ public class Layer {
 		tonemap = data;
 	}
 
-	public void render(Graphics g, BufferedImage buf, int x0,
-			int z0, int width, int height, int scale) {
+	/**
+	 * 
+	 * @param rbuff
+	 * @param cx
+	 * @param cz
+	 * @return true if the layer was actually rendered (as opposed to if it is currently loading)
+	 */
+	public synchronized boolean render(RenderBuffer rbuff, int cx, int cz) {
+		
+		int scale = rbuff.getScale();
+		int width = rbuff.getWidth();
+		int height = rbuff.getHeight();
+		int w = 16 * scale;
+		int x0 = cx*w - (int) (w*rbuff.getX0());
+		int z0 = cz*w - (int) (w*rbuff.getZ0());
+		
+		Graphics g = rbuff.getGraphics();
+		g.fillRect(width-z0-16*scale, x0, 16*scale, 16*scale);
 		
 		if (this == nullChunk) {
 			int lx0 = width-z0-16*scale;
@@ -62,17 +78,21 @@ public class Layer {
 			g.drawLine(lx0, ly0+8*scale, lx0+8*scale, ly0+16*scale);
 			g.drawLine(lx0, ly0, lx0+16*scale, ly0+16*scale);
 			g.drawLine(lx0+8*scale, ly0, lx0+16*scale, ly0+8*scale);
+			return true;
 		} else if (blocks != null) {
-			renderTiles(g, buf, x0, z0, width, height, scale);
+			renderTiles(rbuff, x0, z0, width, height, scale, cx, cz);
+			return true;
 		} else if (tonemap != null) {
-			renderTonemap(g, buf, x0, z0, width, height, scale);
+			renderTonemap(rbuff, x0, z0, width, height, scale, cx, cz);
+			return true;
 		} else {
 			g.drawImage(World.load, width-z0-16*scale, x0, 16*scale, 16*scale, null);
+			return false;
 		}
 	}
 
-	public void renderTiles(Graphics g, BufferedImage buf, int x0, int z0, int width,
-			int height, int scale) {
+	public void renderTiles(RenderBuffer rbuff, int x0, int z0, int width,
+			int height, int scale, int cx, int cz) {
 
 		if (scale == 1) {
 			
@@ -89,7 +109,7 @@ public class Layer {
 						break;
 					if (xp >= width)
 						continue;
-
+					
 					if (Blocks.isUnoccupied(blocks[x * 16 + z]))
 						continue;
 					
@@ -97,11 +117,13 @@ public class Layer {
 					int terrainIndex = Blocks.terrainmap[block];
 					if (terrainIndex < 0)
 						continue;
-
-					buf.setRGB(xp, yp, World.colors[terrainIndex].getRGB());
+					
+					rbuff.setRGB(xp, yp, World.colors[terrainIndex].getRGB());
 				}
 			}
 		} else if (scale < 12) {
+			Graphics g = rbuff.getGraphics();
+			
 			for (int x = 0; x < 16; ++x) {
 				int yp0 = x0 + x * scale;
 				if (yp0 >= height)
@@ -139,6 +161,8 @@ public class Layer {
 				}
 			}
 		} else {
+			Graphics g = rbuff.getGraphics();
+			
 			for (int x = 0; x < 16; ++x) {
 				int yp0 = x0 + x * scale;
 				if (yp0 >= height)
@@ -167,8 +191,8 @@ public class Layer {
 		}
 	}
 
-	public void renderTonemap(Graphics g, BufferedImage buf, int x0, int z0, int width,
-			int height, int scale) {
+	public void renderTonemap(RenderBuffer rbuff, int x0, int z0, int width,
+			int height, int scale, int cx, int cz) {
 
 		if (scale == 1) {
 			
@@ -186,10 +210,12 @@ public class Layer {
 					if (xp >= width)
 						continue;
 
-					buf.setRGB(xp, yp, tonemap[x*16+z].getRGB());
+					rbuff.setRGB(xp, yp, tonemap[x*16+z].getRGB());
 				}
 			}
 		} else {
+			Graphics g = rbuff.getGraphics();
+			
 			for (int x = 0; x < 16; ++x) {
 				int yp0 = x0 + x * scale;
 				if (yp0 >= height)
@@ -299,7 +325,7 @@ public class Layer {
 		return new Layer(caves);
 	}
 
-	public static void loadHeightmap(Quadtree quadtree, Position pos, byte[] blocksArray, byte[] heightmap) {
+	public static void loadHeightmap(Quadtree quadtree, ChunkPosition pos, byte[] blocksArray, byte[] heightmap) {
 		for (int x = 0; x < 16; ++x) {
 			for (int z = 0; z < 16; ++z) {
 				int y = (int)heightmap[z*16+x] & 0xFF;

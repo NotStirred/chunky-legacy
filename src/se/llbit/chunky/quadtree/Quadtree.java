@@ -53,12 +53,17 @@ public class Quadtree {
 	private int cy = 0;
 	private int cacheLevel;
 	
-	public Quadtree(int levels) {
-		this.levels = levels;
+	public Quadtree(int nlevels) {
+		levels = nlevels;
 		root = new QuadNode(0);
 		flushCache();
 	}
 	
+	public Quadtree(int nlevels, int initial) {
+		this(nlevels);
+		root.value = initial;
+	}
+
 	public synchronized void set(int value, int x, int y) {
 		List<QuadNode> parents = new ArrayList<QuadNode>();
 		QuadNode node = root;

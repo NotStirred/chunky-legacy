@@ -32,6 +32,7 @@ import java.io.IOException;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.HashSet;
+import java.util.LinkedList;
 import java.util.List;
 import java.util.Set;
 import java.util.zip.GZIPInputStream;
@@ -49,8 +50,8 @@ public class World {
 	private static final int DEFAULT_LAYER = 63;
 	public static Image[] tiles;
 	public static Color[] colors;
-	private HashMap<Position, Chunk> map = new HashMap<Position, Chunk>();
-	private Set<Position> selected = new HashSet<Position>();
+	private HashMap<ChunkPosition, Chunk> map = new HashMap<ChunkPosition, Chunk>();
+	private Set<ChunkPosition> selected = new HashSet<ChunkPosition>();
 	private WorldLoader loader;
 	private List<Chunk> loadQueue = new ArrayList<Chunk>();
 	private boolean updated = false;
@@ -65,7 +66,8 @@ public class World {
 	public static Image load;
 	private int playerDimension = 0;
 	private int currentDimension;
-	private Quadtree quadtree = new Quadtree(32);
+	private static final int NULL_HEIGHT = 0x100;
+	private Quadtree quadtree = new Quadtree(32, NULL_HEIGHT);
 	private boolean topoOverlay;
 	private Image transparentFace;
 
@@ -124,7 +126,6 @@ public class World {
 	}
 
 	private void renderEmpty(Graphics g, int width, int height) {
-		//g.clearRect(0, 0, width, height);
 		g.setFont(new Font("Sans serif", Font.BOLD, 11));
 		g.setColor(Color.black);
 		g.drawString("no world loaded", 20, 20);
@@ -158,35 +159,29 @@ public class World {
 			return;
 		}
 
-		//g.clearRect(0, 0, width, height);
-
 		int w = 16 * scale;
 		int ix0 = (int) (w * x0);
 		int iz0 = (int) (w * z0);
-
-		BufferedImage buf = new BufferedImage(width, height,
-				BufferedImage.TYPE_INT_ARGB);
+		
+		List<ChunkPosition> renderedChunks = new LinkedList<ChunkPosition>();
 
 		for (int cx = (int) Math.floor(x0); cx <= (int) Math.ceil(x1); cx++) {
 			for (int cz = (int) Math.floor(z0); cz <= (int) Math.ceil(z1); cz++) {
-				Position pos = new Position(cx, cz);
+				ChunkPosition pos = new ChunkPosition(cx, cz);
 				Chunk chunk = getChunk(pos);
-				if (rbuff.isBuffered(new Rect(cx, cz, cx+1, cz+1)))
-					continue;
-				int x0_ = cx * w - ix0;
-				int z0_ = cz * w - iz0;
-				renderer.render(chunk, g, buf, x0_, z0_, width, height, scale);
+				if (!rbuff.isBuffered(pos) && renderer.render(chunk, rbuff, cx, cz)) {
+					rbuff.addVisible(pos);
+					renderedChunks.add(pos);
+				}
 			}
 		}
 
-		g.drawImage(buf, 0, 0, null);
-		
 		if (topoOverlay)
-			renderTopography(rbuff);
+			renderTopography(rbuff, renderedChunks);
 
 		for (int cx = (int) Math.floor(x0); cx <= (int) Math.ceil(x1); cx++) {
 			for (int cz = (int) Math.floor(z0); cz <= (int) Math.ceil(z1); cz++) {
-				Position pos = new Position(cx, cz);
+				ChunkPosition pos = new ChunkPosition(cx, cz);
 				if (selected.contains(pos)) {
 					Chunk chunk = getChunk(pos);
 					if (!isInLoadQueue(chunk))
@@ -206,64 +201,64 @@ public class World {
 		}
 	}
 
-	private void renderTopography(RenderBuffer rbuff) {
+	private void renderTopography(RenderBuffer rbuff, List<ChunkPosition> renderedChunks) {
 		
 		int width = rbuff.getWidth();
 		int height = rbuff.getHeight();
 		int scale = rbuff.getScale();
 		double x0 = rbuff.getX0();
 		double z0 = rbuff.getZ0();
-		double x1 = rbuff.getX1();
-		double z1 = rbuff.getZ1();
 		
 		Graphics g = rbuff.getGraphics();
 		
 		int w = 16 * scale;
 		int ix0 = (int) (w * x0);
 		int iz0 = (int) (w * z0);
-		for (int cx = (int) Math.floor(x0); cx <= (int) Math.ceil(x1); cx++) {
-			for (int cz = (int) Math.floor(z0); cz <= (int) Math.ceil(z1); cz++) {
-				if (rbuff.isBuffered(new Rect(cx, cz, cx+1, cz+1)))
+		for (ChunkPosition pos : renderedChunks) {
+			int cx = pos.x;
+			int cz = pos.z;
+			
+			int x0_ = cx * w - ix0;
+			int z0_ = cz * w - iz0;
+			for (int x = 0; x < 16; ++x) {
+				int yp0 = x0_ + x * scale;
+				if (yp0 >= height)
+					break;
+				int yp1 = yp0 + scale - 1;
+				if (yp1 < 0)
 					continue;
-				int x0_ = cx * w - ix0;
-				int z0_ = cz * w - iz0;
-				for (int x = 0; x < 16; ++x) {
-					int yp0 = x0_ + x * scale;
-					if (yp0 >= height)
-						break;
-					int yp1 = yp0 + scale;
-					if (yp1 < 0)
+	
+				for (int z = 0; z < 16; ++z) {
+					int xp0 = width - z0_ - z * scale - scale;
+					if (xp0 >= width)
 						continue;
-		
-					for (int z = 0; z < 16; ++z) {
-						int xp0 = width - z0_ - z * scale - scale;
-						if (xp0 >= width)
-							continue;
-						int xp1 = xp0 + scale;
-						if (xp1 < 0)
-							break;
-						
-						int v = quadtree.get(cx*16 + x, cz * 16+ z);
-						int v1 = quadtree.get(cx*16 + x + 1, cz * 16 + z);
-						int v2 = quadtree.get(cx*16 + x, cz * 16 + z + 1);
-						if (v != v1) {
-							int diff = Math.abs(v1-v);
-							diff = Math.min(255, 20+diff*6);
-							Color c = new Color(0, 0, 0, diff);
-							g.setColor(c);
-							g.drawLine(xp0, yp1, xp1, yp1);
-						}
-						if (v != v2) {
-							int diff = Math.abs(v2-v);
-							diff = Math.min(255, 20+diff*6);
-							Color c = new Color(0, 0, 0, diff);
-							g.setColor(c);
-							g.drawLine(xp0, yp0, xp0, yp1);
-						}
+					int xp1 = xp0 + scale - 1;
+					if (xp1 < 0)
+						break;
+					
+					int v = quadtree.get(cx*16 + x, cz * 16+ z);
+					if (v == NULL_HEIGHT)
+						continue;
+					
+					int v1 = quadtree.get(cx*16 + x + 1, cz * 16 + z);
+					int v2 = quadtree.get(cx*16 + x, cz * 16 + z + 1);
+					if (v1 != NULL_HEIGHT && v != v1) {
+						int diff = Math.abs(v1-v);
+						diff = Math.min(255, 20+diff*6);
+						Color c = new Color(0, 0, 0, diff);
+						g.setColor(c);
+						g.drawLine(xp0, yp1, xp1, yp1);
+					}
+					if (v2 != NULL_HEIGHT && v != v2) {
+						int diff = Math.abs(v2-v);
+						diff = Math.min(255, 20+diff*6);
+						Color c = new Color(0, 0, 0, diff);
+						g.setColor(c);
+						g.drawLine(xp0, yp0, xp0, yp1);
 					}
 				}
 			}
-		}		
+		}
 	}
 
 	private boolean loadingChunks() {
@@ -282,13 +277,13 @@ public class World {
 		return loadQueue.remove(0);
 	}
 
-	private synchronized Chunk getChunk(Position pos) {
+	private synchronized Chunk getChunk(ChunkPosition pos) {
 		if (map.containsKey(pos))
 			return map.get(pos);
 		return loadChunk(pos);
 	}
 
-	private synchronized void updateChunk(Position pos) {
+	private synchronized void updateChunk(ChunkPosition pos) {
 		Chunk chunk;
 		if (map.containsKey(pos))
 			chunk = map.get(pos);
@@ -300,7 +295,7 @@ public class World {
 		}
 	}
 
-	private synchronized Chunk loadChunk(Position pos) {
+	private synchronized Chunk loadChunk(ChunkPosition pos) {
 		Chunk chunk = new Chunk(pos);
 		map.put(pos, chunk);
 		return chunk;
@@ -372,7 +367,7 @@ public class World {
 			double x1, double z1, int scale) {
 		for (int cx = (int) Math.floor(x0); cx <= (int) Math.ceil(x1); cx++) {
 			for (int cz = (int) Math.floor(z0); cz <= (int) Math.ceil(z1); cz++) {
-				updateChunk(new Position(cx, cz));
+				updateChunk(new ChunkPosition(cx, cz));
 			}
 		}
 	}
@@ -402,7 +397,7 @@ public class World {
 	}
 
 	public synchronized void selectChunk(int cx, int cz) {
-		Position pos = new Position(cx, cz);
+		ChunkPosition pos = new ChunkPosition(cx, cz);
 		if (selected.contains(pos)) {
 			selected.remove(pos);
 			setUpdated();
@@ -414,7 +409,7 @@ public class World {
 
 	public synchronized void deleteSelected() {
 		if (!selected.isEmpty()) {
-			for (Position pos : selected) {
+			for (ChunkPosition pos : selected) {
 				if (map.containsKey(pos))
 					map.get(pos).delete(getDataPath());
 			}
@@ -458,7 +453,7 @@ public class World {
 		int cz = (int)Math.floor(z);
 		int cx1 = (int) Math.floor(16 * (x - cx));
 		int cz1 = (int) Math.floor(16 * (z - cz));
-		Position pos = new Position(cx, cz);
+		ChunkPosition pos = new ChunkPosition(cx, cz);
 		if (map.containsKey(pos)) {
 			map.get(pos).getBlockInfo(cx1, cz1, getCurrentLayer(), getDataPath());
 		}
@@ -467,7 +462,7 @@ public class World {
 	public synchronized void selectChunks(int cx0, int cz0, int cx1, int cz1) {
 		for (int cx = cx0; cx <= cx1; ++cx) {
 			for (int cz = cz0; cz <= cz1; ++cz) {
-				Position pos = new Position(cx, cz);
+				ChunkPosition pos = new ChunkPosition(cx, cz);
 				if (!selected.contains(pos) && map.containsKey(pos)) {
 					selected.add(pos);
 					setUpdated();

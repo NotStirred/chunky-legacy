@@ -17,23 +17,27 @@
  */
 package se.llbit.chunky.world;
 
-public class Rect {
+public class BlockArea {
 	
 	public double x0;
 	public double z0;
 	public double x1;
 	public double z1;
 	
-	public Rect(double i, double j, double k, double l) {
-		x0 = i;
-		z0 = j;
-		x1 = k;
-		z1 = l;
+	public BlockArea(double bx0, double bz0, double bx1, double bz1) {
+		x0 = bx0;
+		z0 = bz0;
+		x1 = bx1;
+		z1 = bz1;
 	}
 
-	public boolean contains(Rect area) {
+	public boolean contains(BlockArea area) {
 		return x0 <= area.x0 && x1 >= area.x1 &&
 			z0 <= area.z0 && z1 >= area.z1;
 	}
-
+	
+	public boolean contains(BlockPosition pos) {
+		return (x0+1/32.0) < pos.x && (x1-1/32.0) > pos.x &&
+			(z0+1/32.0) < pos.z && (z1-1/32.0) > pos.z;
+	}
 }

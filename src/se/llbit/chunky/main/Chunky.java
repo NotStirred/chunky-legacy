@@ -173,7 +173,7 @@ public class Chunky extends Canvas {
 			while (true) {
 				if (world.updated())
 					refresh();
-				Thread.sleep(75);
+				Thread.sleep(125);
 			}
 		} catch (InterruptedException e) {
 		}
@@ -183,7 +183,6 @@ public class Chunky extends Canvas {
 		int width = getWidth();
 		int height = getHeight();
 		Graphics g = strategy.getDrawGraphics();
-		g.clearRect(0, 0, width, height);
 		
 		double mw = width/(double)(16*scale*2);
 		double mh = height/(double)(16*scale*2);
@@ -199,6 +198,7 @@ public class Chunky extends Canvas {
 		} else if (rendermode == RENDER_CAVES) {
 			world.renderCaves(rbuff);
 		}
+		g.clearRect(0, 0, width, height);
 		rbuff.renderBuffered(g);
 		minimap.drawViewRect(g, x0, z0, wx0, wz0, wx1, wz1, scale);
 		drawSelectionRect(g);
