@@ -148,4 +148,8 @@ public class RenderBuffer {
 		buffer.setRGB(xp, yp, rgb);
 	}
 
+	public int getRGB(int x, int y) {
+		return buffer.getRGB(x, y);
+	}
+
 }
