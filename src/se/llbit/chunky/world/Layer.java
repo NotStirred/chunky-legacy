@@ -332,7 +332,7 @@ public class Layer {
 				y = Math.max(1, y-1);
 				for (; y > 1; --y) {
 					byte block = blocksArray[y + ( z * 128 + ( x * 128 * 16 ) ) ];
-					if (Blocks.isNaturalTerrain(block))
+					if (Blocks.isTerrain(block))
 						break;
 				}
 				quadtree.set(y, pos.x*16+x, pos.z*16+z);
