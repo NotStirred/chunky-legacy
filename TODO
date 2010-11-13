@@ -1,0 +1,3 @@
+- progress bar for chunk deletion
+- reset heightmap for deleted chunks
+- invert selection
