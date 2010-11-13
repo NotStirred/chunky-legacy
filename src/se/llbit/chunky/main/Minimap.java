@@ -86,6 +86,7 @@ public class Minimap extends Canvas {
 			w.renderSurface(rbuff);
 		
 		rbuff.renderBuffered(g);
+		w.renderHUD(g, rbuff, mode, false);
 		
 		g.setColor(Color.orange);
 		g.drawRect((int)Math.round((vz0 - wz0)*16), (int)Math.round((vx0 - wx0)*16),
@@ -97,6 +98,10 @@ public class Minimap extends Canvas {
 		
 		g.dispose();
 		strategy.show();
+	}
+
+	public void flushCache() {
+		rbuff.flushCache();
 	}
 
 }

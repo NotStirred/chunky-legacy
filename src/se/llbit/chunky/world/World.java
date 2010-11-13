@@ -37,6 +37,7 @@ import java.util.List;
 import java.util.Set;
 import java.util.zip.GZIPInputStream;
 
+import se.llbit.chunky.main.Chunky;
 import se.llbit.chunky.main.RenderBuffer;
 import se.llbit.chunky.quadtree.Quadtree;
 import se.llbit.nbt.AnyTag;
@@ -147,7 +148,6 @@ public class World {
 		
 		int width = rbuff.getWidth();
 		int height = rbuff.getHeight();
-		int scale = rbuff.getScale();
 		double x0 = rbuff.getX0();
 		double z0 = rbuff.getZ0();
 		double x1 = rbuff.getX1();
@@ -159,10 +159,6 @@ public class World {
 			return;
 		}
 
-		int w = 16 * scale;
-		int ix0 = (int) (w * x0);
-		int iz0 = (int) (w * z0);
-		
 		List<ChunkPosition> renderedChunks = new LinkedList<ChunkPosition>();
 
 		for (int cx = (int) Math.floor(x0); cx <= (int) Math.ceil(x1); cx++) {
@@ -178,7 +174,21 @@ public class World {
 
 		if (topoOverlay)
 			renderTopography(rbuff, renderedChunks);
-
+	}
+	
+	public void renderHUD(Graphics g, RenderBuffer rbuff, int rendermode, boolean loadIndicator) {
+		int width = rbuff.getWidth();
+		int height = rbuff.getHeight();
+		int scale = rbuff.getScale();
+		double x0 = rbuff.getX0();
+		double z0 = rbuff.getZ0();
+		double x1 = rbuff.getX1();
+		double z1 = rbuff.getZ1();
+		
+		int w = 16 * scale;
+		int ix0 = (int) (w * x0);
+		int iz0 = (int) (w * z0);
+		
 		for (int cx = (int) Math.floor(x0); cx <= (int) Math.ceil(x1); cx++) {
 			for (int cz = (int) Math.floor(z0); cz <= (int) Math.ceil(z1); cz++) {
 				ChunkPosition pos = new ChunkPosition(cx, cz);
@@ -191,13 +201,13 @@ public class World {
 			}
 		}
 		
-		if (loadingChunks()) {
+		if (loadIndicator && loadingChunks()) {
 			g.drawImage(clock, width-32, 0, 32, 32, null);
 		}
 		
 		if (hasPlayerLoc()) {
 			renderPlayer(g, w * x0, w * z0, width, height, scale,
-					renderer == Chunk.surfaceRenderer || playerLocY() == getCurrentLayer());
+					rendermode == Chunky.RENDER_SURFACE || playerLocY() == getCurrentLayer());
 		}
 	}
 
@@ -212,36 +222,35 @@ public class World {
 		Graphics g = rbuff.getGraphics();
 		
 		if (scale == 1) {
-			int w = 16 * scale;
-			int ix0 = (int) (w * x0);
-			int iz0 = (int) (w * z0);
+			int ix0 = (int) (16 * x0);
+			int iz0 = (int) (16 * z0);
 			for (ChunkPosition pos : renderedChunks) {
 				int cx = pos.x;
 				int cz = pos.z;
 				
-				int x0_ = cx * w - ix0;
-				int z0_ = cz * w - iz0;
+				int x0_ = cx * 16 - ix0;
+				int z0_ = cz * 16 - iz0;
 				for (int x = 0; x < 16; ++x) {
-					int yp0 = x0_ + x * scale;
+					int yp0 = x0_ + x;
 					if (yp0 >= height)
 						break;
 					if (yp0 < 0)
 						continue;
 		
 					for (int z = 0; z < 16; ++z) {
-						int xp0 = width - z0_ - z * scale - scale;
+						int xp0 = width - z0_ - z - 1;
 						if (xp0 >= width)
 							continue;
 						if (xp0 < 0)
 							continue;
 						
-						int v = quadtree.get(cx*16 + x, cz * 16+ z);
+						int v = quadtree.get(cx*16 + x, cz*16 + z);
 						if (v == NULL_HEIGHT)
 							continue;
-						int v1 = quadtree.get(cx*16 + x + 1, cz * 16 + z);
+						int v1 = quadtree.get(cx*16 + x + 1, cz*16 + z);
 						if (v1 == NULL_HEIGHT)
 							continue;
-						int v2 = quadtree.get(cx*16 + x, cz * 16 + z + 1);
+						int v2 = quadtree.get(cx*16 + x, cz*16 + z + 1);
 						if (v2 == NULL_HEIGHT)
 							continue;
 						
