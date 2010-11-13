@@ -144,6 +144,13 @@ public class Chunk {
 	public synchronized int getLoadedLayer() {
 		return loadedLayer;
 	}
+	
+	public void flushLayer() {
+		if (layer != Layer.nullChunk) {
+			loadedLayer = -1;
+			layer = new Layer();
+		}
+	}
 
 	public void flushAll() {
 		loadedLayer = -1;

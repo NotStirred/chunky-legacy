@@ -419,8 +419,13 @@ public class World {
 		if (layer != currentLayer) {
 			currentLayer = layer;
 			loadQueue.clear();
-			//flushChunkCaches();
+			flushChunkCaches();
 		}
+	}
+
+	private void flushChunkCaches() {
+		for (Chunk chunk : map.values())
+			chunk.flushLayer();
 	}
 
 	private synchronized void loadVisibleChunks(double x0, double z0,

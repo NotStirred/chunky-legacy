@@ -421,6 +421,10 @@ public class Chunky extends Canvas {
 		int layerNew = Math.max(0, Math.min(127, value));
 		if (layerNew != world.getCurrentLayer()) {
 			world.setCurrentLayer(layerNew);
+			if (rendermode == RENDER_LAYER)
+				rbuff.flushCache();
+			else
+				minimap.flushCache();
 			updateView();
 			refresh();
 		}
