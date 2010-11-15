@@ -59,7 +59,7 @@ public class Layer {
 	}
 	
 	public synchronized void renderHighlight(RenderBuffer rbuff, int cx, int cz,
-			int highlighted, Color highlight) {
+			BlockType hlType, Color highlight) {
 		
 		int scale = rbuff.getScale();
 		int width = rbuff.getWidth();
@@ -87,8 +87,7 @@ public class Layer {
 					if (xp >= width)
 						continue;
 					
-					int block = (int) blocks[x * 16 + z] & 0xFF;
-					if (block == highlighted) {
+					if (hlType.contains(blocks[x * 16 + z])) {
 						rbuff.setRGB(xp, yp, highlight.getRGB());
 					}
 				}
@@ -112,8 +111,7 @@ public class Layer {
 					if (xp1 < 0)
 						break;
 
-					int block = (int) blocks[x * 16 + z] & 0xFF;
-					if (block == highlighted) {
+					if (hlType.contains(blocks[x * 16 + z])) {
 						g.setColor(highlight);
 						g.fillRect(xp0, yp0, xp1 - xp0, yp1 - yp0);
 					}

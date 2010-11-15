@@ -19,36 +19,849 @@ package se.llbit.chunky.world;
 
 /**
  * @author Jesper
- *
+ * 
  */
 public abstract class BlockType {
-	
-	public abstract int blockID();
 
-	public static class Cobblestone extends BlockType {
-		
+	public abstract boolean contains(byte id);
+
+	public static final BlockType air = new BlockType() {
+
+		@Override
 		public String toString() {
-			return "cobblestone";
+			return "Air";
 		}
 
 		@Override
-		public int blockID() {
-			return Blocks.BLOCK_COBBLESTONE;
+		public boolean contains(byte id) {
+			return id == Blocks.BLOCK_AIR;
 		}
-
-	}
+	};
 	
-	public static class Dirt extends BlockType {
-		
+	public static final BlockType stone = new BlockType() {
+
+		@Override
 		public String toString() {
-			return "dirt";
+			return "Stone";
 		}
 
 		@Override
-		public int blockID() {
-			return Blocks.BLOCK_DIRT;
+		public boolean contains(byte id) {
+			return id == Blocks.BLOCK_STONE;
+		}
+	};
+
+	public static final BlockType grass = new BlockType() {
+
+		@Override
+		public String toString() {
+			return "Grass";
 		}
 
-	}
+		@Override
+		public boolean contains(byte id) {
+			return id == Blocks.BLOCK_GRASS;
+		}
+	};
+
+	public static final BlockType dirt = new BlockType() {
+
+		@Override
+		public String toString() {
+			return "Dirt";
+		}
+
+		@Override
+		public boolean contains(byte id) {
+			return id == Blocks.BLOCK_DIRT;
+		}
+	};
+
+	public static final BlockType cobblestone = new BlockType() {
+
+		@Override
+		public String toString() {
+			return "Cobblestone";
+		}
+
+		@Override
+		public boolean contains(byte id) {
+			return id == Blocks.BLOCK_COBBLESTONE;
+		}
+	};
+
+	public static final BlockType wood = new BlockType() {
+
+		@Override
+		public String toString() {
+			return "Wood";
+		}
+
+		@Override
+		public boolean contains(byte id) {
+			return id == Blocks.BLOCK_WOOD;
+		}
+	};
+
+	public static final BlockType sapling = new BlockType() {
+
+		@Override
+		public String toString() {
+			return "Sapling";
+		}
+
+		@Override
+		public boolean contains(byte id) {
+			return id == Blocks.BLOCK_SAPLING;
+		}
+	};
+
+	public static final BlockType bedrock = new BlockType() {
+
+		@Override
+		public String toString() {
+			return "Bedrock";
+		}
+
+		@Override
+		public boolean contains(byte id) {
+			return id == Blocks.BLOCK_BEDROCK;
+		}
+	};
+
+	public static final BlockType water = new BlockType() {
+
+		@Override
+		public String toString() {
+			return "Water";
+		}
+
+		@Override
+		public boolean contains(byte id) {
+			return id == Blocks.BLOCK_WATER
+				|| id == Blocks.BLOCK_WATER_STILL;
+		}
+	};
+
+	public static final BlockType lava = new BlockType() {
+
+		@Override
+		public String toString() {
+			return "Lava";
+		}
+
+		@Override
+		public boolean contains(byte id) {
+			return id == Blocks.BLOCK_LAVA
+				|| id == Blocks.BLOCK_LAVA_STILL;
+		}
+	};
+	
+	public static final BlockType sand = new BlockType() {
+
+		@Override
+		public String toString() {
+			return "Sand";
+		}
+
+		@Override
+		public boolean contains(byte id) {
+			return id == Blocks.BLOCK_SAND;
+		}
+	};
+	
+	public static final BlockType gravel = new BlockType() {
+
+		@Override
+		public String toString() {
+			return "Gravel";
+		}
+
+		@Override
+		public boolean contains(byte id) {
+			return id == Blocks.BLOCK_GRAVEL;
+		}
+	};
+
+	public static final BlockType goldOre = new BlockType() {
+
+		@Override
+		public String toString() {
+			return "Gold Ore";
+		}
+
+		@Override
+		public boolean contains(byte id) {
+			return id == Blocks.BLOCK_GOLD_ORE;
+		}
+	};
+
+	public static final BlockType ironOre = new BlockType() {
+
+		@Override
+		public String toString() {
+			return "Iron Ore";
+		}
+
+		@Override
+		public boolean contains(byte id) {
+			return id == Blocks.BLOCK_IRON_ORE;
+		}
+	};
+
+	public static final BlockType coalOre = new BlockType() {
+
+		@Override
+		public String toString() {
+			return "Coal Ore";
+		}
+
+		@Override
+		public boolean contains(byte id) {
+			return id == Blocks.BLOCK_COAL_ORE;
+		}
+	};
+
+	public static final BlockType log = new BlockType() {
+
+		@Override
+		public String toString() {
+			return "Log";
+		}
+
+		@Override
+		public boolean contains(byte id) {
+			return id == Blocks.BLOCK_LOG;
+		}
+	};
+
+	public static final BlockType leaves = new BlockType() {
+
+		@Override
+		public String toString() {
+			return "Leaves";
+		}
+
+		@Override
+		public boolean contains(byte id) {
+			return id == Blocks.BLOCK_LEAVES;
+		}
+	};
+
+	public static final BlockType sponge = new BlockType() {
+
+		@Override
+		public String toString() {
+			return "Sponge";
+		}
+
+		@Override
+		public boolean contains(byte id) {
+			return id == Blocks.BLOCK_SPONGE;
+		}
+	};
+
+	public static final BlockType glass = new BlockType() {
+
+		@Override
+		public String toString() {
+			return "Glass";
+		}
+
+		@Override
+		public boolean contains(byte id) {
+			return id == Blocks.BLOCK_GLASS;
+		}
+	};
+
+	public static final BlockType wool = new BlockType() {
+
+		@Override
+		public String toString() {
+			return "Wool";
+		}
+
+		@Override
+		public boolean contains(byte id) {
+			return id == Blocks.BLOCK_WOOL;
+		}
+	};
+
+	public static final BlockType yellowFlower = new BlockType() {
+
+		@Override
+		public String toString() {
+			return "Yellow Flower";
+		}
+
+		@Override
+		public boolean contains(byte id) {
+			return id == Blocks.BLOCK_YELLOW_FLOWER;
+		}
+	};
+
+	public static final BlockType redFlower = new BlockType() {
+
+		@Override
+		public String toString() {
+			return "Red Flower";
+		}
+
+		@Override
+		public boolean contains(byte id) {
+			return id == Blocks.BLOCK_RED_FLOWER;
+		}
+	};
+
+	public static final BlockType brownShroom = new BlockType() {
+
+		@Override
+		public String toString() {
+			return "Brown Shroom";
+		}
+
+		@Override
+		public boolean contains(byte id) {
+			return id == Blocks.BLOCK_BROWN_SHROOM;
+		}
+	};
+
+	public static final BlockType redShroom = new BlockType() {
+
+		@Override
+		public String toString() {
+			return "Red Shroom";
+		}
+
+		@Override
+		public boolean contains(byte id) {
+			return id == Blocks.BLOCK_RED_SHROOM;
+		}
+	};
+
+	public static final BlockType goldBlock = new BlockType() {
+
+		@Override
+		public String toString() {
+			return "Gold Block";
+		}
+
+		@Override
+		public boolean contains(byte id) {
+			return id == Blocks.BLOCK_GOLD_BLOCK;
+		}
+	};
+
+	public static final BlockType ironBlock = new BlockType() {
+
+		@Override
+		public String toString() {
+			return "Iron Block";
+		}
+
+		@Override
+		public boolean contains(byte id) {
+			return id == Blocks.BLOCK_IRON_BLOCK;
+		}
+	};
+
+	public static final BlockType doubleStep = new BlockType() {
+
+		@Override
+		public String toString() {
+			return "Double Step";
+		}
+
+		@Override
+		public boolean contains(byte id) {
+			return id == Blocks.BLOCK_DOUBLE_STEP;
+		}
+	};
+
+	public static final BlockType step = new BlockType() {
+
+		@Override
+		public String toString() {
+			return "Step";
+		}
+
+		@Override
+		public boolean contains(byte id) {
+			return id == Blocks.BLOCK_STEP;
+		}
+	};
+
+	public static final BlockType brick = new BlockType() {
+
+		@Override
+		public String toString() {
+			return "Brick";
+		}
+
+		@Override
+		public boolean contains(byte id) {
+			return id == Blocks.BLOCK_BRICK;
+		}
+	};
+
+	public static final BlockType tnt = new BlockType() {
+
+		@Override
+		public String toString() {
+			return "Tnt";
+		}
+
+		@Override
+		public boolean contains(byte id) {
+			return id == Blocks.BLOCK_TNT;
+		}
+	};
+
+	public static final BlockType bookshelf = new BlockType() {
+
+		@Override
+		public String toString() {
+			return "Bookshelf";
+		}
+
+		@Override
+		public boolean contains(byte id) {
+			return id == Blocks.BLOCK_BOOKSHELF;
+		}
+	};
+
+	public static final BlockType mossyCobblestone = new BlockType() {
+
+		@Override
+		public String toString() {
+			return "Mossy Cobblestone";
+		}
+
+		@Override
+		public boolean contains(byte id) {
+			return id == Blocks.BLOCK_MOSSY_COBBLESTONE;
+		}
+	};
+
+	public static final BlockType obsidian = new BlockType() {
+
+		@Override
+		public String toString() {
+			return "Obsidian";
+		}
+
+		@Override
+		public boolean contains(byte id) {
+			return id == Blocks.BLOCK_OBSIDIAN;
+		}
+	};
+
+	public static final BlockType torch = new BlockType() {
+
+		@Override
+		public String toString() {
+			return "Torch";
+		}
+
+		@Override
+		public boolean contains(byte id) {
+			return id == Blocks.BLOCK_TORCH;
+		}
+	};
+
+	public static final BlockType fire = new BlockType() {
+
+		@Override
+		public String toString() {
+			return "Fire";
+		}
+
+		@Override
+		public boolean contains(byte id) {
+			return id == Blocks.BLOCK_FIRE;
+		}
+	};
+
+	public static final BlockType mobSpawner = new BlockType() {
+
+		@Override
+		public String toString() {
+			return "Mob Spawner";
+		}
+
+		@Override
+		public boolean contains(byte id) {
+			return id == Blocks.BLOCK_MOB_SPAWNER;
+		}
+	};
+
+	public static final BlockType woodenStairs = new BlockType() {
+
+		@Override
+		public String toString() {
+			return "Wooden Stairs";
+		}
+
+		@Override
+		public boolean contains(byte id) {
+			return id == Blocks.BLOCK_WOODEN_STAIRS;
+		}
+	};
+
+	public static final BlockType chest = new BlockType() {
+
+		@Override
+		public String toString() {
+			return "Chest";
+		}
+
+		@Override
+		public boolean contains(byte id) {
+			return id == Blocks.BLOCK_CHEST;
+		}
+	};
+
+	public static final BlockType redstoneWire = new BlockType() {
+
+		@Override
+		public String toString() {
+			return "Redstone Wire";
+		}
+
+		@Override
+		public boolean contains(byte id) {
+			return id == Blocks.BLOCK_REDSTONE_WIRE;
+		}
+	};
+
+	public static final BlockType diamondOre = new BlockType() {
+
+		@Override
+		public String toString() {
+			return "Diamond Ore";
+		}
+
+		@Override
+		public boolean contains(byte id) {
+			return id == Blocks.BLOCK_DIAMOND_ORE;
+		}
+	};
+
+	public static final BlockType diamondBlock = new BlockType() {
+
+		@Override
+		public String toString() {
+			return "Diamond Block";
+		}
+
+		@Override
+		public boolean contains(byte id) {
+			return id == Blocks.BLOCK_DIAMOND_BLOCK;
+		}
+	};
+
+	public static final BlockType workbench = new BlockType() {
+
+		@Override
+		public String toString() {
+			return "Workbench";
+		}
+
+		@Override
+		public boolean contains(byte id) {
+			return id == Blocks.BLOCK_WORKBENCH;
+		}
+	};
+
+	public static final BlockType crops = new BlockType() {
+
+		@Override
+		public String toString() {
+			return "Crops";
+		}
+
+		@Override
+		public boolean contains(byte id) {
+			return id == Blocks.BLOCK_CROPS;
+		}
+	};
+
+	public static final BlockType soil = new BlockType() {
+
+		@Override
+		public String toString() {
+			return "Soil";
+		}
+
+		@Override
+		public boolean contains(byte id) {
+			return id == Blocks.BLOCK_SOIL;
+		}
+	};
+
+	public static final BlockType furnace = new BlockType() {
+
+		@Override
+		public String toString() {
+			return "Furnace";
+		}
+
+		@Override
+		public boolean contains(byte id) {
+			return id == Blocks.BLOCK_FURNACE
+				|| id == Blocks.BLOCK_FURNACE_BURNING;
+		}
+	};
+
+	public static final BlockType sign = new BlockType() {
+
+		@Override
+		public String toString() {
+			return "Sign";
+		}
+
+		@Override
+		public boolean contains(byte id) {
+			return id == Blocks.BLOCK_SIGN_POST
+				|| id == Blocks.BLOCK_WALL_SIGN;
+		}
+	};
+
+	public static final BlockType lever = new BlockType() {
+
+		@Override
+		public String toString() {
+			return "Lever";
+		}
+
+		@Override
+		public boolean contains(byte id) {
+			return id == Blocks.BLOCK_LEVER;
+		}
+	};
+
+	public static final BlockType pressurePlate = new BlockType() {
+
+		@Override
+		public String toString() {
+			return "Pressure Plate";
+		}
+
+		@Override
+		public boolean contains(byte id) {
+			return id == Blocks.BLOCK_STONE_PRESSURE_PLATE
+				|| id == Blocks.BLOCK_WOODEN_PRESSURE_PLATE;
+		}
+	};
+
+	public static final BlockType redstoneOre = new BlockType() {
+
+		@Override
+		public String toString() {
+			return "Redstone Ore";
+		}
+
+		@Override
+		public boolean contains(byte id) {
+			return id == Blocks.BLOCK_REDSTONE_ORE;
+		}
+	};
+
+	public static final BlockType redstoneTorch = new BlockType() {
+
+		@Override
+		public String toString() {
+			return "Redstone Torch";
+		}
+
+		@Override
+		public boolean contains(byte id) {
+			return id == Blocks.BLOCK_REDSTONE_TORCH
+				|| id == Blocks.BLOCK_REDSTONE_TORCH_OFF;
+		}
+	};
+
+	public static final BlockType button = new BlockType() {
+
+		@Override
+		public String toString() {
+			return "Button";
+		}
+
+		@Override
+		public boolean contains(byte id) {
+			return id == Blocks.BLOCK_BUTTON;
+		}
+	};
+
+	public static final BlockType snow = new BlockType() {
+
+		@Override
+		public String toString() {
+			return "Snow";
+		}
+
+		@Override
+		public boolean contains(byte id) {
+			return id == Blocks.BLOCK_SNOW
+				|| id == Blocks.BLOCK_SNOW_BLOCK;
+		}
+	};
+
+	public static final BlockType ice = new BlockType() {
+
+		@Override
+		public String toString() {
+			return "Ice";
+		}
+
+		@Override
+		public boolean contains(byte id) {
+			return id == Blocks.BLOCK_ICE;
+		}
+	};
+
+	public static final BlockType cactus = new BlockType() {
+
+		@Override
+		public String toString() {
+			return "Cactus";
+		}
+
+		@Override
+		public boolean contains(byte id) {
+			return id == Blocks.BLOCK_CACTUS;
+		}
+	};
+
+	public static final BlockType clay = new BlockType() {
+
+		@Override
+		public String toString() {
+			return "Clay";
+		}
+
+		@Override
+		public boolean contains(byte id) {
+			return id == Blocks.BLOCK_CLAY;
+		}
+	};
+
+	public static final BlockType reed = new BlockType() {
+
+		@Override
+		public String toString() {
+			return "Reed";
+		}
+
+		@Override
+		public boolean contains(byte id) {
+			return id == Blocks.BLOCK_REED;
+		}
+	};
+
+	public static final BlockType jukebox = new BlockType() {
+
+		@Override
+		public String toString() {
+			return "Jukebox";
+		}
+
+		@Override
+		public boolean contains(byte id) {
+			return id == Blocks.BLOCK_JUKEBOX;
+		}
+	};
+
+	public static final BlockType fence = new BlockType() {
+
+		@Override
+		public String toString() {
+			return "Fence";
+		}
+
+		@Override
+		public boolean contains(byte id) {
+			return id == Blocks.BLOCK_FENCE;
+		}
+	};
+
+	public static final BlockType pumpkin = new BlockType() {
+
+		@Override
+		public String toString() {
+			return "Pumpkin";
+		}
+
+		@Override
+		public boolean contains(byte id) {
+			return id == Blocks.BLOCK_PUMPKIN;
+		}
+	};
+
+	public static final BlockType netherstone = new BlockType() {
+
+		@Override
+		public String toString() {
+			return "Netherstone";
+		}
+
+		@Override
+		public boolean contains(byte id) {
+			return id == Blocks.BLOCK_NETHERSTONE;
+		}
+	};
+
+	public static final BlockType slowSand = new BlockType() {
+
+		@Override
+		public String toString() {
+			return "Slow Sand";
+		}
+
+		@Override
+		public boolean contains(byte id) {
+			return id == Blocks.BLOCK_SLOW_SAND;
+		}
+	};
+
+	public static final BlockType lightstone = new BlockType() {
+
+		@Override
+		public String toString() {
+			return "Lightstone";
+		}
+
+		@Override
+		public boolean contains(byte id) {
+			return id == Blocks.BLOCK_LIGHTSTONE;
+		}
+	};
+
+	public static final BlockType portal = new BlockType() {
+
+		@Override
+		public String toString() {
+			return "Portal";
+		}
+
+		@Override
+		public boolean contains(byte id) {
+			return id == Blocks.BLOCK_PORTAL;
+		}
+	};
+
+	public static final BlockType jackOLantern = new BlockType() {
+
+		@Override
+		public String toString() {
+			return "Jack-O-Lantern";
+		}
+
+		@Override
+		public boolean contains(byte id) {
+			return id == Blocks.BLOCK_JACK_O_LANTERN;
+		}
+	};
 
 }

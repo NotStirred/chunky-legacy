@@ -80,7 +80,7 @@ public class World {
 	private boolean topoOverlay;
 	private Image transparentFace;
 	private boolean highlightEnabled;
-	private int highlightedId = -1;
+	private BlockType hlType = BlockType.cobblestone;
 	private Color highlightColor = Color.red;
 
 	public World() {
@@ -178,7 +178,7 @@ public class World {
 				Chunk chunk = getChunk(pos);
 				if (!rbuff.isBuffered(pos) && renderer.render(chunk, rbuff, cx, cz)) {
 					if (highlightEnabled && renderer == Chunk.layerRenderer)
-						chunk.renderHighlight(rbuff, cx, cz, highlightedId, highlightColor );
+						chunk.renderHighlight(rbuff, cx, cz, hlType, highlightColor);
 					rbuff.addVisible(pos);
 					renderedChunks.add(pos);
 				}
@@ -578,7 +578,7 @@ public class World {
 		highlightEnabled = value;
 	}
 
-	public void setHighlightID(int blockId) {
-		highlightedId = blockId;
+	public void setHighlightID(BlockType bt) {
+		hlType = bt;
 	}
 }

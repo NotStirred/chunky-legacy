@@ -167,14 +167,30 @@ public class Controls extends JPanel {
 			}
 		});
 		
-		blockTypeBox.addItem(new BlockType.Cobblestone());
-		blockTypeBox.addItem(new BlockType.Dirt());
+		blockTypeBox.addItem(BlockType.air);
+		blockTypeBox.addItem(BlockType.stone);
+		blockTypeBox.addItem(BlockType.grass);
+		blockTypeBox.addItem(BlockType.dirt);
+		blockTypeBox.addItem(BlockType.cobblestone);
+		blockTypeBox.addItem(BlockType.wood);
+		blockTypeBox.addItem(BlockType.sapling);
+		blockTypeBox.addItem(BlockType.bedrock);
+		blockTypeBox.addItem(BlockType.water);
+		blockTypeBox.addItem(BlockType.lava);
+		blockTypeBox.addItem(BlockType.sand);
+		blockTypeBox.addItem(BlockType.gravel);
+		blockTypeBox.addItem(BlockType.goldOre);
+		blockTypeBox.addItem(BlockType.ironOre);
+		blockTypeBox.addItem(BlockType.coalOre);
+		blockTypeBox.addItem(BlockType.diamondOre);
+		blockTypeBox.addItem(BlockType.soil);
+		blockTypeBox.addItem(BlockType.mobSpawner);
 		blockTypeBox.addActionListener(new ActionListener() {
 			@Override
 			public void actionPerformed(ActionEvent e) {
 				JComboBox btb = (JComboBox) e.getSource();
 				BlockType bt = (BlockType) btb.getSelectedItem();
-				chunky.setHighlightID(bt.blockID());
+				chunky.setHighlightID(bt);
 			}
 		});
 		

@@ -42,6 +42,7 @@ import javax.swing.JFrame;
 import javax.swing.JOptionPane;
 import javax.swing.LayoutStyle;
 
+import se.llbit.chunky.world.BlockType;
 import se.llbit.chunky.world.World;
 
 /**
@@ -496,8 +497,8 @@ public class Chunky extends Canvas {
 		world.setHighlightEnabled(value);
 	}
 
-	public void setHighlightID(int blockId) {
-		world.setHighlightID(blockId);
+	public void setHighlightID(BlockType hlBlockType) {
+		world.setHighlightID(hlBlockType);
 	}
 
 }

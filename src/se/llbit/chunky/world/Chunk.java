@@ -227,7 +227,7 @@ public class Chunk {
 	}
 
 	public void renderHighlight(RenderBuffer rbuff, int cx, int cz,
-			int highlighted, Color highlight) {
-		layer.renderHighlight(rbuff, cx, cz, highlighted, highlight);
+			BlockType hlType, Color highlight) {
+		layer.renderHighlight(rbuff, cx, cz, hlType, highlight);
 	}
 }
