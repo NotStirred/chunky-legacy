@@ -492,4 +492,12 @@ public class Chunky extends Canvas {
 		}
     }
 
+	public void setHighlightEnable(boolean value) {
+		world.setHighlightEnabled(value);
+	}
+
+	public void setHighlightID(int blockId) {
+		world.setHighlightID(blockId);
+	}
+
 }

@@ -79,6 +79,9 @@ public class World {
 	private Quadtree quadtree = new Quadtree(32, NULL_HEIGHT);
 	private boolean topoOverlay;
 	private Image transparentFace;
+	private boolean highlightEnabled;
+	private int highlightedId = -1;
+	private Color highlightColor = Color.red;
 
 	public World() {
 		loadBitmaps();
@@ -174,8 +177,8 @@ public class World {
 				ChunkPosition pos = new ChunkPosition(cx, cz);
 				Chunk chunk = getChunk(pos);
 				if (!rbuff.isBuffered(pos) && renderer.render(chunk, rbuff, cx, cz)) {
-					//if (renderer == Chunk.layerRenderer)
-						//chunk.renderHighlight(rbuff, cx, cz, Blocks.BLOCK_COBBLESTONE, Color.red);
+					if (highlightEnabled && renderer == Chunk.layerRenderer)
+						chunk.renderHighlight(rbuff, cx, cz, highlightedId, highlightColor );
 					rbuff.addVisible(pos);
 					renderedChunks.add(pos);
 				}
@@ -569,5 +572,13 @@ public class World {
 	 */
 	public Set<ChunkPosition> getSelection() {
 		return new HashSet<ChunkPosition>(selected);
+	}
+
+	public void setHighlightEnabled(boolean value) {
+		highlightEnabled = value;
+	}
+
+	public void setHighlightID(int blockId) {
+		highlightedId = blockId;
 	}
 }

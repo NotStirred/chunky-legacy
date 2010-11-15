@@ -17,6 +17,7 @@
  */
 package se.llbit.chunky.main;
 
+import java.awt.Color;
 import java.awt.Dimension;
 import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
@@ -28,6 +29,8 @@ import javax.swing.GroupLayout;
 import javax.swing.ImageIcon;
 import javax.swing.JButton;
 import javax.swing.JCheckBox;
+import javax.swing.JColorChooser;
+import javax.swing.JComboBox;
 import javax.swing.JComponent;
 import javax.swing.JFormattedTextField;
 import javax.swing.JLabel;
@@ -41,6 +44,16 @@ import javax.swing.LayoutStyle;
 import javax.swing.event.ChangeEvent;
 import javax.swing.event.ChangeListener;
 
+import se.llbit.chunky.world.BlockType;
+
+/**
+ * This is the toolbox that's shown in the left part of the main Chunky GUI.
+ * 
+ * It has a tabbed pane which currently contains three tabs; View, Edit, Highlight
+ * 
+ * @author Jesper
+ *
+ */
 @SuppressWarnings("serial")
 public class Controls extends JPanel {
 	
@@ -65,6 +78,9 @@ public class Controls extends JPanel {
 		initComponents();
 	}
 	
+	/**
+	 * Set up the Swing GUI.
+	 */
 	private void initComponents() {
 		setMinimumSize(new Dimension(257, 500));
 		
@@ -74,6 +90,7 @@ public class Controls extends JPanel {
 		initViewPanel(viewPanel);
 		
 		JComponent highlightPanel = new JPanel();
+		initHighlightPanel(highlightPanel);
 		
 		JComponent editPanel = new JPanel();
 		initEditPanel(editPanel);
@@ -122,6 +139,73 @@ public class Controls extends JPanel {
 			);
 	}
 
+	/**
+	 * Init the hightlight panel.
+	 * This is where the user selects which block type to highlight
+	 * and the color of the highlight.
+	 * 
+	 * @param highlightPanel
+	 */
+	private void initHighlightPanel(JComponent highlightPanel) {
+		/*
+		 * This thing really stretches the GUI out a bit. Might have to put it
+		 * in a dialog after all :(
+		 */
+		JColorChooser colorChooser = new JColorChooser(Color.red);
+		JCheckBox enableHighlight = new JCheckBox();
+		JComboBox blockTypeBox = new JComboBox();// BLAWK TYPE BAWKS
+		
+		colorChooser.setPreviewPanel(new JPanel());
+		
+		enableHighlight.setText("Enable Highlight");
+		enableHighlight.setSelected(false);
+		enableHighlight.addActionListener(new ActionListener() {
+			@Override
+			public void actionPerformed(ActionEvent e) {
+				JCheckBox s = (JCheckBox) e.getSource();
+				chunky.setHighlightEnable(s.isSelected());
+			}
+		});
+		
+		blockTypeBox.addItem(new BlockType.Cobblestone());
+		blockTypeBox.addItem(new BlockType.Dirt());
+		blockTypeBox.addActionListener(new ActionListener() {
+			@Override
+			public void actionPerformed(ActionEvent e) {
+				JComboBox btb = (JComboBox) e.getSource();
+				BlockType bt = (BlockType) btb.getSelectedItem();
+				chunky.setHighlightID(bt.blockID());
+			}
+		});
+		
+		GroupLayout layout = new GroupLayout(highlightPanel);
+		highlightPanel.setLayout(layout);
+		layout.setHorizontalGroup(
+				layout.createParallelGroup(GroupLayout.Alignment.LEADING)
+				.addGroup(layout.createSequentialGroup()
+					.addContainerGap()
+					.addGroup(layout.createParallelGroup(GroupLayout.Alignment.LEADING)
+						.addComponent(enableHighlight, GroupLayout.DEFAULT_SIZE, 237, Short.MAX_VALUE)
+						.addComponent(blockTypeBox, GroupLayout.DEFAULT_SIZE, 237, Short.MAX_VALUE)
+						.addComponent(colorChooser, GroupLayout.DEFAULT_SIZE, 237, Short.MAX_VALUE))
+					.addContainerGap())
+			);
+			layout.setVerticalGroup(
+				layout.createParallelGroup(GroupLayout.Alignment.LEADING)
+				.addGroup(layout.createSequentialGroup()
+					.addContainerGap()
+					.addComponent(enableHighlight, GroupLayout.PREFERRED_SIZE, GroupLayout.PREFERRED_SIZE, GroupLayout.PREFERRED_SIZE)
+					.addComponent(blockTypeBox, GroupLayout.PREFERRED_SIZE, GroupLayout.PREFERRED_SIZE, GroupLayout.PREFERRED_SIZE)
+					.addComponent(colorChooser, GroupLayout.PREFERRED_SIZE, GroupLayout.PREFERRED_SIZE, GroupLayout.PREFERRED_SIZE)
+					.addContainerGap(10, 10))
+			);
+	}
+
+	/**
+	 * Init the view tab.
+	 * 
+	 * @param viewPanel
+	 */
 	private void initViewPanel(JComponent viewPanel) {
 		
 		ButtonGroup buttonGroup1 = new ButtonGroup();
@@ -318,7 +402,12 @@ public class Controls extends JPanel {
 					.addComponent(layerSlider, GroupLayout.PREFERRED_SIZE, GroupLayout.DEFAULT_SIZE, GroupLayout.PREFERRED_SIZE)))
 		);
 	}
-	
+
+	/**
+	 * Init the edit tab.
+	 * 
+	 * @param editPanel
+	 */
 	public void initEditPanel(JComponent editPanel) {
 		deleteChunksBtn = new JButton();
 		clearSelectionBtn = new JButton();
