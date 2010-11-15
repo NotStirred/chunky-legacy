@@ -167,6 +167,8 @@ public class World {
 				ChunkPosition pos = new ChunkPosition(cx, cz);
 				Chunk chunk = getChunk(pos);
 				if (!rbuff.isBuffered(pos) && renderer.render(chunk, rbuff, cx, cz)) {
+					//if (renderer == Chunk.layerRenderer)
+						//chunk.renderHighlight(rbuff, cx, cz, Blocks.BLOCK_COBBLESTONE, Color.red);
 					rbuff.addVisible(pos);
 					renderedChunks.add(pos);
 				}

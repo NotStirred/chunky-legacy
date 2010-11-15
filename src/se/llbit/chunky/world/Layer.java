@@ -51,6 +51,70 @@ public class Layer {
 	public void setTonemap(Color[] data) {
 		tonemap = data;
 	}
+	
+	public synchronized void renderHighlight(RenderBuffer rbuff, int cx, int cz,
+			int highlighted, Color highlight) {
+		
+		int scale = rbuff.getScale();
+		int width = rbuff.getWidth();
+		int height = rbuff.getHeight();
+		int w = 16 * scale;
+		int x0 = cx*w - (int) (w*rbuff.getX0());
+		int z0 = cz*w - (int) (w*rbuff.getZ0());
+		
+		if (blocks == null)
+			return;
+		
+		if (scale == 1) {
+			
+			for (int x = 0; x < 16; ++x) {
+				int yp = x0 + x;
+				if (yp < 0)
+					continue;
+				if (yp >= height)
+					break;
+
+				for (int z = 0; z < 16; ++z) {
+					int xp = width - z0 - (z+1);
+					if (xp < 0)
+						break;
+					if (xp >= width)
+						continue;
+					
+					int block = (int) blocks[x * 16 + z] & 0xFF;
+					if (block == highlighted) {
+						rbuff.setRGB(xp, yp, highlight.getRGB());
+					}
+				}
+			}
+		} else {
+			Graphics g = rbuff.getGraphics();
+			
+			for (int x = 0; x < 16; ++x) {
+				int yp0 = x0 + x * scale;
+				if (yp0 >= height)
+					break;
+				int yp1 = yp0 + scale;
+				if (yp1 < 0)
+					continue;
+
+				for (int z = 0; z < 16; ++z) {
+					int xp0 = width - z0 - (z+1) * scale;
+					if (xp0 >= width)
+						continue;
+					int xp1 = xp0 + scale;
+					if (xp1 < 0)
+						break;
+
+					int block = (int) blocks[x * 16 + z] & 0xFF;
+					if (block == highlighted) {
+						g.setColor(highlight);
+						g.fillRect(xp0, yp0, xp1 - xp0, yp1 - yp0);
+					}
+				}
+			}
+		}
+	}
 
 	/**
 	 * 

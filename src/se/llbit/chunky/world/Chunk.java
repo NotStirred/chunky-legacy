@@ -17,6 +17,7 @@
  */
 package se.llbit.chunky.world;
 
+import java.awt.Color;
 import java.io.DataInputStream;
 import java.io.File;
 import java.io.FileInputStream;
@@ -215,5 +216,10 @@ public class Chunk {
 
 	public ChunkPosition getPosition() {
 		return pos;
+	}
+
+	public void renderHighlight(RenderBuffer rbuff, int cx, int cz,
+			int highlighted, Color highlight) {
+		layer.renderHighlight(rbuff, cx, cz, highlighted, highlight);
 	}
 }
