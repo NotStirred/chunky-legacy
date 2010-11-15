@@ -19,7 +19,6 @@ package se.llbit.chunky.main;
 
 import java.awt.BorderLayout;
 import java.awt.Cursor;
-import java.awt.Dimension;
 import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
 
@@ -42,6 +41,7 @@ public class ProgressPanel extends JPanel {
 	private TitledBorder border;
 	private JButton cancelBtn;
 	private boolean interrupted = false;
+	private boolean busy = false;
 
 	public ProgressPanel() {
 		initComponents();
@@ -80,6 +80,7 @@ public class ProgressPanel extends JPanel {
 
 	public void setJob(String jobName, int size) {
 		interrupted = false;
+		busy = true;
 		border.setTitle(jobName);
 		progress.setMinimum(0);
 		progress.setMaximum(size);
@@ -88,10 +89,15 @@ public class ProgressPanel extends JPanel {
 	}
 
 	public void finishJob() {
+		busy = false;
 		setCursor(Cursor.getPredefinedCursor(Cursor.DEFAULT_CURSOR));
 		border.setTitle("Job progress:");
 		progress.setValue(progress.getMaximum());
 		progress.setEnabled(false);
 		cancelBtn.setEnabled(false);
+	}
+
+	public boolean isBusy() {
+		return busy;
 	}
 }

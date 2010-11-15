@@ -37,8 +37,6 @@ import java.util.List;
 import java.util.Set;
 import java.util.zip.GZIPInputStream;
 
-import javax.swing.JFrame;
-
 import se.llbit.chunky.main.Chunky;
 import se.llbit.chunky.main.ProgressPanel;
 import se.llbit.chunky.main.RenderBuffer;
@@ -483,7 +481,7 @@ public class World {
 	 * @param parentFrame the parent frame for the progress dialog
 	 */
 	public synchronized void deleteSelected(ProgressPanel progress) {
-		if (!selected.isEmpty()) {
+		if (!selected.isEmpty() && !progress.isBusy()) {
 			DeleteChunksJob job = new DeleteChunksJob(this, progress);
 			job.start();
 		}
