@@ -26,6 +26,20 @@ import java.util.Set;
 import se.llbit.chunky.world.ChunkPosition;
 
 /**
+ * Chunks have three rendering states:
+ * 1. visible
+ * 2. updated
+ * 3. hidden
+ * 
+ * A visible chunk is any chunk that has been rendered in the
+ * current render buffer. A hidden chunk is not part of the
+ * area covered by the render buffer. An updated chunk is
+ * any chunk which is visible but has either been updated through
+ * the WorldLoader or because the previous state of the render buffer
+ * included less of the chunk than the current state.
+ * 
+ * Currently the updated chunk state is not implemented.
+ * 
  * @author Jesper
  *
  */

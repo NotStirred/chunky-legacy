@@ -18,7 +18,11 @@
 package se.llbit.chunky.world;
 
 /**
- * World loader continually listens on the loadQueue of a World class.
+ * The World Loader should perhaps be called the Chunk Loader.
+ * This class continually listens on the loadQueue of a World class and
+ * loads chunks one at a time as they are put on the loadQueue.
+ * 
+ * TODO: Split loading (filesystem) and parsing of Chunks to different threads!
  * 
  * @author Jesper
  *
