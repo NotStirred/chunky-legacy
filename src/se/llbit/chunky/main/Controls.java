@@ -17,6 +17,7 @@
  */
 package se.llbit.chunky.main;
 
+import java.awt.BorderLayout;
 import java.awt.Dimension;
 import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
@@ -28,12 +29,14 @@ import javax.swing.GroupLayout;
 import javax.swing.ImageIcon;
 import javax.swing.JButton;
 import javax.swing.JCheckBox;
+import javax.swing.JComponent;
 import javax.swing.JFormattedTextField;
 import javax.swing.JLabel;
 import javax.swing.JPanel;
 import javax.swing.JRadioButton;
 import javax.swing.JSeparator;
 import javax.swing.JSlider;
+import javax.swing.JTabbedPane;
 import javax.swing.JTextField;
 import javax.swing.LayoutStyle;
 import javax.swing.event.ChangeEvent;
@@ -42,7 +45,7 @@ import javax.swing.event.ChangeListener;
 @SuppressWarnings("serial")
 public class Controls extends JPanel {
 	
-	private Chunky parent;
+	private Chunky chunky;
 	private JTextField scaleField;
 	private JSlider scaleSlider;
 	private JTextField layerField;
@@ -52,16 +55,51 @@ public class Controls extends JPanel {
 	private JButton clearSelectionBtn;
 	private JCheckBox topoOverlay;
 	private ProgressPanel progressPanel;
+	private Minimap minimap;
 	
 	public Controls(Chunky chunky, Minimap minimap) {
-		parent = chunky;
-		
-		setMinimumSize(new Dimension(257, 500));
+		this.chunky = chunky;
+		this.minimap = minimap;
 		
 		faceIcon = new ImageIcon(getClass().getResource(Messages.getString("Controls.face_png"))); //$NON-NLS-1$
 		
+		initComponents();
+	}
+	
+	private void initComponents() {
+		setMinimumSize(new Dimension(257, 500));
+		
+		JTabbedPane tabbedPane = new JTabbedPane();
+		
+		JComponent viewPanel = new JPanel();
+		initViewPanel(viewPanel);
+		
+		JComponent highlightPanel = new JPanel();
+		
+		JComponent editPanel = new JPanel();
+		
+		tabbedPane.addTab("View", viewPanel);
+		tabbedPane.addTab("Highlight", highlightPanel);
+		tabbedPane.addTab("Edit", editPanel);
+		
+		JButton loaderingBtn = new JButton();
+		loaderingBtn.setText(Messages.getString("Controls.SelectWorld_lbl")); //$NON-NLS-1$
+        loaderingBtn.addActionListener(new ActionListener() {
+			@Override
+			public void actionPerformed(ActionEvent arg0) {
+				new WorldSelector(chunky);
+			}
+		});
+		
+		setLayout(new BorderLayout());
+		add(minimap, BorderLayout.NORTH);
+		add(loaderingBtn);
+		add(tabbedPane, BorderLayout.SOUTH);
+	}
+
+	private void initViewPanel(JComponent viewPanel) {
+		
 		ButtonGroup buttonGroup1 = new ButtonGroup();
-        JButton loaderingBtn = new JButton();
         deleteChunksBtn = new JButton();
         clearSelectionBtn = new JButton();
         JLabel viewLabel = new JLabel();
@@ -94,7 +132,7 @@ public class Controls extends JPanel {
         earthBtn.addActionListener(new ActionListener() {
 			@Override
 			public void actionPerformed(ActionEvent arg0) {
-				parent.setDimension(0);
+				chunky.setDimension(0);
 			}
 		});
         
@@ -103,15 +141,7 @@ public class Controls extends JPanel {
         netherBtn.addActionListener(new ActionListener() {
 			@Override
 			public void actionPerformed(ActionEvent arg0) {
-				parent.setDimension(-1);
-			}
-		});
-
-        loaderingBtn.setText(Messages.getString("Controls.SelectWorld_lbl")); //$NON-NLS-1$
-        loaderingBtn.addActionListener(new ActionListener() {
-			@Override
-			public void actionPerformed(ActionEvent arg0) {
-				new WorldSelector(parent);
+				chunky.setDimension(-1);
 			}
 		});
 
@@ -123,7 +153,7 @@ public class Controls extends JPanel {
         layerModeBtn.addActionListener(new ActionListener() {
 			@Override
 			public void actionPerformed(ActionEvent arg0) {
-				parent.setMode(Chunky.RENDER_LAYER);
+				chunky.setMode(Chunky.RENDER_LAYER);
 			}
 		});
 
@@ -132,7 +162,7 @@ public class Controls extends JPanel {
         surfaceModeBtn.addActionListener(new ActionListener() {
 			@Override
 			public void actionPerformed(ActionEvent arg0) {
-				parent.setMode(Chunky.RENDER_SURFACE);
+				chunky.setMode(Chunky.RENDER_SURFACE);
 			}
 		});
 
@@ -141,7 +171,7 @@ public class Controls extends JPanel {
         caveModeBtn.addActionListener(new ActionListener() {
 			@Override
 			public void actionPerformed(ActionEvent arg0) {
-				parent.setMode(Chunky.RENDER_CAVES);
+				chunky.setMode(Chunky.RENDER_CAVES);
 			}
 		});
         
@@ -153,8 +183,8 @@ public class Controls extends JPanel {
 			@Override
 			public void actionPerformed(ActionEvent e) {
 				String text = scaleField.getText();
-				parent.setScale(Integer.parseInt(text));
-				setScale(parent.getScale());
+				chunky.setScale(Integer.parseInt(text));
+				setScale(chunky.getScale());
 			}
 		});
         
@@ -162,8 +192,8 @@ public class Controls extends JPanel {
 			@Override
 			public void stateChanged(ChangeEvent e) {
 				JSlider source = (JSlider) e.getSource();
-				parent.setScale(source.getValue());
-				setScale(parent.getScale());
+				chunky.setScale(source.getValue());
+				setScale(chunky.getScale());
 			}
 		});
 
@@ -174,8 +204,8 @@ public class Controls extends JPanel {
 			@Override
 			public void actionPerformed(ActionEvent e) {
 				String text = layerField.getText();
-				parent.setLayer(Integer.parseInt(text));
-				setLayer(parent.getLayer());
+				chunky.setLayer(Integer.parseInt(text));
+				setLayer(chunky.getLayer());
 			}
 		});
         
@@ -183,8 +213,8 @@ public class Controls extends JPanel {
 			@Override
 			public void stateChanged(ChangeEvent e) {
 				JSlider source = (JSlider) e.getSource();
-				parent.setLayer(source.getValue());
-				setLayer(parent.getLayer());
+				chunky.setLayer(source.getValue());
+				setLayer(chunky.getLayer());
 			}
 		});
         
@@ -193,7 +223,7 @@ public class Controls extends JPanel {
         topoOverlay.addActionListener(new ActionListener() {
 			@Override
 			public void actionPerformed(ActionEvent e) {
-				parent.setTopographicalOverlay(topoOverlay.isSelected());
+				chunky.setTopographicalOverlay(topoOverlay.isSelected());
 			}
 		});
         
@@ -202,7 +232,7 @@ public class Controls extends JPanel {
         deleteChunksBtn.addActionListener(new ActionListener() {
 			@Override
 			public void actionPerformed(ActionEvent arg0) {
-				parent.deleteSelectedChunks();
+				chunky.deleteSelectedChunks();
 			}
 		});
         
@@ -211,7 +241,7 @@ public class Controls extends JPanel {
         clearSelectionBtn.addActionListener(new ActionListener() {
 			@Override
 			public void actionPerformed(ActionEvent arg0) {
-				parent.clearSelectedChunks();
+				chunky.clearSelectedChunks();
 				clearSelectionBtn.setEnabled(false);
 				deleteChunksBtn.setEnabled(false);
 			}
@@ -220,15 +250,14 @@ public class Controls extends JPanel {
         aboutLabel.setText(Messages.getString("Controls.AboutText")); //$NON-NLS-1$
         aboutLabel.setEnabled(false);
         
-        GroupLayout layout = new GroupLayout(this);
-        setLayout(layout);
+        GroupLayout layout = new GroupLayout(viewPanel);
+        viewPanel.setLayout(layout);
         layout.setHorizontalGroup(
             layout.createParallelGroup(GroupLayout.Alignment.LEADING)
             .addGroup(layout.createSequentialGroup()
                 .addContainerGap()
                 .addGroup(layout.createParallelGroup(GroupLayout.Alignment.LEADING)
-                    .addComponent(minimap, GroupLayout.DEFAULT_SIZE, GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
-                    .addComponent(jSeparator1, GroupLayout.DEFAULT_SIZE, 237, Short.MAX_VALUE)
+                	.addComponent(jSeparator1, GroupLayout.DEFAULT_SIZE, 237, Short.MAX_VALUE)
                     .addComponent(jSeparator2, GroupLayout.DEFAULT_SIZE, 237, Short.MAX_VALUE)
                     .addComponent(aboutLabel, GroupLayout.DEFAULT_SIZE, 237, Short.MAX_VALUE)
                     .addComponent(progressPanel, GroupLayout.DEFAULT_SIZE, 237, Short.MAX_VALUE)
@@ -250,7 +279,6 @@ public class Controls extends JPanel {
                             .addComponent(scaleLabel, GroupLayout.Alignment.LEADING, GroupLayout.DEFAULT_SIZE, GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
                         .addPreferredGap(LayoutStyle.ComponentPlacement.RELATED)
                         .addComponent(scaleSlider, GroupLayout.DEFAULT_SIZE, 202, Short.MAX_VALUE))
-                    .addComponent(loaderingBtn, GroupLayout.DEFAULT_SIZE, 237, Short.MAX_VALUE)
                     .addComponent(deleteChunksBtn, GroupLayout.DEFAULT_SIZE, 237, Short.MAX_VALUE)
                     .addComponent(clearSelectionBtn, GroupLayout.DEFAULT_SIZE, 237, Short.MAX_VALUE)
                     .addGroup(layout.createSequentialGroup()
@@ -265,9 +293,7 @@ public class Controls extends JPanel {
             layout.createParallelGroup(GroupLayout.Alignment.LEADING)
             .addGroup(layout.createSequentialGroup()
                 .addContainerGap()
-                .addComponent(minimap, GroupLayout.PREFERRED_SIZE, GroupLayout.DEFAULT_SIZE, GroupLayout.PREFERRED_SIZE)
                 .addPreferredGap(LayoutStyle.ComponentPlacement.UNRELATED)
-                .addComponent(loaderingBtn, GroupLayout.PREFERRED_SIZE, 33, GroupLayout.PREFERRED_SIZE)
                 .addGap(18, 18, 18)
                 .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
                 		.addComponent(viewLabel)
@@ -312,7 +338,7 @@ public class Controls extends JPanel {
                 .addContainerGap(10, 10))
         );
 	}
-	
+
 	public void setLayer(int layer) {
 		layerField.setText(""+layer); 
 		layerSlider.setValue(layer);
