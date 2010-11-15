@@ -492,13 +492,37 @@ public class Chunky extends Canvas {
 			return new File(home, ".minecraft/saves/"); 
 		}
     }
+	
+	public Color getHighlightColor() {
+		return world.getHighlightColor();
+	}
+	
+	public BlockType getHighlightBlockType() {
+		return world.getHighlightBlockType();
+	}
 
 	public void setHighlightEnable(boolean value) {
 		world.setHighlightEnabled(value);
+		rbuff.flushCache();
+		refresh();
+	}
+	
+	public boolean isHighlightEnabled() {
+		return world.isHighlightEnabled();
 	}
 
 	public void setHighlightID(BlockType hlBlockType) {
 		world.setHighlightID(hlBlockType);
+		// TODO: make change sensitive
+		rbuff.flushCache();
+		refresh();
+	}
+
+	public void setHighlightColor(Color newColor) {
+		world.setHighlightColor(newColor);
+		// TODO: make change sensitive
+		rbuff.flushCache();
+		refresh();
 	}
 
 }

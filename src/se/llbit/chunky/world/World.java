@@ -81,7 +81,7 @@ public class World {
 	private Image transparentFace;
 	private boolean highlightEnabled;
 	private BlockType hlType = BlockType.cobblestone;
-	private Color highlightColor = Color.red;
+	private Color hlColor = Color.red;
 
 	public World() {
 		loadBitmaps();
@@ -178,7 +178,7 @@ public class World {
 				Chunk chunk = getChunk(pos);
 				if (!rbuff.isBuffered(pos) && renderer.render(chunk, rbuff, cx, cz)) {
 					if (highlightEnabled && renderer == Chunk.layerRenderer)
-						chunk.renderHighlight(rbuff, cx, cz, hlType, highlightColor);
+						chunk.renderHighlight(rbuff, cx, cz, hlType, hlColor);
 					rbuff.addVisible(pos);
 					renderedChunks.add(pos);
 				}
@@ -570,15 +570,31 @@ public class World {
 	/**
 	 * @return a copy of the selection set
 	 */
-	public Set<ChunkPosition> getSelection() {
+	public synchronized Set<ChunkPosition> getSelection() {
 		return new HashSet<ChunkPosition>(selected);
 	}
 
-	public void setHighlightEnabled(boolean value) {
+	public synchronized void setHighlightEnabled(boolean value) {
 		highlightEnabled = value;
 	}
 
-	public void setHighlightID(BlockType bt) {
+	public synchronized void setHighlightID(BlockType bt) {
 		hlType = bt;
+	}
+
+	public synchronized void setHighlightColor(Color newColor) {
+		hlColor = newColor;
+	}
+	
+	public synchronized boolean isHighlightEnabled() {
+		return highlightEnabled;
+	}
+
+	public synchronized BlockType getHighlightBlockType() {
+		return hlType;
+	}
+
+	public synchronized Color getHighlightColor() {
+		return hlColor;
 	}
 }

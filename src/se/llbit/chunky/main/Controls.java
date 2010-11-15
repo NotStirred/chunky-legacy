@@ -68,6 +68,7 @@ public class Controls extends JPanel {
 	private JCheckBox topoOverlay;
 	private ProgressPanel progressPanel;
 	private Minimap minimap;
+	private JColorChooser colorChooser;
 	
 	public Controls(Chunky chunky, Minimap minimap) {
 		this.chunky = chunky;
@@ -151,14 +152,20 @@ public class Controls extends JPanel {
 		 * This thing really stretches the GUI out a bit. Might have to put it
 		 * in a dialog after all :(
 		 */
-		JColorChooser colorChooser = new JColorChooser(Color.red);
-		JCheckBox enableHighlight = new JCheckBox();
-		JComboBox blockTypeBox = new JComboBox();// BLAWK TYPE BAWKS
+		colorChooser = new JColorChooser(chunky.getHighlightColor());
 		
 		colorChooser.setPreviewPanel(new JPanel());
+		colorChooser.getSelectionModel().addChangeListener(new ChangeListener() {
+			@Override
+			public void stateChanged(ChangeEvent arg0) {
+				Color newColor = colorChooser.getColor();
+				chunky.setHighlightColor(newColor);
+			}
+		});
 		
+		JCheckBox enableHighlight = new JCheckBox();
 		enableHighlight.setText("Enable Highlight");
-		enableHighlight.setSelected(false);
+		enableHighlight.setSelected(chunky.isHighlightEnabled());
 		enableHighlight.addActionListener(new ActionListener() {
 			@Override
 			public void actionPerformed(ActionEvent e) {
@@ -167,24 +174,18 @@ public class Controls extends JPanel {
 			}
 		});
 		
-		blockTypeBox.addItem(BlockType.air);
-		blockTypeBox.addItem(BlockType.stone);
-		blockTypeBox.addItem(BlockType.grass);
-		blockTypeBox.addItem(BlockType.dirt);
-		blockTypeBox.addItem(BlockType.cobblestone);
-		blockTypeBox.addItem(BlockType.wood);
-		blockTypeBox.addItem(BlockType.sapling);
-		blockTypeBox.addItem(BlockType.bedrock);
-		blockTypeBox.addItem(BlockType.water);
-		blockTypeBox.addItem(BlockType.lava);
-		blockTypeBox.addItem(BlockType.sand);
-		blockTypeBox.addItem(BlockType.gravel);
-		blockTypeBox.addItem(BlockType.goldOre);
-		blockTypeBox.addItem(BlockType.ironOre);
-		blockTypeBox.addItem(BlockType.coalOre);
-		blockTypeBox.addItem(BlockType.diamondOre);
-		blockTypeBox.addItem(BlockType.soil);
-		blockTypeBox.addItem(BlockType.mobSpawner);
+		BlockType[] highlightBlocks = new BlockType[] {
+				BlockType.air,
+				BlockType.stone,
+				BlockType.cobblestone,
+				BlockType.ironOre,
+				BlockType.coalOre,
+				BlockType.redstoneOre,
+				BlockType.diamondOre,
+				BlockType.goldOre
+			};
+		JComboBox blockTypeBox = new JComboBox(highlightBlocks);// BLAWK TYPE BAWKS
+		blockTypeBox.setSelectedItem(chunky.getHighlightBlockType());
 		blockTypeBox.addActionListener(new ActionListener() {
 			@Override
 			public void actionPerformed(ActionEvent e) {
