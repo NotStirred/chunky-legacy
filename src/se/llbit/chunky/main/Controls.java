@@ -80,7 +80,7 @@ public class Controls extends JPanel {
         JLabel dimLabel = new JLabel();
         topoOverlay = new JCheckBox();
         
-        progressPanel = new ProgressPanel();
+        progressPanel = new ProgressPanel(chunky.frame);
         
         ButtonGroup buttonGroup2 = new ButtonGroup();
         JRadioButton earthBtn = new JRadioButton();

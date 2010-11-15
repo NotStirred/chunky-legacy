@@ -79,6 +79,7 @@ public class Chunky extends Canvas {
 	private RenderBuffer rbuff = new RenderBuffer();
 
 	public Chunky() {
+		frame = new JFrame(Messages.getString("Chunky.appname")+" "+Messages.getString("Chunky.versionstring")); //$NON-NLS-1$ //$NON-NLS-2$ //$NON-NLS-3$
 		minimap = new Minimap();
 		controls = new Controls(this, minimap);
 		setMinimumSize(new Dimension(10, 10));
@@ -110,8 +111,6 @@ public class Chunky extends Canvas {
 	}
 	
 	private void setupFrame() {
-		frame = new JFrame(Messages.getString("Chunky.appname")+" "+Messages.getString("Chunky.versionstring")); //$NON-NLS-1$ //$NON-NLS-2$ //$NON-NLS-3$
-		
         GroupLayout layout = new GroupLayout(frame.getContentPane());
         frame.getContentPane().setLayout(layout);
         layout.setHorizontalGroup(

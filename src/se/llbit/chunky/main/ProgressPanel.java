@@ -18,6 +18,8 @@
 package se.llbit.chunky.main;
 
 import java.awt.BorderLayout;
+import java.awt.Color;
+import java.awt.Container;
 import java.awt.Cursor;
 import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
@@ -42,13 +44,16 @@ public class ProgressPanel extends JPanel {
 	private JButton cancelBtn;
 	private boolean interrupted = false;
 	private boolean busy = false;
+	private Container window;
 
-	public ProgressPanel() {
+	public ProgressPanel(Container parent) {
+		this.window = parent;
 		initComponents();
 	}
 
 	private void initComponents() {
 		border = BorderFactory.createTitledBorder("Job progress:");
+		border.setTitleColor(Color.gray);
 	    setBorder(border);
 	    
 		progress = new JProgressBar(0, 1);
@@ -82,19 +87,22 @@ public class ProgressPanel extends JPanel {
 		interrupted = false;
 		busy = true;
 		border.setTitle(jobName);
+		setBorder(border);
 		progress.setMinimum(0);
 		progress.setMaximum(size);
 		cancelBtn.setEnabled(true);
-		setCursor(Cursor.getPredefinedCursor(Cursor.WAIT_CURSOR));
+		repaint();
+		window.setCursor(Cursor.getPredefinedCursor(Cursor.WAIT_CURSOR));
 	}
 
 	public void finishJob() {
 		busy = false;
-		setCursor(Cursor.getPredefinedCursor(Cursor.DEFAULT_CURSOR));
 		border.setTitle("Job progress:");
 		progress.setValue(progress.getMaximum());
 		progress.setEnabled(false);
 		cancelBtn.setEnabled(false);
+		repaint();
+		window.setCursor(Cursor.getPredefinedCursor(Cursor.DEFAULT_CURSOR));
 	}
 
 	public boolean isBusy() {
