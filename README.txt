@@ -3,4 +3,10 @@ At first when you try to compile Chunky you may find that a package is missing (
 
 All specifications for the NBT classes are included in the spec/ directory.
 
-Have fun!
+You can run the build script in Eclipse, if you have a project with project root same as the branch root, by right-clicking the build.xml file in Eclipse then selecting Run As... -> Ant Build. After the build script has been run you must refresh your workspace - Eclipse will then load the newly generated classes in se.llbit.nbt!
+
+On a Linux machine with Apache ANT installed, just open a terminal and navigate to the branch root then run the command $ ant
+
+Ask questions at http://www.minecraftforum.net/viewtopic.php?f=25&t=68214 or email me.
+
+Happy Hacking!
