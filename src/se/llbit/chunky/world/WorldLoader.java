@@ -17,6 +17,12 @@
  */
 package se.llbit.chunky.world;
 
+/**
+ * World loader continually listens on the loadQueue of a World class.
+ * 
+ * @author Jesper
+ *
+ */
 public class WorldLoader extends Thread {
 
 	private World world;

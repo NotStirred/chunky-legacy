@@ -44,6 +44,12 @@ import javax.swing.LayoutStyle;
 
 import se.llbit.chunky.world.World;
 
+/**
+ * This class is a bit messy and should be split into a monitor/viewer/controller.
+ * 
+ * @author Jesper
+ *
+ */
 @SuppressWarnings("serial")
 public class Chunky extends Canvas {
 	

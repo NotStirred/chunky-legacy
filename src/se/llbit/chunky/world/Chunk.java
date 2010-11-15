@@ -32,6 +32,14 @@ import se.llbit.chunky.quadtree.Quadtree;
 import se.llbit.nbt.AnyTag;
 import se.llbit.nbt.NamedTag;
 
+/**
+ * This class represents a loaded or not-yet-loaded chunk in the world.
+ * 
+ * If the chunk is not yet loaded the loadedLayer field is equal to -1.
+ * 
+ * @author Jesper
+ *
+ */
 public class Chunk {
 
 	public interface Renderer {

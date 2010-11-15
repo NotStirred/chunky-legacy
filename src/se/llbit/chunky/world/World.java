@@ -47,6 +47,13 @@ import se.llbit.nbt.ListTag;
 import se.llbit.nbt.NamedTag;
 import se.llbit.resources.ImageLoader;
 
+/**
+ * The World class contains information about the currently viewed
+ * layer and selected chunks. All rendering is done through the World class.
+ * 
+ * @author Jesper
+ *
+ */
 public class World {
 
 	private static final int DEFAULT_LAYER = 63;

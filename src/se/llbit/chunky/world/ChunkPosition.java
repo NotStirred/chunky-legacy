@@ -17,6 +17,14 @@
  */
 package se.llbit.chunky.world;
 
+/**
+ * A chunk position consists of two integer coordinates x and z.
+ * 
+ * The filename of a chunk is uniquely defined by it's position.
+ * 
+ * @author Jesper
+ *
+ */
 public class ChunkPosition {
 	public int x, z;
 	
@@ -41,10 +49,21 @@ public class ChunkPosition {
 		return new Integer(x+z).hashCode();
 	}
 
+	/**
+	 * Calculate the position-dependent part of a chunk's filename.
+	 * 
+	 * @return the position part of the filename for a chunk with the
+	 * 		same coordinates this chunk position describes
+	 */
 	public String getPosPathPart() {
 		return "/"+base32(mod64(x))+"/"+base32(mod64(z))+"/c."+base32(x)+"."+base32(z)+".dat";
 	}
 	
+	/**
+	 * 
+	 * @param x
+	 * @return x modulo 64 (positive)
+	 */
 	private static final int mod64(int x) {
 		x %= 64;
 		x += 64;

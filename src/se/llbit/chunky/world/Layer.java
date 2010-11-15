@@ -23,6 +23,12 @@ import java.awt.Graphics;
 import se.llbit.chunky.main.RenderBuffer;
 import se.llbit.chunky.quadtree.Quadtree;
 
+/**
+ * A layer describes the visible part of a chunk.
+ * 
+ * @author Jesper
+ *
+ */
 public class Layer {
 	
 	private byte[] blocks = null;
