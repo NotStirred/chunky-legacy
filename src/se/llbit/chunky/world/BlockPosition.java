@@ -17,6 +17,14 @@
  */
 package se.llbit.chunky.world;
 
+/**
+ * Block position, in double precision floating point coordinates.
+ * 
+ * This class was previously used in the RenderBuffer. Now it's just collecting dust.
+ * 
+ * @author Jesper
+ *
+ */
 public class BlockPosition {
 	public double x, z;
 	

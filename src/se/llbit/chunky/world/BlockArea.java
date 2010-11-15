@@ -17,6 +17,15 @@
  */
 package se.llbit.chunky.world;
 
+/**
+ * This is not really used right now. Saving it for potential later use.
+ * 
+ * This class describes an area of blocks in the world. These were
+ * used in a previous version of the RenderBuffer.
+ * 
+ * @author Jesper
+ *
+ */
 public class BlockArea {
 	
 	public double x0;

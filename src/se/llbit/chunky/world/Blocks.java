@@ -17,8 +17,21 @@
  */
 package se.llbit.chunky.world;
 
+/**
+ * This class describes all available blocks in Minecraft.
+ * 
+ * Most of the names are directly taken from the minecraft Wiki.
+ * I changed some to make them shorter.
+ * 
+ * 
+ * @author Jesper
+ *
+ */
 public class Blocks {
 	
+	/*
+	 * Block IDs
+	 */
 	public static final int BLOCK_AIR = 0x00;
 	public static final int BLOCK_STONE = 0x01;
 	public static final int BLOCK_GRASS = 0x02;
@@ -112,6 +125,9 @@ public class Blocks {
 	public static final int BLOCK_PORTAL = 0x5A;
 	public static final int BLOCK_JACK_O_LANTERN = 0x5B;
 	
+	/*
+	 * this maps the block IDs to coordinates in the terrain.png image
+	 */
 	public static final int[] terrainmap = new int[] {
 		/*	       0     1     2     3     4     5     6     7     8     9     A     B     C     D     E     F   */
 		/*0*/	  -1, 0x01, 0x00, 0x02, 0x10, 0x04, 0x0F, 0x11, 0xCD, 0xCD, 0xED, 0xED, 0x12, 0x13, 0x20, 0x21,
@@ -131,6 +147,9 @@ public class Blocks {
 		/*F*/	  -1,   -1,   -1,   -1,   -1,   -1,   -1,   -1,   -1,   -1,   -1,   -1,   -1,   -1,   -1,   -1
 	};
 	
+	/*
+	 * map block IDs to block names
+	 */
 	public static final String[] blocknames = new String[] {
 		/*	       0     1     2     3     4     5     6     7     8     9     A     B     C     D     E     F   */
 		/*0*/	"air", "stone",   "grass",   "dirt",   "cobblestone",   "wood",   "sapling",   "bedrock", "water", "still water",   "lava",   "still lava",   "sand",   "gravel",   "gold ore",   "iron ore",
@@ -260,35 +279,42 @@ public class Blocks {
 	 * @return true if the block is empty
 	 */
 	public static boolean isUnoccupied(byte block) {
-		return block == 0x00 //air
-			|| block == 0x06 //sapling
-			|| block == 0x25 //yellow flower
-			|| block == 0x26 //red rose
-			|| block == 0x27 //brown shroom
-			|| block == 0x28 //red shroom
-			|| block == 0x32 //torch
-			|| block == 0x33 //fire
-			|| block == 0x37 //redstone wire
-			|| block == 0x3B //wheat
-			|| block == 0x3F //signpost
-			|| block == 0x40 //wood door
-			|| block == 0x41 //ladder
-			|| block == 0x42 //cart track
-			|| block == 0x44 //wall sign
-			|| block == 0x45 //switch
-			|| block == 0x46 //stone pressure plate
-			|| block == 0x47 //iron door
-			|| block == 0x48 //wood pressure plate
-			|| block == 0x4B //redstone torch (off)
-			|| block == 0x4C //redstone torch (on)
-			|| block == 0x4D //stone button
-			|| block == 0x4E //snow
-			|| block == 0x53; //reed
+		return block == BLOCK_AIR
+			|| block == BLOCK_SAPLING
+			|| block == BLOCK_YELLOW_FLOWER
+			|| block == BLOCK_RED_FLOWER
+			|| block == BLOCK_BROWN_SHROOM
+			|| block == BLOCK_RED_SHROOM //flugsvamp
+			|| block == BLOCK_TORCH
+			|| block == BLOCK_FIRE
+			|| block == BLOCK_REDSTONE_WIRE
+			|| block == BLOCK_CROPS
+			|| block == BLOCK_SIGN_POST
+			|| block == BLOCK_WOODEN_DOOR
+			|| block == BLOCK_LADDER
+			|| block == BLOCK_MINECART_TRACK
+			|| block == BLOCK_WALL_SIGN
+			|| block == BLOCK_BUTTON
+			|| block == BLOCK_LEVER
+			|| block == BLOCK_STONE_PRESSURE_PLATE
+			|| block == BLOCK_IRON_DOOR
+			|| block == BLOCK_WOODEN_PRESSURE_PLATE
+			|| block == BLOCK_WOODEN_DOOR
+			|| block == BLOCK_REDSTONE_TORCH_OFF
+			|| block == BLOCK_REDSTONE_TORCH
+			|| block == BLOCK_SNOW
+			|| block == BLOCK_REED;
 	}
 
+	/**
+	 * Does the given block ID represent a water block?
+	 * 
+	 * @param block the id of potential water block
+	 * @return true if it was a water ID
+	 */
 	public static boolean isWater(byte block) {
-		return block == 0x08 //water
-			|| block == 0x09; //still water
+		return block == BLOCK_WATER
+			|| block == BLOCK_WATER_STILL;
 	}
 
 	public static boolean isSnowCovered(byte[] blocks, int x, int y, int z) {
