@@ -27,6 +27,12 @@ import java.io.File;
 import javax.swing.JDialog;
 import javax.swing.JFileChooser;
 
+/**
+ * A world selection dialog box.
+ * 
+ * @author Jesper
+ *
+ */
 @SuppressWarnings("serial")
 public class WorldSelector extends JDialog {
 	

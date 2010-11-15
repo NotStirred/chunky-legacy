@@ -1,0 +1,97 @@
+/**
+ * Copyright (c) 2010 Jesper Öqvist <jesper@llbit.se>
+ *
+ * This file is part of Chunky.
+ *
+ * Chunky is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation, either version 3 of the License, or
+ * (at your option) any later version.
+ *
+ * Chunky is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ * GNU General Public License for more details.
+ * You should have received a copy of the GNU General Public License
+ * along with Chunky.  If not, see <http://www.gnu.org/licenses/>.
+ */
+package se.llbit.chunky.main;
+
+import java.awt.BorderLayout;
+import java.awt.Cursor;
+import java.awt.Dimension;
+import java.awt.event.ActionEvent;
+import java.awt.event.ActionListener;
+
+import javax.swing.BorderFactory;
+import javax.swing.JButton;
+import javax.swing.JPanel;
+import javax.swing.JProgressBar;
+import javax.swing.border.TitledBorder;
+
+/**
+ * A dialog box which displays a progress bar.
+ * 
+ * @author Jesper
+ *
+ */
+@SuppressWarnings("serial")
+public class ProgressPanel extends JPanel {
+	
+	private JProgressBar progress;
+	private TitledBorder border;
+	private JButton cancelBtn;
+	private boolean interrupted = false;
+
+	public ProgressPanel() {
+		initComponents();
+	}
+
+	private void initComponents() {
+		border = BorderFactory.createTitledBorder("Job progress:");
+	    setBorder(border);
+	    
+		progress = new JProgressBar(0, 1);
+		progress.setValue(1);
+		progress.setEnabled(false);
+		
+	    cancelBtn = new JButton();
+	    cancelBtn.setText("Cancel");
+	    cancelBtn.setEnabled(false);
+	    cancelBtn.addActionListener(new ActionListener() {
+			@Override
+			public void actionPerformed(ActionEvent arg0) {
+				interrupted = true;
+			}
+		});
+	    
+	    setLayout(new BorderLayout());
+		add(progress, BorderLayout.NORTH);
+		add(cancelBtn, BorderLayout.SOUTH);
+	}
+	
+	public boolean isInterrupted() {
+		return interrupted;
+	}
+
+	public void setValue(int value) {
+		progress.setValue(value);
+	}
+
+	public void setJob(String jobName, int size) {
+		interrupted = false;
+		border.setTitle(jobName);
+		progress.setMinimum(0);
+		progress.setMaximum(size);
+		cancelBtn.setEnabled(true);
+		setCursor(Cursor.getPredefinedCursor(Cursor.WAIT_CURSOR));
+	}
+
+	public void finishJob() {
+		setCursor(Cursor.getPredefinedCursor(Cursor.DEFAULT_CURSOR));
+		border.setTitle("Job progress:");
+		progress.setValue(progress.getMaximum());
+		progress.setEnabled(false);
+		cancelBtn.setEnabled(false);
+	}
+}

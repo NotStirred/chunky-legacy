@@ -1,2 +1,2 @@
-java -Xms512m -Xmx2048m -jar Chunky.jar
+java -Xms512m -Xmx2024m -jar Chunky.jar
 pause

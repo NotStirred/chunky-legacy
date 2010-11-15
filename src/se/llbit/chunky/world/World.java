@@ -37,7 +37,10 @@ import java.util.List;
 import java.util.Set;
 import java.util.zip.GZIPInputStream;
 
+import javax.swing.JFrame;
+
 import se.llbit.chunky.main.Chunky;
+import se.llbit.chunky.main.ProgressPanel;
 import se.llbit.chunky.main.RenderBuffer;
 import se.llbit.chunky.quadtree.Quadtree;
 import se.llbit.nbt.AnyTag;
@@ -337,7 +340,7 @@ public class World {
 		return loadQueue.remove(0);
 	}
 
-	private synchronized Chunk getChunk(ChunkPosition pos) {
+	public synchronized Chunk getChunk(ChunkPosition pos) {
 		if (map.containsKey(pos))
 			return map.get(pos);
 		return loadChunk(pos);
@@ -473,18 +476,20 @@ public class World {
 		}
 	}
 
-	public synchronized void deleteSelected() {
+	/**
+	 * Delete the selected chunks and display a progress
+	 * dialog which indicates the job progress.
+	 * 
+	 * @param parentFrame the parent frame for the progress dialog
+	 */
+	public synchronized void deleteSelected(ProgressPanel progress) {
 		if (!selected.isEmpty()) {
-			for (ChunkPosition pos : selected) {
-				if (map.containsKey(pos))
-					map.get(pos).delete(getDataPath());
-			}
-			selected.clear();
-			setUpdated();
+			DeleteChunksJob job = new DeleteChunksJob(this, progress);
+			job.start();
 		}
 	}
 
-	private synchronized String getDataPath() {
+	public synchronized String getDataPath() {
 		return currentDimension == 0 ? worldPath : worldPath+"/DIM"+currentDimension;
 	}
 
@@ -550,5 +555,12 @@ public class World {
 
 	public synchronized void setTopographicalOverlay(boolean value) {
 		topoOverlay = value;
+	}
+
+	/**
+	 * @return a copy of the selection set
+	 */
+	public Set<ChunkPosition> getSelection() {
+		return new HashSet<ChunkPosition>(selected);
 	}
 }

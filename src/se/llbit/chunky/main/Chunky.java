@@ -448,7 +448,7 @@ public class Chunky extends Canvas {
 				options,
 				options[0]);
 		if (n == 1) {
-			world.deleteSelected();
+			world.deleteSelected(controls.getProgressPanel());
 		}
 	}
 

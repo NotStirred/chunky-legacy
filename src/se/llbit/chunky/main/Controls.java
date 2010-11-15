@@ -51,6 +51,7 @@ public class Controls extends JPanel {
 	private ImageIcon faceIcon;
 	private JButton clearSelectionBtn;
 	private JCheckBox topoOverlay;
+	private ProgressPanel progressPanel;
 	
 	public Controls(Chunky chunky, Minimap minimap) {
 		parent = chunky;
@@ -78,6 +79,8 @@ public class Controls extends JPanel {
         JLabel aboutLabel = new JLabel();
         JLabel dimLabel = new JLabel();
         topoOverlay = new JCheckBox();
+        
+        progressPanel = new ProgressPanel();
         
         ButtonGroup buttonGroup2 = new ButtonGroup();
         JRadioButton earthBtn = new JRadioButton();
@@ -228,6 +231,7 @@ public class Controls extends JPanel {
                     .addComponent(jSeparator1, GroupLayout.DEFAULT_SIZE, 237, Short.MAX_VALUE)
                     .addComponent(jSeparator2, GroupLayout.DEFAULT_SIZE, 237, Short.MAX_VALUE)
                     .addComponent(aboutLabel, GroupLayout.DEFAULT_SIZE, 237, Short.MAX_VALUE)
+                    .addComponent(progressPanel, GroupLayout.DEFAULT_SIZE, 237, Short.MAX_VALUE)
                     .addGroup(layout.createSequentialGroup()
                     		.addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
                     				.addComponent(viewLabel)
@@ -302,6 +306,8 @@ public class Controls extends JPanel {
                 .addComponent(deleteChunksBtn, GroupLayout.PREFERRED_SIZE, 33, GroupLayout.PREFERRED_SIZE)
                 .addComponent(clearSelectionBtn, GroupLayout.PREFERRED_SIZE, 33, GroupLayout.PREFERRED_SIZE)
                 .addPreferredGap(LayoutStyle.ComponentPlacement.RELATED, 18, Short.MAX_VALUE)
+                .addComponent(progressPanel, GroupLayout.PREFERRED_SIZE, GroupLayout.PREFERRED_SIZE, GroupLayout.PREFERRED_SIZE)
+                .addPreferredGap(LayoutStyle.ComponentPlacement.RELATED, 18, Short.MAX_VALUE)
                 .addComponent(aboutLabel)
                 .addContainerGap(10, 10))
         );
@@ -332,5 +338,9 @@ public class Controls extends JPanel {
 			layerSlider.setLabelTable(null);
 			layerSlider.setPaintLabels(false);
 		}
+	}
+
+	public ProgressPanel getProgressPanel() {
+		return progressPanel;
 	}
 }
