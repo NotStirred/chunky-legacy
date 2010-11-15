@@ -17,7 +17,6 @@
  */
 package se.llbit.chunky.main;
 
-import java.awt.BorderLayout;
 import java.awt.Dimension;
 import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
@@ -77,109 +76,129 @@ public class Controls extends JPanel {
 		JComponent highlightPanel = new JPanel();
 		
 		JComponent editPanel = new JPanel();
+		initEditPanel(editPanel);
 		
 		tabbedPane.addTab("View", viewPanel);
-		tabbedPane.addTab("Highlight", highlightPanel);
 		tabbedPane.addTab("Edit", editPanel);
+		tabbedPane.addTab("Highlight", highlightPanel);
 		
 		JButton loaderingBtn = new JButton();
 		loaderingBtn.setText(Messages.getString("Controls.SelectWorld_lbl")); //$NON-NLS-1$
-        loaderingBtn.addActionListener(new ActionListener() {
+		loaderingBtn.addActionListener(new ActionListener() {
 			@Override
 			public void actionPerformed(ActionEvent arg0) {
 				new WorldSelector(chunky);
 			}
 		});
 		
-		setLayout(new BorderLayout());
-		add(minimap, BorderLayout.NORTH);
-		add(loaderingBtn);
-		add(tabbedPane, BorderLayout.SOUTH);
+		JLabel aboutLabel = new JLabel();
+		aboutLabel.setText(Messages.getString("Controls.AboutText")); //$NON-NLS-1$
+		aboutLabel.setEnabled(false);
+		
+		GroupLayout layout = new GroupLayout(this);
+		setLayout(layout);
+		layout.setHorizontalGroup(
+				layout.createParallelGroup(GroupLayout.Alignment.LEADING)
+				.addGroup(layout.createSequentialGroup()
+					.addContainerGap()
+					.addGroup(layout.createParallelGroup(GroupLayout.Alignment.LEADING)
+						.addComponent(minimap, GroupLayout.DEFAULT_SIZE, 237, Short.MAX_VALUE)
+						.addComponent(loaderingBtn, GroupLayout.DEFAULT_SIZE, 237, Short.MAX_VALUE)
+						.addComponent(tabbedPane, GroupLayout.DEFAULT_SIZE, 237, Short.MAX_VALUE)
+						.addComponent(aboutLabel, GroupLayout.DEFAULT_SIZE, 237, Short.MAX_VALUE))
+					.addContainerGap())
+			);
+			layout.setVerticalGroup(
+				layout.createParallelGroup(GroupLayout.Alignment.LEADING)
+				.addGroup(layout.createSequentialGroup()
+					.addContainerGap()
+					.addComponent(minimap, GroupLayout.PREFERRED_SIZE, GroupLayout.PREFERRED_SIZE, GroupLayout.PREFERRED_SIZE)
+					.addComponent(loaderingBtn, GroupLayout.PREFERRED_SIZE, 33, GroupLayout.PREFERRED_SIZE)
+					.addPreferredGap(LayoutStyle.ComponentPlacement.RELATED, 18, Short.MAX_VALUE)
+					.addComponent(tabbedPane, GroupLayout.PREFERRED_SIZE, GroupLayout.PREFERRED_SIZE, Short.MAX_VALUE)
+					.addPreferredGap(LayoutStyle.ComponentPlacement.RELATED, 18, Short.MAX_VALUE)
+					.addComponent(aboutLabel, GroupLayout.PREFERRED_SIZE, GroupLayout.PREFERRED_SIZE, GroupLayout.PREFERRED_SIZE)
+					.addContainerGap(10, 10))
+			);
 	}
 
 	private void initViewPanel(JComponent viewPanel) {
 		
 		ButtonGroup buttonGroup1 = new ButtonGroup();
-        deleteChunksBtn = new JButton();
-        clearSelectionBtn = new JButton();
-        JLabel viewLabel = new JLabel();
-        JRadioButton layerModeBtn = new JRadioButton();
-        JRadioButton surfaceModeBtn = new JRadioButton();
-        JRadioButton caveModeBtn = new JRadioButton();
-        JSeparator jSeparator1 = new JSeparator();
-        JSeparator jSeparator2 = new JSeparator();
-        JLabel scaleLabel = new JLabel();
-        scaleField = new JFormattedTextField(NumberFormat.getInstance());
-        scaleSlider = new JSlider(1, 16);
-        JLabel layerLabel = new JLabel();
-        layerField = new JFormattedTextField(NumberFormat.getInstance());
-        layerSlider = new JSlider(0, 128);
-        JLabel aboutLabel = new JLabel();
-        JLabel dimLabel = new JLabel();
-        topoOverlay = new JCheckBox();
-        
-        progressPanel = new ProgressPanel(chunky.frame);
-        
-        ButtonGroup buttonGroup2 = new ButtonGroup();
-        JRadioButton earthBtn = new JRadioButton();
-        JRadioButton netherBtn = new JRadioButton();
-        
-        dimLabel.setText(Messages.getString("Controls.Dimension_lbl")); //$NON-NLS-1$
-        
-        buttonGroup2.add(earthBtn);
-        earthBtn.setText(Messages.getString("Controls.Earth_lbl")); //$NON-NLS-1$
-        earthBtn.setSelected(true);
-        earthBtn.addActionListener(new ActionListener() {
+		JLabel viewLabel = new JLabel();
+		JRadioButton layerModeBtn = new JRadioButton();
+		JRadioButton surfaceModeBtn = new JRadioButton();
+		JRadioButton caveModeBtn = new JRadioButton();
+		JSeparator jSeparator1 = new JSeparator();
+		JLabel scaleLabel = new JLabel();
+		scaleField = new JFormattedTextField(NumberFormat.getInstance());
+		scaleSlider = new JSlider(1, 16);
+		JLabel layerLabel = new JLabel();
+		layerField = new JFormattedTextField(NumberFormat.getInstance());
+		layerSlider = new JSlider(0, 128);
+		JLabel dimLabel = new JLabel();
+		topoOverlay = new JCheckBox();
+		
+		ButtonGroup buttonGroup2 = new ButtonGroup();
+		JRadioButton earthBtn = new JRadioButton();
+		JRadioButton netherBtn = new JRadioButton();
+		
+		dimLabel.setText(Messages.getString("Controls.Dimension_lbl")); //$NON-NLS-1$
+		
+		buttonGroup2.add(earthBtn);
+		earthBtn.setText(Messages.getString("Controls.Earth_lbl")); //$NON-NLS-1$
+		earthBtn.setSelected(true);
+		earthBtn.addActionListener(new ActionListener() {
 			@Override
 			public void actionPerformed(ActionEvent arg0) {
 				chunky.setDimension(0);
 			}
 		});
-        
-        buttonGroup2.add(netherBtn);
-        netherBtn.setText(Messages.getString("Controls.Nether_lbl")); //$NON-NLS-1$
-        netherBtn.addActionListener(new ActionListener() {
+		
+		buttonGroup2.add(netherBtn);
+		netherBtn.setText(Messages.getString("Controls.Nether_lbl")); //$NON-NLS-1$
+		netherBtn.addActionListener(new ActionListener() {
 			@Override
 			public void actionPerformed(ActionEvent arg0) {
 				chunky.setDimension(-1);
 			}
 		});
 
-        viewLabel.setText(Messages.getString("Controls.ViewMode_lbl")); //$NON-NLS-1$
+		viewLabel.setText(Messages.getString("Controls.ViewMode_lbl")); //$NON-NLS-1$
 
-        buttonGroup1.add(layerModeBtn);
-        layerModeBtn.setText(Messages.getString("Controls.LayerMode_lbl")); //$NON-NLS-1$
-        layerModeBtn.setSelected(true);
-        layerModeBtn.addActionListener(new ActionListener() {
+		buttonGroup1.add(layerModeBtn);
+		layerModeBtn.setText(Messages.getString("Controls.LayerMode_lbl")); //$NON-NLS-1$
+		layerModeBtn.setSelected(true);
+		layerModeBtn.addActionListener(new ActionListener() {
 			@Override
 			public void actionPerformed(ActionEvent arg0) {
 				chunky.setMode(Chunky.RENDER_LAYER);
 			}
 		});
 
-        buttonGroup1.add(surfaceModeBtn);
-        surfaceModeBtn.setText(Messages.getString("Controls.SurfaceMode_lbl")); //$NON-NLS-1$
-        surfaceModeBtn.addActionListener(new ActionListener() {
+		buttonGroup1.add(surfaceModeBtn);
+		surfaceModeBtn.setText(Messages.getString("Controls.SurfaceMode_lbl")); //$NON-NLS-1$
+		surfaceModeBtn.addActionListener(new ActionListener() {
 			@Override
 			public void actionPerformed(ActionEvent arg0) {
 				chunky.setMode(Chunky.RENDER_SURFACE);
 			}
 		});
 
-        buttonGroup1.add(caveModeBtn);
-        caveModeBtn.setText(Messages.getString("Controls.CaveMode_lbl")); //$NON-NLS-1$
-        caveModeBtn.addActionListener(new ActionListener() {
+		buttonGroup1.add(caveModeBtn);
+		caveModeBtn.setText(Messages.getString("Controls.CaveMode_lbl")); //$NON-NLS-1$
+		caveModeBtn.addActionListener(new ActionListener() {
 			@Override
 			public void actionPerformed(ActionEvent arg0) {
 				chunky.setMode(Chunky.RENDER_CAVES);
 			}
 		});
-        
+		
 
-        scaleLabel.setText(Messages.getString("Controls.Scale_lbl")); //$NON-NLS-1$
+		scaleLabel.setText(Messages.getString("Controls.Scale_lbl")); //$NON-NLS-1$
 
-        scaleField.setText(""+chunky.getScale()); 
-        scaleField.addActionListener(new ActionListener() {
+		scaleField.setText(""+chunky.getScale()); 
+		scaleField.addActionListener(new ActionListener() {
 			@Override
 			public void actionPerformed(ActionEvent e) {
 				String text = scaleField.getText();
@@ -187,8 +206,8 @@ public class Controls extends JPanel {
 				setScale(chunky.getScale());
 			}
 		});
-        
-        scaleSlider.addChangeListener(new ChangeListener() {
+		
+		scaleSlider.addChangeListener(new ChangeListener() {
 			@Override
 			public void stateChanged(ChangeEvent e) {
 				JSlider source = (JSlider) e.getSource();
@@ -197,10 +216,10 @@ public class Controls extends JPanel {
 			}
 		});
 
-        layerLabel.setText(Messages.getString("Controls.Layer_lbl")); //$NON-NLS-1$
+		layerLabel.setText(Messages.getString("Controls.Layer_lbl")); //$NON-NLS-1$
 
-        layerField.setText(""+chunky.getLayer()); 
-        layerField.addActionListener(new ActionListener() {
+		layerField.setText(""+chunky.getLayer()); 
+		layerField.addActionListener(new ActionListener() {
 			@Override
 			public void actionPerformed(ActionEvent e) {
 				String text = layerField.getText();
@@ -208,8 +227,8 @@ public class Controls extends JPanel {
 				setLayer(chunky.getLayer());
 			}
 		});
-        
-        layerSlider.addChangeListener(new ChangeListener() {
+		
+		layerSlider.addChangeListener(new ChangeListener() {
 			@Override
 			public void stateChanged(ChangeEvent e) {
 				JSlider source = (JSlider) e.getSource();
@@ -217,28 +236,107 @@ public class Controls extends JPanel {
 				setLayer(chunky.getLayer());
 			}
 		});
-        
-        topoOverlay.setText(Messages.getString("Controls.TopoOverlay_lbl")); //$NON-NLS-1$
-        topoOverlay.setSelected(false);
-        topoOverlay.addActionListener(new ActionListener() {
+		
+		topoOverlay.setText(Messages.getString("Controls.TopoOverlay_lbl")); //$NON-NLS-1$
+		topoOverlay.setSelected(false);
+		topoOverlay.addActionListener(new ActionListener() {
 			@Override
 			public void actionPerformed(ActionEvent e) {
 				chunky.setTopographicalOverlay(topoOverlay.isSelected());
 			}
 		});
-        
-        deleteChunksBtn.setText(Messages.getString("Controls.DeleteSelected_lbl")); //$NON-NLS-1$
-        deleteChunksBtn.setEnabled(false);
-        deleteChunksBtn.addActionListener(new ActionListener() {
+		
+		GroupLayout layout = new GroupLayout(viewPanel);
+		viewPanel.setLayout(layout);
+		layout.setHorizontalGroup(
+			layout.createParallelGroup(GroupLayout.Alignment.LEADING)
+			.addGroup(layout.createSequentialGroup()
+				.addContainerGap()
+				.addGroup(layout.createParallelGroup(GroupLayout.Alignment.LEADING)
+					.addComponent(jSeparator1, GroupLayout.DEFAULT_SIZE, 237, Short.MAX_VALUE)
+					.addGroup(layout.createSequentialGroup()
+							.addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+									.addComponent(viewLabel)
+									.addComponent(layerModeBtn)
+									.addComponent(surfaceModeBtn)
+									.addComponent(caveModeBtn)
+									.addComponent(topoOverlay))
+							.addGap(18)
+							.addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+									.addComponent(dimLabel)
+									.addComponent(earthBtn)
+									.addComponent(netherBtn)))
+					.addGroup(layout.createSequentialGroup()
+						.addGroup(layout.createParallelGroup(GroupLayout.Alignment.TRAILING, false)
+							.addComponent(scaleField, GroupLayout.Alignment.LEADING, 0, 0, Short.MAX_VALUE)
+							.addComponent(scaleLabel, GroupLayout.Alignment.LEADING, GroupLayout.DEFAULT_SIZE, GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
+						.addPreferredGap(LayoutStyle.ComponentPlacement.RELATED)
+						.addComponent(scaleSlider, GroupLayout.DEFAULT_SIZE, 202, Short.MAX_VALUE))
+					.addGroup(layout.createSequentialGroup()
+						.addGroup(layout.createParallelGroup(GroupLayout.Alignment.TRAILING, false)
+							.addComponent(layerField, GroupLayout.Alignment.LEADING, 0, 0, Short.MAX_VALUE)
+							.addComponent(layerLabel, GroupLayout.Alignment.LEADING, GroupLayout.DEFAULT_SIZE, GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
+						.addPreferredGap(LayoutStyle.ComponentPlacement.RELATED)
+						.addComponent(layerSlider, GroupLayout.DEFAULT_SIZE, 200, Short.MAX_VALUE)))
+				.addContainerGap())
+		);
+		layout.setVerticalGroup(
+			layout.createParallelGroup(GroupLayout.Alignment.LEADING)
+			.addGroup(layout.createSequentialGroup()
+				.addContainerGap()
+				.addPreferredGap(LayoutStyle.ComponentPlacement.UNRELATED)
+				.addGap(18, 18, 18)
+				.addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
+						.addComponent(viewLabel)
+						.addComponent(dimLabel))
+				.addPreferredGap(LayoutStyle.ComponentPlacement.RELATED)
+				.addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
+						.addComponent(layerModeBtn)
+						.addComponent(earthBtn))
+				.addPreferredGap(LayoutStyle.ComponentPlacement.RELATED)
+				.addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
+						.addComponent(surfaceModeBtn)
+						.addComponent(netherBtn))
+				.addPreferredGap(LayoutStyle.ComponentPlacement.RELATED)
+				.addComponent(caveModeBtn)
+				.addComponent(topoOverlay)
+				.addPreferredGap(LayoutStyle.ComponentPlacement.UNRELATED)
+				.addComponent(jSeparator1, GroupLayout.PREFERRED_SIZE, 10, GroupLayout.PREFERRED_SIZE)
+				.addPreferredGap(LayoutStyle.ComponentPlacement.RELATED)
+				.addGroup(layout.createParallelGroup(GroupLayout.Alignment.TRAILING)
+					.addGroup(layout.createSequentialGroup()
+						.addComponent(scaleLabel)
+						.addPreferredGap(LayoutStyle.ComponentPlacement.RELATED)
+						.addComponent(scaleField, GroupLayout.PREFERRED_SIZE, GroupLayout.DEFAULT_SIZE, GroupLayout.PREFERRED_SIZE))
+					.addComponent(scaleSlider, GroupLayout.PREFERRED_SIZE, GroupLayout.DEFAULT_SIZE, GroupLayout.PREFERRED_SIZE))
+				.addGap(18, 18, 18)
+				.addGroup(layout.createParallelGroup(GroupLayout.Alignment.TRAILING)
+					.addGroup(layout.createSequentialGroup()
+						.addComponent(layerLabel)
+						.addPreferredGap(LayoutStyle.ComponentPlacement.RELATED)
+						.addComponent(layerField, GroupLayout.PREFERRED_SIZE, GroupLayout.DEFAULT_SIZE, GroupLayout.PREFERRED_SIZE))
+					.addComponent(layerSlider, GroupLayout.PREFERRED_SIZE, GroupLayout.DEFAULT_SIZE, GroupLayout.PREFERRED_SIZE)))
+		);
+	}
+	
+	public void initEditPanel(JComponent editPanel) {
+		deleteChunksBtn = new JButton();
+		clearSelectionBtn = new JButton();
+		
+		progressPanel = new ProgressPanel(chunky.frame);
+		
+		deleteChunksBtn.setText(Messages.getString("Controls.DeleteSelected_lbl")); //$NON-NLS-1$
+		deleteChunksBtn.setEnabled(false);
+		deleteChunksBtn.addActionListener(new ActionListener() {
 			@Override
 			public void actionPerformed(ActionEvent arg0) {
 				chunky.deleteSelectedChunks();
 			}
 		});
-        
-        clearSelectionBtn.setText(Messages.getString("Controls.ClearSelected_lbl")); //$NON-NLS-1$
-        clearSelectionBtn.setEnabled(false);
-        clearSelectionBtn.addActionListener(new ActionListener() {
+		
+		clearSelectionBtn.setText(Messages.getString("Controls.ClearSelected_lbl")); //$NON-NLS-1$
+		clearSelectionBtn.setEnabled(false);
+		clearSelectionBtn.addActionListener(new ActionListener() {
 			@Override
 			public void actionPerformed(ActionEvent arg0) {
 				chunky.clearSelectedChunks();
@@ -246,97 +344,30 @@ public class Controls extends JPanel {
 				deleteChunksBtn.setEnabled(false);
 			}
 		});
-        
-        aboutLabel.setText(Messages.getString("Controls.AboutText")); //$NON-NLS-1$
-        aboutLabel.setEnabled(false);
-        
-        GroupLayout layout = new GroupLayout(viewPanel);
-        viewPanel.setLayout(layout);
-        layout.setHorizontalGroup(
-            layout.createParallelGroup(GroupLayout.Alignment.LEADING)
-            .addGroup(layout.createSequentialGroup()
-                .addContainerGap()
-                .addGroup(layout.createParallelGroup(GroupLayout.Alignment.LEADING)
-                	.addComponent(jSeparator1, GroupLayout.DEFAULT_SIZE, 237, Short.MAX_VALUE)
-                    .addComponent(jSeparator2, GroupLayout.DEFAULT_SIZE, 237, Short.MAX_VALUE)
-                    .addComponent(aboutLabel, GroupLayout.DEFAULT_SIZE, 237, Short.MAX_VALUE)
-                    .addComponent(progressPanel, GroupLayout.DEFAULT_SIZE, 237, Short.MAX_VALUE)
-                    .addGroup(layout.createSequentialGroup()
-                    		.addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                    				.addComponent(viewLabel)
-                                    .addComponent(layerModeBtn)
-                                    .addComponent(surfaceModeBtn)
-                                    .addComponent(caveModeBtn)
-                                    .addComponent(topoOverlay))
-                            .addGap(18)
-                    		.addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                    				.addComponent(dimLabel)
-                    				.addComponent(earthBtn)
-                    				.addComponent(netherBtn)))
-                    .addGroup(layout.createSequentialGroup()
-                        .addGroup(layout.createParallelGroup(GroupLayout.Alignment.TRAILING, false)
-                            .addComponent(scaleField, GroupLayout.Alignment.LEADING, 0, 0, Short.MAX_VALUE)
-                            .addComponent(scaleLabel, GroupLayout.Alignment.LEADING, GroupLayout.DEFAULT_SIZE, GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
-                        .addPreferredGap(LayoutStyle.ComponentPlacement.RELATED)
-                        .addComponent(scaleSlider, GroupLayout.DEFAULT_SIZE, 202, Short.MAX_VALUE))
-                    .addComponent(deleteChunksBtn, GroupLayout.DEFAULT_SIZE, 237, Short.MAX_VALUE)
-                    .addComponent(clearSelectionBtn, GroupLayout.DEFAULT_SIZE, 237, Short.MAX_VALUE)
-                    .addGroup(layout.createSequentialGroup()
-                        .addGroup(layout.createParallelGroup(GroupLayout.Alignment.TRAILING, false)
-                            .addComponent(layerField, GroupLayout.Alignment.LEADING, 0, 0, Short.MAX_VALUE)
-                            .addComponent(layerLabel, GroupLayout.Alignment.LEADING, GroupLayout.DEFAULT_SIZE, GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
-                        .addPreferredGap(LayoutStyle.ComponentPlacement.RELATED)
-                        .addComponent(layerSlider, GroupLayout.DEFAULT_SIZE, 200, Short.MAX_VALUE)))
-                .addContainerGap())
-        );
-        layout.setVerticalGroup(
-            layout.createParallelGroup(GroupLayout.Alignment.LEADING)
-            .addGroup(layout.createSequentialGroup()
-                .addContainerGap()
-                .addPreferredGap(LayoutStyle.ComponentPlacement.UNRELATED)
-                .addGap(18, 18, 18)
-                .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
-                		.addComponent(viewLabel)
-                		.addComponent(dimLabel))
-                .addPreferredGap(LayoutStyle.ComponentPlacement.RELATED)
-                .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
-                		.addComponent(layerModeBtn)
-                		.addComponent(earthBtn))
-                .addPreferredGap(LayoutStyle.ComponentPlacement.RELATED)
-                .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
-                		.addComponent(surfaceModeBtn)
-                		.addComponent(netherBtn))
-                .addPreferredGap(LayoutStyle.ComponentPlacement.RELATED)
-                .addComponent(caveModeBtn)
-                .addComponent(topoOverlay)
-                .addPreferredGap(LayoutStyle.ComponentPlacement.UNRELATED)
-                .addComponent(jSeparator1, GroupLayout.PREFERRED_SIZE, 10, GroupLayout.PREFERRED_SIZE)
-                .addPreferredGap(LayoutStyle.ComponentPlacement.RELATED)
-                .addGroup(layout.createParallelGroup(GroupLayout.Alignment.TRAILING)
-                    .addGroup(layout.createSequentialGroup()
-                        .addComponent(scaleLabel)
-                        .addPreferredGap(LayoutStyle.ComponentPlacement.RELATED)
-                        .addComponent(scaleField, GroupLayout.PREFERRED_SIZE, GroupLayout.DEFAULT_SIZE, GroupLayout.PREFERRED_SIZE))
-                    .addComponent(scaleSlider, GroupLayout.PREFERRED_SIZE, GroupLayout.DEFAULT_SIZE, GroupLayout.PREFERRED_SIZE))
-                .addGap(18, 18, 18)
-                .addGroup(layout.createParallelGroup(GroupLayout.Alignment.TRAILING)
-                    .addGroup(layout.createSequentialGroup()
-                        .addComponent(layerLabel)
-                        .addPreferredGap(LayoutStyle.ComponentPlacement.RELATED)
-                        .addComponent(layerField, GroupLayout.PREFERRED_SIZE, GroupLayout.DEFAULT_SIZE, GroupLayout.PREFERRED_SIZE))
-                    .addComponent(layerSlider, GroupLayout.PREFERRED_SIZE, GroupLayout.DEFAULT_SIZE, GroupLayout.PREFERRED_SIZE))
-                .addPreferredGap(LayoutStyle.ComponentPlacement.UNRELATED)
-                .addGap(25, 25, 25)
-                .addComponent(jSeparator2, GroupLayout.PREFERRED_SIZE, 10, GroupLayout.PREFERRED_SIZE)
-                .addPreferredGap(LayoutStyle.ComponentPlacement.RELATED)
-                .addComponent(deleteChunksBtn, GroupLayout.PREFERRED_SIZE, 33, GroupLayout.PREFERRED_SIZE)
-                .addComponent(clearSelectionBtn, GroupLayout.PREFERRED_SIZE, 33, GroupLayout.PREFERRED_SIZE)
-                .addPreferredGap(LayoutStyle.ComponentPlacement.RELATED, 18, Short.MAX_VALUE)
-                .addComponent(progressPanel, GroupLayout.PREFERRED_SIZE, GroupLayout.PREFERRED_SIZE, GroupLayout.PREFERRED_SIZE)
-                .addPreferredGap(LayoutStyle.ComponentPlacement.RELATED, 18, Short.MAX_VALUE)
-                .addComponent(aboutLabel)
-                .addContainerGap(10, 10))
-        );
+		
+		GroupLayout layout = new GroupLayout(editPanel);
+		editPanel.setLayout(layout);
+		layout.setHorizontalGroup(
+				layout.createParallelGroup(GroupLayout.Alignment.LEADING)
+				.addGroup(layout.createSequentialGroup()
+					.addContainerGap()
+					.addGroup(layout.createParallelGroup(GroupLayout.Alignment.LEADING)
+						.addComponent(deleteChunksBtn, GroupLayout.DEFAULT_SIZE, 237, Short.MAX_VALUE)
+						.addComponent(clearSelectionBtn, GroupLayout.DEFAULT_SIZE, 237, Short.MAX_VALUE)
+						.addComponent(progressPanel, GroupLayout.DEFAULT_SIZE, 237, Short.MAX_VALUE))
+					.addContainerGap())
+			);
+			layout.setVerticalGroup(
+				layout.createParallelGroup(GroupLayout.Alignment.LEADING)
+				.addGroup(layout.createSequentialGroup()
+					.addContainerGap()
+					.addComponent(deleteChunksBtn, GroupLayout.PREFERRED_SIZE, 33, GroupLayout.PREFERRED_SIZE)
+					.addComponent(clearSelectionBtn, GroupLayout.PREFERRED_SIZE, 33, GroupLayout.PREFERRED_SIZE)
+					.addPreferredGap(LayoutStyle.ComponentPlacement.RELATED, 18, Short.MAX_VALUE)
+					.addComponent(progressPanel, GroupLayout.PREFERRED_SIZE, GroupLayout.PREFERRED_SIZE, GroupLayout.PREFERRED_SIZE)
+					.addPreferredGap(LayoutStyle.ComponentPlacement.RELATED, 18, Short.MAX_VALUE)
+					.addContainerGap(10, 10))
+			);
 	}
 
 	public void setLayer(int layer) {
