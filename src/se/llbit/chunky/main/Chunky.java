@@ -54,10 +54,12 @@ import se.llbit.chunky.world.World;
 @SuppressWarnings("serial")
 public class Chunky extends Canvas {
 	
+	// TODO: move these constants to a render-related class
 	public static final int RENDER_LAYER = 0;
 	public static final int RENDER_SURFACE = 1;
 	public static final int RENDER_CAVES = 2;
 	
+	// TODO: this has not place in here
 	public static final int DEFAULT_SCALE = 8;
 	
 	private int rendermode = RENDER_LAYER;
@@ -85,6 +87,9 @@ public class Chunky extends Canvas {
 	private boolean selectRect = false;
 	private RenderBuffer rbuff = new RenderBuffer();
 
+	/**
+	 * Create a new instance of the application GUI.
+	 */
 	public Chunky() {
 		frame = new JFrame(Messages.getString("Chunky.appname")+" "+Messages.getString("Chunky.versionstring")); //$NON-NLS-1$ //$NON-NLS-2$ //$NON-NLS-3$
 		minimap = new Minimap();
@@ -117,6 +122,9 @@ public class Chunky extends Canvas {
 		new WorldSelector(this);
 	}
 	
+	/**
+	 * Set up the main application frame.
+	 */
 	private void setupFrame() {
         GroupLayout layout = new GroupLayout(frame.getContentPane());
         frame.getContentPane().setLayout(layout);
@@ -173,10 +181,14 @@ public class Chunky extends Canvas {
 	public static void main(String[] args) {
 		Chunky thisObj = new Chunky();
 		thisObj.refresh();
-		thisObj.loop();
+		thisObj.refreshLoop();
 	}
 
-	private void loop() {
+	/**
+	 * Periodically check for changes in the world state and
+	 * refresh the view if necessary.
+	 */
+	private void refreshLoop() {
 		try {
 			while (true) {
 				if (world.updated())
@@ -187,6 +199,9 @@ public class Chunky extends Canvas {
 		}
 	}
 
+	/**
+	 * Refresh/redraw the view.
+	 */
 	public synchronized void refresh() {
 		int width = getWidth();
 		int height = getHeight();
