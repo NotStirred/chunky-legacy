@@ -409,9 +409,9 @@ public class World {
 						ba += alpha * (0xFF & color)/255.f;
 					}
 				}
-				colors[k] = new Color(ra/256, ga/256, ba/256, aa/256);
+				colors[k] = new Color(ra/aa, ga/aa, ba/aa, aa/256);
 				tiles[k] = gc.createCompatibleImage(16, 16,
-						Transparency.BITMASK);
+						Transparency.TRANSLUCENT);
 				tiles[k++].getGraphics().drawImage(source, 0, 0, 16, 16,
 						x0, y0, x1, y1, null);
 			}
