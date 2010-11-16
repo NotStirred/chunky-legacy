@@ -127,6 +127,7 @@ public abstract class BlockType {
 				|| id == Blocks.BLOCK_COBBLESTONE_STAIRS
 				|| id == Blocks.BLOCK_REDSTONE_ORE
 				|| id == Blocks.BLOCK_GLOWING_REDSTONE_ORE
+				|| id == Blocks.BLOCK_SNOW
 				|| id == Blocks.BLOCK_SNOW_BLOCK
 				|| id == Blocks.BLOCK_CACTUS
 				|| id == Blocks.BLOCK_CLAY

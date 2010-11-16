@@ -26,6 +26,9 @@ import se.llbit.chunky.quadtree.Quadtree;
 /**
  * A layer describes the visible part of a chunk.
  * 
+ * A chunk typically stores three layers;
+ * current layer, cave layer and surface layer.
+ * 
  * @author Jesper
  *
  */
@@ -331,36 +334,65 @@ public class Layer {
 				
 				// find the topmost non-empty block
 				int y = 127;
-				for (; y >= 0; --y) {
+				for (; y > 0; --y) {
 					byte block = blockArray[y + ( z * 128 + ( x * 128 * 16 ) ) ];
 					if (BlockType.surfaceBlock.contains(block)) {
 						break;
 					}
 				}
 				
-				byte block = blockArray[y + ( z * 128 + ( x * 128 * 16 ) ) ];
-				int terrainIndex = Blocks.terrainmap[(int) block & 0xFF];
-				surface[x*16+z] = World.colors[terrainIndex];
-				
-				if (Blocks.isSnowCovered(blockArray, x, y, z)) {
-					surface[x*16+z] = World.colors[Blocks.terrainmap[0x4E]];
-				} else if (Blocks.isWater(block)) {
-					int depth = 1;
-					for (; y >= 0; --y) {
-						if (!Blocks.isWater(blockArray[y + ( z * 128 + ( x * 128 * 16 ) ) ]))
-							break;
-						depth += 1;
+				float ra = 0;
+				float ga = 0;
+				float ba = 0;
+				float aa = 0;
+				for (; y >= 0 && aa < 1.f; --y) {
+					byte block = blockArray[y + ( z * 128 + ( x * 128 * 16 ) ) ];
+					
+					if (BlockType.water.contains(block)) {
+						int depth = 1;
+						for (; y >= 0; --y) {
+							if (!BlockType.water.contains(blockArray[y + ( z * 128 + ( x * 128 * 16 ) ) ]))
+								break;
+							depth += 1;
+						}
+						float fade = Math.max(0, 1.f - depth/32.f);
+						Color waterColor = World.colors[Blocks.terrainmap[Blocks.BLOCK_WATER]];
+						float[] data = new float[4];
+						waterColor.getComponents(data);
+						ra = ra + (1-aa) * data[0] * fade;
+						ga = ga + (1-aa) * data[1] * fade;
+						ba = ba + (1-aa) * data[2] * fade;
+						aa = Math.min(1.f, aa + fade);
+					} else {
+						// blend this block's color with the current color buffer
+						int terrainIndex = Blocks.terrainmap[block & 0xFF];
+						Color color = World.colors[terrainIndex];
+						float[] data = new float[4];
+						color.getComponents(data);
+						ra = ra + (1-aa) * data[0] * data[3];
+						ga = ga + (1-aa) * data[1] * data[3];
+						ba = ba + (1-aa) * data[2] * data[3];
+						aa = Math.min(1.f, aa + data[3]);
 					}
-					float[] col = new float[4];
-					float fade = Math.max(0, 1.f - depth/64.f);
-					surface[x*16+z].getColorComponents(col);
-					surface[x*16+z] = new Color(col[0] * fade, col[1] * fade, col[2] * fade);
 				}
+				
+				surface[x*16+z] = new Color(ra, ga, ba, aa);
 			}
 		}
 		return new Layer(surface);
 	}
 
+	/**
+	 * Generate the cave map. Only holes which are large enough to have mobs spawn
+	 * in them are counted towards the color of a cave. The color is then determined
+	 * by the number of unoccupied blocks beneath the topmost (surface) block.
+	 * 
+	 * The more empty space, the deeper the cave color.
+	 * 
+	 * @param blocksArray
+	 * @param heightmap
+	 * @return
+	 */
 	public static Layer loadCaves(byte[] blocksArray, byte[] heightmap) {
 		Color[] caves = new Color[16*16];
 		for (int x = 0; x < 16; ++x) {
@@ -371,9 +403,9 @@ public class Layer {
 				// find ground level
 				for (; y > 1; --y) {
 					byte block = blocksArray[y + ( z * 128 + ( x * 128 * 16 ) ) ];
-					if (block != 0x00 /*air*/
-							&& block != 0x12 /*leaves*/
-							&& block != 0x11 /*log*/)
+					if (block != Blocks.BLOCK_AIR
+							&& block != Blocks.BLOCK_LEAVES
+							&& block != Blocks.BLOCK_LOG)
 						break;
 				}
 				
@@ -403,6 +435,15 @@ public class Layer {
 		return new Layer(caves);
 	}
 
+	/**
+	 * Load heightmap information from a chunk heightmap array
+	 * and insert into a quadtree.
+	 * 
+	 * @param quadtree
+	 * @param pos
+	 * @param blocksArray
+	 * @param heightmap
+	 */
 	public static void loadHeightmap(Quadtree quadtree, ChunkPosition pos, byte[] blocksArray, byte[] heightmap) {
 		for (int x = 0; x < 16; ++x) {
 			for (int z = 0; z < 16; ++z) {
