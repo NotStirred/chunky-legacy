@@ -105,7 +105,7 @@ public class Chunk {
 					Object heightmapData = tag.unpack().get("Level").get("HeightMap").payload();
 					if (heightmapData instanceof byte[]) {
 						byte[] heightmap = (byte[]) heightmapData;
-						loadLayer = Layer.loadSurface(blocks, data, heightmap);
+						loadLayer = Layer.loadSurface(blocks, data);
 						synchronized (this) {
 							surface = loadLayer;
 						}

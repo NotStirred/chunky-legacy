@@ -395,20 +395,21 @@ public class World {
 				int y0 = i * 16;
 				int x1 = x0 + 16;
 				int y1 = y0 + 16;
-				int ra = 0;
-				int ga = 0;
-				int ba = 0;
-				int aa = 0;
+				float ra = 0;
+				float ga = 0;
+				float ba = 0;
+				float aa = 0;
 				for (int x = x0; x < x1; ++x) {
 					for (int y = y0; y < y1; ++y) {
 						int color = source.getRGB(x, y);
-						aa += color >>> 24;
-						ra += 0xFF & (color >>> 16);
-						ga += 0xFF & (color >>> 8);
-						ba += 0xFF & color;
+						float alpha = (color >>> 24)/255.f;
+						aa += alpha;
+						ra += alpha * (0xFF & (color >>> 16))/255.f;
+						ga += alpha * (0xFF & (color >>> 8))/255.f;
+						ba += alpha * (0xFF & color)/255.f;
 					}
 				}
-				colors[k] = new Color(ra >>> 8, ga >>> 8, ba >>> 8);
+				colors[k] = new Color(ra/256, ga/256, ba/256, aa/256);
 				tiles[k] = gc.createCompatibleImage(16, 16,
 						Transparency.BITMASK);
 				tiles[k++].getGraphics().drawImage(source, 0, 0, 16, 16,

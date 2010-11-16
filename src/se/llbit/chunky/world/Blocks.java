@@ -130,12 +130,12 @@ public class Blocks {
 	 */
 	public static final int[] terrainmap = new int[] {
 		/*	       0     1     2     3     4     5     6     7     8     9     A     B     C     D     E     F   */
-		/*0*/	  -1, 0x01, 0x00, 0x02, 0x10, 0x04, 0x0F, 0x11, 0xCD, 0xCD, 0xED, 0xED, 0x12, 0x13, 0x20, 0x21,
+		/*0*/	0x9F, 0x01, 0x00, 0x02, 0x10, 0x04, 0x0F, 0x11, 0xCD, 0xCD, 0xED, 0xED, 0x12, 0x13, 0x20, 0x21,
 		/*1*/	0x22, 0x15, 0x35, 0x30, 0x31,   -1,   -1,   -1,   -1,   -1,   -1,   -1,   -1,   -1,   -1,   -1,
 		/*2*/	  -1,   -1,   -1, 0x40,   -1, 0x0D, 0x0C, 0x1D, 0x1C, 0x17, 0x16, 0x05, 0x06, 0x07, 0x09, 0x23,
-		/*3*/	0x24, 0x25, 0x50, 0x1F, 0x41, 0x04, 0x19, 0x64, 0x32, 0x18, 0x2B, 0x5F, 0x57, 0x2C, 0x3D,   -1,
-		/*4*/	0x51, 0x53, 0x80, 0x10,   -1, 0x60,   -1, 0x52,   -1, 0x33, 0x33, 0x73, 0x63,   -1, 0x42, 0x43,
-		/*5*/	0x42, 0x45, 0x48, 0x49, 0x4B,   -1, 0x77, 0x67, 0x68, 0x69, 0x1E, 0x78,   -1,   -1,   -1,   -1,
+		/*3*/	0x24, 0x25, 0x50, 0x1F, 0x41, 0x04, 0x19, 0x64, 0x32, 0x18, 0x2B, 0x5F, 0x57, 0x2C, 0x3D, 0x72,
+		/*4*/	0x51, 0x53, 0x80, 0x10, 0x72, 0x60, 0x81, 0x52, 0x72, 0x33, 0x33, 0x73, 0x63, 0x81, 0x42, 0x43,
+		/*5*/	0x42, 0x45, 0x48, 0x49, 0x4B, 0x71, 0x77, 0x67, 0x68, 0x69, 0x1E, 0x78,   -1,   -1,   -1,   -1,
 		/*6*/	  -1,   -1,   -1,   -1,   -1,   -1,   -1,   -1,   -1,   -1,   -1,   -1,   -1,   -1,   -1,   -1,
 		/*7*/	  -1,   -1,   -1,   -1,   -1,   -1,   -1,   -1,   -1,   -1,   -1,   -1,   -1,   -1,   -1,   -1,
 		/*8*/	  -1,   -1,   -1,   -1,   -1,   -1,   -1,   -1,   -1,   -1,   -1,   -1,   -1,   -1,   -1,   -1,
@@ -242,70 +242,6 @@ public class Blocks {
 			|| block == BLOCK_LIGHTSTONE;
 	}
 	
-	/**
-	 * Solid blocks are blocks which do not let light pass through.
-	 * 
-	 * @param block
-	 * @return true if the block is solid
-	 */
-	public static boolean isSolid(byte block) {
-		// TODO: make complete
-		return block == BLOCK_STONE
-			|| block == BLOCK_GRASS
-			|| block == BLOCK_DIRT
-			|| block == BLOCK_COBBLESTONE
-			|| block == BLOCK_BEDROCK
-			|| block == BLOCK_SAND
-			|| block == BLOCK_GRAVEL
-			|| block == BLOCK_GOLD_ORE
-			|| block == BLOCK_IRON_ORE
-			|| block == BLOCK_COAL_ORE
-			|| block == BLOCK_MOSSY_COBBLESTONE
-			|| block == BLOCK_OBSIDIAN
-			|| block == BLOCK_DIAMOND_ORE
-			|| block == BLOCK_SOIL
-			|| block == BLOCK_REDSTONE_ORE
-			|| block == BLOCK_GLOWING_REDSTONE_ORE
-			|| block == BLOCK_CLAY
-			|| block == BLOCK_NETHERSTONE
-			|| block == BLOCK_SLOW_SAND
-			|| block == BLOCK_LIGHTSTONE;
-	}
-
-	/**
-	 * Any block a mob can spawn on.
-	 * 
-	 * @param block
-	 * @return true if the block is empty
-	 */
-	public static boolean isUnoccupied(byte block) {
-		return block == BLOCK_AIR
-			|| block == BLOCK_SAPLING
-			|| block == BLOCK_YELLOW_FLOWER
-			|| block == BLOCK_RED_FLOWER
-			|| block == BLOCK_BROWN_SHROOM
-			|| block == BLOCK_RED_SHROOM //flugsvamp
-			|| block == BLOCK_TORCH
-			|| block == BLOCK_FIRE
-			|| block == BLOCK_REDSTONE_WIRE
-			|| block == BLOCK_CROPS
-			|| block == BLOCK_SIGN_POST
-			|| block == BLOCK_WOODEN_DOOR
-			|| block == BLOCK_LADDER
-			|| block == BLOCK_MINECART_TRACK
-			|| block == BLOCK_WALL_SIGN
-			|| block == BLOCK_BUTTON
-			|| block == BLOCK_LEVER
-			|| block == BLOCK_STONE_PRESSURE_PLATE
-			|| block == BLOCK_IRON_DOOR
-			|| block == BLOCK_WOODEN_PRESSURE_PLATE
-			|| block == BLOCK_WOODEN_DOOR
-			|| block == BLOCK_REDSTONE_TORCH_OFF
-			|| block == BLOCK_REDSTONE_TORCH
-			|| block == BLOCK_SNOW
-			|| block == BLOCK_REED;
-	}
-
 	/**
 	 * Does the given block ID represent a water block?
 	 * 

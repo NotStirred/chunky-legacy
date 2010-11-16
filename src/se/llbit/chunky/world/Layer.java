@@ -178,14 +178,11 @@ public class Layer {
 					if (xp >= width)
 						continue;
 					
-					if (Blocks.isUnoccupied(blocks[x * 16 + z]))
+					byte block = blocks[x * 16 + z];
+					if (BlockType.air.contains(block))
 						continue;
 					
-					int block = (int) blocks[x * 16 + z] & 0xFF;
-					int terrainIndex = Blocks.terrainmap[block];
-					if (terrainIndex < 0)
-						continue;
-					
+					int terrainIndex = Blocks.terrainmap[block & 0xFF];
 					rbuff.setRGB(xp, yp, World.colors[terrainIndex].getRGB());
 				}
 			}
@@ -208,12 +205,8 @@ public class Layer {
 					if (xp1 < 0)
 						break;
 
-					if (Blocks.isUnoccupied(blocks[x * 16 + z]))
-						continue;
-					
-					int block = (int) blocks[x * 16 + z] & 0xFF;
-					int terrainIndex = Blocks.terrainmap[block];
-					if (terrainIndex < 0)
+					byte block = blocks[x * 16 + z];
+					if (BlockType.air.contains(block))
 						continue;
 					
 					if (xp0 < 0)
@@ -224,6 +217,8 @@ public class Layer {
 						xp1 = width;
 					if (yp1 > height)
 						yp1 = height;
+					
+					int terrainIndex = Blocks.terrainmap[block & 0xFF];
 					g.setColor(World.colors[terrainIndex]);
 					g.fillRect(xp0, yp0, xp1 - xp0, yp1 - yp0);
 				}
@@ -247,11 +242,11 @@ public class Layer {
 					if (xp1 < 0)
 						break;
 
-					int block = (int) blocks[x * 16 + z] & 0xFF;
-					int terrainIndex = Blocks.terrainmap[block];
-					if (terrainIndex < 0)
+					byte block = blocks[x * 16 + z];
+					if (BlockType.air.contains(block))
 						continue;
-
+					
+					int terrainIndex = Blocks.terrainmap[block & 0xFF];
 					g.drawImage(World.tiles[terrainIndex], xp0, yp0, xp1, yp1,
 							0, 0, 16, 16, null);
 				}
@@ -322,12 +317,27 @@ public class Layer {
 		g.fillRect(width-z0-scale*16, x0, scale*16, scale*16);
 	}
 
-	public static Layer loadSurface(byte[] blockArray, byte[] dataArray, byte[] heightmapArray) {
+	/**
+	 * Generate the surface tonemap.
+	 * 
+	 * @param blockArray block id array
+	 * @param dataArray block data array
+	 * @return the generated tonemap layer
+	 */
+	public static Layer loadSurface(byte[] blockArray, byte[] dataArray) {
 		Color[] surface = new Color[16*16];
 		for (int x = 0; x < 16; ++x) {
 			for (int z = 0; z < 16; ++z) {
-				int y = (int)heightmapArray[z*16+x] & 0xFF;
-				y = Math.max(0, y-1);
+				
+				// find the topmost non-empty block
+				int y = 127;
+				for (; y >= 0; --y) {
+					byte block = blockArray[y + ( z * 128 + ( x * 128 * 16 ) ) ];
+					if (BlockType.surfaceBlock.contains(block)) {
+						break;
+					}
+				}
+				
 				byte block = blockArray[y + ( z * 128 + ( x * 128 * 16 ) ) ];
 				int terrainIndex = Blocks.terrainmap[(int) block & 0xFF];
 				surface[x*16+z] = World.colors[terrainIndex];
@@ -371,10 +381,10 @@ public class Layer {
 				int luftspalt = 0; 
 				for (; y > 1; --y) {
 					byte block = blocksArray[y + ( z * 128 + ( x * 128 * 16 ) ) ];
-					if (Blocks.isUnoccupied(block)) {
+					if (BlockType.unoccupiedBlock.contains(block)) {
 						y -= 1;
 						byte block1 = blocksArray[y + ( z * 128 + ( x * 128 * 16 ) ) ];
-						if (Blocks.isUnoccupied(block1)) {
+						if (BlockType.unoccupiedBlock.contains(block1)) {
 							luftspalt++;
 							y -= 1;
 						}

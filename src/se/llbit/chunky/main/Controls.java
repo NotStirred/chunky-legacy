@@ -45,6 +45,7 @@ import javax.swing.event.ChangeEvent;
 import javax.swing.event.ChangeListener;
 
 import se.llbit.chunky.world.BlockType;
+import se.llbit.resources.ImageLoader;
 
 /**
  * This is the toolbox that's shown in the left part of the main Chunky GUI.
@@ -74,7 +75,8 @@ public class Controls extends JPanel {
 		this.chunky = chunky;
 		this.minimap = minimap;
 		
-		faceIcon = new ImageIcon(getClass().getResource(Messages.getString("Controls.face_png"))); //$NON-NLS-1$
+		faceIcon = new ImageIcon(ImageLoader.instance.get(
+				Messages.getString("Controls.face_png"))); //$NON-NLS-1$
 		
 		initComponents();
 	}
@@ -225,7 +227,7 @@ public class Controls extends JPanel {
 	}
 
 	/**
-	 * Init the view tab.
+	 * Initialize the view tab.
 	 * 
 	 * @param viewPanel
 	 */
@@ -427,7 +429,7 @@ public class Controls extends JPanel {
 	}
 
 	/**
-	 * Init the edit tab.
+	 * Initialize the edit tab.
 	 * 
 	 * @param editPanel
 	 */
