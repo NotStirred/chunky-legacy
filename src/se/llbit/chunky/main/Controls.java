@@ -175,16 +175,19 @@ public class Controls extends JPanel {
 		});
 		
 		BlockType[] highlightBlocks = new BlockType[] {
-				BlockType.air,
+				BlockType.dirt,
+				BlockType.grass,
 				BlockType.stone,
 				BlockType.cobblestone,
+				BlockType.mossyCobblestone,
 				BlockType.ironOre,
 				BlockType.coalOre,
 				BlockType.redstoneOre,
 				BlockType.diamondOre,
 				BlockType.goldOre,
 				BlockType.mobSpawner,
-				BlockType.brick
+				BlockType.brick,
+				BlockType.clay
 			};
 		JComboBox blockTypeBox = new JComboBox(highlightBlocks);// BLAWK TYPE BAWKS
 		blockTypeBox.setSelectedItem(chunky.getHighlightBlockType());
