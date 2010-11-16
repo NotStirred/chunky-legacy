@@ -373,6 +373,13 @@ public class Layer {
 						ga = ga + (1-aa) * data[1] * data[3];
 						ba = ba + (1-aa) * data[2] * data[3];
 						aa = Math.min(1.f, aa + data[3]);
+						
+						if (block == Blocks.BLOCK_GRASS && y > 64) {
+							float fade = (y-64) / 84.f;
+							ra = (1-fade)*ra + fade*0.4f;
+							ga = (1-fade)*ga + fade*0.3f;
+							ba = (1-fade)*ba + fade*0.34f;
+						}
 					}
 				}
 				
