@@ -17,9 +17,10 @@
  */
 package se.llbit.chunky.main;
 
-import java.awt.Color;
 import java.awt.Component;
+import java.awt.Dimension;
 
+import javax.swing.BorderFactory;
 import javax.swing.ImageIcon;
 import javax.swing.JLabel;
 import javax.swing.JList;
@@ -38,6 +39,11 @@ import se.llbit.chunky.world.World;
 public class BlockTypeListCellRenderer extends JLabel implements ListCellRenderer {
 	
 	public BlockTypeListCellRenderer() {
+		setOpaque(true);
+		setHorizontalAlignment(LEFT);
+		setVerticalAlignment(CENTER);
+		setPreferredSize(new Dimension(200, 34));
+		setBorder(BorderFactory.createEmptyBorder(5, 5, 5, 5));
 	}
 	
 	@Override
@@ -54,10 +60,6 @@ public class BlockTypeListCellRenderer extends JLabel implements ListCellRendere
 			setForeground(list.getForeground());
 		}
 		
-		if (hasFocus) {
-			setBackground(Color.blue);
-		}
-
 		ImageIcon icon = new ImageIcon(World.tiles[selected.getTileIndex()]);
 		setIcon(icon);
 		setText(selected.toString());
