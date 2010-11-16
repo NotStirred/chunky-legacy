@@ -276,7 +276,8 @@ public class World {
 							Color orig = new Color(rbuff.getRGB(xp0, yp0));
 							Color mixed = new Color((int) (orig.getRed()*mix),
 									(int) (orig.getGreen()*mix),
-									(int) (orig.getBlue()*mix));
+									(int) (orig.getBlue()*mix),
+									orig.getAlpha());
 							rbuff.setRGB(xp0, yp0, mixed.getRGB());
 						}
 					}
