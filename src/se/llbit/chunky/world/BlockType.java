@@ -18,12 +18,17 @@
 package se.llbit.chunky.world;
 
 /**
+ * Block types. Would be nice to have block classes too.
+ * 
  * @author Jesper
  * 
  */
 public abstract class BlockType {
 
 	public abstract boolean contains(byte id);
+	
+	// TODO: change to icon index
+	public abstract int getTileIndex();
 
 	public static final BlockType air = new BlockType() {
 
@@ -35,6 +40,12 @@ public abstract class BlockType {
 		@Override
 		public boolean contains(byte id) {
 			return id == Blocks.BLOCK_AIR;
+		}
+
+		@Override
+		public int getTileIndex() {
+			// FIXME: hack for returning a valid tile index
+			return 0x9F;
 		}
 	};
 	
@@ -49,6 +60,11 @@ public abstract class BlockType {
 		public boolean contains(byte id) {
 			return id == Blocks.BLOCK_STONE;
 		}
+
+		@Override
+		public int getTileIndex() {
+			return Blocks.terrainmap[Blocks.BLOCK_STONE];
+		}
 	};
 
 	public static final BlockType grass = new BlockType() {
@@ -61,6 +77,11 @@ public abstract class BlockType {
 		@Override
 		public boolean contains(byte id) {
 			return id == Blocks.BLOCK_GRASS;
+		}
+
+		@Override
+		public int getTileIndex() {
+			return Blocks.terrainmap[Blocks.BLOCK_GRASS];
 		}
 	};
 
@@ -75,6 +96,11 @@ public abstract class BlockType {
 		public boolean contains(byte id) {
 			return id == Blocks.BLOCK_DIRT;
 		}
+
+		@Override
+		public int getTileIndex() {
+			return Blocks.terrainmap[Blocks.BLOCK_DIRT];
+		}
 	};
 
 	public static final BlockType cobblestone = new BlockType() {
@@ -87,6 +113,11 @@ public abstract class BlockType {
 		@Override
 		public boolean contains(byte id) {
 			return id == Blocks.BLOCK_COBBLESTONE;
+		}
+
+		@Override
+		public int getTileIndex() {
+			return Blocks.terrainmap[Blocks.BLOCK_COBBLESTONE];
 		}
 	};
 
@@ -101,6 +132,11 @@ public abstract class BlockType {
 		public boolean contains(byte id) {
 			return id == Blocks.BLOCK_WOOD;
 		}
+
+		@Override
+		public int getTileIndex() {
+			return Blocks.terrainmap[Blocks.BLOCK_WOOD];
+		}
 	};
 
 	public static final BlockType sapling = new BlockType() {
@@ -114,6 +150,11 @@ public abstract class BlockType {
 		public boolean contains(byte id) {
 			return id == Blocks.BLOCK_SAPLING;
 		}
+
+		@Override
+		public int getTileIndex() {
+			return Blocks.terrainmap[Blocks.BLOCK_SAPLING];
+		}
 	};
 
 	public static final BlockType bedrock = new BlockType() {
@@ -126,6 +167,11 @@ public abstract class BlockType {
 		@Override
 		public boolean contains(byte id) {
 			return id == Blocks.BLOCK_BEDROCK;
+		}
+
+		@Override
+		public int getTileIndex() {
+			return Blocks.terrainmap[Blocks.BLOCK_BEDROCK];
 		}
 	};
 
@@ -141,6 +187,11 @@ public abstract class BlockType {
 			return id == Blocks.BLOCK_WATER
 				|| id == Blocks.BLOCK_WATER_STILL;
 		}
+
+		@Override
+		public int getTileIndex() {
+				return Blocks.terrainmap[Blocks.BLOCK_WATER_STILL];
+		}
 	};
 
 	public static final BlockType lava = new BlockType() {
@@ -155,6 +206,11 @@ public abstract class BlockType {
 			return id == Blocks.BLOCK_LAVA
 				|| id == Blocks.BLOCK_LAVA_STILL;
 		}
+
+		@Override
+		public int getTileIndex() {
+				return Blocks.terrainmap[Blocks.BLOCK_LAVA_STILL];
+		}
 	};
 	
 	public static final BlockType sand = new BlockType() {
@@ -167,6 +223,11 @@ public abstract class BlockType {
 		@Override
 		public boolean contains(byte id) {
 			return id == Blocks.BLOCK_SAND;
+		}
+
+		@Override
+		public int getTileIndex() {
+			return Blocks.terrainmap[Blocks.BLOCK_SAND];
 		}
 	};
 	
@@ -181,6 +242,11 @@ public abstract class BlockType {
 		public boolean contains(byte id) {
 			return id == Blocks.BLOCK_GRAVEL;
 		}
+
+		@Override
+		public int getTileIndex() {
+			return Blocks.terrainmap[Blocks.BLOCK_GRAVEL];
+		}
 	};
 
 	public static final BlockType goldOre = new BlockType() {
@@ -193,6 +259,11 @@ public abstract class BlockType {
 		@Override
 		public boolean contains(byte id) {
 			return id == Blocks.BLOCK_GOLD_ORE;
+		}
+
+		@Override
+		public int getTileIndex() {
+			return Blocks.terrainmap[Blocks.BLOCK_GOLD_ORE];
 		}
 	};
 
@@ -207,6 +278,11 @@ public abstract class BlockType {
 		public boolean contains(byte id) {
 			return id == Blocks.BLOCK_IRON_ORE;
 		}
+
+		@Override
+		public int getTileIndex() {
+			return Blocks.terrainmap[Blocks.BLOCK_IRON_ORE];
+		}
 	};
 
 	public static final BlockType coalOre = new BlockType() {
@@ -219,6 +295,11 @@ public abstract class BlockType {
 		@Override
 		public boolean contains(byte id) {
 			return id == Blocks.BLOCK_COAL_ORE;
+		}
+
+		@Override
+		public int getTileIndex() {
+			return Blocks.terrainmap[Blocks.BLOCK_COAL_ORE];
 		}
 	};
 
@@ -233,6 +314,11 @@ public abstract class BlockType {
 		public boolean contains(byte id) {
 			return id == Blocks.BLOCK_LOG;
 		}
+
+		@Override
+		public int getTileIndex() {
+			return Blocks.terrainmap[Blocks.BLOCK_LOG];
+		}
 	};
 
 	public static final BlockType leaves = new BlockType() {
@@ -245,6 +331,11 @@ public abstract class BlockType {
 		@Override
 		public boolean contains(byte id) {
 			return id == Blocks.BLOCK_LEAVES;
+		}
+
+		@Override
+		public int getTileIndex() {
+			return Blocks.terrainmap[Blocks.BLOCK_LEAVES];
 		}
 	};
 
@@ -259,6 +350,11 @@ public abstract class BlockType {
 		public boolean contains(byte id) {
 			return id == Blocks.BLOCK_SPONGE;
 		}
+
+		@Override
+		public int getTileIndex() {
+			return Blocks.terrainmap[Blocks.BLOCK_SPONGE];
+		}
 	};
 
 	public static final BlockType glass = new BlockType() {
@@ -271,6 +367,11 @@ public abstract class BlockType {
 		@Override
 		public boolean contains(byte id) {
 			return id == Blocks.BLOCK_GLASS;
+		}
+
+		@Override
+		public int getTileIndex() {
+			return Blocks.terrainmap[Blocks.BLOCK_GLASS];
 		}
 	};
 
@@ -285,6 +386,11 @@ public abstract class BlockType {
 		public boolean contains(byte id) {
 			return id == Blocks.BLOCK_WOOL;
 		}
+
+		@Override
+		public int getTileIndex() {
+			return Blocks.terrainmap[Blocks.BLOCK_WOOL];
+		}
 	};
 
 	public static final BlockType yellowFlower = new BlockType() {
@@ -297,6 +403,11 @@ public abstract class BlockType {
 		@Override
 		public boolean contains(byte id) {
 			return id == Blocks.BLOCK_YELLOW_FLOWER;
+		}
+
+		@Override
+		public int getTileIndex() {
+			return Blocks.terrainmap[Blocks.BLOCK_YELLOW_FLOWER];
 		}
 	};
 
@@ -311,6 +422,11 @@ public abstract class BlockType {
 		public boolean contains(byte id) {
 			return id == Blocks.BLOCK_RED_FLOWER;
 		}
+
+		@Override
+		public int getTileIndex() {
+			return Blocks.terrainmap[Blocks.BLOCK_RED_FLOWER];
+		}
 	};
 
 	public static final BlockType brownShroom = new BlockType() {
@@ -323,6 +439,11 @@ public abstract class BlockType {
 		@Override
 		public boolean contains(byte id) {
 			return id == Blocks.BLOCK_BROWN_SHROOM;
+		}
+
+		@Override
+		public int getTileIndex() {
+			return Blocks.terrainmap[Blocks.BLOCK_BROWN_SHROOM];
 		}
 	};
 
@@ -337,6 +458,11 @@ public abstract class BlockType {
 		public boolean contains(byte id) {
 			return id == Blocks.BLOCK_RED_SHROOM;
 		}
+
+		@Override
+		public int getTileIndex() {
+			return Blocks.terrainmap[Blocks.BLOCK_RED_SHROOM];
+		}
 	};
 
 	public static final BlockType goldBlock = new BlockType() {
@@ -349,6 +475,11 @@ public abstract class BlockType {
 		@Override
 		public boolean contains(byte id) {
 			return id == Blocks.BLOCK_GOLD_BLOCK;
+		}
+
+		@Override
+		public int getTileIndex() {
+			return Blocks.terrainmap[Blocks.BLOCK_GOLD_BLOCK];
 		}
 	};
 
@@ -363,6 +494,11 @@ public abstract class BlockType {
 		public boolean contains(byte id) {
 			return id == Blocks.BLOCK_IRON_BLOCK;
 		}
+
+		@Override
+		public int getTileIndex() {
+			return Blocks.terrainmap[Blocks.BLOCK_IRON_BLOCK];
+		}
 	};
 
 	public static final BlockType doubleStep = new BlockType() {
@@ -375,6 +511,11 @@ public abstract class BlockType {
 		@Override
 		public boolean contains(byte id) {
 			return id == Blocks.BLOCK_DOUBLE_STEP;
+		}
+
+		@Override
+		public int getTileIndex() {
+			return Blocks.terrainmap[Blocks.BLOCK_DOUBLE_STEP];
 		}
 	};
 
@@ -389,6 +530,11 @@ public abstract class BlockType {
 		public boolean contains(byte id) {
 			return id == Blocks.BLOCK_STEP;
 		}
+
+		@Override
+		public int getTileIndex() {
+			return Blocks.terrainmap[Blocks.BLOCK_STEP];
+		}
 	};
 
 	public static final BlockType brick = new BlockType() {
@@ -401,6 +547,11 @@ public abstract class BlockType {
 		@Override
 		public boolean contains(byte id) {
 			return id == Blocks.BLOCK_BRICK;
+		}
+
+		@Override
+		public int getTileIndex() {
+			return Blocks.terrainmap[Blocks.BLOCK_BRICK];
 		}
 	};
 
@@ -415,6 +566,11 @@ public abstract class BlockType {
 		public boolean contains(byte id) {
 			return id == Blocks.BLOCK_TNT;
 		}
+
+		@Override
+		public int getTileIndex() {
+			return Blocks.terrainmap[Blocks.BLOCK_TNT];
+		}
 	};
 
 	public static final BlockType bookshelf = new BlockType() {
@@ -427,6 +583,11 @@ public abstract class BlockType {
 		@Override
 		public boolean contains(byte id) {
 			return id == Blocks.BLOCK_BOOKSHELF;
+		}
+
+		@Override
+		public int getTileIndex() {
+			return Blocks.terrainmap[Blocks.BLOCK_BOOKSHELF];
 		}
 	};
 
@@ -441,6 +602,11 @@ public abstract class BlockType {
 		public boolean contains(byte id) {
 			return id == Blocks.BLOCK_MOSSY_COBBLESTONE;
 		}
+
+		@Override
+		public int getTileIndex() {
+			return Blocks.terrainmap[Blocks.BLOCK_MOSSY_COBBLESTONE];
+		}
 	};
 
 	public static final BlockType obsidian = new BlockType() {
@@ -453,6 +619,11 @@ public abstract class BlockType {
 		@Override
 		public boolean contains(byte id) {
 			return id == Blocks.BLOCK_OBSIDIAN;
+		}
+
+		@Override
+		public int getTileIndex() {
+			return Blocks.terrainmap[Blocks.BLOCK_OBSIDIAN];
 		}
 	};
 
@@ -467,6 +638,11 @@ public abstract class BlockType {
 		public boolean contains(byte id) {
 			return id == Blocks.BLOCK_TORCH;
 		}
+
+		@Override
+		public int getTileIndex() {
+			return Blocks.terrainmap[Blocks.BLOCK_TORCH];
+		}
 	};
 
 	public static final BlockType fire = new BlockType() {
@@ -479,6 +655,11 @@ public abstract class BlockType {
 		@Override
 		public boolean contains(byte id) {
 			return id == Blocks.BLOCK_FIRE;
+		}
+
+		@Override
+		public int getTileIndex() {
+			return Blocks.terrainmap[Blocks.BLOCK_FIRE];
 		}
 	};
 
@@ -493,6 +674,11 @@ public abstract class BlockType {
 		public boolean contains(byte id) {
 			return id == Blocks.BLOCK_MOB_SPAWNER;
 		}
+
+		@Override
+		public int getTileIndex() {
+			return Blocks.terrainmap[Blocks.BLOCK_MOB_SPAWNER];
+		}
 	};
 
 	public static final BlockType woodenStairs = new BlockType() {
@@ -505,6 +691,11 @@ public abstract class BlockType {
 		@Override
 		public boolean contains(byte id) {
 			return id == Blocks.BLOCK_WOODEN_STAIRS;
+		}
+
+		@Override
+		public int getTileIndex() {
+			return Blocks.terrainmap[Blocks.BLOCK_WOODEN_STAIRS];
 		}
 	};
 
@@ -519,6 +710,11 @@ public abstract class BlockType {
 		public boolean contains(byte id) {
 			return id == Blocks.BLOCK_CHEST;
 		}
+
+		@Override
+		public int getTileIndex() {
+			return Blocks.terrainmap[Blocks.BLOCK_CHEST];
+		}
 	};
 
 	public static final BlockType redstoneWire = new BlockType() {
@@ -531,6 +727,11 @@ public abstract class BlockType {
 		@Override
 		public boolean contains(byte id) {
 			return id == Blocks.BLOCK_REDSTONE_WIRE;
+		}
+
+		@Override
+		public int getTileIndex() {
+			return Blocks.terrainmap[Blocks.BLOCK_REDSTONE_WIRE];
 		}
 	};
 
@@ -545,6 +746,11 @@ public abstract class BlockType {
 		public boolean contains(byte id) {
 			return id == Blocks.BLOCK_DIAMOND_ORE;
 		}
+
+		@Override
+		public int getTileIndex() {
+			return Blocks.terrainmap[Blocks.BLOCK_DIAMOND_ORE];
+		}
 	};
 
 	public static final BlockType diamondBlock = new BlockType() {
@@ -557,6 +763,11 @@ public abstract class BlockType {
 		@Override
 		public boolean contains(byte id) {
 			return id == Blocks.BLOCK_DIAMOND_BLOCK;
+		}
+
+		@Override
+		public int getTileIndex() {
+			return Blocks.terrainmap[Blocks.BLOCK_DIAMOND_BLOCK];
 		}
 	};
 
@@ -571,6 +782,11 @@ public abstract class BlockType {
 		public boolean contains(byte id) {
 			return id == Blocks.BLOCK_WORKBENCH;
 		}
+
+		@Override
+		public int getTileIndex() {
+			return Blocks.terrainmap[Blocks.BLOCK_WORKBENCH];
+		}
 	};
 
 	public static final BlockType crops = new BlockType() {
@@ -584,6 +800,11 @@ public abstract class BlockType {
 		public boolean contains(byte id) {
 			return id == Blocks.BLOCK_CROPS;
 		}
+
+		@Override
+		public int getTileIndex() {
+			return Blocks.terrainmap[Blocks.BLOCK_CROPS];
+		}
 	};
 
 	public static final BlockType soil = new BlockType() {
@@ -596,6 +817,11 @@ public abstract class BlockType {
 		@Override
 		public boolean contains(byte id) {
 			return id == Blocks.BLOCK_SOIL;
+		}
+
+		@Override
+		public int getTileIndex() {
+			return Blocks.terrainmap[Blocks.BLOCK_SOIL];
 		}
 	};
 
@@ -611,6 +837,11 @@ public abstract class BlockType {
 			return id == Blocks.BLOCK_FURNACE
 				|| id == Blocks.BLOCK_FURNACE_BURNING;
 		}
+
+		@Override
+		public int getTileIndex() {
+				return Blocks.terrainmap[Blocks.BLOCK_FURNACE];
+		}
 	};
 
 	public static final BlockType sign = new BlockType() {
@@ -625,6 +856,11 @@ public abstract class BlockType {
 			return id == Blocks.BLOCK_SIGN_POST
 				|| id == Blocks.BLOCK_WALL_SIGN;
 		}
+
+		@Override
+		public int getTileIndex() {
+				return Blocks.terrainmap[Blocks.BLOCK_WALL_SIGN];
+		}
 	};
 
 	public static final BlockType lever = new BlockType() {
@@ -637,6 +873,11 @@ public abstract class BlockType {
 		@Override
 		public boolean contains(byte id) {
 			return id == Blocks.BLOCK_LEVER;
+		}
+
+		@Override
+		public int getTileIndex() {
+			return Blocks.terrainmap[Blocks.BLOCK_LEVER];
 		}
 	};
 
@@ -652,6 +893,11 @@ public abstract class BlockType {
 			return id == Blocks.BLOCK_STONE_PRESSURE_PLATE
 				|| id == Blocks.BLOCK_WOODEN_PRESSURE_PLATE;
 		}
+
+		@Override
+		public int getTileIndex() {
+				return Blocks.terrainmap[Blocks.BLOCK_WOODEN_PRESSURE_PLATE];
+		}
 	};
 
 	public static final BlockType redstoneOre = new BlockType() {
@@ -664,6 +910,11 @@ public abstract class BlockType {
 		@Override
 		public boolean contains(byte id) {
 			return id == Blocks.BLOCK_REDSTONE_ORE;
+		}
+
+		@Override
+		public int getTileIndex() {
+			return Blocks.terrainmap[Blocks.BLOCK_REDSTONE_ORE];
 		}
 	};
 
@@ -679,6 +930,11 @@ public abstract class BlockType {
 			return id == Blocks.BLOCK_REDSTONE_TORCH
 				|| id == Blocks.BLOCK_REDSTONE_TORCH_OFF;
 		}
+
+		@Override
+		public int getTileIndex() {
+			return Blocks.terrainmap[Blocks.BLOCK_REDSTONE_TORCH];
+		}
 	};
 
 	public static final BlockType button = new BlockType() {
@@ -691,6 +947,11 @@ public abstract class BlockType {
 		@Override
 		public boolean contains(byte id) {
 			return id == Blocks.BLOCK_BUTTON;
+		}
+
+		@Override
+		public int getTileIndex() {
+			return Blocks.terrainmap[Blocks.BLOCK_BUTTON];
 		}
 	};
 
@@ -706,6 +967,11 @@ public abstract class BlockType {
 			return id == Blocks.BLOCK_SNOW
 				|| id == Blocks.BLOCK_SNOW_BLOCK;
 		}
+
+		@Override
+		public int getTileIndex() {
+			return Blocks.terrainmap[Blocks.BLOCK_SNOW_BLOCK];
+		}
 	};
 
 	public static final BlockType ice = new BlockType() {
@@ -718,6 +984,11 @@ public abstract class BlockType {
 		@Override
 		public boolean contains(byte id) {
 			return id == Blocks.BLOCK_ICE;
+		}
+
+		@Override
+		public int getTileIndex() {
+			return Blocks.terrainmap[Blocks.BLOCK_ICE];
 		}
 	};
 
@@ -732,6 +1003,11 @@ public abstract class BlockType {
 		public boolean contains(byte id) {
 			return id == Blocks.BLOCK_CACTUS;
 		}
+
+		@Override
+		public int getTileIndex() {
+			return Blocks.terrainmap[Blocks.BLOCK_CACTUS];
+		}
 	};
 
 	public static final BlockType clay = new BlockType() {
@@ -744,6 +1020,11 @@ public abstract class BlockType {
 		@Override
 		public boolean contains(byte id) {
 			return id == Blocks.BLOCK_CLAY;
+		}
+
+		@Override
+		public int getTileIndex() {
+			return Blocks.terrainmap[Blocks.BLOCK_CLAY];
 		}
 	};
 
@@ -758,6 +1039,11 @@ public abstract class BlockType {
 		public boolean contains(byte id) {
 			return id == Blocks.BLOCK_REED;
 		}
+
+		@Override
+		public int getTileIndex() {
+			return Blocks.terrainmap[Blocks.BLOCK_REED];
+		}
 	};
 
 	public static final BlockType jukebox = new BlockType() {
@@ -770,6 +1056,11 @@ public abstract class BlockType {
 		@Override
 		public boolean contains(byte id) {
 			return id == Blocks.BLOCK_JUKEBOX;
+		}
+
+		@Override
+		public int getTileIndex() {
+			return Blocks.terrainmap[Blocks.BLOCK_JUKEBOX];
 		}
 	};
 
@@ -784,6 +1075,11 @@ public abstract class BlockType {
 		public boolean contains(byte id) {
 			return id == Blocks.BLOCK_FENCE;
 		}
+
+		@Override
+		public int getTileIndex() {
+			return Blocks.terrainmap[Blocks.BLOCK_FENCE];
+		}
 	};
 
 	public static final BlockType pumpkin = new BlockType() {
@@ -796,6 +1092,11 @@ public abstract class BlockType {
 		@Override
 		public boolean contains(byte id) {
 			return id == Blocks.BLOCK_PUMPKIN;
+		}
+
+		@Override
+		public int getTileIndex() {
+			return Blocks.terrainmap[Blocks.BLOCK_PUMPKIN];
 		}
 	};
 
@@ -810,6 +1111,11 @@ public abstract class BlockType {
 		public boolean contains(byte id) {
 			return id == Blocks.BLOCK_NETHERSTONE;
 		}
+
+		@Override
+		public int getTileIndex() {
+			return Blocks.terrainmap[Blocks.BLOCK_NETHERSTONE];
+		}
 	};
 
 	public static final BlockType slowSand = new BlockType() {
@@ -822,6 +1128,11 @@ public abstract class BlockType {
 		@Override
 		public boolean contains(byte id) {
 			return id == Blocks.BLOCK_SLOW_SAND;
+		}
+
+		@Override
+		public int getTileIndex() {
+			return Blocks.terrainmap[Blocks.BLOCK_SLOW_SAND];
 		}
 	};
 
@@ -836,6 +1147,11 @@ public abstract class BlockType {
 		public boolean contains(byte id) {
 			return id == Blocks.BLOCK_LIGHTSTONE;
 		}
+
+		@Override
+		public int getTileIndex() {
+			return Blocks.terrainmap[Blocks.BLOCK_LIGHTSTONE];
+		}
 	};
 
 	public static final BlockType portal = new BlockType() {
@@ -849,6 +1165,11 @@ public abstract class BlockType {
 		public boolean contains(byte id) {
 			return id == Blocks.BLOCK_PORTAL;
 		}
+
+		@Override
+		public int getTileIndex() {
+			return Blocks.terrainmap[Blocks.BLOCK_PORTAL];
+		}
 	};
 
 	public static final BlockType jackOLantern = new BlockType() {
@@ -861,6 +1182,11 @@ public abstract class BlockType {
 		@Override
 		public boolean contains(byte id) {
 			return id == Blocks.BLOCK_JACK_O_LANTERN;
+		}
+
+		@Override
+		public int getTileIndex() {
+			return Blocks.terrainmap[Blocks.BLOCK_JACK_O_LANTERN];
 		}
 	};
 

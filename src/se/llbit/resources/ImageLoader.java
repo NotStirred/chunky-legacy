@@ -39,14 +39,38 @@ public class ImageLoader {
 	
 	private HashMap<String, BufferedImage> map = new HashMap<String, BufferedImage>();
 
-	public BufferedImage get(String key) {
+	/**
+	 * Fetch the image corresponding a the given key. If no image is
+	 * associated with the given key, attempt to load the image with the same filename.
+	 * 
+	 * @param key
+	 * @return
+	 */
+	public synchronized BufferedImage get(String key) {
 		if (!map.containsKey(key)) {
 			loadImage(key);
 		}
 		return map.get(key);
 	}
+	
+	/**
+	 * Associate an image with a given key value.
+	 * 
+	 * @param key
+	 * @param image
+	 */
+	public synchronized void set(String key, BufferedImage image) {
+		if (!map.containsKey(key)) {
+			map.put(key, image);
+		}
+	}
 
-	private void loadImage(String key) {
+	/**
+	 * Attempt to load an image with filename equal to the given key.
+	 * 
+	 * @param key
+	 */
+	private synchronized void loadImage(String key) {
 		ClassLoader cl = ImageLoader.class.getClassLoader();
 		URL url = cl.getResource(key);
 		if (url == null) {

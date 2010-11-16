@@ -141,7 +141,7 @@ public class Controls extends JPanel {
 	}
 
 	/**
-	 * Init the hightlight panel.
+	 * Initialize the highlight panel.
 	 * This is where the user selects which block type to highlight
 	 * and the color of the highlight.
 	 * 
@@ -194,6 +194,7 @@ public class Controls extends JPanel {
 				chunky.setHighlightID(bt);
 			}
 		});
+		blockTypeBox.setRenderer(new BlockTypeListCellRenderer());
 		
 		GroupLayout layout = new GroupLayout(highlightPanel);
 		highlightPanel.setLayout(layout);
