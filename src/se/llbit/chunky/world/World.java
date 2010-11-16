@@ -75,7 +75,7 @@ public class World {
 	public static Image load;
 	private int playerDimension = 0;
 	private int currentDimension;
-	private static final int NULL_HEIGHT = 0x100;
+	private static final int NULL_HEIGHT = 0x100;// this is out of the range of the loaded height values
 	private Quadtree quadtree = new Quadtree(32, NULL_HEIGHT);
 	private boolean topoOverlay;
 	private Image transparentFace;
@@ -399,6 +399,8 @@ public class World {
 				float ga = 0;
 				float ba = 0;
 				float aa = 0;
+				
+				// calculate average tile color
 				for (int x = x0; x < x1; ++x) {
 					for (int y = y0; y < y1; ++y) {
 						int color = source.getRGB(x, y);
