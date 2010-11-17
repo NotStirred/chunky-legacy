@@ -23,6 +23,9 @@ import java.io.File;
 import java.io.FileInputStream;
 import java.io.FileNotFoundException;
 import java.io.IOException;
+import java.util.HashSet;
+import java.util.Map;
+import java.util.Set;
 import java.util.zip.GZIPInputStream;
 
 import javax.swing.JOptionPane;
@@ -76,52 +79,47 @@ public class Chunk {
 	}
 	
 	public void loadLayer(int y, String worldPath, Quadtree quadtree) {
+		boolean ls;
 		synchronized (this) {
-		if (layer == Layer.nullChunk)
-			return;
+			if (layer == Layer.nullChunk)
+				return;
+			ls = loadedStatic;
+			loadedStatic = true;
 		}
 		
 		try {
+			Set<String> request = new HashSet<String>();
+			request.add(".Level.Blocks");
+			if (!ls) request.add(".Level.HeightMap");
 			DataInputStream in = new DataInputStream(new GZIPInputStream(
 					new FileInputStream(worldPath+getChunkPath())));
-			AnyTag tag = NamedTag.read(in);
+			Map<String, AnyTag> result = NamedTag.quickParse(in, request);
 			in.close();
-			Object blockData = tag.unpack().get("Level").get("Blocks").payload();
-			Object dataObj = tag.unpack().get("Level").get("Data").payload();
-			if (blockData instanceof byte[] && dataObj instanceof byte[]) {
-				byte[] blocks = (byte[]) blockData;
-				byte[] data = (byte[]) dataObj;
+			
+			AnyTag levelBlocks = result.get(".Level.Blocks"); 
+			if (levelBlocks.isByteArray(16*16*128)) {
 				
-				Layer loadLayer = Layer.loadLayer(blocks, y); 
-				synchronized (this) {
-					layer = loadLayer;
-				}
+				byte[] blocks = levelBlocks.byteArray();
 				
-				boolean ls;
+				Layer loaded = Layer.loadLayer(blocks, y); 
 				synchronized (this) {
-					ls = loadedStatic;
-				}
-				if (!ls) {
-					Object heightmapData = tag.unpack().get("Level").get("HeightMap").payload();
-					if (heightmapData instanceof byte[]) {
-						byte[] heightmap = (byte[]) heightmapData;
-						loadLayer = Layer.loadSurface(blocks, data);
-						synchronized (this) {
-							surface = loadLayer;
-						}
-						loadLayer = Layer.loadCaves(blocks, heightmap);
-						synchronized (this) {
-							caves = loadLayer;
-						}
-						Layer.loadHeightmap(quadtree, pos, blocks, heightmap);
-					}
-					synchronized (this) {
-						loadedStatic = true;
-					}
-				}
-				synchronized (this) {
+					layer = loaded;
 					loadedLayer = y;
 				}
+
+				AnyTag levelHeightMap = result.get(".Level.HeightMap");
+				if (levelHeightMap != null && levelHeightMap.isByteArray(16*16)) {
+					
+						byte[] heightmap = levelHeightMap.byteArray();
+						Layer loadedSurface = Layer.loadSurface(blocks);
+						Layer loadedCaves = Layer.loadCaves(blocks, heightmap);
+						synchronized (this) {
+							surface = loadedSurface;
+							caves = loadedCaves;
+						}
+						Layer.loadHeightmap(quadtree, pos, blocks, heightmap);
+				}
+				
 			} else {
 				synchronized (this) {
 					layer = Layer.nullChunk;
@@ -170,7 +168,7 @@ public class Chunk {
 
 	public void getBlockInfo(int x, int z, int y, String worldPath) {
 		if (layer == Layer.nullChunk)
-			JOptionPane.showMessageDialog(null, "Chunk not generated.");
+			JOptionPane.showMessageDialog(null, "Chunk not loaded.");
 			
 		try {
 			DataInputStream in = new DataInputStream(new GZIPInputStream(

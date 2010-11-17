@@ -44,7 +44,6 @@ import se.llbit.chunky.main.ProgressPanel;
 import se.llbit.chunky.main.RenderBuffer;
 import se.llbit.chunky.quadtree.Quadtree;
 import se.llbit.nbt.AnyTag;
-import se.llbit.nbt.ListTag;
 import se.llbit.nbt.NamedTag;
 import se.llbit.resources.ImageLoader;
 
@@ -116,24 +115,24 @@ public class World {
 					new FileInputStream(new File(worldPath, "level.dat")))); //$NON-NLS-1$
 			Set<String> request = new HashSet<String>();
 			request.add(".Data.Player.Dimension");
-			request.add(".Data.Player.Pos");
+			request.add(".Data.Player.Pos.0");
+			request.add(".Data.Player.Pos.1");
+			request.add(".Data.Player.Pos.2");
 			Map<String, AnyTag> result = NamedTag.quickParse(in, request);
-			if (result.containsKey(".Data.Player.Dimension")) {
-				playerDimension = result.get(".Data.Player.Dimension").intValue();
-			} else {
-				playerDimension = 0;
-			}
-			if (result.containsKey(".Data.Player.Pos")) {
-				AnyTag posList = result.get(".Data.Player.Pos");
-				if (posList instanceof ListTag) {
-					playerX = posList.get(0).doubleValue();
-					playerY = posList.get(1).doubleValue();
-					playerZ = posList.get(2).doubleValue();
-					playerLoc = true;
-					if (hasPlayerLoc())
-						currentLayer = playerLocY();
-				}
-			}
+			
+			AnyTag dim = result.get(".Data.Player.Dimension"); 
+			playerDimension = dim.intValue();
+			
+			AnyTag posX = result.get(".Data.Player.Pos.0");
+			AnyTag posY = result.get(".Data.Player.Pos.1");
+			AnyTag posZ = result.get(".Data.Player.Pos.2");
+			
+			playerX = posX.doubleValue();
+			playerY = posY.doubleValue();
+			playerZ = posZ.doubleValue();
+			playerLoc = ! (posX.isError() || posY.isError() || posZ.isError());
+			if (hasPlayerLoc())
+				currentLayer = playerLocY();
 			
 		} catch (FileNotFoundException e) {
 			// chunk not generated
