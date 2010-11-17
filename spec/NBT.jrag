@@ -30,19 +30,58 @@ aspect NBT {
 
 	syn byte AnyTag.byteValue() = 0;
 	eq ByteTag.byteValue() = getData();
+
+	syn byte AnyTag.byteValue(byte def) = def;
+	eq ByteTag.byteValue(byte def) = getData();
+
 	syn short AnyTag.shortValue() = 0;
 	eq ShortTag.shortValue() = getData();
+
+	syn short AnyTag.shortValue(short def) = def;
+	eq ShortTag.shortValue(short def) = getData();
+
 	syn int AnyTag.intValue() = 0;
 	eq IntTag.intValue() = getData();
+
+	syn int AnyTag.intValue(int def) = def;
+	eq IntTag.intValue(int def) = getData();
+
 	syn long AnyTag.longValue() = 0;
 	eq LongTag.longValue() = getData();
+
+	syn long AnyTag.longValue(long def) = def;
+	eq LongTag.longValue(long def) = getData();
+
 	syn float AnyTag.floatValue() = 0;
 	eq FloatTag.floatValue() = getData();
+
+	syn float AnyTag.floatValue(float def) = def;
+	eq FloatTag.floatValue(float def) = getData();
+
 	syn double AnyTag.doubleValue() = 0;
 	eq DoubleTag.doubleValue() = getData();
+
+	syn double AnyTag.doubleValue(double def) = def;
+	eq DoubleTag.doubleValue(double def) = getData();
+
 	syn String AnyTag.stringValue() = "";
 	eq StringTag.stringValue() = getData();
-	eq ErrorTag.stringValue() = "[error: "+getError()+"]";
+
+	syn String AnyTag.stringValue(String def) = def;
+	eq StringTag.stringValue(String def) = getData();
+
+	syn byte[] AnyTag.byteArray() = new byte[0];
+	eq ByteArrayTag.byteArray() = getData();
+
+	syn byte[] AnyTag.byteArray(byte[] def) = def;
+	eq ByteArrayTag.byteArray(byte[] def) = getData();
+
+	/**
+ 	 * @param size the minimum array length
+ 	 * @return true if this is a TAG_ByteArray with at least size elements
+ 	 */
+	syn boolean AnyTag.isByteArray(int size) = false;
+	eq ByteArrayTag.isByteArray(int size) = getData().length >= size;
 
 	syn Object AnyTag.payload() = this;
 	eq ByteTag.payload() = getData();

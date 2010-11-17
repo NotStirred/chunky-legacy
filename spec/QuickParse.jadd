@@ -41,6 +41,11 @@ aspect QuickParse {
 			}
 		}
 
+		// initialize result map so it contains error nodes for each requested tag
+		for (String tag : request) {
+			result.put(tag, new ErrorTag("[not loaded]"));
+		}
+
 		return partialParse(in, result, request, prefixes);
 	}
 
