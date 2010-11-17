@@ -35,6 +35,7 @@ import java.util.HashMap;
 import java.util.HashSet;
 import java.util.LinkedList;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 import java.util.zip.GZIPInputStream;
 
@@ -43,7 +44,6 @@ import se.llbit.chunky.main.ProgressPanel;
 import se.llbit.chunky.main.RenderBuffer;
 import se.llbit.chunky.quadtree.Quadtree;
 import se.llbit.nbt.AnyTag;
-import se.llbit.nbt.IntTag;
 import se.llbit.nbt.ListTag;
 import se.llbit.nbt.NamedTag;
 import se.llbit.resources.ImageLoader;
@@ -114,23 +114,27 @@ public class World {
 		try {
 			DataInputStream in = new DataInputStream(new GZIPInputStream(
 					new FileInputStream(new File(worldPath, "level.dat")))); //$NON-NLS-1$
-			AnyTag tag = NamedTag.read(in);
-			AnyTag dimObj = tag.unpack().get("Data").get("Player").get("Dimension"); //$NON-NLS-1$ //$NON-NLS-2$ //$NON-NLS-3$
-			if (dimObj instanceof IntTag) {
-				playerDimension = dimObj.intValue();
+			Set<String> request = new HashSet<String>();
+			request.add(".Data.Player.Dimension");
+			request.add(".Data.Player.Pos");
+			Map<String, AnyTag> result = NamedTag.quickParse(in, request);
+			if (result.containsKey(".Data.Player.Dimension")) {
+				playerDimension = result.get(".Data.Player.Dimension").intValue();
 			} else {
 				playerDimension = 0;
 			}
-			AnyTag posList = tag.unpack().get("Data").get("Player").get("Pos"); //$NON-NLS-1$ //$NON-NLS-2$ //$NON-NLS-3$
-			if (posList instanceof ListTag) {
-				playerX = posList.get(0).doubleValue();
-				playerY = posList.get(1).doubleValue();
-				playerZ = posList.get(2).doubleValue();
-				playerLoc = true;
-				if (hasPlayerLoc())
-					currentLayer = playerLocY();
+			if (result.containsKey(".Data.Player.Pos")) {
+				AnyTag posList = result.get(".Data.Player.Pos");
+				if (posList instanceof ListTag) {
+					playerX = posList.get(0).doubleValue();
+					playerY = posList.get(1).doubleValue();
+					playerZ = posList.get(2).doubleValue();
+					playerLoc = true;
+					if (hasPlayerLoc())
+						currentLayer = playerLocY();
+				}
 			}
-
+			
 		} catch (FileNotFoundException e) {
 			// chunk not generated
 		} catch (IOException e) {

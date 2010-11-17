@@ -33,6 +33,7 @@ public class NBTDump {
 	public static void main(String[] args) {
 		if (args.length < 1) {
 			System.out.println("arguments: <NBT file>");
+			System.exit(1);
 		}
 		
 		String fn = args[0];

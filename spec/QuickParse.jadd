@@ -31,7 +31,7 @@ aspect QuickParse {
 		Set<String> prefixes = new HashSet<String>();
 
 		for (String tag : request) {
-			String[] parts = tag.split(".");
+			String[] parts = tag.split("\\.");
 			String prefix = "";
 			for (int i = 0; i < parts.length-1; ++i) {
 				if (i > 0)
@@ -41,22 +41,23 @@ aspect QuickParse {
 			}
 		}
 
-		return partialParse(in, "", result, request, prefixes);
+		return partialParse(in, result, request, prefixes);
 	}
 
-	private static Map<String, AnyTag> NamedTag.partialParse(DataInputStream in, String prefix,
+	private static Map<String, AnyTag> NamedTag.partialParse(DataInputStream in,
 			Map<String, AnyTag> result, Set<String> request, Set<String> prefixes) {
 
 		try {
 			byte type = in.readByte();
 			if (type != 0) {
 				SpecificTag name = StringTag.read(in);
-				String tag = prefix + "." + name.stringValue();
+				// we have no prefix as this is the top level tag
+				String tag = name.stringValue();
 				if (request.contains(tag)) {
 					
 					// full parse
 					SpecificTag payload = SpecificTag.read(type, in);
-					result.put(tag, new NamedTag(name, payload));
+					result.put(tag, payload);
 					return result;
 
 				} else if (prefixes.contains(tag)) {
@@ -118,7 +119,7 @@ aspect QuickParse {
 					
 					// full parse
 					SpecificTag payload = SpecificTag.read(type, in);
-					result.put(tag, new NamedTag(name, payload));
+					result.put(tag, payload);
 
 				} else if (prefixes.contains(tag)) {
 
@@ -168,19 +169,11 @@ aspect QuickParse {
 					in.skipBytes(8);
 					break;
 				case 7:
-					{
-						// TAG_ByteArray
-						int length = in.readInt();
-						in.skipBytes(length);
-						break;
-					}
+					ByteArrayTag.skip(in);
+					break;
 				case 8:
-					{
-						// TAG_Short
-						short length = in.readShort();
-						in.skipBytes(length);
-						break;
-					}
+					StringTag.skip(in);
+					break;
 				case 9:
 					ListTag.skip(in);
 					break;
@@ -188,6 +181,22 @@ aspect QuickParse {
 					CompoundTag.skip(in);
 					break;
 			}
+		} catch (IOException e) {
+		}
+	}
+
+	static void ByteArrayTag.skip(DataInputStream in) {
+		try {
+			int length = in.readInt();
+			in.skipBytes(length);
+		} catch (IOException e) {
+		}
+	}
+
+	static void StringTag.skip(DataInputStream in) {
+		try {
+			short length = in.readShort();
+			in.skipBytes(length);
 		} catch (IOException e) {
 		}
 	}
@@ -211,6 +220,7 @@ aspect QuickParse {
 				if (itemType == 0)
 					break;
 
+				StringTag.skip(in);
 				SpecificTag.skip(itemType, in);
 			}
 		} catch (IOException e) {
