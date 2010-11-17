@@ -17,19 +17,23 @@
  */
 package se.llbit.chunky.world;
 
-/**
- * Block position, in double precision floating point coordinates.
- * 
- * This class was previously used in the RenderBuffer. Now it's just collecting dust.
- * 
- * @author Jesper
- *
- */
-public class BlockPosition {
-	public double x, z;
-	
-	public BlockPosition(double x, double z) {
-		this.x = x;
-		this.z = z;
+import java.util.MissingResourceException;
+import java.util.ResourceBundle;
+
+public class Messages {
+	private static final String BUNDLE_NAME = "se.llbit.chunky.world.messages"; //$NON-NLS-1$
+
+	private static final ResourceBundle RESOURCE_BUNDLE = ResourceBundle
+			.getBundle(BUNDLE_NAME);
+
+	private Messages() {
+	}
+
+	public static String getString(String key) {
+		try {
+			return RESOURCE_BUNDLE.getString(key);
+		} catch (MissingResourceException e) {
+			return '!' + key + '!';
+		}
 	}
 }

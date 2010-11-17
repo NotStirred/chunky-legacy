@@ -26,6 +26,7 @@ import java.awt.Image;
 import java.awt.Transparency;
 import java.awt.image.BufferedImage;
 import java.io.DataInputStream;
+import java.io.File;
 import java.io.FileInputStream;
 import java.io.FileNotFoundException;
 import java.io.IOException;
@@ -112,15 +113,15 @@ public class World {
 		playerLoc = false;
 		try {
 			DataInputStream in = new DataInputStream(new GZIPInputStream(
-					new FileInputStream(worldPath + "/level.dat")));
+					new FileInputStream(new File(worldPath, "level.dat")))); //$NON-NLS-1$
 			AnyTag tag = NamedTag.read(in);
-			AnyTag dimObj = tag.unpack().get("Data").get("Player").get("Dimension");
+			AnyTag dimObj = tag.unpack().get("Data").get("Player").get("Dimension"); //$NON-NLS-1$ //$NON-NLS-2$ //$NON-NLS-3$
 			if (dimObj instanceof IntTag) {
 				playerDimension = dimObj.intValue();
 			} else {
 				playerDimension = 0;
 			}
-			AnyTag posList = tag.unpack().get("Data").get("Player").get("Pos");
+			AnyTag posList = tag.unpack().get("Data").get("Player").get("Pos"); //$NON-NLS-1$ //$NON-NLS-2$ //$NON-NLS-3$
 			if (posList instanceof ListTag) {
 				playerX = posList.get(0).doubleValue();
 				playerY = posList.get(1).doubleValue();
@@ -138,9 +139,9 @@ public class World {
 	}
 
 	private void renderEmpty(Graphics g, int width, int height) {
-		g.setFont(new Font("Sans serif", Font.BOLD, 11));
+		g.setFont(new Font("Sans serif", Font.BOLD, 11)); //$NON-NLS-1$
 		g.setColor(Color.black);
-		g.drawString("no world loaded", 20, 20);
+		g.drawString(Messages.getString("World.8"), 20, 20); //$NON-NLS-1$
 	}
 
 	public void renderLayer(RenderBuffer rbuff) {
@@ -380,11 +381,11 @@ public class World {
 				.getLocalGraphicsEnvironment().getDefaultScreenDevice()
 				.getDefaultConfiguration();
 
-		face = ImageLoader.instance.get("face.png");
-		transparentFace = ImageLoader.instance.get("face_t.png");
-		clock = ImageLoader.instance.get("clock.png");
-		load = ImageLoader.instance.get("load.png");
-		BufferedImage source = ImageLoader.instance.get("terrain.png");
+		face = ImageLoader.instance.get(Messages.getString("World.9")); //$NON-NLS-1$
+		transparentFace = ImageLoader.instance.get(Messages.getString("World.10")); //$NON-NLS-1$
+		clock = ImageLoader.instance.get(Messages.getString("World.11")); //$NON-NLS-1$
+		load = ImageLoader.instance.get(Messages.getString("World.12")); //$NON-NLS-1$
+		BufferedImage source = ImageLoader.instance.get(Messages.getString("World.13")); //$NON-NLS-1$
 
 		colors = new Color[256];
 		tiles = new Image[256];
@@ -505,7 +506,7 @@ public class World {
 	}
 
 	public synchronized String getDataPath() {
-		return currentDimension == 0 ? worldPath : worldPath+"/DIM"+currentDimension;
+		return currentDimension == 0 ? worldPath : worldPath+"/DIM"+currentDimension; //$NON-NLS-1$
 	}
 
 	public synchronized int numSelectedChunks() {
