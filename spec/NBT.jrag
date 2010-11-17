@@ -40,6 +40,9 @@ aspect NBT {
 	eq FloatTag.floatValue() = getData();
 	syn double AnyTag.doubleValue() = 0;
 	eq DoubleTag.doubleValue() = getData();
+	syn String AnyTag.stringValue() = "";
+	eq StringTag.stringValue() = getData();
+	eq ErrorTag.stringValue() = "[error: "+getError()+"]";
 
 	syn Object AnyTag.payload() = this;
 	eq ByteTag.payload() = getData();
