@@ -17,6 +17,8 @@
  */
 package se.llbit.resources;
 
+import java.awt.Color;
+import java.awt.Graphics;
 import java.awt.image.BufferedImage;
 import java.io.IOException;
 import java.net.URL;
@@ -35,9 +37,17 @@ public class ImageLoader {
 	public static ImageLoader instance = new ImageLoader();
 	
 	private ImageLoader() {
+		missingImage = new BufferedImage(16, 16, BufferedImage.TYPE_INT_RGB);
+		Graphics g = missingImage.getGraphics();
+		g.setColor(Color.black);
+		g.fillRect(0, 0, 16, 16);
+		g.setColor(Color.red);
+		g.drawLine(0, 0, 16, 16);
+		g.drawLine(0, 16, 16, 0);
 	}
 	
 	private HashMap<String, BufferedImage> map = new HashMap<String, BufferedImage>();
+	private BufferedImage missingImage;
 
 	/**
 	 * Fetch the image corresponding a the given key. If no image is
@@ -74,16 +84,13 @@ public class ImageLoader {
 		ClassLoader cl = ImageLoader.class.getClassLoader();
 		URL url = cl.getResource(key);
 		if (url == null) {
-			// TODO: handle errors more gracefully!
-			System.err.println("Could not find image file: \""+key+"\"");
-			System.exit(1);
+			map.put(key, missingImage);
+			return;
 		}
 		try {
 			map.put(key, ImageIO.read(url));
 		} catch (IOException e) {
-			// TODO: handle errors more gracefully!
-			e.printStackTrace();
-			System.exit(1);
+			map.put(key, missingImage);
 		}
 	}
 	
