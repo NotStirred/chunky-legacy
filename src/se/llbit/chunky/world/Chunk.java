@@ -179,6 +179,8 @@ public class Chunk {
 
 	public synchronized void parse(int y, Quadtree quadtree) {
 		boolean ls;
+		if (chunkData == null)
+			return;
 		if (layer == Layer.nullChunk)
 			return;
 		ls = loadedStatic;

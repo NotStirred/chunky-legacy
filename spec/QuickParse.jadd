@@ -60,7 +60,7 @@ aspect QuickParse {
 				String tag = name.stringValue();
 				if (request.contains(tag)) {
 					
-					// full parse
+					// full parse -- whole NBT file
 					SpecificTag payload = SpecificTag.read(type, in);
 					result.put(tag, payload);
 					return result;
@@ -94,11 +94,18 @@ aspect QuickParse {
 				if (request.contains(tag)) {
 					SpecificTag last = SpecificTag.read(itemType, in);
 					result.put(tag, last);
+					request.remove(tag);
+					if (request.isEmpty())
+						return result;
 				} else if (prefixes.contains(tag)) {
 					if (itemType == 9) {
 						result = ListTag.partialParse(in, tag, result, request, prefixes);
+						if (request.isEmpty())
+							return result;
 					} else if (itemType == 10) {
 						result = CompoundTag.partialParse(in, tag, result, request, prefixes);
+						if (request.isEmpty())
+							return result;
 					}
 				} else {
 					SpecificTag.skip(itemType, in);
@@ -125,14 +132,21 @@ aspect QuickParse {
 					// full parse
 					SpecificTag payload = SpecificTag.read(type, in);
 					result.put(tag, payload);
+					request.remove(tag);
+					if (request.isEmpty())
+						return result;
 
 				} else if (prefixes.contains(tag)) {
 
 					// partial parse
 					if (type == 9) {
 						result = ListTag.partialParse(in, tag, result, request, prefixes);
+						if (request.isEmpty())
+							return result;
 					} else if (type == 10) {
 						result = CompoundTag.partialParse(in, tag, result, request, prefixes);
+						if (request.isEmpty())
+							return result;
 					}
 				} else {
 					SpecificTag.skip(type, in);
