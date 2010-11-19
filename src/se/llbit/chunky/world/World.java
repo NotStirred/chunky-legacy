@@ -214,12 +214,9 @@ public class World {
 		for (int cx = (int) Math.floor(x0); cx <= (int) Math.ceil(x1); cx++) {
 			for (int cz = (int) Math.floor(z0); cz <= (int) Math.ceil(z1); cz++) {
 				ChunkPosition pos = new ChunkPosition(cx, cz);
-				if (selected.contains(pos)) {
-					Chunk chunk = getChunk(pos);
-					if (!isInReadQueue(chunk))
-						Layer.renderSelection(g, cx * w - ix0, cz * w - iz0,
-								width, height, scale);
-				}
+				if (selected.contains(pos))
+					Layer.renderSelection(g, cx * w - ix0, cz * w - iz0,
+							width, height, scale);
 			}
 		}
 		
