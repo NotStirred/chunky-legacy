@@ -87,6 +87,7 @@ public class Chunk {
 			DataInputStream in = new DataInputStream(new FileInputStream(file));
 			chunkData = new byte[(int)file.length()];
 			in.readFully(chunkData);
+			in.close();
 		} catch (FileNotFoundException e) {
 			layer = Layer.nullChunk;
 		} catch (IOException e) {
