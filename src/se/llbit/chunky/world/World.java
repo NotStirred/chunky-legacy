@@ -636,6 +636,9 @@ public class World {
 	}
 
 	public synchronized String getPath() {
-		return worldPath;
+		if (currentDimension == 0)
+			return worldPath;
+		else
+			return worldPath+System.getProperty("file.separator", "/")+"DIM"+currentDimension;
 	}
 }
