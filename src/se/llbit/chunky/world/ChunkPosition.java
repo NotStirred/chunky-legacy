@@ -56,7 +56,7 @@ public class ChunkPosition {
 	 * 		same coordinates this chunk position describes
 	 */
 	public String getPosPathPart() {
-		return "/"+base32(mod64(x))+"/"+base32(mod64(z))+"/c."+base32(x)+"."+base32(z)+".dat";
+		return base32(mod64(x))+"/"+base32(mod64(z))+"/c."+base32(x)+"."+base32(z)+".dat";
 	}
 	
 	/**

@@ -18,34 +18,28 @@
 package se.llbit.chunky.world;
 
 /**
- * The World Loader should perhaps be called the Chunk Loader.
- * This class continually listens on the loadQueue of a World class and
- * loads chunks one at a time as they are put on the loadQueue.
- * 
- * TODO: Split loading (filesystem) and parsing of Chunks to different threads!
+ * ChunkParser parses chunks after they have been read from
+ * the filesystem by WorldLoader.
  * 
  * @author Jesper
  *
  */
-public class WorldLoader extends Thread {
-
-	private World world;
-	private String worldPath;
-
-	public WorldLoader(World world, String path) {
-		this.world = world;
-		worldPath = path;
-	}
+public class ChunkParser extends Thread {
 	
+	private World world;
+
+	public ChunkParser(World world) {
+		this.world = world;
+	}
+
 	public void run() {
 		try {
 			while (!isInterrupted()) {
-				Chunk next = world.getNextFromLoadQueue();
-				next.loadLayer(world.getCurrentLayer(), worldPath, world.quadtree());
-				world.setUpdated();
+				Chunk next = world.getNextFromParseQueue();
+				next.parse(world.getCurrentLayer(), world.quadtree());// FIXME
+				world.setUpdated(next);
 			}
 		} catch (InterruptedException e) {
-		} finally {
 		}
 	}
 

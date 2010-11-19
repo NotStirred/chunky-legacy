@@ -48,7 +48,7 @@ public class DeleteChunksJob extends Thread {
 			world.getChunk(pos).delete(dataPath);
 			progress.setValue(++ndeleted);
 		}
-		world.setUpdated();
+		world.setUpdated(null);// FIXME
 		progress.finishJob();
 	}
 

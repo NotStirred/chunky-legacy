@@ -61,8 +61,10 @@ public class World {
 	public static Color[] colors;
 	private HashMap<ChunkPosition, Chunk> map = new HashMap<ChunkPosition, Chunk>();
 	private Set<ChunkPosition> selected = new HashSet<ChunkPosition>();
-	private WorldLoader loader;
-	private List<Chunk> loadQueue = new ArrayList<Chunk>();
+	private ChunkReader reader;// TODO: make static?
+	private ChunkParser parser;
+	private List<Chunk> readQueue = new ArrayList<Chunk>();
+	private List<Chunk> parseQueue = new ArrayList<Chunk>();
 	private boolean updated = false;
 	private int currentLayer = DEFAULT_LAYER;
 	private String worldPath;
@@ -82,23 +84,26 @@ public class World {
 	private boolean highlightEnabled;
 	private BlockType hlType = BlockType.cobblestone;
 	private Color hlColor = Color.red;
-
+	
 	public World() {
 		loadBitmaps();
+		
+		parser = new ChunkParser(this);
+		parser.start();
 	}
 
 	public synchronized void loadWorld(String path, int dimension) {
-		if (loader != null) {
-			loader.interrupt();
+		if (reader != null) {
+			reader.interrupt();
 		}
 
 		currentDimension = dimension;
 		worldPath = path;
-		loader = new WorldLoader(this, getDataPath());
-		loader.start();
+		reader = new ChunkReader(this);
+		reader.start();
 		map.clear();
 		selected.clear();
-		loadQueue.clear();
+		readQueue.clear();
 
 		currentLayer = DEFAULT_LAYER;
 		loadPlayerPos();
@@ -169,7 +174,7 @@ public class World {
 		double z1 = rbuff.getZ1();
 
 		Graphics g = rbuff.getGraphics();
-		if (loader == null) {
+		if (reader == null) {
 			renderEmpty(g, width, height);
 			return;
 		}
@@ -211,7 +216,7 @@ public class World {
 				ChunkPosition pos = new ChunkPosition(cx, cz);
 				if (selected.contains(pos)) {
 					Chunk chunk = getChunk(pos);
-					if (!isInLoadQueue(chunk))
+					if (!isInReadQueue(chunk))
 						Layer.renderSelection(g, cx * w - ix0, cz * w - iz0,
 								width, height, scale);
 				}
@@ -339,19 +344,27 @@ public class World {
 	}
 
 	private boolean loadingChunks() {
-		return !loadQueue.isEmpty();
+		return !readQueue.isEmpty();
 	}
 
-	private synchronized boolean isInLoadQueue(Chunk chunk) {
-		return loadQueue.contains(chunk);
+	private synchronized boolean isInReadQueue(Chunk chunk) {
+		return readQueue.contains(chunk);
 	}
 
-	public synchronized Chunk getNextFromLoadQueue()
+	public synchronized Chunk getNextFromReadQueue()
 			throws InterruptedException {
-		while (loadQueue.isEmpty())
+		while (readQueue.isEmpty())
 			wait();
 
-		return loadQueue.remove(0);
+		return readQueue.remove(0);
+	}
+	
+	public synchronized Chunk getNextFromParseQueue()
+			throws InterruptedException {
+		while (parseQueue.isEmpty())
+			wait();
+
+		return parseQueue.remove(0);
 	}
 
 	public synchronized Chunk getChunk(ChunkPosition pos) {
@@ -367,7 +380,8 @@ public class World {
 		else
 			chunk = loadChunk(pos);
 		if (chunk.getLoadedLayer() != getCurrentLayer()) {
-			loadQueue.add(chunk);
+			readQueue.add(chunk);
+			parseQueue.remove(chunk);
 			notifyAll();
 		}
 	}
@@ -427,7 +441,14 @@ public class World {
 		}
 	}
 
-	public synchronized void setUpdated() {
+	/**
+	 * Track updated chunks.
+	 * 
+	 * TODO: figure out how this should really work.
+	 * 
+	 * @param chunk
+	 */
+	public synchronized void setUpdated(Chunk chunk) {
 		updated = true;
 	}
 
@@ -440,7 +461,8 @@ public class World {
 	public synchronized void setCurrentLayer(int layer) {
 		if (layer != currentLayer) {
 			currentLayer = layer;
-			loadQueue.clear();
+			readQueue.clear();
+			parseQueue.clear();
 			flushChunkCaches();
 		}
 	}
@@ -452,7 +474,8 @@ public class World {
 
 	private synchronized void loadVisibleChunks(double x0, double z0,
 			double x1, double z1, int scale) {
-		loadQueue.clear();
+		readQueue.clear();
+		parseQueue.clear();
 		for (int cx = (int) Math.floor(x0); cx <= (int) Math.ceil(x1); cx++) {
 			for (int cz = (int) Math.floor(z0); cz <= (int) Math.ceil(z1); cz++) {
 				updateChunk(new ChunkPosition(cx, cz));
@@ -462,7 +485,7 @@ public class World {
 
 	public synchronized void setView(double x0, double z0, double x1,
 			double z1, int scale) {
-		if (loader != null)
+		if (reader != null)
 			loadVisibleChunks(x0, z0, x1, z1, scale);
 	}
 
@@ -488,10 +511,10 @@ public class World {
 		ChunkPosition pos = new ChunkPosition(cx, cz);
 		if (selected.contains(pos)) {
 			selected.remove(pos);
-			setUpdated();
+			setUpdated(null);// FIXME
 		} else if (map.containsKey(pos)) {
 			selected.add(pos);
-			setUpdated();
+			setUpdated(null);// FIXME
 		}
 	}
 
@@ -555,7 +578,7 @@ public class World {
 				ChunkPosition pos = new ChunkPosition(cx, cz);
 				if (!selected.contains(pos) && map.containsKey(pos)) {
 					selected.add(pos);
-					setUpdated();
+					setUpdated(null);// FIXME
 				}
 			}
 		}
@@ -564,7 +587,7 @@ public class World {
 	public void clearSelected() {
 		if (!selected.isEmpty()) {
 			selected.clear();
-			setUpdated();
+			setUpdated(null);// FIXME
 		}
 	}
 
@@ -605,5 +628,14 @@ public class World {
 
 	public synchronized Color getHighlightColor() {
 		return hlColor;
+	}
+
+	public synchronized void addToParseQueue(Chunk chunk) {
+		parseQueue.add(chunk);
+		notifyAll();
+	}
+
+	public synchronized String getPath() {
+		return worldPath;
 	}
 }
