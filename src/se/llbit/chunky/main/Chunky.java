@@ -43,6 +43,7 @@ import javax.swing.JOptionPane;
 import javax.swing.LayoutStyle;
 
 import se.llbit.chunky.world.BlockType;
+import se.llbit.chunky.world.ChunkPosition;
 import se.llbit.chunky.world.World;
 
 /**
@@ -285,10 +286,16 @@ public class Chunky extends Canvas {
 		}
 		@Override
 		public void mousePressed(MouseEvent e) {
-			setOrigin(e);
+			if (e.getButton() == MouseEvent.BUTTON3)
+				getChunkInfo(e.getX(), e.getY());
+			else
+				setOrigin(e);
 		}
 		@Override
 		public void mouseReleased(MouseEvent e) {
+			if (e.getButton() == MouseEvent.BUTTON3)
+				return;
+			
 			if (!shiftModifier) {
 				if (!dragging)
 					selectChunk(e.getX(), e.getY());
@@ -417,8 +424,11 @@ public class Chunky extends Canvas {
 		controls.setChunksSelected(world.numSelectedChunks() > 0);
 	}
 	
-	public synchronized void getBlockInfo(int x, int y) {
-		world.getBlockInfo(x, y);
+	public synchronized void getChunkInfo(int x, int y) {
+		int cx = (int)Math.floor(x0 + (y - getHeight()/2) / (double)(scale*16));
+		int cz = (int)Math.floor(z0 - (x - getWidth()/2) / (double)(scale*16));
+		ChunkPosition pos = new ChunkPosition(cx, cz);
+		JOptionPane.showMessageDialog(null, "chunk clicked: "+pos);
 	}
 
 	/**
