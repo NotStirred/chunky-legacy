@@ -214,6 +214,30 @@ public class World {
 	public void renderCaves(RenderBuffer rbuff) {
 		render(rbuff, Chunk.caveRenderer);
 	}
+	
+	public void renderMinimap(RenderBuffer rbuff) {
+		int width = rbuff.getWidth();
+		int height = rbuff.getHeight();
+		int x0 = (int) Math.floor(rbuff.getX0());
+		int z0 = (int) Math.floor(rbuff.getZ0());
+
+		if (reader == null) {
+			Graphics g = rbuff.getGraphics();
+			renderEmpty(g, width, height);
+			return;
+		}
+
+		for (int x = 0; x < width; x++) {
+			for (int y = 0; y < height; y++) {
+				ChunkPosition pos = new ChunkPosition(x0+y, z0+width-x);
+				Chunk chunk = getChunk(pos);
+				if (chunk == nullChunk)
+					rbuff.setRGB(x, y, 0xFF000000);
+				else
+					rbuff.setRGB(x, y, 0xFFFFFFFF);
+			}
+		}
+	}
 
 	public void render(RenderBuffer rbuff, Chunk.Renderer renderer) {
 		

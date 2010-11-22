@@ -67,31 +67,19 @@ public class Minimap extends Canvas {
 		Graphics g = strategy.getDrawGraphics();
 		g.clearRect(0, 0, width, height);
 		
-		double mw = width/(double)(16*2);
-		double mh = height/(double)(16*2);
+		double mw = width/2.0;
+		double mh = height/2.0;
 		double wx0 = x0-mh;
 		double wx1 = x0+mh;
 		double wz0 = z0-mw;
 		double wz1 = z0+mw;
-		int mode;
-		if (rendermode == Chunky.RENDER_SURFACE)
-			mode = Chunky.RENDER_LAYER;
-		else
-			mode = Chunky.RENDER_SURFACE;
-		
-		rbuff.setView(wx0, wz0, wx1, wz1, width, height, 1, mode, w.getCurrentLayer());
-		if (rendermode == Chunky.RENDER_SURFACE)
-			w.renderLayer(rbuff);
-		else
-			w.renderSurface(rbuff);
-		
+		rbuff.setView(wx0, wz0, wx1, wz1, width, height, 1, Chunky.RENDER_MINIMAP, w.getCurrentLayer());
+		w.renderMinimap(rbuff);
 		rbuff.renderBuffered(g);
-		w.renderHUD(g, rbuff, mode, false);
 		
 		g.setColor(Color.orange);
-		g.drawRect((int)Math.round((vz0 - wz0)*16), (int)Math.round((vx0 - wx0)*16),
-				(int)Math.round((vz1-vz0)*16), (int)Math.round((vx1-vx0)*16));
-		
+		g.drawRect((int)Math.round((vz0 - wz0)), (int)Math.round((vx0 - wx0)),
+				(int)Math.round((vz1-vz0)), (int)Math.round((vx1-vx0)));
 		g.setFont(dirFont);
 		g.setColor(Color.red);
 		g.drawString("N", width/2, 10);

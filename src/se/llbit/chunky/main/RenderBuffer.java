@@ -72,7 +72,7 @@ public class RenderBuffer {
 		buffer = new BufferedImage(width, height, BufferedImage.TYPE_INT_ARGB);
 		if (prev != null && scale == buffScale && buffMode == mode &&
 				(buffMode != Chunky.RENDER_LAYER || buffLayer == layer)) {
-			int w = 16 * scale;
+			int w = scale;
 			int ix0 = (int) (w * wx0) - (int) (w * x0);
 			int iz0 = (int) (w * wz0) - (int) (w * z0);
 			flushHidden();

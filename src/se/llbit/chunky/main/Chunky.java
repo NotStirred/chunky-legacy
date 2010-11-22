@@ -58,6 +58,7 @@ public class Chunky extends Canvas {
 	public static final int RENDER_LAYER = 0;
 	public static final int RENDER_SURFACE = 1;
 	public static final int RENDER_CAVES = 2;
+	public static final int RENDER_MINIMAP = 3;
 	
 	// TODO: this has not place in here
 	public static final int DEFAULT_SCALE = 8;
@@ -213,7 +214,7 @@ public class Chunky extends Canvas {
 		double wx1 = x0+mh;
 		double wz0 = z0-mw;
 		double wz1 = z0+mw;
-		rbuff.setView(wx0, wz0, wx1, wz1, width, height, scale, rendermode, world.getCurrentLayer());
+		rbuff.setView(wx0, wz0, wx1, wz1, width, height, scale*16, rendermode, world.getCurrentLayer());
 		if (rendermode == RENDER_LAYER) {
 			world.renderLayer(rbuff);
 		} else if (rendermode == RENDER_SURFACE) {

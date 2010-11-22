@@ -64,7 +64,7 @@ public class Layer {
 	public synchronized void renderHighlight(RenderBuffer rbuff, int cx, int cz,
 			BlockType hlType, Color highlight) {
 		
-		int scale = rbuff.getScale();
+		int scale = rbuff.getScale()/16;
 		int width = rbuff.getWidth();
 		int height = rbuff.getHeight();
 		int w = 16 * scale;
@@ -132,7 +132,7 @@ public class Layer {
 	 */
 	public synchronized boolean render(RenderBuffer rbuff, int cx, int cz) {
 		
-		int scale = rbuff.getScale();
+		int scale = rbuff.getScale()/16;
 		int width = rbuff.getWidth();
 		int height = rbuff.getHeight();
 		int w = 16 * scale;
