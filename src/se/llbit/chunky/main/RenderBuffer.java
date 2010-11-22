@@ -75,7 +75,7 @@ public class RenderBuffer {
 			int w = scale;
 			int ix0 = (int) (w * wx0) - (int) (w * x0);
 			int iz0 = (int) (w * wz0) - (int) (w * z0);
-			flushHidden();
+			if (scale != 1) flushHidden();
 			Graphics g = buffer.getGraphics();
 			g.drawImage(prev, -iz0, ix0, null);
 		} else {

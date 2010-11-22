@@ -230,11 +230,11 @@ public class World {
 		for (int x = 0; x < width; x++) {
 			for (int y = 0; y < height; y++) {
 				ChunkPosition pos = new ChunkPosition(x0+y, z0+width-x);
-				Chunk chunk = getChunk(pos);
-				if (chunk == nullChunk)
-					rbuff.setRGB(x, y, 0xFF000000);
-				else
-					rbuff.setRGB(x, y, 0xFFFFFFFF);
+					Chunk chunk = getChunk(pos);
+					if (chunk == nullChunk)
+						rbuff.setRGB(x, y, 0xFF000000);
+					else
+						rbuff.setRGB(x, y, 0xFFFFFFFF);
 			}
 		}
 	}
@@ -276,7 +276,7 @@ public class World {
 	public void renderHUD(Graphics g, RenderBuffer rbuff, int rendermode, boolean loadIndicator) {
 		int width = rbuff.getWidth();
 		int height = rbuff.getHeight();
-		int scale = rbuff.getScale();
+		int scale = rbuff.getScale()/16;
 		double x0 = rbuff.getX0();
 		double z0 = rbuff.getZ0();
 		double x1 = rbuff.getX1();
@@ -309,7 +309,7 @@ public class World {
 		
 		int width = rbuff.getWidth();
 		int height = rbuff.getHeight();
-		int scale = rbuff.getScale();
+		int scale = rbuff.getScale()/16;
 		double x0 = rbuff.getX0();
 		double z0 = rbuff.getZ0();
 		
