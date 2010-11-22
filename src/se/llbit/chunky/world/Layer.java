@@ -22,6 +22,7 @@ import java.awt.Graphics;
 
 import se.llbit.chunky.main.RenderBuffer;
 import se.llbit.chunky.quadtree.Quadtree;
+import se.llbit.resources.ImageLoader;
 
 /**
  * A layer describes the visible part of a chunk.
@@ -37,7 +38,7 @@ public class Layer {
 	private byte[] blocks = null;
 	private Color[] tonemap = null;
 	private static Color selectionColor = new Color(0xFF, 0x00, 0x00, 0x75);
-	public static Layer nullChunk = new Layer();
+	public static Layer corruptLayer = new Layer();
 	
 	private Layer(byte[] data) {
 		blocks = data;
@@ -142,13 +143,10 @@ public class Layer {
 		Graphics g = rbuff.getGraphics();
 		g.fillRect(width-z0-16*scale, x0, 16*scale, 16*scale);
 		
-		if (this == nullChunk) {
+		if (this == corruptLayer) {
 			int lx0 = width-z0-16*scale;
 			int ly0 = x0;
-			g.setColor(Color.black);
-			g.drawLine(lx0, ly0+8*scale, lx0+8*scale, ly0+16*scale);
-			g.drawLine(lx0, ly0, lx0+16*scale, ly0+16*scale);
-			g.drawLine(lx0+8*scale, ly0, lx0+16*scale, ly0+8*scale);
+			g.drawImage(ImageLoader.instance.get("corrupt_layer.png"), lx0, ly0, 16*scale, 16*scale, null);
 			return true;
 		} else if (blocks != null) {
 			renderTiles(rbuff, x0, z0, width, height, scale, cx, cz);

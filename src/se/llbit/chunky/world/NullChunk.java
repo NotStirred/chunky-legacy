@@ -17,18 +17,57 @@
  */
 package se.llbit.chunky.world;
 
+import java.awt.Color;
+import java.awt.Graphics;
+
+import se.llbit.chunky.main.RenderBuffer;
+
 public class NullChunk extends Chunk {
 	
 	public static NullChunk instance = new NullChunk();
 
 	private NullChunk() {
 		super(new ChunkPosition(0, 0));
-		surface = Layer.nullChunk;
-		caves = Layer.nullChunk;
-		layer = Layer.nullChunk;
+		surface = Layer.corruptLayer;
+		caves = Layer.corruptLayer;
+		layer = Layer.corruptLayer;
 	}
 	
 	private NullChunk(ChunkPosition pos) {
 		super(pos);
+	}
+	
+	@Override
+	protected boolean renderLayer(RenderBuffer rbuff, int cx, int cz) {
+		return renderEmpty(rbuff, cx, cz);
+	}
+
+	@Override
+	protected boolean renderSurface(RenderBuffer rbuff, int cx, int cz) {
+		return renderEmpty(rbuff, cx, cz);
+	}
+
+	@Override
+	protected boolean renderCaves(RenderBuffer rbuff, int cx, int cz) {
+		return renderEmpty(rbuff, cx, cz);
+	}
+
+	private boolean renderEmpty(RenderBuffer rbuff, int cx, int cz) {
+		int scale = rbuff.getScale()/16;
+		int width = rbuff.getWidth();
+		int w = 16 * scale;
+		int x0 = cx*w - (int) (w*rbuff.getX0());
+		int z0 = cz*w - (int) (w*rbuff.getZ0());
+		
+		Graphics g = rbuff.getGraphics();
+		g.fillRect(width-z0-16*scale, x0, 16*scale, 16*scale);
+		
+		int lx0 = width-z0-16*scale;
+		int ly0 = x0;
+		g.setColor(Color.black);
+		g.drawLine(lx0, ly0+8*scale, lx0+8*scale, ly0+16*scale);
+		g.drawLine(lx0, ly0, lx0+16*scale, ly0+16*scale);
+		g.drawLine(lx0+8*scale, ly0, lx0+16*scale, ly0+8*scale);
+		return true;
 	}
 }

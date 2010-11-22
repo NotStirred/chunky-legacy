@@ -52,19 +52,19 @@ public class Chunk {
 	
 	public static Renderer caveRenderer = new Renderer() {
 		public boolean render(Chunk chunk, RenderBuffer rbuff, int cx, int cz) {
-			return chunk.caves.render(rbuff, cx, cz);
+			return chunk.renderCaves(rbuff, cx, cz);
 		}
 	};
 	
 	public static Renderer surfaceRenderer = new Renderer() {
 		public boolean render(Chunk chunk, RenderBuffer rbuff, int cx, int cz) {
-			return chunk.surface.render(rbuff, cx, cz);
+			return chunk.renderSurface(rbuff, cx, cz);
 		}
 	};
 	
 	public static Renderer layerRenderer = new Renderer() {
 		public boolean render(Chunk chunk, RenderBuffer rbuff, int cx, int cz) {
-			return chunk.layer.render(rbuff, cx, cz);
+			return chunk.renderLayer(rbuff, cx, cz);
 		}
 	};
 	
@@ -81,6 +81,18 @@ public class Chunk {
 		this.pos = pos;
 	}
 	
+	protected boolean renderLayer(RenderBuffer rbuff, int cx, int cz) {
+		return layer.render(rbuff, cx, cz);
+	}
+
+	protected boolean renderSurface(RenderBuffer rbuff, int cx, int cz) {
+		return surface.render(rbuff, cx, cz);
+	}
+
+	protected boolean renderCaves(RenderBuffer rbuff, int cx, int cz) {
+		return caves.render(rbuff, cx, cz);
+	}
+
 	public synchronized void readLayer(String worldPath) {
 		try {
 			File file = getChunkFile(worldPath);
@@ -89,13 +101,13 @@ public class Chunk {
 			in.readFully(chunkData);
 			in.close();
 		} catch (FileNotFoundException e) {
-			layer = Layer.nullChunk;
-			surface = Layer.nullChunk;
-			caves = Layer.nullChunk;
+			layer = Layer.corruptLayer;
+			surface = Layer.corruptLayer;
+			caves = Layer.corruptLayer;
 		} catch (IOException e) {
-			layer = Layer.nullChunk;
-			surface = Layer.nullChunk;
-			caves = Layer.nullChunk;
+			layer = Layer.corruptLayer;
+			surface = Layer.corruptLayer;
+			caves = Layer.corruptLayer;
 		} finally {
 			
 		}
@@ -106,7 +118,7 @@ public class Chunk {
 	}
 	
 	public void flushLayer() {
-		if (layer != Layer.nullChunk) {
+		if (layer != Layer.corruptLayer) {
 			loadedLayer = -1;
 			layer = new Layer();
 		}
@@ -120,7 +132,7 @@ public class Chunk {
 	}
 
 	public void getBlockInfo(int x, int z, int y, String worldPath) {
-		if (layer == Layer.nullChunk)
+		if (layer == Layer.corruptLayer)
 			JOptionPane.showMessageDialog(null, "Chunk not loaded.");
 			
 		try {
@@ -144,25 +156,25 @@ public class Chunk {
 				JOptionPane.showMessageDialog(null, message);
 			} else {
 				synchronized (this) {
-					layer = Layer.nullChunk;
-					surface = Layer.nullChunk;
-					caves = Layer.nullChunk;
+					layer = Layer.corruptLayer;
+					surface = Layer.corruptLayer;
+					caves = Layer.corruptLayer;
 				}
 				JOptionPane.showMessageDialog(null, "Chunk not generated.");
 			}
 		} catch (FileNotFoundException e) {
 			// chunk not generated
 			synchronized (this) {
-				layer = Layer.nullChunk;
-				surface = Layer.nullChunk;
-				caves = Layer.nullChunk;
+				layer = Layer.corruptLayer;
+				surface = Layer.corruptLayer;
+				caves = Layer.corruptLayer;
 			}
 		} catch (IOException e) {
 			// Oops. Oh well.
 			synchronized (this) {
-				layer = Layer.nullChunk;
-				surface = Layer.nullChunk;
-				caves = Layer.nullChunk;
+				layer = Layer.corruptLayer;
+				surface = Layer.corruptLayer;
+				caves = Layer.corruptLayer;
 			}
 		}
 		
@@ -186,7 +198,7 @@ public class Chunk {
 		boolean ls;
 		if (chunkData == null)
 			return;
-		if (layer == Layer.nullChunk)
+		if (layer == Layer.corruptLayer)
 			return;
 		ls = loadedStatic;
 		loadedStatic = true;
@@ -218,20 +230,20 @@ public class Chunk {
 				}
 				
 			} else {
-				layer = Layer.nullChunk;
-				surface = Layer.nullChunk;
-				caves = Layer.nullChunk;
+				layer = Layer.corruptLayer;
+				surface = Layer.corruptLayer;
+				caves = Layer.corruptLayer;
 			}
 		} catch (FileNotFoundException e) {
 			// chunk not generated
-			layer = Layer.nullChunk;
-			surface = Layer.nullChunk;
-			caves = Layer.nullChunk;
+			layer = Layer.corruptLayer;
+			surface = Layer.corruptLayer;
+			caves = Layer.corruptLayer;
 		} catch (IOException e) {
 			// Oops. Oh well.
-			layer = Layer.nullChunk;
-			surface = Layer.nullChunk;
-			caves = Layer.nullChunk;
+			layer = Layer.corruptLayer;
+			surface = Layer.corruptLayer;
+			caves = Layer.corruptLayer;
 		}
 	}
 
