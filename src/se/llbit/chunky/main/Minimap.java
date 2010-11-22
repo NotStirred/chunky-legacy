@@ -45,21 +45,6 @@ public class Minimap extends Canvas {
 		strategy = getBufferStrategy();
 	}
 	
-	public void drawViewRect(Graphics g, double x0, double z0,
-			double vx0, double vz0, double vx1, double vz1, int scale) {
-		int width = getWidth();
-		int height = getHeight();
-		double mw = width/(double)(16*2);
-		double mh = height/(double)(16*2);
-		double wx0 = x0-mh;
-		double wx1 = x0+mh;
-		double wz0 = z0-mw;
-		double wz1 = z0+mw;
-		g.setColor(Color.orange);
-		g.drawRect((int)Math.round((wz0 - vz0)*scale*16), (int)Math.round((wx0 - vx0)*scale*16),
-				(int)Math.round((wz1-wz0)*scale*16), (int)Math.round((wx1-wx0)*scale*16));
-	}
-	
 	public void refresh(World w, double x0, double z0, int rendermode,
 			double vx0, double vz0, double vx1, double vz1) {
 		int width = getWidth();

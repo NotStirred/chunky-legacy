@@ -226,7 +226,6 @@ public class Chunky extends Canvas {
 		g.clearRect(0, 0, width, height);
 		rbuff.renderBuffered(g);
 		world.renderHUD(g, rbuff, rendermode, true);
-		minimap.drawViewRect(g, x0, z0, wx0, wz0, wx1, wz1, scale);
 		drawSelectionRect(g);
 		g.dispose();
 		strategy.show();
