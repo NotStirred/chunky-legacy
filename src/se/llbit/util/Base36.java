@@ -42,6 +42,12 @@ public class Base36 {
 		return result;
 	}
 	
+	/**
+	 * Decode a Base36 number.
+	 * 
+	 * @param x
+	 * @return
+	 */
 	public static int decode(String x) {
 		byte[] bytes = x.toLowerCase().getBytes();
 		int result = 0;
@@ -49,7 +55,7 @@ public class Base36 {
 		if (bytes.length > 0 && bytes[0] == '-')
 			signed = true;
 		for (int i = signed ? 1 : 0; i < bytes.length; ++i) {
-			result *= 32;
+			result *= 36;
 			int b = bytes[i] & 0xFF;
 			if (b >= 'a' && b <= 'z') {
 				result += 10 + b - 'a';
