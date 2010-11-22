@@ -87,7 +87,7 @@ public class World {
 	private boolean highlightEnabled;
 	private BlockType hlType = BlockType.cobblestone;
 	private Color hlColor = Color.red;
-	private static Chunk nullChunk = new Chunk(new ChunkPosition(0, 0));
+	private static Chunk nullChunk = NullChunk.instance;
 	private static Pattern chunkPattern = Pattern.compile("c\\.([^\\.]+)\\.([^\\.]+)\\.dat");
 	
 	public World() {
@@ -422,22 +422,15 @@ public class World {
 	}
 
 	private synchronized void updateChunk(ChunkPosition pos) {
-		Chunk chunk;
-		if (map.containsKey(pos))
-			chunk = map.get(pos);
-		else
-			chunk = loadChunk(pos);
+		if (!map.containsKey(pos))
+			return;
+		
+		Chunk chunk = map.get(pos);
 		if (chunk.getLoadedLayer() != getCurrentLayer()) {
 			readQueue.add(chunk);
 			parseQueue.remove(chunk);
 			notifyAll();
 		}
-	}
-
-	private synchronized Chunk loadChunk(ChunkPosition pos) {
-		Chunk chunk = new Chunk(pos);
-		map.put(pos, chunk);
-		return chunk;
 	}
 
 	private void loadBitmaps() {

@@ -70,9 +70,9 @@ public class Chunk {
 	
 	private ChunkPosition pos;
 	private int loadedLayer = -1;
-	private Layer layer = new Layer();
-	private Layer surface = new Layer();
-	private Layer caves = new Layer();
+	protected Layer layer = new Layer();
+	protected Layer surface = new Layer();
+	protected Layer caves = new Layer();
 	private boolean loadedStatic = false;
 
 	private byte[] chunkData = null;// chunk buffer
