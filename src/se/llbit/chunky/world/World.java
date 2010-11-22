@@ -37,6 +37,8 @@ import java.util.LinkedList;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 import java.util.zip.GZIPInputStream;
 
 import se.llbit.chunky.main.Chunky;
@@ -46,6 +48,7 @@ import se.llbit.chunky.quadtree.Quadtree;
 import se.llbit.nbt.AnyTag;
 import se.llbit.nbt.NamedTag;
 import se.llbit.resources.ImageLoader;
+import se.llbit.util.Base36;
 
 /**
  * The World class contains information about the currently viewed
@@ -84,6 +87,8 @@ public class World {
 	private boolean highlightEnabled;
 	private BlockType hlType = BlockType.cobblestone;
 	private Color hlColor = Color.red;
+	private static Chunk nullChunk = new Chunk(new ChunkPosition(0, 0));
+	private static Pattern chunkPattern = Pattern.compile("c\\.([^\\.]+)\\.([^\\.]+)\\.dat");
 	
 	public World() {
 		loadBitmaps();
@@ -96,17 +101,63 @@ public class World {
 		if (reader != null) {
 			reader.interrupt();
 		}
-
+		
 		currentDimension = dimension;
 		worldPath = path;
+		map.clear();
+		readQueue.clear();
+		parseQueue.clear();
+		findExistingChunks();
 		reader = new ChunkReader(this);
 		reader.start();
-		map.clear();
 		selected.clear();
-		readQueue.clear();
 
 		currentLayer = DEFAULT_LAYER;
 		loadPlayerPos();
+	}
+
+	private void findExistingChunks() {
+		// Find all existing chunks
+		String path = getPath();
+		File worldDirectory = new File(path);
+		for (String child : worldDirectory.list()) {
+			File childFile = new File(path, child);
+			if (childFile.isDirectory() && isValidChunkDir(childFile)) {
+				for (String child2 : childFile.list()) {
+					File childFile2 = new File(childFile, child2);
+					if (childFile2.isDirectory() && isValidChunkDir(childFile2)) {
+						scanDirectory(childFile2);
+					}
+				}
+			}
+		}
+	}
+
+	private void scanDirectory(File directory) {
+		for (String child : directory.list()) {
+			try {
+				Matcher matcher = chunkPattern.matcher(child);
+				if (matcher.matches()) {
+					String group1 = matcher.group(1);
+					String group2 = matcher.group(2);
+					if (group1 != null && group2 != null &&
+							Base36.validate(group1) && Base36.validate(group2)) {
+						ChunkPosition pos = new ChunkPosition(Base36.decode(group1), Base36.decode(group2));
+						map.put(pos, new Chunk(pos));
+					}
+				}
+			} catch (IllegalStateException e) {
+				// no match found - ignore file
+			}
+		}
+	}
+
+	private boolean isValidChunkDir(File childFile) {
+		String name = childFile.getName();
+		if (!Base36.validate(name))
+			return false;
+		int value = Base36.decode(name);
+		return value >= 0 && value < 64;
 	}
 
 	/**
@@ -344,7 +395,7 @@ public class World {
 		return !readQueue.isEmpty();
 	}
 
-	private synchronized boolean isInReadQueue(Chunk chunk) {
+	public synchronized boolean isInReadQueue(Chunk chunk) {
 		return readQueue.contains(chunk);
 	}
 
@@ -367,7 +418,7 @@ public class World {
 	public synchronized Chunk getChunk(ChunkPosition pos) {
 		if (map.containsKey(pos))
 			return map.get(pos);
-		return loadChunk(pos);
+		return nullChunk;
 	}
 
 	private synchronized void updateChunk(ChunkPosition pos) {

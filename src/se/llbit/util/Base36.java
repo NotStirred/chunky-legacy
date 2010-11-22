@@ -22,7 +22,10 @@ public class Base36 {
 	public static int decode(String x) {
 		byte[] bytes = x.toLowerCase().getBytes();
 		int result = 0;
-		for (int i = 0; i < bytes.length; ++i) {
+		boolean signed = false;
+		if (bytes.length > 0 && bytes[0] == '-')
+			signed = true;
+		for (int i = signed ? 1 : 0; i < bytes.length; ++i) {
 			result *= 32;
 			int b = bytes[i] & 0xFF;
 			if (b >= 'a' && b <= 'z') {
@@ -31,7 +34,23 @@ public class Base36 {
 				result += b - '0';
 			}
 		}
-		return result;
+		return signed ? -result : result;
+	}
+
+	public static boolean validate(String x) {
+		byte[] bytes = x.toLowerCase().getBytes();
+		boolean signed = false;
+		if (bytes.length > 0 && bytes[0] == '-')
+			signed = true;
+		if (signed && bytes.length == 1 || (!signed && bytes.length == 0))
+			return false;
+		for (int i = signed ? 1 : 0; i < bytes.length; ++i) {
+			int b = bytes[i] & 0xFF;
+			if (!(b >= 'a' && b <= 'z') &&
+					!(b >= '0' && b <= '9'))
+				return false;
+		}
+		return true;
 	}
 
 }

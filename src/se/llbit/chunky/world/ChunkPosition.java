@@ -29,6 +29,7 @@ import se.llbit.util.Base36;
  */
 public class ChunkPosition {
 	public int x, z;
+	private static String sep = System.getProperty("file.separator", "/");
 	
 	public ChunkPosition(int x, int z) {
 		this.x = x;
@@ -58,7 +59,10 @@ public class ChunkPosition {
 	 * 		same coordinates this chunk position describes
 	 */
 	public String getPosPathPart() {
-		return Base36.encode(mod64(x))+"/"+Base36.encode(mod64(z))+"/c."+Base36.encode(x)+"."+Base36.encode(z)+".dat";
+		
+		return Base36.encode(mod64(x))+sep+
+			Base36.encode(mod64(z))+sep+"c."+
+			Base36.encode(x)+"."+Base36.encode(z)+".dat";
 	}
 	
 	/**
@@ -72,4 +76,10 @@ public class ChunkPosition {
 		x %= 64;
 		return x;
 	}
+
+	@Override
+	public String toString() {
+		return "["+x+", "+z+"]";
+	}
+	
 }
