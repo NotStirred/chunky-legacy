@@ -90,8 +90,12 @@ public class Chunk {
 			in.close();
 		} catch (FileNotFoundException e) {
 			layer = Layer.nullChunk;
+			surface = Layer.nullChunk;
+			caves = Layer.nullChunk;
 		} catch (IOException e) {
 			layer = Layer.nullChunk;
+			surface = Layer.nullChunk;
+			caves = Layer.nullChunk;
 		} finally {
 			
 		}
