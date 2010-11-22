@@ -230,9 +230,11 @@ public class World {
 		for (int x = 0; x < width; x++) {
 			for (int y = 0; y < height; y++) {
 				ChunkPosition pos = new ChunkPosition(x0+y, z0+width-x);
-					Chunk chunk = getChunk(pos);
+				Chunk chunk = getChunk(pos);
+				if (!rbuff.isBuffered(pos)) {
 					if (chunk != nullChunk)
 						rbuff.setRGB(x, y, 0xFF0000FF);
+				}
 			}
 		}
 	}

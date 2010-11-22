@@ -72,10 +72,9 @@ public class RenderBuffer {
 		buffer = new BufferedImage(width, height, BufferedImage.TYPE_INT_ARGB);
 		if (prev != null && scale == buffScale && buffMode == mode &&
 				(buffMode != Chunky.RENDER_LAYER || buffLayer == layer)) {
-			int w = scale;
-			int ix0 = (int) (w * wx0) - (int) (w * x0);
-			int iz0 = (int) (w * wz0) - (int) (w * z0);
-			if (scale != 1) flushHidden();
+			int ix0 = (int) (scale * wx0) - (int) (scale * x0);
+			int iz0 = (int) (scale * wz0) - (int) (scale * z0);
+			flushHidden();
 			Graphics g = buffer.getGraphics();
 			g.drawImage(prev, -iz0, ix0, null);
 		} else {
