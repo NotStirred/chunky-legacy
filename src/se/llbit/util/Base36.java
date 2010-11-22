@@ -25,6 +25,12 @@ package se.llbit.util;
  */
 public class Base36 {
 
+	/**
+	 * Encode an integer to Base36 form.
+	 * 
+	 * @param x
+	 * @return
+	 */
 	public static String encode(int x) {
 		String result = "";
 		int t = Math.abs(x);
