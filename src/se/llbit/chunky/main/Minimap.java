@@ -22,6 +22,8 @@ import java.awt.Color;
 import java.awt.Dimension;
 import java.awt.Font;
 import java.awt.Graphics;
+import java.awt.event.MouseEvent;
+import java.awt.event.MouseListener;
 import java.awt.image.BufferStrategy;
 
 import se.llbit.chunky.world.World;
@@ -32,12 +34,40 @@ public class Minimap extends Canvas {
 	private RenderBuffer rbuff = new RenderBuffer();
 	private BufferStrategy strategy;
 	private Font dirFont = new Font("Sans serif", Font.BOLD, 11);
+	private Chunky chunky;
 
-	public Minimap() {
+	public Minimap(Chunky parent) {
+		this.chunky = parent;
 		setBackground(Color.white);
 		setPreferredSize(new Dimension(150, 150));
 		setMinimumSize(new Dimension(100, 100));
 		setIgnoreRepaint(true);
+		addMouseListener(new MouseListener() {
+			@Override
+			public void mouseReleased(MouseEvent e) {
+				// TODO Auto-generated method stub
+				
+			}
+			@Override
+			public void mousePressed(MouseEvent e) {
+				// TODO Auto-generated method stub
+				
+			}
+			@Override
+			public void mouseExited(MouseEvent e) {
+				// TODO Auto-generated method stub
+				
+			}
+			@Override
+			public void mouseEntered(MouseEvent e) {
+				// TODO Auto-generated method stub
+				
+			}
+			@Override
+			public void mouseClicked(MouseEvent e) {
+				chunky.moveView(e.getY()-getHeight()/2, -e.getX()+getWidth()/2);
+			}
+		});
 	}
 	
 	public void init() {

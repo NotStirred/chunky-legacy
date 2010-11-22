@@ -94,7 +94,7 @@ public class Chunky extends Canvas {
 	 */
 	public Chunky() {
 		frame = new JFrame(Messages.getString("Chunky.appname")+" "+Messages.getString("Chunky.versionstring")); //$NON-NLS-1$ //$NON-NLS-2$ //$NON-NLS-3$
-		minimap = new Minimap();
+		minimap = new Minimap(this);
 		controls = new Controls(this, minimap);
 		setMinimumSize(new Dimension(10, 10));
 		setPreferredSize(new Dimension(800, 600));
@@ -547,6 +547,13 @@ public class Chunky extends Canvas {
 		world.setHighlightColor(newColor);
 		// TODO: make change sensitive
 		rbuff.flushCache();
+		refresh();
+	}
+
+	public synchronized void moveView(int dx, int dz) {
+		x0 += dx;
+		z0 += dz;
+		updateView();
 		refresh();
 	}
 
