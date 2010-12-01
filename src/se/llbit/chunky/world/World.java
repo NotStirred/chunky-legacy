@@ -452,8 +452,12 @@ public class World {
 		
 		Chunk chunk = map.get(pos);
 		if (chunk.getLoadedLayer() != getCurrentLayer()) {
-			readQueue.add(chunk);
-			parseQueue.remove(chunk);
+			if (!chunk.isBuffered()) {
+				readQueue.add(chunk);
+				parseQueue.remove(chunk);
+			} else {
+				parseQueue.add(chunk);
+			}
 			notifyAll();
 		}
 	}
@@ -538,21 +542,39 @@ public class World {
 			chunk.flushLayer();
 	}
 
-	private synchronized void loadVisibleChunks(double x0, double z0,
-			double x1, double z1, int scale) {
+	private synchronized void updateChunks(Set<ChunkPosition> visible) {
 		readQueue.clear();
 		parseQueue.clear();
-		for (int cx = (int) Math.floor(x0); cx <= (int) Math.ceil(x1); cx++) {
-			for (int cz = (int) Math.floor(z0); cz <= (int) Math.ceil(z1); cz++) {
-				updateChunk(new ChunkPosition(cx, cz));
-			}
+		for (ChunkPosition pos: visible)
+			updateChunk(pos);
+	}
+	
+	private synchronized void flushBufferedNotVisible(Set<ChunkPosition> visible) {
+		Set<Chunk> flushed = new HashSet<Chunk>();
+		for (Chunk chunk : buffered) {
+			if (!visible.contains(chunk.getPosition()))
+				flushed.add(chunk);
+		}
+		for (Chunk chunk: flushed) {
+			chunk.flushBuffer();
+			buffered.remove(chunk);
 		}
 	}
 
-	public synchronized void setView(double x0, double z0, double x1,
-			double z1, int scale) {
-		if (reader != null)
-			loadVisibleChunks(x0, z0, x1, z1, scale);
+	public synchronized Set<ChunkPosition> getVisibleChunks(double x0, double z0, double x1, double z1) {
+		Set<ChunkPosition> visible = new HashSet<ChunkPosition>();
+		for (int cx = (int) Math.floor(x0); cx <= (int) Math.ceil(x1); cx++) {
+			for (int cz = (int) Math.floor(z0); cz <= (int) Math.ceil(z1); cz++) {
+				visible.add(new ChunkPosition(cx, cz));
+			}
+		}
+		return visible;
+	}
+	
+	public synchronized void setView(double x0, double z0, double x1, double z1) {
+		Set<ChunkPosition> visible = getVisibleChunks(x0, z0, x1, z1);
+		updateChunks(visible);
+		flushBufferedNotVisible(visible);
 	}
 
 	public synchronized int getCurrentLayer() {

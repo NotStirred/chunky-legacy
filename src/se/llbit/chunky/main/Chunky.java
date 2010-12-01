@@ -177,7 +177,7 @@ public class Chunky extends Canvas {
 		int height = getHeight();
 		double mw = width/(double)(16*scale*2);
 		double mh = height/(double)(16*scale*2);
-		world.setView(x0 - mh, z0 - mw, x0 + mh, z0 + mw, getScale());
+		world.setView(x0 - mh, z0 - mw, x0 + mh, z0 + mw);
 	}
 
 	public static void main(String[] args) {

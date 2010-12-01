@@ -210,7 +210,6 @@ public class Chunk {
 			DataInputStream in = new DataInputStream(new GZIPInputStream(new ByteArrayInputStream(chunkData)));
 			Map<String, AnyTag> result = NamedTag.quickParse(in, request);
 			in.close();
-			chunkData = null;// discard chunk buffer
 			
 			AnyTag levelBlocks = result.get(".Level.Blocks"); 
 			if (levelBlocks.isByteArray(16*16*128)) {
@@ -249,5 +248,13 @@ public class Chunk {
 
 	private File getChunkFile(String worldPath) {
 		return new File(worldPath, pos.getPosPathPart());
+	}
+
+	public synchronized void flushBuffer() {
+		chunkData = null;
+	}
+
+	public synchronized boolean isBuffered() {
+		return chunkData != null;
 	}
 }
