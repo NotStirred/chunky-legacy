@@ -26,6 +26,7 @@ import java.util.Set;
 import se.llbit.chunky.world.Chunk;
 import se.llbit.chunky.world.Chunk.Renderer;
 import se.llbit.chunky.world.ChunkPosition;
+import se.llbit.chunky.world.ChunkView;
 
 /**
  * Chunks have three rendering states:
@@ -53,10 +54,7 @@ public class RenderBuffer {
 	private int buffScale;
 	private Chunk.Renderer buffMode;
 	private int buffLayer;
-	private double wx0;
-	private double wx1;
-	private double wz0;
-	private double wz1;
+	private ChunkView view = new ChunkView();
 	private Set<ChunkPosition> buffered = new HashSet<ChunkPosition>();
 	
 	public RenderBuffer() {
@@ -75,18 +73,15 @@ public class RenderBuffer {
 		buffer = new BufferedImage(width, height, BufferedImage.TYPE_INT_ARGB);
 		if (prev != null && scale == buffScale && buffMode == renderer &&
 				(buffMode != Chunk.layerRenderer || buffLayer == layer)) {
-			int ix0 = (int) (scale * wx0) - (int) (scale * x0);
-			int iz0 = (int) (scale * wz0) - (int) (scale * z0);
+			int ix0 = (int) (scale * view.x0) - (int) (scale * x0);
+			int iz0 = (int) (scale * view.z0) - (int) (scale * z0);
 			flushHidden();
 			Graphics g = buffer.getGraphics();
 			g.drawImage(prev, -iz0, ix0, null);
 		} else {
 			buffered.clear();
 		}
-		wx0 = x0;
-		wz0 = z0;
-		wx1 = x1;
-		wz1 = z1;
+		view.set(x0, z0, x1, z1);
 		buffW = width;
 		buffH = height;
 		buffScale = scale;
@@ -115,8 +110,8 @@ public class RenderBuffer {
 	private boolean isVisible(ChunkPosition chunk) {
 		int cx = chunk.x;
 		int cz = chunk.z;
-		return cx >= wx0 && cx+1 <= wx1 &&
-			cz >= wz0 && cz+1 <= wz1;
+		return cx >= view.x0 && cx+1 <= view.x1 &&
+			cz >= view.z0 && cz+1 <= view.z1;
 	}
 
 	public void renderBuffered(Graphics g) {
@@ -141,19 +136,19 @@ public class RenderBuffer {
 	}
 
 	public double getX0() {
-		return wx0;
+		return view.x0;
 	}
 
 	public double getZ0() {
-		return wz0;
+		return view.z0;
 	}
 
 	public double getX1() {
-		return wx1;
+		return view.x1;
 	}
 
 	public double getZ1() {
-		return wz1;
+		return view.z1;
 	}
 
 	public BufferedImage getBuffer() {
@@ -166,6 +161,10 @@ public class RenderBuffer {
 
 	public int getRGB(int x, int y) {
 		return buffer.getRGB(x, y);
+	}
+
+	public ChunkView getView() {
+		return view;
 	}
 
 }

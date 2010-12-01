@@ -26,6 +26,7 @@ import java.awt.event.MouseEvent;
 import java.awt.event.MouseListener;
 import java.awt.image.BufferStrategy;
 
+import se.llbit.chunky.world.ChunkView;
 import se.llbit.chunky.world.World;
 
 @SuppressWarnings("serial")
@@ -45,27 +46,19 @@ public class Minimap extends Canvas {
 		addMouseListener(new MouseListener() {
 			@Override
 			public void mouseReleased(MouseEvent e) {
-				// TODO Auto-generated method stub
-				
 			}
 			@Override
 			public void mousePressed(MouseEvent e) {
-				// TODO Auto-generated method stub
-				
+				chunky.moveView(e.getY()-getHeight()/2, -e.getX()+getWidth()/2);
 			}
 			@Override
 			public void mouseExited(MouseEvent e) {
-				// TODO Auto-generated method stub
-				
 			}
 			@Override
 			public void mouseEntered(MouseEvent e) {
-				// TODO Auto-generated method stub
-				
 			}
 			@Override
 			public void mouseClicked(MouseEvent e) {
-				chunky.moveView(e.getY()-getHeight()/2, -e.getX()+getWidth()/2);
 			}
 		});
 	}
@@ -75,8 +68,7 @@ public class Minimap extends Canvas {
 		strategy = getBufferStrategy();
 	}
 	
-	public void refresh(World w, double x0, double z0,
-			double vx0, double vz0, double vx1, double vz1) {
+	public void refresh(World w, double x0, double z0, ChunkView view) {
 		int width = getWidth();
 		int height = getHeight();
 		Graphics g = strategy.getDrawGraphics();
@@ -93,8 +85,8 @@ public class Minimap extends Canvas {
 		rbuff.renderBuffered(g);
 		
 		g.setColor(Color.orange);
-		g.drawRect((int)Math.round((vz0 - wz0)), (int)Math.round((vx0 - wx0)),
-				(int)Math.round((vz1-vz0)), (int)Math.round((vx1-vx0)));
+		g.drawRect((int)Math.round((view.z0 - wz0)), (int)Math.round((view.x0 - wx0)),
+				(int)Math.round((view.z1-view.z0)), (int)Math.round((view.x1-view.x0)));
 		g.setFont(dirFont);
 		g.setColor(Color.red);
 		g.drawString("N", width/2, 10);

@@ -38,21 +38,21 @@ public class NullChunk extends Chunk {
 	}
 	
 	@Override
-	protected boolean renderLayer(RenderBuffer rbuff, int cx, int cz) {
-		return renderEmpty(rbuff, cx, cz);
+	protected void renderLayer(RenderBuffer rbuff, int cx, int cz) {
+		renderEmpty(rbuff, cx, cz);
 	}
 
 	@Override
-	protected boolean renderSurface(RenderBuffer rbuff, int cx, int cz) {
-		return renderEmpty(rbuff, cx, cz);
+	protected void renderSurface(RenderBuffer rbuff, int cx, int cz) {
+		renderEmpty(rbuff, cx, cz);
 	}
 
 	@Override
-	protected boolean renderCaves(RenderBuffer rbuff, int cx, int cz) {
-		return renderEmpty(rbuff, cx, cz);
+	protected void renderCaves(RenderBuffer rbuff, int cx, int cz) {
+		renderEmpty(rbuff, cx, cz);
 	}
 
-	private boolean renderEmpty(RenderBuffer rbuff, int cx, int cz) {
+	private void renderEmpty(RenderBuffer rbuff, int cx, int cz) {
 		int scale = rbuff.getScale()/16;
 		int width = rbuff.getWidth();
 		int w = 16 * scale;
@@ -68,6 +68,5 @@ public class NullChunk extends Chunk {
 		g.drawLine(lx0, ly0+8*scale, lx0+8*scale, ly0+16*scale);
 		g.drawLine(lx0, ly0, lx0+16*scale, ly0+16*scale);
 		g.drawLine(lx0+8*scale, ly0, lx0+16*scale, ly0+8*scale);
-		return true;
 	}
 }

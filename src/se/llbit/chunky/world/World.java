@@ -86,6 +86,9 @@ public class World {
 	private Set<ChunkPosition> updated = new HashSet<ChunkPosition>();
 	private static Chunk nullChunk = NullChunk.instance;
 	
+	private ChunkView view = new ChunkView(0, 0, 0, 0);
+	private boolean mapUpdated = false;
+	
 	public World() {
 		loadBitmaps();
 		
@@ -192,12 +195,8 @@ public class World {
 		
 		int width = rbuff.getWidth();
 		int height = rbuff.getHeight();
-		double x0 = rbuff.getX0();
-		double z0 = rbuff.getZ0();
-		double x1 = rbuff.getX1();
-		double z1 = rbuff.getZ1();
 		
-		Set<ChunkPosition> visible = getVisibleChunks(x0, z0, x1, z1);
+		Set<ChunkPosition> visible = getVisibleChunks(rbuff.getView());
 		Set<ChunkPosition> updated = this.updated;
 		this.updated = new HashSet<ChunkPosition>();
 
@@ -232,10 +231,8 @@ public class World {
 		int scale = rbuff.getScale()/16;
 		double x0 = rbuff.getX0();
 		double z0 = rbuff.getZ0();
-		double x1 = rbuff.getX1();
-		double z1 = rbuff.getZ1();
 		
-		Set<ChunkPosition> visible = getVisibleChunks(x0, z0, x1, z1);
+		Set<ChunkPosition> visible = getVisibleChunks(rbuff.getView());
 		
 		int w = 16 * scale;
 		int ix0 = (int) (w * x0);
@@ -512,18 +509,19 @@ public class World {
 		}
 	}
 
-	public synchronized Set<ChunkPosition> getVisibleChunks(double x0, double z0, double x1, double z1) {
+	public synchronized Set<ChunkPosition> getVisibleChunks(ChunkView cv) {
 		Set<ChunkPosition> visible = new HashSet<ChunkPosition>();
-		for (int cx = (int) Math.floor(x0); cx <= (int) Math.ceil(x1); cx++) {
-			for (int cz = (int) Math.floor(z0); cz <= (int) Math.ceil(z1); cz++) {
+		for (int cx = (int) Math.floor(cv.x0); cx <= (int) Math.ceil(cv.x1); cx++) {
+			for (int cz = (int) Math.floor(cv.z0); cz <= (int) Math.ceil(cv.z1); cz++) {
 				visible.add(new ChunkPosition(cx, cz));
 			}
 		}
 		return visible;
 	}
 	
-	public synchronized void setView(double x0, double z0, double x1, double z1) {
-		Set<ChunkPosition> visible = getVisibleChunks(x0, z0, x1, z1);
+	public synchronized void setView(ChunkView cv) {
+		view = cv;
+		Set<ChunkPosition> visible = getVisibleChunks(view);
 		updateChunks(visible);
 		flushBufferedNotVisible(visible);
 	}
@@ -711,7 +709,13 @@ public class World {
 		Chunk newChunk = new Chunk(pos);
 		map.put(pos, newChunk);
 		minimap.set(1, pos.x, pos.z);
-		setUpdated(pos);
+		if (isVisible(pos))
+			updateChunk(pos);
+		mapUpdated  = true;
+	}
+
+	private boolean isVisible(ChunkPosition pos) {
+		return view.isVisible(pos);
 	}
 
 	public synchronized void deleteChunk(ChunkPosition pos) {
@@ -720,5 +724,15 @@ public class World {
 			map.remove(pos);
 			setUpdated(pos);
 		}
+	}
+
+	public ChunkView getView() {
+		return view;
+	}
+
+	public synchronized boolean mapUpdated() {
+		boolean res = mapUpdated;
+		mapUpdated = false;
+		return res;
 	}
 }

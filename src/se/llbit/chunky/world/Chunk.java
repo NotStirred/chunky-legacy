@@ -47,24 +47,24 @@ import se.llbit.nbt.NamedTag;
 public class Chunk {
 
 	public interface Renderer {
-		public boolean render(Chunk chunk, RenderBuffer rbuff, int cx, int cz);
+		public void render(Chunk chunk, RenderBuffer rbuff, int cx, int cz);
 	}
 	
 	public static Renderer caveRenderer = new Renderer() {
-		public boolean render(Chunk chunk, RenderBuffer rbuff, int cx, int cz) {
-			return chunk.renderCaves(rbuff, cx, cz);
+		public void render(Chunk chunk, RenderBuffer rbuff, int cx, int cz) {
+			chunk.renderCaves(rbuff, cx, cz);
 		}
 	};
 	
 	public static Renderer surfaceRenderer = new Renderer() {
-		public boolean render(Chunk chunk, RenderBuffer rbuff, int cx, int cz) {
-			return chunk.renderSurface(rbuff, cx, cz);
+		public void render(Chunk chunk, RenderBuffer rbuff, int cx, int cz) {
+			chunk.renderSurface(rbuff, cx, cz);
 		}
 	};
 	
 	public static Renderer layerRenderer = new Renderer() {
-		public boolean render(Chunk chunk, RenderBuffer rbuff, int cx, int cz) {
-			return chunk.renderLayer(rbuff, cx, cz);
+		public void render(Chunk chunk, RenderBuffer rbuff, int cx, int cz) {
+			chunk.renderLayer(rbuff, cx, cz);
 		}
 	};
 	
@@ -81,16 +81,16 @@ public class Chunk {
 		this.pos = pos;
 	}
 	
-	protected boolean renderLayer(RenderBuffer rbuff, int cx, int cz) {
-		return layer.render(rbuff, cx, cz);
+	protected void renderLayer(RenderBuffer rbuff, int cx, int cz) {
+		layer.render(rbuff, cx, cz);
 	}
 
-	protected boolean renderSurface(RenderBuffer rbuff, int cx, int cz) {
-		return surface.render(rbuff, cx, cz);
+	protected void renderSurface(RenderBuffer rbuff, int cx, int cz) {
+		surface.render(rbuff, cx, cz);
 	}
 
-	protected boolean renderCaves(RenderBuffer rbuff, int cx, int cz) {
-		return caves.render(rbuff, cx, cz);
+	protected void renderCaves(RenderBuffer rbuff, int cx, int cz) {
+		caves.render(rbuff, cx, cz);
 	}
 
 	public synchronized void readLayer(String worldPath) {

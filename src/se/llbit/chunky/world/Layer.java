@@ -134,7 +134,7 @@ public class Layer {
 	 * @param cz
 	 * @return true if the layer was actually rendered (as opposed to if it is currently loading)
 	 */
-	public synchronized boolean render(RenderBuffer rbuff, int cx, int cz) {
+	public synchronized void render(RenderBuffer rbuff, int cx, int cz) {
 		
 		int scale = rbuff.getScale()/16;
 		int width = rbuff.getWidth();
@@ -150,16 +150,12 @@ public class Layer {
 			int lx0 = width-z0-16*scale;
 			int ly0 = x0;
 			g.drawImage(ImageLoader.instance.get("corrupt_layer.png"), lx0, ly0, 16*scale, 16*scale, null);
-			return true;
 		} else if (blocks != null) {
 			renderTiles(rbuff, x0, z0, width, height, scale, cx, cz);
-			return true;
 		} else if (tonemap != null) {
 			renderTonemap(rbuff, x0, z0, width, height, scale, cx, cz);
-			return true;
 		} else {
 			g.drawImage(World.load, width-z0-16*scale, x0, 16*scale, 16*scale, null);
-			return false;
 		}
 	}
 

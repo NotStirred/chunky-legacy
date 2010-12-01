@@ -45,6 +45,7 @@ import javax.swing.LayoutStyle;
 import se.llbit.chunky.world.BlockType;
 import se.llbit.chunky.world.Chunk;
 import se.llbit.chunky.world.ChunkPosition;
+import se.llbit.chunky.world.ChunkView;
 import se.llbit.chunky.world.World;
 
 /**
@@ -171,7 +172,7 @@ public class Chunky extends Canvas {
 		int height = getHeight();
 		double mw = width/(double)(16*scale*2);
 		double mh = height/(double)(16*scale*2);
-		world.setView(x0 - mh, z0 - mw, x0 + mh, z0 + mw);
+		world.setView(new ChunkView(x0 - mh, z0 - mw, x0 + mh, z0 + mw));
 	}
 
 	public static void main(String[] args) {
@@ -189,6 +190,8 @@ public class Chunky extends Canvas {
 			while (true) {
 				if (world.isUpdated())
 					refresh();
+				else if (world.mapUpdated())
+					refreshMinimap();
 				Thread.sleep(125);
 			}
 		} catch (InterruptedException e) {
@@ -217,8 +220,11 @@ public class Chunky extends Canvas {
 		drawSelectionRect(g);
 		g.dispose();
 		strategy.show();
-		minimap.refresh(world, x0, z0,
-				wx0, wz0, wx1, wz1);
+		refreshMinimap();
+	}
+
+	private void refreshMinimap() {
+		minimap.refresh(world, x0, z0, rbuff.getView());
 	}
 
 	private void drawSelectionRect(Graphics g) {
