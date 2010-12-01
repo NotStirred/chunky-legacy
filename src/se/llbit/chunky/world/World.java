@@ -706,4 +706,17 @@ public class World {
 		else
 			return worldPath+System.getProperty("file.separator", "/")+"DIM"+currentDimension;
 	}
+
+	public synchronized void selectAll() {
+		selected.addAll(map.keySet());
+	}
+
+	public synchronized void invertSelection() {
+		Set<ChunkPosition> prev = selected;
+		selected = new HashSet<ChunkPosition>();
+		for (ChunkPosition pos : map.keySet()) {
+			if (!prev.contains(pos))
+				selected.add(pos);
+		}
+	}
 }

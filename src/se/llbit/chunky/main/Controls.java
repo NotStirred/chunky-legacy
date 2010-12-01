@@ -65,11 +65,13 @@ public class Controls extends JPanel {
 	private JSlider layerSlider;
 	private JButton deleteChunksBtn;
 	private ImageIcon faceIcon;
-	private JButton clearSelectionBtn;
+	private JButton selectNoneBtn;
 	private JCheckBox topoOverlay;
 	private ProgressPanel progressPanel;
 	private Minimap minimap;
 	private JColorChooser colorChooser;
+	private JButton selectAllBtn;
+	private JButton selectionInvertBtn;
 	
 	public Controls(Chunky chunky, Minimap minimap) {
 		this.chunky = chunky;
@@ -433,11 +435,32 @@ public class Controls extends JPanel {
 	 * 
 	 * @param editPanel
 	 */
-	public void initEditPanel(JComponent editPanel) {
+	private void initEditPanel(JComponent editPanel) {
+		JLabel selectLbl = new JLabel("Select: ");
+		selectAllBtn = new JButton();
+		selectionInvertBtn = new JButton();
 		deleteChunksBtn = new JButton();
-		clearSelectionBtn = new JButton();
+		selectNoneBtn = new JButton();
 		
 		progressPanel = new ProgressPanel(chunky.frame);
+		
+		selectAllBtn.setText("All");
+		selectAllBtn.setEnabled(true);
+		selectAllBtn.addActionListener(new ActionListener() {
+			@Override
+			public void actionPerformed(ActionEvent arg0) {
+				chunky.selectAll();
+			}
+		});
+		
+		selectionInvertBtn.setText("Invert");
+		selectionInvertBtn.setEnabled(false);
+		selectionInvertBtn.addActionListener(new ActionListener() {
+			@Override
+			public void actionPerformed(ActionEvent e) {
+				chunky.invertSelection();
+			}
+		});
 		
 		deleteChunksBtn.setText(Messages.getString("Controls.DeleteSelected_lbl")); //$NON-NLS-1$
 		deleteChunksBtn.setEnabled(false);
@@ -448,14 +471,12 @@ public class Controls extends JPanel {
 			}
 		});
 		
-		clearSelectionBtn.setText(Messages.getString("Controls.ClearSelected_lbl")); //$NON-NLS-1$
-		clearSelectionBtn.setEnabled(false);
-		clearSelectionBtn.addActionListener(new ActionListener() {
+		selectNoneBtn.setText(Messages.getString("Controls.ClearSelected_lbl")); //$NON-NLS-1$
+		selectNoneBtn.setEnabled(false);
+		selectNoneBtn.addActionListener(new ActionListener() {
 			@Override
 			public void actionPerformed(ActionEvent arg0) {
 				chunky.clearSelectedChunks();
-				clearSelectionBtn.setEnabled(false);
-				deleteChunksBtn.setEnabled(false);
 			}
 		});
 		
@@ -466,8 +487,12 @@ public class Controls extends JPanel {
 				.addGroup(layout.createSequentialGroup()
 					.addContainerGap()
 					.addGroup(layout.createParallelGroup(GroupLayout.Alignment.LEADING)
+						.addGroup(layout.createSequentialGroup()
+								.addComponent(selectLbl)
+								.addComponent(selectAllBtn)
+								.addComponent(selectionInvertBtn)
+								.addComponent(selectNoneBtn))
 						.addComponent(deleteChunksBtn, GroupLayout.DEFAULT_SIZE, 237, Short.MAX_VALUE)
-						.addComponent(clearSelectionBtn, GroupLayout.DEFAULT_SIZE, 237, Short.MAX_VALUE)
 						.addComponent(progressPanel, GroupLayout.DEFAULT_SIZE, 237, Short.MAX_VALUE))
 					.addContainerGap())
 			);
@@ -475,11 +500,15 @@ public class Controls extends JPanel {
 				layout.createParallelGroup(GroupLayout.Alignment.LEADING)
 				.addGroup(layout.createSequentialGroup()
 					.addContainerGap()
+					.addGroup(layout.createParallelGroup()
+							.addComponent(selectLbl)
+							.addComponent(selectAllBtn)
+							.addComponent(selectionInvertBtn)
+							.addComponent(selectNoneBtn))
+					.addPreferredGap(LayoutStyle.ComponentPlacement.RELATED)
 					.addComponent(deleteChunksBtn, GroupLayout.PREFERRED_SIZE, 33, GroupLayout.PREFERRED_SIZE)
-					.addComponent(clearSelectionBtn, GroupLayout.PREFERRED_SIZE, 33, GroupLayout.PREFERRED_SIZE)
 					.addPreferredGap(LayoutStyle.ComponentPlacement.RELATED, 18, Short.MAX_VALUE)
 					.addComponent(progressPanel, GroupLayout.PREFERRED_SIZE, GroupLayout.PREFERRED_SIZE, GroupLayout.PREFERRED_SIZE)
-					.addPreferredGap(LayoutStyle.ComponentPlacement.RELATED, 18, Short.MAX_VALUE)
 					.addContainerGap(10, 10))
 			);
 	}
@@ -496,7 +525,8 @@ public class Controls extends JPanel {
 	
 	public void setChunksSelected(boolean value) {
 		deleteChunksBtn.setEnabled(value);
-		clearSelectionBtn.setEnabled(value);
+		selectNoneBtn.setEnabled(value);
+		selectionInvertBtn.setEnabled(value);
 	}
 	
 	public void setPlayerY(int layer) {

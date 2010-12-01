@@ -492,6 +492,7 @@ public class Chunky extends Canvas {
 
 	public synchronized void clearSelectedChunks() {
 		world.clearSelected();
+		controls.setChunksSelected(world.numSelectedChunks() > 0);
 	}
 
 	public synchronized void setTopographicalOverlay(boolean selected) {
@@ -554,6 +555,18 @@ public class Chunky extends Canvas {
 		x0 += dx;
 		z0 += dz;
 		updateView();
+		refresh();
+	}
+
+	public void selectAll() {
+		world.selectAll();
+		controls.setChunksSelected(world.numSelectedChunks() > 0);
+		refresh();
+	}
+
+	public void invertSelection() {
+		world.invertSelection();
+		controls.setChunksSelected(world.numSelectedChunks() > 0);
 		refresh();
 	}
 
