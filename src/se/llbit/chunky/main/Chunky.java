@@ -578,4 +578,8 @@ public class Chunky extends Canvas {
 		}
 	}
 
+	public File getWorldDirectory() {
+		return world.getWorldDirectory();
+	}
+
 }

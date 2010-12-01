@@ -21,6 +21,7 @@ import java.awt.Color;
 import java.awt.Dimension;
 import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
+import java.io.File;
 import java.text.NumberFormat;
 import java.util.Hashtable;
 
@@ -462,6 +463,7 @@ public class Controls extends JPanel {
 			@Override
 			public void actionPerformed(ActionEvent e) {
 				JFileChooser fileChooser = new JFileChooser();
+				fileChooser.setSelectedFile(new File(chunky.getWorldDirectory().getName()+".zip"));
 				fileChooser.setDialogTitle("Export ZIP");
 				fileChooser.setFileSelectionMode(JFileChooser.FILES_ONLY);
 				int result = fileChooser.showSaveDialog(null);

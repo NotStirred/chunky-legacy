@@ -758,10 +758,12 @@ public class World {
 	 * @throws IOException 
 	 */
 	private void exportChunksToZip(File file, Set<ChunkPosition> chunks) throws IOException {
+		// TODO: handle nether chunks
+		String worldName = new File(worldPath).getName() + "/";
 		FileOutputStream out = new FileOutputStream(file);
 		ZipOutputStream zout = new ZipOutputStream(out);
-		zout.putNextEntry(new ZipEntry("World1/"));
-		zout.putNextEntry(new ZipEntry("World1/level.dat"));
+		zout.putNextEntry(new ZipEntry(worldName));
+		zout.putNextEntry(new ZipEntry(worldName+"level.dat"));
 		File levelDat = new File(worldPath+"/level.dat");
 		DataInputStream in = new DataInputStream(new FileInputStream(levelDat));
 		byte[] data = new byte[(int) levelDat.length()];
@@ -770,7 +772,7 @@ public class World {
 		zout.write(data);
 		zout.closeEntry();
 		for (ChunkPosition pos: chunks) {
-			zout.putNextEntry(new ZipEntry("World1/"+pos.getPosPathPart()));
+			zout.putNextEntry(new ZipEntry(worldName+pos.getPosPathPart()));
 			File dat = new File(worldPath, pos.getPosPathPart());
 			DataInputStream indat = new DataInputStream(new FileInputStream(dat));
 			data = new byte[(int) dat.length()];
@@ -780,5 +782,9 @@ public class World {
 			zout.closeEntry();
 		}
 		zout.close();
+	}
+
+	public File getWorldDirectory() {
+		return new File(worldPath);
 	}
 }
