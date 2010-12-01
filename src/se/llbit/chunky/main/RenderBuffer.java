@@ -63,6 +63,7 @@ public class RenderBuffer {
 	}
 	
 	public void flushCache() {
+		buffer = null;
 		visible.clear();
 	}
 	
@@ -78,7 +79,7 @@ public class RenderBuffer {
 			Graphics g = buffer.getGraphics();
 			g.drawImage(prev, -iz0, ix0, null);
 		} else {
-			flushCache();
+			visible.clear();
 		}
 		wx0 = x0;
 		wz0 = z0;

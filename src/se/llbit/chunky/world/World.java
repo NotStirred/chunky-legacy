@@ -64,8 +64,6 @@ public class World {
 	public static Color[] colors;
 	private HashMap<ChunkPosition, Chunk> map = new HashMap<ChunkPosition, Chunk>();
 	private Set<ChunkPosition> selected = new HashSet<ChunkPosition>();
-	private ChunkReader reader;// TODO: make static?
-	private ChunkParser parser;
 	private List<Chunk> readQueue = new ArrayList<Chunk>();
 	private List<Chunk> parseQueue = new ArrayList<Chunk>();
 	private Set<Chunk> buffered = new HashSet<Chunk>();
@@ -94,23 +92,21 @@ public class World {
 	public World() {
 		loadBitmaps();
 		
-		parser = new ChunkParser(this);
-		parser.start();
+		ChunkReader reader = new ChunkReader(this);
+		reader.start();
+		for (int i = 0; i < 3; ++i) {
+			ChunkParser parser = new ChunkParser(this);
+			parser.start();
+		}
 	}
 
 	public synchronized void loadWorld(String path, int dimension) {
-		if (reader != null) {
-			reader.interrupt();
-		}
-		
 		currentDimension = dimension;
 		worldPath = path;
 		map.clear();
 		readQueue.clear();
 		parseQueue.clear();
 		findExistingChunks();
-		reader = new ChunkReader(this);
-		reader.start();
 		selected.clear();
 
 		currentLayer = DEFAULT_LAYER;
@@ -199,6 +195,8 @@ public class World {
 	}
 
 	private void renderEmpty(Graphics g, int width, int height) {
+		g.setColor(Color.white);
+		g.fillRect(0, 0, width, height);
 		g.setFont(new Font("Sans serif", Font.BOLD, 11)); //$NON-NLS-1$
 		g.setColor(Color.black);
 		g.drawString(Messages.getString("World.8"), 20, 20); //$NON-NLS-1$
@@ -222,7 +220,7 @@ public class World {
 		int x0 = (int) Math.floor(rbuff.getX0());
 		int z0 = (int) Math.floor(rbuff.getZ0());
 
-		if (reader == null) {
+		if (worldPath == null) {
 			Graphics g = rbuff.getGraphics();
 			renderEmpty(g, width, height);
 			return;
@@ -250,7 +248,7 @@ public class World {
 		double z1 = rbuff.getZ1();
 
 		Graphics g = rbuff.getGraphics();
-		if (reader == null) {
+		if (worldPath == null) {
 			renderEmpty(g, width, height);
 			return;
 		}

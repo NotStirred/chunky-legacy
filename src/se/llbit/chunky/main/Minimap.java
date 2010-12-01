@@ -103,7 +103,7 @@ public class Minimap extends Canvas {
 		strategy.show();
 	}
 
-	public void flushCache() {
+	public synchronized void flushCache() {
 		rbuff.flushCache();
 	}
 
