@@ -69,7 +69,7 @@ public class Controls extends JPanel {
 	private JCheckBox topoOverlay;
 	private ProgressPanel progressPanel;
 	private Minimap minimap;
-	private JColorChooser colorChooser;
+	//private JColorChooser colorChooser;
 	private JButton selectAllBtn;
 	private JButton selectionInvertBtn;
 	
@@ -152,10 +152,9 @@ public class Controls extends JPanel {
 	 * @param highlightPanel
 	 */
 	private void initHighlightPanel(JComponent highlightPanel) {
+		// TODO: use custom color chooser dialog
+		JButton colorChooserBtn = new JButton();
 		/*
-		 * This thing really stretches the GUI out a bit. Might have to put it
-		 * in a dialog after all :(
-		 */
 		colorChooser = new JColorChooser(chunky.getHighlightColor());
 		
 		colorChooser.setPreviewPanel(new JPanel());
@@ -164,6 +163,18 @@ public class Controls extends JPanel {
 			public void stateChanged(ChangeEvent arg0) {
 				Color newColor = colorChooser.getColor();
 				chunky.setHighlightColor(newColor);
+			}
+		});
+		*/
+		
+		colorChooserBtn.setText("Color");
+		colorChooserBtn.addActionListener(new ActionListener() {
+			@Override
+			public void actionPerformed(ActionEvent e) {
+				Color color = JColorChooser.showDialog(chunky.frame,
+						"Choose Highlight Color", chunky.getHighlightColor());
+				if (color != null)
+					chunky.setHighlightColor(color);
 			}
 		});
 		
@@ -214,7 +225,7 @@ public class Controls extends JPanel {
 					.addGroup(layout.createParallelGroup(GroupLayout.Alignment.LEADING)
 						.addComponent(enableHighlight, GroupLayout.DEFAULT_SIZE, 237, Short.MAX_VALUE)
 						.addComponent(blockTypeBox, GroupLayout.DEFAULT_SIZE, 237, Short.MAX_VALUE)
-						.addComponent(colorChooser, GroupLayout.DEFAULT_SIZE, 237, Short.MAX_VALUE))
+						.addComponent(colorChooserBtn))
 					.addContainerGap())
 			);
 			layout.setVerticalGroup(
@@ -223,7 +234,7 @@ public class Controls extends JPanel {
 					.addContainerGap()
 					.addComponent(enableHighlight, GroupLayout.PREFERRED_SIZE, GroupLayout.PREFERRED_SIZE, GroupLayout.PREFERRED_SIZE)
 					.addComponent(blockTypeBox, GroupLayout.PREFERRED_SIZE, GroupLayout.PREFERRED_SIZE, GroupLayout.PREFERRED_SIZE)
-					.addComponent(colorChooser, GroupLayout.PREFERRED_SIZE, GroupLayout.PREFERRED_SIZE, GroupLayout.PREFERRED_SIZE)
+					.addComponent(colorChooserBtn)
 					.addContainerGap(10, 10))
 			);
 	}
