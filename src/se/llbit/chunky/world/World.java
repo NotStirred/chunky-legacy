@@ -81,6 +81,7 @@ public class World {
 	private int currentDimension;
 	private static final int NULL_HEIGHT = 0x100;// this is out of the range of the loaded height values
 	private Quadtree quadtree = new Quadtree(32, NULL_HEIGHT);
+	private Quadtree minimap = new Quadtree(32, 0);
 	private boolean topoOverlay;
 	private Image transparentFace;
 	private boolean highlightEnabled;
@@ -103,6 +104,7 @@ public class World {
 	public synchronized void loadWorld(String path, int dimension) {
 		currentDimension = dimension;
 		worldPath = path;
+		minimap = new Quadtree(32, 0);
 		map.clear();
 		readQueue.clear();
 		parseQueue.clear();
@@ -141,6 +143,7 @@ public class World {
 							Base36.validate(group1) && Base36.validate(group2)) {
 						ChunkPosition pos = new ChunkPosition(Base36.decode(group1), Base36.decode(group2));
 						map.put(pos, new Chunk(pos));
+						minimap.set(1, pos.x, pos.z);
 					}
 				}
 			} catch (IllegalStateException e) {
@@ -217,8 +220,6 @@ public class World {
 	public void renderMinimap(RenderBuffer rbuff) {
 		int width = rbuff.getWidth();
 		int height = rbuff.getHeight();
-		int x0 = (int) Math.floor(rbuff.getX0());
-		int z0 = (int) Math.floor(rbuff.getZ0());
 
 		if (worldPath == null) {
 			Graphics g = rbuff.getGraphics();
@@ -226,14 +227,13 @@ public class World {
 			return;
 		}
 
-		for (int x = 0; x < width; x++) {
-			for (int y = 0; y < height; y++) {
-				ChunkPosition pos = new ChunkPosition(x0+y, z0+width-x);
-				Chunk chunk = getChunk(pos);
-				if (!rbuff.isBuffered(pos)) {
-					if (chunk != nullChunk)
-						rbuff.setRGB(x, y, 0xFF0000FF);
-				}
+		int x0 = (int) Math.floor(rbuff.getX0());
+		int cz = (int) Math.floor(rbuff.getZ0()) + width;
+		for (int x = 0; x < width; x++, cz--) {
+			int cx = x0;
+			for (int y = 0; y < height; y++, cx++) {
+				if (minimap.get(cx, cz) == 1)
+					rbuff.setRGB(x, y, 0xFF0000FF);
 			}
 		}
 	}
