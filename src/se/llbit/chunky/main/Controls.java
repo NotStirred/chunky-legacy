@@ -465,6 +465,7 @@ public class Controls extends JPanel {
 				JFileChooser fileChooser = new JFileChooser();
 				fileChooser.setSelectedFile(new File(chunky.getWorldDirectory().getName()+".zip"));
 				fileChooser.setDialogTitle("Export ZIP");
+				fileChooser.setFileFilter(new ZipFileFilter());
 				fileChooser.setFileSelectionMode(JFileChooser.FILES_ONLY);
 				int result = fileChooser.showSaveDialog(null);
 				if (result == JFileChooser.APPROVE_OPTION) {
