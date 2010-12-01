@@ -40,6 +40,7 @@ public class ChunkReader extends Thread {
 				Chunk next = world.getNextFromReadQueue();
 				next.readLayer(world.getPath());
 				world.addToParseQueue(next);
+				world.addBuffered(next);
 			}
 		} catch (InterruptedException e) {
 		} finally {
