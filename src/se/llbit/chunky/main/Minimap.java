@@ -75,7 +75,7 @@ public class Minimap extends Canvas {
 		strategy = getBufferStrategy();
 	}
 	
-	public void refresh(World w, double x0, double z0, int rendermode,
+	public void refresh(World w, double x0, double z0,
 			double vx0, double vz0, double vx1, double vz1) {
 		int width = getWidth();
 		int height = getHeight();
@@ -88,7 +88,7 @@ public class Minimap extends Canvas {
 		double wx1 = x0+mh;
 		double wz0 = z0-mw;
 		double wz1 = z0+mw;
-		rbuff.setView(wx0, wz0, wx1, wz1, width, height, 1, Chunky.RENDER_MINIMAP, w.getCurrentLayer());
+		rbuff.setView(wx0, wz0, wx1, wz1, width, height, 1, null, w.getCurrentLayer());
 		w.renderMinimap(rbuff);
 		rbuff.renderBuffered(g);
 		

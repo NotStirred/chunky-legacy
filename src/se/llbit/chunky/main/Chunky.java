@@ -43,6 +43,7 @@ import javax.swing.JOptionPane;
 import javax.swing.LayoutStyle;
 
 import se.llbit.chunky.world.BlockType;
+import se.llbit.chunky.world.Chunk;
 import se.llbit.chunky.world.ChunkPosition;
 import se.llbit.chunky.world.World;
 
@@ -55,16 +56,8 @@ import se.llbit.chunky.world.World;
 @SuppressWarnings("serial")
 public class Chunky extends Canvas {
 	
-	// TODO: move these constants to a render-related class
-	public static final int RENDER_LAYER = 0;
-	public static final int RENDER_SURFACE = 1;
-	public static final int RENDER_CAVES = 2;
-	public static final int RENDER_MINIMAP = 3;
-	
 	// TODO: this has not place in here
 	public static final int DEFAULT_SCALE = 8;
-	
-	private int rendermode = RENDER_LAYER;
 	
 	private BufferStrategy strategy;
 	private World world = new World();
@@ -88,6 +81,7 @@ public class Chunky extends Canvas {
 	private int rh;
 	private boolean selectRect = false;
 	private RenderBuffer rbuff = new RenderBuffer();
+	private Chunk.Renderer renderer = Chunk.layerRenderer;
 
 	/**
 	 * Create a new instance of the application GUI.
@@ -193,7 +187,7 @@ public class Chunky extends Canvas {
 	private void refreshLoop() {
 		try {
 			while (true) {
-				if (world.updated())
+				if (world.isUpdated())
 					refresh();
 				Thread.sleep(125);
 			}
@@ -215,21 +209,15 @@ public class Chunky extends Canvas {
 		double wx1 = x0+mh;
 		double wz0 = z0-mw;
 		double wz1 = z0+mw;
-		rbuff.setView(wx0, wz0, wx1, wz1, width, height, scale*16, rendermode, world.getCurrentLayer());
-		if (rendermode == RENDER_LAYER) {
-			world.renderLayer(rbuff);
-		} else if (rendermode == RENDER_SURFACE) {
-			world.renderSurface(rbuff);
-		} else if (rendermode == RENDER_CAVES) {
-			world.renderCaves(rbuff);
-		}
+		rbuff.setView(wx0, wz0, wx1, wz1, width, height, scale*16, renderer, world.getCurrentLayer());
+		world.render(rbuff, renderer);
 		g.clearRect(0, 0, width, height);
 		rbuff.renderBuffered(g);
-		world.renderHUD(g, rbuff, rendermode, true);
+		world.renderHUD(g, rbuff, renderer, true);
 		drawSelectionRect(g);
 		g.dispose();
 		strategy.show();
-		minimap.refresh(world, x0, z0, rendermode,
+		minimap.refresh(world, x0, z0,
 				wx0, wz0, wx1, wz1);
 	}
 
@@ -382,8 +370,8 @@ public class Chunky extends Canvas {
 		}
 	}
 
-	public synchronized void setMode(int mode) {
-		rendermode = mode;
+	public synchronized void setRenderer(Chunk.Renderer renderer) {
+		this.renderer = renderer;
 		updateView();
 		refresh();
 	}
@@ -454,7 +442,7 @@ public class Chunky extends Canvas {
 		int layerNew = Math.max(0, Math.min(127, value));
 		if (layerNew != world.getCurrentLayer()) {
 			world.setCurrentLayer(layerNew);
-			if (rendermode == RENDER_LAYER)
+			if (renderer == Chunk.layerRenderer)
 				rbuff.flushCache();
 			else
 				minimap.flushCache();

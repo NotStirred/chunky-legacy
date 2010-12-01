@@ -23,6 +23,8 @@ import java.util.HashSet;
 import java.util.Iterator;
 import java.util.Set;
 
+import se.llbit.chunky.world.Chunk;
+import se.llbit.chunky.world.Chunk.Renderer;
 import se.llbit.chunky.world.ChunkPosition;
 
 /**
@@ -49,13 +51,13 @@ public class RenderBuffer {
 	private int buffW;
 	private int buffH;
 	private int buffScale;
-	private int buffMode;
+	private Chunk.Renderer buffMode;
 	private int buffLayer;
 	private double wx0;
 	private double wx1;
 	private double wz0;
 	private double wz1;
-	private Set<ChunkPosition> visible = new HashSet<ChunkPosition>();
+	private Set<ChunkPosition> buffered = new HashSet<ChunkPosition>();
 	
 	public RenderBuffer() {
 		buffer = null;
@@ -64,22 +66,22 @@ public class RenderBuffer {
 	
 	public void flushCache() {
 		buffer = null;
-		visible.clear();
+		buffered.clear();
 	}
 	
 	public void setView(double x0, double z0, double x1, double z1, int width, int height, int scale,
-			int mode, int layer) {
+			Renderer renderer, int layer) {
 		BufferedImage prev = buffer;
 		buffer = new BufferedImage(width, height, BufferedImage.TYPE_INT_ARGB);
-		if (prev != null && scale == buffScale && buffMode == mode &&
-				(buffMode != Chunky.RENDER_LAYER || buffLayer == layer)) {
+		if (prev != null && scale == buffScale && buffMode == renderer &&
+				(buffMode != Chunk.layerRenderer || buffLayer == layer)) {
 			int ix0 = (int) (scale * wx0) - (int) (scale * x0);
 			int iz0 = (int) (scale * wz0) - (int) (scale * z0);
 			flushHidden();
 			Graphics g = buffer.getGraphics();
 			g.drawImage(prev, -iz0, ix0, null);
 		} else {
-			visible.clear();
+			buffered.clear();
 		}
 		wx0 = x0;
 		wz0 = z0;
@@ -88,12 +90,12 @@ public class RenderBuffer {
 		buffW = width;
 		buffH = height;
 		buffScale = scale;
-		buffMode = mode;
+		buffMode = renderer;
 		buffLayer = layer;
 	}
 	
 	private void flushHidden() {
-		Iterator<ChunkPosition> iter = visible.iterator();
+		Iterator<ChunkPosition> iter = buffered.iterator();
 		while (iter.hasNext()) {
 			ChunkPosition next = iter.next();
 			if (!isVisible(next))
@@ -102,12 +104,12 @@ public class RenderBuffer {
 	}
 
 	public boolean isBuffered(ChunkPosition chunk) {
-		return visible.contains(chunk);
+		return buffered.contains(chunk);
 	}
 	
-	public void addVisible(ChunkPosition chunk) {
+	public void setBuffered(ChunkPosition chunk) {
 		if (isVisible(chunk))
-			visible.add(chunk);
+			buffered.add(chunk);
 	}
 	
 	private boolean isVisible(ChunkPosition chunk) {

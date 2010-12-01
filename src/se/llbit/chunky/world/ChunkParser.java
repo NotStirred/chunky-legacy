@@ -35,9 +35,9 @@ public class ChunkParser extends Thread {
 	public void run() {
 		try {
 			while (!isInterrupted()) {
-				Chunk next = world.getNextFromParseQueue();
-				next.parse(world.getCurrentLayer(), world.quadtree());// FIXME
-				world.setUpdated(next);
+				Chunk chunk = world.getNextFromParseQueue();
+				chunk.parse(world.getCurrentLayer(), world.quadtree());// FIXME
+				world.setUpdated(chunk.getPosition());
 			}
 		} catch (InterruptedException e) {
 		}

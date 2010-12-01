@@ -45,6 +45,7 @@ import javax.swing.event.ChangeEvent;
 import javax.swing.event.ChangeListener;
 
 import se.llbit.chunky.world.BlockType;
+import se.llbit.chunky.world.Chunk;
 import se.llbit.resources.ImageLoader;
 
 /**
@@ -294,7 +295,7 @@ public class Controls extends JPanel {
 		layerModeBtn.addActionListener(new ActionListener() {
 			@Override
 			public void actionPerformed(ActionEvent arg0) {
-				chunky.setMode(Chunky.RENDER_LAYER);
+				chunky.setRenderer(Chunk.layerRenderer);
 			}
 		});
 
@@ -303,7 +304,7 @@ public class Controls extends JPanel {
 		surfaceModeBtn.addActionListener(new ActionListener() {
 			@Override
 			public void actionPerformed(ActionEvent arg0) {
-				chunky.setMode(Chunky.RENDER_SURFACE);
+				chunky.setRenderer(Chunk.surfaceRenderer);
 			}
 		});
 
@@ -312,7 +313,7 @@ public class Controls extends JPanel {
 		caveModeBtn.addActionListener(new ActionListener() {
 			@Override
 			public void actionPerformed(ActionEvent arg0) {
-				chunky.setMode(Chunky.RENDER_CAVES);
+				chunky.setRenderer(Chunk.caveRenderer);
 			}
 		});
 		

@@ -40,15 +40,13 @@ public class DeleteChunksJob extends Thread {
 	public void run() {
 		Set<ChunkPosition> selected = world.getSelection(); 
 		progress.setJob("Deleting chunks:", selected.size());
-		String dataPath = world.getDataPath();
 		int ndeleted = 0;
 		for (ChunkPosition pos : selected) {
 			if (progress.isInterrupted())
 				break;
-			world.getChunk(pos).delete(dataPath);
+			world.deleteChunk(pos);
 			progress.setValue(++ndeleted);
 		}
-		world.setUpdated(null);// FIXME
 		progress.finishJob();
 	}
 

@@ -37,18 +37,14 @@ import java.util.LinkedList;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
-import java.util.regex.Matcher;
-import java.util.regex.Pattern;
 import java.util.zip.GZIPInputStream;
 
-import se.llbit.chunky.main.Chunky;
 import se.llbit.chunky.main.ProgressPanel;
 import se.llbit.chunky.main.RenderBuffer;
 import se.llbit.chunky.quadtree.Quadtree;
 import se.llbit.nbt.AnyTag;
 import se.llbit.nbt.NamedTag;
 import se.llbit.resources.ImageLoader;
-import se.llbit.util.Base36;
 
 /**
  * The World class contains information about the currently viewed
@@ -67,7 +63,6 @@ public class World {
 	private List<Chunk> readQueue = new ArrayList<Chunk>();
 	private List<Chunk> parseQueue = new ArrayList<Chunk>();
 	private Set<Chunk> buffered = new HashSet<Chunk>();
-	private boolean updated = false;
 	private int currentLayer = DEFAULT_LAYER;
 	private String worldPath;
 	private boolean playerLoc = false;
@@ -87,8 +82,9 @@ public class World {
 	private boolean highlightEnabled;
 	private BlockType hlType = BlockType.cobblestone;
 	private Color hlColor = Color.red;
+	private WorldScanner worldScanner;
+	private Set<ChunkPosition> updated = new HashSet<ChunkPosition>();
 	private static Chunk nullChunk = NullChunk.instance;
-	private static Pattern chunkPattern = Pattern.compile("c\\.([^\\.]+)\\.([^\\.]+)\\.dat");
 	
 	public World() {
 		loadBitmaps();
@@ -108,56 +104,22 @@ public class World {
 		map.clear();
 		readQueue.clear();
 		parseQueue.clear();
-		findExistingChunks();
 		selected.clear();
+		buffered.clear();
+		updated.clear();
+		
+		if (worldScanner != null) {
+			try {
+				worldScanner.join();
+			} catch (InterruptedException e) {
+			}
+		}
+		
+		worldScanner = new WorldScanner(this, worldPath);
+		worldScanner.start();
 
 		currentLayer = DEFAULT_LAYER;
 		loadPlayerPos();
-	}
-
-	private void findExistingChunks() {
-		// Find all existing chunks
-		String path = getPath();
-		File worldDirectory = new File(path);
-		for (String child : worldDirectory.list()) {
-			File childFile = new File(path, child);
-			if (childFile.isDirectory() && isValidChunkDir(childFile)) {
-				for (String child2 : childFile.list()) {
-					File childFile2 = new File(childFile, child2);
-					if (childFile2.isDirectory() && isValidChunkDir(childFile2)) {
-						scanDirectory(childFile2);
-					}
-				}
-			}
-		}
-	}
-
-	private void scanDirectory(File directory) {
-		for (String child : directory.list()) {
-			try {
-				Matcher matcher = chunkPattern.matcher(child);
-				if (matcher.matches()) {
-					String group1 = matcher.group(1);
-					String group2 = matcher.group(2);
-					if (group1 != null && group2 != null &&
-							Base36.validate(group1) && Base36.validate(group2)) {
-						ChunkPosition pos = new ChunkPosition(Base36.decode(group1), Base36.decode(group2));
-						map.put(pos, new Chunk(pos));
-						minimap.set(1, pos.x, pos.z);
-					}
-				}
-			} catch (IllegalStateException e) {
-				// no match found - ignore file
-			}
-		}
-	}
-
-	private boolean isValidChunkDir(File childFile) {
-		String name = childFile.getName();
-		if (!Base36.validate(name))
-			return false;
-		int value = Base36.decode(name);
-		return value >= 0 && value < 64;
 	}
 
 	/**
@@ -205,18 +167,6 @@ public class World {
 		g.drawString(Messages.getString("World.8"), 20, 20); //$NON-NLS-1$
 	}
 
-	public void renderLayer(RenderBuffer rbuff) {
-		render(rbuff, Chunk.layerRenderer);
-	}
-
-	public void renderSurface(RenderBuffer rbuff) {
-		render(rbuff, Chunk.surfaceRenderer);
-	}
-	
-	public void renderCaves(RenderBuffer rbuff) {
-		render(rbuff, Chunk.caveRenderer);
-	}
-	
 	public void renderMinimap(RenderBuffer rbuff) {
 		int width = rbuff.getWidth();
 		int height = rbuff.getHeight();
@@ -246,6 +196,10 @@ public class World {
 		double z0 = rbuff.getZ0();
 		double x1 = rbuff.getX1();
 		double z1 = rbuff.getZ1();
+		
+		Set<ChunkPosition> visible = getVisibleChunks(x0, z0, x1, z1);
+		Set<ChunkPosition> updated = this.updated;
+		this.updated = new HashSet<ChunkPosition>();
 
 		Graphics g = rbuff.getGraphics();
 		if (worldPath == null) {
@@ -254,17 +208,16 @@ public class World {
 		}
 
 		List<ChunkPosition> renderedChunks = new LinkedList<ChunkPosition>();
-
-		for (int cx = (int) Math.floor(x0); cx <= (int) Math.ceil(x1); cx++) {
-			for (int cz = (int) Math.floor(z0); cz <= (int) Math.ceil(z1); cz++) {
-				ChunkPosition pos = new ChunkPosition(cx, cz);
+		for (ChunkPosition pos: visible) {
+			
+			if (updated.contains(pos) || !rbuff.isBuffered(pos)) {
+				
 				Chunk chunk = getChunk(pos);
-				if (!rbuff.isBuffered(pos) && renderer.render(chunk, rbuff, cx, cz)) {
-					if (highlightEnabled && renderer == Chunk.layerRenderer)
-						chunk.renderHighlight(rbuff, cx, cz, hlType, hlColor);
-					rbuff.addVisible(pos);
-					renderedChunks.add(pos);
-				}
+				renderer.render(chunk, rbuff, pos.x, pos.z);
+				if (highlightEnabled && renderer == Chunk.layerRenderer)
+					chunk.renderHighlight(rbuff, pos.x, pos.z, hlType, hlColor);
+				renderedChunks.add(pos);
+				rbuff.setBuffered(pos);
 			}
 		}
 
@@ -272,7 +225,8 @@ public class World {
 			renderTopography(rbuff, renderedChunks);
 	}
 	
-	public void renderHUD(Graphics g, RenderBuffer rbuff, int rendermode, boolean loadIndicator) {
+	public void renderHUD(Graphics g, RenderBuffer rbuff,
+			Chunk.Renderer renderer, boolean loadIndicator) {
 		int width = rbuff.getWidth();
 		int height = rbuff.getHeight();
 		int scale = rbuff.getScale()/16;
@@ -281,15 +235,18 @@ public class World {
 		double x1 = rbuff.getX1();
 		double z1 = rbuff.getZ1();
 		
+		Set<ChunkPosition> visible = getVisibleChunks(x0, z0, x1, z1);
+		
 		int w = 16 * scale;
 		int ix0 = (int) (w * x0);
 		int iz0 = (int) (w * z0);
 		
-		for (int cx = (int) Math.floor(x0); cx <= (int) Math.ceil(x1); cx++) {
-			for (int cz = (int) Math.floor(z0); cz <= (int) Math.ceil(z1); cz++) {
-				ChunkPosition pos = new ChunkPosition(cx, cz);
+		for (ChunkPosition pos: visible) {
+			
+			if (updated.contains(pos)) {
+				
 				if (selected.contains(pos))
-					Layer.renderSelection(g, cx * w - ix0, cz * w - iz0,
+					Layer.renderSelection(g, pos.x * w - ix0, pos.z * w - iz0,
 							width, height, scale);
 			}
 		}
@@ -300,7 +257,7 @@ public class World {
 		
 		if (hasPlayerLoc()) {
 			renderPlayer(g, w * x0, w * z0, width, height, scale,
-					rendermode == Chunky.RENDER_SURFACE || playerLocY() == getCurrentLayer());
+					renderer == Chunk.surfaceRenderer || playerLocY() == getCurrentLayer());
 		}
 	}
 
@@ -510,22 +467,18 @@ public class World {
 	}
 
 	/**
-	 * Track updated chunks.
+	 * Notify the world that the chunk at the given position has been updated.
 	 * 
-	 * TODO: figure out how this should really work.
-	 * 
-	 * @param chunk
+	 * @param pos
 	 */
-	public synchronized void setUpdated(Chunk chunk) {
-		updated = true;
+	public synchronized void setUpdated(ChunkPosition pos) {
+		updated.add(pos);
 	}
 
-	public synchronized boolean updated() {
-		boolean res = updated;
-		updated = false;
-		return res;
+	public synchronized boolean isUpdated() {
+		return !updated.isEmpty();
 	}
-
+	
 	public synchronized void setCurrentLayer(int layer) {
 		if (layer != currentLayer) {
 			currentLayer = layer;
@@ -593,14 +546,21 @@ public class World {
 			g.drawImage(transparentFace, ppx, ppy, ppx + pw, ppy + pw, 0, 0, 8, 8, null);
 	}
 
+	/**
+	 * Toggle the selected status of the chunk at the given coordinates.
+	 * 
+	 * @param cx
+	 * @param cz
+	 */
 	public synchronized void selectChunk(int cx, int cz) {
+		// TODO: ignore chunks which do not exist!
 		ChunkPosition pos = new ChunkPosition(cx, cz);
 		if (selected.contains(pos)) {
 			selected.remove(pos);
-			setUpdated(null);// FIXME
+			setUpdated(pos);
 		} else if (map.containsKey(pos)) {
 			selected.add(pos);
-			setUpdated(null);// FIXME
+			setUpdated(pos);
 		}
 	}
 
@@ -664,7 +624,7 @@ public class World {
 				ChunkPosition pos = new ChunkPosition(cx, cz);
 				if (!selected.contains(pos) && map.containsKey(pos)) {
 					selected.add(pos);
-					setUpdated(null);// FIXME
+					setUpdated(pos);
 				}
 			}
 		}
@@ -672,8 +632,10 @@ public class World {
 
 	public void clearSelected() {
 		if (!selected.isEmpty()) {
+			for (ChunkPosition pos: selected) {
+				setUpdated(pos);
+			}
 			selected.clear();
-			setUpdated(null);// FIXME
 		}
 	}
 
@@ -743,5 +705,20 @@ public class World {
 	
 	public synchronized void addBuffered(Chunk chunk) {
 		buffered.add(chunk);
+	}
+
+	public synchronized void addExistingChunk(ChunkPosition pos) {
+		Chunk newChunk = new Chunk(pos);
+		map.put(pos, newChunk);
+		minimap.set(1, pos.x, pos.z);
+		setUpdated(pos);
+	}
+
+	public synchronized void deleteChunk(ChunkPosition pos) {
+		if (map.containsKey(pos)) {
+			map.get(pos).delete(getDataPath());
+			map.remove(pos);
+			setUpdated(pos);
+		}
 	}
 }
