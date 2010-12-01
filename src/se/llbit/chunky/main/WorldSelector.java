@@ -28,7 +28,9 @@ import javax.swing.JDialog;
 import javax.swing.JFileChooser;
 
 /**
- * A world selection dialog box.
+ * A world selection dialog box. It displays six buttons: one for loading each of the
+ * five standard worlds in the Minecraft save directory and a sixth for loading a
+ * world outside the standard save directory. 
  * 
  * @author Jesper
  *

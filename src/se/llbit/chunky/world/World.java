@@ -29,6 +29,7 @@ import java.io.DataInputStream;
 import java.io.File;
 import java.io.FileInputStream;
 import java.io.FileNotFoundException;
+import java.io.FileOutputStream;
 import java.io.IOException;
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -38,6 +39,8 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.zip.GZIPInputStream;
+import java.util.zip.ZipEntry;
+import java.util.zip.ZipOutputStream;
 
 import se.llbit.chunky.main.ProgressPanel;
 import se.llbit.chunky.main.RenderBuffer;
@@ -676,13 +679,6 @@ public class World {
 		notifyAll();
 	}
 
-	public synchronized String getPath() {
-		if (currentDimension == 0)
-			return worldPath;
-		else
-			return worldPath+System.getProperty("file.separator", "/")+"DIM"+currentDimension;
-	}
-
 	public synchronized void selectAll() {
 		selected.addAll(map.keySet());
 	}
@@ -731,5 +727,58 @@ public class World {
 		boolean res = mapUpdated;
 		mapUpdated = false;
 		return res;
+	}
+
+	/**
+	 * Export the world to a zip file. The chunks which are included
+	 * depends on the selected chunks. If any chunks are selected, then
+	 * only those chunks are exported. If no chunks are selected then all
+	 * chunks are exported.
+	 * 
+	 * @param file
+	 * @throws IOException 
+	 */
+	public void exportZip(File file) throws IOException {
+		if (!selected.isEmpty()) {
+			// Export all chunks
+			exportChunksToZip(file, selected);
+		} else {
+			// Export selected chunks
+			exportChunksToZip(file, map.keySet());
+		}
+	}
+
+	/**
+	 * Export the given chunks to a Zip archive.
+	 * The Zip arhive is written without compression since the chunks are
+	 * already compressed with GZip.
+	 * 
+	 * @param file
+	 * @param chunks
+	 * @throws IOException 
+	 */
+	private void exportChunksToZip(File file, Set<ChunkPosition> chunks) throws IOException {
+		FileOutputStream out = new FileOutputStream(file);
+		ZipOutputStream zout = new ZipOutputStream(out);
+		zout.putNextEntry(new ZipEntry("World 1/"));
+		zout.putNextEntry(new ZipEntry("World 1/level.dat"));
+		File levelDat = new File(worldPath+"/level.dat");
+		DataInputStream in = new DataInputStream(new FileInputStream(levelDat));
+		byte[] data = new byte[(int) levelDat.length()];
+		in.readFully(data);
+		in.close();
+		zout.write(data);
+		zout.closeEntry();
+		for (ChunkPosition pos: chunks) {
+			zout.putNextEntry(new ZipEntry("World 1/"+pos.getPosPathPart()));
+			File dat = new File(worldPath, pos.getPosPathPart());
+			DataInputStream indat = new DataInputStream(new FileInputStream(dat));
+			data = new byte[(int) levelDat.length()];
+			indat.readFully(data);
+			indat.close();
+			zout.write(data);
+			zout.closeEntry();
+		}
+		zout.close();
 	}
 }

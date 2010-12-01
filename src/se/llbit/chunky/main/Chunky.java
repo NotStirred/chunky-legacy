@@ -35,6 +35,8 @@ import java.awt.event.MouseWheelEvent;
 import java.awt.event.MouseWheelListener;
 import java.awt.image.BufferStrategy;
 import java.io.File;
+import java.io.FileNotFoundException;
+import java.io.IOException;
 import java.net.URL;
 
 import javax.swing.GroupLayout;
@@ -561,6 +563,19 @@ public class Chunky extends Canvas {
 		world.invertSelection();
 		controls.setChunksSelected(world.numSelectedChunks() > 0);
 		refresh();
+	}
+
+	public synchronized void exportZip(File file) {
+		try {
+			world.exportZip(file);
+		} catch (FileNotFoundException e) {
+			// FIXME: handle nicely
+			// TODO Auto-generated catch block
+			e.printStackTrace();
+		} catch (IOException e) {
+			// TODO Auto-generated catch block
+			e.printStackTrace();
+		}
 	}
 
 }

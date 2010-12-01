@@ -32,6 +32,7 @@ import javax.swing.JCheckBox;
 import javax.swing.JColorChooser;
 import javax.swing.JComboBox;
 import javax.swing.JComponent;
+import javax.swing.JFileChooser;
 import javax.swing.JFormattedTextField;
 import javax.swing.JLabel;
 import javax.swing.JPanel;
@@ -73,6 +74,7 @@ public class Controls extends JPanel {
 	//private JColorChooser colorChooser;
 	private JButton selectAllBtn;
 	private JButton selectionInvertBtn;
+	private JButton exportZipBtn;
 	
 	public Controls(Chunky chunky, Minimap minimap) {
 		this.chunky = chunky;
@@ -453,6 +455,22 @@ public class Controls extends JPanel {
 		selectionInvertBtn = new JButton();
 		deleteChunksBtn = new JButton();
 		selectNoneBtn = new JButton();
+		exportZipBtn = new JButton();
+		
+		exportZipBtn.setText("Export ZIP");
+		exportZipBtn.addActionListener(new ActionListener() {
+			@Override
+			public void actionPerformed(ActionEvent e) {
+				JFileChooser fileChooser = new JFileChooser();
+				fileChooser.setDialogTitle("Export ZIP");
+				fileChooser.setFileSelectionMode(JFileChooser.FILES_ONLY);
+				int result = fileChooser.showSaveDialog(null);
+				if (result == JFileChooser.APPROVE_OPTION) {
+					// TODO: ask to replace file!
+					chunky.exportZip(fileChooser.getSelectedFile());
+				}
+			}
+		});
 		
 		progressPanel = new ProgressPanel(chunky.frame);
 		
@@ -505,7 +523,8 @@ public class Controls extends JPanel {
 								.addComponent(selectionInvertBtn)
 								.addComponent(selectNoneBtn))
 						.addComponent(deleteChunksBtn, GroupLayout.DEFAULT_SIZE, 237, Short.MAX_VALUE)
-						.addComponent(progressPanel, GroupLayout.DEFAULT_SIZE, 237, Short.MAX_VALUE))
+						.addComponent(progressPanel, GroupLayout.DEFAULT_SIZE, 237, Short.MAX_VALUE)
+						.addComponent(exportZipBtn))
 					.addContainerGap())
 			);
 			layout.setVerticalGroup(
@@ -519,6 +538,7 @@ public class Controls extends JPanel {
 							.addComponent(selectNoneBtn))
 					.addPreferredGap(LayoutStyle.ComponentPlacement.RELATED)
 					.addComponent(deleteChunksBtn, GroupLayout.PREFERRED_SIZE, 33, GroupLayout.PREFERRED_SIZE)
+					.addComponent(exportZipBtn, GroupLayout.PREFERRED_SIZE, 33, GroupLayout.PREFERRED_SIZE)
 					.addPreferredGap(LayoutStyle.ComponentPlacement.RELATED, 18, Short.MAX_VALUE)
 					.addComponent(progressPanel, GroupLayout.PREFERRED_SIZE, GroupLayout.PREFERRED_SIZE, GroupLayout.PREFERRED_SIZE)
 					.addContainerGap(10, 10))
