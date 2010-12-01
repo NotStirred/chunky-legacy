@@ -481,13 +481,7 @@ public class World {
 			currentLayer = layer;
 			readQueue.clear();
 			parseQueue.clear();
-			flushChunkCaches();
 		}
-	}
-
-	private void flushChunkCaches() {
-		for (Chunk chunk : map.values())
-			chunk.flushLayer();
 	}
 
 	private synchronized void updateChunks(Set<ChunkPosition> visible) {

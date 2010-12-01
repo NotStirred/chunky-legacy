@@ -453,7 +453,6 @@ public class Chunky extends Canvas {
 			else
 				minimap.flushCache();
 			updateView();
-			refresh();
 		}
 	}
 	
