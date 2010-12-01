@@ -68,6 +68,7 @@ public class World {
 	private ChunkParser parser;
 	private List<Chunk> readQueue = new ArrayList<Chunk>();
 	private List<Chunk> parseQueue = new ArrayList<Chunk>();
+	private Set<Chunk> buffered = new HashSet<Chunk>();
 	private boolean updated = false;
 	private int currentLayer = DEFAULT_LAYER;
 	private String worldPath;
@@ -718,5 +719,9 @@ public class World {
 			if (!prev.contains(pos))
 				selected.add(pos);
 		}
+	}
+	
+	public synchronized void addBuffered(Chunk chunk) {
+		buffered.add(chunk);
 	}
 }

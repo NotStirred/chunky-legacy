@@ -167,7 +167,7 @@ public class Controls extends JPanel {
 		});
 		*/
 		
-		colorChooserBtn.setText("Color");
+		colorChooserBtn.setText("Change Color");
 		colorChooserBtn.addActionListener(new ActionListener() {
 			@Override
 			public void actionPerformed(ActionEvent e) {
