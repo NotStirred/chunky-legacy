@@ -372,9 +372,9 @@ public class Layer {
 						
 						if (block == Blocks.BLOCK_GRASS && y > 64) {
 							float fade = (y-64) / 84.f;
-							ra = (1-fade)*ra + fade*0.4f;
-							ga = (1-fade)*ga + fade*0.3f;
-							ba = (1-fade)*ba + fade*0.34f;
+							ra = (1-fade)*ra + fade;
+							ga = (1-fade)*ga + fade;
+							ba = (1-fade)*ba + fade;
 						}
 					}
 				}
