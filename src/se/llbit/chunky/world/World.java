@@ -760,8 +760,8 @@ public class World {
 	private void exportChunksToZip(File file, Set<ChunkPosition> chunks) throws IOException {
 		FileOutputStream out = new FileOutputStream(file);
 		ZipOutputStream zout = new ZipOutputStream(out);
-		zout.putNextEntry(new ZipEntry("World 1/"));
-		zout.putNextEntry(new ZipEntry("World 1/level.dat"));
+		zout.putNextEntry(new ZipEntry("World1/"));
+		zout.putNextEntry(new ZipEntry("World1/level.dat"));
 		File levelDat = new File(worldPath+"/level.dat");
 		DataInputStream in = new DataInputStream(new FileInputStream(levelDat));
 		byte[] data = new byte[(int) levelDat.length()];
@@ -770,10 +770,10 @@ public class World {
 		zout.write(data);
 		zout.closeEntry();
 		for (ChunkPosition pos: chunks) {
-			zout.putNextEntry(new ZipEntry("World 1/"+pos.getPosPathPart()));
+			zout.putNextEntry(new ZipEntry("World1/"+pos.getPosPathPart()));
 			File dat = new File(worldPath, pos.getPosPathPart());
 			DataInputStream indat = new DataInputStream(new FileInputStream(dat));
-			data = new byte[(int) levelDat.length()];
+			data = new byte[(int) dat.length()];
 			indat.readFully(data);
 			indat.close();
 			zout.write(data);
