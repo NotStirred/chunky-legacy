@@ -75,6 +75,10 @@ public class Layer {
 		if (blocks == null)
 			return;
 		
+		Graphics g = rbuff.getGraphics();
+		g.setColor(new Color(1,1,1,0.35f));
+		g.fillRect(width-z0-16*scale, x0, scale*16, scale*16);
+		
 		if (scale == 1) {
 			
 			for (int x = 0; x < 16; ++x) {
@@ -97,7 +101,6 @@ public class Layer {
 				}
 			}
 		} else {
-			Graphics g = rbuff.getGraphics();
 			
 			for (int x = 0; x < 16; ++x) {
 				int yp0 = x0 + x * scale;
