@@ -173,12 +173,15 @@ public class World {
 	public void renderMinimap(RenderBuffer rbuff) {
 		int width = rbuff.getWidth();
 		int height = rbuff.getHeight();
+		Graphics g = rbuff.getGraphics();
 
 		if (worldPath == null) {
-			Graphics g = rbuff.getGraphics();
 			renderEmpty(g, width, height);
 			return;
 		}
+		
+		g.setColor(Color.white);
+		g.fillRect(0, 0, width, height);
 
 		int x0 = (int) Math.floor(rbuff.getX0());
 		int cz = (int) Math.floor(rbuff.getZ0()) + width;
@@ -543,6 +546,8 @@ public class World {
 	public synchronized void selectChunk(int cx, int cz) {
 		// TODO: ignore chunks which do not exist!
 		ChunkPosition pos = new ChunkPosition(cx, cz);
+		if (!map.containsKey(pos))
+			return;
 		if (selected.contains(pos)) {
 			selected.remove(pos);
 			setUpdated(pos);
@@ -712,6 +717,8 @@ public class World {
 		if (map.containsKey(pos)) {
 			map.get(pos).delete(getDataPath());
 			map.remove(pos);
+			minimap.set(0, pos.x, pos.z);
+			mapUpdated = true;
 			setUpdated(pos);
 		}
 	}
