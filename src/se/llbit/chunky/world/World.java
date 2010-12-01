@@ -239,13 +239,9 @@ public class World {
 		int iz0 = (int) (w * z0);
 		
 		for (ChunkPosition pos: visible) {
-			
-			if (updated.contains(pos)) {
-				
-				if (selected.contains(pos))
-					Layer.renderSelection(g, pos.x * w - ix0, pos.z * w - iz0,
-							width, height, scale);
-			}
+			if (selected.contains(pos))
+				Layer.renderSelection(g, pos.x * w - ix0, pos.z * w - iz0,
+						width, height, scale);
 		}
 		
 		if (loadIndicator && loadingChunks()) {
