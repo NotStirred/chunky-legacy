@@ -35,8 +35,6 @@ import java.awt.event.MouseWheelEvent;
 import java.awt.event.MouseWheelListener;
 import java.awt.image.BufferStrategy;
 import java.io.File;
-import java.io.FileNotFoundException;
-import java.io.IOException;
 import java.net.URL;
 
 import javax.swing.GroupLayout;
@@ -565,21 +563,13 @@ public class Chunky extends Canvas {
 		refresh();
 	}
 
-	public synchronized void exportZip(File file) {
-		try {
-			world.exportZip(file);
-		} catch (FileNotFoundException e) {
-			// FIXME: handle nicely
-			// TODO Auto-generated catch block
-			e.printStackTrace();
-		} catch (IOException e) {
-			// TODO Auto-generated catch block
-			e.printStackTrace();
-		}
-	}
-
 	public File getWorldDirectory() {
 		return world.getWorldDirectory();
+	}
+
+	public synchronized void exportZip(File targetFile, ProgressPanel progress) {
+		if (!progress.isBusy())
+			new ZipExportJob(world, targetFile, progress).start();
 	}
 
 }

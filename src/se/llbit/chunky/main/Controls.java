@@ -457,6 +457,7 @@ public class Controls extends JPanel {
 		deleteChunksBtn = new JButton();
 		selectNoneBtn = new JButton();
 		exportZipBtn = new JButton();
+		progressPanel = new ProgressPanel(chunky.frame);
 		
 		exportZipBtn.setText("Export ZIP");
 		exportZipBtn.addActionListener(new ActionListener() {
@@ -470,12 +471,10 @@ public class Controls extends JPanel {
 				int result = fileChooser.showSaveDialog(null);
 				if (result == JFileChooser.APPROVE_OPTION) {
 					// TODO: ask to replace file!
-					chunky.exportZip(fileChooser.getSelectedFile());
+					chunky.exportZip(fileChooser.getSelectedFile(), progressPanel);
 				}
 			}
 		});
-		
-		progressPanel = new ProgressPanel(chunky.frame);
 		
 		selectAllBtn.setText("All");
 		selectAllBtn.setEnabled(true);

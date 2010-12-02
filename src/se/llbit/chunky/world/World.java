@@ -38,6 +38,7 @@ import java.util.LinkedList;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.zip.CRC32;
 import java.util.zip.GZIPInputStream;
 import java.util.zip.ZipEntry;
 import java.util.zip.ZipOutputStream;
@@ -736,15 +737,16 @@ public class World {
 	 * chunks are exported.
 	 * 
 	 * @param file
+	 * @param progress 
 	 * @throws IOException 
 	 */
-	public void exportZip(File file) throws IOException {
+	public void exportZip(File file, ProgressPanel progress) throws IOException {
 		if (!selected.isEmpty()) {
 			// Export all chunks
-			exportChunksToZip(file, selected);
+			exportChunksToZip(file, selected, progress);
 		} else {
 			// Export selected chunks
-			exportChunksToZip(file, map.keySet());
+			exportChunksToZip(file, map.keySet(), progress);
 		}
 	}
 
@@ -755,33 +757,57 @@ public class World {
 	 * 
 	 * @param file
 	 * @param chunks
+	 * @param progress 
 	 * @throws IOException 
 	 */
-	private void exportChunksToZip(File file, Set<ChunkPosition> chunks) throws IOException {
-		// TODO: handle nether chunks
-		String worldName = new File(worldPath).getName() + "/";
-		FileOutputStream out = new FileOutputStream(file);
-		ZipOutputStream zout = new ZipOutputStream(out);
-		zout.putNextEntry(new ZipEntry(worldName));
-		zout.putNextEntry(new ZipEntry(worldName+"level.dat"));
-		File levelDat = new File(worldPath+"/level.dat");
-		DataInputStream in = new DataInputStream(new FileInputStream(levelDat));
-		byte[] data = new byte[(int) levelDat.length()];
-		in.readFully(data);
-		in.close();
-		zout.write(data);
-		zout.closeEntry();
-		for (ChunkPosition pos: chunks) {
-			zout.putNextEntry(new ZipEntry(worldName+pos.getPosPathPart()));
-			File dat = new File(worldPath, pos.getPosPathPart());
-			DataInputStream indat = new DataInputStream(new FileInputStream(dat));
-			data = new byte[(int) dat.length()];
-			indat.readFully(data);
-			indat.close();
+	private void exportChunksToZip(File file, Set<ChunkPosition> chunks,
+			ProgressPanel progress) throws IOException {
+		
+		try {
+			int work = 0;
+			progress.setJob("Zip Export", chunks.size());
+			
+			// TODO: handle nether chunks
+			String worldName = new File(worldPath).getName() + "/";
+			FileOutputStream out = new FileOutputStream(file);
+			ZipOutputStream zout = new ZipOutputStream(out);
+			File levelDat = new File(worldPath+"/level.dat");
+			DataInputStream in = new DataInputStream(new FileInputStream(levelDat));
+			long size = levelDat.length();
+			byte[] data = new byte[(int) size];
+			in.readFully(data);
+			in.close();
+			ZipEntry entry = new ZipEntry(worldName+"level.dat");
+			entry.setMethod(ZipEntry.STORED);
+			entry.setCompressedSize(size);
+			CRC32 crc = new CRC32();
+			crc.update(data);
+			entry.setCrc(crc.getValue());
+			zout.putNextEntry(entry);
 			zout.write(data);
 			zout.closeEntry();
+			for (ChunkPosition pos: chunks) {
+				File dat = new File(worldPath, pos.getPosPathPart());
+				size = dat.length();
+				DataInputStream indat = new DataInputStream(new FileInputStream(dat));
+				data = new byte[(int) size];
+				indat.readFully(data);
+				indat.close();
+				entry = new ZipEntry(worldName+pos.getPosPathPart());
+				entry.setMethod(ZipEntry.STORED);
+				entry.setCompressedSize(size);
+				crc = new CRC32();
+				crc.update(data);
+				entry.setCrc(crc.getValue());
+				zout.putNextEntry(entry);
+				zout.write(data);
+				zout.closeEntry();
+				progress.setValue(++work);
+			}
+			zout.close();
+		} finally {
+			progress.finishJob();
 		}
-		zout.close();
 	}
 
 	public File getWorldDirectory() {
