@@ -716,6 +716,7 @@ public class World {
 			map.remove(pos);
 			minimap.set(0, pos.x, pos.z);
 			mapUpdated = true;
+			selected.remove(pos);
 			setUpdated(pos);
 		}
 	}
