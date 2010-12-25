@@ -182,7 +182,7 @@ public class Layer {
 					if (BlockType.air.contains(block))
 						continue;
 					
-					int terrainIndex = Blocks.terrainmap[block & 0xFF];
+					int terrainIndex = block & 0xFF;
 					rbuff.setRGB(xp, yp, World.colors[terrainIndex].getRGB());
 				}
 			}
@@ -218,7 +218,7 @@ public class Layer {
 					if (yp1 > height)
 						yp1 = height;
 					
-					int terrainIndex = Blocks.terrainmap[block & 0xFF];
+					int terrainIndex = block & 0xFF;
 					g.setColor(World.colors[terrainIndex]);
 					g.fillRect(xp0, yp0, xp1 - xp0, yp1 - yp0);
 				}
@@ -246,7 +246,7 @@ public class Layer {
 					if (BlockType.air.contains(block))
 						continue;
 					
-					int terrainIndex = Blocks.terrainmap[block & 0xFF];
+					int terrainIndex = block & 0xFF;
 					g.drawImage(World.tiles[terrainIndex], xp0, yp0, xp1, yp1,
 							0, 0, 16, 16, null);
 				}
@@ -352,7 +352,7 @@ public class Layer {
 							depth += 1;
 						}
 						float fade = Math.max(0, 1.f - depth/32.f);
-						Color waterColor = World.colors[Blocks.terrainmap[Blocks.BLOCK_WATER]];
+						Color waterColor = World.colors[Blocks.BLOCK_WATER];
 						float[] data = new float[4];
 						waterColor.getComponents(data);
 						ra = ra + (1-aa) * data[0] * fade;
@@ -361,7 +361,7 @@ public class Layer {
 						aa = Math.min(1.f, aa + fade);
 					} else {
 						// blend this block's color with the current color buffer
-						int terrainIndex = Blocks.terrainmap[block & 0xFF];
+						int terrainIndex = block & 0xFF;
 						Color color = World.colors[terrainIndex];
 						float[] data = new float[4];
 						color.getComponents(data);

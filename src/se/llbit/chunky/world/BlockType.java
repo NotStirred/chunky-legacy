@@ -65,7 +65,7 @@ public abstract class BlockType {
 		@Override
 		public int getTileIndex() {
 			// FIXME
-			return Blocks.terrainmap[Blocks.BLOCK_AIR];
+			return Blocks.BLOCK_AIR;
 		}
 	};
 	
@@ -83,7 +83,7 @@ public abstract class BlockType {
 		@Override
 		public int getTileIndex() {
 			// FIXME
-			return Blocks.terrainmap[Blocks.BLOCK_AIR];
+			return Blocks.BLOCK_AIR;
 		}
 	};
 	
@@ -141,7 +141,7 @@ public abstract class BlockType {
 		@Override
 		public int getTileIndex() {
 			// FIXME
-			return Blocks.terrainmap[Blocks.BLOCK_AIR];
+			return Blocks.BLOCK_AIR;
 		}
 		
 	};
@@ -157,7 +157,7 @@ public abstract class BlockType {
 		}
 		@Override
 		public int getTileIndex() {
-			return Blocks.terrainmap[Blocks.BLOCK_AIR];
+			return Blocks.BLOCK_AIR;
 		}
 	};
 	
@@ -172,7 +172,7 @@ public abstract class BlockType {
 		}
 		@Override
 		public int getTileIndex() {
-			return Blocks.terrainmap[Blocks.BLOCK_STONE];
+			return Blocks.BLOCK_STONE;
 		}
 	};
 
@@ -187,7 +187,7 @@ public abstract class BlockType {
 		}
 		@Override
 		public int getTileIndex() {
-			return Blocks.terrainmap[Blocks.BLOCK_GRASS];
+			return Blocks.BLOCK_GRASS;
 		}
 	};
 
@@ -202,7 +202,7 @@ public abstract class BlockType {
 		}
 		@Override
 		public int getTileIndex() {
-			return Blocks.terrainmap[Blocks.BLOCK_DIRT];
+			return Blocks.BLOCK_DIRT;
 		}
 	};
 
@@ -217,7 +217,7 @@ public abstract class BlockType {
 		}
 		@Override
 		public int getTileIndex() {
-			return Blocks.terrainmap[Blocks.BLOCK_COBBLESTONE];
+			return Blocks.BLOCK_COBBLESTONE;
 		}
 	};
 
@@ -232,7 +232,7 @@ public abstract class BlockType {
 		}
 		@Override
 		public int getTileIndex() {
-			return Blocks.terrainmap[Blocks.BLOCK_WOOD];
+			return Blocks.BLOCK_WOOD;
 		}
 	};
 
@@ -247,7 +247,7 @@ public abstract class BlockType {
 		}
 		@Override
 		public int getTileIndex() {
-			return Blocks.terrainmap[Blocks.BLOCK_SAPLING];
+			return Blocks.BLOCK_SAPLING;
 		}
 	};
 
@@ -262,7 +262,7 @@ public abstract class BlockType {
 		}
 		@Override
 		public int getTileIndex() {
-			return Blocks.terrainmap[Blocks.BLOCK_BEDROCK];
+			return Blocks.BLOCK_BEDROCK;
 		}
 	};
 
@@ -278,7 +278,7 @@ public abstract class BlockType {
 		}
 		@Override
 		public int getTileIndex() {
-				return Blocks.terrainmap[Blocks.BLOCK_WATER_STILL];
+				return Blocks.BLOCK_WATER_STILL;
 		}
 	};
 
@@ -294,7 +294,7 @@ public abstract class BlockType {
 		}
 		@Override
 		public int getTileIndex() {
-				return Blocks.terrainmap[Blocks.BLOCK_LAVA_STILL];
+				return Blocks.BLOCK_LAVA_STILL;
 		}
 	};
 	
@@ -309,7 +309,7 @@ public abstract class BlockType {
 		}
 		@Override
 		public int getTileIndex() {
-			return Blocks.terrainmap[Blocks.BLOCK_SAND];
+			return Blocks.BLOCK_SAND;
 		}
 	};
 	
@@ -324,7 +324,7 @@ public abstract class BlockType {
 		}
 		@Override
 		public int getTileIndex() {
-			return Blocks.terrainmap[Blocks.BLOCK_GRAVEL];
+			return Blocks.BLOCK_GRAVEL;
 		}
 	};
 
@@ -339,7 +339,7 @@ public abstract class BlockType {
 		}
 		@Override
 		public int getTileIndex() {
-			return Blocks.terrainmap[Blocks.BLOCK_GOLD_ORE];
+			return Blocks.BLOCK_GOLD_ORE;
 		}
 	};
 
@@ -354,7 +354,7 @@ public abstract class BlockType {
 		}
 		@Override
 		public int getTileIndex() {
-			return Blocks.terrainmap[Blocks.BLOCK_IRON_ORE];
+			return Blocks.BLOCK_IRON_ORE;
 		}
 	};
 
@@ -369,7 +369,7 @@ public abstract class BlockType {
 		}
 		@Override
 		public int getTileIndex() {
-			return Blocks.terrainmap[Blocks.BLOCK_COAL_ORE];
+			return Blocks.BLOCK_COAL_ORE;
 		}
 	};
 
@@ -384,7 +384,7 @@ public abstract class BlockType {
 		}
 		@Override
 		public int getTileIndex() {
-			return Blocks.terrainmap[Blocks.BLOCK_LOG];
+			return Blocks.BLOCK_LOG;
 		}
 	};
 
@@ -399,7 +399,7 @@ public abstract class BlockType {
 		}
 		@Override
 		public int getTileIndex() {
-			return Blocks.terrainmap[Blocks.BLOCK_LEAVES];
+			return Blocks.BLOCK_LEAVES;
 		}
 	};
 
@@ -414,7 +414,7 @@ public abstract class BlockType {
 		}
 		@Override
 		public int getTileIndex() {
-			return Blocks.terrainmap[Blocks.BLOCK_SPONGE];
+			return Blocks.BLOCK_SPONGE;
 		}
 	};
 
@@ -429,7 +429,7 @@ public abstract class BlockType {
 		}
 		@Override
 		public int getTileIndex() {
-			return Blocks.terrainmap[Blocks.BLOCK_GLASS];
+			return Blocks.BLOCK_GLASS;
 		}
 	};
 
@@ -444,7 +444,7 @@ public abstract class BlockType {
 		}
 		@Override
 		public int getTileIndex() {
-			return Blocks.terrainmap[Blocks.BLOCK_WOOL];
+			return Blocks.BLOCK_WOOL;
 		}
 	};
 
@@ -459,7 +459,7 @@ public abstract class BlockType {
 		}
 		@Override
 		public int getTileIndex() {
-			return Blocks.terrainmap[Blocks.BLOCK_YELLOW_FLOWER];
+			return Blocks.BLOCK_YELLOW_FLOWER;
 		}
 	};
 
@@ -474,7 +474,7 @@ public abstract class BlockType {
 		}
 		@Override
 		public int getTileIndex() {
-			return Blocks.terrainmap[Blocks.BLOCK_RED_FLOWER];
+			return Blocks.BLOCK_RED_FLOWER;
 		}
 	};
 
@@ -489,7 +489,7 @@ public abstract class BlockType {
 		}
 		@Override
 		public int getTileIndex() {
-			return Blocks.terrainmap[Blocks.BLOCK_BROWN_SHROOM];
+			return Blocks.BLOCK_BROWN_SHROOM;
 		}
 	};
 
@@ -504,7 +504,7 @@ public abstract class BlockType {
 		}
 		@Override
 		public int getTileIndex() {
-			return Blocks.terrainmap[Blocks.BLOCK_RED_SHROOM];
+			return Blocks.BLOCK_RED_SHROOM;
 		}
 	};
 
@@ -519,7 +519,7 @@ public abstract class BlockType {
 		}
 		@Override
 		public int getTileIndex() {
-			return Blocks.terrainmap[Blocks.BLOCK_GOLD_BLOCK];
+			return Blocks.BLOCK_GOLD_BLOCK;
 		}
 	};
 
@@ -534,7 +534,7 @@ public abstract class BlockType {
 		}
 		@Override
 		public int getTileIndex() {
-			return Blocks.terrainmap[Blocks.BLOCK_IRON_BLOCK];
+			return Blocks.BLOCK_IRON_BLOCK;
 		}
 	};
 
@@ -549,7 +549,7 @@ public abstract class BlockType {
 		}
 		@Override
 		public int getTileIndex() {
-			return Blocks.terrainmap[Blocks.BLOCK_DOUBLE_STEP];
+			return Blocks.BLOCK_DOUBLE_STEP;
 		}
 	};
 
@@ -564,7 +564,7 @@ public abstract class BlockType {
 		}
 		@Override
 		public int getTileIndex() {
-			return Blocks.terrainmap[Blocks.BLOCK_STEP];
+			return Blocks.BLOCK_STEP;
 		}
 	};
 
@@ -579,7 +579,7 @@ public abstract class BlockType {
 		}
 		@Override
 		public int getTileIndex() {
-			return Blocks.terrainmap[Blocks.BLOCK_BRICK];
+			return Blocks.BLOCK_BRICK;
 		}
 	};
 
@@ -594,7 +594,7 @@ public abstract class BlockType {
 		}
 		@Override
 		public int getTileIndex() {
-			return Blocks.terrainmap[Blocks.BLOCK_TNT];
+			return Blocks.BLOCK_TNT;
 		}
 	};
 
@@ -609,7 +609,7 @@ public abstract class BlockType {
 		}
 		@Override
 		public int getTileIndex() {
-			return Blocks.terrainmap[Blocks.BLOCK_BOOKSHELF];
+			return Blocks.BLOCK_BOOKSHELF;
 		}
 	};
 
@@ -624,7 +624,7 @@ public abstract class BlockType {
 		}
 		@Override
 		public int getTileIndex() {
-			return Blocks.terrainmap[Blocks.BLOCK_MOSSY_COBBLESTONE];
+			return Blocks.BLOCK_MOSSY_COBBLESTONE;
 		}
 	};
 
@@ -639,7 +639,7 @@ public abstract class BlockType {
 		}
 		@Override
 		public int getTileIndex() {
-			return Blocks.terrainmap[Blocks.BLOCK_OBSIDIAN];
+			return Blocks.BLOCK_OBSIDIAN;
 		}
 	};
 
@@ -654,7 +654,7 @@ public abstract class BlockType {
 		}
 		@Override
 		public int getTileIndex() {
-			return Blocks.terrainmap[Blocks.BLOCK_TORCH];
+			return Blocks.BLOCK_TORCH;
 		}
 	};
 
@@ -669,7 +669,7 @@ public abstract class BlockType {
 		}
 		@Override
 		public int getTileIndex() {
-			return Blocks.terrainmap[Blocks.BLOCK_FIRE];
+			return Blocks.BLOCK_FIRE;
 		}
 	};
 
@@ -684,7 +684,7 @@ public abstract class BlockType {
 		}
 		@Override
 		public int getTileIndex() {
-			return Blocks.terrainmap[Blocks.BLOCK_MOB_SPAWNER];
+			return Blocks.BLOCK_MOB_SPAWNER;
 		}
 	};
 
@@ -699,7 +699,7 @@ public abstract class BlockType {
 		}
 		@Override
 		public int getTileIndex() {
-			return Blocks.terrainmap[Blocks.BLOCK_WOODEN_STAIRS];
+			return Blocks.BLOCK_WOODEN_STAIRS;
 		}
 	};
 
@@ -714,7 +714,7 @@ public abstract class BlockType {
 		}
 		@Override
 		public int getTileIndex() {
-			return Blocks.terrainmap[Blocks.BLOCK_CHEST];
+			return Blocks.BLOCK_CHEST;
 		}
 	};
 
@@ -729,7 +729,7 @@ public abstract class BlockType {
 		}
 		@Override
 		public int getTileIndex() {
-			return Blocks.terrainmap[Blocks.BLOCK_REDSTONE_WIRE];
+			return Blocks.BLOCK_REDSTONE_WIRE;
 		}
 	};
 
@@ -744,7 +744,7 @@ public abstract class BlockType {
 		}
 		@Override
 		public int getTileIndex() {
-			return Blocks.terrainmap[Blocks.BLOCK_DIAMOND_ORE];
+			return Blocks.BLOCK_DIAMOND_ORE;
 		}
 	};
 
@@ -759,7 +759,7 @@ public abstract class BlockType {
 		}
 		@Override
 		public int getTileIndex() {
-			return Blocks.terrainmap[Blocks.BLOCK_DIAMOND_BLOCK];
+			return Blocks.BLOCK_DIAMOND_BLOCK;
 		}
 	};
 
@@ -774,7 +774,7 @@ public abstract class BlockType {
 		}
 		@Override
 		public int getTileIndex() {
-			return Blocks.terrainmap[Blocks.BLOCK_WORKBENCH];
+			return Blocks.BLOCK_WORKBENCH;
 		}
 	};
 
@@ -789,7 +789,7 @@ public abstract class BlockType {
 		}
 		@Override
 		public int getTileIndex() {
-			return Blocks.terrainmap[Blocks.BLOCK_CROPS];
+			return Blocks.BLOCK_CROPS;
 		}
 	};
 
@@ -804,7 +804,7 @@ public abstract class BlockType {
 		}
 		@Override
 		public int getTileIndex() {
-			return Blocks.terrainmap[Blocks.BLOCK_SOIL];
+			return Blocks.BLOCK_SOIL;
 		}
 	};
 
@@ -820,7 +820,7 @@ public abstract class BlockType {
 		}
 		@Override
 		public int getTileIndex() {
-				return Blocks.terrainmap[Blocks.BLOCK_FURNACE];
+				return Blocks.BLOCK_FURNACE;
 		}
 	};
 
@@ -836,7 +836,7 @@ public abstract class BlockType {
 		}
 		@Override
 		public int getTileIndex() {
-				return Blocks.terrainmap[Blocks.BLOCK_WALL_SIGN];
+				return Blocks.BLOCK_WALL_SIGN;
 		}
 	};
 
@@ -851,7 +851,7 @@ public abstract class BlockType {
 		}
 		@Override
 		public int getTileIndex() {
-			return Blocks.terrainmap[Blocks.BLOCK_LEVER];
+			return Blocks.BLOCK_LEVER;
 		}
 	};
 
@@ -867,7 +867,7 @@ public abstract class BlockType {
 		}
 		@Override
 		public int getTileIndex() {
-				return Blocks.terrainmap[Blocks.BLOCK_WOODEN_PRESSURE_PLATE];
+				return Blocks.BLOCK_WOODEN_PRESSURE_PLATE;
 		}
 	};
 
@@ -882,7 +882,7 @@ public abstract class BlockType {
 		}
 		@Override
 		public int getTileIndex() {
-			return Blocks.terrainmap[Blocks.BLOCK_REDSTONE_ORE];
+			return Blocks.BLOCK_REDSTONE_ORE;
 		}
 	};
 
@@ -898,7 +898,7 @@ public abstract class BlockType {
 		}
 		@Override
 		public int getTileIndex() {
-			return Blocks.terrainmap[Blocks.BLOCK_REDSTONE_TORCH];
+			return Blocks.BLOCK_REDSTONE_TORCH;
 		}
 	};
 
@@ -913,7 +913,7 @@ public abstract class BlockType {
 		}
 		@Override
 		public int getTileIndex() {
-			return Blocks.terrainmap[Blocks.BLOCK_BUTTON];
+			return Blocks.BLOCK_BUTTON;
 		}
 	};
 
@@ -929,7 +929,7 @@ public abstract class BlockType {
 		}
 		@Override
 		public int getTileIndex() {
-			return Blocks.terrainmap[Blocks.BLOCK_SNOW_BLOCK];
+			return Blocks.BLOCK_SNOW_BLOCK;
 		}
 	};
 
@@ -944,7 +944,7 @@ public abstract class BlockType {
 		}
 		@Override
 		public int getTileIndex() {
-			return Blocks.terrainmap[Blocks.BLOCK_ICE];
+			return Blocks.BLOCK_ICE;
 		}
 	};
 
@@ -959,7 +959,7 @@ public abstract class BlockType {
 		}
 		@Override
 		public int getTileIndex() {
-			return Blocks.terrainmap[Blocks.BLOCK_CACTUS];
+			return Blocks.BLOCK_CACTUS;
 		}
 	};
 
@@ -974,7 +974,7 @@ public abstract class BlockType {
 		}
 		@Override
 		public int getTileIndex() {
-			return Blocks.terrainmap[Blocks.BLOCK_CLAY];
+			return Blocks.BLOCK_CLAY;
 		}
 	};
 
@@ -989,7 +989,7 @@ public abstract class BlockType {
 		}
 		@Override
 		public int getTileIndex() {
-			return Blocks.terrainmap[Blocks.BLOCK_REED];
+			return Blocks.BLOCK_REED;
 		}
 	};
 
@@ -1004,7 +1004,7 @@ public abstract class BlockType {
 		}
 		@Override
 		public int getTileIndex() {
-			return Blocks.terrainmap[Blocks.BLOCK_JUKEBOX];
+			return Blocks.BLOCK_JUKEBOX;
 		}
 	};
 
@@ -1019,7 +1019,7 @@ public abstract class BlockType {
 		}
 		@Override
 		public int getTileIndex() {
-			return Blocks.terrainmap[Blocks.BLOCK_FENCE];
+			return Blocks.BLOCK_FENCE;
 		}
 	};
 
@@ -1034,7 +1034,7 @@ public abstract class BlockType {
 		}
 		@Override
 		public int getTileIndex() {
-			return Blocks.terrainmap[Blocks.BLOCK_PUMPKIN];
+			return Blocks.BLOCK_PUMPKIN;
 		}
 	};
 
@@ -1049,7 +1049,7 @@ public abstract class BlockType {
 		}
 		@Override
 		public int getTileIndex() {
-			return Blocks.terrainmap[Blocks.BLOCK_NETHERSTONE];
+			return Blocks.BLOCK_NETHERSTONE;
 		}
 	};
 
@@ -1064,7 +1064,7 @@ public abstract class BlockType {
 		}
 		@Override
 		public int getTileIndex() {
-			return Blocks.terrainmap[Blocks.BLOCK_SLOW_SAND];
+			return Blocks.BLOCK_SLOW_SAND;
 		}
 	};
 
@@ -1079,7 +1079,7 @@ public abstract class BlockType {
 		}
 		@Override
 		public int getTileIndex() {
-			return Blocks.terrainmap[Blocks.BLOCK_LIGHTSTONE];
+			return Blocks.BLOCK_LIGHTSTONE;
 		}
 	};
 
@@ -1094,7 +1094,7 @@ public abstract class BlockType {
 		}
 		@Override
 		public int getTileIndex() {
-			return Blocks.terrainmap[Blocks.BLOCK_PORTAL];
+			return Blocks.BLOCK_PORTAL;
 		}
 	};
 
@@ -1109,7 +1109,7 @@ public abstract class BlockType {
 		}
 		@Override
 		public int getTileIndex() {
-			return Blocks.terrainmap[Blocks.BLOCK_JACK_O_LANTERN];
+			return Blocks.BLOCK_JACK_O_LANTERN;
 		}
 	};
 
