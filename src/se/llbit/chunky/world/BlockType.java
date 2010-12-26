@@ -88,6 +88,54 @@ public abstract class BlockType {
 	};
 	
 	/**
+	 * Blocks which are considered part of the terrain (for heightmap
+	 * purposes). This is most of the solid blocks except tree, cacti,
+	 * pumpkins etc.
+	 */
+	public static final BlockType terrainBlock = new BlockType() {
+		@Override
+		public boolean contains(byte id) {
+			return id == Blocks.BLOCK_STONE
+			|| id == Blocks.BLOCK_GRASS
+			|| id == Blocks.BLOCK_DIRT
+			|| id == Blocks.BLOCK_COBBLESTONE
+			|| id == Blocks.BLOCK_WOOD
+			|| id == Blocks.BLOCK_BEDROCK
+			|| id == Blocks.BLOCK_SAND
+			|| id == Blocks.BLOCK_GRAVEL
+			|| id == Blocks.BLOCK_GOLD_ORE
+			|| id == Blocks.BLOCK_IRON_ORE
+			|| id == Blocks.BLOCK_COAL_ORE
+			|| id == Blocks.BLOCK_WOOL
+			|| id == Blocks.BLOCK_DOUBLE_STEP
+			|| id == Blocks.BLOCK_BRICK
+			|| id == Blocks.BLOCK_BOOKSHELF 
+			|| id == Blocks.BLOCK_MOSSY_COBBLESTONE
+			|| id == Blocks.BLOCK_OBSIDIAN
+			|| id == Blocks.BLOCK_WOODEN_STAIRS
+			|| id == Blocks.BLOCK_CHEST
+			|| id == Blocks.BLOCK_DIAMOND_ORE
+			|| id == Blocks.BLOCK_DIAMOND_BLOCK
+			|| id == Blocks.BLOCK_WORKBENCH
+			|| id == Blocks.BLOCK_SOIL
+			|| id == Blocks.BLOCK_FURNACE
+			|| id == Blocks.BLOCK_FURNACE_BURNING
+			|| id == Blocks.BLOCK_COBBLESTONE_STAIRS
+			|| id == Blocks.BLOCK_REDSTONE_ORE
+			|| id == Blocks.BLOCK_GLOWING_REDSTONE_ORE
+			|| id == Blocks.BLOCK_CLAY
+			|| id == Blocks.BLOCK_JUKEBOX
+			|| id == Blocks.BLOCK_NETHERSTONE
+			|| id == Blocks.BLOCK_SLOW_SAND
+			|| id == Blocks.BLOCK_LIGHTSTONE;
+		}
+		@Override
+		public int getTileIndex() {
+			return Blocks.BLOCK_AIR;
+		}
+	};
+	
+	/**
  	 * Solid blocks are blocks which do not let any light pass through
  	 * (top-to-bottom).
  	 */
