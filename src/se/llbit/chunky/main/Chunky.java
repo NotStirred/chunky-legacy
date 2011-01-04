@@ -176,6 +176,12 @@ public class Chunky extends Canvas {
 	}
 
 	public static void main(String[] args) {
+		long max = Runtime.getRuntime().maxMemory();
+		if (max / (1024*1024) < 900) {
+			// TODO: Warn user about low heap limit!
+			// pop up a dialog to ask if a .bat or .sh should be created
+			// to start Chunky with more memory
+		}
 		Chunky thisObj = new Chunky();
 		thisObj.refresh();
 		thisObj.refreshLoop();
