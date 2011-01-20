@@ -20,11 +20,7 @@ package se.llbit.chunky.world;
 import java.awt.Color;
 import java.awt.Font;
 import java.awt.Graphics;
-import java.awt.GraphicsConfiguration;
-import java.awt.GraphicsEnvironment;
 import java.awt.Image;
-import java.awt.Transparency;
-import java.awt.image.BufferedImage;
 import java.io.DataInputStream;
 import java.io.File;
 import java.io.FileInputStream;
@@ -60,8 +56,6 @@ import se.llbit.resources.ImageLoader;
 public class World {
 
 	private static final int DEFAULT_LAYER = 63;
-	public static Image[] tiles;
-	public static Color[] colors;
 	private HashMap<ChunkPosition, Chunk> map = new HashMap<ChunkPosition, Chunk>();
 	private Set<ChunkPosition> selected = new HashSet<ChunkPosition>();
 	private List<Chunk> readQueue = new ArrayList<Chunk>();
@@ -84,7 +78,7 @@ public class World {
 	private boolean topoOverlay;
 	private Image transparentFace;
 	private boolean highlightEnabled;
-	private BlockType hlType = BlockType.cobblestone;
+	private Block hlBlock = Block.diamondOre;
 	private Color hlColor = Color.red;
 	private WorldScanner worldScanner;
 	private Set<ChunkPosition> updated = new HashSet<ChunkPosition>();
@@ -221,7 +215,7 @@ public class World {
 				Chunk chunk = getChunk(pos);
 				renderer.render(chunk, rbuff, pos.x, pos.z);
 				if (highlightEnabled && renderer == Chunk.layerRenderer)
-					chunk.renderHighlight(rbuff, pos.x, pos.z, hlType, hlColor);
+					chunk.renderHighlight(rbuff, pos.x, pos.z, hlBlock, hlColor);
 				renderedChunks.add(pos);
 				rbuff.setBuffered(pos);
 			}
@@ -419,51 +413,10 @@ public class World {
 
 	private void loadBitmaps() {
 
-		GraphicsConfiguration gc = GraphicsEnvironment
-				.getLocalGraphicsEnvironment().getDefaultScreenDevice()
-				.getDefaultConfiguration();
-
 		face = ImageLoader.instance.get(Messages.getString("World.9")); //$NON-NLS-1$
 		transparentFace = ImageLoader.instance.get(Messages.getString("World.10")); //$NON-NLS-1$
 		clock = ImageLoader.instance.get(Messages.getString("World.11")); //$NON-NLS-1$
 		load = ImageLoader.instance.get(Messages.getString("World.12")); //$NON-NLS-1$
-		BufferedImage source = ImageLoader.instance.get(Messages.getString("World.13")); //$NON-NLS-1$
-
-		colors = new Color[256];
-		tiles = new Image[256];
-		int k = 0;
-		for (int i = 0; i < 16; ++i) {
-			for (int j = 0; j < 16; ++j) {
-				int x0 = j * 16;
-				int y0 = i * 16;
-				int x1 = x0 + 16;
-				int y1 = y0 + 16;
-				float ra = 0;
-				float ga = 0;
-				float ba = 0;
-				float aa = 0;
-				
-				// calculate average tile color
-				for (int x = x0; x < x1; ++x) {
-					for (int y = y0; y < y1; ++y) {
-						int color = source.getRGB(x, y);
-						float alpha = (color >>> 24)/255.f;
-						aa += alpha;
-						ra += alpha * (0xFF & (color >>> 16))/255.f;
-						ga += alpha * (0xFF & (color >>> 8))/255.f;
-						ba += alpha * (0xFF & color)/255.f;
-					}
-				}
-				if (aa == 0.f)
-					colors[k] = new Color(0, 0, 0, 0);
-				else
-					colors[k] = new Color(ra/aa, ga/aa, ba/aa, aa/256);
-				tiles[k] = gc.createCompatibleImage(16, 16,
-						Transparency.TRANSLUCENT);
-				tiles[k++].getGraphics().drawImage(source, 0, 0, 16, 16,
-						x0, y0, x1, y1, null);
-			}
-		}
 	}
 
 	/**
@@ -655,8 +608,8 @@ public class World {
 		highlightEnabled = value;
 	}
 
-	public synchronized void setHighlightID(BlockType bt) {
-		hlType = bt;
+	public synchronized void setHighlightID(Block bt) {
+		hlBlock = bt;
 	}
 
 	public synchronized void setHighlightColor(Color newColor) {
@@ -667,8 +620,8 @@ public class World {
 		return highlightEnabled;
 	}
 
-	public synchronized BlockType getHighlightBlockType() {
-		return hlType;
+	public synchronized Block getHighlightBlock() {
+		return hlBlock;
 	}
 
 	public synchronized Color getHighlightColor() {

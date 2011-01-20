@@ -44,6 +44,8 @@ public class ImageLoader {
 		g.setColor(Color.red);
 		g.drawLine(0, 0, 16, 16);
 		g.drawLine(0, 16, 16, 0);
+		g.setColor(Color.white);
+		g.drawRect(0, 0, 16, 16);
 	}
 	
 	private HashMap<String, BufferedImage> map = new HashMap<String, BufferedImage>();
@@ -84,6 +86,7 @@ public class ImageLoader {
 		ClassLoader cl = ImageLoader.class.getClassLoader();
 		URL url = cl.getResource(key);
 		if (url == null) {
+			System.err.println("could not load image: "+key);
 			map.put(key, missingImage);
 			return;
 		}

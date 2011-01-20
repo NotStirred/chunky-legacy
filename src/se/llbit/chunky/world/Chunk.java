@@ -152,7 +152,7 @@ public class Chunk {
 					datum >>>= 4;
 				else
 					datum &= 0xF;
-				String message = "block id: "+block+" ("+Blocks.blocknames[block]+"), data: "+datum;
+				String message = "block id: "+block+" ("+Block.idtbl[block]+"), data: "+datum;
 				JOptionPane.showMessageDialog(null, message);
 			} else {
 				synchronized (this) {
@@ -190,8 +190,8 @@ public class Chunk {
 	}
 
 	public void renderHighlight(RenderBuffer rbuff, int cx, int cz,
-			BlockType hlType, Color highlight) {
-		layer.renderHighlight(rbuff, cx, cz, hlType, highlight);
+			Block hlBlock, Color highlight) {
+		layer.renderHighlight(rbuff, cx, cz, hlBlock, highlight);
 	}
 
 	public synchronized void parse(int y, Quadtree quadtree) {

@@ -63,7 +63,7 @@ public class Layer {
 	}
 	
 	public synchronized void renderHighlight(RenderBuffer rbuff, int cx, int cz,
-			BlockType hlType, Color highlight) {
+			Block hlBlock, Color highlight) {
 		
 		int scale = rbuff.getScale()/16;
 		int width = rbuff.getWidth();
@@ -95,7 +95,7 @@ public class Layer {
 					if (xp >= width)
 						continue;
 					
-					if (hlType.contains(blocks[x * 16 + z])) {
+					if (hlBlock.getBlockID() == (0xFF & blocks[x * 16 + z])) {
 						rbuff.setRGB(xp, yp, highlight.getRGB());
 					}
 				}
@@ -118,7 +118,7 @@ public class Layer {
 					if (xp1 < 0)
 						break;
 
-					if (hlType.contains(blocks[x * 16 + z])) {
+					if (hlBlock.getBlockID() == (0xFF & blocks[x * 16 + z])) {
 						g.setColor(highlight);
 						g.fillRect(xp0, yp0, xp1 - xp0, yp1 - yp0);
 					}
@@ -179,11 +179,10 @@ public class Layer {
 						continue;
 					
 					byte block = blocks[x * 16 + z];
-					if (BlockType.air.contains(block))
+					if (block == Block.air.getBlockID())
 						continue;
 					
-					int terrainIndex = block & 0xFF;
-					rbuff.setRGB(xp, yp, World.colors[terrainIndex].getRGB());
+					rbuff.setRGB(xp, yp, Block.idtbl[block & 0xFF].getAvgRGB());
 				}
 			}
 		} else if (scale < 12) {
@@ -206,7 +205,7 @@ public class Layer {
 						break;
 
 					byte block = blocks[x * 16 + z];
-					if (BlockType.air.contains(block))
+					if (block == Block.air.getBlockID())
 						continue;
 					
 					if (xp0 < 0)
@@ -218,8 +217,7 @@ public class Layer {
 					if (yp1 > height)
 						yp1 = height;
 					
-					int terrainIndex = block & 0xFF;
-					g.setColor(World.colors[terrainIndex]);
+					g.setColor(Block.idtbl[block & 0xFF].getAvgColor());
 					g.fillRect(xp0, yp0, xp1 - xp0, yp1 - yp0);
 				}
 			}
@@ -243,11 +241,11 @@ public class Layer {
 						break;
 
 					byte block = blocks[x * 16 + z];
-					if (BlockType.air.contains(block))
+					if (block == Block.air.getBlockID())
 						continue;
 					
-					int terrainIndex = block & 0xFF;
-					g.drawImage(World.tiles[terrainIndex], xp0, yp0, xp1, yp1,
+					g.drawImage(Block.idtbl[block & 0xFF].getTexture(),
+							xp0, yp0, xp1, yp1,
 							0, 0, 16, 16, null);
 				}
 			}
@@ -352,7 +350,7 @@ public class Layer {
 							depth += 1;
 						}
 						float fade = Math.max(0, 1.f - depth/32.f);
-						Color waterColor = World.colors[Blocks.BLOCK_WATER];
+						Color waterColor = Block.water.getAvgColor();
 						float[] data = new float[4];
 						waterColor.getComponents(data);
 						ra = ra + (1-aa) * data[0] * fade;
@@ -361,8 +359,7 @@ public class Layer {
 						aa = Math.min(1.f, aa + fade);
 					} else {
 						// blend this block's color with the current color buffer
-						int terrainIndex = block & 0xFF;
-						Color color = World.colors[terrainIndex];
+						Color color = Block.idtbl[block & 0xFF].getAvgColor();
 						float[] data = new float[4];
 						color.getComponents(data);
 						ra = ra + (1-aa) * data[0] * data[3];
@@ -370,7 +367,7 @@ public class Layer {
 						ba = ba + (1-aa) * data[2] * data[3];
 						aa = Math.min(1.f, aa + data[3]);
 						
-						if (block == Blocks.BLOCK_GRASS && y > 64) {
+						if (block == Block.grass.getBlockID() && y > 64) {
 							float fade = (y-64) / 84.f;
 							ra = (1-fade)*ra + fade;
 							ga = (1-fade)*ga + fade;
@@ -406,9 +403,9 @@ public class Layer {
 				// find ground level
 				for (; y > 1; --y) {
 					byte block = blocksArray[y + ( z * 128 + ( x * 128 * 16 ) ) ];
-					if (block != Blocks.BLOCK_AIR
-							&& block != Blocks.BLOCK_LEAVES
-							&& block != Blocks.BLOCK_LOG)
+					if (block != Block.air.getBlockID()
+							&& block != Block.leaves.getBlockID()
+							&& block != Block.wood.getBlockID())
 						break;
 				}
 				

@@ -46,7 +46,7 @@ import javax.swing.LayoutStyle;
 import javax.swing.event.ChangeEvent;
 import javax.swing.event.ChangeListener;
 
-import se.llbit.chunky.world.BlockType;
+import se.llbit.chunky.world.Block;
 import se.llbit.chunky.world.Chunk;
 import se.llbit.resources.ImageLoader;
 
@@ -193,28 +193,28 @@ public class Controls extends JPanel {
 			}
 		});
 		
-		BlockType[] highlightBlocks = new BlockType[] {
-				BlockType.dirt,
-				BlockType.grass,
-				BlockType.stone,
-				BlockType.cobblestone,
-				BlockType.mossyCobblestone,
-				BlockType.ironOre,
-				BlockType.coalOre,
-				BlockType.redstoneOre,
-				BlockType.diamondOre,
-				BlockType.goldOre,
-				BlockType.mobSpawner,
-				BlockType.brick,
-				BlockType.clay
+		Block[] highlightBlocks = new Block[] {
+				Block.dirt,
+				Block.grass,
+				Block.stone,
+				Block.cobblestone,
+				Block.mossStone,
+				Block.ironOre,
+				Block.coalOre,
+				Block.redstoneOre,
+				Block.diamondOre,
+				Block.goldOre,
+				Block.monsterSpawner,
+				Block.bricks,
+				Block.clay
 			};
 		JComboBox blockTypeBox = new JComboBox(highlightBlocks);// BLAWK TYPE BAWKS
-		blockTypeBox.setSelectedItem(chunky.getHighlightBlockType());
+		blockTypeBox.setSelectedItem(chunky.getHighlightBlock());
 		blockTypeBox.addActionListener(new ActionListener() {
 			@Override
 			public void actionPerformed(ActionEvent e) {
 				JComboBox btb = (JComboBox) e.getSource();
-				BlockType bt = (BlockType) btb.getSelectedItem();
+				Block bt = (Block) btb.getSelectedItem();
 				chunky.setHighlightID(bt);
 			}
 		});

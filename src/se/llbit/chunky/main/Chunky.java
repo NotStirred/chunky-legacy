@@ -42,7 +42,7 @@ import javax.swing.JFrame;
 import javax.swing.JOptionPane;
 import javax.swing.LayoutStyle;
 
-import se.llbit.chunky.world.BlockType;
+import se.llbit.chunky.world.Block;
 import se.llbit.chunky.world.Chunk;
 import se.llbit.chunky.world.ChunkPosition;
 import se.llbit.chunky.world.ChunkView;
@@ -522,8 +522,8 @@ public class Chunky extends Canvas {
 		return world.getHighlightColor();
 	}
 	
-	public BlockType getHighlightBlockType() {
-		return world.getHighlightBlockType();
+	public Block getHighlightBlock() {
+		return world.getHighlightBlock();
 	}
 
 	public void setHighlightEnable(boolean value) {
@@ -536,8 +536,8 @@ public class Chunky extends Canvas {
 		return world.isHighlightEnabled();
 	}
 
-	public void setHighlightID(BlockType hlBlockType) {
-		world.setHighlightID(hlBlockType);
+	public void setHighlightID(Block hlBlock) {
+		world.setHighlightID(hlBlock);
 		// TODO: make change sensitive
 		rbuff.flushCache();
 		refresh();

@@ -26,8 +26,7 @@ import javax.swing.JLabel;
 import javax.swing.JList;
 import javax.swing.ListCellRenderer;
 
-import se.llbit.chunky.world.BlockType;
-import se.llbit.chunky.world.World;
+import se.llbit.chunky.world.Block;
 
 /**
  * Renderer for cells in a block type list.
@@ -50,7 +49,7 @@ public class BlockTypeListCellRenderer extends JLabel implements ListCellRendere
 	public Component getListCellRendererComponent(JList list, Object value,
 			int index, boolean isSelected, boolean hasFocus) {
 
-		BlockType selected = ((BlockType) value);
+		Block selected = ((Block) value);
 
 		if (isSelected) {
 			setBackground(list.getSelectionBackground());
@@ -60,7 +59,7 @@ public class BlockTypeListCellRenderer extends JLabel implements ListCellRendere
 			setForeground(list.getForeground());
 		}
 		
-		ImageIcon icon = new ImageIcon(World.tiles[selected.getTileIndex()]);
+		ImageIcon icon = new ImageIcon(selected.getTexture());
 		setIcon(icon);
 		setText(selected.toString());
 		setFont(list.getFont());
