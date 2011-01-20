@@ -64,13 +64,7 @@ public abstract class BlockType {
 	public static final BlockType surfaceBlock = new BlockType() {
 		@Override
 		public boolean contains(byte id) {
-			// TODO: make complete
-			return id != Block.air.getBlockID()
-				&& id != Block.sapling.getBlockID()
-				&& id != Block.signPost.getBlockID()
-				&& id != Block.wallSign.getBlockID()
-				&& id != Block.ladder.getBlockID()
-				&& id != Block.stoneButton.getBlockID();
+			return id != Block.air.getBlockID();
 		}
 	};
 	

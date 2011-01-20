@@ -330,9 +330,8 @@ public class Layer {
 				int y = 127;
 				for (; y > 0; --y) {
 					byte block = blockArray[y + ( z * 128 + ( x * 128 * 16 ) ) ];
-					if (BlockType.surfaceBlock.contains(block)) {
+					if (Block.air.getBlockID() != (0xFF & block))
 						break;
-					}
 				}
 				
 				float ra = 0;
@@ -359,7 +358,7 @@ public class Layer {
 						aa = Math.min(1.f, aa + fade);
 					} else {
 						// blend this block's color with the current color buffer
-						Color color = Block.idtbl[block & 0xFF].getAvgColor();
+						Color color = Block.idtbl[block & 0xFF].getAvgTopColor();
 						float[] data = new float[4];
 						color.getComponents(data);
 						ra = ra + (1-aa) * data[0] * data[3];
@@ -367,12 +366,15 @@ public class Layer {
 						ba = ba + (1-aa) * data[2] * data[3];
 						aa = Math.min(1.f, aa + data[3]);
 						
-						if (block == Block.grass.getBlockID() && y > 64) {
+						if ((0xFF & block) == Block.grass.getBlockID() && y > 64) {
 							float fade = (y-64) / 84.f;
 							ra = (1-fade)*ra + fade;
 							ga = (1-fade)*ga + fade;
 							ba = (1-fade)*ba + fade;
 						}
+						
+						if (Block.idtbl[0xFF & block].isSolid())
+							break;
 					}
 				}
 				

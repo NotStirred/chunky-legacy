@@ -21,6 +21,10 @@ public abstract class Block {
 		public String getTextureName() {
 			return "unknown";
 		}
+		@Override
+		public boolean isSolid() {
+			return false;
+		}
 	};
 	
 	public static final Block air = new Block() {
@@ -35,6 +39,10 @@ public abstract class Block {
 		@Override
 		public String getTextureName() {
 			return "air";
+		}
+		@Override
+		public boolean isSolid() {
+			return false;
 		}
 	};
 	
@@ -51,6 +59,10 @@ public abstract class Block {
 		public String getTextureName() {
 			return "stone";
 		}
+		@Override
+		public boolean isSolid() {
+			return true;
+		}
 	};
 	
 	public static final Block grass = new Block() {
@@ -65,6 +77,10 @@ public abstract class Block {
 		@Override
 		public String getTextureName() {
 			return "grass";
+		}
+		@Override
+		public boolean isSolid() {
+			return true;
 		}
 	};
 	
@@ -81,6 +97,10 @@ public abstract class Block {
 		public String getTextureName() {
 			return "dirt";
 		}
+		@Override
+		public boolean isSolid() {
+			return true;
+		}
 	};
 	
 	public static final Block cobblestone = new Block() {
@@ -95,6 +115,10 @@ public abstract class Block {
 		@Override
 		public String getTextureName() {
 			return "cobblestone";
+		}
+		@Override
+		public boolean isSolid() {
+			return true;
 		}
 	};
 	
@@ -111,6 +135,10 @@ public abstract class Block {
 		public String getTextureName() {
 			return "wooden-planks";
 		}
+		@Override
+		public boolean isSolid() {
+			return true;
+		}
 	};
 	
 	public static final Block sapling = new Block() {
@@ -125,6 +153,10 @@ public abstract class Block {
 		@Override
 		public String getTextureName() {
 			return "sapling";
+		}
+		@Override
+		public boolean isSolid() {
+			return false;
 		}
 	};
 	
@@ -141,6 +173,10 @@ public abstract class Block {
 		public String getTextureName() {
 			return "bedrock";
 		}
+		@Override
+		public boolean isSolid() {
+			return true;
+		}
 	};
 	
 	public static final Block water = new Block() {
@@ -155,6 +191,10 @@ public abstract class Block {
 		@Override
 		public String getTextureName() {
 			return "water";
+		}
+		@Override
+		public boolean isSolid() {
+			return false;
 		}
 	};
 	
@@ -171,6 +211,10 @@ public abstract class Block {
 		public String getTextureName() {
 			return "water";
 		}
+		@Override
+		public boolean isSolid() {
+			return false;
+		}
 	};
 	
 	public static final Block lava = new Block() {
@@ -185,6 +229,10 @@ public abstract class Block {
 		@Override
 		public String getTextureName() {
 			return "lava";
+		}
+		@Override
+		public boolean isSolid() {
+			return true;
 		}
 	};
 	
@@ -201,6 +249,10 @@ public abstract class Block {
 		public String getTextureName() {
 			return "lava";
 		}
+		@Override
+		public boolean isSolid() {
+			return true;
+		}
 	};
 	
 	public static final Block sand = new Block() {
@@ -215,6 +267,10 @@ public abstract class Block {
 		@Override
 		public String getTextureName() {
 			return "sand";
+		}
+		@Override
+		public boolean isSolid() {
+			return true;
 		}
 	};
 	
@@ -231,6 +287,10 @@ public abstract class Block {
 		public String getTextureName() {
 			return "gravel";
 		}
+		@Override
+		public boolean isSolid() {
+			return true;
+		}
 	};
 	
 	public static final Block goldOre = new Block() {
@@ -245,6 +305,10 @@ public abstract class Block {
 		@Override
 		public String getTextureName() {
 			return "gold-ore";
+		}
+		@Override
+		public boolean isSolid() {
+			return true;
 		}
 	};
 	
@@ -261,6 +325,10 @@ public abstract class Block {
 		public String getTextureName() {
 			return "iron-ore";
 		}
+		@Override
+		public boolean isSolid() {
+			return true;
+		}
 	};
 	
 	public static final Block coalOre = new Block() {
@@ -275,6 +343,10 @@ public abstract class Block {
 		@Override
 		public String getTextureName() {
 			return "coal-ore";
+		}
+		@Override
+		public boolean isSolid() {
+			return true;
 		}
 	};
 	
@@ -291,6 +363,10 @@ public abstract class Block {
 		public String getTextureName() {
 			return "wood";
 		}
+		@Override
+		public boolean isSolid() {
+			return true;
+		}
 	};
 	
 	public static final Block leaves = new Block() {
@@ -305,6 +381,10 @@ public abstract class Block {
 		@Override
 		public String getTextureName() {
 			return "leaves";
+		}
+		@Override
+		public boolean isSolid() {
+			return false;
 		}
 	};
 	
@@ -321,6 +401,10 @@ public abstract class Block {
 		public String getTextureName() {
 			return "sponge";
 		}
+		@Override
+		public boolean isSolid() {
+			return true;
+		}
 	};
 	
 	public static final Block glass = new Block() {
@@ -335,6 +419,10 @@ public abstract class Block {
 		@Override
 		public String getTextureName() {
 			return "glass";
+		}
+		@Override
+		public boolean isSolid() {
+			return false;
 		}
 	};
 	
@@ -351,6 +439,10 @@ public abstract class Block {
 		public String getTextureName() {
 			return "lapis-lazuli-ore";
 		}
+		@Override
+		public boolean isSolid() {
+			return true;
+		}
 	};
 	
 	public static final Block lapisLazuliBlock = new Block() {
@@ -365,6 +457,10 @@ public abstract class Block {
 		@Override
 		public String getTextureName() {
 			return "lapis-lazuli-block";
+		}
+		@Override
+		public boolean isSolid() {
+			return true;
 		}
 	};
 	
@@ -381,6 +477,10 @@ public abstract class Block {
 		public String getTextureName() {
 			return "dispenser";
 		}
+		@Override
+		public boolean isSolid() {
+			return true;
+		}
 	};
 	
 	public static final Block sandstone = new Block() {
@@ -395,6 +495,10 @@ public abstract class Block {
 		@Override
 		public String getTextureName() {
 			return "sandstone";
+		}
+		@Override
+		public boolean isSolid() {
+			return true;
 		}
 	};
 	
@@ -411,6 +515,10 @@ public abstract class Block {
 		public String getTextureName() {
 			return "note-block";
 		}
+		@Override
+		public boolean isSolid() {
+			return true;
+		}
 	};
 	
 	public static final Block wool = new Block() {
@@ -425,6 +533,10 @@ public abstract class Block {
 		@Override
 		public String getTextureName() {
 			return "wool";
+		}
+		@Override
+		public boolean isSolid() {
+			return true;
 		}
 	};
 	
@@ -441,6 +553,10 @@ public abstract class Block {
 		public String getTextureName() {
 			return "yellow-flower";
 		}
+		@Override
+		public boolean isSolid() {
+			return false;
+		}
 	};
 	
 	public static final Block redRose = new Block() {
@@ -455,6 +571,10 @@ public abstract class Block {
 		@Override
 		public String getTextureName() {
 			return "rose";
+		}
+		@Override
+		public boolean isSolid() {
+			return false;
 		}
 	};
 	
@@ -471,6 +591,10 @@ public abstract class Block {
 		public String getTextureName() {
 			return "brown-mushroom";
 		}
+		@Override
+		public boolean isSolid() {
+			return false;
+		}
 	};
 	
 	public static final Block redMushroom = new Block() {
@@ -485,6 +609,10 @@ public abstract class Block {
 		@Override
 		public String getTextureName() {
 			return "red-mushroom";
+		}
+		@Override
+		public boolean isSolid() {
+			return false;
 		}
 	};
 	
@@ -501,6 +629,10 @@ public abstract class Block {
 		public String getTextureName() {
 			return "gold-block";
 		}
+		@Override
+		public boolean isSolid() {
+			return true;
+		}
 	};
 	
 	public static final Block ironBlock = new Block() {
@@ -515,6 +647,10 @@ public abstract class Block {
 		@Override
 		public String getTextureName() {
 			return "iron-block";
+		}
+		@Override
+		public boolean isSolid() {
+			return true;
 		}
 	};
 	
@@ -531,6 +667,10 @@ public abstract class Block {
 		public String getTextureName() {
 			return "double-stone-slab";
 		}
+		@Override
+		public boolean isSolid() {
+			return true;
+		}
 	};
 	
 	public static final Block stoneSlab = new Block() {
@@ -545,6 +685,10 @@ public abstract class Block {
 		@Override
 		public String getTextureName() {
 			return "stone-slab";
+		}
+		@Override
+		public boolean isSolid() {
+			return true;
 		}
 	};
 	
@@ -561,6 +705,10 @@ public abstract class Block {
 		public String getTextureName() {
 			return "bricks";
 		}
+		@Override
+		public boolean isSolid() {
+			return true;
+		}
 	};
 	
 	public static final Block tnt = new Block() {
@@ -575,6 +723,10 @@ public abstract class Block {
 		@Override
 		public String getTextureName() {
 			return "tnt";
+		}
+		@Override
+		public boolean isSolid() {
+			return true;
 		}
 	};
 	
@@ -591,6 +743,10 @@ public abstract class Block {
 		public String getTextureName() {
 			return "bookshelf";
 		}
+		@Override
+		public boolean isSolid() {
+			return true;
+		}
 	};
 	
 	public static final Block mossStone = new Block() {
@@ -605,6 +761,10 @@ public abstract class Block {
 		@Override
 		public String getTextureName() {
 			return "moss-stone";
+		}
+		@Override
+		public boolean isSolid() {
+			return true;
 		}
 	};
 	
@@ -621,6 +781,10 @@ public abstract class Block {
 		public String getTextureName() {
 			return "obsidian";
 		}
+		@Override
+		public boolean isSolid() {
+			return true;
+		}
 	};
 	
 	public static final Block torch = new Block() {
@@ -635,6 +799,10 @@ public abstract class Block {
 		@Override
 		public String getTextureName() {
 			return "torch";
+		}
+		@Override
+		public boolean isSolid() {
+			return false;
 		}
 	};
 	
@@ -651,6 +819,10 @@ public abstract class Block {
 		public String getTextureName() {
 			return "fire";
 		}
+		@Override
+		public boolean isSolid() {
+			return false;
+		}
 	};
 	
 	public static final Block monsterSpawner = new Block() {
@@ -665,6 +837,10 @@ public abstract class Block {
 		@Override
 		public String getTextureName() {
 			return "spawner";
+		}
+		@Override
+		public boolean isSolid() {
+			return false;
 		}
 	};
 	
@@ -681,6 +857,14 @@ public abstract class Block {
 		public String getTextureName() {
 			return "wooden-stairs";
 		}
+		@Override
+		public String getTopTextureName() {
+			return "wooden-planks";
+		}
+		@Override
+		public boolean isSolid() {
+			return true;
+		}
 	};
 	
 	public static final Block chest = new Block() {
@@ -695,6 +879,10 @@ public abstract class Block {
 		@Override
 		public String getTextureName() {
 			return "chest";
+		}
+		@Override
+		public boolean isSolid() {
+			return true;
 		}
 	};
 	
@@ -711,6 +899,10 @@ public abstract class Block {
 		public String getTextureName() {
 			return "redstone-wire-off-intersect";
 		}
+		@Override
+		public boolean isSolid() {
+			return false;
+		}
 	};
 	
 	public static final Block diamondOre = new Block() {
@@ -725,6 +917,10 @@ public abstract class Block {
 		@Override
 		public String getTextureName() {
 			return "diamond-ore";
+		}
+		@Override
+		public boolean isSolid() {
+			return true;
 		}
 	};
 	
@@ -741,6 +937,10 @@ public abstract class Block {
 		public String getTextureName() {
 			return "diamond-block";
 		}
+		@Override
+		public boolean isSolid() {
+			return true;
+		}
 	};
 	
 	public static final Block workbench = new Block() {
@@ -755,6 +955,10 @@ public abstract class Block {
 		@Override
 		public String getTextureName() {
 			return "workbench";
+		}
+		@Override
+		public boolean isSolid() {
+			return true;
 		}
 	};
 	
@@ -771,6 +975,10 @@ public abstract class Block {
 		public String getTextureName() {
 			return "wheat";
 		}
+		@Override
+		public boolean isSolid() {
+			return false;
+		}
 	};
 	
 	public static final Block soil = new Block() {
@@ -785,6 +993,10 @@ public abstract class Block {
 		@Override
 		public String getTextureName() {
 			return "soil";
+		}
+		@Override
+		public boolean isSolid() {
+			return true;
 		}
 	};
 	
@@ -801,6 +1013,10 @@ public abstract class Block {
 		public String getTextureName() {
 			return "furnace";
 		}
+		@Override
+		public boolean isSolid() {
+			return true;
+		}
 	};
 	
 	public static final Block burningFurnace = new Block() {
@@ -815,6 +1031,10 @@ public abstract class Block {
 		@Override
 		public String getTextureName() {
 			return "furnace-lit";
+		}
+		@Override
+		public boolean isSolid() {
+			return true;
 		}
 	};
 	
@@ -831,6 +1051,10 @@ public abstract class Block {
 		public String getTextureName() {
 			return "sign-post";
 		}
+		@Override
+		public boolean isSolid() {
+			return false;
+		}
 	};
 	
 	public static final Block woodenDoor = new Block() {
@@ -845,6 +1069,10 @@ public abstract class Block {
 		@Override
 		public String getTextureName() {
 			return "wooden-door";
+		}
+		@Override
+		public boolean isSolid() {
+			return false;
 		}
 	};
 	
@@ -861,6 +1089,10 @@ public abstract class Block {
 		public String getTextureName() {
 			return "ladder";
 		}
+		@Override
+		public boolean isSolid() {
+			return false;
+		}
 	};
 	
 	public static final Block minecartTracks = new Block() {
@@ -875,6 +1107,10 @@ public abstract class Block {
 		@Override
 		public String getTextureName() {
 			return "minecart-track";
+		}
+		@Override
+		public boolean isSolid() {
+			return false;
 		}
 	};
 	
@@ -891,6 +1127,14 @@ public abstract class Block {
 		public String getTextureName() {
 			return "stone-stairs";
 		}
+		@Override
+		public String getTopTextureName() {
+			return "stone";
+		}
+		@Override
+		public boolean isSolid() {
+			return true;
+		}
 	};
 	
 	public static final Block wallSign = new Block() {
@@ -905,6 +1149,10 @@ public abstract class Block {
 		@Override
 		public String getTextureName() {
 			return "wall-sign";
+		}
+		@Override
+		public boolean isSolid() {
+			return false;
 		}
 	};
 	
@@ -921,6 +1169,10 @@ public abstract class Block {
 		public String getTextureName() {
 			return "lever";
 		}
+		@Override
+		public boolean isSolid() {
+			return false;
+		}
 	};
 	
 	public static final Block stonePressurePlate = new Block() {
@@ -935,6 +1187,10 @@ public abstract class Block {
 		@Override
 		public String getTextureName() {
 			return "stone-pressure-plate";
+		}
+		@Override
+		public boolean isSolid() {
+			return false;
 		}
 	};
 	
@@ -951,6 +1207,10 @@ public abstract class Block {
 		public String getTextureName() {
 			return "iron-door";
 		}
+		@Override
+		public boolean isSolid() {
+			return false;
+		}
 	};
 	
 	public static final Block woodenPressurePlate = new Block() {
@@ -965,6 +1225,10 @@ public abstract class Block {
 		@Override
 		public String getTextureName() {
 			return "wooden-pressure-plate";
+		}
+		@Override
+		public boolean isSolid() {
+			return false;
 		}
 	};
 	
@@ -981,6 +1245,10 @@ public abstract class Block {
 		public String getTextureName() {
 			return "redstone-ore";
 		}
+		@Override
+		public boolean isSolid() {
+			return true;
+		}
 	};
 	
 	public static final Block glowingRedstoneOre = new Block() {
@@ -995,6 +1263,10 @@ public abstract class Block {
 		@Override
 		public String getTextureName() {
 			return "redstone-ore";
+		}
+		@Override
+		public boolean isSolid() {
+			return true;
 		}
 	};
 	
@@ -1011,6 +1283,10 @@ public abstract class Block {
 		public String getTextureName() {
 			return "redstone-torch-off";
 		}
+		@Override
+		public boolean isSolid() {
+			return false;
+		}
 	};
 	
 	public static final Block redstoneTorchOn = new Block() {
@@ -1025,6 +1301,10 @@ public abstract class Block {
 		@Override
 		public String getTextureName() {
 			return "redstone-torch-on";
+		}
+		@Override
+		public boolean isSolid() {
+			return false;
 		}
 	};
 	
@@ -1041,6 +1321,10 @@ public abstract class Block {
 		public String getTextureName() {
 			return "stone-button";
 		}
+		@Override
+		public boolean isSolid() {
+			return false;
+		}
 	};
 	
 	public static final Block snow = new Block() {
@@ -1055,6 +1339,10 @@ public abstract class Block {
 		@Override
 		public String getTextureName() {
 			return "snow";
+		}
+		@Override
+		public boolean isSolid() {
+			return true;
 		}
 	};
 	
@@ -1071,6 +1359,10 @@ public abstract class Block {
 		public String getTextureName() {
 			return "ice";
 		}
+		@Override
+		public boolean isSolid() {
+			return true;// TODO: maybe false?
+		}
 	};
 	
 	public static final Block snowBlock = new Block() {
@@ -1085,6 +1377,10 @@ public abstract class Block {
 		@Override
 		public String getTextureName() {
 			return "snow";
+		}
+		@Override
+		public boolean isSolid() {
+			return true;
 		}
 	};
 	
@@ -1101,6 +1397,10 @@ public abstract class Block {
 		public String getTextureName() {
 			return "cactus";
 		}
+		@Override
+		public boolean isSolid() {
+			return false;
+		}
 	};
 	
 	public static final Block clay = new Block() {
@@ -1115,6 +1415,10 @@ public abstract class Block {
 		@Override
 		public String getTextureName() {
 			return "clay";
+		}
+		@Override
+		public boolean isSolid() {
+			return true;
 		}
 	};
 	
@@ -1131,6 +1435,10 @@ public abstract class Block {
 		public String getTextureName() {
 			return "sugar-canes";
 		}
+		@Override
+		public boolean isSolid() {
+			return false;
+		}
 	};
 	
 	public static final Block jukebox = new Block() {
@@ -1145,6 +1453,10 @@ public abstract class Block {
 		@Override
 		public String getTextureName() {
 			return "jukebox";
+		}
+		@Override
+		public boolean isSolid() {
+			return true;
 		}
 	};
 	
@@ -1161,6 +1473,10 @@ public abstract class Block {
 		public String getTextureName() {
 			return "fence";
 		}
+		@Override
+		public boolean isSolid() {
+			return false;
+		}
 	};
 	
 	public static final Block pumpkin = new Block() {
@@ -1175,6 +1491,10 @@ public abstract class Block {
 		@Override
 		public String getTextureName() {
 			return "pumpkin";
+		}
+		@Override
+		public boolean isSolid() {
+			return true;
 		}
 	};
 	
@@ -1191,6 +1511,10 @@ public abstract class Block {
 		public String getTextureName() {
 			return "netherrack";
 		}
+		@Override
+		public boolean isSolid() {
+			return true;
+		}
 	};
 	
 	public static final Block soulSand = new Block() {
@@ -1205,6 +1529,10 @@ public abstract class Block {
 		@Override
 		public String getTextureName() {
 			return "soul-sand";
+		}
+		@Override
+		public boolean isSolid() {
+			return true;
 		}
 	};
 
@@ -1221,6 +1549,10 @@ public abstract class Block {
 		public String getTextureName() {
 			return "glowstone";
 		}
+		@Override
+		public boolean isSolid() {
+			return true;
+		}
 	};
 	
 	public static final Block portal = new Block() {
@@ -1235,6 +1567,10 @@ public abstract class Block {
 		@Override
 		public String getTextureName() {
 			return "nether-portal";
+		}
+		@Override
+		public boolean isSolid() {
+			return true;
 		}
 	};
 	
@@ -1251,6 +1587,10 @@ public abstract class Block {
 		public String getTextureName() {
 			return "jack-o-lantern";
 		}
+		@Override
+		public boolean isSolid() {
+			return true;
+		}
 	};
 	
 	public static final Block cake = new Block() {
@@ -1265,6 +1605,10 @@ public abstract class Block {
 		@Override
 		public String getTextureName() {
 			return "cake";
+		}
+		@Override
+		public boolean isSolid() {
+			return false;
 		}
 	};
 	
@@ -1285,6 +1629,9 @@ public abstract class Block {
 	private BufferedImage texture;
 	private Color avgColor;
 	private int avgRGB;
+	private BufferedImage topTexture;
+	private Color avgTopColor;
+	private int avgTopRGB;
 
 	/**
  	 * The block ID.
@@ -1292,6 +1639,14 @@ public abstract class Block {
  	 * @return Block ID
  	 */
 	public abstract int getBlockID();
+	
+	/**
+	 * A block is non-solid if light can pass from
+	 * above the block, through it.
+	 * 
+	 * @return
+	 */
+	public abstract boolean isSolid();
 	
 	/**
 	 * The name of the block.
@@ -1308,6 +1663,15 @@ public abstract class Block {
 	 * @return
 	 */
 	public abstract String getTextureName();
+	
+	/**
+	 * The name of the top-texture (as seen in map view).
+	 * 
+	 * @return
+	 */
+	public String getTopTextureName() {
+		return getTextureName();
+	}
 	
 	/**
 	 * Get the texture for the block.
@@ -1341,6 +1705,37 @@ public abstract class Block {
 	}
 	
 	/**
+	 * Get the top texture for the block.
+	 * 
+	 * @return block texture
+	 */
+	public BufferedImage getTopTexture() {
+		updateCache();
+		return topTexture;
+	}
+	
+	/**
+	 * Get the average color for the block texture.
+	 * 
+	 * @return average color
+	 */
+	public Color getAvgTopColor() {
+		updateCache();
+		return avgTopColor;
+	}
+	
+	/**
+	 * Get the average color for the block texture as an
+	 * RGB value.
+	 * 
+	 * @return average color (RGB)
+	 */
+	public int getAvgTopRGB() {
+		updateCache();
+		return avgTopRGB;
+	}
+	
+	/**
 	 * Load the block texture.
 	 */
 	private synchronized void updateCache() {
@@ -1349,6 +1744,9 @@ public abstract class Block {
 			texture = ImageLoader.instance.get("tiles/"+getTextureName()+".png");
 			avgColor = ImageTools.getAvgColor(texture);
 			avgRGB = avgColor.getRGB();
+			topTexture = ImageLoader.instance.get("tiles/"+getTopTextureName()+".png");
+			avgTopColor = ImageTools.getAvgColor(topTexture);
+			avgTopRGB = avgTopColor.getRGB();
 		}
 	}
 	
