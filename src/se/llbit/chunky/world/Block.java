@@ -416,7 +416,7 @@ public abstract class Block {
 	public static final Block wool = new Block() {
 		@Override
 		public int getBlockID() {
-			return 0x1A;
+			return 0x23;
 		}
 		@Override
 		public String getBlockName() {
@@ -431,7 +431,7 @@ public abstract class Block {
 	public static final Block yellowFlower = new Block() {
 		@Override
 		public int getBlockID() {
-			return 0x1B;
+			return 0x25;
 		}
 		@Override
 		public String getBlockName() {
@@ -446,7 +446,7 @@ public abstract class Block {
 	public static final Block redRose = new Block() {
 		@Override
 		public int getBlockID() {
-			return 0x1C;
+			return 0x26;
 		}
 		@Override
 		public String getBlockName() {
@@ -461,7 +461,7 @@ public abstract class Block {
 	public static final Block brownMushroom = new Block() {
 		@Override
 		public int getBlockID() {
-			return 0x1D;
+			return 0x27;
 		}
 		@Override
 		public String getBlockName() {
@@ -476,7 +476,7 @@ public abstract class Block {
 	public static final Block redMushroom = new Block() {
 		@Override
 		public int getBlockID() {
-			return 0x1E;
+			return 0x28;
 		}
 		@Override
 		public String getBlockName() {
@@ -491,7 +491,7 @@ public abstract class Block {
 	public static final Block goldBlock = new Block() {
 		@Override
 		public int getBlockID() {
-			return 0x1F;
+			return 0x29;
 		}
 		@Override
 		public String getBlockName() {
@@ -506,7 +506,7 @@ public abstract class Block {
 	public static final Block ironBlock = new Block() {
 		@Override
 		public int getBlockID() {
-			return 0x20;
+			return 0x2A;
 		}
 		@Override
 		public String getBlockName() {
@@ -521,7 +521,7 @@ public abstract class Block {
 	public static final Block doubleStoneSlab = new Block() {
 		@Override
 		public int getBlockID() {
-			return 0x21;
+			return 0x2B;
 		}
 		@Override
 		public String getBlockName() {
@@ -536,7 +536,7 @@ public abstract class Block {
 	public static final Block stoneSlab = new Block() {
 		@Override
 		public int getBlockID() {
-			return 0x22;
+			return 0x2C;
 		}
 		@Override
 		public String getBlockName() {
@@ -551,7 +551,7 @@ public abstract class Block {
 	public static final Block bricks = new Block() {
 		@Override
 		public int getBlockID() {
-			return 0x23;
+			return 0x2D;
 		}
 		@Override
 		public String getBlockName() {
@@ -566,7 +566,7 @@ public abstract class Block {
 	public static final Block tnt = new Block() {
 		@Override
 		public int getBlockID() {
-			return 0x24;
+			return 0x2E;
 		}
 		@Override
 		public String getBlockName() {
@@ -581,7 +581,7 @@ public abstract class Block {
 	public static final Block bookshelf = new Block() {
 		@Override
 		public int getBlockID() {
-			return 0x25;
+			return 0x2F;
 		}
 		@Override
 		public String getBlockName() {
@@ -596,7 +596,7 @@ public abstract class Block {
 	public static final Block mossStone = new Block() {
 		@Override
 		public int getBlockID() {
-			return 0x26;
+			return 0x30;
 		}
 		@Override
 		public String getBlockName() {
@@ -611,7 +611,7 @@ public abstract class Block {
 	public static final Block obsidian = new Block() {
 		@Override
 		public int getBlockID() {
-			return 0x27;
+			return 0x31;
 		}
 		@Override
 		public String getBlockName() {
@@ -626,7 +626,7 @@ public abstract class Block {
 	public static final Block torch = new Block() {
 		@Override
 		public int getBlockID() {
-			return 0x28;
+			return 0x32;
 		}
 		@Override
 		public String getBlockName() {
@@ -641,7 +641,7 @@ public abstract class Block {
 	public static final Block fire = new Block() {
 		@Override
 		public int getBlockID() {
-			return 0x29;
+			return 0x33;
 		}
 		@Override
 		public String getBlockName() {
@@ -656,7 +656,7 @@ public abstract class Block {
 	public static final Block monsterSpawner = new Block() {
 		@Override
 		public int getBlockID() {
-			return 0x2A;
+			return 0x34;
 		}
 		@Override
 		public String getBlockName() {
@@ -671,7 +671,7 @@ public abstract class Block {
 	public static final Block woodenStairs = new Block() {
 		@Override
 		public int getBlockID() {
-			return 0x2B;
+			return 0x35;
 		}
 		@Override
 		public String getBlockName() {
@@ -686,7 +686,7 @@ public abstract class Block {
 	public static final Block chest = new Block() {
 		@Override
 		public int getBlockID() {
-			return 0x2C;
+			return 0x36;
 		}
 		@Override
 		public String getBlockName() {
@@ -701,7 +701,7 @@ public abstract class Block {
 	public static final Block redstoneWire = new Block() {
 		@Override
 		public int getBlockID() {
-			return 0x2D;
+			return 0x37;
 		}
 		@Override
 		public String getBlockName() {
@@ -716,7 +716,7 @@ public abstract class Block {
 	public static final Block diamondOre = new Block() {
 		@Override
 		public int getBlockID() {
-			return 0x2E;
+			return 0x38;
 		}
 		@Override
 		public String getBlockName() {
@@ -731,7 +731,7 @@ public abstract class Block {
 	public static final Block diamondBlock = new Block() {
 		@Override
 		public int getBlockID() {
-			return 0x2F;
+			return 0x39;
 		}
 		@Override
 		public String getBlockName() {
@@ -746,7 +746,7 @@ public abstract class Block {
 	public static final Block workbench = new Block() {
 		@Override
 		public int getBlockID() {
-			return 0x30;
+			return 0x3A;
 		}
 		@Override
 		public String getBlockName() {
@@ -761,7 +761,7 @@ public abstract class Block {
 	public static final Block crops = new Block() {
 		@Override
 		public int getBlockID() {
-			return 0x31;
+			return 0x3B;
 		}
 		@Override
 		public String getBlockName() {
@@ -776,7 +776,7 @@ public abstract class Block {
 	public static final Block soil = new Block() {
 		@Override
 		public int getBlockID() {
-			return 0x32;
+			return 0x3C;
 		}
 		@Override
 		public String getBlockName() {
@@ -791,7 +791,7 @@ public abstract class Block {
 	public static final Block furnace = new Block() {
 		@Override
 		public int getBlockID() {
-			return 0x33;
+			return 0x3D;
 		}
 		@Override
 		public String getBlockName() {
@@ -806,7 +806,7 @@ public abstract class Block {
 	public static final Block burningFurnace = new Block() {
 		@Override
 		public int getBlockID() {
-			return 0x34;
+			return 0x3E;
 		}
 		@Override
 		public String getBlockName() {
@@ -821,7 +821,7 @@ public abstract class Block {
 	public static final Block signPost = new Block() {
 		@Override
 		public int getBlockID() {
-			return 0x35;
+			return 0x3F;
 		}
 		@Override
 		public String getBlockName() {
@@ -836,7 +836,7 @@ public abstract class Block {
 	public static final Block woodenDoor = new Block() {
 		@Override
 		public int getBlockID() {
-			return 0x36;
+			return 0x40;
 		}
 		@Override
 		public String getBlockName() {
@@ -851,7 +851,7 @@ public abstract class Block {
 	public static final Block ladder = new Block() {
 		@Override
 		public int getBlockID() {
-			return 0x37;
+			return 0x41;
 		}
 		@Override
 		public String getBlockName() {
@@ -866,7 +866,7 @@ public abstract class Block {
 	public static final Block minecartTracks = new Block() {
 		@Override
 		public int getBlockID() {
-			return 0x38;
+			return 0x42;
 		}
 		@Override
 		public String getBlockName() {
@@ -881,7 +881,7 @@ public abstract class Block {
 	public static final Block stoneStairs = new Block() {
 		@Override
 		public int getBlockID() {
-			return 0x39;
+			return 0x43;
 		}
 		@Override
 		public String getBlockName() {
@@ -896,7 +896,7 @@ public abstract class Block {
 	public static final Block wallSign = new Block() {
 		@Override
 		public int getBlockID() {
-			return 0x3A;
+			return 0x44;
 		}
 		@Override
 		public String getBlockName() {
@@ -911,7 +911,7 @@ public abstract class Block {
 	public static final Block lever = new Block() {
 		@Override
 		public int getBlockID() {
-			return 0x3B;
+			return 0x45;
 		}
 		@Override
 		public String getBlockName() {
@@ -926,7 +926,7 @@ public abstract class Block {
 	public static final Block stonePressurePlate = new Block() {
 		@Override
 		public int getBlockID() {
-			return 0x3C;
+			return 0x46;
 		}
 		@Override
 		public String getBlockName() {
@@ -941,7 +941,7 @@ public abstract class Block {
 	public static final Block ironDoor = new Block() {
 		@Override
 		public int getBlockID() {
-			return 0x3D;
+			return 0x47;
 		}
 		@Override
 		public String getBlockName() {
@@ -956,7 +956,7 @@ public abstract class Block {
 	public static final Block woodenPressurePlate = new Block() {
 		@Override
 		public int getBlockID() {
-			return 0x3E;
+			return 0x48;
 		}
 		@Override
 		public String getBlockName() {
@@ -971,7 +971,7 @@ public abstract class Block {
 	public static final Block redstoneOre = new Block() {
 		@Override
 		public int getBlockID() {
-			return 0x3F;
+			return 0x49;
 		}
 		@Override
 		public String getBlockName() {
@@ -986,7 +986,7 @@ public abstract class Block {
 	public static final Block glowingRedstoneOre = new Block() {
 		@Override
 		public int getBlockID() {
-			return 0x40;
+			return 0x4A;
 		}
 		@Override
 		public String getBlockName() {
@@ -1001,7 +1001,7 @@ public abstract class Block {
 	public static final Block redstoneTorchOff = new Block() {
 		@Override
 		public int getBlockID() {
-			return 0x41;
+			return 0x4B;
 		}
 		@Override
 		public String getBlockName() {
@@ -1016,7 +1016,7 @@ public abstract class Block {
 	public static final Block redstoneTorchOn = new Block() {
 		@Override
 		public int getBlockID() {
-			return 0x42;
+			return 0x4C;
 		}
 		@Override
 		public String getBlockName() {
@@ -1031,7 +1031,7 @@ public abstract class Block {
 	public static final Block stoneButton = new Block() {
 		@Override
 		public int getBlockID() {
-			return 0x43;
+			return 0x4D;
 		}
 		@Override
 		public String getBlockName() {
@@ -1046,7 +1046,7 @@ public abstract class Block {
 	public static final Block snow = new Block() {
 		@Override
 		public int getBlockID() {
-			return 0x44;
+			return 0x4E;
 		}
 		@Override
 		public String getBlockName() {
@@ -1061,7 +1061,7 @@ public abstract class Block {
 	public static final Block ice = new Block() {
 		@Override
 		public int getBlockID() {
-			return 0x45;
+			return 0x4F;
 		}
 		@Override
 		public String getBlockName() {
@@ -1076,7 +1076,7 @@ public abstract class Block {
 	public static final Block snowBlock = new Block() {
 		@Override
 		public int getBlockID() {
-			return 0x46;
+			return 0x50;
 		}
 		@Override
 		public String getBlockName() {
@@ -1091,7 +1091,7 @@ public abstract class Block {
 	public static final Block cactus = new Block() {
 		@Override
 		public int getBlockID() {
-			return 0x47;
+			return 0x51;
 		}
 		@Override
 		public String getBlockName() {
@@ -1106,7 +1106,7 @@ public abstract class Block {
 	public static final Block clay = new Block() {
 		@Override
 		public int getBlockID() {
-			return 0x48;
+			return 0x52;
 		}
 		@Override
 		public String getBlockName() {
@@ -1121,7 +1121,7 @@ public abstract class Block {
 	public static final Block sugarCane = new Block() {
 		@Override
 		public int getBlockID() {
-			return 0x49;
+			return 0x53;
 		}
 		@Override
 		public String getBlockName() {
@@ -1136,7 +1136,7 @@ public abstract class Block {
 	public static final Block jukebox = new Block() {
 		@Override
 		public int getBlockID() {
-			return 0x4A;
+			return 0x54;
 		}
 		@Override
 		public String getBlockName() {
@@ -1151,7 +1151,7 @@ public abstract class Block {
 	public static final Block fence = new Block() {
 		@Override
 		public int getBlockID() {
-			return 0x4B;
+			return 0x55;
 		}
 		@Override
 		public String getBlockName() {
@@ -1166,7 +1166,7 @@ public abstract class Block {
 	public static final Block pumpkin = new Block() {
 		@Override
 		public int getBlockID() {
-			return 0x4C;
+			return 0x56;
 		}
 		@Override
 		public String getBlockName() {
@@ -1181,7 +1181,7 @@ public abstract class Block {
 	public static final Block netherrack = new Block() {
 		@Override
 		public int getBlockID() {
-			return 0x4D;
+			return 0x57;
 		}
 		@Override
 		public String getBlockName() {
@@ -1196,7 +1196,7 @@ public abstract class Block {
 	public static final Block soulSand = new Block() {
 		@Override
 		public int getBlockID() {
-			return 0x4E;
+			return 0x58;
 		}
 		@Override
 		public String getBlockName() {
@@ -1211,7 +1211,7 @@ public abstract class Block {
 	public static final Block glowstone = new Block() {
 		@Override
 		public int getBlockID() {
-			return 0x4F;
+			return 0x59;
 		}
 		@Override
 		public String getBlockName() {
@@ -1226,7 +1226,7 @@ public abstract class Block {
 	public static final Block portal = new Block() {
 		@Override
 		public int getBlockID() {
-			return 0x50;
+			return 0x5A;
 		}
 		@Override
 		public String getBlockName() {
@@ -1241,7 +1241,7 @@ public abstract class Block {
 	public static final Block jackOLantern = new Block() {
 		@Override
 		public int getBlockID() {
-			return 0x51;
+			return 0x5B;
 		}
 		@Override
 		public String getBlockName() {
@@ -1256,7 +1256,7 @@ public abstract class Block {
 	public static final Block cake = new Block() {
 		@Override
 		public int getBlockID() {
-			return 0x52;
+			return 0x5C;
 		}
 		@Override
 		public String getBlockName() {
@@ -1275,7 +1275,7 @@ public abstract class Block {
 		/*		0     1     2     3     4     5     6     7     8     9     A     B     C     D     E     F   */
 		/*0*/	air, stone,   grass,   dirt,   cobblestone,   woodenPlanks,   sapling,   bedrock, water, stationaryWater,   lava,   stationaryLava,   sand,   gravel,   goldOre,   ironOre,
 		/*1*/	coalOre,   wood,   leaves,   sponge,   glass, lapisLazuliOre, lapisLazuliBlock, dispenser, sandstone, noteBlock, unknown, unknown, unknown, unknown, unknown, unknown,
-		/*2*/	unknown, unknown, unknown, unknown, wool, yellowFlower,   redRose,   brownMushroom,   redMushroom,   goldBlock,   ironBlock,   doubleStoneSlab,   stoneSlab,   bricks,   tnt,   bookshelf,
+		/*2*/	unknown, unknown, unknown, wool, unknown, yellowFlower,   redRose,   brownMushroom,   redMushroom,   goldBlock,   ironBlock,   doubleStoneSlab,   stoneSlab,   bricks,   tnt,   bookshelf,
 		/*3*/	mossStone,   obsidian,   torch,   fire,   monsterSpawner,   woodenStairs,   chest,   redstoneWire,   diamondOre,   diamondBlock, workbench,   crops,   soil,   furnace,   burningFurnace,   signPost,
 		/*4*/	woodenDoor,   ladder, minecartTracks,   stoneStairs,   wallSign,   lever,   stonePressurePlate,   ironDoor,   woodenPressurePlate,   redstoneOre,   glowingRedstoneOre,   redstoneTorchOff,   redstoneTorchOn,   stoneButton,   snow,   ice,
 		/*5*/	snowBlock,   cactus,   clay,   sugarCane,   jukebox,   fence,   pumpkin,   netherrack,   soulSand,   glowstone,   portal,   jackOLantern, cake
