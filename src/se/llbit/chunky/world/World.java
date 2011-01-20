@@ -116,7 +116,7 @@ public class World {
 			}
 		}
 		
-		worldScanner = new WorldScanner(this, worldPath);
+		worldScanner = new WorldScanner(this, getDataPath());
 		worldScanner.start();
 
 		currentLayer = DEFAULT_LAYER;
