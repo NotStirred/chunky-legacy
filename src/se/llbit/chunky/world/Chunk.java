@@ -194,7 +194,7 @@ public class Chunk {
 		layer.renderHighlight(rbuff, cx, cz, hlBlock, highlight);
 	}
 
-	public synchronized void parse(int y, Quadtree quadtree) {
+	public synchronized void parse(int dim, int y, Quadtree quadtree) {
 		boolean ls;
 		if (chunkData == null)
 			return;
@@ -223,7 +223,7 @@ public class Chunk {
 				if (levelHeightMap != null && levelHeightMap.isByteArray(16*16)) {
 					
 						byte[] heightmap = levelHeightMap.byteArray();
-						surface = Layer.loadSurface(blocks);
+						surface = Layer.loadSurface(dim, blocks);
 						caves = Layer.loadCaves(blocks, heightmap);
 						Layer.loadHeightmap(quadtree, pos, blocks, heightmap);
 				}

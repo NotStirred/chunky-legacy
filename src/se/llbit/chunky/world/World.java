@@ -81,6 +81,8 @@ public class World {
 	private Block hlBlock = Block.diamondOre;
 	private Color hlColor = Color.red;
 	private WorldScanner worldScanner;
+	private ChunkParser chunkParser;
+	private ChunkReader chunkReader;
 	private Set<ChunkPosition> updated = new HashSet<ChunkPosition>();
 	private static Chunk nullChunk = NullChunk.instance;
 	
@@ -89,13 +91,6 @@ public class World {
 	
 	public World() {
 		loadBitmaps();
-		
-		ChunkReader reader = new ChunkReader(this);
-		reader.start();
-		for (int i = 0; i < 3; ++i) {
-			ChunkParser parser = new ChunkParser(this);
-			parser.start();
-		}
 	}
 
 	public synchronized void loadWorld(String path, int dimension) {
@@ -109,15 +104,20 @@ public class World {
 		buffered.clear();
 		updated.clear();
 		
-		if (worldScanner != null) {
-			try {
-				worldScanner.join();
-			} catch (InterruptedException e) {
-			}
-		}
-		
+		if (worldScanner != null)
+			worldScanner.interrupt();
 		worldScanner = new WorldScanner(this, getDataPath());
 		worldScanner.start();
+		
+		if (chunkParser != null)
+			chunkParser.interrupt();
+		chunkParser = new ChunkParser(this);
+		chunkParser.start();
+		
+		if (chunkReader != null)
+			chunkReader.interrupt();
+		chunkReader = new ChunkReader(this);
+		chunkReader.start();
 
 		currentLayer = DEFAULT_LAYER;
 		loadPlayerPos();
@@ -501,10 +501,7 @@ public class World {
 	 * @param cz
 	 */
 	public synchronized void selectChunk(int cx, int cz) {
-		// TODO: ignore chunks which do not exist!
 		ChunkPosition pos = new ChunkPosition(cx, cz);
-		if (!map.containsKey(pos))
-			return;
 		if (selected.contains(pos)) {
 			selected.remove(pos);
 			setUpdated(pos);

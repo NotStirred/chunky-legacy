@@ -318,20 +318,34 @@ public class Layer {
 	/**
 	 * Generate the surface tonemap.
 	 * 
-	 * @param blockArray block id array
+	 * @param dim current dimension 
+	 * @param blocksArray block id array
 	 * @return the generated tonemap layer
 	 */
-	public static Layer loadSurface(byte[] blockArray) {
+	public static Layer loadSurface(int dim, byte[] blocksArray) {
 		Color[] surface = new Color[16*16];
 		for (int x = 0; x < 16; ++x) {
 			for (int z = 0; z < 16; ++z) {
 				
 				// find the topmost non-empty block
 				int y = 127;
-				for (; y > 0; --y) {
-					byte block = blockArray[y + ( z * 128 + ( x * 128 * 16 ) ) ];
-					if (Block.air.getBlockID() != (0xFF & block))
-						break;
+				if (dim == 0) {
+					for (; y > 0; --y) {
+						byte block = blocksArray[y + ( z * 128 + ( x * 128 * 16 ) ) ];
+						if (Block.air.getBlockID() != (0xFF & block))
+							break;
+					}
+				} else {
+					for (; y > 1; --y) {
+						byte block = blocksArray[y + ( z * 128 + ( x * 128 * 16 ) ) ];
+						if ((0xFF & block) == Block.air.getBlockID())
+							break;
+					}
+					for (; y > 1; --y) {
+						byte block = blocksArray[y + ( z * 128 + ( x * 128 * 16 ) ) ];
+						if ((0xFF & block) != Block.air.getBlockID())
+							break;
+					}
 				}
 				
 				float ra = 0;
@@ -339,12 +353,12 @@ public class Layer {
 				float ba = 0;
 				float aa = 0;
 				for (; y >= 0 && aa < 1.f; --y) {
-					byte block = blockArray[y + ( z * 128 + ( x * 128 * 16 ) ) ];
+					byte block = blocksArray[y + ( z * 128 + ( x * 128 * 16 ) ) ];
 					
 					if (BlockType.water.contains(block)) {
 						int depth = 1;
 						for (; y >= 0; --y) {
-							if (!BlockType.water.contains(blockArray[y + ( z * 128 + ( x * 128 * 16 ) ) ]))
+							if (!BlockType.water.contains(blocksArray[y + ( z * 128 + ( x * 128 * 16 ) ) ]))
 								break;
 							depth += 1;
 						}

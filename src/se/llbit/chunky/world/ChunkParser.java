@@ -17,6 +17,8 @@
  */
 package se.llbit.chunky.world;
 
+import se.llbit.chunky.quadtree.Quadtree;
+
 /**
  * ChunkParser parses chunks after they have been read from
  * the filesystem by WorldLoader.
@@ -26,17 +28,22 @@ package se.llbit.chunky.world;
  */
 public class ChunkParser extends Thread {
 	
+	private int dimension;
+	private int layer;
+	private Quadtree quadtree;
 	private World world;
 
 	public ChunkParser(World world) {
 		this.world = world;
+		dimension = world.currentDimension();
+		quadtree = world.quadtree();// FIXME
 	}
 
 	public void run() {
 		try {
 			while (!isInterrupted()) {
 				Chunk chunk = world.getNextFromParseQueue();
-				chunk.parse(world.getCurrentLayer(), world.quadtree());// FIXME
+				chunk.parse(dimension, world.getCurrentLayer(), quadtree);
 				world.setUpdated(chunk.getPosition());
 			}
 		} catch (InterruptedException e) {
