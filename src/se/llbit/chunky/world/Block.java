@@ -1625,13 +1625,24 @@ public abstract class Block {
 		/*5*/	snowBlock,   cactus,   clay,   sugarCane,   jukebox,   fence,   pumpkin,   netherrack,   soulSand,   glowstone,   portal,   jackOLantern, cake
 	};
 	
-	private boolean isCached = false;
 	private BufferedImage texture;
 	private Color avgColor;
 	private int avgRGB;
 	private BufferedImage topTexture;
 	private Color avgTopColor;
 	private int avgTopRGB;
+	
+	/**
+	 * Load the block textures.
+	 */
+	public Block() {
+		texture = ImageLoader.instance.get("tiles/"+getTextureName()+".png");
+		avgColor = ImageTools.getAvgColor(texture);
+		avgRGB = avgColor.getRGB();
+		topTexture = ImageLoader.instance.get("tiles/"+getTopTextureName()+".png");
+		avgTopColor = ImageTools.getAvgColor(topTexture);
+		avgTopRGB = avgTopColor.getRGB();
+	}
 
 	/**
  	 * The block ID.
@@ -1679,7 +1690,6 @@ public abstract class Block {
 	 * @return block texture
 	 */
 	public BufferedImage getTexture() {
-		updateCache();
 		return texture;
 	}
 	
@@ -1689,7 +1699,6 @@ public abstract class Block {
 	 * @return average color
 	 */
 	public Color getAvgColor() {
-		updateCache();
 		return avgColor;
 	}
 	
@@ -1700,7 +1709,6 @@ public abstract class Block {
 	 * @return average color (RGB)
 	 */
 	public int getAvgRGB() {
-		updateCache();
 		return avgRGB;
 	}
 	
@@ -1710,7 +1718,6 @@ public abstract class Block {
 	 * @return block texture
 	 */
 	public BufferedImage getTopTexture() {
-		updateCache();
 		return topTexture;
 	}
 	
@@ -1720,7 +1727,6 @@ public abstract class Block {
 	 * @return average color
 	 */
 	public Color getAvgTopColor() {
-		updateCache();
 		return avgTopColor;
 	}
 	
@@ -1731,23 +1737,7 @@ public abstract class Block {
 	 * @return average color (RGB)
 	 */
 	public int getAvgTopRGB() {
-		updateCache();
 		return avgTopRGB;
-	}
-	
-	/**
-	 * Load the block texture.
-	 */
-	private synchronized void updateCache() {
-		if (!isCached) {
-			isCached = true;
-			texture = ImageLoader.instance.get("tiles/"+getTextureName()+".png");
-			avgColor = ImageTools.getAvgColor(texture);
-			avgRGB = avgColor.getRGB();
-			topTexture = ImageLoader.instance.get("tiles/"+getTopTextureName()+".png");
-			avgTopColor = ImageTools.getAvgColor(topTexture);
-			avgTopRGB = avgTopColor.getRGB();
-		}
 	}
 	
 	@Override
