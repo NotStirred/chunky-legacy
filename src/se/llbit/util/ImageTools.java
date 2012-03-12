@@ -1,5 +1,4 @@
-/**
- * Copyright (c) 2011 Jesper Öqvist <jesper@llbit.se>
+/* Copyright (c) 2010 Jesper Ã–qvist <jesper@llbit.se>
  *
  * This file is part of Chunky.
  *
@@ -28,7 +27,7 @@ public class ImageTools {
 	 * @param img
 	 * @return average color value
 	 */
-	public static Color getAvgColor(BufferedImage img) {
+	public static Color calcAvgColor(BufferedImage img) {
 		float ra = 0;
 		float ga = 0;
 		float ba = 0;
