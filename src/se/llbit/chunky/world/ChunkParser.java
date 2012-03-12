@@ -28,6 +28,7 @@ import se.llbit.chunky.quadtree.Quadtree;
 public class ChunkParser extends Thread {
 	
 	private int dimension;
+	@SuppressWarnings("unused")
 	private int layer;
 	private Quadtree quadtree;
 	private World world;
