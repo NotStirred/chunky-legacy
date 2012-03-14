@@ -44,6 +44,10 @@ import se.llbit.nbt.NamedTag;
  *
  */
 public class Chunk {
+	
+	public static final int X_MAX = 16;
+	public static final int Y_MAX = 256;
+	public static final int Z_MAX = 16;
 
 	public interface Renderer {
 		public void render(Chunk chunk, RenderBuffer rbuff, int cx, int cz);
@@ -144,7 +148,7 @@ public class Chunk {
 			if (blockObj instanceof byte[]) {
 				byte[] blocks = (byte[]) blockObj;
 				byte[] data = (byte[]) dataObj;
-				int offs = y + ( z * 128 + ( x * 128 * 16 ) );
+				int offs = y + ( z * Y_MAX + ( x * Y_MAX * Z_MAX ) );
 				byte block = blocks[offs];
 				byte datum = data[offs/2];
 				if (offs%2 == 1)
@@ -211,7 +215,7 @@ public class Chunk {
 			in.close();
 			
 			AnyTag levelBlocks = result.get(".Level.Blocks"); 
-			if (levelBlocks.isByteArray(16*16*128)) {
+			if (levelBlocks.isByteArray(X_MAX*Y_MAX*Z_MAX)) {
 				
 				byte[] blocks = levelBlocks.byteArray();
 				

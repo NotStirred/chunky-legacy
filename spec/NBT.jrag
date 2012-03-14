@@ -17,6 +17,38 @@
 
 aspect NBT {
 
+	syn String AnyTag.name();
+	eq NamedTag.name() = "TAG:named";
+	eq EndTag.name() = "TAG_End";
+	eq ByteTag.name() = "TAG_Byte";
+	eq ShortTag.name() = "TAG_Short";
+	eq IntTag.name() = "TAG_Int";
+	eq LongTag.name() = "TAG_Long";
+	eq FloatTag.name() = "TAG_Float";
+	eq DoubleTag.name() = "TAG_Double";
+	eq ByteArrayTag.name() = "TAG_Byte_Array";
+	eq IntArrayTag.name() = "TAG_Int_Array";
+	eq StringTag.name() = "TAG_String";
+	eq ListTag.name() = "TAG_List";
+	eq CompoundTag.name() = "TAG_Compound";
+
+	syn byte SpecificTag.tagType();
+	eq ErrorTag.tagType() {
+		throw new RuntimeException("Cannot write an error tag to NBT stream ("+getError()+")");
+	}
+	eq EndTag.tagType() = 0;
+	eq ByteTag.tagType() = 1;
+	eq ShortTag.tagType() = 2;
+	eq IntTag.tagType() = 3;
+	eq LongTag.tagType() = 4;
+	eq FloatTag.tagType() = 5;
+	eq DoubleTag.tagType() = 6;
+	eq ByteArrayTag.tagType() = 7;
+	eq StringTag.tagType() = 8;
+	eq ListTag.tagType() = 9;
+	eq CompoundTag.tagType() = 10;
+	eq IntArrayTag.tagType() = 11;
+
 	syn boolean AnyTag.isEnd() = false;
 	eq ErrorTag.isEnd() = true;
 	eq EndTag.isEnd() = true;
@@ -74,6 +106,12 @@ aspect NBT {
 
 	syn byte[] AnyTag.byteArray(byte[] def) = def;
 	eq ByteArrayTag.byteArray(byte[] def) = getData();
+	
+	syn int[] AnyTag.intArray() = new int[0];
+	eq IntArrayTag.intArray() = getData();
+
+	syn int[] AnyTag.intArray(int[] def) = def;
+	eq IntArrayTag.intArray(int[] def) = getData();
 
 	/**
  	 * @param size the minimum array length
@@ -81,6 +119,13 @@ aspect NBT {
  	 */
 	syn boolean AnyTag.isByteArray(int size) = false;
 	eq ByteArrayTag.isByteArray(int size) = getData().length >= size;
+	
+	/**
+ 	 * @param size the minimum array length
+ 	 * @return true if this is a TAG_IntArray with at least size elements
+ 	 */
+	syn boolean AnyTag.isIntArray(int size) = false;
+	eq IntArrayTag.isIntArray(int size) = getData().length >= size;
 
 	syn Object AnyTag.payload() = this;
 	eq ByteTag.payload() = getData();
