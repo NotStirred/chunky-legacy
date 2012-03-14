@@ -1,5 +1,4 @@
-/**
- * Copyright (c) 2010 Jesper Öqvist <jesper@llbit.se>
+/* Copyright (c) 2010 Jesper Öqvist <jesper@llbit.se>
  *
  * This file is part of Chunky.
  *
@@ -21,10 +20,17 @@ import java.util.Set;
 import java.util.HashSet;
 
 /**
- * A quick parse only fully parses the tags which are requested.
+ * A quick parse only fully parses the requested tags.
  */
 aspect QuickParse {
 
+	/**
+	 * Parse only the requested tags.
+	 *
+	 * @param in The input stream of the NBT data
+	 * @param request A set containing the requested tags
+	 * @return Requested tag paths mapped to parsed tag data
+	 */
 	public static Map<String, AnyTag> NamedTag.quickParse(DataInputStream in, Set<String> request) {
 		// create a tree of tags to be parsed, skip parsing for other tags
 		Map<String, AnyTag> result = new HashMap<String, AnyTag>();
@@ -158,8 +164,8 @@ aspect QuickParse {
 	}
 
 	/**
- 	 * Skip the specific tag type in the input stream.
- 	 */
+	 * Skip the specific tag type in the input stream.
+	 */
 	static void SpecificTag.skip(byte type, DataInputStream in) {
 		try {
 			switch (type) {
