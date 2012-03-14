@@ -1,4 +1,4 @@
-/* Copyright (c) 2010 Jesper Öqvist <jesper@llbit.se>
+/* Copyright (c) 2010-2012 Jesper Öqvist <jesper@llbit.se>
  *
  * This file is part of Chunky.
  *
@@ -24,14 +24,14 @@ import se.llbit.util.Base36;
 
 public class WorldScanner extends Thread {
 
-	private String path;
+	private File directory;
 	private World world;
 	
 	private static Pattern chunkPattern = Pattern.compile("c\\.([^\\.]+)\\.([^\\.]+)\\.dat");
 
-	public WorldScanner(World world, String path) {
+	public WorldScanner(World world, File directory) {
 		this.world = world;
-		this.path = path;
+		this.directory = directory;
 	}
 	
 	public void run() {
@@ -39,9 +39,8 @@ public class WorldScanner extends Thread {
 	}
 	
 	private void findExistingChunks() {
-		File worldDirectory = new File(path);
-		for (String child : worldDirectory.list()) {
-			File childFile = new File(path, child);
+		for (String child : directory.list()) {
+			File childFile = new File(directory, child);
 			if (childFile.isDirectory() && isValidChunkDir(childFile)) {
 				for (String child2 : childFile.list()) {
 					File childFile2 = new File(childFile, child2);

@@ -1,4 +1,4 @@
-/* Copyright (c) 2010 Jesper Öqvist <jesper@llbit.se>
+/* Copyright (c) 2010-2012 Jesper Öqvist <jesper@llbit.se>
  *
  * This file is part of Chunky.
  *
@@ -96,9 +96,9 @@ public class Chunk {
 		caves.render(rbuff, cx, cz);
 	}
 
-	public synchronized void readLayer(String worldPath) {
+	public synchronized void readLayer(File dataDirectory) {
 		try {
-			File file = getChunkFile(worldPath);
+			File file = getChunkFile(dataDirectory);
 			DataInputStream in = new DataInputStream(new FileInputStream(file));
 			chunkData = new byte[(int)file.length()];
 			in.readFully(chunkData);
@@ -134,13 +134,13 @@ public class Chunk {
 		caves = new Layer();
 	}
 
-	public void getBlockInfo(int x, int z, int y, String worldPath) {
+	public void getBlockInfo(int x, int z, int y, File dataDirectory) {
 		if (layer == Layer.corruptLayer)
 			JOptionPane.showMessageDialog(null, "Chunk not loaded.");
 			
 		try {
 			DataInputStream in = new DataInputStream(new GZIPInputStream(
-					new FileInputStream(getChunkFile(worldPath))));
+					new FileInputStream(getChunkFile(dataDirectory))));
 			AnyTag tag = NamedTag.read(in);
 			in.close();
 			Object blockObj = tag.unpack().get("Level").get("Blocks").payload();
@@ -183,8 +183,8 @@ public class Chunk {
 		
 	}
 
-	public synchronized void delete(String worldPath) {
-		if (getChunkFile(worldPath).delete())
+	public synchronized void delete(File dataDirectory) {
+		if (getChunkFile(dataDirectory).delete())
 			flushAll();
 	}
 
@@ -249,8 +249,8 @@ public class Chunk {
 		}
 	}
 
-	private File getChunkFile(String worldPath) {
-		return new File(worldPath, pos.getPosPathPart());
+	private File getChunkFile(File dataDirectory) {
+		return new File(dataDirectory, pos.getPosPathPart());
 	}
 
 	public synchronized void flushBuffer() {

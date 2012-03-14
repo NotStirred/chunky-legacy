@@ -1,4 +1,4 @@
-/* Copyright (c) 2010 Jesper Öqvist <jesper@llbit.se>
+/* Copyright (c) 2010-2012 Jesper Öqvist <jesper@llbit.se>
  *
  * This file is part of Chunky.
  *
@@ -118,7 +118,7 @@ public class WorldSelector extends JDialog {
 				fileChooser.setFileSelectionMode(JFileChooser.DIRECTORIES_ONLY);
 				int result = fileChooser.showOpenDialog(null);
 				if (result == JFileChooser.APPROVE_OPTION) {
-					chunky.loadWorld(fileChooser.getSelectedFile().getAbsolutePath());
+					chunky.loadWorld(fileChooser.getSelectedFile());
 					WorldSelector.this.dispose();
 				}
 			}
@@ -131,7 +131,7 @@ public class WorldSelector extends JDialog {
 				int selected = worldList.getSelectedIndex();
 				if (selected != -1) {
 					String world = (String) listModel.get(selected);
-					chunky.loadWorld(new File(Chunky.getSavesDirectory(), world).getAbsolutePath());
+					chunky.loadWorld(new File(Chunky.getSavesDirectory(), world));
 					WorldSelector.this.dispose();
 				}
 			}

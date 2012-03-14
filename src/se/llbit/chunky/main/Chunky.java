@@ -1,4 +1,4 @@
-/* Copyright (c) 2010 Jesper Öqvist <jesper@llbit.se>
+/* Copyright (c) 2010-2012 Jesper Öqvist <jesper@llbit.se>
  *
  * This file is part of Chunky.
  *
@@ -74,7 +74,7 @@ public class Chunky extends Canvas {
 
 	private Controls controls;
 	private int currentDimension = 0;
-	private String currentPath = ""; //$NON-NLS-1$
+	private File currentWorld = null;
 	private int rx;
 	private int ry;
 	private int rw;
@@ -145,11 +145,11 @@ public class Chunky extends Canvas {
 		frame.setVisible(true);
 	}
 
-	public synchronized void loadWorld(String path) {
-		currentPath = path;
+	public synchronized void loadWorld(File dir) {
+		currentWorld = dir;
 		x0 = origin_x;
 		z0 = origin_z;
-		world.loadWorld(path, currentDimension);
+		world.loadWorld(dir, currentDimension);
 		controls.setLayer(world.getCurrentLayer());
 		if (world.hasPlayerLoc()) {
 			x0 = world.playerPosX() / 16;
@@ -482,9 +482,9 @@ public class Chunky extends Canvas {
 	}
 
 	public void setDimension(int value) {
-		if (currentPath.length() > 0 && value != currentDimension) {
+		if (currentWorld.length() > 0 && value != currentDimension) {
 			currentDimension = value;
-			loadWorld(currentPath);
+			loadWorld(currentWorld);
 		}
 	}
 

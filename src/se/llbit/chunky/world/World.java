@@ -1,4 +1,4 @@
-/* Copyright (c) 2010 Jesper Öqvist <jesper@llbit.se>
+/* Copyright (c) 2010-2012 Jesper Öqvist <jesper@llbit.se>
  *
  * This file is part of Chunky.
  *
@@ -61,7 +61,7 @@ public class World {
 	private List<Chunk> parseQueue = new ArrayList<Chunk>();
 	private Set<Chunk> buffered = new HashSet<Chunk>();
 	private int currentLayer = DEFAULT_LAYER;
-	private String worldPath;
+	private File worldDirectory = null;
 	private boolean playerLoc = false;
 	private double playerX;
 	private double playerY;
@@ -92,9 +92,9 @@ public class World {
 		loadBitmaps();
 	}
 
-	public synchronized void loadWorld(String path, int dimension) {
+	public synchronized void loadWorld(File dir, int dimension) {
 		currentDimension = dimension;
-		worldPath = path;
+		worldDirectory = dir;
 		minimap = new Quadtree(32, 0);
 		map.clear();
 		readQueue.clear();
@@ -105,7 +105,7 @@ public class World {
 		
 		if (worldScanner != null)
 			worldScanner.interrupt();
-		worldScanner = new WorldScanner(this, getDataPath());
+		worldScanner = new WorldScanner(this, getDataDirectory());
 		worldScanner.start();
 		
 		if (chunkParser != null)
@@ -130,7 +130,7 @@ public class World {
 		playerLoc = false;
 		try {
 			DataInputStream in = new DataInputStream(new GZIPInputStream(
-					new FileInputStream(new File(worldPath, "level.dat")))); //$NON-NLS-1$
+					new FileInputStream(new File(worldDirectory, "level.dat")))); //$NON-NLS-1$
 			Set<String> request = new HashSet<String>();
 			request.add(".Data.Player.Dimension");
 			request.add(".Data.Player.Pos.0");
@@ -172,7 +172,7 @@ public class World {
 		int height = rbuff.getHeight();
 		Graphics g = rbuff.getGraphics();
 
-		if (worldPath == null) {
+		if (worldDirectory == null) {
 			renderEmpty(g, width, height);
 			return;
 		}
@@ -201,7 +201,7 @@ public class World {
 		this.updated = new HashSet<ChunkPosition>();
 
 		Graphics g = rbuff.getGraphics();
-		if (worldPath == null) {
+		if (worldDirectory == null) {
 			renderEmpty(g, width, height);
 			return;
 		}
@@ -523,8 +523,8 @@ public class World {
 		}
 	}
 
-	public synchronized String getDataPath() {
-		return currentDimension == 0 ? worldPath : worldPath+"/DIM"+currentDimension; //$NON-NLS-1$
+	public synchronized File getDataDirectory() {
+		return currentDimension == 0 ? worldDirectory : new File(worldDirectory, "DIM"+currentDimension); //$NON-NLS-1$
 	}
 
 	public synchronized int numSelectedChunks() {
@@ -560,7 +560,7 @@ public class World {
 		int cz1 = (int) Math.floor(16 * (z - cz));
 		ChunkPosition pos = new ChunkPosition(cx, cz);
 		if (map.containsKey(pos)) {
-			map.get(pos).getBlockInfo(cx1, cz1, getCurrentLayer(), getDataPath());
+			map.get(pos).getBlockInfo(cx1, cz1, getCurrentLayer(), getDataDirectory());
 		}
 	}
 
@@ -661,7 +661,7 @@ public class World {
 
 	public synchronized void deleteChunk(ChunkPosition pos) {
 		if (map.containsKey(pos)) {
-			map.get(pos).delete(getDataPath());
+			map.get(pos).delete(getDataDirectory());
 			map.remove(pos);
 			minimap.set(0, pos.x, pos.z);
 			mapUpdated = true;
@@ -718,16 +718,15 @@ public class World {
 			progress.setJob("Zip Export", chunks.size());
 			
 			// TODO: handle nether chunks
-			String worldName = new File(worldPath).getName() + "/";
 			FileOutputStream out = new FileOutputStream(file);
 			ZipOutputStream zout = new ZipOutputStream(out);
-			File levelDat = new File(worldPath+"/level.dat");
+			File levelDat = new File(worldDirectory, "level.dat");
 			DataInputStream in = new DataInputStream(new FileInputStream(levelDat));
 			long size = levelDat.length();
 			byte[] data = new byte[(int) size];
 			in.readFully(data);
 			in.close();
-			ZipEntry entry = new ZipEntry(worldName+"level.dat");
+			ZipEntry entry = new ZipEntry(worldDirectory.getName()+"/"+"level.dat");
 			entry.setMethod(ZipEntry.STORED);
 			entry.setCompressedSize(size);
 			CRC32 crc = new CRC32();
@@ -737,13 +736,13 @@ public class World {
 			zout.write(data);
 			zout.closeEntry();
 			for (ChunkPosition pos: chunks) {
-				File dat = new File(worldPath, pos.getPosPathPart());
+				File dat = new File(worldDirectory, pos.getPosPathPart());
 				size = dat.length();
 				DataInputStream indat = new DataInputStream(new FileInputStream(dat));
 				data = new byte[(int) size];
 				indat.readFully(data);
 				indat.close();
-				entry = new ZipEntry(worldName+pos.getPosPathPart());
+				entry = new ZipEntry(worldDirectory.getName()+"/"+pos.getPosPathPart());
 				entry.setMethod(ZipEntry.STORED);
 				entry.setCompressedSize(size);
 				crc = new CRC32();
@@ -761,6 +760,6 @@ public class World {
 	}
 
 	public File getWorldDirectory() {
-		return new File(worldPath);
+		return worldDirectory;
 	}
 }
