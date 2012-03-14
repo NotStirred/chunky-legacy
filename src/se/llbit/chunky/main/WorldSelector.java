@@ -25,12 +25,13 @@ import java.io.File;
 import java.io.FileFilter;
 
 import javax.swing.DefaultListModel;
-import javax.swing.GroupLayout;
-import javax.swing.JButton;
 import javax.swing.JDialog;
 import javax.swing.JFileChooser;
 import javax.swing.JList;
 import javax.swing.JScrollPane;
+import javax.swing.ListSelectionModel;
+import javax.swing.event.ListSelectionEvent;
+import javax.swing.event.ListSelectionListener;
 
 /**
  * A world selection dialog box. It displays six buttons: one for loading each of the
@@ -41,7 +42,7 @@ import javax.swing.JScrollPane;
  *
  */
 @SuppressWarnings("serial")
-public class WorldSelector extends JDialog {
+public class WorldSelector extends JDialog implements ListSelectionListener {
 	
 	private Chunky chunky;
 	private DefaultListModel listModel;
@@ -95,6 +96,8 @@ public class WorldSelector extends JDialog {
 
 		listModel = new DefaultListModel();
 		worldList = new JList(listModel);
+		worldList.setSelectionMode(ListSelectionModel.SINGLE_SELECTION);
+		worldList.addListSelectionListener(this);
 		File[] worldDirs = saveDir.listFiles(new FileFilter() {
 			@Override
 			public boolean accept(File file) {
@@ -123,19 +126,6 @@ public class WorldSelector extends JDialog {
 				}
 			}
 		});
-		
-		JButton selectBtn = new JButton("Select");
-		selectBtn.addActionListener(new ActionListener() {
-			@Override
-			public void actionPerformed(ActionEvent e) {
-				int selected = worldList.getSelectedIndex();
-				if (selected != -1) {
-					String world = (String) listModel.get(selected);
-					chunky.loadWorld(new File(Chunky.getSavesDirectory(), world));
-					WorldSelector.this.dispose();
-				}
-			}
-		});
 
 		javax.swing.GroupLayout layout = new javax.swing.GroupLayout(getContentPane());
 		getContentPane().setLayout(layout);
@@ -146,7 +136,6 @@ public class WorldSelector extends JDialog {
 				.addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
 					.addComponent(jLabel1, javax.swing.GroupLayout.DEFAULT_SIZE, 231, Short.MAX_VALUE)
 					.addComponent(scrollPane, javax.swing.GroupLayout.DEFAULT_SIZE, 231, Short.MAX_VALUE)
-					.addComponent(selectBtn, GroupLayout.DEFAULT_SIZE, 231, Short.MAX_VALUE)
 					.addComponent(browseBtn, javax.swing.GroupLayout.DEFAULT_SIZE, 231, Short.MAX_VALUE)
 					.addComponent(jSeparator1, javax.swing.GroupLayout.Alignment.TRAILING, javax.swing.GroupLayout.DEFAULT_SIZE, 231, Short.MAX_VALUE))
 				.addContainerGap())
@@ -158,8 +147,6 @@ public class WorldSelector extends JDialog {
 				.addComponent(jLabel1)
 				.addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
 				.addComponent(scrollPane)
-				.addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-				.addComponent(selectBtn)
 				.addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
 				.addComponent(jSeparator1, javax.swing.GroupLayout.PREFERRED_SIZE, 10, javax.swing.GroupLayout.PREFERRED_SIZE)
 				.addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
@@ -173,4 +160,12 @@ public class WorldSelector extends JDialog {
 	private javax.swing.JButton browseBtn;
 	private javax.swing.JLabel jLabel1;
 	private javax.swing.JSeparator jSeparator1;
+	
+	@Override
+	public void valueChanged(ListSelectionEvent event) {
+		int selected = event.getFirstIndex();
+		String world = (String) listModel.get(selected);
+		chunky.loadWorld(new File(Chunky.getSavesDirectory(), world));
+		WorldSelector.this.dispose();
+	}
 }
