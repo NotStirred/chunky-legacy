@@ -1,5 +1,4 @@
-/**
- * Copyright (c) 2010 Jesper Öqvist <jesper@llbit.se>
+/* Copyright (c) 2010-2012 Jesper Ã–qvist <jesper@llbit.se>
  *
  * This file is part of Chunky.
  *
@@ -18,6 +17,23 @@
 import java.io.DataInputStream;
 import java.io.DataOutputStream;
 import java.io.IOException;
+
+aspect NBTNames {
+	syn String AnyTag.name();
+	eq NamedTag.name() = "TAG:named";
+	eq EndTag.name() = "TAG_End";
+	eq ByteTag.name() = "TAG_Byte";
+	eq ShortTag.name() = "TAG_Short";
+	eq IntTag.name() = "TAG_Int";
+	eq LongTag.name() = "TAG_Long";
+	eq FloatTag.name() = "TAG_Float";
+	eq DoubleTag.name() = "TAG_Double";
+	eq ByteArrayTag.name() = "TAG_Byte_Array";
+	eq IntArrayTag.name() = "TAG_Int_Array";
+	eq StringTag.name() = "TAG_String";
+	eq ListTag.name() = "TAG_List";
+	eq CompoundTag.name() = "TAG_Compound";
+}
 
 aspect NBTParsing {
 
@@ -59,6 +75,8 @@ aspect NBTParsing {
 				return ListTag.read(in);
 			case 10:
 				return CompoundTag.read(in);
+			case 11:
+				return IntArrayTag.read(in);
 			default:
 				return new ErrorTag("Unknown tag type: "+type);
 		}
@@ -129,6 +147,19 @@ aspect NBTParsing {
 					e.getMessage());
 		}
 	}
+	
+	public static SpecificTag IntArrayTag.read(DataInputStream in) {
+		try {
+			int length = in.readInt();
+			int[] data = new int[length];
+			for (int i = 0; i < length; ++i)
+				data[i] = in.readInt();
+			return new IntArrayTag(data);
+		} catch (IOException e) {
+			return new ErrorTag("IOException while reading TAG_Int_Array:\n"+
+					e.getMessage());
+		}
+	}
 
 	public static SpecificTag StringTag.read(DataInputStream in) {
 		try {
@@ -176,7 +207,9 @@ aspect NBTParsing {
 aspect NBTWriter {
 
 	public abstract void AnyTag.write(DataOutputStream out) throws IOException;
-	public abstract void SpecificTag.writeType(DataOutputStream out) throws IOException;
+	public void SpecificTag.writeType(DataOutputStream out) throws IOException {
+		out.writeByte(tagType());
+	}
 
 	public void NamedTag.write(DataOutputStream out) throws IOException {
 		getTag().writeType(out);
@@ -220,6 +253,12 @@ aspect NBTWriter {
 		out.writeInt(getData().length);
 		out.write(getData());
 	}
+	
+	public void IntArrayTag.write(DataOutputStream out) throws IOException {
+		out.writeInt(getData().length);
+		for (int i = 0; i < getData().length; ++i)
+			out.writeInt(getData()[i]);
+	}
 
 	public void StringTag.write(DataOutputStream out) throws IOException {
 		out.writeUTF(getData());
@@ -237,52 +276,21 @@ aspect NBTWriter {
 			item.write(out);
 	}
 
-	public void ErrorTag.writeType(DataOutputStream out) {
+	syn byte SpecificTag.tagType();
+	eq ErrorTag.tagType() {
 		throw new RuntimeException("Cannot write an error tag to NBT stream ("+getError()+")");
 	}
-
-	public void EndTag.writeType(DataOutputStream out) throws IOException {
-		out.writeByte(0);
-	}
-	public void ByteTag.writeType(DataOutputStream out) throws IOException {
-		out.writeByte(1);
-	}
-
-	public void ShortTag.writeType(DataOutputStream out) throws IOException {
-		out.writeByte(2);
-	}
-
-	public void IntTag.writeType(DataOutputStream out) throws IOException {
-		out.writeByte(3);
-	}
-
-	public void LongTag.writeType(DataOutputStream out) throws IOException {
-		out.writeByte(4);
-	}
-
-	public void FloatTag.writeType(DataOutputStream out) throws IOException {
-		out.writeByte(5);
-	}
-
-	public void DoubleTag.writeType(DataOutputStream out) throws IOException {
-		out.writeByte(6);
-	}
-
-	public void ByteArrayTag.writeType(DataOutputStream out) throws IOException {
-		out.writeByte(7);
-	}
-
-	public void StringTag.writeType(DataOutputStream out) throws IOException {
-		out.writeByte(8);
-	}
-
-	public void ListTag.writeType(DataOutputStream out) throws IOException {
-		out.writeByte(9);
-	}
-
-	public void CompoundTag.writeType(DataOutputStream out) throws IOException {
-		out.writeByte(10);
-	}
-
+	eq EndTag.tagType() = 0;
+	eq ByteTag.tagType() = 1;
+	eq ShortTag.tagType() = 2;
+	eq IntTag.tagType() = 3;
+	eq LongTag.tagType() = 4;
+	eq FloatTag.tagType() = 5;
+	eq DoubleTag.tagType() = 6;
+	eq ByteArrayTag.tagType() = 7;
+	eq StringTag.tagType() = 8;
+	eq ListTag.tagType() = 9;
+	eq CompoundTag.tagType() = 10;
+	eq IntArrayTag.tagType() = 11;
 }
 

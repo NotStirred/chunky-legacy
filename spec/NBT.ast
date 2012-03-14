@@ -1,5 +1,4 @@
-/**
- * Copyright (c) 2010 Jesper Öqvist <jesper@llbit.se>
+/* Copyright (c) 2010-2012 Jesper Ã–qvist <jesper@llbit.se>
  *
  * This file is part of Chunky.
  *
@@ -35,3 +34,4 @@ ByteArrayTag : SpecificTag ::= <Data:byte[]>;
 StringTag : SpecificTag ::= <Data:String>;
 ListTag : SpecificTag ::= <Type:byte> Item:SpecificTag*;
 CompoundTag : SpecificTag ::= Item:AnyTag*;
+IntArrayTag : SpecificTag ::= <Data:int[]>;
