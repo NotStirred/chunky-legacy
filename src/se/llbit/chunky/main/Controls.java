@@ -260,7 +260,7 @@ public class Controls extends JPanel {
 		scaleSlider = new JSlider(1, 16);
 		JLabel layerLabel = new JLabel();
 		layerField = new JFormattedTextField(NumberFormat.getInstance());
-		layerSlider = new JSlider(0, 128);
+		layerSlider = new JSlider(0, Chunk.Y_MAX);
 		JLabel dimLabel = new JLabel();
 		topoOverlay = new JCheckBox();
 		
