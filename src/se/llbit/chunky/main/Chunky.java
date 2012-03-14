@@ -83,11 +83,19 @@ public class Chunky extends Canvas {
 	private RenderBuffer rbuff = new RenderBuffer();
 	private Chunk.Renderer renderer = Chunk.layerRenderer;
 
+
+	public static final String getAppName() {
+	    return String.format("%s %s (%s)",
+		    Messages.getString("Chunky.appname"),
+		    Messages.getString("Chunky.version"),
+		    Messages.getString("Chunky.revision"));
+	}
+
 	/**
 	 * Create a new instance of the application GUI.
 	 */
 	public Chunky() {
-		frame = new JFrame(Messages.getString("Chunky.appname")+" "+Messages.getString("Chunky.versionstring")); //$NON-NLS-1$ //$NON-NLS-2$ //$NON-NLS-3$
+		frame = new JFrame(getAppName());
 		minimap = new Minimap(this);
 		controls = new Controls(this, minimap);
 		setMinimumSize(new Dimension(10, 10));

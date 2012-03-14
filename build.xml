@@ -44,7 +44,7 @@
 			/>
 	</target>
 
-	<target name="archive" depends="build">
+	<target name="jar" depends="build">
 		<jar destfile="NBTDump.jar">
 			<fileset dir="${bin.dir}" includes="se/llbit/nbt/*.class" />
 			<fileset dir="${bin.dir}" includes="se/llbit/nbt/test/NBTDump.class" />
