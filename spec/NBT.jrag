@@ -112,6 +112,9 @@ aspect NBT {
 
 	syn int[] AnyTag.intArray(int[] def) = def;
 	eq IntArrayTag.intArray(int[] def) = getData();
+	
+	syn boolean AnyTag.isList() = false;
+	eq ListTag.isList() = true;
 
 	/**
  	 * @param size the minimum array length

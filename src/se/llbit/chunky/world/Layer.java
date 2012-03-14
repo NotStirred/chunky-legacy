@@ -303,7 +303,7 @@ public class Layer {
 		byte[] data = new byte[16*16];
 		for (int x = 0; x < 16; ++x) {
 			for (int z = 0; z < 16; ++z) {
-				data[x*16+z] = blockData[layer + ( z * 128 + ( x * 128 * 16 ) ) ];
+				data[x*16+z] = blockData[chunkIndex(x, layer, z)];
 			}
 		}
 		return new Layer(data);
@@ -330,18 +330,18 @@ public class Layer {
 				int y = 127;
 				if (dim == 0) {
 					for (; y > 0; --y) {
-						byte block = blocksArray[y + ( z * 128 + ( x * 128 * 16 ) ) ];
+						byte block = blocksArray[chunkIndex(x, y, z)];
 						if (Block.air.getBlockID() != (0xFF & block))
 							break;
 					}
 				} else {
 					for (; y > 1; --y) {
-						byte block = blocksArray[y + ( z * 128 + ( x * 128 * 16 ) ) ];
+						byte block = blocksArray[chunkIndex(x, y, z)];
 						if ((0xFF & block) == Block.air.getBlockID())
 							break;
 					}
 					for (; y > 1; --y) {
-						byte block = blocksArray[y + ( z * 128 + ( x * 128 * 16 ) ) ];
+						byte block = blocksArray[chunkIndex(x, y, z)];
 						if ((0xFF & block) != Block.air.getBlockID())
 							break;
 					}
@@ -352,12 +352,12 @@ public class Layer {
 				float ba = 0;
 				float aa = 0;
 				for (; y >= 0 && aa < 1.f; --y) {
-					byte block = blocksArray[y + ( z * 128 + ( x * 128 * 16 ) ) ];
+					byte block = blocksArray[chunkIndex(x, y, z)];
 					
 					if (BlockType.water.contains(block)) {
 						int depth = 1;
 						for (; y >= 0; --y) {
-							if (!BlockType.water.contains(blocksArray[y + ( z * 128 + ( x * 128 * 16 ) ) ]))
+							if (!BlockType.water.contains(blocksArray[chunkIndex(x, y, z)]))
 								break;
 							depth += 1;
 						}
@@ -408,16 +408,16 @@ public class Layer {
 	 * @param heightmap
 	 * @return
 	 */
-	public static Layer loadCaves(byte[] blocksArray, byte[] heightmap) {
+	public static Layer loadCaves(byte[] blocksArray, int[] heightmap) {
 		Color[] caves = new Color[16*16];
 		for (int x = 0; x < 16; ++x) {
 			for (int z = 0; z < 16; ++z) {
-				int y = (int)heightmap[z*16+x] & 0xFF;
+				int y = heightmap[z*16+x];
 				y = Math.max(0, y-1);
 
 				// find ground level
 				for (; y > 1; --y) {
-					byte block = blocksArray[y + ( z * 128 + ( x * 128 * 16 ) ) ];
+					byte block = blocksArray[chunkIndex(x, y, z)];
 					if (block != Block.air.getBlockID()
 							&& block != Block.leaves.getBlockID()
 							&& block != Block.wood.getBlockID())
@@ -427,10 +427,10 @@ public class Layer {
 				// find caves
 				int luftspalt = 0; 
 				for (; y > 1; --y) {
-					byte block = blocksArray[y + ( z * 128 + ( x * 128 * 16 ) ) ];
+					byte block = blocksArray[chunkIndex(x, y, z)];
 					if (BlockType.unoccupiedBlock.contains(block)) {
 						y -= 1;
-						byte block1 = blocksArray[y + ( z * 128 + ( x * 128 * 16 ) ) ];
+						byte block1 = blocksArray[chunkIndex(x, y, z)];
 						if (BlockType.unoccupiedBlock.contains(block1)) {
 							luftspalt++;
 							y -= 1;
@@ -450,6 +450,10 @@ public class Layer {
 		return new Layer(caves);
 	}
 
+	private static final int chunkIndex(int x, int y, int z) {
+		return x + Chunk.X_MAX * ( z + Chunk.Z_MAX * y ); 
+	}
+
 	/**
 	 * Load heightmap information from a chunk heightmap array
 	 * and insert into a quadtree.
@@ -459,13 +463,13 @@ public class Layer {
 	 * @param blocksArray
 	 * @param heightmap
 	 */
-	public static void loadHeightmap(Quadtree quadtree, ChunkPosition pos, byte[] blocksArray, byte[] heightmap) {
+	public static void loadHeightmap(Quadtree quadtree, ChunkPosition pos, byte[] blocksArray, int[] heightmap) {
 		for (int x = 0; x < 16; ++x) {
 			for (int z = 0; z < 16; ++z) {
-				int y = (int)heightmap[z*16+x] & 0xFF;
+				int y = heightmap[z*16+x];
 				y = Math.max(1, y-1);
 				for (; y > 1; --y) {
-					byte block = blocksArray[y + ( z * 128 + ( x * 128 * 16 ) ) ];
+					byte block = blocksArray[chunkIndex(x, y, z)];
 					if (BlockType.terrainBlock.contains(block))
 						break;
 				}

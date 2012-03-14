@@ -41,6 +41,7 @@ import java.util.zip.ZipOutputStream;
 import se.llbit.chunky.main.ProgressPanel;
 import se.llbit.chunky.main.RenderBuffer;
 import se.llbit.chunky.quadtree.Quadtree;
+import se.llbit.chunky.world.storage.RegionFileCache;
 import se.llbit.nbt.AnyTag;
 import se.llbit.nbt.NamedTag;
 import se.llbit.resources.ImageLoader;
@@ -55,7 +56,8 @@ import se.llbit.resources.ImageLoader;
 public class World {
 
 	private static final int DEFAULT_LAYER = 63;
-	private HashMap<ChunkPosition, Chunk> map = new HashMap<ChunkPosition, Chunk>();
+	private HashMap<ChunkPosition, Chunk> chunkMap = new HashMap<ChunkPosition, Chunk>();
+	private HashMap<RegionPosition, Region> regionMap = new HashMap<RegionPosition, Region>();
 	private Set<ChunkPosition> selected = new HashSet<ChunkPosition>();
 	private List<Chunk> readQueue = new ArrayList<Chunk>();
 	private List<Chunk> parseQueue = new ArrayList<Chunk>();
@@ -96,7 +98,7 @@ public class World {
 		currentDimension = dimension;
 		worldDirectory = dir;
 		minimap = new Quadtree(32, 0);
-		map.clear();
+		chunkMap.clear();
 		readQueue.clear();
 		parseQueue.clear();
 		selected.clear();
@@ -389,23 +391,18 @@ public class World {
 	}
 
 	public synchronized Chunk getChunk(ChunkPosition pos) {
-		if (map.containsKey(pos))
-			return map.get(pos);
+		if (chunkMap.containsKey(pos))
+			return chunkMap.get(pos);
 		return nullChunk;
 	}
 
 	private synchronized void updateChunk(ChunkPosition pos) {
-		if (!map.containsKey(pos))
+		if (!chunkMap.containsKey(pos))
 			return;
 		
-		Chunk chunk = map.get(pos);
+		Chunk chunk = chunkMap.get(pos);
 		if (chunk.getLoadedLayer() != getCurrentLayer()) {
-			if (!chunk.isBuffered()) {
-				readQueue.add(chunk);
-				parseQueue.remove(chunk);
-			} else {
-				parseQueue.add(chunk);
-			}
+			parseQueue.add(chunk);
 			notifyAll();
 		}
 	}
@@ -446,18 +443,6 @@ public class World {
 			updateChunk(pos);
 	}
 	
-	private synchronized void flushBufferedNotVisible(Set<ChunkPosition> visible) {
-		Set<Chunk> flushed = new HashSet<Chunk>();
-		for (Chunk chunk : buffered) {
-			if (!visible.contains(chunk.getPosition()))
-				flushed.add(chunk);
-		}
-		for (Chunk chunk: flushed) {
-			chunk.flushBuffer();
-			buffered.remove(chunk);
-		}
-	}
-
 	public synchronized Set<ChunkPosition> getVisibleChunks(ChunkView cv) {
 		Set<ChunkPosition> visible = new HashSet<ChunkPosition>();
 		for (int cx = (int) Math.floor(cv.x0); cx <= (int) Math.ceil(cv.x1); cx++) {
@@ -472,7 +457,6 @@ public class World {
 		view = cv;
 		Set<ChunkPosition> visible = getVisibleChunks(view);
 		updateChunks(visible);
-		flushBufferedNotVisible(visible);
 	}
 
 	public synchronized int getCurrentLayer() {
@@ -504,7 +488,7 @@ public class World {
 		if (selected.contains(pos)) {
 			selected.remove(pos);
 			setUpdated(pos);
-		} else if (map.containsKey(pos)) {
+		} else if (chunkMap.containsKey(pos)) {
 			selected.add(pos);
 			setUpdated(pos);
 		}
@@ -559,8 +543,8 @@ public class World {
 		int cx1 = (int) Math.floor(16 * (x - cx));
 		int cz1 = (int) Math.floor(16 * (z - cz));
 		ChunkPosition pos = new ChunkPosition(cx, cz);
-		if (map.containsKey(pos)) {
-			map.get(pos).getBlockInfo(cx1, cz1, getCurrentLayer(), getDataDirectory());
+		if (chunkMap.containsKey(pos)) {
+			chunkMap.get(pos).getBlockInfo(cx1, cz1, getCurrentLayer(), getDataDirectory());
 		}
 	}
 
@@ -568,7 +552,7 @@ public class World {
 		for (int cx = cx0; cx <= cx1; ++cx) {
 			for (int cz = cz0; cz <= cz1; ++cz) {
 				ChunkPosition pos = new ChunkPosition(cx, cz);
-				if (!selected.contains(pos) && map.containsKey(pos)) {
+				if (!selected.contains(pos) && chunkMap.containsKey(pos)) {
 					selected.add(pos);
 					setUpdated(pos);
 				}
@@ -630,13 +614,13 @@ public class World {
 	}
 
 	public synchronized void selectAll() {
-		selected.addAll(map.keySet());
+		selected.addAll(chunkMap.keySet());
 	}
 
 	public synchronized void invertSelection() {
 		Set<ChunkPosition> prev = selected;
 		selected = new HashSet<ChunkPosition>();
-		for (ChunkPosition pos : map.keySet()) {
+		for (ChunkPosition pos : chunkMap.keySet()) {
 			if (!prev.contains(pos))
 				selected.add(pos);
 		}
@@ -648,7 +632,7 @@ public class World {
 
 	public synchronized void addExistingChunk(ChunkPosition pos) {
 		Chunk newChunk = new Chunk(pos);
-		map.put(pos, newChunk);
+		chunkMap.put(pos, newChunk);
 		minimap.set(1, pos.x, pos.z);
 		if (isVisible(pos))
 			updateChunk(pos);
@@ -660,9 +644,9 @@ public class World {
 	}
 
 	public synchronized void deleteChunk(ChunkPosition pos) {
-		if (map.containsKey(pos)) {
-			map.get(pos).delete(getDataDirectory());
-			map.remove(pos);
+		if (chunkMap.containsKey(pos)) {
+			chunkMap.get(pos).delete(getDataDirectory());
+			chunkMap.remove(pos);
 			minimap.set(0, pos.x, pos.z);
 			mapUpdated = true;
 			selected.remove(pos);
@@ -696,7 +680,7 @@ public class World {
 			exportChunksToZip(file, selected, progress);
 		} else {
 			// Export selected chunks
-			exportChunksToZip(file, map.keySet(), progress);
+			exportChunksToZip(file, chunkMap.keySet(), progress);
 		}
 	}
 
@@ -713,7 +697,9 @@ public class World {
 	private void exportChunksToZip(File file, Set<ChunkPosition> chunks,
 			ProgressPanel progress) throws IOException {
 		
-		try {
+		// TODO
+		System.err.println("Error: zip export not implemented");
+		/*try {
 			int work = 0;
 			progress.setJob("Zip Export", chunks.size());
 			
@@ -756,10 +742,39 @@ public class World {
 			zout.close();
 		} finally {
 			progress.finishJob();
-		}
+		}*/
 	}
 
 	public File getWorldDirectory() {
 		return worldDirectory;
+	}
+
+	public void addRegion(RegionPosition pos) {
+		/*debug*/System.out.println("Found region at "+pos);
+		Region newRegion = new Region(pos);
+		regionMap.put(pos, newRegion);
+		for (int i = 0; i < 32; ++i) {
+			int chunkX = pos.x*32 + i;
+			for (int j = 0; j < 32; ++j) {
+				int chunkZ = pos.z*32 + j;
+				
+				if (RegionFileCache.chunkExists(getDataDirectory(), chunkX, chunkZ)) {
+					minimap.set(1, chunkX, chunkZ);
+					ChunkPosition chunkPos = new ChunkPosition(chunkX, chunkZ);
+					
+					if (!chunkMap.containsKey(chunkPos))
+						chunkMap.put(chunkPos, new Chunk(chunkPos));
+					
+					if (isVisible(chunkPos))
+						updateChunk(chunkPos);
+				}
+			}
+		}
+		
+		mapUpdated  = true;
+	}
+
+	public synchronized Region getRegion(ChunkPosition position) {
+		return regionMap.get(position.regionPosition());
 	}
 }

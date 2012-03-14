@@ -1,4 +1,4 @@
-/* Copyright (c) 2010 Jesper Öqvist <jesper@llbit.se>
+/* Copyright (c) 2010 Jesper ï¿½qvist <jesper@llbit.se>
  *
  * This file is part of Chunky.
  *
@@ -205,6 +205,9 @@ aspect QuickParse {
 				case 10:
 					CompoundTag.skip(in);
 					break;
+				case 11:
+					IntArrayTag.skip(in);
+					break;
 			}
 		} catch (IOException e) {
 		}
@@ -214,6 +217,14 @@ aspect QuickParse {
 		try {
 			int length = in.readInt();
 			in.skipBytes(length);
+		} catch (IOException e) {
+		}
+	}
+	
+	static void IntArrayTag.skip(DataInputStream in) {
+		try {
+			int length = in.readInt();
+			in.skipBytes(length * 4);
 		} catch (IOException e) {
 		}
 	}

@@ -17,23 +17,24 @@
 package se.llbit.chunky.world;
 
 import java.awt.Color;
-import java.io.ByteArrayInputStream;
 import java.io.DataInputStream;
 import java.io.File;
-import java.io.FileInputStream;
 import java.io.FileNotFoundException;
 import java.io.IOException;
 import java.util.HashSet;
 import java.util.Map;
 import java.util.Set;
-import java.util.zip.GZIPInputStream;
 
 import javax.swing.JOptionPane;
 
 import se.llbit.chunky.main.RenderBuffer;
 import se.llbit.chunky.quadtree.Quadtree;
+import se.llbit.chunky.world.storage.RegionFileCache;
 import se.llbit.nbt.AnyTag;
+import se.llbit.nbt.ByteTag;
+import se.llbit.nbt.ListTag;
 import se.llbit.nbt.NamedTag;
+import se.llbit.nbt.SpecificTag;
 
 /**
  * This class represents a loaded or not-yet-loaded chunk in the world.
@@ -45,9 +46,13 @@ import se.llbit.nbt.NamedTag;
  */
 public class Chunk {
 	
+	private static final String LEVEL_HEIGHT_MAP = ".Level.HeightMap";
+	private static final String LEVEL_SECTIONS = ".Level.Sections";
 	public static final int X_MAX = 16;
 	public static final int Y_MAX = 256;
 	public static final int Z_MAX = 16;
+	private static final int SECTION_Y_MAX = 16;
+	private static final int SECTION_BYTES = X_MAX*SECTION_Y_MAX*Z_MAX;
 
 	public interface Renderer {
 		public void render(Chunk chunk, RenderBuffer rbuff, int cx, int cz);
@@ -71,17 +76,15 @@ public class Chunk {
 		}
 	};
 	
-	private ChunkPosition pos;
+	private ChunkPosition position;
 	private int loadedLayer = -1;
 	protected Layer layer = new Layer();
 	protected Layer surface = new Layer();
 	protected Layer caves = new Layer();
 	private boolean loadedStatic = false;
 
-	private byte[] chunkData = null;// chunk buffer
-	
 	public Chunk(ChunkPosition pos) {
-		this.pos = pos;
+		this.position = pos;
 	}
 	
 	protected void renderLayer(RenderBuffer rbuff, int cx, int cz) {
@@ -94,26 +97,6 @@ public class Chunk {
 
 	protected void renderCaves(RenderBuffer rbuff, int cx, int cz) {
 		caves.render(rbuff, cx, cz);
-	}
-
-	public synchronized void readLayer(File dataDirectory) {
-		try {
-			File file = getChunkFile(dataDirectory);
-			DataInputStream in = new DataInputStream(new FileInputStream(file));
-			chunkData = new byte[(int)file.length()];
-			in.readFully(chunkData);
-			in.close();
-		} catch (FileNotFoundException e) {
-			layer = Layer.corruptLayer;
-			surface = Layer.corruptLayer;
-			caves = Layer.corruptLayer;
-		} catch (IOException e) {
-			layer = Layer.corruptLayer;
-			surface = Layer.corruptLayer;
-			caves = Layer.corruptLayer;
-		} finally {
-			
-		}
 	}
 	
 	public synchronized int getLoadedLayer() {
@@ -135,12 +118,13 @@ public class Chunk {
 	}
 
 	public void getBlockInfo(int x, int z, int y, File dataDirectory) {
+		//TODO
+		/*
 		if (layer == Layer.corruptLayer)
 			JOptionPane.showMessageDialog(null, "Chunk not loaded.");
 			
 		try {
-			DataInputStream in = new DataInputStream(new GZIPInputStream(
-					new FileInputStream(getChunkFile(dataDirectory))));
+			DataInputStream in = getDataInputStream(dataDirectory);
 			AnyTag tag = NamedTag.read(in);
 			in.close();
 			Object blockObj = tag.unpack().get("Level").get("Blocks").payload();
@@ -179,17 +163,21 @@ public class Chunk {
 				surface = Layer.corruptLayer;
 				caves = Layer.corruptLayer;
 			}
-		}
+		}*/
 		
 	}
 
+	private DataInputStream getDataInputStream(File dataDirectory) {
+		return RegionFileCache.getChunkDataInputStream(dataDirectory, position.x, position.z);
+	}
+
 	public synchronized void delete(File dataDirectory) {
-		if (getChunkFile(dataDirectory).delete())
-			flushAll();
+		// TODO
+		System.err.println("chunk deletion is not currently implemented");
 	}
 
 	public ChunkPosition getPosition() {
-		return pos;
+		return position;
 	}
 
 	public void renderHighlight(RenderBuffer rbuff, int cx, int cz,
@@ -197,40 +185,53 @@ public class Chunk {
 		layer.renderHighlight(rbuff, cx, cz, hlBlock, highlight);
 	}
 
-	public synchronized void parse(int dim, int y, Quadtree quadtree) {
+	public synchronized void parse(File dataDirectory, int dim, int y, Quadtree quadtree) {
 		boolean ls;
-		if (chunkData == null)
-			return;
 		if (layer == Layer.corruptLayer)
 			return;
 		ls = loadedStatic;
 		loadedStatic = true;
 		
 		try {
+			DataInputStream in = getDataInputStream(dataDirectory);
+			if (in == null) {
+				layer = Layer.corruptLayer;
+				return;
+			}
+			
 			Set<String> request = new HashSet<String>();
-			request.add(".Level.Blocks");
-			if (!ls) request.add(".Level.HeightMap");
-			DataInputStream in = new DataInputStream(new GZIPInputStream(new ByteArrayInputStream(chunkData)));
+			request.add(LEVEL_SECTIONS);
+			if (!ls)
+				request.add(LEVEL_HEIGHT_MAP);
+			
 			Map<String, AnyTag> result = NamedTag.quickParse(in, request);
 			in.close();
 			
-			AnyTag levelBlocks = result.get(".Level.Blocks"); 
-			if (levelBlocks.isByteArray(X_MAX*Y_MAX*Z_MAX)) {
+			AnyTag sections = result.get(LEVEL_SECTIONS); 
+			if (sections.isList()) {
+				byte[] chunkData = new byte[X_MAX * Y_MAX * Z_MAX];
 				
-				byte[] blocks = levelBlocks.byteArray();
-				
-				layer = Layer.loadLayer(blocks, y); 
-				loadedLayer = y;
-
-				AnyTag levelHeightMap = result.get(".Level.HeightMap");
-				if (levelHeightMap != null && levelHeightMap.isByteArray(16*16)) {
-					
-						byte[] heightmap = levelHeightMap.byteArray();
-						surface = Layer.loadSurface(dim, blocks);
-						caves = Layer.loadCaves(blocks, heightmap);
-						Layer.loadHeightmap(quadtree, pos, blocks, heightmap);
+				for (SpecificTag section : ((ListTag) sections).getItemList()) {
+					AnyTag yTag = section.get("Y");
+					AnyTag blocks = section.get("Blocks");
+					int yOffset = yTag.byteValue() & 0xFF;
+					if (blocks.isByteArray(SECTION_BYTES)) {
+						System.arraycopy(blocks.byteArray(), 0, chunkData, SECTION_BYTES*yOffset, SECTION_BYTES);
+					}
 				}
 				
+				layer = Layer.loadLayer(chunkData, y); 
+				loadedLayer = y;
+				
+				AnyTag levelHeightMap = result.get(LEVEL_HEIGHT_MAP);
+				if (levelHeightMap != null && levelHeightMap.isIntArray(X_MAX*Z_MAX)) {
+					
+						int[] heightmap = levelHeightMap.intArray();
+						surface = Layer.loadSurface(dim, chunkData);
+						caves = Layer.loadCaves(chunkData, heightmap);
+						Layer.loadHeightmap(quadtree, position, chunkData, heightmap);
+				}
+
 			} else {
 				layer = Layer.corruptLayer;
 				surface = Layer.corruptLayer;
@@ -247,17 +248,5 @@ public class Chunk {
 			surface = Layer.corruptLayer;
 			caves = Layer.corruptLayer;
 		}
-	}
-
-	private File getChunkFile(File dataDirectory) {
-		return new File(dataDirectory, pos.getPosPathPart());
-	}
-
-	public synchronized void flushBuffer() {
-		chunkData = null;
-	}
-
-	public synchronized boolean isBuffered() {
-		return chunkData != null;
 	}
 }

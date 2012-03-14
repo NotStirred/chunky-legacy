@@ -37,7 +37,6 @@ public class ChunkReader extends Thread {
 		try {
 			while (!isInterrupted()) {
 				Chunk next = world.getNextFromReadQueue();
-				next.readLayer(world.getDataDirectory());
 				world.addToParseQueue(next);
 				world.addBuffered(next);
 			}

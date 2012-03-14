@@ -1,4 +1,4 @@
-/* Copyright (c) 2010 Jesper Öqvist <jesper@llbit.se>
+/* Copyright (c) 2010-2012 Jesper Öqvist <jesper@llbit.se>
  *
  * This file is part of Chunky.
  *
@@ -50,35 +50,14 @@ public class ChunkPosition {
 	public int hashCode() {
 		return new Integer(x+z).hashCode();
 	}
-
-	/**
-	 * Calculate the position-dependent part of a chunk's filename.
-	 * 
-	 * @return the position part of the filename for a chunk with the
-	 * 		same coordinates this chunk position describes
-	 */
-	public String getPosPathPart() {
-		
-		return Base36.encode(mod64(x))+sep+
-			Base36.encode(mod64(z))+sep+"c."+
-			Base36.encode(x)+"."+Base36.encode(z)+".dat";
-	}
 	
-	/**
-	 * 
-	 * @param x
-	 * @return x modulo 64 (positive)
-	 */
-	private static final int mod64(int x) {
-		x %= 64;
-		x += 64;
-		x %= 64;
-		return x;
-	}
-
 	@Override
 	public String toString() {
 		return "["+x+", "+z+"]";
+	}
+
+	public RegionPosition regionPosition() {
+		return new RegionPosition(x / 32, z / 32);
 	}
 	
 }

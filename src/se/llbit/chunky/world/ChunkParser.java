@@ -1,4 +1,4 @@
-/* Copyright (c) 2010 Jesper Öqvist <jesper@llbit.se>
+/* Copyright (c) 2010-2012 Jesper Öqvist <jesper@llbit.se>
  *
  * This file is part of Chunky.
  *
@@ -43,7 +43,7 @@ public class ChunkParser extends Thread {
 		try {
 			while (!isInterrupted()) {
 				Chunk chunk = world.getNextFromParseQueue();
-				chunk.parse(dimension, world.getCurrentLayer(), quadtree);
+				chunk.parse(world.getDataDirectory(), dimension, world.getCurrentLayer(), quadtree);
 				world.setUpdated(chunk.getPosition());
 			}
 		} catch (InterruptedException e) {
