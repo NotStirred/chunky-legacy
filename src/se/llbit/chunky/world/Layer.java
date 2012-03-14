@@ -178,10 +178,10 @@ public class Layer {
 						continue;
 					
 					byte block = blocks[x * 16 + z];
-					if (block == Block.air.getBlockID())
+					if (block == Block.AIR.getBlockID())
 						continue;
 					
-					rbuff.setRGB(xp, yp, Block.idtbl[block & 0xFF].getAvgRGB());
+					rbuff.setRGB(xp, yp, Block.values()[block & 0xFF].getAvgRGB());
 				}
 			}
 		} else if (scale < 12) {
@@ -204,7 +204,7 @@ public class Layer {
 						break;
 
 					byte block = blocks[x * 16 + z];
-					if (block == Block.air.getBlockID())
+					if (block == Block.AIR.getBlockID())
 						continue;
 					
 					if (xp0 < 0)
@@ -216,7 +216,7 @@ public class Layer {
 					if (yp1 > height)
 						yp1 = height;
 					
-					g.setColor(Block.idtbl[block & 0xFF].getAvgColor());
+					g.setColor(Block.values()[block & 0xFF].getAvgColor());
 					g.fillRect(xp0, yp0, xp1 - xp0, yp1 - yp0);
 				}
 			}
@@ -240,10 +240,10 @@ public class Layer {
 						break;
 
 					byte block = blocks[x * 16 + z];
-					if (block == Block.air.getBlockID())
+					if (block == Block.AIR.getBlockID())
 						continue;
 					
-					g.drawImage(Block.idtbl[block & 0xFF].getTexture(),
+					g.drawImage(Block.values()[block & 0xFF].getTexture(),
 							xp0, yp0, xp1, yp1,
 							0, 0, 16, 16, null);
 				}
@@ -331,18 +331,18 @@ public class Layer {
 				if (dim == 0) {
 					for (; y > 0; --y) {
 						byte block = blocksArray[chunkIndex(x, y, z)];
-						if (Block.air.getBlockID() != (0xFF & block))
+						if (Block.AIR.getBlockID() != (0xFF & block))
 							break;
 					}
 				} else {
 					for (; y > 1; --y) {
 						byte block = blocksArray[chunkIndex(x, y, z)];
-						if ((0xFF & block) == Block.air.getBlockID())
+						if ((0xFF & block) == Block.AIR.getBlockID())
 							break;
 					}
 					for (; y > 1; --y) {
 						byte block = blocksArray[chunkIndex(x, y, z)];
-						if ((0xFF & block) != Block.air.getBlockID())
+						if ((0xFF & block) != Block.AIR.getBlockID())
 							break;
 					}
 				}
@@ -362,7 +362,7 @@ public class Layer {
 							depth += 1;
 						}
 						float fade = Math.max(0, 1.f - depth/32.f);
-						Color waterColor = Block.water.getAvgColor();
+						Color waterColor = Block.WATER.getAvgColor();
 						float[] data = new float[4];
 						waterColor.getComponents(data);
 						ra = ra + (1-aa) * data[0] * fade;
@@ -371,7 +371,7 @@ public class Layer {
 						aa = Math.min(1.f, aa + fade);
 					} else {
 						// blend this block's color with the current color buffer
-						Color color = Block.idtbl[block & 0xFF].getAvgTopColor();
+						Color color = Block.values()[block & 0xFF].getAvgTopColor();
 						float[] data = new float[4];
 						color.getComponents(data);
 						ra = ra + (1-aa) * data[0] * data[3];
@@ -379,14 +379,14 @@ public class Layer {
 						ba = ba + (1-aa) * data[2] * data[3];
 						aa = Math.min(1.f, aa + data[3]);
 						
-						if ((0xFF & block) == Block.grass.getBlockID() && y > 64) {
+						if ((0xFF & block) == Block.GRASS.getBlockID() && y > 64) {
 							float fade = (y-64) / 84.f;
 							ra = (1-fade)*ra + fade;
 							ga = (1-fade)*ga + fade;
 							ba = (1-fade)*ba + fade;
 						}
 						
-						if (Block.idtbl[0xFF & block].isSolid())
+						if (Block.values()[0xFF & block].isSolid())
 							break;
 					}
 				}
@@ -418,9 +418,9 @@ public class Layer {
 				// find ground level
 				for (; y > 1; --y) {
 					byte block = blocksArray[chunkIndex(x, y, z)];
-					if (block != Block.air.getBlockID()
-							&& block != Block.leaves.getBlockID()
-							&& block != Block.wood.getBlockID())
+					if (block != Block.AIR.getBlockID()
+							&& block != Block.LEAVES.getBlockID()
+							&& block != Block.WOOD.getBlockID())
 						break;
 				}
 				

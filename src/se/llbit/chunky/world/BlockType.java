@@ -16,6 +16,9 @@
  */
 package se.llbit.chunky.world;
 
+import java.util.HashSet;
+import java.util.Set;
+
 /**
  * Block types. Would be nice to have block classes too.
  * 
@@ -30,40 +33,44 @@ public abstract class BlockType {
 	 * Any block a mob can spawn on. 
 	 */
 	public static final BlockType unoccupiedBlock = new BlockType() {
+		Set<Integer> set = new HashSet<Integer>();
+		{
+			set.add(Block.AIR.getBlockID());
+			set.add(Block.SAPLING.getBlockID());
+			set.add(Block.YELLOWFLOWER.getBlockID());
+			set.add(Block.REDROSE.getBlockID());
+			set.add(Block.BROWNMUSHROOM.getBlockID());
+			set.add(Block.REDMUSHROOM.getBlockID());
+			set.add(Block.TORCH.getBlockID());
+			set.add(Block.FIRE.getBlockID());
+			set.add(Block.REDSTONEWIRE.getBlockID());
+			set.add(Block.CROPS.getBlockID());
+			set.add(Block.SIGNPOST.getBlockID());
+			set.add(Block.WOODENDOOR.getBlockID());
+			set.add(Block.LADDER.getBlockID());
+			set.add(Block.MINECARTTRACKS.getBlockID());
+			set.add(Block.WALLSIGN.getBlockID());
+			set.add(Block.STONEBUTTON.getBlockID());
+			set.add(Block.LEVER.getBlockID());
+			set.add(Block.STONEPRESSUREPLATE.getBlockID());
+			set.add(Block.IRONDOOR.getBlockID());
+			set.add(Block.WOODENPRESSUREPLATE.getBlockID());
+			set.add(Block.WOODENDOOR.getBlockID());
+			set.add(Block.REDSTONETORCHOFF.getBlockID());
+			set.add(Block.REDSTONETORCHON.getBlockID());
+			set.add(Block.SNOW.getBlockID());
+			set.add(Block.SUGARCANE.getBlockID());
+		}
 		@Override
 		public boolean contains(byte id) {
-			return id == Block.air.getBlockID()
-				|| id == Block.sapling.getBlockID()
-				|| id == Block.yellowFlower.getBlockID()
-				|| id == Block.redRose.getBlockID()
-				|| id == Block.brownMushroom.getBlockID()
-				|| id == Block.redMushroom.getBlockID()
-				|| id == Block.torch.getBlockID()
-				|| id == Block.fire.getBlockID()
-				|| id == Block.redstoneWire.getBlockID()
-				|| id == Block.crops.getBlockID()
-				|| id == Block.signPost.getBlockID()
-				|| id == Block.woodenDoor.getBlockID()
-				|| id == Block.ladder.getBlockID()
-				|| id == Block.minecartTracks.getBlockID()
-				|| id == Block.wallSign.getBlockID()
-				|| id == Block.stoneButton.getBlockID()
-				|| id == Block.lever.getBlockID()
-				|| id == Block.stonePressurePlate.getBlockID()
-				|| id == Block.ironDoor.getBlockID()
-				|| id == Block.woodenPressurePlate.getBlockID()
-				|| id == Block.woodenDoor.getBlockID()
-				|| id == Block.redstoneTorchOff.getBlockID()
-				|| id == Block.redstoneTorchOn.getBlockID()
-				|| id == Block.snow.getBlockID()
-				|| id == Block.sugarCane.getBlockID();
+			return set.contains(id);
 		}
 	};
 	
 	public static final BlockType surfaceBlock = new BlockType() {
 		@Override
 		public boolean contains(byte id) {
-			return id != Block.air.getBlockID();
+			return id != Block.AIR.getBlockID();
 		}
 	};
 	
@@ -73,46 +80,50 @@ public abstract class BlockType {
 	 * pumpkins among other decorational blocks.
 	 */
 	public static final BlockType terrainBlock = new BlockType() {
+		Set<Integer> set = new HashSet<Integer>();
+		{
+			set.add(Block.STONE.getBlockID());
+			set.add(Block.GRASS.getBlockID());
+			set.add(Block.DIRT.getBlockID());
+			set.add(Block.COBBLESTONE.getBlockID());
+			set.add(Block.WOODENPLANKS.getBlockID());
+			set.add(Block.BEDROCK.getBlockID());
+			set.add(Block.SAND.getBlockID());
+			set.add(Block.GRAVEL.getBlockID());
+			set.add(Block.GOLDORE.getBlockID());
+			set.add(Block.GOLDBLOCK.getBlockID());
+			set.add(Block.IRONORE.getBlockID());
+			set.add(Block.IRONBLOCK.getBlockID());
+			set.add(Block.COALORE.getBlockID());
+			set.add(Block.SANDSTONE.getBlockID());
+			set.add(Block.WOOL.getBlockID());
+			set.add(Block.DOUBLESTONESLAB.getBlockID());
+			set.add(Block.STONESLAB.getBlockID());
+			set.add(Block.BRICKS.getBlockID());
+			set.add(Block.BOOKSHELF.getBlockID());
+			set.add(Block.GRASS.getBlockID());
+			set.add(Block.MOSSSTONE.getBlockID());
+			set.add(Block.OBSIDIAN.getBlockID());
+			set.add(Block.WOODENSTAIRS.getBlockID());
+			set.add(Block.CHEST.getBlockID());
+			set.add(Block.DIAMONDORE.getBlockID());
+			set.add(Block.DIAMONDBLOCK.getBlockID());
+			set.add(Block.WORKBENCH.getBlockID());
+			set.add(Block.SOIL.getBlockID());
+			set.add(Block.FURNACE.getBlockID());
+			set.add(Block.BURNINGFURNACE.getBlockID());
+			set.add(Block.STONESTAIRS.getBlockID());
+			set.add(Block.REDSTONEORE.getBlockID());
+			set.add(Block.GLOWINGREDSTONEORE.getBlockID());
+			set.add(Block.CLAY.getBlockID());
+			set.add(Block.JUKEBOX.getBlockID());
+			set.add(Block.NETHERRACK.getBlockID());
+			set.add(Block.SOULSAND.getBlockID());
+			set.add(Block.GLOWSTONE.getBlockID());
+		}
 		@Override
 		public boolean contains(byte id) {
-			return id == Block.stone.getBlockID()
-				|| id == Block.grass.getBlockID()
-				|| id == Block.dirt.getBlockID()
-				|| id == Block.cobblestone.getBlockID()
-				|| id == Block.woodenPlanks.getBlockID()
-				|| id == Block.bedrock.getBlockID()
-				|| id == Block.sand.getBlockID()
-				|| id == Block.gravel.getBlockID()
-				|| id == Block.goldOre.getBlockID()
-				|| id == Block.goldBlock.getBlockID()
-				|| id == Block.ironOre.getBlockID()
-				|| id == Block.ironBlock.getBlockID()
-				|| id == Block.coalOre.getBlockID()
-				|| id == Block.sandstone.getBlockID()
-				|| id == Block.wool.getBlockID()
-				|| id == Block.doubleStoneSlab.getBlockID()
-				|| id == Block.stoneSlab.getBlockID()
-				|| id == Block.bricks.getBlockID()
-				|| id == Block.bookshelf.getBlockID()
-				|| id == Block.grass.getBlockID()
-				|| id == Block.mossStone.getBlockID()
-				|| id == Block.obsidian.getBlockID()
-				|| id == Block.woodenStairs.getBlockID()
-				|| id == Block.chest.getBlockID()
-				|| id == Block.diamondOre.getBlockID()
-				|| id == Block.diamondBlock.getBlockID()
-				|| id == Block.workbench.getBlockID()
-				|| id == Block.soil.getBlockID()
-				|| id == Block.furnace.getBlockID()
-				|| id == Block.burningFurnace.getBlockID()
-				|| id == Block.stoneStairs.getBlockID()
-				|| id == Block.redstoneOre.getBlockID()
-				|| id == Block.glowingRedstoneOre.getBlockID()
-				|| id == Block.clay.getBlockID()
-				|| id == Block.jukebox.getBlockID()
-				|| id == Block.netherrack.getBlockID()
-				|| id == Block.soulSand.getBlockID()
-				|| id == Block.glowstone.getBlockID();
+			return set.contains(id);
 		}
 	};
 	
@@ -121,60 +132,64 @@ public abstract class BlockType {
  	 * (top-to-bottom).
  	 */
 	public static final BlockType solidBlock = new BlockType() {
+		Set<Integer> set = new HashSet<Integer>();
+		{
+			set.add(Block.STONE.getBlockID());
+			set.add(Block.GRASS.getBlockID());
+			set.add(Block.DIRT.getBlockID());
+			set.add(Block.COBBLESTONE.getBlockID());
+			set.add(Block.WOODENPLANKS.getBlockID());
+			set.add(Block.WOOD.getBlockID());
+			set.add(Block.BEDROCK.getBlockID());
+			set.add(Block.SAND.getBlockID());
+			set.add(Block.SANDSTONE.getBlockID());
+			set.add(Block.GRAVEL.getBlockID());
+			set.add(Block.GOLDORE.getBlockID());
+			set.add(Block.GOLDBLOCK.getBlockID());
+			set.add(Block.IRONORE.getBlockID());
+			set.add(Block.IRONBLOCK.getBlockID());
+			set.add(Block.COALORE.getBlockID());
+			set.add(Block.WOOL.getBlockID());
+			set.add(Block.DOUBLESTONESLAB.getBlockID());
+			set.add(Block.STONESLAB.getBlockID());
+			set.add(Block.BRICKS.getBlockID());
+			set.add(Block.TNT.getBlockID());
+			set.add(Block.BOOKSHELF.getBlockID());
+			set.add(Block.MOSSSTONE.getBlockID());
+			set.add(Block.OBSIDIAN.getBlockID());
+			set.add(Block.WOODENSTAIRS.getBlockID());
+			set.add(Block.CHEST.getBlockID());
+			set.add(Block.DIAMONDORE.getBlockID());
+			set.add(Block.DIAMONDBLOCK.getBlockID());
+			set.add(Block.WORKBENCH.getBlockID());
+			set.add(Block.SOIL.getBlockID());
+			set.add(Block.FURNACE.getBlockID());
+			set.add(Block.BURNINGFURNACE.getBlockID());
+			set.add(Block.STONESTAIRS.getBlockID());
+			set.add(Block.REDSTONEORE.getBlockID());
+			set.add(Block.GLOWINGREDSTONEORE.getBlockID());
+			set.add(Block.SNOW.getBlockID());
+			set.add(Block.SNOWBLOCK.getBlockID());
+			set.add(Block.CACTUS.getBlockID());
+			set.add(Block.CLAY.getBlockID());
+			set.add(Block.JUKEBOX.getBlockID());
+			set.add(Block.PUMPKIN.getBlockID());
+			set.add(Block.NETHERRACK.getBlockID());
+			set.add(Block.SOULSAND.getBlockID());
+			set.add(Block.GLOWSTONE.getBlockID());
+			set.add(Block.JACKOLANTERN.getBlockID());
+		}
 		@Override
 		public boolean contains(byte id) {
-			return id == Block.stone.getBlockID()
-				|| id == Block.grass.getBlockID()
-				|| id == Block.dirt.getBlockID()
-				|| id == Block.cobblestone.getBlockID()
-				|| id == Block.woodenPlanks.getBlockID()
-				|| id == Block.wood.getBlockID()
-				|| id == Block.bedrock.getBlockID()
-				|| id == Block.sand.getBlockID()
-				|| id == Block.sandstone.getBlockID()
-				|| id == Block.gravel.getBlockID()
-				|| id == Block.goldOre.getBlockID()
-				|| id == Block.goldBlock.getBlockID()
-				|| id == Block.ironOre.getBlockID()
-				|| id == Block.ironBlock.getBlockID()
-				|| id == Block.coalOre.getBlockID()
-				|| id == Block.wool.getBlockID()
-				|| id == Block.doubleStoneSlab.getBlockID()
-				|| id == Block.stoneSlab.getBlockID()
-				|| id == Block.bricks.getBlockID()
-				|| id == Block.tnt.getBlockID()
-				|| id == Block.bookshelf.getBlockID()
-				|| id == Block.mossStone.getBlockID()
-				|| id == Block.obsidian.getBlockID()
-				|| id == Block.woodenStairs.getBlockID()
-				|| id == Block.chest.getBlockID()
-				|| id == Block.diamondOre.getBlockID()
-				|| id == Block.diamondBlock.getBlockID()
-				|| id == Block.workbench.getBlockID()
-				|| id == Block.soil.getBlockID()
-				|| id == Block.furnace.getBlockID()
-				|| id == Block.burningFurnace.getBlockID()
-				|| id == Block.stoneStairs.getBlockID()
-				|| id == Block.redstoneOre.getBlockID()
-				|| id == Block.glowingRedstoneOre.getBlockID()
-				|| id == Block.snow.getBlockID()
-				|| id == Block.snowBlock.getBlockID()
-				|| id == Block.cactus.getBlockID()
-				|| id == Block.clay.getBlockID()
-				|| id == Block.jukebox.getBlockID()
-				|| id == Block.pumpkin.getBlockID()
-				|| id == Block.netherrack.getBlockID()
-				|| id == Block.soulSand.getBlockID()
-				|| id == Block.glowstone.getBlockID()
-				|| id == Block.jackOLantern.getBlockID();
+			return set.contains(id);
 		}
 	};
 	
 	public static final BlockType water = new BlockType() {
 		@Override
 		public boolean contains(byte id) {
-			return id == Block.water.getBlockID()
-				|| id == Block.stationaryWater.getBlockID();
+			return id == Block.WATER.getBlockID()
+				|| id == Block.STATIONARYWATER.getBlockID();
 		}
 	};
 }

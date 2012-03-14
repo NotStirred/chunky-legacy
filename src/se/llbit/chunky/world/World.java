@@ -79,7 +79,7 @@ public class World {
 	private boolean topoOverlay;
 	private Image transparentFace;
 	private boolean highlightEnabled;
-	private Block hlBlock = Block.diamondOre;
+	private Block hlBlock = Block.DIAMONDORE;
 	private Color hlColor = Color.red;
 	private WorldScanner worldScanner;
 	private ChunkParser chunkParser;
