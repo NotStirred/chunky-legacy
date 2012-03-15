@@ -334,16 +334,16 @@ public class World {
 	}
 
 	public synchronized void dispose() {
-	if (worldScanner != null)
-		worldScanner.interrupt();
-	worldScanner = null;
-	
-	if (chunkParser != null)
-		chunkParser.interrupt();
-	chunkParser = null;
-	
-	regionMap.clear();
-	chunkMap.clear();
+    	if (worldScanner != null)
+    		worldScanner.interrupt();
+    	worldScanner = null;
+    	
+    	if (chunkParser != null)
+    		chunkParser.interrupt();
+    	chunkParser = null;
+    	
+    	regionMap.clear();
+    	chunkMap.clear();
 	}
 	
 	/**
@@ -359,52 +359,52 @@ public class World {
 	private void exportChunksToZip(File file, Set<ChunkPosition> chunks,
 		ProgressPanel progress) throws IOException {
 	
-	// TODO
-	System.err.println("Error: zip export not implemented");
-	/*try {
-		int work = 0;
-		progress.setJob("Zip Export", chunks.size());
-		
-		// TODO: handle nether chunks
-		FileOutputStream out = new FileOutputStream(file);
-		ZipOutputStream zout = new ZipOutputStream(out);
-		File levelDat = new File(worldDirectory, "level.dat");
-		DataInputStream in = new DataInputStream(new FileInputStream(levelDat));
-		long size = levelDat.length();
-		byte[] data = new byte[(int) size];
-		in.readFully(data);
-		in.close();
-		ZipEntry entry = new ZipEntry(worldDirectory.getName()+"/"+"level.dat");
-		entry.setMethod(ZipEntry.STORED);
-		entry.setCompressedSize(size);
-		CRC32 crc = new CRC32();
-		crc.update(data);
-		entry.setCrc(crc.getValue());
-		zout.putNextEntry(entry);
-		zout.write(data);
-		zout.closeEntry();
-		for (ChunkPosition pos: chunks) {
-		File dat = new File(worldDirectory, pos.getPosPathPart());
-		size = dat.length();
-		DataInputStream indat = new DataInputStream(new FileInputStream(dat));
-		data = new byte[(int) size];
-		indat.readFully(data);
-		indat.close();
-		entry = new ZipEntry(worldDirectory.getName()+"/"+pos.getPosPathPart());
-		entry.setMethod(ZipEntry.STORED);
-		entry.setCompressedSize(size);
-		crc = new CRC32();
-		crc.update(data);
-		entry.setCrc(crc.getValue());
-		zout.putNextEntry(entry);
-		zout.write(data);
-		zout.closeEntry();
-		progress.setValue(++work);
-		}
-		zout.close();
-	} finally {
-		progress.finishJob();
-	}*/
+    	// TODO
+    	System.err.println("Error: zip export not implemented");
+    	/*try {
+    		int work = 0;
+    		progress.setJob("Zip Export", chunks.size());
+    		
+    		// TODO: handle nether chunks
+    		FileOutputStream out = new FileOutputStream(file);
+    		ZipOutputStream zout = new ZipOutputStream(out);
+    		File levelDat = new File(worldDirectory, "level.dat");
+    		DataInputStream in = new DataInputStream(new FileInputStream(levelDat));
+    		long size = levelDat.length();
+    		byte[] data = new byte[(int) size];
+    		in.readFully(data);
+    		in.close();
+    		ZipEntry entry = new ZipEntry(worldDirectory.getName()+"/"+"level.dat");
+    		entry.setMethod(ZipEntry.STORED);
+    		entry.setCompressedSize(size);
+    		CRC32 crc = new CRC32();
+    		crc.update(data);
+    		entry.setCrc(crc.getValue());
+    		zout.putNextEntry(entry);
+    		zout.write(data);
+    		zout.closeEntry();
+    		for (ChunkPosition pos: chunks) {
+    		File dat = new File(worldDirectory, pos.getPosPathPart());
+    		size = dat.length();
+    		DataInputStream indat = new DataInputStream(new FileInputStream(dat));
+    		data = new byte[(int) size];
+    		indat.readFully(data);
+    		indat.close();
+    		entry = new ZipEntry(worldDirectory.getName()+"/"+pos.getPosPathPart());
+    		entry.setMethod(ZipEntry.STORED);
+    		entry.setCompressedSize(size);
+    		crc = new CRC32();
+    		crc.update(data);
+    		entry.setCrc(crc.getValue());
+    		zout.putNextEntry(entry);
+    		zout.write(data);
+    		zout.closeEntry();
+    		progress.setValue(++work);
+    		}
+    		zout.close();
+    	} finally {
+    		progress.finishJob();
+    	}*/
 	}
 	
 	/**
@@ -418,32 +418,32 @@ public class World {
 	 * @throws IOException 
 	 */
 	public void exportZip(File file, ProgressPanel progress) throws IOException {
-	/*if (!selected.isEmpty()) {
-		// Export all chunks
-		exportChunksToZip(file, selected, progress);
-	} else {
-		// Export selected chunks
-		exportChunksToZip(file, chunkMap.keySet(), progress);
-	}*/
+    	/*if (!selected.isEmpty()) {
+    		// Export all chunks
+    		exportChunksToZip(file, selected, progress);
+    	} else {
+    		// Export selected chunks
+    		exportChunksToZip(file, chunkMap.keySet(), progress);
+    	}*/
 	}
 
 	public Set<ChunkPosition> chunkPositions() {
-	return chunkMap.keySet();
+	    return chunkMap.keySet();
 	}
 
 	public boolean isNullWorld() {
-	return false;
+	    return false;
 	}
 
 	@Override
 	public String toString() {
-	return levelName  + " (" + worldDirectory.getName() + ")";
+	    return levelName  + " (" + worldDirectory.getName() + ")";
 	}
 
 	public synchronized Collection<ChunkPosition> updated() {
-	Collection<ChunkPosition> copy = new LinkedList(updated);
-	updated.clear();
-	return copy;
+    	Collection<ChunkPosition> copy = new LinkedList(updated);
+    	updated.clear();
+    	return copy;
 	}
 
 }
