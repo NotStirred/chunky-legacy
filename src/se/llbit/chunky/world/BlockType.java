@@ -27,7 +27,7 @@ import java.util.Set;
  */
 public abstract class BlockType {
 
-	public abstract boolean contains(byte id);
+	public abstract boolean contains(int id);
 	
 	/**
 	 * Any block a mob can spawn on. 
@@ -62,14 +62,14 @@ public abstract class BlockType {
 			set.add(Block.SUGARCANE.id);
 		}
 		@Override
-		public boolean contains(byte id) {
+		public boolean contains(int id) {
 			return set.contains(id);
 		}
 	};
 	
 	public static final BlockType surfaceBlock = new BlockType() {
 		@Override
-		public boolean contains(byte id) {
+		public boolean contains(int id) {
 			return id != Block.AIR.id;
 		}
 	};
@@ -122,7 +122,7 @@ public abstract class BlockType {
 			set.add(Block.GLOWSTONE.id);
 		}
 		@Override
-		public boolean contains(byte id) {
+		public boolean contains(int id) {
 			return set.contains(id);
 		}
 	};
@@ -180,14 +180,14 @@ public abstract class BlockType {
 			set.add(Block.JACKOLANTERN.id);
 		}
 		@Override
-		public boolean contains(byte id) {
+		public boolean contains(int id) {
 			return set.contains(id);
 		}
 	};
 	
 	public static final BlockType water = new BlockType() {
 		@Override
-		public boolean contains(byte id) {
+		public boolean contains(int id) {
 			return id == Block.WATER.id
 				|| id == Block.STATIONARYWATER.id;
 		}

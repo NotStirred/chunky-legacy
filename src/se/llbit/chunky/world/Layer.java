@@ -417,7 +417,7 @@ public class Layer {
 
 				// find ground level
 				for (; y > 1; --y) {
-					byte block = blocksArray[chunkIndex(x, y, z)];
+					int block = blocksArray[chunkIndex(x, y, z)] & 0xFF;
 					if (block != Block.AIR.id
 							&& block != Block.LEAVES.id
 							&& block != Block.WOOD.id)
@@ -427,10 +427,10 @@ public class Layer {
 				// find caves
 				int luftspalt = 0; 
 				for (; y > 1; --y) {
-					byte block = blocksArray[chunkIndex(x, y, z)];
+					int block = blocksArray[chunkIndex(x, y, z)] & 0xFF;
 					if (BlockType.unoccupiedBlock.contains(block)) {
 						y -= 1;
-						byte block1 = blocksArray[chunkIndex(x, y, z)];
+						int block1 = blocksArray[chunkIndex(x, y, z)] & 0xFF;
 						if (BlockType.unoccupiedBlock.contains(block1)) {
 							luftspalt++;
 							y -= 1;
