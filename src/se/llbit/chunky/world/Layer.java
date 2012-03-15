@@ -94,7 +94,7 @@ public class Layer {
 					if (xp >= width)
 						continue;
 					
-					if (hlBlock.getBlockID() == (0xFF & blocks[x * 16 + z])) {
+					if (hlBlock.id == (0xFF & blocks[x * 16 + z])) {
 						rbuff.setRGB(xp, yp, highlight.getRGB());
 					}
 				}
@@ -117,7 +117,7 @@ public class Layer {
 					if (xp1 < 0)
 						break;
 
-					if (hlBlock.getBlockID() == (0xFF & blocks[x * 16 + z])) {
+					if (hlBlock.id == (0xFF & blocks[x * 16 + z])) {
 						g.setColor(highlight);
 						g.fillRect(xp0, yp0, xp1 - xp0, yp1 - yp0);
 					}
@@ -178,7 +178,7 @@ public class Layer {
 						continue;
 					
 					byte block = blocks[x * 16 + z];
-					if (block == Block.AIR.getBlockID())
+					if (block == Block.AIR.id)
 						continue;
 					
 					rbuff.setRGB(xp, yp, Block.values()[block & 0xFF].getAvgRGB());
@@ -204,7 +204,7 @@ public class Layer {
 						break;
 
 					byte block = blocks[x * 16 + z];
-					if (block == Block.AIR.getBlockID())
+					if (block == Block.AIR.id)
 						continue;
 					
 					if (xp0 < 0)
@@ -240,7 +240,7 @@ public class Layer {
 						break;
 
 					byte block = blocks[x * 16 + z];
-					if (block == Block.AIR.getBlockID())
+					if (block == Block.AIR.id)
 						continue;
 					
 					g.drawImage(Block.values()[block & 0xFF].getTexture(),
@@ -331,18 +331,18 @@ public class Layer {
 				if (dim == 0) {
 					for (; y > 0; --y) {
 						byte block = blocksArray[chunkIndex(x, y, z)];
-						if (Block.AIR.getBlockID() != (0xFF & block))
+						if (Block.AIR.id != (0xFF & block))
 							break;
 					}
 				} else {
 					for (; y > 1; --y) {
 						byte block = blocksArray[chunkIndex(x, y, z)];
-						if ((0xFF & block) == Block.AIR.getBlockID())
+						if ((0xFF & block) == Block.AIR.id)
 							break;
 					}
 					for (; y > 1; --y) {
 						byte block = blocksArray[chunkIndex(x, y, z)];
-						if ((0xFF & block) != Block.AIR.getBlockID())
+						if ((0xFF & block) != Block.AIR.id)
 							break;
 					}
 				}
@@ -379,7 +379,7 @@ public class Layer {
 						ba = ba + (1-aa) * data[2] * data[3];
 						aa = Math.min(1.f, aa + data[3]);
 						
-						if ((0xFF & block) == Block.GRASS.getBlockID() && y > 64) {
+						if ((0xFF & block) == Block.GRASS.id && y > 64) {
 							float fade = (y-64) / 84.f;
 							ra = (1-fade)*ra + fade;
 							ga = (1-fade)*ga + fade;
@@ -418,9 +418,9 @@ public class Layer {
 				// find ground level
 				for (; y > 1; --y) {
 					byte block = blocksArray[chunkIndex(x, y, z)];
-					if (block != Block.AIR.getBlockID()
-							&& block != Block.LEAVES.getBlockID()
-							&& block != Block.WOOD.getBlockID())
+					if (block != Block.AIR.id
+							&& block != Block.LEAVES.id
+							&& block != Block.WOOD.id)
 						break;
 				}
 				

@@ -280,7 +280,7 @@ public enum Block {
 	UNKNOWN0xFE	(0xFE, "Unknown Block 0xFE", "unknown", false),
 	UNKNOWN0xFF	(0xFF, "Unknown Block 0xFF", "unknown", false);
 
-	private int id;
+	public int id;
 	private String name;
 	private String textureName;
 	private String topTextureName;
@@ -311,15 +311,6 @@ public enum Block {
 		this.avgTopRGB = avgTopColor.getRGB();
 	}
 
-	/**
- 	 * The block ID.
- 	 *
- 	 * @return Block ID
- 	 */
-	public int getBlockID() {
-		return id;
-	}
-	
 	/**
 	 * A block is non-solid if light can pass from
 	 * above the block, through it.
@@ -356,7 +347,7 @@ public enum Block {
 	 * @return
 	 */
 	public String getTopTextureName() {
-		return getTextureName();
+		return topTextureName;
 	}
 	
 	/**
