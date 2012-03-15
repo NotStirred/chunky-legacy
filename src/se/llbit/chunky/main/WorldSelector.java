@@ -75,7 +75,8 @@ public class WorldSelector extends JDialog implements ListSelectionListener {
 		  y = ((parentSize.height - mySize.height)/2) + topLeft.y;
 		else 
 		  y = topLeft.y;
-		 
+
+		setTitle("World Selector");
 		setLocation(x, y);
 		setVisible(true);
 		requestFocus();
