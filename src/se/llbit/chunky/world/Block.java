@@ -52,11 +52,11 @@ public enum Block {
 	BED			(0x1A, "Bed", "bed", false),
 	POWEREDRAIL	(0x1B, "Powered Rail", "powered-rail", false),
 	DETECTORRAIL(0x1C, "Detector Rail", "detector-rail", false),
-	STICKYPISTON(0x1D, "Sticky Piston", "sticky-piston", false),
+	STICKYPISTON(0x1D, "Sticky Piston", "sticky-piston", true),
 	COBWEB		(0x1E, "Cobweb", "cobweb", false),
 	TALLGRASS	(0x1F, "Tall Grass", "tall-grass", false),
 	DEADBUSH	(0x20, "Dead Bush", "dead-bush", false),
-	PISTON		(0x21, "Piston", "piston", false),
+	PISTON		(0x21, "Piston", "piston", true),
 	PISTONEXTENSION(0x22, "Piston Extension", "piston-extension", false),
 	WOOL		(0x23, "Wool", "wool", true),
 	MOVEDBYPISTON(0x24, "Block moved by Piston", "unknown", false),
@@ -67,7 +67,7 @@ public enum Block {
 	GOLDBLOCK	(0x29, "Gold Block", "gold-block", true),
 	IRONBLOCK	(0x2A, "Iron Block", "iron-block", true),
 	DOUBLESTONESLAB(0x2B, "Double Stone Slab", "double-stone-slab", true),
-	STONESLAB	(0x2C, "Stone Slab", "stone-slab", true),
+	STONESLAB	(0x2C, "Stone Slab", "stone-slab", false),
 	BRICKS		(0x2D, "Bricks", "bricks", true),
 	TNT			(0x2E, "TNT", "tnt", true),
 	BOOKSHELF	(0x2F, "Bookshelf", "bookshelf", true),
@@ -76,7 +76,7 @@ public enum Block {
 	TORCH		(0x32, "Torch", "torch", false),
 	FIRE		(0x33, "Fire", "fire", false),
 	MONSTERSPAWNER(0x34, "Monster Spawner", "spawner", false),
-	WOODENSTAIRS(0x35, "Wooden Stairs", "wooden-stairs", "wooden-planks", true),
+	WOODENSTAIRS(0x35, "Wooden Stairs", "wooden-stairs", "wooden-planks", false),
 	CHEST		(0x36, "Chest", "chest", true),
 	REDSTONEWIRE(0x37, "Redstone Wire", "redstone-wire-off-intersect", false),
 	DIAMONDORE	(0x38, "Diamond Ore", "diamond-ore", true),
@@ -90,7 +90,7 @@ public enum Block {
 	WOODENDOOR	(0x40, "Wooden Door", "wooden-door", false),
 	LADDER		(0x41, "Ladder", "ladder", false),
 	MINECARTTRACKS(0x42, "Minecart Tracks", "minecart-track", false),
-	STONESTAIRS	(0x43, "Stone Stairs", "stone-stairs", "stone", true),
+	STONESTAIRS	(0x43, "Stone Stairs", "stone-stairs", "stone", false),
 	WALLSIGN	(0x44, "Wall Sign", "wall-sign", false),
 	LEVER		(0x45, "Lever", "lever", false),
 	STONEPRESSUREPLATE(0x46, "Stone Pressure Plate", "stone-pressure-plate", false),
@@ -102,7 +102,7 @@ public enum Block {
 	REDSTONETORCHON(0x4C, "Redstone Torch (on)", "redstone-torch-on", false),
 	STONEBUTTON	(0x4D, "Stone Button", "stone-button", false),
 	SNOW		(0x4E, "Snow", "snow", true),
-	ICE			(0x4F, "Ice", "ice", true),// TODO: maybe solid = false?
+	ICE			(0x4F, "Ice", "ice", true),
 	SNOWBLOCK	(0x50, "Snow Block", "snow", true),
 	CACTUS		(0x51, "Cactus", "cactus", false),
 	CLAY		(0x52, "Clay", "clay", true),
@@ -118,24 +118,24 @@ public enum Block {
 	CAKE		(0x5C, "Cake Block", "cake", false),
 	REDSTONEREPEATEROFF(0x5D, "Redstone Repeater (off)", "redstone-repeater-off", false),
 	REDSTONEREPEATERON(0x5E, "Redstone Repeater (on)", "redstone-repeater-on", false),
-	LOCKEDCHEST	(0x5F, "Locked Chest", "locked-chest", false),
+	LOCKEDCHEST	(0x5F, "Locked Chest", "locked-chest", true),
 	TRAPDOOR	(0x60, "Trapdoor", "trapdoor", false),
-	HIDDENSILVERFISH(0x61, "Hidden Silverfish", "stone", false),
-	STONEBRICKS	(0x62, "Stone Bricks", "stone-bricks", false),
-	HUGEBROWNMUSHROOM	(0x63, "Huge Brown Mushroom", "huge-brown-mushroom", false),
-	HUGEREDMUSHROOM	(0x64, "Huge Red Mushroom", "huge-red-mushroom", false),
+	HIDDENSILVERFISH(0x61, "Hidden Silverfish", "stone", true),
+	STONEBRICKS	(0x62, "Stone Bricks", "stone-bricks", true),
+	HUGEBROWNMUSHROOM	(0x63, "Huge Brown Mushroom", "huge-brown-mushroom", true),
+	HUGEREDMUSHROOM	(0x64, "Huge Red Mushroom", "huge-red-mushroom", true),
 	IRONBARS	(0x65, "Iron Bars", "iron-bars", false),
 	GLASSPANE	(0x66, "Glass Pane", "glass-pane", false),
-	MELON		(0x67, "Melon", "melon", false),
+	MELON		(0x67, "Melon", "melon", true),
 	PUMPKINSTEM	(0x68, "Pumpkin Stem", "pumpkin-stem", false),
 	MELONSTEM	(0x69, "Melon Stem", "melon-stem", false),
 	VINES		(0x6A, "Vines", "vines", false),
 	FENCEGATE	(0x6B, "Fence Gate", "fence-gate", false),
 	BRICKSTAIRS	(0x6C, "Brick Stairs", "brick-stairs", false),
 	STONEBRICKSTAIRS(0x6D, "Stone Brick Stairs", "stone-brick-stairs", false),
-	MYCELIUM	(0x6E, "Mycelium", "mycelium", false),
+	MYCELIUM	(0x6E, "Mycelium", "mycelium", true),
 	LILYPAD		(0x6F, "Lily Pad", "lily-pad", false),
-	NETHERBRICK	(0x70, "Nether Brick", "nether-brick", false),
+	NETHERBRICK	(0x70, "Nether Brick", "nether-brick", true),
 	NETHERBRICKFENCE(0x71, "Nether Brick Fence", "nether-brick-fence", false),
 	NETHERBRICKSTAIRS(0x72, "Nether Brick Stairs", "nether-brick-stairs", false),
 	NETHERWART	(0x73, "Nether Wart", "nether-wart", false),
@@ -143,11 +143,11 @@ public enum Block {
 	BREWINGSTAND(0x75, "Brewing Stand", "brewing-stand", false),
 	CAULDRON	(0x76, "Cauldron", "cauldron", false),
 	ENDPORTAL	(0x77, "End Portal", "end-portal", false),
-	ENDPORTALFRAME(0x78, "End Portal Frame", "end-portal-frame", false),
-	ENDSTONE	(0x79, "End Stone", "end-stone", false),
+	ENDPORTALFRAME(0x78, "End Portal Frame", "end-portal-frame", true),
+	ENDSTONE	(0x79, "End Stone", "end-stone", true),
 	DRAGONEGG	(0x7A, "Dragon Egg", "dragon-egg", false),
-	REDSTONELAMPOFF(0x7B, "Redstone Lamp (off)", "redstone-lamp-off", false),
-	REDSTONELAMPON(0x7C, "Redstone Lamp (on)", "redstone-lamp-on", false),
+	REDSTONELAMPOFF(0x7B, "Redstone Lamp (off)", "redstone-lamp-off", true),
+	REDSTONELAMPON(0x7C, "Redstone Lamp (on)", "redstone-lamp-on", true),
 	UNKNOWN0x7D	(0x7D, "Unknown Block 0x7D", "unknown", false),
 	UNKNOWN0x7E	(0x7E, "Unknown Block 0x7E", "unknown", false),
 	UNKNOWN0x7F	(0x7F, "Unknown Block 0x7F", "unknown", false),
@@ -312,10 +312,10 @@ public enum Block {
 	}
 
 	/**
-	 * A block is non-solid if light can pass from
-	 * above the block, through it.
+	 * A block is solid if it occupies an entire one meter cube of space
+	 * and no light can pass through it.
 	 * 
-	 * @return
+	 * @return {@code true} if the block is solid
 	 */
 	public boolean isSolid() {
 		return solid;
