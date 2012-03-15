@@ -226,7 +226,7 @@ public class Chunk {
 						int[] heightmap = levelHeightMap.intArray();
 						surface = Layer.loadSurface(dim, chunkData);
 						caves = Layer.loadCaves(chunkData, heightmap);
-						Layer.loadHeightmap(quadtree, position, chunkData, heightmap);
+						Layer.updateHeightmap(quadtree, position, chunkData, heightmap);
 				}
 
 			} else {

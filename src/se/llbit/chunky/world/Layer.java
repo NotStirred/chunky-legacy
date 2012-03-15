@@ -458,22 +458,23 @@ public class Layer {
 	 * Load heightmap information from a chunk heightmap array
 	 * and insert into a quadtree.
 	 * 
-	 * @param quadtree
+	 * @param heightmap
 	 * @param pos
 	 * @param blocksArray
-	 * @param heightmap
+	 * @param chunkHeightmap
 	 */
-	public static void loadHeightmap(Quadtree quadtree, ChunkPosition pos, byte[] blocksArray, int[] heightmap) {
+	public static void updateHeightmap(Quadtree heightmap, ChunkPosition pos,
+	        byte[] blocksArray, int[] chunkHeightmap) {
 		for (int x = 0; x < 16; ++x) {
 			for (int z = 0; z < 16; ++z) {
-				int y = heightmap[z*16+x];
+				int y = chunkHeightmap[z*16+x];
 				y = Math.max(1, y-1);
 				for (; y > 1; --y) {
 					byte block = blocksArray[chunkIndex(x, y, z)];
 					if (BlockType.terrainBlock.contains(block))
 						break;
 				}
-				quadtree.set(y, pos.x*16+x, pos.z*16+z);
+				heightmap.set(y, pos.x*16+x, pos.z*16+z);
 			}
 		}
 	}
