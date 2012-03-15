@@ -40,9 +40,6 @@ public class WorldRenderer {
 	private Image face;
 	private Image clock;
 	public static Image load;
-	private static final int NULL_HEIGHT = 0x10000;// this is out of the range of the loaded height values
-	private Quadtree quadtree = new Quadtree(32, NULL_HEIGHT);
-	private Quadtree minimap = new Quadtree(32, 0);
 	private boolean topoOverlay;
 	private Image transparentFace;
 	private boolean highlightEnabled;
@@ -82,7 +79,7 @@ public class WorldRenderer {
 		for (int x = 0; x < width; x++, cz--) {
 			int cx = x0;
 			for (int y = 0; y < height; y++, cx++) {
-				if (minimap.get(cx, cz) == 1)
+				if (world.minimap().get(cx, cz) == 1)
 					rbuff.setRGB(x, y, 0xFF0000FF);
 			}
 		}
@@ -117,7 +114,7 @@ public class WorldRenderer {
 		}
 
 		if (topoOverlay)
-			renderTopography(rbuff, renderedChunks);
+			renderTopography(world, rbuff, renderedChunks);
 	}
 	
 	public void renderHUD(World world, Graphics g, RenderBuffer rbuff,
@@ -150,7 +147,7 @@ public class WorldRenderer {
 		}
 	}
 
-	private void renderTopography(RenderBuffer rbuff, List<ChunkPosition> renderedChunks) {
+	private void renderTopography(World world, RenderBuffer rbuff, List<ChunkPosition> renderedChunks) {
 		
 		int width = rbuff.getWidth();
 		int height = rbuff.getHeight();
@@ -159,6 +156,8 @@ public class WorldRenderer {
 		double z0 = rbuff.getZ0();
 		
 		Graphics g = rbuff.getGraphics();
+		
+		Quadtree heightmap = world.heightmap();
 		
 		if (scale == 1) {
 			int ix0 = (int) (16 * x0);
@@ -183,14 +182,14 @@ public class WorldRenderer {
 						if (xp0 < 0)
 							continue;
 						
-						int v = quadtree.get(cx*16 + x, cz*16 + z);
-						if (v == NULL_HEIGHT)
+						int v = heightmap.get(cx*16 + x, cz*16 + z);
+						if (v == Chunk.Y_MAX)
 							continue;
-						int v1 = quadtree.get(cx*16 + x + 1, cz*16 + z);
-						if (v1 == NULL_HEIGHT)
+						int v1 = heightmap.get(cx*16 + x + 1, cz*16 + z);
+						if (v1 == Chunk.Y_MAX)
 							continue;
-						int v2 = quadtree.get(cx*16 + x, cz*16 + z + 1);
-						if (v2 == NULL_HEIGHT)
+						int v2 = heightmap.get(cx*16 + x, cz*16 + z + 1);
+						if (v2 == Chunk.Y_MAX)
 							continue;
 						
 						if (v != v1 || v != v2) {
@@ -234,20 +233,20 @@ public class WorldRenderer {
 						if (xp1 < 0)
 							break;
 						
-						int v = quadtree.get(cx*16 + x, cz * 16+ z);
-						if (v == NULL_HEIGHT)
+						int v = heightmap.get(cx*16 + x, cz * 16+ z);
+						if (v == Chunk.Y_MAX)
 							continue;
 						
-						int v1 = quadtree.get(cx*16 + x + 1, cz * 16 + z);
-						int v2 = quadtree.get(cx*16 + x, cz * 16 + z + 1);
-						if (v1 != NULL_HEIGHT && v != v1) {
+						int v1 = heightmap.get(cx*16 + x + 1, cz * 16 + z);
+						int v2 = heightmap.get(cx*16 + x, cz * 16 + z + 1);
+						if (v1 != Chunk.Y_MAX && v != v1) {
 							int diff = Math.abs(v1-v);
 							diff = Math.min(255, 20+diff*6);
 							Color c = new Color(0, 0, 0, diff);
 							g.setColor(c);
 							g.drawLine(xp0, yp1, xp1, yp1);
 						}
-						if (v2 != NULL_HEIGHT && v != v2) {
+						if (v2 != Chunk.Y_MAX && v != v2) {
 							int diff = Math.abs(v2-v);
 							diff = Math.min(255, 20+diff*6);
 							Color c = new Color(0, 0, 0, diff);
@@ -357,10 +356,6 @@ public class WorldRenderer {
 			}
 			selected.clear();
 		}
-	}
-
-	public Quadtree quadtree() {
-		return quadtree;
 	}
 
 	public synchronized void setTopographicalOverlay(boolean value) {

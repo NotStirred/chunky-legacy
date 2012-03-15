@@ -446,4 +446,9 @@ public class World {
     	return copy;
 	}
 
+    public Quadtree minimap() {
+        // TODO concurrency!
+        return minimap;
+    }
+
 }
