@@ -331,6 +331,8 @@ public class Layer {
 		for (int x = 0; x < 16; ++x) {
 			for (int z = 0; z < 16; ++z) {
 				
+				boolean underwater = false;
+				
 				// find the topmost non-empty block
 				int y = Chunk.Y_MAX-1;
 				if (dim == 0) {
@@ -360,6 +362,7 @@ public class Layer {
 					byte block = blocksArray[chunkIndex(x, y, z)];
 					
 					if (BlockType.water.contains(block)) {
+						underwater = true;
 						int depth = 1;
 						for (; y >= 0; --y) {
 							if (!BlockType.water.contains(blocksArray[chunkIndex(x, y, z)]))
@@ -396,18 +399,22 @@ public class Layer {
 					}
 				}
 				
-				int ydiff = heightmap.get(cx + x - 1, cz + z)
-						+ heightmap.get(cx + x, cz + z - 1)
-						- 2 * heightmap.get(cx + x, cz + z);
-				float hscale = Math.max(0.5f, (45 - ydiff) / 45.f);
-				if (ydiff > 0) {
-					ra *= hscale;
-					ga *= hscale;
-					ba *= hscale;
-				} else if (ydiff < 0) {
-					ra = Math.min(1.f, ra / hscale);
-					ga = Math.min(1.f, ga / hscale);
-					ba = Math.min(1.f, ba / hscale);
+				if (!underwater) {
+					/*int ydiff = heightmap.get(cx + x - 1, cz + z)
+							+ heightmap.get(cx + x, cz + z - 1)
+							- 2 * heightmap.get(cx + x, cz + z);*/
+					int ydiff = 2 * (heightmap.get(cx + x - 1, cz + z)
+							- heightmap.get(cx + x, cz + z));
+					float hscale = Math.max(0.5f, (45 - ydiff) / 45.f);
+					if (ydiff > 0) {
+						ra *= hscale;
+						ga *= hscale;
+						ba *= hscale;
+					} else if (ydiff < 0) {
+						ra = Math.min(1.f, ra / hscale);
+						ga = Math.min(1.f, ga / hscale);
+						ba = Math.min(1.f, ba / hscale);
+					}
 				}
 				
 				surface[x*16+z] = new Color(ra, ga, ba, aa);
