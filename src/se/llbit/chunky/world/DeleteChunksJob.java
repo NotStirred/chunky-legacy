@@ -1,4 +1,4 @@
-/* Copyright (c) 2010 Jesper Öqvist <jesper@llbit.se>
+/* Copyright (c) 2010-2012 Jesper Öqvist <jesper@llbit.se>
  *
  * This file is part of Chunky.
  *
@@ -29,15 +29,16 @@ import se.llbit.chunky.main.ProgressPanel;
 public class DeleteChunksJob extends Thread {
 
 	private World world;
+	private Set<ChunkPosition> selected;
 	private ProgressPanel progress;
 
-	public DeleteChunksJob(World world, ProgressPanel progress) {
+	public DeleteChunksJob(World world, Set<ChunkPosition> selected, ProgressPanel progress) {
 		this.world = world;
+		this.selected = selected;
 		this.progress = progress;
 	}
 	
 	public void run() {
-		Set<ChunkPosition> selected = world.getSelection(); 
 		progress.setJob("Deleting chunks:", selected.size());
 		int ndeleted = 0;
 		for (ChunkPosition pos : selected) {

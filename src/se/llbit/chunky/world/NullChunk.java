@@ -23,6 +23,11 @@ import se.llbit.chunky.main.RenderBuffer;
 
 public class NullChunk extends Chunk {
 	
+	@Override
+	public boolean isNullChunk() {
+		return true;
+	}
+
 	public static NullChunk instance = new NullChunk();
 
 	private NullChunk() {

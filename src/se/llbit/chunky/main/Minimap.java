@@ -1,4 +1,4 @@
-/* Copyright (c) 2010 Jesper Öqvist <jesper@llbit.se>
+/* Copyright (c) 2010-2012 Jesper Öqvist <jesper@llbit.se>
  *
  * This file is part of Chunky.
  *
@@ -27,10 +27,11 @@ import java.awt.image.BufferStrategy;
 
 import se.llbit.chunky.world.ChunkView;
 import se.llbit.chunky.world.World;
+import se.llbit.chunky.world.WorldRenderer;
 
 @SuppressWarnings("serial")
 public class Minimap extends Canvas {
-	
+
 	private RenderBuffer rbuff = new RenderBuffer();
 	private BufferStrategy strategy;
 	private Font dirFont = new Font("Sans serif", Font.BOLD, 11);
@@ -67,7 +68,7 @@ public class Minimap extends Canvas {
 		strategy = getBufferStrategy();
 	}
 	
-	public void refresh(World w, double x0, double z0, ChunkView view) {
+	public void refresh(WorldRenderer renderer, World world, double x0, double z0, ChunkView view) {
 		int width = getWidth();
 		int height = getHeight();
 		Graphics g = strategy.getDrawGraphics();
@@ -79,8 +80,8 @@ public class Minimap extends Canvas {
 		double wx1 = x0+mh;
 		double wz0 = z0-mw;
 		double wz1 = z0+mw;
-		rbuff.setView(wx0, wz0, wx1, wz1, width, height, 1, null, w.getCurrentLayer());
-		w.renderMinimap(rbuff);
+		rbuff.setView(wx0, wz0, wx1, wz1, width, height, 1, null, renderer.getCurrentLayer());
+		renderer.renderMinimap(world, rbuff);
 		rbuff.renderBuffered(g);
 		
 		g.setColor(Color.orange);

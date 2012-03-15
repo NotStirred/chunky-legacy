@@ -249,4 +249,8 @@ public class Chunk {
 			caves = Layer.corruptLayer;
 		}
 	}
+	
+	public boolean isNullChunk() {
+	    return false;
+	}
 }

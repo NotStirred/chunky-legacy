@@ -33,6 +33,8 @@ import javax.swing.ListSelectionModel;
 import javax.swing.event.ListSelectionEvent;
 import javax.swing.event.ListSelectionListener;
 
+import se.llbit.chunky.world.World;
+
 /**
  * A world selection dialog box. It displays six buttons: one for loading each of the
  * five standard worlds in the Minecraft save directory and a sixth for loading a
@@ -43,10 +45,11 @@ import javax.swing.event.ListSelectionListener;
  */
 @SuppressWarnings("serial")
 public class WorldSelector extends JDialog implements ListSelectionListener {
-	
+
 	private Chunky chunky;
-	private DefaultListModel listModel;
-	private JList worldList;
+	private DefaultListModel<World> listModel;
+	private JList<World> worldList;
+
 	/** Creates new form WorldSelector 
 	 * @param chunky */
 	public WorldSelector(Chunky chunky) {
@@ -94,8 +97,8 @@ public class WorldSelector extends JDialog implements ListSelectionListener {
 		setDefaultCloseOperation(javax.swing.WindowConstants.DISPOSE_ON_CLOSE);
 		setModalityType(Dialog.ModalityType.APPLICATION_MODAL);
 
-		listModel = new DefaultListModel();
-		worldList = new JList(listModel);
+		listModel = new DefaultListModel<World>();
+		worldList = new JList<World>(listModel);
 		worldList.setSelectionMode(ListSelectionModel.SINGLE_SELECTION);
 		worldList.addListSelectionListener(this);
 		File[] worldDirs = saveDir.listFiles(new FileFilter() {
@@ -105,7 +108,7 @@ public class WorldSelector extends JDialog implements ListSelectionListener {
 			}
 		});
 		for (File worldDir : worldDirs) {
-			listModel.addElement(worldDir.getName());
+			listModel.addElement(new World(worldDir));
 		}
 		JScrollPane scrollPane = new JScrollPane(worldList);
 		
@@ -121,7 +124,7 @@ public class WorldSelector extends JDialog implements ListSelectionListener {
 				fileChooser.setFileSelectionMode(JFileChooser.DIRECTORIES_ONLY);
 				int result = fileChooser.showOpenDialog(null);
 				if (result == JFileChooser.APPROVE_OPTION) {
-					chunky.loadWorld(fileChooser.getSelectedFile());
+					chunky.loadWorld(new World(fileChooser.getSelectedFile()));
 					WorldSelector.this.dispose();
 				}
 			}
@@ -164,8 +167,8 @@ public class WorldSelector extends JDialog implements ListSelectionListener {
 	@Override
 	public void valueChanged(ListSelectionEvent event) {
 		int selected = event.getFirstIndex();
-		String world = (String) listModel.get(selected);
-		chunky.loadWorld(new File(Chunky.getSavesDirectory(), world));
+		World world = listModel.get(selected);
+		chunky.loadWorld(world);
 		WorldSelector.this.dispose();
 	}
 }

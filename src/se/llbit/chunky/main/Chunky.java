@@ -45,7 +45,9 @@ import se.llbit.chunky.world.Block;
 import se.llbit.chunky.world.Chunk;
 import se.llbit.chunky.world.ChunkPosition;
 import se.llbit.chunky.world.ChunkView;
+import se.llbit.chunky.world.NullWorld;
 import se.llbit.chunky.world.World;
+import se.llbit.chunky.world.WorldRenderer;
 
 /**
  * This class is a bit messy and should be split into a monitor/viewer/controller.
@@ -60,13 +62,13 @@ public class Chunky extends Canvas {
 	public static final int DEFAULT_SCALE = 8;
 	
 	private BufferStrategy strategy;
-	private World world = new World();
+	private World world = new NullWorld();
 	public JFrame frame;
 	
-	private static final double origin_x = 0.5;
-	private static final double origin_z = 0.5;
-	private double x0 = origin_x;
-	private double z0 = origin_z;
+	private static final double ORIGIN_X = 0.5;
+	private static final double ORIGIN_Z = 0.5;
+	private double x0 = ORIGIN_X;
+	private double z0 = ORIGIN_Z;
 
 	private Minimap minimap;
 
@@ -74,21 +76,21 @@ public class Chunky extends Canvas {
 
 	private Controls controls;
 	private int currentDimension = 0;
-	private File currentWorld = null;
 	private int rx;
 	private int ry;
 	private int rw;
 	private int rh;
 	private boolean selectRect = false;
 	private RenderBuffer rbuff = new RenderBuffer();
-	private Chunk.Renderer renderer = Chunk.layerRenderer;
+	private Chunk.Renderer chunkRenderer = Chunk.layerRenderer;
+	private WorldRenderer worldRenderer = new WorldRenderer();
 
 
 	public static final String getAppName() {
-	    return String.format("%s %s (%s)",
-		    Messages.getString("Chunky.appname"),
-		    Messages.getString("Chunky.version"),
-		    Messages.getString("Chunky.revision"));
+		return String.format("%s %s (%s)",
+			Messages.getString("Chunky.appname"),
+			Messages.getString("Chunky.version"),
+			Messages.getString("Chunky.revision"));
 	}
 
 	/**
@@ -130,34 +132,36 @@ public class Chunky extends Canvas {
 	 * Set up the main application frame.
 	 */
 	private void setupFrame() {
-        GroupLayout layout = new GroupLayout(frame.getContentPane());
-        frame.getContentPane().setLayout(layout);
-        layout.setHorizontalGroup(
-            layout.createParallelGroup(GroupLayout.Alignment.LEADING)
-            .addGroup(GroupLayout.Alignment.TRAILING, layout.createSequentialGroup()
-                .addComponent(this, GroupLayout.DEFAULT_SIZE, GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
-                .addPreferredGap(LayoutStyle.ComponentPlacement.RELATED)
-                .addComponent(controls, GroupLayout.PREFERRED_SIZE, GroupLayout.DEFAULT_SIZE, GroupLayout.PREFERRED_SIZE))
-        );
-        layout.setVerticalGroup(
-            layout.createParallelGroup(GroupLayout.Alignment.LEADING)
-            .addComponent(controls, GroupLayout.DEFAULT_SIZE, GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
-            .addComponent(this, GroupLayout.DEFAULT_SIZE, GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
-        );
+		GroupLayout layout = new GroupLayout(frame.getContentPane());
+		frame.getContentPane().setLayout(layout);
+		layout.setHorizontalGroup(
+			layout.createParallelGroup(GroupLayout.Alignment.LEADING)
+			.addGroup(GroupLayout.Alignment.TRAILING, layout.createSequentialGroup()
+				.addComponent(this, GroupLayout.DEFAULT_SIZE, GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+				.addPreferredGap(LayoutStyle.ComponentPlacement.RELATED)
+				.addComponent(controls, GroupLayout.PREFERRED_SIZE, GroupLayout.DEFAULT_SIZE, GroupLayout.PREFERRED_SIZE))
+		);
+		layout.setVerticalGroup(
+			layout.createParallelGroup(GroupLayout.Alignment.LEADING)
+			.addComponent(controls, GroupLayout.DEFAULT_SIZE, GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+			.addComponent(this, GroupLayout.DEFAULT_SIZE, GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+		);
 
-        frame.pack();
-        
-        frame.setResizable(true);
+		frame.pack();
+		
+		frame.setResizable(true);
 		frame.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
 		frame.setLocationByPlatform(true);
 		frame.setVisible(true);
 	}
 
-	public synchronized void loadWorld(File dir) {
-		currentWorld = dir;
-		x0 = origin_x;
-		z0 = origin_z;
-		world.loadWorld(dir, currentDimension);
+	public synchronized void loadWorld(World newWorld) {
+		world.dispose();
+		
+		world = newWorld;
+		x0 = ORIGIN_X;
+		z0 = ORIGIN_Z;
+		world.loadWorld(currentDimension);
 		controls.setLayer(world.getCurrentLayer());
 		if (world.hasPlayerLoc()) {
 			x0 = world.playerPosX() / 16;
@@ -225,11 +229,11 @@ public class Chunky extends Canvas {
 		double wx1 = x0+mh;
 		double wz0 = z0-mw;
 		double wz1 = z0+mw;
-		rbuff.setView(wx0, wz0, wx1, wz1, width, height, scale*16, renderer, world.getCurrentLayer());
-		world.render(rbuff, renderer);
+		rbuff.setView(wx0, wz0, wx1, wz1, width, height, scale*16, chunkRenderer, world.getCurrentLayer());
+		worldRenderer.render(world, rbuff, chunkRenderer);
 		g.clearRect(0, 0, width, height);
 		rbuff.renderBuffered(g);
-		world.renderHUD(g, rbuff, renderer, true);
+		worldRenderer.renderHUD(world, g, rbuff, chunkRenderer, true);
 		drawSelectionRect(g);
 		g.dispose();
 		strategy.show();
@@ -237,7 +241,7 @@ public class Chunky extends Canvas {
 	}
 
 	private void refreshMinimap() {
-		minimap.refresh(world, x0, z0, rbuff.getView());
+		minimap.refresh(worldRenderer, world, x0, z0, rbuff.getView());
 	}
 
 	private void drawSelectionRect(Graphics g) {
@@ -390,7 +394,7 @@ public class Chunky extends Canvas {
 	}
 
 	public synchronized void setRenderer(Chunk.Renderer renderer) {
-		this.renderer = renderer;
+		this.chunkRenderer = renderer;
 		updateView();
 		refresh();
 	}
@@ -403,8 +407,8 @@ public class Chunky extends Canvas {
 			int cz0 = (int) Math.floor(z0 + (width/2 - rx - rw) / (scale * 16.0));
 			int cx1 = (int) Math.floor(x0 + (ry - height/2 + rh) / (scale * 16.0));
 			int cz1 = (int) Math.floor(z0 + (width/2 - rx) / (scale * 16.0));
-			world.selectChunks(cx0, cz0, cx1, cz1);
-			controls.setChunksSelected(world.numSelectedChunks() > 0);
+			worldRenderer.selectChunks(world, cx0, cz0, cx1, cz1);
+			controls.setChunksSelected(worldRenderer.numSelectedChunks() > 0);
 		}
 	}
 
@@ -426,8 +430,8 @@ public class Chunky extends Canvas {
 	public synchronized void selectChunk(int x, int y) {
 		double cx = x0 + (y - getHeight()/2) / (double)(scale*16);
 		double cz = z0 - (x - getWidth()/2) / (double)(scale*16);
-		world.selectChunk((int) Math.floor(cx), (int) Math.floor(cz));
-		controls.setChunksSelected(world.numSelectedChunks() > 0);
+		worldRenderer.selectChunk(world, (int) Math.floor(cx), (int) Math.floor(cz));
+		controls.setChunksSelected(worldRenderer.numSelectedChunks() > 0);
 	}
 	
 	public synchronized void getChunkInfo(int x, int y) {
@@ -461,7 +465,7 @@ public class Chunky extends Canvas {
 		int layerNew = Math.max(0, Math.min(127, value));
 		if (layerNew != world.getCurrentLayer()) {
 			world.setCurrentLayer(layerNew);
-			if (renderer == Chunk.layerRenderer)
+			if (chunkRenderer == Chunk.layerRenderer)
 				rbuff.flushCache();
 			else
 				minimap.flushCache();
@@ -485,24 +489,24 @@ public class Chunky extends Canvas {
 				options,
 				options[0]);
 		if (n == 1) {
-			world.deleteSelected(controls.getProgressPanel());
+			worldRenderer.deleteSelected(world, controls.getProgressPanel());
 		}
 	}
 
 	public void setDimension(int value) {
-		if (currentWorld.length() > 0 && value != currentDimension) {
+		if (value != currentDimension) {
 			currentDimension = value;
-			loadWorld(currentWorld);
+			loadWorld(world);
 		}
 	}
 
 	public synchronized void clearSelectedChunks() {
-		world.clearSelected();
-		controls.setChunksSelected(world.numSelectedChunks() > 0);
+		worldRenderer.clearSelected(world);
+		controls.setChunksSelected(worldRenderer.numSelectedChunks() > 0);
 	}
 
 	public synchronized void setTopographicalOverlay(boolean selected) {
-		world.setTopographicalOverlay(selected);
+		worldRenderer.setTopographicalOverlay(selected);
 		rbuff.flushCache();
 		minimap.flushCache();
 		refresh();
@@ -523,35 +527,35 @@ public class Chunky extends Canvas {
 		} else {
 			return new File(home, ".minecraft/saves/"); 
 		}
-    }
+	}
 	
 	public Color getHighlightColor() {
-		return world.getHighlightColor();
+		return worldRenderer.getHighlightColor();
 	}
 	
 	public Block getHighlightBlock() {
-		return world.getHighlightBlock();
+		return worldRenderer.getHighlightBlock();
 	}
 
 	public void setHighlightEnable(boolean value) {
-		world.setHighlightEnabled(value);
+		worldRenderer.setHighlightEnabled(value);
 		rbuff.flushCache();
 		refresh();
 	}
 	
 	public boolean isHighlightEnabled() {
-		return world.isHighlightEnabled();
+		return worldRenderer.isHighlightEnabled();
 	}
 
 	public void setHighlightID(Block hlBlock) {
-		world.setHighlightID(hlBlock);
+		worldRenderer.setHighlightID(hlBlock);
 		// TODO: make change sensitive
 		rbuff.flushCache();
 		refresh();
 	}
 
 	public void setHighlightColor(Color newColor) {
-		world.setHighlightColor(newColor);
+		worldRenderer.setHighlightColor(newColor);
 		// TODO: make change sensitive
 		rbuff.flushCache();
 		refresh();
@@ -565,14 +569,14 @@ public class Chunky extends Canvas {
 	}
 
 	public void selectAll() {
-		world.selectAll();
-		controls.setChunksSelected(world.numSelectedChunks() > 0);
+		worldRenderer.selectAll(world);
+		controls.setChunksSelected(worldRenderer.numSelectedChunks() > 0);
 		refresh();
 	}
 
 	public void invertSelection() {
-		world.invertSelection();
-		controls.setChunksSelected(world.numSelectedChunks() > 0);
+		worldRenderer.invertSelection(world);
+		controls.setChunksSelected(worldRenderer.numSelectedChunks() > 0);
 		refresh();
 	}
 

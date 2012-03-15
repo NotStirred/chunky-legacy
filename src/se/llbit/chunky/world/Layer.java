@@ -33,7 +33,7 @@ import se.llbit.resources.ImageLoader;
  *
  */
 public class Layer {
-	
+
 	private byte[] blocks = null;
 	private Color[] tonemap = null;
 	private static Color selectionColor = new Color(0xFF, 0x00, 0x00, 0x75);
@@ -46,13 +46,13 @@ public class Layer {
 	private Layer(Color[] data) {
 		tonemap = data;
 	}
-	
+
 	/**
 	 * Create an empty layer.
 	 */
 	public Layer() {
 	}
-	
+
 	public void setBlocks(byte[] data) {
 		blocks = data;
 	}
@@ -60,7 +60,7 @@ public class Layer {
 	public void setTonemap(Color[] data) {
 		tonemap = data;
 	}
-	
+
 	public synchronized void renderHighlight(RenderBuffer rbuff, int cx, int cz,
 			Block hlBlock, Color highlight) {
 		
@@ -154,7 +154,7 @@ public class Layer {
 		} else if (tonemap != null) {
 			renderTonemap(rbuff, x0, z0, width, height, scale, cx, cz);
 		} else {
-			g.drawImage(World.load, width-z0-16*scale, x0, 16*scale, 16*scale, null);
+			g.drawImage(WorldRenderer.load, width-z0-16*scale, x0, 16*scale, 16*scale, null);
 		}
 	}
 
