@@ -267,6 +267,7 @@ public class Controls extends JPanel {
 		ButtonGroup buttonGroup2 = new ButtonGroup();
 		JRadioButton earthBtn = new JRadioButton();
 		JRadioButton netherBtn = new JRadioButton();
+		JRadioButton endBtn = new JRadioButton();
 		
 		dimLabel.setText(Messages.getString("Controls.Dimension_lbl")); //$NON-NLS-1$
 		
@@ -288,6 +289,15 @@ public class Controls extends JPanel {
 				chunky.setDimension(-1);
 			}
 		});
+		
+		buttonGroup2.add(endBtn);
+        endBtn.setText(Messages.getString("Controls.End_lbl")); //$NON-NLS-1$
+        endBtn.addActionListener(new ActionListener() {
+            @Override
+            public void actionPerformed(ActionEvent arg0) {
+                chunky.setDimension(1);
+            }
+        });
 
 		viewLabel.setText(Messages.getString("Controls.ViewMode_lbl")); //$NON-NLS-1$
 
@@ -390,7 +400,8 @@ public class Controls extends JPanel {
 							.addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
 									.addComponent(dimLabel)
 									.addComponent(earthBtn)
-									.addComponent(netherBtn)))
+									.addComponent(netherBtn)
+									.addComponent(endBtn)))
 					.addGroup(layout.createSequentialGroup()
 						.addGroup(layout.createParallelGroup(GroupLayout.Alignment.TRAILING, false)
 							.addComponent(scaleField, GroupLayout.Alignment.LEADING, 0, 0, Short.MAX_VALUE)
@@ -423,7 +434,10 @@ public class Controls extends JPanel {
 						.addComponent(surfaceModeBtn)
 						.addComponent(netherBtn))
 				.addPreferredGap(LayoutStyle.ComponentPlacement.RELATED)
-				.addComponent(caveModeBtn)
+                .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
+                        .addComponent(caveModeBtn)
+                        .addComponent(endBtn))
+				.addPreferredGap(LayoutStyle.ComponentPlacement.RELATED)
 				.addComponent(topoOverlay)
 				.addPreferredGap(LayoutStyle.ComponentPlacement.UNRELATED)
 				.addComponent(jSeparator1, GroupLayout.PREFERRED_SIZE, 10, GroupLayout.PREFERRED_SIZE)
