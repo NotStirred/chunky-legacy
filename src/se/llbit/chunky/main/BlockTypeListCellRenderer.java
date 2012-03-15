@@ -33,10 +33,11 @@ import se.llbit.chunky.world.Block;
  * @author Jesper
  *
  */
-@SuppressWarnings("serial")
 public class BlockTypeListCellRenderer extends JLabel implements ListCellRenderer {
 	
-	public BlockTypeListCellRenderer() {
+    private static final long serialVersionUID = -4916737793036321488L;
+
+    public BlockTypeListCellRenderer() {
 		setOpaque(true);
 		setHorizontalAlignment(LEFT);
 		setVerticalAlignment(CENTER);

@@ -16,8 +16,6 @@
  */
 package se.llbit.chunky.world;
 
-import se.llbit.util.Base36;
-
 /**
  * A chunk position consists of two integer coordinates x and z.
  * 
@@ -28,7 +26,6 @@ import se.llbit.util.Base36;
  */
 public class ChunkPosition {
 	public int x, z;
-	private static String sep = System.getProperty("file.separator", "/");
 	
 	public ChunkPosition(int x, int z) {
 		this.x = x;

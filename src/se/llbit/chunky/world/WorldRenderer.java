@@ -411,10 +411,6 @@ public class WorldRenderer {
 		}
 	}
 	
-	private boolean isVisible(ChunkPosition pos) {
-		return view.isVisible(pos);
-	}
-
 	public ChunkView getView() {
 		return view;
 	}
