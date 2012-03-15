@@ -41,6 +41,7 @@
 			srcdir="${src.dir}"
 			destdir="${bin.dir}"
 			includes="**/*.java"
+			includeantruntime="false"
 			/>
 	</target>
 
