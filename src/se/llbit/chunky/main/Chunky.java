@@ -462,7 +462,7 @@ public class Chunky extends Canvas {
 	}
 	
 	public synchronized void setLayer(int value) {
-		int layerNew = Math.max(0, Math.min(127, value));
+		int layerNew = Math.max(0, Math.min(Chunk.Y_MAX-1, value));
 		if (layerNew != world.getCurrentLayer()) {
 			world.setCurrentLayer(layerNew);
 			if (chunkRenderer == Chunk.layerRenderer)

@@ -182,7 +182,7 @@ public class Chunk {
 		layer.renderHighlight(rbuff, cx, cz, hlBlock, highlight);
 	}
 
-	public synchronized void parse(File dataDirectory, int dim, int y, Quadtree quadtree) {
+	public synchronized void parse(File dataDirectory, int dim, int y, Quadtree heightmap) {
 		boolean ls;
 		if (layer == Layer.corruptLayer)
 			return;
@@ -223,10 +223,10 @@ public class Chunk {
 				AnyTag levelHeightMap = result.get(LEVEL_HEIGHT_MAP);
 				if (levelHeightMap != null && levelHeightMap.isIntArray(X_MAX*Z_MAX)) {
 					
-						int[] heightmap = levelHeightMap.intArray();
-						surface = Layer.loadSurface(dim, chunkData);
-						caves = Layer.loadCaves(chunkData, heightmap);
-						Layer.updateHeightmap(quadtree, position, chunkData, heightmap);
+						int[] chunkHeightmap = levelHeightMap.intArray();
+						caves = Layer.loadCaves(chunkData, chunkHeightmap);
+						Layer.updateHeightmap(heightmap, position, chunkData, chunkHeightmap);
+						surface = Layer.loadSurface(dim, chunkData, heightmap);
 				}
 
 			} else {

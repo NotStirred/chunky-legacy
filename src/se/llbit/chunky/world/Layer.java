@@ -35,7 +35,7 @@ import se.llbit.resources.ImageLoader;
 public class Layer {
 
 	private byte[] blocks = null;
-	private Color[] tonemap = null;
+	private Color[] bitmap = null;
 	private static Color selectionColor = new Color(0xFF, 0x00, 0x00, 0x75);
 	public static Layer corruptLayer = new Layer();
 	
@@ -44,7 +44,7 @@ public class Layer {
 	}
 	
 	private Layer(Color[] data) {
-		tonemap = data;
+		bitmap = data;
 	}
 
 	/**
@@ -58,7 +58,7 @@ public class Layer {
 	}
 	
 	public void setTonemap(Color[] data) {
-		tonemap = data;
+		bitmap = data;
 	}
 
 	public synchronized void renderHighlight(RenderBuffer rbuff, int cx, int cz,
@@ -151,7 +151,7 @@ public class Layer {
 			g.drawImage(ImageLoader.instance.get("corrupt_layer.png"), lx0, ly0, 16*scale, 16*scale, null);
 		} else if (blocks != null) {
 			renderTiles(rbuff, x0, z0, width, height, scale, cx, cz);
-		} else if (tonemap != null) {
+		} else if (bitmap != null) {
 			renderTonemap(rbuff, x0, z0, width, height, scale, cx, cz);
 		} else {
 			g.drawImage(WorldRenderer.load, width-z0-16*scale, x0, 16*scale, 16*scale, null);
@@ -270,7 +270,7 @@ public class Layer {
 					if (xp >= width)
 						continue;
 
-					rbuff.setRGB(xp, yp, tonemap[x*16+z].getRGB());
+					rbuff.setRGB(xp, yp, bitmap[x*16+z].getRGB());
 				}
 			}
 		} else {
@@ -292,7 +292,7 @@ public class Layer {
 					if (xp1 < 0)
 						break;
 	
-					g.setColor(tonemap[x * 16 + z]);
+					g.setColor(bitmap[x * 16 + z]);
 					g.fillRect(xp0, yp0, scale, scale);
 				}
 			}
@@ -315,19 +315,20 @@ public class Layer {
 	}
 
 	/**
-	 * Generate the surface tonemap.
+	 * Generate the surface bitmap.
 	 * 
 	 * @param dim current dimension 
 	 * @param blocksArray block id array
-	 * @return the generated tonemap layer
+	 * @param heightmap The world heightmap
+	 * @return the generated bitmap layer
 	 */
-	public static Layer loadSurface(int dim, byte[] blocksArray) {
+	public static Layer loadSurface(int dim, byte[] blocksArray, Quadtree heightmap) {
 		Color[] surface = new Color[16*16];
 		for (int x = 0; x < 16; ++x) {
 			for (int z = 0; z < 16; ++z) {
 				
 				// find the topmost non-empty block
-				int y = 127;
+				int y = Chunk.Y_MAX-1;
 				if (dim == 0) {
 					for (; y > 0; --y) {
 						byte block = blocksArray[chunkIndex(x, y, z)];
