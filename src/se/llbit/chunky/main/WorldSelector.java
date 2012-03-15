@@ -47,8 +47,8 @@ import se.llbit.chunky.world.World;
 public class WorldSelector extends JDialog implements ListSelectionListener {
 
 	private Chunky chunky;
-	private DefaultListModel<World> listModel;
-	private JList<World> worldList;
+	private DefaultListModel listModel;
+	private JList worldList;
 
 	/** Creates new form WorldSelector 
 	 * @param chunky */
@@ -98,8 +98,8 @@ public class WorldSelector extends JDialog implements ListSelectionListener {
 		setDefaultCloseOperation(javax.swing.WindowConstants.DISPOSE_ON_CLOSE);
 		setModalityType(Dialog.ModalityType.APPLICATION_MODAL);
 
-		listModel = new DefaultListModel<World>();
-		worldList = new JList<World>(listModel);
+		listModel = new DefaultListModel();
+		worldList = new JList(listModel);
 		worldList.setSelectionMode(ListSelectionModel.SINGLE_SELECTION);
 		worldList.addListSelectionListener(this);
 		File[] worldDirs = saveDir.listFiles(new FileFilter() {
@@ -168,7 +168,7 @@ public class WorldSelector extends JDialog implements ListSelectionListener {
 	@Override
 	public void valueChanged(ListSelectionEvent event) {
 		int selected = event.getFirstIndex();
-		World world = listModel.get(selected);
+		World world = (World) listModel.get(selected);
 		chunky.loadWorld(world);
 		WorldSelector.this.dispose();
 	}
