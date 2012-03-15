@@ -318,11 +318,15 @@ public class Layer {
 	 * Generate the surface bitmap.
 	 * 
 	 * @param dim current dimension 
+	 * @param position Chunk position
 	 * @param blocksArray block id array
 	 * @param heightmap The world heightmap
 	 * @return the generated bitmap layer
 	 */
-	public static Layer loadSurface(int dim, byte[] blocksArray, Quadtree heightmap) {
+	public static Layer loadSurface(int dim, ChunkPosition position, byte[] blocksArray, Quadtree heightmap) {
+		int cx = position.x * Chunk.X_MAX;
+		int cz = position.z * Chunk.Z_MAX;
+		
 		Color[] surface = new Color[16*16];
 		for (int x = 0; x < 16; ++x) {
 			for (int z = 0; z < 16; ++z) {
@@ -381,7 +385,7 @@ public class Layer {
 						aa = Math.min(1.f, aa + data[3]);
 						
 						if ((0xFF & block) == Block.GRASS.id && y > 64) {
-							float fade = (y-64) / 84.f;
+							float fade = Math.min(0.4f, (y-64) / 100.f);
 							ra = (1-fade)*ra + fade;
 							ga = (1-fade)*ga + fade;
 							ba = (1-fade)*ba + fade;
@@ -390,6 +394,20 @@ public class Layer {
 						if (Block.values()[0xFF & block].isSolid())
 							break;
 					}
+				}
+				
+				int ydiff = heightmap.get(cx + x - 1, cz + z)
+						+ heightmap.get(cx + x, cz + z - 1)
+						- 2 * heightmap.get(cx + x, cz + z);
+				float hscale = Math.max(0.5f, (45 - ydiff) / 45.f);
+				if (ydiff > 0) {
+					ra *= hscale;
+					ga *= hscale;
+					ba *= hscale;
+				} else if (ydiff < 0) {
+					ra = Math.min(1.f, ra / hscale);
+					ga = Math.min(1.f, ga / hscale);
+					ba = Math.min(1.f, ba / hscale);
 				}
 				
 				surface[x*16+z] = new Color(ra, ga, ba, aa);
