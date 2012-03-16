@@ -1,11 +1,11 @@
-package se.llbit.chunky.main;
+package se.llbit.chunky.world;
 
 import java.util.Collection;
 import java.util.HashSet;
 import java.util.LinkedList;
 import java.util.Set;
 
-import se.llbit.chunky.world.ChunkPosition;
+import se.llbit.chunky.world.listeners.ChunkUpdateListener;
 
 public class ChunkUpdateTracker implements ChunkUpdateListener {
     

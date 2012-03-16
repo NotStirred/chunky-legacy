@@ -1,4 +1,4 @@
-package se.llbit.chunky.main;
+package se.llbit.chunky.world.listeners;
 
 import java.util.Collection;
 

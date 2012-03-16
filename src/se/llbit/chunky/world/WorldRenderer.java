@@ -26,8 +26,6 @@ import java.util.LinkedList;
 import java.util.List;
 import java.util.Set;
 
-import se.llbit.chunky.main.ChunkSelectionTracker;
-import se.llbit.chunky.main.ChunkUpdateTracker;
 import se.llbit.chunky.main.RenderBuffer;
 import se.llbit.resources.ImageLoader;
 

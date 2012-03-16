@@ -30,10 +30,10 @@ import java.util.Queue;
 import java.util.Set;
 import java.util.zip.GZIPInputStream;
 
-import se.llbit.chunky.main.ChunkUpdateListener;
 import se.llbit.chunky.main.ProgressPanel;
-import se.llbit.chunky.main.ChunkDeletionListener;
 import se.llbit.chunky.quadtree.Quadtree;
+import se.llbit.chunky.world.listeners.ChunkDeletionListener;
+import se.llbit.chunky.world.listeners.ChunkUpdateListener;
 import se.llbit.chunky.world.storage.RegionFileCache;
 import se.llbit.nbt.AnyTag;
 import se.llbit.nbt.NamedTag;

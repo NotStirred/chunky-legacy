@@ -45,6 +45,8 @@ import javax.swing.LayoutStyle;
 import se.llbit.chunky.world.Block;
 import se.llbit.chunky.world.Chunk;
 import se.llbit.chunky.world.ChunkPosition;
+import se.llbit.chunky.world.ChunkSelectionTracker;
+import se.llbit.chunky.world.ChunkUpdateTracker;
 import se.llbit.chunky.world.ChunkView;
 import se.llbit.chunky.world.DeleteChunksJob;
 import se.llbit.chunky.world.NullWorld;

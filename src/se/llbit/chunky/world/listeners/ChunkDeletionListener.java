@@ -1,4 +1,4 @@
-package se.llbit.chunky.main;
+package se.llbit.chunky.world.listeners;
 
 import se.llbit.chunky.world.ChunkPosition;
 
