@@ -79,6 +79,7 @@ public class Chunk {
 	protected Layer surface = new Layer();
 	protected Layer caves = new Layer();
 	private boolean loadedStatic = false;
+	private boolean haveTopography = false;
 
 	public Chunk(ChunkPosition pos) {
 		this.position = pos;
@@ -253,5 +254,10 @@ public class Chunk {
 
 	public void topo(Quadtree heightmap) {
 		surface.addTopography(position, heightmap);
+		haveTopography = true;
+	}
+	
+	public boolean haveTopography() {
+		return haveTopography;
 	}
 }

@@ -324,14 +324,10 @@ public class Layer {
 	 * @return the generated bitmap layer
 	 */
 	public static Layer loadSurface(int dim, ChunkPosition position, byte[] blocksArray) {
-		int cx = position.x * Chunk.X_MAX;
-		int cz = position.z * Chunk.Z_MAX;
 		
 		Color[] surface = new Color[16*16];
 		for (int x = 0; x < 16; ++x) {
 			for (int z = 0; z < 16; ++z) {
-				
-				boolean underwater = false;
 				
 				// find the topmost non-empty block
 				int y = Chunk.Y_MAX-1;
@@ -362,7 +358,6 @@ public class Layer {
 					byte block = blocksArray[chunkIndex(x, y, z)];
 					
 					if (BlockType.water.contains(block)) {
-						underwater = true;
 						int depth = 1;
 						for (; y >= 0; --y) {
 							if (!BlockType.water.contains(blocksArray[chunkIndex(x, y, z)]))

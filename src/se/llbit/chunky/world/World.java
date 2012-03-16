@@ -468,7 +468,7 @@ public class World {
 		// #X
 		// ##
 		chunk = chunkMap.get(new ChunkPosition(position.x, position.z));
-		if (chunk != null
+		if (chunk != null && !chunk.haveTopography()
 				&& isParsed(new ChunkPosition(position.x-1, position.z))
 				&& isParsed(new ChunkPosition(position.x-1, position.z+1))
 				&& isParsed(new ChunkPosition(position.x, position.z+1))) {
@@ -479,7 +479,7 @@ public class World {
 		// XO
 		// ##
 		chunk = chunkMap.get(new ChunkPosition(position.x+1, position.z));
-		if (chunk != null
+		if (chunk != null && !chunk.haveTopography()
 				&& isParsed(new ChunkPosition(position.x+1, position.z))
 				&& isParsed(new ChunkPosition(position.x, position.z+1))
 				&& isParsed(new ChunkPosition(position.x+1, position.z+1))) {
@@ -490,7 +490,7 @@ public class World {
 		// #O
 		// X#
 		chunk = chunkMap.get(new ChunkPosition(position.x+1, position.z-1));
-		if (chunk != null
+		if (chunk != null && !chunk.haveTopography()
 				&& isParsed(new ChunkPosition(position.x+1, position.z-1))
 				&& isParsed(new ChunkPosition(position.x, position.z-1))
 				&& isParsed(new ChunkPosition(position.x+1, position.z))) {
@@ -501,7 +501,7 @@ public class World {
 		// #O
 		// #X
 		chunk = chunkMap.get(new ChunkPosition(position.x, position.z-1));
-		if (chunk != null
+		if (chunk != null && !chunk.haveTopography()
 				&& isParsed(new ChunkPosition(position.x, position.z-1))
 				&& isParsed(new ChunkPosition(position.x-1, position.z-1))
 				&& isParsed(new ChunkPosition(position.x-1, position.z))) {
