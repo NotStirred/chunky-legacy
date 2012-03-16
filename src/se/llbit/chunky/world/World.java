@@ -21,12 +21,10 @@ import java.io.File;
 import java.io.FileInputStream;
 import java.io.FileNotFoundException;
 import java.io.IOException;
-import java.util.ArrayList;
 import java.util.Collection;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.LinkedList;
-import java.util.List;
 import java.util.Map;
 import java.util.Queue;
 import java.util.Set;
@@ -39,8 +37,9 @@ import se.llbit.nbt.AnyTag;
 import se.llbit.nbt.NamedTag;
 
 /**
- * The World class contains information about the currently viewed
- * layer and selected chunks. All rendering is done through the World class.
+ * The World class contains information about the currently viewed world.
+ * It has a map of all chunks in the world and is responsible for parsing
+ * chunks when needed. All rendering is done through the WorldRenderer class.
  * 
  * @author Jesper
  *
