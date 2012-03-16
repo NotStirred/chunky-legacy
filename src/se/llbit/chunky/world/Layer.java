@@ -435,10 +435,14 @@ public class Layer {
 				float ba = rgb[2];
 				
 				//if (!underwater) {
-				float gradient = 3 * heightmap.get(cx + x, cz + z)
-						- heightmap.get(cx + x - 1, cz + z)
-						- heightmap.get(cx + x, cz + z + 1)
-						- heightmap.get(cx + x - 1, cz + z + 1);
+				float gradient = (
+						  heightmap.get(cx+x,   cz+z)
+						+ heightmap.get(cx+x+1, cz+z)
+						+ heightmap.get(cx+x,   cz+z-1)
+						- heightmap.get(cx+x-1, cz+z)
+						- heightmap.get(cx+x,   cz+z+1)
+						- heightmap.get(cx+x-1, cz+z+1)
+						);
 				gradient = (float) ( (Math.atan(gradient / 15) / (Math.PI/2) ) + 1 );
 				ra *= gradient;
 				ga *= gradient;
