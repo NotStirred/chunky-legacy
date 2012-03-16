@@ -225,7 +225,7 @@ public class Chunk {
 				
 				AnyTag heightmapTag = result.get(LEVEL_HEIGHT_MAP);
 				AnyTag biomesTag = result.get(LEVEL_BIOMES);
-				if (heightmapTag.isIntArray(X_MAX*Z_MAX)
+				if (!ls && heightmapTag.isIntArray(X_MAX*Z_MAX)
 						&& biomesTag.isByteArray(X_MAX*Z_MAX)) {
 					
 						int[] chunkHeightmap = heightmapTag.intArray();
