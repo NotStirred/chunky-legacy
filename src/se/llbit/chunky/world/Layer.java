@@ -53,14 +53,6 @@ public class Layer {
 	public Layer() {
 	}
 
-	public void setBlocks(byte[] data) {
-		blocks = data;
-	}
-	
-	public void setTonemap(Color[] data) {
-		bitmap = data;
-	}
-
 	public synchronized void renderHighlight(RenderBuffer rbuff, int cx, int cz,
 			Block hlBlock, Color highlight) {
 		
@@ -374,7 +366,8 @@ public class Layer {
 							}
 						}
 					} else if (BlockType.water.contains(block)) {
-						Block.WATER.getAvgTopColor().getComponents(color);
+						float[] waterColor = new float[4];
+						Block.WATER.getAvgTopColor().getComponents(waterColor);
 						
 						int depth = 1;
 						for (; y >= 0; --y) {
@@ -383,24 +376,27 @@ public class Layer {
 							depth += 1;
 						}
 						
-						float opacity = Math.max(0, 1.f - depth/32.f);
-						color[3] = opacity;
+						waterColor[3] = Math.max(0, 1.f - depth/32.f);
+						color = blend(color, waterColor);
 					} else {
-						// blend this block's color with the current color buffer
+						boolean solid = Block.values()[block].isSolid();
+						
 						float[] blockColor = new float[4];
 						Block.values()[block].getAvgTopColor().getComponents(blockColor);
 						
+						if (solid && y > 64) {
+							float fade = Math.min(0.6f, (y-World.SEA_LEVEL) / 60.f);
+							fade = Math.max(0.f, fade);
+							blockColor[0] = (1-fade)*blockColor[0] + fade;
+							blockColor[1] = (1-fade)*blockColor[1] + fade;
+							blockColor[2] = (1-fade)*blockColor[2] + fade;
+						}
+						
 						color = blend(color, blockColor);
 						
-						/*if (block == Block.GRASS.id && y > 64) {
-							float fade = Math.min(0.4f, (y-64) / 100.f);
-							color[0] = (1-fade)*color[0] + fade;
-							color[1] = (1-fade)*color[1] + fade;
-							color[2] = (1-fade)*color[2] + fade;
-						}*/
-						
-						if (Block.values()[block].isSolid())
+						if (solid)
 							break;
+						
 					}
 				}
 				

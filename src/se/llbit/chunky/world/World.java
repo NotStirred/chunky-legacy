@@ -47,6 +47,8 @@ import se.llbit.nbt.NamedTag;
 public class World {
 
 	private static final int DEFAULT_LAYER = 63;
+	public static final int SEA_LEVEL = 64;
+	
 	private HashMap<ChunkPosition, Chunk> chunkMap = new HashMap<ChunkPosition, Chunk>();
 	private HashMap<RegionPosition, Region> regionMap = new HashMap<RegionPosition, Region>();
 	private Queue<Chunk> parseQueue = new LinkedList<Chunk>();
@@ -66,7 +68,7 @@ public class World {
 	private Queue<Chunk> topo = new LinkedList<Chunk>();
 	private static Chunk nullChunk = NullChunk.instance;
 	
-	private Quadtree heightmap = new Quadtree(32, DEFAULT_LAYER);
+	private Quadtree heightmap = new Quadtree(32, SEA_LEVEL);
 	private Quadtree minimap = new Quadtree(32, 0);
 	
 	private ChunkView view = new ChunkView(0, 0, 0, 0);
