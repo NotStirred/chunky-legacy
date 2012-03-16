@@ -434,6 +434,10 @@ public class World {
 	public String toString() {
 	    return levelName  + " (" + worldDirectory.getName() + ")";
 	}
+	
+	public String levelName() {
+	    return levelName;
+	}
 
 	public synchronized Collection<ChunkPosition> updated() {
     	Collection<ChunkPosition> copy = new LinkedList<ChunkPosition>(updated);

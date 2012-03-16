@@ -91,6 +91,9 @@ public class Minimap extends Canvas {
 		g.setColor(Color.red);
 		g.drawString("N", width/2, 10);
 		
+		g.setColor(Color.black);
+		g.drawString(world.levelName(), 10, height-10);
+		
 		g.dispose();
 		strategy.show();
 	}

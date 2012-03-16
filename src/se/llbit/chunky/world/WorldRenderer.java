@@ -55,8 +55,6 @@ public class WorldRenderer {
 		g.setColor(Color.white);
 		g.fillRect(0, 0, width, height);
 		g.setFont(new Font("Sans serif", Font.BOLD, 11)); //$NON-NLS-1$
-		g.setColor(Color.black);
-		g.drawString(Messages.getString("World.no_world_selected"), 20, 20); //$NON-NLS-1$
 	}
 
 	public void renderMinimap(World world, RenderBuffer rbuff) {
