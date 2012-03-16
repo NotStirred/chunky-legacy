@@ -470,7 +470,7 @@ public class World {
 	}
 	
 	private synchronized void setNeighbor(int i, Chunk neighbor) {
-		if (neighbor != null) {
+		if (neighbor != null && !neighbor.haveTopography()) {
 			
 			neighbor.setNeighbor(i);
 			if (neighbor.allNeighborsParsed())
