@@ -82,7 +82,7 @@ public class Chunky extends Canvas {
 	private int rh;
 	private boolean selectRect = false;
 	private RenderBuffer rbuff = new RenderBuffer();
-	private Chunk.Renderer chunkRenderer = Chunk.layerRenderer;
+	private Chunk.Renderer chunkRenderer = Chunk.surfaceRenderer;
 	private WorldRenderer worldRenderer = new WorldRenderer();
 
 

@@ -301,7 +301,6 @@ public class Controls extends JPanel {
 
 		buttonGroup1.add(layerModeBtn);
 		layerModeBtn.setText(Messages.getString("Controls.LayerMode_lbl")); //$NON-NLS-1$
-		layerModeBtn.setSelected(true);
 		layerModeBtn.addActionListener(new ActionListener() {
 			@Override
 			public void actionPerformed(ActionEvent arg0) {
@@ -311,6 +310,7 @@ public class Controls extends JPanel {
 
 		buttonGroup1.add(surfaceModeBtn);
 		surfaceModeBtn.setText(Messages.getString("Controls.SurfaceMode_lbl")); //$NON-NLS-1$
+		surfaceModeBtn.setSelected(true);
 		surfaceModeBtn.addActionListener(new ActionListener() {
 			@Override
 			public void actionPerformed(ActionEvent arg0) {
