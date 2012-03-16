@@ -505,13 +505,6 @@ public class Chunky extends Canvas {
 		controls.setChunksSelected(worldRenderer.numSelectedChunks() > 0);
 	}
 
-	public synchronized void setTopographicalOverlay(boolean selected) {
-		worldRenderer.setTopographicalOverlay(selected);
-		rbuff.flushCache();
-		minimap.flushCache();
-		refresh();
-	}
-	
 	public static File getSavesDirectory() {
 		String home = System.getProperty("user.home", ".");  
 		String os = System.getProperty("os.name").toLowerCase(); 

@@ -68,7 +68,6 @@ public class Controls extends JPanel {
 	private JButton deleteChunksBtn;
 	private ImageIcon faceIcon;
 	private JButton selectNoneBtn;
-	private JCheckBox topoOverlay;
 	private ProgressPanel progressPanel;
 	private Minimap minimap;
 	//private JColorChooser colorChooser;
@@ -262,7 +261,6 @@ public class Controls extends JPanel {
 		layerField = new JFormattedTextField(NumberFormat.getInstance());
 		layerSlider = new JSlider(0, Chunk.Y_MAX);
 		JLabel dimLabel = new JLabel();
-		topoOverlay = new JCheckBox();
 		
 		ButtonGroup buttonGroup2 = new ButtonGroup();
 		JRadioButton earthBtn = new JRadioButton();
@@ -372,15 +370,6 @@ public class Controls extends JPanel {
 			}
 		});
 		
-		topoOverlay.setText(Messages.getString("Controls.TopoOverlay_lbl")); //$NON-NLS-1$
-		topoOverlay.setSelected(false);
-		topoOverlay.addActionListener(new ActionListener() {
-			@Override
-			public void actionPerformed(ActionEvent e) {
-				chunky.setTopographicalOverlay(topoOverlay.isSelected());
-			}
-		});
-		
 		GroupLayout layout = new GroupLayout(viewPanel);
 		viewPanel.setLayout(layout);
 		layout.setHorizontalGroup(
@@ -394,8 +383,7 @@ public class Controls extends JPanel {
 									.addComponent(viewLabel)
 									.addComponent(layerModeBtn)
 									.addComponent(surfaceModeBtn)
-									.addComponent(caveModeBtn)
-									.addComponent(topoOverlay))
+									.addComponent(caveModeBtn))
 							.addGap(18)
 							.addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
 									.addComponent(dimLabel)
@@ -437,8 +425,6 @@ public class Controls extends JPanel {
                 .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
                         .addComponent(caveModeBtn)
                         .addComponent(endBtn))
-				.addPreferredGap(LayoutStyle.ComponentPlacement.RELATED)
-				.addComponent(topoOverlay)
 				.addPreferredGap(LayoutStyle.ComponentPlacement.UNRELATED)
 				.addComponent(jSeparator1, GroupLayout.PREFERRED_SIZE, 10, GroupLayout.PREFERRED_SIZE)
 				.addPreferredGap(LayoutStyle.ComponentPlacement.RELATED)

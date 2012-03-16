@@ -323,7 +323,7 @@ public class Layer {
 	 * @param heightmap The world heightmap
 	 * @return the generated bitmap layer
 	 */
-	public static Layer loadSurface(int dim, ChunkPosition position, byte[] blocksArray, Quadtree heightmap) {
+	public static Layer loadSurface(int dim, ChunkPosition position, byte[] blocksArray) {
 		int cx = position.x * Chunk.X_MAX;
 		int cz = position.z * Chunk.Z_MAX;
 		
@@ -399,28 +399,47 @@ public class Layer {
 					}
 				}
 				
-				if (!underwater) {
-					/*int ydiff = heightmap.get(cx + x - 1, cz + z)
-							+ heightmap.get(cx + x, cz + z - 1)
-							- 2 * heightmap.get(cx + x, cz + z);*/
-					int ydiff = 2 * (heightmap.get(cx + x - 1, cz + z)
-							- heightmap.get(cx + x, cz + z));
-					float hscale = Math.max(0.5f, (45 - ydiff) / 45.f);
-					if (ydiff > 0) {
-						ra *= hscale;
-						ga *= hscale;
-						ba *= hscale;
-					} else if (ydiff < 0) {
-						ra = Math.min(1.f, ra / hscale);
-						ga = Math.min(1.f, ga / hscale);
-						ba = Math.min(1.f, ba / hscale);
-					}
-				}
-				
 				surface[x*16+z] = new Color(ra, ga, ba, aa);
 			}
 		}
 		return new Layer(surface);
+	}
+	
+	public synchronized void addTopography(ChunkPosition position, Quadtree heightmap) {
+		int cx = position.x * Chunk.X_MAX;
+		int cz = position.z * Chunk.Z_MAX;
+		
+		for (int x = 0; x < 16; ++x) {
+			for (int z = 0; z < 16; ++z) {
+				Color color = bitmap[x*16 + z];
+				float[] rgb = new float[3];
+				color.getRGBColorComponents(rgb);
+				
+				float ra = rgb[0];
+				float ga = rgb[1];
+				float ba = rgb[2];
+				
+				//if (!underwater) {
+				float gradient = 3 * heightmap.get(cx + x, cz + z)
+						- heightmap.get(cx + x - 1, cz + z)
+						- heightmap.get(cx + x, cz + z + 1)
+						- heightmap.get(cx + x - 1, cz + z + 1);
+				gradient = (gradient + 20) / 20;
+				ra *= gradient;
+				ga *= gradient;
+				ba *= gradient;
+				
+				ra = Math.max(0.f, ra);
+				ra = Math.min(1.f, ra);
+				ga = Math.max(0.f, ga);
+				ga = Math.min(1.f, ga);
+				ba = Math.max(0.f, ba);
+				ba = Math.min(1.f, ba);
+				//}
+				
+				bitmap[x*16 + z] = new Color(ra, ga, ba);
+			}
+		}
 	}
 
 	/**

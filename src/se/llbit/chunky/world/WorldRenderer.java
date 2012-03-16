@@ -28,7 +28,6 @@ import java.util.Set;
 
 import se.llbit.chunky.main.ProgressPanel;
 import se.llbit.chunky.main.RenderBuffer;
-import se.llbit.chunky.quadtree.Quadtree;
 import se.llbit.resources.ImageLoader;
 
 public class WorldRenderer {
@@ -40,7 +39,6 @@ public class WorldRenderer {
 	private Image face;
 	private Image clock;
 	public static Image load;
-	private boolean topoOverlay;
 	private Image transparentFace;
 	private boolean highlightEnabled;
 	private Block hlBlock = Block.DIAMONDORE;
@@ -112,9 +110,6 @@ public class WorldRenderer {
 				rbuff.setBuffered(pos);
 			}
 		}
-
-		if (topoOverlay)
-			renderTopography(world, rbuff, renderedChunks);
 	}
 	
 	public void renderHUD(World world, Graphics g, RenderBuffer rbuff,
@@ -144,118 +139,6 @@ public class WorldRenderer {
 		if (world.hasPlayerLoc()) {
 			renderPlayer(world, g, w * x0, w * z0, width, height, scale,
 					renderer == Chunk.surfaceRenderer || world.playerLocY() == getCurrentLayer());
-		}
-	}
-
-	private void renderTopography(World world, RenderBuffer rbuff, List<ChunkPosition> renderedChunks) {
-		
-		int width = rbuff.getWidth();
-		int height = rbuff.getHeight();
-		int scale = rbuff.getScale()/16;
-		double x0 = rbuff.getX0();
-		double z0 = rbuff.getZ0();
-		
-		Graphics g = rbuff.getGraphics();
-		
-		Quadtree heightmap = world.heightmap();
-		
-		if (scale == 1) {
-			int ix0 = (int) (16 * x0);
-			int iz0 = (int) (16 * z0);
-			for (ChunkPosition pos : renderedChunks) {
-				int cx = pos.x;
-				int cz = pos.z;
-				
-				int x0_ = cx * 16 - ix0;
-				int z0_ = cz * 16 - iz0;
-				for (int x = 0; x < 16; ++x) {
-					int yp0 = x0_ + x;
-					if (yp0 >= height)
-						break;
-					if (yp0 < 0)
-						continue;
-		
-					for (int z = 0; z < 16; ++z) {
-						int xp0 = width - z0_ - z - 1;
-						if (xp0 >= width)
-							continue;
-						if (xp0 < 0)
-							continue;
-						
-						int v = heightmap.get(cx*16 + x, cz*16 + z);
-						if (v == Chunk.Y_MAX)
-							continue;
-						int v1 = heightmap.get(cx*16 + x + 1, cz*16 + z);
-						if (v1 == Chunk.Y_MAX)
-							continue;
-						int v2 = heightmap.get(cx*16 + x, cz*16 + z + 1);
-						if (v2 == Chunk.Y_MAX)
-							continue;
-						
-						if (v != v1 || v != v2) {
-							int diff = Math.abs(v1-v);
-							diff = Math.min(255, 20+diff*6);
-							int diff2 = Math.abs(v2-v);
-							diff2 = Math.min(255, 20+diff2*6);
-							double mix = 1.0 - (diff+diff2)/510.0; 
-							Color orig = new Color(rbuff.getRGB(xp0, yp0));
-							Color mixed = new Color((int) (orig.getRed()*mix),
-									(int) (orig.getGreen()*mix),
-									(int) (orig.getBlue()*mix));
-							rbuff.setRGB(xp0, yp0, mixed.getRGB());
-						}
-					}
-				}
-			}
-		} else {
-			int w = 16 * scale;
-			int ix0 = (int) (w * x0);
-			int iz0 = (int) (w * z0);
-			for (ChunkPosition pos : renderedChunks) {
-				int cx = pos.x;
-				int cz = pos.z;
-				
-				int x0_ = cx * w - ix0;
-				int z0_ = cz * w - iz0;
-				for (int x = 0; x < 16; ++x) {
-					int yp0 = x0_ + x * scale;
-					if (yp0 >= height)
-						break;
-					int yp1 = yp0 + scale - 1;
-					if (yp1 < 0)
-						continue;
-		
-					for (int z = 0; z < 16; ++z) {
-						int xp0 = width - z0_ - z * scale - scale;
-						if (xp0 >= width)
-							continue;
-						int xp1 = xp0 + scale - 1;
-						if (xp1 < 0)
-							break;
-						
-						int v = heightmap.get(cx*16 + x, cz * 16+ z);
-						if (v == Chunk.Y_MAX)
-							continue;
-						
-						int v1 = heightmap.get(cx*16 + x + 1, cz * 16 + z);
-						int v2 = heightmap.get(cx*16 + x, cz * 16 + z + 1);
-						if (v1 != Chunk.Y_MAX && v != v1) {
-							int diff = Math.abs(v1-v);
-							diff = Math.min(255, 20+diff*6);
-							Color c = new Color(0, 0, 0, diff);
-							g.setColor(c);
-							g.drawLine(xp0, yp1, xp1, yp1);
-						}
-						if (v2 != Chunk.Y_MAX && v != v2) {
-							int diff = Math.abs(v2-v);
-							diff = Math.min(255, 20+diff*6);
-							Color c = new Color(0, 0, 0, diff);
-							g.setColor(c);
-							g.drawLine(xp0, yp0, xp0, yp1);
-						}
-					}
-				}
-			}
 		}
 	}
 
@@ -356,10 +239,6 @@ public class WorldRenderer {
 			}
 			selected.clear();
 		}
-	}
-
-	public synchronized void setTopographicalOverlay(boolean value) {
-		topoOverlay = value;
 	}
 
 	/**

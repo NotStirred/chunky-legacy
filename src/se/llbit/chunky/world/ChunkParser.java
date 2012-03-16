@@ -30,21 +30,21 @@ public class ChunkParser extends Thread {
 	private int dimension;
 	@SuppressWarnings("unused")
 	private int layer;
-	private Quadtree quadtree;
+	private Quadtree heightmap;
 	private World world;
 
 	public ChunkParser(World world) {
 		this.world = world;
 		dimension = world.currentDimension();
-		quadtree = world.heightmap();// FIXME
+		heightmap = world.heightmap();// FIXME
 	}
 
 	public void run() {
 		try {
 			while (!isInterrupted()) {
 				Chunk chunk = world.getNextFromParseQueue();
-				chunk.parse(world.getDataDirectory(), dimension, world.getCurrentLayer(), quadtree);
-				world.setUpdated(chunk.getPosition());
+				chunk.parse(world.getDataDirectory(), dimension, world.getCurrentLayer(), heightmap);
+				world.parsed(chunk.getPosition());
 			}
 		} catch (InterruptedException e) {
 		}

@@ -28,6 +28,7 @@ import java.util.HashSet;
 import java.util.LinkedList;
 import java.util.List;
 import java.util.Map;
+import java.util.Queue;
 import java.util.Set;
 import java.util.zip.GZIPInputStream;
 
@@ -49,8 +50,7 @@ public class World {
 	private static final int DEFAULT_LAYER = 63;
 	private HashMap<ChunkPosition, Chunk> chunkMap = new HashMap<ChunkPosition, Chunk>();
 	private HashMap<RegionPosition, Region> regionMap = new HashMap<RegionPosition, Region>();
-	private List<Chunk> parseQueue = new ArrayList<Chunk>();
-	private Set<Chunk> buffered = new HashSet<Chunk>();
+	private Queue<Chunk> parseQueue = new LinkedList<Chunk>();
 	private int currentLayer = DEFAULT_LAYER;
 	private File worldDirectory = null;
 	private boolean havePlayerPos = false;
@@ -61,7 +61,10 @@ public class World {
 	private int currentDimension;
 	private WorldScanner worldScanner;
 	private ChunkParser chunkParser;
+	private TopoRenderer topoRenderer;
 	private Set<ChunkPosition> updated = new HashSet<ChunkPosition>();
+	private Set<ChunkPosition> parsed = new HashSet<ChunkPosition>();
+	private Queue<Chunk> topo = new LinkedList<Chunk>();
 	private static Chunk nullChunk = NullChunk.instance;
 	
 	private Quadtree heightmap = new Quadtree(32, Chunk.Y_MAX);
@@ -84,8 +87,9 @@ public class World {
 		minimap = new Quadtree(32, 0);
 		chunkMap.clear();
 		parseQueue.clear();
-		buffered.clear();
 		updated.clear();
+		parsed.clear();
+		topo.clear();
 		
 		if (worldScanner != null)
 			worldScanner.interrupt();
@@ -96,6 +100,11 @@ public class World {
 			chunkParser.interrupt();
 		chunkParser = new ChunkParser(this);
 		chunkParser.start();
+
+		if (topoRenderer != null)
+			topoRenderer.interrupt();
+		topoRenderer = new TopoRenderer(this);
+		topoRenderer.start();
 		
 		currentLayer = DEFAULT_LAYER;
 	}
@@ -104,42 +113,42 @@ public class World {
 	 * Parse player location and level name.
 	 */
 	private void loadAdditionalData() {
-	havePlayerPos = false;
-	try {
-		DataInputStream in = new DataInputStream(new GZIPInputStream(
-			new FileInputStream(new File(worldDirectory, "level.dat")))); //$NON-NLS-1$
-		Set<String> request = new HashSet<String>();
-		request.add(".Data.Player.Dimension");
-		request.add(".Data.Player.Pos.0");
-		request.add(".Data.Player.Pos.1");
-		request.add(".Data.Player.Pos.2");
-		request.add(".Data.Player.Pos.2");
-		request.add(".Data.LevelName");
-		Map<String, AnyTag> result = NamedTag.quickParse(in, request);
-		
-		AnyTag dim = result.get(".Data.Player.Dimension"); 
-		playerDimension = dim.intValue();
-		
-		AnyTag posX = result.get(".Data.Player.Pos.0");
-		AnyTag posY = result.get(".Data.Player.Pos.1");
-		AnyTag posZ = result.get(".Data.Player.Pos.2");
-		
-		playerX = posX.doubleValue();
-		playerY = posY.doubleValue();
-		playerZ = posZ.doubleValue();
-		havePlayerPos = ! (posX.isError() || posY.isError() || posZ.isError());
-		if (hasPlayerLoc())
-		currentLayer = playerLocY();
-		
-		AnyTag levelNameTag = result.get(".Data.LevelName");
-		if (!levelNameTag.isError())
-		levelName = levelNameTag.stringValue();
-		
-	} catch (FileNotFoundException e) {
-		// chunk not generated
-	} catch (IOException e) {
-		// Oops. Oh well.
-	}
+		havePlayerPos = false;
+		try {
+			DataInputStream in = new DataInputStream(new GZIPInputStream(
+				new FileInputStream(new File(worldDirectory, "level.dat")))); //$NON-NLS-1$
+			Set<String> request = new HashSet<String>();
+			request.add(".Data.Player.Dimension");
+			request.add(".Data.Player.Pos.0");
+			request.add(".Data.Player.Pos.1");
+			request.add(".Data.Player.Pos.2");
+			request.add(".Data.Player.Pos.2");
+			request.add(".Data.LevelName");
+			Map<String, AnyTag> result = NamedTag.quickParse(in, request);
+			
+			AnyTag dim = result.get(".Data.Player.Dimension"); 
+			playerDimension = dim.intValue();
+			
+			AnyTag posX = result.get(".Data.Player.Pos.0");
+			AnyTag posY = result.get(".Data.Player.Pos.1");
+			AnyTag posZ = result.get(".Data.Player.Pos.2");
+			
+			playerX = posX.doubleValue();
+			playerY = posY.doubleValue();
+			playerZ = posZ.doubleValue();
+			havePlayerPos = ! (posX.isError() || posY.isError() || posZ.isError());
+			if (hasPlayerLoc())
+			currentLayer = playerLocY();
+			
+			AnyTag levelNameTag = result.get(".Data.LevelName");
+			if (!levelNameTag.isError())
+			levelName = levelNameTag.stringValue();
+			
+		} catch (FileNotFoundException e) {
+			// chunk not generated
+		} catch (IOException e) {
+			// Oops. Oh well.
+		}
 	}
 
 	public synchronized boolean loadingChunks() {
@@ -151,7 +160,7 @@ public class World {
 		while (parseQueue.isEmpty())
 			wait();
 
-		return parseQueue.remove(0);
+		return parseQueue.poll();
 	}
 
 	public synchronized Chunk getChunk(ChunkPosition pos) {
@@ -263,10 +272,6 @@ public class World {
 		notifyAll();
 	}
 	
-	public synchronized void addBuffered(Chunk chunk) {
-		buffered.add(chunk);
-	}
-
 	public synchronized void addExistingChunk(ChunkPosition pos) {
 		Chunk newChunk = new Chunk(pos);
 		chunkMap.put(pos, newChunk);
@@ -441,7 +446,7 @@ public class World {
 	}
 
 	public synchronized Collection<ChunkPosition> updated() {
-    	Collection<ChunkPosition> copy = new LinkedList(updated);
+    	Collection<ChunkPosition> copy = new LinkedList<ChunkPosition>(updated);
     	updated.clear();
     	return copy;
 	}
@@ -450,5 +455,76 @@ public class World {
         // TODO concurrency!
         return minimap;
     }
+
+    //   x->
+    // z #0
+    // | ##
+    // v
+	public synchronized void parsed(ChunkPosition position) {
+		updated.add(position);
+		parsed.add(position);
+
+		Chunk chunk;
+		
+		// #X
+		// ##
+		chunk = chunkMap.get(new ChunkPosition(position.x, position.z));
+		if (chunk != null
+				&& isParsed(new ChunkPosition(position.x-1, position.z))
+				&& isParsed(new ChunkPosition(position.x-1, position.z+1))
+				&& isParsed(new ChunkPosition(position.x, position.z+1))) {
+			topo.add(chunk);
+			notifyAll();
+		}
+		
+		// XO
+		// ##
+		chunk = chunkMap.get(new ChunkPosition(position.x+1, position.z));
+		if (chunk != null
+				&& isParsed(new ChunkPosition(position.x+1, position.z))
+				&& isParsed(new ChunkPosition(position.x, position.z+1))
+				&& isParsed(new ChunkPosition(position.x+1, position.z+1))) {
+			topo.add(chunk);
+			notifyAll();
+		}
+		
+		// #O
+		// X#
+		chunk = chunkMap.get(new ChunkPosition(position.x+1, position.z-1));
+		if (chunk != null
+				&& isParsed(new ChunkPosition(position.x+1, position.z-1))
+				&& isParsed(new ChunkPosition(position.x, position.z-1))
+				&& isParsed(new ChunkPosition(position.x+1, position.z))) {
+			topo.add(chunk);
+			notifyAll();
+		}
+
+		// #O
+		// #X
+		chunk = chunkMap.get(new ChunkPosition(position.x, position.z-1));
+		if (chunk != null
+				&& isParsed(new ChunkPosition(position.x, position.z-1))
+				&& isParsed(new ChunkPosition(position.x-1, position.z-1))
+				&& isParsed(new ChunkPosition(position.x-1, position.z))) {
+			topo.add(chunk);
+			notifyAll();
+		}
+	}
+	
+	public synchronized boolean isParsed(ChunkPosition position) {
+		return !chunkMap.containsKey(position) || parsed.contains(position);
+	}
+
+	public synchronized Chunk getNextFromTopoQueue()
+			throws InterruptedException {
+		while (topo.isEmpty())
+			wait();
+	
+		return topo.poll();
+	}
+
+	public synchronized void doneTopo(ChunkPosition position) {
+		updated.add(position);
+	}
 
 }

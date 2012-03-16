@@ -226,7 +226,7 @@ public class Chunk {
 						int[] chunkHeightmap = levelHeightMap.intArray();
 						caves = Layer.loadCaves(chunkData, chunkHeightmap);
 						Layer.updateHeightmap(heightmap, position, chunkData, chunkHeightmap);
-						surface = Layer.loadSurface(dim, position, chunkData, heightmap);
+						surface = Layer.loadSurface(dim, position, chunkData);
 				}
 
 			} else {
@@ -249,5 +249,9 @@ public class Chunk {
 	
 	public boolean isNullChunk() {
 	    return false;
+	}
+
+	public void topo(Quadtree heightmap) {
+		surface.addTopography(position, heightmap);
 	}
 }
