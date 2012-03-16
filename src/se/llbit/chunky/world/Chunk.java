@@ -45,6 +45,7 @@ public class Chunk {
 	
 	private static final String LEVEL_HEIGHT_MAP = ".Level.HeightMap";
 	private static final String LEVEL_SECTIONS = ".Level.Sections";
+	private static final String LEVEL_BIOMES = ".Level.Biomes";
 	public static final int X_MAX = 16;
 	public static final int Y_MAX = 256;
 	public static final int Z_MAX = 16;
@@ -199,6 +200,7 @@ public class Chunk {
 			
 			Set<String> request = new HashSet<String>();
 			request.add(LEVEL_SECTIONS);
+			request.add(LEVEL_BIOMES);
 			if (!ls)
 				request.add(LEVEL_HEIGHT_MAP);
 			
@@ -221,13 +223,16 @@ public class Chunk {
 				layer = Layer.loadLayer(chunkData, y); 
 				loadedLayer = y;
 				
-				AnyTag levelHeightMap = result.get(LEVEL_HEIGHT_MAP);
-				if (levelHeightMap != null && levelHeightMap.isIntArray(X_MAX*Z_MAX)) {
+				AnyTag heightmapTag = result.get(LEVEL_HEIGHT_MAP);
+				AnyTag biomesTag = result.get(LEVEL_BIOMES);
+				if (heightmapTag.isIntArray(X_MAX*Z_MAX)
+						&& biomesTag.isByteArray(X_MAX*Z_MAX)) {
 					
-						int[] chunkHeightmap = levelHeightMap.intArray();
+						int[] chunkHeightmap = heightmapTag.intArray();
+						byte[] chunkBiomes = biomesTag.byteArray();
 						caves = Layer.loadCaves(chunkData, chunkHeightmap);
 						Layer.updateHeightmap(heightmap, position, chunkData, chunkHeightmap);
-						surface = Layer.loadSurface(dim, position, chunkData);
+						surface = Layer.loadSurface(dim, position, chunkData, chunkBiomes);
 				}
 
 			} else {

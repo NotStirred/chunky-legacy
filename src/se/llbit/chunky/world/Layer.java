@@ -152,7 +152,7 @@ public class Layer {
 		} else if (blocks != null) {
 			renderTiles(rbuff, x0, z0, width, height, scale, cx, cz);
 		} else if (bitmap != null) {
-			renderTonemap(rbuff, x0, z0, width, height, scale, cx, cz);
+			renderBitmap(rbuff, x0, z0, width, height, scale, cx, cz);
 		} else {
 			g.drawImage(WorldRenderer.load, width-z0-16*scale, x0, 16*scale, 16*scale, null);
 		}
@@ -251,7 +251,7 @@ public class Layer {
 		}
 	}
 
-	public void renderTonemap(RenderBuffer rbuff, int x0, int z0, int width,
+	public void renderBitmap(RenderBuffer rbuff, int x0, int z0, int width,
 			int height, int scale, int cx, int cz) {
 
 		if (scale == 1) {
@@ -320,10 +320,12 @@ public class Layer {
 	 * @param dim current dimension 
 	 * @param position Chunk position
 	 * @param blocksArray block id array
+	 * @param biomes 
 	 * @param heightmap The world heightmap
 	 * @return the generated bitmap layer
 	 */
-	public static Layer loadSurface(int dim, ChunkPosition position, byte[] blocksArray) {
+	public static Layer loadSurface(int dim, ChunkPosition position,
+			byte[] blocksArray, byte[] biomes) {
 		
 		Color[] surface = new Color[16*16];
 		for (int x = 0; x < 16; ++x) {
@@ -348,6 +350,13 @@ public class Layer {
 						if ((0xFF & block) != Block.AIR.id)
 							break;
 					}
+				}
+				
+				int biome = 0xFF & biomes[chunkXZIndex(x, z)];
+				if (blocksArray[chunkIndex(x, y, z)] == Block.GRASS.id 
+						&& biome < Biomes.NUM_BIOMES) {
+					surface[x*16+z] = Biomes.grassColor[biome];
+					continue;
 				}
 				
 				float ra = 0;
@@ -492,6 +501,10 @@ public class Layer {
 
 	private static final int chunkIndex(int x, int y, int z) {
 		return x + Chunk.X_MAX * ( z + Chunk.Z_MAX * y ); 
+	}
+
+	private static final int chunkXZIndex(int x, int z) {
+		return x + Chunk.X_MAX * z;
 	}
 
 	/**
