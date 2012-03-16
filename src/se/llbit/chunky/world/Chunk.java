@@ -51,6 +51,9 @@ public class Chunk {
 	public static final int Z_MAX = 16;
 	private static final int SECTION_Y_MAX = 16;
 	private static final int SECTION_BYTES = X_MAX*SECTION_Y_MAX*Z_MAX;
+	
+	public int neighbors = 0;
+	public int neighborMask = 1;
 
 	public interface Renderer {
 		public void render(Chunk chunk, RenderBuffer rbuff, int cx, int cz);
@@ -264,5 +267,17 @@ public class Chunk {
 	
 	public boolean haveTopography() {
 		return haveTopography;
+	}
+	
+	public synchronized void setNeighbor(int i) {
+		neighbors |= 1 << i;
+	}
+
+	public synchronized void setNeighborMask(int i) {
+		neighborMask |= 1 << i;
+	}
+	
+	public synchronized boolean allNeighborsParsed() {
+		return neighbors == neighborMask;
 	}
 }

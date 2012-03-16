@@ -34,6 +34,7 @@ public class WorldScanner extends Thread {
 	
 	public void run() {
 		findExistingChunks();
+		world.finalizeChunkDiscovery();
 	}
 	
 	private void findExistingChunks() {

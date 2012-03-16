@@ -44,7 +44,7 @@ public class ChunkParser extends Thread {
 			while (!isInterrupted()) {
 				Chunk chunk = world.getNextFromParseQueue();
 				chunk.parse(world.getDataDirectory(), dimension, world.getCurrentLayer(), heightmap);
-				world.parsed(chunk.getPosition());
+				world.parsed(chunk);
 			}
 		} catch (InterruptedException e) {
 		}

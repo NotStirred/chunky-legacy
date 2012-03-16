@@ -59,12 +59,11 @@ public class World {
 	private double playerY;
 	private double playerZ;
 	private int playerDimension = 0;
-	private int currentDimension;
+	private int dimension;
 	private WorldScanner worldScanner;
 	private ChunkParser chunkParser;
 	private TopoRenderer topoRenderer;
 	private Set<ChunkPosition> updated = new HashSet<ChunkPosition>();
-	private Set<ChunkPosition> parsed = new HashSet<ChunkPosition>();
 	private Queue<Chunk> topo = new LinkedList<Chunk>();
 	private static Chunk nullChunk = NullChunk.instance;
 	
@@ -84,28 +83,13 @@ public class World {
 	}
 
 	public synchronized void loadWorld(int dimension) {
-		currentDimension = dimension;
-		minimap = new Quadtree(32, 0);
-		chunkMap.clear();
-		parseQueue.clear();
-		updated.clear();
-		parsed.clear();
-		topo.clear();
+		dispose();
 		
-		if (worldScanner != null)
-			worldScanner.interrupt();
+		this.dimension = dimension;
+		minimap = new Quadtree(32, 0);
+		
 		worldScanner = new WorldScanner(this, getDataDirectory());
 		worldScanner.start();
-		
-		if (chunkParser != null)
-			chunkParser.interrupt();
-		chunkParser = new ChunkParser(this);
-		chunkParser.start();
-
-		if (topoRenderer != null)
-			topoRenderer.interrupt();
-		topoRenderer = new TopoRenderer(this);
-		topoRenderer.start();
 		
 		currentLayer = DEFAULT_LAYER;
 	}
@@ -228,15 +212,15 @@ public class World {
 	}
 
 	public synchronized File getDataDirectory() {
-		return currentDimension == 0 ? worldDirectory : new File(worldDirectory, "DIM"+currentDimension); //$NON-NLS-1$
+		return dimension == 0 ? worldDirectory : new File(worldDirectory, "DIM"+dimension); //$NON-NLS-1$
 	}
 	
 	public synchronized boolean hasPlayerLoc() {
-		return havePlayerPos && playerDimension == currentDimension;
+		return havePlayerPos && playerDimension == dimension;
 	}
 	
 	public synchronized int currentDimension() {
-		return currentDimension;
+		return dimension;
 	}
 	
 	public synchronized double playerPosX() {
@@ -340,16 +324,21 @@ public class World {
 	}
 
 	public synchronized void dispose() {
-    	if (worldScanner != null)
-    		worldScanner.interrupt();
+		if (worldScanner != null)
+			worldScanner.interrupt();
+		if (chunkParser != null)
+			chunkParser.interrupt();
+		if (topoRenderer != null)
+			topoRenderer.interrupt();
+		
     	worldScanner = null;
-    	
-    	if (chunkParser != null)
-    		chunkParser.interrupt();
     	chunkParser = null;
+    	topoRenderer = null;
     	
-    	regionMap.clear();
     	chunkMap.clear();
+		parseQueue.clear();
+		updated.clear();
+		topo.clear();
 	}
 	
 	/**
@@ -457,63 +446,36 @@ public class World {
         return minimap;
     }
 
-    //   x->
-    // z #0
-    // | ##
-    // v
-	public synchronized void parsed(ChunkPosition position) {
+	public synchronized void parsed(Chunk chunk) {
+		ChunkPosition position = chunk.getPosition();
+		
+		if (!chunk.haveTopography()) {
+			
+			chunk.setNeighbor(0);
+			if (chunk.allNeighborsParsed())
+				topo.add(chunk);
+			
+			setNeighbor(1, chunkMap.get(new ChunkPosition(position.x-1, position.z-1)));
+			setNeighbor(2, chunkMap.get(new ChunkPosition(position.x-1, position.z  )));
+			setNeighbor(3, chunkMap.get(new ChunkPosition(position.x-1, position.z+1)));
+			setNeighbor(4, chunkMap.get(new ChunkPosition(position.x,   position.z-1)));
+			setNeighbor(5, chunkMap.get(new ChunkPosition(position.x,   position.z+1)));
+			setNeighbor(6, chunkMap.get(new ChunkPosition(position.x+1, position.z-1)));
+			setNeighbor(7, chunkMap.get(new ChunkPosition(position.x+1, position.z  )));
+			setNeighbor(8, chunkMap.get(new ChunkPosition(position.x+1, position.z+1)));
+		}
+		
 		updated.add(position);
-		parsed.add(position);
-
-		Chunk chunk;
-		
-		// #X
-		// ##
-		chunk = chunkMap.get(new ChunkPosition(position.x, position.z));
-		if (chunk != null && !chunk.haveTopography()
-				&& isParsed(new ChunkPosition(position.x-1, position.z))
-				&& isParsed(new ChunkPosition(position.x-1, position.z+1))
-				&& isParsed(new ChunkPosition(position.x, position.z+1))) {
-			topo.add(chunk);
-			notifyAll();
-		}
-		
-		// XO
-		// ##
-		chunk = chunkMap.get(new ChunkPosition(position.x+1, position.z));
-		if (chunk != null && !chunk.haveTopography()
-				&& isParsed(new ChunkPosition(position.x+1, position.z))
-				&& isParsed(new ChunkPosition(position.x, position.z+1))
-				&& isParsed(new ChunkPosition(position.x+1, position.z+1))) {
-			topo.add(chunk);
-			notifyAll();
-		}
-		
-		// #O
-		// X#
-		chunk = chunkMap.get(new ChunkPosition(position.x+1, position.z-1));
-		if (chunk != null && !chunk.haveTopography()
-				&& isParsed(new ChunkPosition(position.x+1, position.z-1))
-				&& isParsed(new ChunkPosition(position.x, position.z-1))
-				&& isParsed(new ChunkPosition(position.x+1, position.z))) {
-			topo.add(chunk);
-			notifyAll();
-		}
-
-		// #O
-		// #X
-		chunk = chunkMap.get(new ChunkPosition(position.x, position.z-1));
-		if (chunk != null && !chunk.haveTopography()
-				&& isParsed(new ChunkPosition(position.x, position.z-1))
-				&& isParsed(new ChunkPosition(position.x-1, position.z-1))
-				&& isParsed(new ChunkPosition(position.x-1, position.z))) {
-			topo.add(chunk);
-			notifyAll();
-		}
+		notifyAll();
 	}
 	
-	public synchronized boolean isParsed(ChunkPosition position) {
-		return !chunkMap.containsKey(position) || parsed.contains(position);
+	private synchronized void setNeighbor(int i, Chunk neighbor) {
+		if (neighbor != null) {
+			
+			neighbor.setNeighbor(i);
+			if (neighbor.allNeighborsParsed())
+				topo.add(neighbor);
+		}
 	}
 
 	public synchronized Chunk getNextFromTopoQueue()
@@ -526,6 +488,35 @@ public class World {
 
 	public synchronized void doneTopo(ChunkPosition position) {
 		updated.add(position);
+	}
+
+	public synchronized void finalizeChunkDiscovery() {
+		
+		for (Chunk chunk : chunkMap.values()) {
+			ChunkPosition position = chunk.getPosition();
+			if (minimap.get(position.x-1, position.z-1) == 1)
+				chunk.setNeighborMask(8);
+			if (minimap.get(position.x-1, position.z  ) == 1)
+				chunk.setNeighborMask(7);
+			if (minimap.get(position.x-1, position.z+1) == 1)
+				chunk.setNeighborMask(6);
+			if (minimap.get(position.x  , position.z-1) == 1)
+				chunk.setNeighborMask(5);
+			if (minimap.get(position.x  , position.z+1) == 1)
+				chunk.setNeighborMask(4);
+			if (minimap.get(position.x+1, position.z-1) == 1)
+				chunk.setNeighborMask(3);
+			if (minimap.get(position.x+1, position.z  ) == 1)
+				chunk.setNeighborMask(2);
+			if (minimap.get(position.x+1, position.z+1) == 1)
+				chunk.setNeighborMask(1);
+				
+		}
+		
+		chunkParser = new ChunkParser(this);
+		chunkParser.start();
+		topoRenderer = new TopoRenderer(this);
+		topoRenderer.start();
 	}
 
 }
