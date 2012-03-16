@@ -540,8 +540,8 @@ public class Chunky extends Canvas {
 		return worldRenderer.isHighlightEnabled();
 	}
 
-	public void setHighlightID(Block hlBlock) {
-		worldRenderer.setHighlightID(hlBlock);
+	public void highlightBlock(Block hlBlock) {
+		worldRenderer.highlightBlock(hlBlock);
 		// TODO: make change sensitive
 		rbuff.flushCache();
 		refresh();

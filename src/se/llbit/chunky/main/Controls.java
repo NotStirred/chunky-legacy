@@ -212,8 +212,7 @@ public class Controls extends JPanel {
 			@Override
 			public void actionPerformed(ActionEvent e) {
 				JComboBox btb = (JComboBox) e.getSource();
-				Block bt = (Block) btb.getSelectedItem();
-				chunky.setHighlightID(bt);
+				chunky.highlightBlock((Block) btb.getSelectedItem());
 			}
 		});
 		blockTypeBox.setRenderer(new BlockTypeListCellRenderer());

@@ -104,7 +104,7 @@ public class WorldRenderer {
 				
 				Chunk chunk = world.getChunk(pos);
 				renderer.render(chunk, rbuff, pos.x, pos.z);
-				if (highlightEnabled && renderer == Chunk.layerRenderer)
+				if (highlightEnabled)
 					chunk.renderHighlight(rbuff, pos.x, pos.z, hlBlock, hlColor);
 				renderedChunks.add(pos);
 				rbuff.setBuffered(pos);
@@ -252,7 +252,7 @@ public class WorldRenderer {
 		highlightEnabled = value;
 	}
 
-	public synchronized void setHighlightID(Block bt) {
+	public synchronized void highlightBlock(Block bt) {
 		hlBlock = bt;
 	}
 
