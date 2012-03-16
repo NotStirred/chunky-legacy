@@ -125,7 +125,7 @@ public enum Block {
 	HUGEBROWNMUSHROOM	(0x63, "Huge Brown Mushroom", "huge-brown-mushroom", true),
 	HUGEREDMUSHROOM	(0x64, "Huge Red Mushroom", "huge-red-mushroom", true),
 	IRONBARS	(0x65, "Iron Bars", "iron-bars", false),
-	GLASSPANE	(0x66, "Glass Pane", "glass-pane", false),
+	GLASSPANE	(0x66, "Glass Pane", "glass", false),
 	MELON		(0x67, "Melon", "melon", true),
 	PUMPKINSTEM	(0x68, "Pumpkin Stem", "pumpkin-stem", false),
 	MELONSTEM	(0x69, "Melon Stem", "melon-stem", false),
