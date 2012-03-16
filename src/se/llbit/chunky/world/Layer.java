@@ -424,7 +424,7 @@ public class Layer {
 						- heightmap.get(cx + x - 1, cz + z)
 						- heightmap.get(cx + x, cz + z + 1)
 						- heightmap.get(cx + x - 1, cz + z + 1);
-				gradient = (gradient + 20) / 20;
+				gradient = (float) ( (Math.atan(gradient / 15) / (Math.PI/2) ) + 1 );
 				ra *= gradient;
 				ga *= gradient;
 				ba *= gradient;
@@ -516,7 +516,7 @@ public class Layer {
 				y = Math.max(1, y-1);
 				for (; y > 1; --y) {
 					byte block = blocksArray[chunkIndex(x, y, z)];
-					if (BlockType.terrainBlock.contains(block))
+					if (block != Block.AIR.id && !BlockType.water.contains(block))
 						break;
 				}
 				heightmap.set(y, pos.x*16+x, pos.z*16+z);
