@@ -67,7 +67,7 @@ public class World {
 	private Queue<Chunk> topo = new LinkedList<Chunk>();
 	private static Chunk nullChunk = NullChunk.instance;
 	
-	private Quadtree heightmap = new Quadtree(32, 64);
+	private Quadtree heightmap = new Quadtree(32, DEFAULT_LAYER);
 	private Quadtree minimap = new Quadtree(32, 0);
 	
 	private ChunkView view = new ChunkView(0, 0, 0, 0);
