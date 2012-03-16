@@ -102,7 +102,7 @@ public enum Block {
 	REDSTONETORCHON(0x4C, "Redstone Torch (on)", "redstone-torch-on", false),
 	STONEBUTTON	(0x4D, "Stone Button", "stone-button", false),
 	SNOW		(0x4E, "Snow", "snow", true),
-	ICE			(0x4F, "Ice", "ice", true),
+	ICE			(0x4F, "Ice", "ice", false),
 	SNOWBLOCK	(0x50, "Snow Block", "snow", true),
 	CACTUS		(0x51, "Cactus", "cactus", false),
 	CLAY		(0x52, "Clay", "clay", true),
