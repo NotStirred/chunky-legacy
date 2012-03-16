@@ -359,56 +359,71 @@ public class Layer {
 					continue;
 				}
 				
-				float ra = 0;
-				float ga = 0;
-				float ba = 0;
-				float aa = 0;
-				for (; y >= 0 && aa < 1.f; --y) {
-					byte block = blocksArray[chunkIndex(x, y, z)];
+				float[] color = new float[4];
+				for (; y >= 0 && color[3] < 1.f; --y) {
+					int block = 0xFF & blocksArray[chunkIndex(x, y, z)];
 					
-					if (BlockType.water.contains(block)) {
+					if (block == Block.ICE.id) {
+						Block.ICE.getAvgTopColor().getComponents(color);
+						for (; y >= 0; --y) {
+							if (Block.values()[blocksArray[chunkIndex(x, y, z)] & 0xFF].isSolid()) {
+								float[] blockColor = new float[4];
+								Block.values()[block].getAvgTopColor().getComponents(blockColor);
+								color = blend(color, blockColor);
+								break;
+							}
+						}
+					} else if (BlockType.water.contains(block)) {
+						Block.WATER.getAvgTopColor().getComponents(color);
+						
 						int depth = 1;
 						for (; y >= 0; --y) {
 							if (!BlockType.water.contains(blocksArray[chunkIndex(x, y, z)]))
 								break;
 							depth += 1;
 						}
-						float fade = Math.max(0, 1.f - depth/32.f);
-						Color waterColor = Block.WATER.getAvgColor();
-						float[] data = new float[4];
-						waterColor.getComponents(data);
-						ra = ra + (1-aa) * data[0] * fade;
-						ga = ga + (1-aa) * data[1] * fade;
-						ba = ba + (1-aa) * data[2] * fade;
-						aa = Math.min(1.f, aa + fade);
+						
+						float opacity = Math.max(0, 1.f - depth/32.f);
+						color[3] = opacity;
 					} else {
 						// blend this block's color with the current color buffer
-						Color color = Block.values()[block & 0xFF].getAvgTopColor();
-						float[] data = new float[4];
-						color.getComponents(data);
-						ra = ra + (1-aa) * data[0] * data[3];
-						ga = ga + (1-aa) * data[1] * data[3];
-						ba = ba + (1-aa) * data[2] * data[3];
-						aa = Math.min(1.f, aa + data[3]);
+						float[] blockColor = new float[4];
+						Block.values()[block].getAvgTopColor().getComponents(blockColor);
 						
-						if ((0xFF & block) == Block.GRASS.id && y > 64) {
+						color = blend(color, blockColor);
+						
+						/*if (block == Block.GRASS.id && y > 64) {
 							float fade = Math.min(0.4f, (y-64) / 100.f);
-							ra = (1-fade)*ra + fade;
-							ga = (1-fade)*ga + fade;
-							ba = (1-fade)*ba + fade;
-						}
+							color[0] = (1-fade)*color[0] + fade;
+							color[1] = (1-fade)*color[1] + fade;
+							color[2] = (1-fade)*color[2] + fade;
+						}*/
 						
-						if (Block.values()[0xFF & block].isSolid())
+						if (Block.values()[block].isSolid())
 							break;
 					}
 				}
 				
-				surface[x*16+z] = new Color(ra, ga, ba, aa);
+				surface[x*16+z] = new Color(color[0], color[1], color[2], color[3]);
 			}
 		}
 		return new Layer(surface);
 	}
 	
+	/**
+	 * Blend the two argb colors a and b. Result is stored in the array a.
+	 * @param src
+	 * @param dst
+	 */
+	private static final float[] blend(float[] src, float[] dst) {
+		float[] out = new float[4];
+		out[3] = src[3] + dst[3] * (1-src[3]);
+		out[0] = ( src[0] * src[3] + dst[0] * dst[3] * (1-src[3]) ) / out[3];
+		out[1] = ( src[1] * src[3] + dst[1] * dst[3] * (1-src[3]) ) / out[3];
+		out[2] = ( src[2] * src[3] + dst[2] * dst[3] * (1-src[3]) ) / out[3];
+		return out;
+	}
+
 	public synchronized void addTopography(ChunkPosition position, Quadtree heightmap) {
 		int cx = position.x * Chunk.X_MAX;
 		int cz = position.z * Chunk.Z_MAX;
