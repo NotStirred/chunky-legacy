@@ -259,6 +259,22 @@ public class RegionFile {
             RegionFile.this.write(x, z, buf, count);
         }
     }
+    
+    public synchronized void deleteChunk(int x, int z) {
+        try {
+            int offset = getOffset(x, z);
+            int sectorNumber = offset >> 8;
+            int sectorsAllocated = offset & 0xFF;
+
+            /* mark the sectors previously used for this chunk as free */
+            for (int i = 0; i < sectorsAllocated; ++i)
+                sectorFree.set(sectorNumber + i, true);
+            
+            setOffset(x, z, 0);
+        } catch (IOException e) {
+            e.printStackTrace();
+        }
+    }
 
     /* write a chunk at (x,z) with length bytes of data to disk */
     protected synchronized void write(int x, int z, byte[] data, int length) {

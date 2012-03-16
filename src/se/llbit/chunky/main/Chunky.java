@@ -35,6 +35,7 @@ import java.awt.event.MouseWheelListener;
 import java.awt.image.BufferStrategy;
 import java.io.File;
 import java.net.URL;
+import java.util.Collection;
 
 import javax.swing.GroupLayout;
 import javax.swing.JFrame;
@@ -45,6 +46,7 @@ import se.llbit.chunky.world.Block;
 import se.llbit.chunky.world.Chunk;
 import se.llbit.chunky.world.ChunkPosition;
 import se.llbit.chunky.world.ChunkView;
+import se.llbit.chunky.world.DeleteChunksJob;
 import se.llbit.chunky.world.NullWorld;
 import se.llbit.chunky.world.World;
 import se.llbit.chunky.world.WorldRenderer;
@@ -83,7 +85,9 @@ public class Chunky extends Canvas {
 	private boolean selectRect = false;
 	private RenderBuffer rbuff = new RenderBuffer();
 	private Chunk.Renderer chunkRenderer = Chunk.surfaceRenderer;
-	private WorldRenderer worldRenderer = new WorldRenderer();
+	private ChunkUpdateTracker chunkUpdateTracker = new ChunkUpdateTracker();
+	private WorldRenderer worldRenderer = new WorldRenderer(chunkUpdateTracker);
+	private ChunkSelectionTracker chunkSelection = new ChunkSelectionTracker();
 
 
 	public static final String getAppName() {
@@ -97,6 +101,8 @@ public class Chunky extends Canvas {
 	 * Create a new instance of the application GUI.
 	 */
 	public Chunky() {
+	    chunkSelection.addChunkUpdateListener(chunkUpdateTracker);
+	    
 		frame = new JFrame(getAppName());
 		minimap = new Minimap(this);
 		controls = new Controls(this, minimap);
@@ -115,7 +121,7 @@ public class Chunky extends Canvas {
 		
 		minimap.init();
 		
-		MyListener listener = new MyListener();
+		InputListener listener = new InputListener();
 		frame.addComponentListener(listener);
 		this.addMouseListener(listener);
 		this.addMouseMotionListener(listener);
@@ -157,8 +163,13 @@ public class Chunky extends Canvas {
 
 	public synchronized void loadWorld(World newWorld) {
 		world.dispose();
+		world.removeChunkDeletionListener(chunkSelection);
+		world.removeChunkUpdateListener(chunkUpdateTracker);
 		
 		world = newWorld;
+		world.addChunkDeletionListener(chunkSelection);
+		world.addChunkUpdateListener(chunkUpdateTracker);
+		
 		x0 = ORIGIN_X;
 		z0 = ORIGIN_Z;
 		world.loadWorld(currentDimension);
@@ -205,7 +216,7 @@ public class Chunky extends Canvas {
 	private void refreshLoop() {
 		try {
 			while (true) {
-				if (world.isUpdated())
+				if (chunkUpdateTracker.haveUpdatedChunks())
 					refresh();
 				else if (world.mapUpdated())
 					refreshMinimap();
@@ -233,7 +244,7 @@ public class Chunky extends Canvas {
 		worldRenderer.render(world, rbuff, chunkRenderer);
 		g.clearRect(0, 0, width, height);
 		rbuff.renderBuffered(g);
-		worldRenderer.renderHUD(world, g, rbuff, chunkRenderer, true);
+		worldRenderer.renderHUD(world, chunkSelection, g, rbuff, chunkRenderer, true);
 		drawSelectionRect(g);
 		g.dispose();
 		strategy.show();
@@ -251,14 +262,14 @@ public class Chunky extends Canvas {
 		}
 	}
 
-	public class MyListener implements MouseListener, MouseMotionListener, ComponentListener,
+	public class InputListener implements MouseListener, MouseMotionListener, ComponentListener,
 		MouseWheelListener, KeyListener, AWTEventListener {
 		private int ox = 0;
 		private int oy = 0;
 		private boolean ctrlModifier = false;
 		private boolean shiftModifier = false;
 		private boolean dragging = false;
-		public MyListener() {
+		public InputListener() {
 		}
 		private void setOrigin(MouseEvent e) {
 			ox = e.getX();
@@ -407,8 +418,8 @@ public class Chunky extends Canvas {
 			int cz0 = (int) Math.floor(z0 + (width/2 - rx - rw) / (scale * 16.0));
 			int cx1 = (int) Math.floor(x0 + (ry - height/2 + rh) / (scale * 16.0));
 			int cz1 = (int) Math.floor(z0 + (width/2 - rx) / (scale * 16.0));
-			worldRenderer.selectChunks(world, cx0, cz0, cx1, cz1);
-			controls.setChunksSelected(worldRenderer.numSelectedChunks() > 0);
+			chunkSelection.selectChunks(world, cx0, cz0, cx1, cz1);
+			controls.setChunksSelected(chunkSelection.numSelectedChunks() > 0);
 		}
 	}
 
@@ -430,8 +441,8 @@ public class Chunky extends Canvas {
 	public synchronized void selectChunk(int x, int y) {
 		double cx = x0 + (y - getHeight()/2) / (double)(scale*16);
 		double cz = z0 - (x - getWidth()/2) / (double)(scale*16);
-		worldRenderer.selectChunk(world, (int) Math.floor(cx), (int) Math.floor(cz));
-		controls.setChunksSelected(worldRenderer.numSelectedChunks() > 0);
+		chunkSelection.selectChunk(world, (int) Math.floor(cx), (int) Math.floor(cz));
+		controls.setChunksSelected(chunkSelection.numSelectedChunks() > 0);
 	}
 	
 	public synchronized void getChunkInfo(int x, int y) {
@@ -489,7 +500,13 @@ public class Chunky extends Canvas {
 				options,
 				options[0]);
 		if (n == 1) {
-			worldRenderer.deleteSelected(world, controls.getProgressPanel());
+
+		    Collection<ChunkPosition> selected = chunkSelection.getSelection();
+		    ProgressPanel progress = controls.getProgressPanel();
+	        if (!selected.isEmpty() && !progress.isBusy()) {
+	            DeleteChunksJob job = new DeleteChunksJob(world, selected, progress);
+	            job.start();
+	        }
 		}
 	}
 
@@ -501,8 +518,8 @@ public class Chunky extends Canvas {
 	}
 
 	public synchronized void clearSelectedChunks() {
-		worldRenderer.clearSelected(world);
-		controls.setChunksSelected(worldRenderer.numSelectedChunks() > 0);
+		chunkSelection.clearSelection();
+		controls.setChunksSelected(chunkSelection.numSelectedChunks() > 0);
 	}
 
 	public static File getSavesDirectory() {
@@ -562,14 +579,14 @@ public class Chunky extends Canvas {
 	}
 
 	public void selectAll() {
-		worldRenderer.selectAll(world);
-		controls.setChunksSelected(worldRenderer.numSelectedChunks() > 0);
+		chunkSelection.selectAll(world);
+		controls.setChunksSelected(chunkSelection.numSelectedChunks() > 0);
 		refresh();
 	}
 
 	public void invertSelection() {
-		worldRenderer.invertSelection(world);
-		controls.setChunksSelected(worldRenderer.numSelectedChunks() > 0);
+		chunkSelection.invertSelection(world);
+		controls.setChunksSelected(chunkSelection.numSelectedChunks() > 0);
 		refresh();
 	}
 

@@ -16,7 +16,7 @@
  */
 package se.llbit.chunky.world;
 
-import java.util.Set;
+import java.util.Collection;
 
 import se.llbit.chunky.main.ProgressPanel;
 
@@ -29,10 +29,10 @@ import se.llbit.chunky.main.ProgressPanel;
 public class DeleteChunksJob extends Thread {
 
 	private World world;
-	private Set<ChunkPosition> selected;
+	private Collection<ChunkPosition> selected;
 	private ProgressPanel progress;
 
-	public DeleteChunksJob(World world, Set<ChunkPosition> selected, ProgressPanel progress) {
+	public DeleteChunksJob(World world, Collection<ChunkPosition> selected, ProgressPanel progress) {
 		this.world = world;
 		this.selected = selected;
 		this.progress = progress;

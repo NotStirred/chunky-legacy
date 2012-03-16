@@ -26,7 +26,8 @@ import java.util.LinkedList;
 import java.util.List;
 import java.util.Set;
 
-import se.llbit.chunky.main.ProgressPanel;
+import se.llbit.chunky.main.ChunkSelectionTracker;
+import se.llbit.chunky.main.ChunkUpdateTracker;
 import se.llbit.chunky.main.RenderBuffer;
 import se.llbit.resources.ImageLoader;
 
@@ -34,7 +35,6 @@ public class WorldRenderer {
 
 	private static final int DEFAULT_LAYER = 63;
 
-	private Set<ChunkPosition> selected = new HashSet<ChunkPosition>();
 	private int currentLayer = DEFAULT_LAYER;
 	private Image face;
 	private Image clock;
@@ -46,9 +46,12 @@ public class WorldRenderer {
 	
 	private ChunkView view = new ChunkView(0, 0, 0, 0);
 	private boolean mapUpdated = false;
+
+    private ChunkUpdateTracker updateTracker;
 	
-	public WorldRenderer() {
+	public WorldRenderer(ChunkUpdateTracker updateTracker) {
 		loadBitmaps();
+		this.updateTracker = updateTracker;
 	}
 
 	private void renderEmpty(Graphics g, int width, int height) {
@@ -87,7 +90,7 @@ public class WorldRenderer {
 		int height = rbuff.getHeight();
 		
 		Set<ChunkPosition> visible = getVisibleChunks(rbuff.getView());
-		Collection<ChunkPosition> updated = world.updated();
+		Collection<ChunkPosition> updated = updateTracker.pollUpdatedChunks();
 
 		Graphics g = rbuff.getGraphics();
 		if (world.isNullWorld()) {
@@ -110,7 +113,7 @@ public class WorldRenderer {
 		}
 	}
 	
-	public void renderHUD(World world, Graphics g, RenderBuffer rbuff,
+	public void renderHUD(World world, ChunkSelectionTracker selection, Graphics g, RenderBuffer rbuff,
 			Chunk.Renderer renderer, boolean loadIndicator) {
 		int width = rbuff.getWidth();
 		int height = rbuff.getHeight();
@@ -125,7 +128,7 @@ public class WorldRenderer {
 		int iz0 = (int) (w * z0);
 		
 		for (ChunkPosition pos: visible) {
-			if (selected.contains(pos))
+			if (selection.isSelected(pos))
 				Layer.renderSelection(g, pos.x * w - ix0, pos.z * w - iz0,
 						width, height, scale);
 		}
@@ -184,68 +187,6 @@ public class WorldRenderer {
 			g.drawImage(transparentFace, ppx, ppy, ppx + pw, ppy + pw, 0, 0, 8, 8, null);
 	}
 
-	/**
-	 * Toggle the selected status of the chunk at the given coordinates.
-	 * 
-	 * @param cx
-	 * @param cz
-	 */
-	public synchronized void selectChunk(World world, int cx, int cz) {
-		ChunkPosition pos = new ChunkPosition(cx, cz);
-		if (selected.contains(pos)) {
-			selected.remove(pos);
-			world.setUpdated(pos);
-		} else if (!world.getChunk(pos).isNullChunk()) {
-			selected.add(pos);
-			world.setUpdated(pos);
-		}
-	}
-
-	/**
-	 * Delete the selected chunks and display a progress
-	 * dialog which indicates the job progress.
-	 * 
-	 * @param parentFrame the parent frame for the progress dialog
-	 */
-	public synchronized void deleteSelected(World world, ProgressPanel progress) {
-		if (!selected.isEmpty() && !progress.isBusy()) {
-			DeleteChunksJob job = new DeleteChunksJob(world, selected, progress);
-			job.start();
-		}
-	}
-
-	public synchronized int numSelectedChunks() {
-		return selected.size();
-	}
-	
-	public synchronized void selectChunks(World world, int cx0, int cz0, int cx1, int cz1) {
-		for (int cx = cx0; cx <= cx1; ++cx) {
-			for (int cz = cz0; cz <= cz1; ++cz) {
-				ChunkPosition pos = new ChunkPosition(cx, cz);
-				if (!selected.contains(pos) && !world.getChunk(pos).isNullChunk()) {
-					selected.add(pos);
-					world.setUpdated(pos);
-				}
-			}
-		}
-	}
-
-	public void clearSelected(World world) {
-		if (!selected.isEmpty()) {
-			for (ChunkPosition pos: selected) {
-				world.setUpdated(pos);
-			}
-			selected.clear();
-		}
-	}
-
-	/**
-	 * @return a copy of the selection set
-	 */
-	public synchronized Set<ChunkPosition> getSelection() {
-		return new HashSet<ChunkPosition>(selected);
-	}
-
 	public synchronized void setHighlightEnabled(boolean value) {
 		highlightEnabled = value;
 	}
@@ -268,19 +209,6 @@ public class WorldRenderer {
 
 	public synchronized Color getHighlightColor() {
 		return hlColor;
-	}
-
-	public synchronized void selectAll(World world) {
-		selected.addAll(world.chunkPositions());
-	}
-
-	public synchronized void invertSelection(World world) {
-		Set<ChunkPosition> prev = selected;
-		selected = new HashSet<ChunkPosition>();
-		for (ChunkPosition pos : world.chunkPositions()) {
-			if (!prev.contains(pos))
-				selected.add(pos);
-		}
 	}
 	
 	public ChunkView getView() {

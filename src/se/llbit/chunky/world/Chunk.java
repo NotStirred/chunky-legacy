@@ -174,8 +174,7 @@ public class Chunk {
 	}
 
 	public synchronized void delete(File dataDirectory) {
-		// TODO
-		System.err.println("chunk deletion is not currently implemented");
+	    RegionFileCache.deleteChunk(dataDirectory, position.x, position.z);
 	}
 
 	public ChunkPosition getPosition() {

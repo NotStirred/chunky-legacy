@@ -30,7 +30,9 @@ import java.util.Queue;
 import java.util.Set;
 import java.util.zip.GZIPInputStream;
 
+import se.llbit.chunky.main.ChunkUpdateListener;
 import se.llbit.chunky.main.ProgressPanel;
+import se.llbit.chunky.main.ChunkDeletionListener;
 import se.llbit.chunky.quadtree.Quadtree;
 import se.llbit.chunky.world.storage.RegionFileCache;
 import se.llbit.nbt.AnyTag;
@@ -52,6 +54,8 @@ public class World {
 	private HashMap<ChunkPosition, Chunk> chunkMap = new HashMap<ChunkPosition, Chunk>();
 	private HashMap<RegionPosition, Region> regionMap = new HashMap<RegionPosition, Region>();
 	private Queue<Chunk> parseQueue = new LinkedList<Chunk>();
+    private Queue<Chunk> topo = new LinkedList<Chunk>();
+    
 	private int currentLayer = DEFAULT_LAYER;
 	private File worldDirectory = null;
 	private boolean havePlayerPos = false;
@@ -63,8 +67,6 @@ public class World {
 	private WorldScanner worldScanner;
 	private ChunkParser chunkParser;
 	private TopoRenderer topoRenderer;
-	private Set<ChunkPosition> updated = new HashSet<ChunkPosition>();
-	private Queue<Chunk> topo = new LinkedList<Chunk>();
 	private static Chunk nullChunk = NullChunk.instance;
 	
 	private Quadtree heightmap = new Quadtree(32, SEA_LEVEL);
@@ -74,6 +76,9 @@ public class World {
 	private boolean mapUpdated = false;
 	private String levelName = "unknown";
 	
+	private Collection<ChunkDeletionListener> chunkDeletionListeners = new LinkedList<ChunkDeletionListener>();
+	private Collection<ChunkUpdateListener> chunkUpdateListeners = new LinkedList<ChunkUpdateListener>();
+	
 	public World(File worldDir) {
 		this.worldDirectory = worldDir;
 		loadAdditionalData();
@@ -81,7 +86,39 @@ public class World {
 	
 	protected World() {
 	}
+	
+	public synchronized void addChunkDeletionListener(ChunkDeletionListener listener) {
+	    chunkDeletionListeners.add(listener);
+	}
+	
+    public synchronized void removeChunkDeletionListener(ChunkDeletionListener listener) {
+        chunkDeletionListeners.remove(listener);
+    }
 
+    public synchronized void addChunkUpdateListener(ChunkUpdateListener listener) {
+        chunkUpdateListeners.add(listener);
+    }
+    
+    public synchronized void removeChunkUpdateListener(ChunkUpdateListener listener) {
+        chunkUpdateListeners.remove(listener);
+    }
+
+    private void fireChunkDeleted(ChunkPosition chunk) {
+        for (ChunkDeletionListener listener : chunkDeletionListeners)
+            listener.chunkDeleted(chunk);
+    }
+    
+    /**
+     * Notify the chunk update listeners that a chunk has been updated.
+     * @param chunk the updated chunk
+     */
+    private void fireChunkUpdated(ChunkPosition chunk) {
+        Collection<ChunkPosition> chunkList = new LinkedList<ChunkPosition>();
+        chunkList.add(chunk);
+        for (ChunkUpdateListener listener : chunkUpdateListeners)
+            listener.chunksUpdated(chunkList);
+    }
+    
 	public synchronized void loadWorld(int dimension) {
 		dispose();
 		
@@ -165,19 +202,6 @@ public class World {
 		}
 	}
 
-	/**
-	 * Notify the world that the chunk at the given position has been updated.
-	 * 
-	 * @param pos
-	 */
-	public synchronized void setUpdated(ChunkPosition pos) {
-		updated.add(pos);
-	}
-
-	public synchronized boolean isUpdated() {
-		return !updated.isEmpty();
-	}
-	
 	public synchronized void setCurrentLayer(int layer) {
 		if (layer != currentLayer) {
 			currentLayer = layer;
@@ -276,7 +300,7 @@ public class World {
 			chunkMap.remove(pos);
 			minimap.set(0, pos.x, pos.z);
 			mapUpdated = true;
-			setUpdated(pos);
+			fireChunkDeleted(pos);
 		}
 	}
 
@@ -337,7 +361,6 @@ public class World {
     	
     	chunkMap.clear();
 		parseQueue.clear();
-		updated.clear();
 		topo.clear();
 	}
 	
@@ -439,12 +462,6 @@ public class World {
 	    return levelName;
 	}
 
-	public synchronized Collection<ChunkPosition> updated() {
-    	Collection<ChunkPosition> copy = new LinkedList<ChunkPosition>(updated);
-    	updated.clear();
-    	return copy;
-	}
-
     public Quadtree minimap() {
         // TODO concurrency!
         return minimap;
@@ -469,7 +486,7 @@ public class World {
 			setNeighbor(8, chunkMap.get(new ChunkPosition(position.x+1, position.z+1)));
 		}
 		
-		updated.add(position);
+		fireChunkUpdated(position);
 		notifyAll();
 	}
 	
@@ -491,7 +508,7 @@ public class World {
 	}
 
 	public synchronized void doneTopo(ChunkPosition position) {
-		updated.add(position);
+		fireChunkUpdated(position);
 	}
 
 	public synchronized void finalizeChunkDiscovery() {

@@ -94,4 +94,9 @@ public class RegionFileCache {
 		RegionFile r = getRegionFile(basePath, chunkX, chunkZ);
         return r.chunkExists(chunkX & 31, chunkZ & 31);
 	}
+
+    public static void deleteChunk(File basePath, int chunkX, int chunkZ) {
+        RegionFile r = getRegionFile(basePath, chunkX, chunkZ);
+        r.deleteChunk(chunkX & 31, chunkZ & 31);
+    }
 }
