@@ -454,7 +454,7 @@ public class Layer {
 						- heightmap.get(cx+x,   cz+z+1)
 						- heightmap.get(cx+x-1, cz+z+1)
 						);
-				gradient = (float) ( (Math.atan(gradient / 15) / (Math.PI/2) ) + 1 );
+				gradient = (float) ( (Math.atan(gradient / 15) / (Math.PI/1.7) ) + 1 );
 				ra *= gradient;
 				ga *= gradient;
 				ba *= gradient;
