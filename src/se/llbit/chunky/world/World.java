@@ -411,9 +411,11 @@ public class World {
 
     	        RegionPosition region = entry.getKey();
     	        
-    	        RegionFile regionFile = RegionFileCache.getRegionFile(getDataDirectory(dimension),
+    	        RegionFile regionFile = RegionFileCache.getRegionFile(
+    	                getDataDirectory(dimension),
                         region.x * 32, region.z * 32);
-    	        appendRegionToZip(zout, regionFile, regionDirectory + "/" + region.getMcaName(),
+    	        appendRegionToZip(zout, regionFile,
+    	                regionDirectory + "/" + region.getMcaName(),
     	                entry.getValue());
 
                 progress.setValue(++work);
@@ -474,9 +476,11 @@ public class World {
                         worldDirectory.getName() + "/" + region.thing1.getName();
                 regionDirectory += "/region";
                 RegionFile regionFile = RegionFileCache.getRegionFile(
-                        new File(region.thing1, "region"),
+                        region.thing1,
                         region.thing2.x * 32, region.thing2.z * 32);
-                appendRegionToZip(zout, regionFile, regionDirectory, null);
+                appendRegionToZip(zout, regionFile,
+                        regionDirectory + "/" + region.thing2.getMcaName(),
+                        null);
                 
                 progress.setValue(++work);
             }

@@ -164,7 +164,7 @@ public class RegionFile {
 
     // various small debug printing helpers
     private void debug(String in) {
-//        System.out.print(in);
+        System.err.print(in);
     }
 
     private void debugln(String in) {
@@ -293,7 +293,7 @@ public class RegionFile {
         for (int i = 0; i < SECTOR_INTS; ++i) {
             int offset = offsets[i];
             if (offset != 0 && (chunks == null || chunks.contains(new ChunkPosition(i & 31, i / 32)))) {
-                offsets_out[i] = nextFree;
+                offsets_out[i] = nextFree << 8 | offset & 0xFF;
                 nextFree += offset & 0xFF;
             }
         }
@@ -310,11 +310,10 @@ public class RegionFile {
 
         // write chunks
         for (int i = 0; i < SECTOR_INTS; ++i) {
-            int offset = offsets_out[i];
-            
-            if (offset == 0)
+            if (offsets_out[i] == 0)
                 continue;
-            
+
+            int offset = offsets[i];
             int sectorNumber = offset >> 8;
             int numSectors = offset & 0xFF;
     
@@ -324,9 +323,11 @@ public class RegionFile {
             }
     
             file.seek(sectorNumber * SECTOR_BYTES);
-            byte[] data = new byte[numSectors * SECTOR_BYTES];
-            file.read(data);
-            out.write(data);
+            byte[] buffer = new byte[SECTOR_BYTES];
+            for (int j = 0; j < numSectors; ++j) {
+                file.read(buffer);
+                out.write(buffer);
+            }
         }
     }
 
