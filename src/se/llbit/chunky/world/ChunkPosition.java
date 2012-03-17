@@ -54,7 +54,7 @@ public class ChunkPosition {
 	}
 
 	public RegionPosition regionPosition() {
-		return new RegionPosition(x / 32, z / 32);
+		return new RegionPosition(x >> 5, z >> 5);
 	}
 	
 }

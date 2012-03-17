@@ -384,7 +384,7 @@ public class World {
 	    
 	    for (ChunkPosition chunk : chunks) {
 	        
-	        RegionPosition regionPosition = new RegionPosition(chunk.x / 32, chunk.z / 32);
+	        RegionPosition regionPosition = chunk.regionPosition();
 	        Set<ChunkPosition> chunkSet = regionMap.get(regionPosition);
 	        if (chunkSet == null) {
 	            chunkSet = new HashSet<ChunkPosition>();
@@ -413,7 +413,7 @@ public class World {
     	        
     	        RegionFile regionFile = RegionFileCache.getRegionFile(
     	                getDataDirectory(dimension),
-                        region.x * 32, region.z * 32);
+                        region.x << 5, region.z << 5);
     	        appendRegionToZip(zout, regionFile,
     	                regionDirectory + "/" + region.getMcaName(),
     	                entry.getValue());
