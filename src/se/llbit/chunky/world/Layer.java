@@ -326,76 +326,100 @@ public class Layer {
 				
 				// find the topmost non-empty block
 				int y = Chunk.Y_MAX-1;
-				if (dim == 0) {
+				if (dim != -1) {
 					for (; y > 0; --y) {
-						byte block = blocksArray[chunkIndex(x, y, z)];
-						if (Block.AIR.id != (0xFF & block))
+						int block = 0xFF & blocksArray[chunkIndex(x, y, z)];
+						if (block != Block.AIR.id)
 							break;
 					}
 				} else {
+				    // nether worlds have a ceiling that we want to skip
+				    for (; y > 1; --y) {
+                        int block = 0xFF & blocksArray[chunkIndex(x, y, z)];
+                        if (block != Block.AIR.id)
+                            break;
+                    }
 					for (; y > 1; --y) {
-						byte block = blocksArray[chunkIndex(x, y, z)];
-						if ((0xFF & block) == Block.AIR.id)
+						int block = 0xFF & blocksArray[chunkIndex(x, y, z)];
+						if (block == Block.AIR.id)
 							break;
 					}
 					for (; y > 1; --y) {
-						byte block = blocksArray[chunkIndex(x, y, z)];
-						if ((0xFF & block) != Block.AIR.id)
+						int block = 0xFF & blocksArray[chunkIndex(x, y, z)];
+						if (block != Block.AIR.id)
 							break;
 					}
-				}
-				
-				int biome = 0xFF & biomes[chunkXZIndex(x, z)];
-				if (blocksArray[chunkIndex(x, y, z)] == Block.GRASS.id 
-						&& biome < Biomes.grassColor.length) {
-					surface[x*16+z] = Biomes.grassColor[biome];
-					continue;
-				} else if (blocksArray[chunkIndex(x, y, z)] == Block.WOOL.id) {
-				    int wool = 0xFF & blockData[chunkIndex(x, y, z)/2];
-				    if (x % 2 == 1)
-				        wool >>= 4;
-				    else
-				        wool &= 0xF;
-				    if (wool < Wool.woolColor.length) {
-    				    surface[x*16+z] = Wool.woolColor[wool];
-                        continue;
-				    }
 				}
 				
 				float[] color = new float[4];
-				for (; y >= 0 && color[3] < 1.f; --y) {
-					int block = 0xFF & blocksArray[chunkIndex(x, y, z)];
+				
+				colorloop:
+				for (; y >= 0 && color[3] < 1.f;) {
+				    int blockId = 0xFF & blocksArray[chunkIndex(x, y, z)];
+					Block block = Block.values()[blockId];
+					float[] blockColor = new float[4];
 					
-					if (block == Block.ICE.id) {
-						Block.ICE.getAvgTopColor().getComponents(color);
+					switch (block) {
+					
+					case GRASS:
+	                    int biomeId = 0xFF & biomes[chunkXZIndex(x, z)];
+	                    if (biomeId < Biomes.grassColor.length) {
+	                        Biomes.grassColor[biomeId].getColorComponents(blockColor);
+	                    } else {
+	                        System.err.println("Unknown biome ID: " + biomeId);
+	                        
+	                        // default to grass color #0
+	                        Biomes.grassColor[0].getColorComponents(blockColor);
+	                    }
+	                    blockColor[3] = 1.f;// grass colors don't include alpha
+	                    
+	                    y -= 1;
+	                    break;
+	                    
+					case WOOL:
+	                    int woolType = 0xFF & blockData[chunkIndex(x, y, z)/2];
+	                    if (x % 2 == 1)
+	                        woolType >>= 4;
+	                    else
+	                        woolType &= 0xF;
+	                    
+	                    Wool.woolColor[woolType].getComponents(blockColor);
+	                    blockColor[3] = 1.f;// wool colors don't include alpha
+	                    
+	                    y -= 1;
+	                    break;
+	                    
+	                case ICE:
+						Block.ICE.getAvgTopColor().getComponents(blockColor);
+						color = blend(color, blockColor);
+						y -= 1;
+						
 						for (; y >= 0; --y) {
 							if (Block.values()[blocksArray[chunkIndex(x, y, z)] & 0xFF].isSolid()) {
-								float[] blockColor = new float[4];
-								Block.values()[block].getAvgTopColor().getComponents(blockColor);
-								color = blend(color, blockColor);
+								block.getAvgTopColor().getComponents(blockColor);
 								break;
 							}
 						}
-					} else if (BlockType.water.contains(block)) {
-						float[] waterColor = new float[4];
-						Block.WATER.getAvgTopColor().getComponents(waterColor);
+						break;
 						
+	                case WATER:
+	                case STATIONARYWATER:
 						int depth = 1;
+						y -= 1;
 						for (; y >= 0; --y) {
 							if (!BlockType.water.contains(blocksArray[chunkIndex(x, y, z)]))
 								break;
 							depth += 1;
 						}
+
+						Block.WATER.getAvgTopColor().getComponents(blockColor);
+						blockColor[3] = Math.max(0, 1.f - depth/32.f);
+						break;
 						
-						waterColor[3] = Math.max(0, 1.f - depth/32.f);
-						color = blend(color, waterColor);
-					} else {
-						boolean solid = Block.values()[block].isSolid();
+	                default:
+						block.getAvgTopColor().getComponents(blockColor);
 						
-						float[] blockColor = new float[4];
-						Block.values()[block].getAvgTopColor().getComponents(blockColor);
-						
-						if (solid && y > 64) {
+						if (block.isSolid() && y > 64) {
 							float fade = Math.min(0.6f, (y-World.SEA_LEVEL) / 60.f);
 							fade = Math.max(0.f, fade);
 							blockColor[0] = (1-fade)*blockColor[0] + fade;
@@ -403,12 +427,14 @@ public class Layer {
 							blockColor[2] = (1-fade)*blockColor[2] + fade;
 						}
 						
-						color = blend(color, blockColor);
-						
-						if (solid)
-							break;
-						
+						y -= 1;
+						break;
 					}
+					
+					color = blend(color, blockColor);
+					
+					if (block.isSolid())
+                        break colorloop;
 				}
 				
 				surface[x*16+z] = new Color(color[0], color[1], color[2], color[3]);
