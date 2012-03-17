@@ -204,7 +204,8 @@ public class Controls extends JPanel {
 				Block.GOLDORE,
 				Block.MONSTERSPAWNER,
 				Block.BRICKS,
-				Block.CLAY
+				Block.CLAY,
+				Block.LAPISLAZULIORE
 			};
 		JComboBox blockTypeBox = new JComboBox(highlightBlocks);// BLAWK TYPE BAWKS
 		blockTypeBox.setSelectedItem(chunky.getHighlightBlock());
