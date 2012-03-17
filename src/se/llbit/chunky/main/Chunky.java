@@ -493,7 +493,7 @@ public class Chunky extends Canvas {
 	}
 
 	public void deleteSelectedChunks() {
-		Object[] options = {Messages.getString("Chunky.CancelDelete_lbl"), //$NON-NLS-1$
+		Object[] options = {Messages.getString("Chunky.Cancel_lbl"), //$NON-NLS-1$
 				Messages.getString("Chunky.AcceptDelete_lbl")}; //$NON-NLS-1$
 		int n = JOptionPane.showOptionDialog(null,
 				Messages.getString("Chunky.DeleteDialog_msg"), //$NON-NLS-1$
@@ -599,8 +599,24 @@ public class Chunky extends Canvas {
 	}
 
 	public synchronized void exportZip(File targetFile, ProgressPanel progress) {
-		if (!progress.isBusy())
+		if (!progress.isBusy()) {
+		    if (targetFile.exists()) {
+		        Object[] options = {Messages.getString("Chunky.Cancel_lbl"), //$NON-NLS-1$
+		                Messages.getString("Chunky.AcceptOverwrite_lbl")}; //$NON-NLS-1$
+		        int n = JOptionPane.showOptionDialog(null,
+		                String.format("The selected file (%s) already exists. Are you sure you want to overwrite it?",
+		                        targetFile.getName()),
+		                Messages.getString("Confirm overwrite"), //$NON-NLS-1$
+		                JOptionPane.YES_NO_OPTION,
+		                JOptionPane.WARNING_MESSAGE,
+		                null,
+		                options,
+		                options[0]);
+		        if (n != 1)
+		            return;
+		    }
 			new ZipExportJob(world, chunkSelection.getSelection(), targetFile, progress).start();
+		}
 	}
 
 }
