@@ -17,9 +17,11 @@
 package se.llbit.chunky.world;
 
 import java.io.DataInputStream;
+import java.io.DataOutputStream;
 import java.io.File;
 import java.io.FileInputStream;
 import java.io.FileNotFoundException;
+import java.io.FileOutputStream;
 import java.io.IOException;
 import java.util.Collection;
 import java.util.HashMap;
@@ -29,14 +31,18 @@ import java.util.Map;
 import java.util.Queue;
 import java.util.Set;
 import java.util.zip.GZIPInputStream;
+import java.util.zip.ZipEntry;
+import java.util.zip.ZipOutputStream;
 
 import se.llbit.chunky.main.ProgressPanel;
 import se.llbit.chunky.quadtree.Quadtree;
 import se.llbit.chunky.world.listeners.ChunkDeletionListener;
 import se.llbit.chunky.world.listeners.ChunkUpdateListener;
+import se.llbit.chunky.world.storage.RegionFile;
 import se.llbit.chunky.world.storage.RegionFileCache;
 import se.llbit.nbt.AnyTag;
 import se.llbit.nbt.NamedTag;
+import se.llbit.util.Tuple;
 
 /**
  * The World class contains information about the currently viewed world.
@@ -48,6 +54,7 @@ import se.llbit.nbt.NamedTag;
  */
 public class World {
 
+    public static final int[] OTHER_DIMENSIONS = new int[] {-1, 1};
 	private static final int DEFAULT_LAYER = 63;
 	public static final int SEA_LEVEL = 64;
 	
@@ -124,7 +131,7 @@ public class World {
 		this.dimension = dimension;
 		minimap = new Quadtree(32, 0);
 		
-		worldScanner = new WorldScanner(this, getDataDirectory());
+		worldScanner = new WorldScanner(this);
 		worldScanner.start();
 		
 		currentLayer = DEFAULT_LAYER;
@@ -234,9 +241,13 @@ public class World {
 		return currentLayer;
 	}
 
-	public synchronized File getDataDirectory() {
+	public synchronized File getDataDirectory(int dimension) {
 		return dimension == 0 ? worldDirectory : new File(worldDirectory, "DIM"+dimension); //$NON-NLS-1$
 	}
+	
+	public synchronized File getDataDirectory() {
+        return getDataDirectory(dimension);
+    }
 	
 	public synchronized boolean hasPlayerLoc() {
 		return havePlayerPos && playerDimension == dimension;
@@ -303,10 +314,6 @@ public class World {
 		}
 	}
 
-	public ChunkView getView() {
-		return view;
-	}
-
 	public synchronized boolean mapUpdated() {
 		boolean res = mapUpdated;
 		mapUpdated = false;
@@ -317,7 +324,7 @@ public class World {
 		return worldDirectory;
 	}
 
-	public void addRegion(RegionPosition pos) {
+	public synchronized void addRegion(RegionPosition pos) {
 		/*debug*/System.out.println("Found region at "+pos);
 		for (int i = 0; i < 32; ++i) {
 			int chunkX = pos.x*32 + i;
@@ -362,83 +369,155 @@ public class World {
 	 * The Zip arhive is written without compression since the chunks are
 	 * already compressed with GZip.
 	 * 
-	 * @param file
+	 * @param target
 	 * @param chunks
 	 * @param progress 
 	 * @throws IOException 
 	 */
-	private void exportChunksToZip(File file, Set<ChunkPosition> chunks,
-		ProgressPanel progress) throws IOException {
-	
-    	// TODO
-    	System.err.println("Error: zip export not implemented");
-    	/*try {
-    		int work = 0;
-    		progress.setJob("Zip Export", chunks.size());
+	public synchronized void exportChunksToZip(File target,
+	        Collection<ChunkPosition> chunks,
+	        int dimension,
+	        ProgressPanel progress) throws IOException {
+	    
+	    Map<RegionPosition, Set<ChunkPosition>> regionMap =
+	            new HashMap<RegionPosition, Set<ChunkPosition>>();
+	    
+	    for (ChunkPosition chunk : chunks) {
+	        
+	        RegionPosition regionPosition = new RegionPosition(chunk.x / 32, chunk.z / 32);
+	        Set<ChunkPosition> chunkSet = regionMap.get(regionPosition);
+	        if (chunkSet == null) {
+	            chunkSet = new HashSet<ChunkPosition>();
+	            regionMap.put(regionPosition, chunkSet);
+	        }
+	        chunkSet.add(new ChunkPosition(chunk.x & 31, chunk.z & 31));
+	    }
+	    
+	    int work = 0;
+        progress.setJob("Zip Export", regionMap.size()+1);
+        
+        ZipOutputStream zout = null;
+
+        String regionDirectory = dimension == 0 ? worldDirectory.getName()
+                : worldDirectory.getName() + "/DIM" + dimension;
+        regionDirectory += "/region";
+        
+        try {
+            zout = new ZipOutputStream(new FileOutputStream(target));
+            writeLevelDatToZip(zout);
+            progress.setValue(++work);
+        
+    	    for (Map.Entry<RegionPosition, Set<ChunkPosition>> entry : regionMap.entrySet()) {
+
+    	        RegionPosition region = entry.getKey();
+    	        
+    	        RegionFile regionFile = RegionFileCache.getRegionFile(getDataDirectory(dimension),
+                        region.x * 32, region.z * 32);
+    	        appendRegionToZip(zout, regionFile, regionDirectory + "/" + region.getMcaName(),
+    	                entry.getValue());
+
+                progress.setValue(++work);
+    	    }
     		
-    		// TODO: handle nether chunks
-    		FileOutputStream out = new FileOutputStream(file);
-    		ZipOutputStream zout = new ZipOutputStream(out);
-    		File levelDat = new File(worldDirectory, "level.dat");
-    		DataInputStream in = new DataInputStream(new FileInputStream(levelDat));
-    		long size = levelDat.length();
-    		byte[] data = new byte[(int) size];
-    		in.readFully(data);
-    		in.close();
-    		ZipEntry entry = new ZipEntry(worldDirectory.getName()+"/"+"level.dat");
-    		entry.setMethod(ZipEntry.STORED);
-    		entry.setCompressedSize(size);
-    		CRC32 crc = new CRC32();
-    		crc.update(data);
-    		entry.setCrc(crc.getValue());
-    		zout.putNextEntry(entry);
-    		zout.write(data);
-    		zout.closeEntry();
-    		for (ChunkPosition pos: chunks) {
-    		File dat = new File(worldDirectory, pos.getPosPathPart());
-    		size = dat.length();
-    		DataInputStream indat = new DataInputStream(new FileInputStream(dat));
-    		data = new byte[(int) size];
-    		indat.readFully(data);
-    		indat.close();
-    		entry = new ZipEntry(worldDirectory.getName()+"/"+pos.getPosPathPart());
-    		entry.setMethod(ZipEntry.STORED);
-    		entry.setCompressedSize(size);
-    		crc = new CRC32();
-    		crc.update(data);
-    		entry.setCrc(crc.getValue());
-    		zout.putNextEntry(entry);
-    		zout.write(data);
-    		zout.closeEntry();
-    		progress.setValue(++work);
-    		}
-    		zout.close();
     	} finally {
+    	    try {
+        	    if (zout != null)
+        	        zout.close();
+    	    } catch (IOException e) {
+    	    }
     		progress.finishJob();
-    	}*/
+    	}
 	}
 	
-	/**
+    /**
 	 * Export the world to a zip file. The chunks which are included
 	 * depends on the selected chunks. If any chunks are selected, then
 	 * only those chunks are exported. If no chunks are selected then all
 	 * chunks are exported.
 	 * 
-	 * @param file
+	 * @param target
 	 * @param progress 
 	 * @throws IOException 
 	 */
-	public void exportZip(File file, ProgressPanel progress) throws IOException {
-    	/*if (!selected.isEmpty()) {
-    		// Export all chunks
-    		exportChunksToZip(file, selected, progress);
-    	} else {
-    		// Export selected chunks
-    		exportChunksToZip(file, chunkMap.keySet(), progress);
-    	}*/
+	public synchronized void exportWorldToZip(File target, ProgressPanel progress) throws IOException {
+	    
+	    System.out.println("exporting all dimensions to " + target.getName());
+
+	    final Collection<Tuple<File, RegionPosition>> regions =
+                new LinkedList<Tuple<File,RegionPosition>>();
+	    regions.clear();
+	    
+	    WorldScanner.Operator operator = new WorldScanner.Operator() {
+            @Override
+            public void foundRegion(File worldDirectory, int x, int z) {
+                regions.add(new Tuple<File, RegionPosition>(worldDirectory, new RegionPosition(x, z)));
+            }
+        };
+        // TODO make this more dynamic
+	    WorldScanner.findExistingChunks(worldDirectory, operator);
+	    WorldScanner.findExistingChunks(new File(worldDirectory, "DIM-1"), operator);
+	    WorldScanner.findExistingChunks(new File(worldDirectory, "DIM1"), operator);
+        
+        int work = 0;
+        progress.setJob("Zip Export", regions.size()+1);
+        
+        ZipOutputStream zout = null;
+        try {
+            zout = new ZipOutputStream(new FileOutputStream(target));
+            writeLevelDatToZip(zout);
+            progress.setValue(++work);
+
+            for (Tuple<File, RegionPosition> region : regions) {
+                
+                String regionDirectory = (region.thing1 == worldDirectory) ?
+                        worldDirectory.getName() :
+                        worldDirectory.getName() + "/" + region.thing1.getName();
+                regionDirectory += "/region";
+                RegionFile regionFile = RegionFileCache.getRegionFile(
+                        new File(region.thing1, "region"),
+                        region.thing2.x * 32, region.thing2.z * 32);
+                appendRegionToZip(zout, regionFile, regionDirectory, null);
+                
+                progress.setValue(++work);
+            }
+            
+        } finally {
+            try {
+                if (zout != null)
+                    zout.close();
+            } catch (IOException e) {
+            }
+            progress.finishJob();
+        }
 	}
 
-	public Set<ChunkPosition> chunkPositions() {
+	/**
+	 * Write this worlds level.dat file to a ZipOutputStream.
+	 * @param zout
+	 * @throws IOException
+	 */
+	private void writeLevelDatToZip(ZipOutputStream zout) throws IOException {
+	    File levelDat = new File(worldDirectory, "level.dat");
+        FileInputStream in = new FileInputStream(levelDat);
+        zout.putNextEntry(new ZipEntry(worldDirectory.getName()+"/"+"level.dat"));
+        byte[] buf = new byte[4096];
+        int len;
+        while ((len = in.read(buf)) > 0) {
+            zout.write(buf, 0, len);
+        }
+        zout.closeEntry();
+        in.close();
+    }
+	
+	private void appendRegionToZip(ZipOutputStream zout, RegionFile regionFile,
+	        String regionZipFileName, Set<ChunkPosition> chunks) throws IOException {
+	    
+	    zout.putNextEntry(new ZipEntry(regionZipFileName));
+        regionFile.writeRegion(new DataOutputStream(zout), chunks);
+        zout.closeEntry();
+    }
+
+    public synchronized Set<ChunkPosition> chunkPositions() {
 	    return chunkMap.keySet();
 	}
 

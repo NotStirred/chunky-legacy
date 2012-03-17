@@ -22,26 +22,36 @@ import java.util.regex.Pattern;
 
 public class WorldScanner extends Thread {
 
-	private File worldDirectory;
 	private World world;
+	
+	public interface Operator {
+	    void foundRegion(File worldDirectory, int x, int z);
+	}
 	
 	private static Pattern anvilPattern = Pattern.compile("r\\.([^\\.]+)\\.([^\\.]+)\\.mca");
 
-	public WorldScanner(World world, File directory) {
+	public WorldScanner(World world) {
 		this.world = world;
-		this.worldDirectory = directory;
 	}
 	
 	public void run() {
-		findExistingChunks();
+		findExistingChunks(world.getWorldDirectory(), new Operator() {
+            @Override
+            public void foundRegion(File worldDirectory, int x, int z) {
+                world.addRegion(new RegionPosition(x, z));
+            }
+        });
 		world.finalizeChunkDiscovery();
 	}
 	
-	private void findExistingChunks() {
+	public static void findExistingChunks(File worldDirectory, Operator operator) {
+	    if (!worldDirectory.exists())
+	        return;
+	    
 		File regionDirectory = new File(worldDirectory, "region");
 		if (!regionDirectory.isDirectory()) {
 			System.err.println(String.format("Failed to read region directory for world %s!",
-					worldDirectory.getName()));
+					worldDirectory.getPath()));
 			return;
 		}
 		
@@ -54,7 +64,7 @@ public class WorldScanner extends Thread {
 				String x = matcher.group(1);
 				String z = matcher.group(2);
 				if (x != null && z != null) {
-					world.addRegion(new RegionPosition(Integer.parseInt(x), Integer.parseInt(z)));
+				    operator.foundRegion(worldDirectory, Integer.parseInt(x), Integer.parseInt(z));
 				}
 			}
 		}

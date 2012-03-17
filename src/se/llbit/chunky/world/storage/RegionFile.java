@@ -60,7 +60,10 @@ package se.llbit.chunky.world.storage;
 
 import java.io.*;
 import java.util.ArrayList;
+import java.util.Set;
 import java.util.zip.*;
+
+import se.llbit.chunky.world.ChunkPosition;
 
 public class RegionFile {
 
@@ -273,6 +276,57 @@ public class RegionFile {
             setOffset(x, z, 0);
         } catch (IOException e) {
             e.printStackTrace();
+        }
+    }
+    
+    /**
+     * Write the region to another output stream.
+     * @param out target output stream
+     * @param chunks if null all chunks are written, otherwise only the chunks
+     * in the set are written
+     * @throws IOException
+     */
+    public synchronized void writeRegion(DataOutputStream out,
+            Set<ChunkPosition> chunks) throws IOException {
+        int[] offsets_out = new int[SECTOR_INTS];
+        int nextFree = 2;// 2 sectors reserved for offsets and timestamps
+        for (int i = 0; i < SECTOR_INTS; ++i) {
+            int offset = offsets[i];
+            if (offset != 0 && (chunks == null || chunks.contains(new ChunkPosition(i & 31, i / 32)))) {
+                offsets_out[i] = nextFree;
+                nextFree += offset & 0xFF;
+            }
+        }
+        
+        // write offset table
+        for (int i = 0; i < SECTOR_INTS; ++i) {
+            out.writeInt(offsets_out[i]);
+        }
+        
+        // write timestamp table
+        for (int i = 0; i < SECTOR_INTS; ++i) {
+            out.writeInt(chunkTimestamps[i]);
+        }
+
+        // write chunks
+        for (int i = 0; i < SECTOR_INTS; ++i) {
+            int offset = offsets_out[i];
+            
+            if (offset == 0)
+                continue;
+            
+            int sectorNumber = offset >> 8;
+            int numSectors = offset & 0xFF;
+    
+            if (sectorNumber + numSectors > sectorFree.size()) {
+                debugln("READ", -1, -1, "invalid sector");
+                return;
+            }
+    
+            file.seek(sectorNumber * SECTOR_BYTES);
+            byte[] data = new byte[numSectors * SECTOR_BYTES];
+            file.read(data);
+            out.write(data);
         }
     }
 

@@ -172,6 +172,8 @@ public class Chunky extends Canvas {
 		world.addChunkDeletionListener(chunkSelection);
 		world.addChunkUpdateListener(chunkUpdateTracker);
 		
+		chunkSelection.clearSelection();
+		
 		x0 = ORIGIN_X;
 		z0 = ORIGIN_Z;
 		world.loadWorld(currentDimension);
@@ -598,7 +600,7 @@ public class Chunky extends Canvas {
 
 	public synchronized void exportZip(File targetFile, ProgressPanel progress) {
 		if (!progress.isBusy())
-			new ZipExportJob(world, targetFile, progress).start();
+			new ZipExportJob(world, chunkSelection.getSelection(), targetFile, progress).start();
 	}
 
 }

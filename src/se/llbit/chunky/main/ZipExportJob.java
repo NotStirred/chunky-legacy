@@ -1,4 +1,4 @@
-/* Copyright (c) 2010 Jesper Öqvist <jesper@llbit.se>
+/* Copyright (c) 2010-2012 Jesper Öqvist <jesper@llbit.se>
  *
  * This file is part of Chunky.
  *
@@ -19,7 +19,9 @@ package se.llbit.chunky.main;
 import java.io.File;
 import java.io.FileNotFoundException;
 import java.io.IOException;
+import java.util.Collection;
 
+import se.llbit.chunky.world.ChunkPosition;
 import se.llbit.chunky.world.World;
 
 public class ZipExportJob extends Thread {
@@ -27,16 +29,22 @@ public class ZipExportJob extends Thread {
 	private World world;
 	private File targetFile;
 	private ProgressPanel progress;
+    private Collection<ChunkPosition> selected;
 
-	public ZipExportJob(World world, File target, ProgressPanel progress) {
+	public ZipExportJob(World world, Collection<ChunkPosition> selected,
+	        File target, ProgressPanel progress) {
 		this.world = world;
+		this.selected = selected;
 		this.targetFile = target;
 		this.progress = progress;
 	}
 
 	public void run() {
 		try {
-			world.exportZip(targetFile, progress);
+		    if (selected.isEmpty())
+		        world.exportWorldToZip(targetFile, progress);
+		    else
+		        world.exportChunksToZip(targetFile, selected, world.currentDimension(), progress);
 		} catch (FileNotFoundException e) {
 			// FIXME
 			e.printStackTrace();

@@ -29,8 +29,8 @@ public class RegionPosition {
 	public boolean equals(Object o) {
 		if (o.hashCode() != hashCode())
 			return false;
-		if (o instanceof ChunkPosition) {
-			ChunkPosition other = (ChunkPosition) o;
+		if (o instanceof RegionPosition) {
+			RegionPosition other = (RegionPosition) o;
 			return other.x == x && other.z == z;
 		}
 		return false;
