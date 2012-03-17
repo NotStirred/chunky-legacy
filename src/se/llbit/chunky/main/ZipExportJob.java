@@ -21,6 +21,8 @@ import java.io.FileNotFoundException;
 import java.io.IOException;
 import java.util.Collection;
 
+import javax.swing.JOptionPane;
+
 import se.llbit.chunky.world.ChunkPosition;
 import se.llbit.chunky.world.World;
 
@@ -46,11 +48,9 @@ public class ZipExportJob extends Thread {
 		    else
 		        world.exportChunksToZip(targetFile, selected, world.currentDimension(), progress);
 		} catch (FileNotFoundException e) {
-			// FIXME
-			e.printStackTrace();
+		    JOptionPane.showMessageDialog(null, "Could not write zip file:\n" + e.getMessage());
 		} catch (IOException e) {
-			// TODO Auto-generated catch block
-			e.printStackTrace();
+		    JOptionPane.showMessageDialog(null, "Error while exporting to zip file:\n" + e.getMessage());
 		}
 	}
 }
