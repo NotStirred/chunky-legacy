@@ -52,7 +52,6 @@ public class World {
 	public static final int SEA_LEVEL = 64;
 	
 	private HashMap<ChunkPosition, Chunk> chunkMap = new HashMap<ChunkPosition, Chunk>();
-	private HashMap<RegionPosition, Region> regionMap = new HashMap<RegionPosition, Region>();
 	private Queue<Chunk> parseQueue = new LinkedList<Chunk>();
     private Queue<Chunk> topo = new LinkedList<Chunk>();
     
@@ -320,8 +319,6 @@ public class World {
 
 	public void addRegion(RegionPosition pos) {
 		/*debug*/System.out.println("Found region at "+pos);
-		Region newRegion = new Region(pos);
-		regionMap.put(pos, newRegion);
 		for (int i = 0; i < 32; ++i) {
 			int chunkX = pos.x*32 + i;
 			for (int j = 0; j < 32; ++j) {
@@ -341,10 +338,6 @@ public class World {
 		}
 		
 		mapUpdated	= true;
-	}
-
-	public synchronized Region getRegion(ChunkPosition position) {
-		return regionMap.get(position.regionPosition());
 	}
 
 	public synchronized void dispose() {
