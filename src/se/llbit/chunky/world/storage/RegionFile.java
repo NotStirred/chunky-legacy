@@ -89,7 +89,6 @@ public class RegionFile {
         chunkTimestamps = new int[SECTOR_INTS];
 
         fileName = path;
-        debugln("REGION LOAD " + fileName);
 
         sizeDelta = 0;
 

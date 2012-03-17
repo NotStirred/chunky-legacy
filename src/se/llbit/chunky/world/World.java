@@ -325,7 +325,6 @@ public class World {
 	}
 
 	public synchronized void addRegion(RegionPosition pos) {
-		/*debug*/System.out.println("Found region at "+pos);
 		for (int i = 0; i < 32; ++i) {
 			int chunkX = pos.x*32 + i;
 			for (int j = 0; j < 32; ++j) {
