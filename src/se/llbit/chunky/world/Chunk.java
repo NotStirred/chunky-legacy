@@ -51,6 +51,7 @@ public class Chunk {
 	public static final int Z_MAX = 16;
 	private static final int SECTION_Y_MAX = 16;
 	private static final int SECTION_BYTES = X_MAX*SECTION_Y_MAX*Z_MAX;
+	private static final int SECTION_HALF_BYTES = SECTION_BYTES / 2;
 	
 	public int neighbors = 0;
 	public int neighborMask = 1;
@@ -212,13 +213,16 @@ public class Chunk {
 			AnyTag sections = result.get(LEVEL_SECTIONS); 
 			if (sections.isList()) {
 				byte[] chunkData = new byte[X_MAX * Y_MAX * Z_MAX];
+				byte[] blockData = new byte[X_MAX * Y_MAX * Z_MAX];
 				
 				for (SpecificTag section : ((ListTag) sections).getItemList()) {
 					AnyTag yTag = section.get("Y");
 					AnyTag blocks = section.get("Blocks");
+					AnyTag data = section.get("Data");
 					int yOffset = yTag.byteValue() & 0xFF;
-					if (blocks.isByteArray(SECTION_BYTES)) {
+					if (blocks.isByteArray(SECTION_BYTES) && data.isByteArray(SECTION_HALF_BYTES)) {
 						System.arraycopy(blocks.byteArray(), 0, chunkData, SECTION_BYTES*yOffset, SECTION_BYTES);
+						System.arraycopy(data.byteArray(), 0, blockData, SECTION_HALF_BYTES*yOffset, SECTION_HALF_BYTES);
 					}
 				}
 				
@@ -234,7 +238,7 @@ public class Chunk {
 						byte[] chunkBiomes = biomesTag.byteArray();
 						caves = Layer.loadCaves(chunkData, chunkHeightmap);
 						Layer.updateHeightmap(heightmap, position, chunkData, chunkHeightmap);
-						surface = Layer.loadSurface(dim, position, chunkData, chunkBiomes);
+						surface = Layer.loadSurface(dim, position, chunkData, chunkBiomes, blockData);
 				}
 
 			} else {

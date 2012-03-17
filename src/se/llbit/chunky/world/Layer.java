@@ -313,11 +313,12 @@ public class Layer {
 	 * @param position Chunk position
 	 * @param blocksArray block id array
 	 * @param biomes 
+	 * @param blockData 
 	 * @param heightmap The world heightmap
 	 * @return the generated bitmap layer
 	 */
 	public static Layer loadSurface(int dim, ChunkPosition position,
-			byte[] blocksArray, byte[] biomes) {
+			byte[] blocksArray, byte[] biomes, byte[] blockData) {
 		
 		Color[] surface = new Color[16*16];
 		for (int x = 0; x < 16; ++x) {
@@ -346,9 +347,19 @@ public class Layer {
 				
 				int biome = 0xFF & biomes[chunkXZIndex(x, z)];
 				if (blocksArray[chunkIndex(x, y, z)] == Block.GRASS.id 
-						&& biome < Biomes.NUM_BIOMES) {
+						&& biome < Biomes.grassColor.length) {
 					surface[x*16+z] = Biomes.grassColor[biome];
 					continue;
+				} else if (blocksArray[chunkIndex(x, y, z)] == Block.WOOL.id) {
+				    int wool = 0xFF & blockData[chunkIndex(x, y, z)/2];
+				    if (x % 2 == 1)
+				        wool >>= 4;
+				    else
+				        wool &= 0xF;
+				    if (wool < Wool.woolColor.length) {
+    				    surface[x*16+z] = Wool.woolColor[wool];
+                        continue;
+				    }
 				}
 				
 				float[] color = new float[4];
