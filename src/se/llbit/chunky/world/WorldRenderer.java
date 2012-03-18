@@ -37,6 +37,7 @@ public class WorldRenderer {
 	private Image face;
 	private Image clock;
 	public static Image load;
+	public static Image emptyLayer;
 	private Image transparentFace;
 	private boolean highlightEnabled;
 	private Block hlBlock = Block.DIAMONDORE;
@@ -147,6 +148,7 @@ public class WorldRenderer {
 		transparentFace = ImageLoader.instance.get(Messages.getString("World.10")); //$NON-NLS-1$
 		clock = ImageLoader.instance.get(Messages.getString("World.11")); //$NON-NLS-1$
 		load = ImageLoader.instance.get(Messages.getString("World.12")); //$NON-NLS-1$
+		emptyLayer = ImageLoader.instance.get("empty-layer.png");
 	}
 
 	public synchronized Set<ChunkPosition> getVisibleChunks(ChunkView cv) {

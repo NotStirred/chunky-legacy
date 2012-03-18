@@ -80,9 +80,9 @@ public class Chunk {
 	
 	private ChunkPosition position;
 	private int loadedLayer = -1;
-	protected Layer layer = new Layer();
-	protected Layer surface = new Layer();
-	protected Layer caves = new Layer();
+	protected Layer layer = Layer.unknownLayer;
+	protected Layer surface = Layer.unknownLayer;
+	protected Layer caves = Layer.unknownLayer;
 	private boolean loadedStatic = false;
 	private boolean haveTopography = false;
 
@@ -239,6 +239,10 @@ public class Chunk {
 						caves = Layer.loadCaves(chunkData, chunkHeightmap);
 						Layer.updateHeightmap(heightmap, position, chunkData, chunkHeightmap);
 						surface = Layer.loadSurface(dim, position, chunkData, chunkBiomes, blockData);
+				} else {
+				    layer = Layer.emptyLayer;
+				    caves = Layer.emptyLayer;
+				    surface = Layer.emptyLayer;
 				}
 
 			} else {

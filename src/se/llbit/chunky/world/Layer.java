@@ -37,7 +37,76 @@ public class Layer {
 	private byte[] blocks = null;
 	private Color[] bitmap = null;
 	private static Color selectionColor = new Color(0xFF, 0x00, 0x00, 0x75);
-	public static Layer corruptLayer = new Layer();
+	
+	public static Layer emptyLayer = new Layer() {
+        @Override
+        public synchronized void addTopography(ChunkPosition position,
+                Quadtree heightmap) {
+        }
+
+        @Override
+        public synchronized void render(RenderBuffer rbuff, int cx, int cz) {
+            int scale = rbuff.getScale()/16;
+            int width = rbuff.getWidth();
+            int w = 16 * scale;
+            int x0 = cx*w - (int) (w*rbuff.getX0());
+            int z0 = cz*w - (int) (w*rbuff.getZ0());
+            
+            Graphics g = rbuff.getGraphics();
+            g.fillRect(width-z0-16*scale, x0, 16*scale, 16*scale);
+            
+            g.drawImage(WorldRenderer.emptyLayer, width-z0-16*scale, x0, 16*scale, 16*scale, null);
+        }
+        
+    };
+    
+    public static Layer unknownLayer = new Layer() {
+        @Override
+        public synchronized void addTopography(ChunkPosition position,
+                Quadtree heightmap) {
+        }
+
+        @Override
+        public synchronized void render(RenderBuffer rbuff, int cx, int cz) {
+            int scale = rbuff.getScale()/16;
+            int width = rbuff.getWidth();
+            int w = 16 * scale;
+            int x0 = cx*w - (int) (w*rbuff.getX0());
+            int z0 = cz*w - (int) (w*rbuff.getZ0());
+            
+            Graphics g = rbuff.getGraphics();
+            g.fillRect(width-z0-16*scale, x0, 16*scale, 16*scale);
+            
+            g.drawImage(WorldRenderer.load, width-z0-16*scale, x0, 16*scale, 16*scale, null);
+        }
+        
+    };
+    
+	public static Layer corruptLayer = new Layer() {
+        @Override
+        public synchronized void addTopography(ChunkPosition position,
+                Quadtree heightmap) {
+        }
+
+        @Override
+        public synchronized void render(RenderBuffer rbuff, int cx, int cz) {
+            int scale = rbuff.getScale()/16;
+            int width = rbuff.getWidth();
+            int w = 16 * scale;
+            int x0 = cx*w - (int) (w*rbuff.getX0());
+            int z0 = cz*w - (int) (w*rbuff.getZ0());
+            
+            Graphics g = rbuff.getGraphics();
+            g.fillRect(width-z0-16*scale, x0, 16*scale, 16*scale);
+            
+            if (this == corruptLayer) {
+                int lx0 = width-z0-16*scale;
+                int ly0 = x0;
+                g.drawImage(ImageLoader.instance.get("corrupt_layer.png"), lx0, ly0, 16*scale, 16*scale, null);
+            }
+        }
+	    
+	};
 	
 	private Layer(byte[] data) {
 		blocks = data;
@@ -137,20 +206,14 @@ public class Layer {
 		Graphics g = rbuff.getGraphics();
 		g.fillRect(width-z0-16*scale, x0, 16*scale, 16*scale);
 		
-		if (this == corruptLayer) {
-			int lx0 = width-z0-16*scale;
-			int ly0 = x0;
-			g.drawImage(ImageLoader.instance.get("corrupt_layer.png"), lx0, ly0, 16*scale, 16*scale, null);
-		} else if (blocks != null) {
+		if (blocks != null) {
 			renderTiles(rbuff, x0, z0, width, height, scale, cx, cz);
 		} else if (bitmap != null) {
 			renderBitmap(rbuff, x0, z0, width, height, scale, cx, cz);
-		} else {
-			g.drawImage(WorldRenderer.load, width-z0-16*scale, x0, 16*scale, 16*scale, null);
 		}
 	}
 
-	public void renderTiles(RenderBuffer rbuff, int x0, int z0, int width,
+	private void renderTiles(RenderBuffer rbuff, int x0, int z0, int width,
 			int height, int scale, int cx, int cz) {
 
 		if (scale == 1) {
@@ -243,7 +306,7 @@ public class Layer {
 		}
 	}
 
-	public void renderBitmap(RenderBuffer rbuff, int x0, int z0, int width,
+	private void renderBitmap(RenderBuffer rbuff, int x0, int z0, int width,
 			int height, int scale, int cx, int cz) {
 
 		if (scale == 1) {
