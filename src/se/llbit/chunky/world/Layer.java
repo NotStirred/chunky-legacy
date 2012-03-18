@@ -461,6 +461,15 @@ public class Layer {
 		int cx = position.x * Chunk.X_MAX;
 		int cz = position.z * Chunk.Z_MAX;
 		
+		if (bitmap == null) {
+		    bitmap = new Color[16*16];
+		    for (int x = 0; x < 16; ++x) {
+	            for (int z = 0; z < 16; ++z) {
+	                bitmap[x*16 + z] = new Color(0xFF0000);
+	            }
+		    }
+		}
+		else
 		for (int x = 0; x < 16; ++x) {
 			for (int z = 0; z < 16; ++z) {
 				Color color = bitmap[x*16 + z];

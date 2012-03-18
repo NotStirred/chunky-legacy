@@ -1,7 +1,7 @@
 <project name="se.llbit.chunky.nbt" default="gen">
 
 	<property name="src.dir"		value="src"/>
-	<property name="bin.dir"		value="tmpbin"/>
+	<property name="bin.dir"		value="bin"/>
 	<property name="tools.dir"		value="tools"/>
 	<property name="spec.dir"		value="spec"/>
 	<property name="nbt.dir"		value="${src.dir}/se/llbit/nbt"/>
@@ -10,9 +10,9 @@
 	<taskdef name="jastadd" classname="jastadd.JastAddTask" classpath="${tools.dir}/jastadd2.jar"/>
 
 	<target name="clean">
+		<delete dir="${bin.dir}"/>
 		<delete dir="${nbt.dir}">
-			<exclude name="**/test/*">
-			</exclude>
+			<exclude name="**/test/*"/>
 		</delete>
 		<delete file="Chunky.jar" />
 		<delete file="NBTDump.jar" />
@@ -31,6 +31,12 @@
 				<include name="*.jadd"/>
 			</fileset>
 		</jastadd>
+		<mkdir dir="${bin.dir}"/>
+		<copy todir="${bin.dir}">
+			<fileset dir="${src.dir}">
+				<exclude name="**/*.java"/>
+			</fileset>
+		</copy>
 	</target>
 
 	<target name="build" depends="gen">
@@ -54,10 +60,7 @@
 			</manifest>
 		</jar>
 		<jar destfile="Chunky.jar">
-			<fileset dir="${bin.dir}" includes="**/*.class" />
-			<fileset dir="${src.dir}" includes="*.png" />
-			<fileset dir="${src.dir}" includes="**/*.png" />
-			<fileset dir="${src.dir}" includes="**/*.properties" />
+			<fileset dir="${bin.dir}"/>
 			<manifest>
 				<attribute name="Main-Class" value="se.llbit.chunky.main.Chunky" />
 			</manifest>
