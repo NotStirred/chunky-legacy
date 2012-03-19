@@ -34,6 +34,8 @@ public class ChunkPosition {
 	
 	@Override
 	public boolean equals(Object o) {
+		if (this == o)
+			return true;
 		if (o.hashCode() != hashCode())
 			return false;
 		if (o instanceof ChunkPosition) {

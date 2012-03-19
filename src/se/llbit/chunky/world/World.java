@@ -27,6 +27,7 @@ import java.util.Collection;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.LinkedList;
+import java.util.List;
 import java.util.Map;
 import java.util.Queue;
 import java.util.Set;
@@ -215,26 +216,17 @@ public class World {
 		}
 	}
 
-	synchronized void updateChunks(Set<ChunkPosition> visible) {
+	synchronized void updateChunks(List<List<ChunkPosition>> list) {
 		parseQueue.clear();
-		for (ChunkPosition pos: visible)
-			updateChunk(pos);
-	}
-	
-	public synchronized Set<ChunkPosition> getVisibleChunks(ChunkView cv) {
-		Set<ChunkPosition> visible = new HashSet<ChunkPosition>();
-		for (int cx = (int) Math.floor(cv.x0); cx <= (int) Math.ceil(cv.x1); cx++) {
-			for (int cz = (int) Math.floor(cv.z0); cz <= (int) Math.ceil(cv.z1); cz++) {
-				visible.add(new ChunkPosition(cx, cz));
-			}
+		for (List<ChunkPosition> sublist : list) {
+			for (ChunkPosition pos : sublist)
+				updateChunk(pos);
 		}
-		return visible;
 	}
 	
 	public synchronized void setView(ChunkView cv) {
 		view = cv;
-		Set<ChunkPosition> visible = getVisibleChunks(view);
-		updateChunks(visible);
+		updateChunks(view.visibleChunks());
 	}
 
 	public synchronized int getCurrentLayer() {

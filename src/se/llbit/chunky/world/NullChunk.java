@@ -60,8 +60,8 @@ public class NullChunk extends Chunk {
 		int scale = rbuff.getScale()/16;
 		int width = rbuff.getWidth();
 		int w = 16 * scale;
-		int x0 = cx*w - (int) (w*rbuff.getX0());
-		int z0 = cz*w - (int) (w*rbuff.getZ0());
+		int x0 = w * (cx - rbuff.getX0());
+		int z0 = w * (cz - rbuff.getZ0());
 		
 		Graphics g = rbuff.getGraphics();
 		g.fillRect(width-z0-16*scale, x0, 16*scale, 16*scale);

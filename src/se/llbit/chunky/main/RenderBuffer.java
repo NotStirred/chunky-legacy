@@ -28,19 +28,8 @@ import se.llbit.chunky.world.ChunkPosition;
 import se.llbit.chunky.world.ChunkView;
 
 /**
- * Chunks have three rendering states:
- * 1. visible
- * 2. updated
- * 3. hidden
- * 
- * A visible chunk is any chunk that has been rendered in the
- * current render buffer. A hidden chunk is not part of the
- * area covered by the render buffer. An updated chunk is
- * any chunk which is visible but has either been updated through
- * the WorldLoader or because the previous state of the render buffer
- * included less of the chunk than the current state.
- * 
- * Currently the updated chunk state is not implemented.
+ * Keeps a buffered image of rendered chunks. Only re-render chunks when
+ * they are not buffered.
  * 
  * @author Jesper
  *
@@ -50,11 +39,12 @@ public class RenderBuffer {
 	private BufferedImage buffer;
 	private int buffW;
 	private int buffH;
-	private int buffScale;
 	private Chunk.Renderer buffMode;
 	private int buffLayer;
 	private ChunkView view = new ChunkView();
 	private Set<ChunkPosition> buffered = new HashSet<ChunkPosition>();
+	private int x_offset = 0;
+	private int y_offset = 0;
 	
 	public RenderBuffer() {
 		buffer = null;
@@ -66,99 +56,104 @@ public class RenderBuffer {
 		buffered.clear();
 	}
 	
-	public void setView(double x0, double z0, double x1, double z1, int width, int height, int scale,
-			Renderer renderer, int layer) {
-		BufferedImage prev = buffer;
-		buffer = new BufferedImage(width, height, BufferedImage.TYPE_INT_ARGB);
-		if (prev != null && scale == buffScale && buffMode == renderer &&
-				(buffMode != Chunk.layerRenderer || buffLayer == layer)) {
-			int ix0 = (int) (scale * view.x0) - (int) (scale * x0);
-			int iz0 = (int) (scale * view.z0) - (int) (scale * z0);
-			flushHidden();
-			Graphics g = buffer.getGraphics();
-			g.drawImage(prev, -iz0, ix0, null);
+	public synchronized void setView(double x0, double z0, double x1, double z1, int width,
+			int height, int scale, Renderer renderer, int layer) {
+		
+		ChunkView newView = new ChunkView(x0, z0, x1, z1, scale);
+		buffW = (int) (scale * (newView.iz1 - newView.iz0 + 1));
+		buffH = (int) (scale * (newView.ix1 - newView.ix0 + 1));
+		
+		if (!newView.equals(view)) {
+			
+			BufferedImage prev = buffer;
+			buffer = new BufferedImage(buffW, buffH,
+					BufferedImage.TYPE_INT_ARGB);
+			
+			if (prev != null && buffMode == renderer &&
+					(buffMode != Chunk.layerRenderer || buffLayer == layer)) {
+				int ix0 = scale * (view.ix0 - newView.ix0);
+				int iz0 = scale * (view.iz1 - newView.iz1);
+				Graphics g = buffer.getGraphics();
+				g.drawImage(prev, -iz0, ix0, null);
+				
+				flushHidden(newView);
+			} else {
+				
+				buffered.clear();
+			}
 		} else {
+			
 			buffered.clear();
 		}
-		view.set(x0, z0, x1, z1);
-		buffW = width;
-		buffH = height;
-		buffScale = scale;
+		
 		buffMode = renderer;
 		buffLayer = layer;
+		
+		view = newView;
+		x_offset = - (int) (scale * (view.iz1 - z1));
+		y_offset = (int) (scale * (view.ix0 - x0));
 	}
 	
-	private void flushHidden() {
+	private void flushHidden(ChunkView view) {
 		Iterator<ChunkPosition> iter = buffered.iterator();
 		while (iter.hasNext()) {
 			ChunkPosition next = iter.next();
-			if (!isVisible(next))
+			if (!view.isVisible(next))
 				iter.remove();
 		}
 	}
 
-	public boolean isBuffered(ChunkPosition chunk) {
+	public synchronized boolean isBuffered(ChunkPosition chunk) {
 		return buffered.contains(chunk);
 	}
 	
-	public void setBuffered(ChunkPosition chunk) {
-		if (isVisible(chunk))
+	public synchronized void setBuffered(ChunkPosition chunk) {
+		if (view.isVisible(chunk))
 			buffered.add(chunk);
 	}
 	
-	private boolean isVisible(ChunkPosition chunk) {
-		int cx = chunk.x;
-		int cz = chunk.z;
-		return cx >= view.x0 && cx+1 <= view.x1 &&
-			cz >= view.z0 && cz+1 <= view.z1;
-	}
-
-	public void renderBuffered(Graphics g) {
+	public synchronized void renderBuffered(Graphics g) {
 		if (buffer != null)
-			g.drawImage(buffer, 0, 0, null);
+			g.drawImage(buffer, x_offset, y_offset, null);
 	}
 
-	public Graphics getGraphics() {
+	public synchronized Graphics getGraphics() {
 		return buffer.getGraphics();
 	}
 
-	public int getWidth() {
+	public synchronized int getWidth() {
 		return buffW;
 	}
 
-	public int getHeight() {
+	public synchronized int getHeight() {
 		return buffH;
 	}
 	
-	public int getScale() {
-		return buffScale;
+	public synchronized int getScale() {
+		return view.scale;
 	}
 
-	public double getX0() {
-		return view.x0;
+	public synchronized int getX0() {
+		return view.ix0;
 	}
 
-	public double getZ0() {
-		return view.z0;
+	public synchronized int getZ0() {
+		return view.iz0;
 	}
 
-	public double getX1() {
-		return view.x1;
+	public synchronized int getX1() {
+		return view.ix1;
 	}
 
-	public double getZ1() {
-		return view.z1;
+	public synchronized int getZ1() {
+		return view.iz1;
 	}
 
-	public BufferedImage getBuffer() {
-		return buffer;
-	}
-
-	public void setRGB(int xp, int yp, int rgb) {
+	public synchronized void setRGB(int xp, int yp, int rgb) {
 		buffer.setRGB(xp, yp, rgb);
 	}
 
-	public int getRGB(int x, int y) {
+	public synchronized int getRGB(int x, int y) {
 		return buffer.getRGB(x, y);
 	}
 

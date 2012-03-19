@@ -43,7 +43,6 @@ public class WorldRenderer {
 	private Block hlBlock = Block.DIAMONDORE;
 	private Color hlColor = Color.red;
 	
-	private ChunkView view = new ChunkView(0, 0, 0, 0);
 	private boolean mapUpdated = false;
 
     private ChunkUpdateTracker updateTracker;
@@ -88,7 +87,7 @@ public class WorldRenderer {
 		int width = rbuff.getWidth();
 		int height = rbuff.getHeight();
 		
-		Set<ChunkPosition> visible = getVisibleChunks(rbuff.getView());
+		Collection<List<ChunkPosition>> visible = rbuff.getView().visibleChunks();
 		Collection<ChunkPosition> updated = updateTracker.pollUpdatedChunks();
 
 		Graphics g = rbuff.getGraphics();
@@ -98,16 +97,19 @@ public class WorldRenderer {
 		}
 
 		List<ChunkPosition> renderedChunks = new LinkedList<ChunkPosition>();
-		for (ChunkPosition pos: visible) {
-			
-			if (updated.contains(pos) || !rbuff.isBuffered(pos)) {
+		for (List<ChunkPosition> sublist : visible) {
+
+			for (ChunkPosition pos : sublist) {
 				
-				Chunk chunk = world.getChunk(pos);
-				renderer.render(chunk, rbuff, pos.x, pos.z);
-				if (highlightEnabled)
-					chunk.renderHighlight(rbuff, pos.x, pos.z, hlBlock, hlColor);
-				renderedChunks.add(pos);
-				rbuff.setBuffered(pos);
+				if (updated.contains(pos) || !rbuff.isBuffered(pos)) {
+					
+					Chunk chunk = world.getChunk(pos);
+					renderer.render(chunk, rbuff, pos.x, pos.z);
+					if (highlightEnabled)
+						chunk.renderHighlight(rbuff, pos.x, pos.z, hlBlock, hlColor);
+					renderedChunks.add(pos);
+					rbuff.setBuffered(pos);
+				}
 			}
 		}
 	}
@@ -117,19 +119,21 @@ public class WorldRenderer {
 		int width = rbuff.getWidth();
 		int height = rbuff.getHeight();
 		int scale = rbuff.getScale()/16;
-		double x0 = rbuff.getX0();
-		double z0 = rbuff.getZ0();
+		ChunkView view = rbuff.getView();
 		
-		Set<ChunkPosition> visible = getVisibleChunks(rbuff.getView());
+		Collection<List<ChunkPosition>> visible = rbuff.getView().visibleChunks();
 		
 		int w = 16 * scale;
-		int ix0 = (int) (w * x0);
-		int iz0 = (int) (w * z0);
+		int ix0 = (int) (w * view.x0);
+		int iz0 = (int) (w * view.z0);
 		
-		for (ChunkPosition pos: visible) {
-			if (selection.isSelected(pos))
-				Layer.renderSelection(g, pos.x * w - ix0, pos.z * w - iz0,
-						width, height, scale);
+		for (List<ChunkPosition> sublist : visible) {
+
+			for (ChunkPosition pos : sublist) {
+				if (selection.isSelected(pos))
+					Layer.renderSelection(g, pos.x * w - ix0, pos.z * w - iz0,
+							width, height, scale);
+			}
 		}
 		
 		if (loadIndicator && world.loadingChunks()) {
@@ -137,7 +141,7 @@ public class WorldRenderer {
 		}
 		
 		if (world.hasPlayerLoc()) {
-			renderPlayer(world, g, w * x0, w * z0, width, height, scale,
+			renderPlayer(world, g, w * view.x0, w * view.z0, width, height, scale,
 					renderer == Chunk.surfaceRenderer || world.playerLocY() == getCurrentLayer());
 		}
 	}
@@ -149,24 +153,6 @@ public class WorldRenderer {
 		clock = ImageLoader.instance.get(Messages.getString("World.11")); //$NON-NLS-1$
 		load = ImageLoader.instance.get(Messages.getString("World.12")); //$NON-NLS-1$
 		emptyLayer = ImageLoader.instance.get("empty-layer.png");
-	}
-
-	public synchronized Set<ChunkPosition> getVisibleChunks(ChunkView cv) {
-		Set<ChunkPosition> visible = new HashSet<ChunkPosition>();
-		for (int cx = (int) Math.floor(cv.x0); cx <= (int) Math.ceil(cv.x1); cx++) {
-			for (int cz = (int) Math.floor(cv.z0); cz <= (int) Math.ceil(cv.z1); cz++) {
-				visible.add(new ChunkPosition(cx, cz));
-			}
-		}
-		return visible;
-	}
-	
-	public synchronized void setView(World world, ChunkView cv) {
-		view = cv;
-		if (world != null) {
-			Set<ChunkPosition> visible = getVisibleChunks(view);
-			world.updateChunks(visible);
-		}
 	}
 
 	public synchronized int getCurrentLayer() {
@@ -211,10 +197,6 @@ public class WorldRenderer {
 		return hlColor;
 	}
 	
-	public ChunkView getView() {
-		return view;
-	}
-
 	public synchronized boolean mapUpdated() {
 		boolean res = mapUpdated;
 		mapUpdated = false;

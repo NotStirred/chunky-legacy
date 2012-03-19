@@ -1,4 +1,4 @@
-/* Copyright (c) 2010 Jesper Öqvist <jesper@llbit.se>
+/* Copyright (c) 2010-2012 Jesper Öqvist <jesper@llbit.se>
  *
  * This file is part of Chunky.
  *
@@ -16,39 +16,76 @@
  */
 package se.llbit.chunky.world;
 
+import java.util.ArrayList;
+import java.util.List;
+
 public class ChunkView {
 
-	public double x0;
-	public double z0;
-	public double x1;
-	public double z1;
+	public final double x0;
+	public final double z0;
+	public final double x1;
+	public final double z1;
+	public final int ix0;
+	public final int iz0;
+	public final int ix1;
+	public final int iz1;
+	public final int scale;
 
-	public ChunkView(double wx0, double wz0, double wx1, double wz1) {
-		x0 = wx0;
-		z0 = wz0;
-		x1 = wx1;
-		z1 = wz1;
+	public ChunkView(double x0, double z0, double x1, double z1) {
+		this(x0, z0, x1, z1, 16);
+	}
+	
+	public ChunkView(double x0, double z0, double x1, double z1, int scale) {
+		this.x0 = x0;
+		this.z0 = z0;
+		this.x1 = x1;
+		this.z1 = z1;
+		ix0 = (int) Math.floor(x0-2);
+		ix1 = (int) Math.ceil(x1+1);
+		iz0 = (int) Math.floor(z0-1);
+		iz1 = (int) Math.ceil(z1+2);
+		this.scale = scale;
 	}
 	
 	public ChunkView() {
 		this(0, 0, 0, 0);
 	}
 
-	public boolean isVisible(int x, int z) {
-		return Math.floor(x0) <= x && Math.ceil(x1) >= x &&
-			Math.floor(z0) <= z && Math.ceil(z1) >= z;
-	}
-
-	public void set(double x02, double z02, double x12, double z12) {
-		x0 = x02;
-		z0 = z02;
-		x1 = x12;
-		z1 = z12;
-	}
-
 	public boolean isVisible(ChunkPosition pos) {
-		return Math.floor(x0) <= pos.x && Math.ceil(x1) >= pos.x &&
-			Math.floor(z0) <= pos.z && Math.ceil(z1) >= pos.z;
+		return ix0 <= pos.x && ix1 >= pos.x &&
+			iz0 <= pos.z && iz1 >= pos.z;
 	}
 
+	/**
+	 * Get the chunk positions for chunks that are (fully and partially) visible in this view.
+	 * @return a collection of the visible chunk positions
+	 */
+	public List<List<ChunkPosition>> visibleChunks() {
+		List<List<ChunkPosition>> visible = new ArrayList<List<ChunkPosition>>(ix1 - ix0 + 1);
+		for (int x = ix0; x <= ix1; ++x) {
+			List<ChunkPosition> sublist = new ArrayList<ChunkPosition>(iz1 - iz0 + 1);
+			for (int z = iz0; z <= iz1; ++z) {
+				sublist.add(new ChunkPosition(x, z));
+			}
+			visible.add(sublist);
+		}
+		return visible;
+	}
+
+	@Override
+	public boolean equals(Object obj) {
+		if (obj == this)
+			return true;
+		if (obj instanceof ChunkView) {
+			ChunkView other = (ChunkView) obj;
+			if (scale == other.scale
+					&& ix0 == other.ix0
+					&& ix1 == other.ix1
+					&& iz0 == other.iz0
+					&& iz1 == other.iz1)
+				return true;
+		}
+		
+		return false;
+	}
 }

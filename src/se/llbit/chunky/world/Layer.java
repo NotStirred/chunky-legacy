@@ -49,8 +49,8 @@ public class Layer {
             int scale = rbuff.getScale()/16;
             int width = rbuff.getWidth();
             int w = 16 * scale;
-            int x0 = cx*w - (int) (w*rbuff.getX0());
-            int z0 = cz*w - (int) (w*rbuff.getZ0());
+            int x0 = w * (cx - rbuff.getX0());
+    		int z0 = w * (cz - rbuff.getZ0());
             
             Graphics g = rbuff.getGraphics();
             g.fillRect(width-z0-16*scale, x0, 16*scale, 16*scale);
@@ -71,8 +71,8 @@ public class Layer {
             int scale = rbuff.getScale()/16;
             int width = rbuff.getWidth();
             int w = 16 * scale;
-            int x0 = cx*w - (int) (w*rbuff.getX0());
-            int z0 = cz*w - (int) (w*rbuff.getZ0());
+            int x0 = w * (cx - rbuff.getX0());
+    		int z0 = w * (cz - rbuff.getZ0());
             
             Graphics g = rbuff.getGraphics();
             g.fillRect(width-z0-16*scale, x0, 16*scale, 16*scale);
@@ -93,8 +93,8 @@ public class Layer {
             int scale = rbuff.getScale()/16;
             int width = rbuff.getWidth();
             int w = 16 * scale;
-            int x0 = cx*w - (int) (w*rbuff.getX0());
-            int z0 = cz*w - (int) (w*rbuff.getZ0());
+            int x0 = w * (cx - rbuff.getX0());
+    		int z0 = w * (cz - rbuff.getZ0());
             
             Graphics g = rbuff.getGraphics();
             g.fillRect(width-z0-16*scale, x0, 16*scale, 16*scale);
@@ -129,8 +129,8 @@ public class Layer {
 		int width = rbuff.getWidth();
 		int height = rbuff.getHeight();
 		int w = 16 * scale;
-		int x0 = cx*w - (int) (w*rbuff.getX0());
-		int z0 = cz*w - (int) (w*rbuff.getZ0());
+		int x0 = w * (cx - rbuff.getX0());
+		int z0 = w * (cz - rbuff.getZ0());
 		
 		if (blocks == null)
 			return;
@@ -200,8 +200,8 @@ public class Layer {
 		int width = rbuff.getWidth();
 		int height = rbuff.getHeight();
 		int w = 16 * scale;
-		int x0 = cx*w - (int) (w*rbuff.getX0());
-		int z0 = cz*w - (int) (w*rbuff.getZ0());
+		int x0 = w * (cx - rbuff.getX0());
+		int z0 = w * (cz - rbuff.getZ0());
 		
 		Graphics g = rbuff.getGraphics();
 		g.fillRect(width-z0-16*scale, x0, 16*scale, 16*scale);
@@ -313,17 +313,9 @@ public class Layer {
 			
 			for (int x = 0; x < 16; ++x) {
 				int yp = x0 + x;
-				if (yp < 0)
-					continue;
-				if (yp >= height)
-					break;
 
 				for (int z = 0; z < 16; ++z) {
 					int xp = width - z0 - (z+1);
-					if (xp < 0)
-						break;
-					if (xp >= width)
-						continue;
 
 					rbuff.setRGB(xp, yp, bitmap[x*16+z].getRGB());
 				}
@@ -333,24 +325,15 @@ public class Layer {
 			
 			for (int x = 0; x < 16; ++x) {
 				int yp0 = x0 + x * scale;
-				if (yp0 >= height)
-					break;
-				int yp1 = yp0 + scale;
-				if (yp1 < 0)
-					continue;
 	
 				for (int z = 0; z < 16; ++z) {
 					int xp0 = width - z0 - z * scale - scale;
-					if (xp0 >= width)
-						continue;
-					int xp1 = xp0 + scale;
-					if (xp1 < 0)
-						break;
 	
 					g.setColor(bitmap[x * 16 + z]);
 					g.fillRect(xp0, yp0, scale, scale);
 				}
 			}
+			g.setColor(Color.black);
 		}
 	}
 
