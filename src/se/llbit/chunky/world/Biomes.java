@@ -44,4 +44,5 @@ public interface Biomes {
 			new Color(0x3A8B25),// jungle
 			new Color(0x3A8B25),// jungle hills
 	};
+	Color unknown = new Color(0x7E7E7E);
 }

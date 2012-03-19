@@ -428,11 +428,8 @@ public class Layer {
 	                    int biomeId = 0xFF & biomes[chunkXZIndex(x, z)];
 	                    if (biomeId < Biomes.grassColor.length) {
 	                        Biomes.grassColor[biomeId].getColorComponents(blockColor);
-	                    } else {
-	                        System.err.println("Unknown biome ID: " + biomeId);
-	                        
-	                        // default to grass color #0
-	                        Biomes.grassColor[0].getColorComponents(blockColor);
+	                    } else if (biomeId == 0xFF) {
+	                        Biomes.unknown.getColorComponents(blockColor);
 	                    }
 	                    blockColor[3] = 1.f;// grass colors don't include alpha
 	                    
