@@ -61,7 +61,6 @@ import se.llbit.chunky.world.WorldRenderer;
 @SuppressWarnings("serial")
 public class Chunky extends Canvas {
 	
-	// TODO: this has not place in here
 	public static final int DEFAULT_SCALE = 8;
 	
 	private BufferStrategy strategy;
