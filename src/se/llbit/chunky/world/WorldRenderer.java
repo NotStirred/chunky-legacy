@@ -27,6 +27,9 @@ import java.util.List;
 import se.llbit.chunky.main.RenderBuffer;
 import se.llbit.resources.ImageLoader;
 
+/**
+ * @author Jesper &Ouml;qvist (jesper@llbit.se)
+ */
 public class WorldRenderer {
 
 	private static final int DEFAULT_LAYER = 63;
@@ -56,11 +59,11 @@ public class WorldRenderer {
 		g.setFont(new Font("Sans serif", Font.BOLD, 11)); //$NON-NLS-1$
 	}
 
-	public void renderMinimap(World world, RenderBuffer rbuff) {
-		ChunkView view = rbuff.getView();
+	public void renderMinimap(World world, RenderBuffer renderBuffer) {
+		ChunkView view = renderBuffer.getView();
 		int width = view.width;
 		int height = view.height;
-		Graphics g = rbuff.getGraphics();
+		Graphics g = renderBuffer.getGraphics();
 
 		if (world.isNullWorld()) {
 			renderEmpty(g, width, height);
@@ -75,21 +78,25 @@ public class WorldRenderer {
 		for (int x = 0; x < width; x++, cz--) {
 			int cx = x0;
 			for (int y = 0; y < height; y++, cx++) {
-				if (world.minimap().get(cx, cz) == 1)
-					rbuff.setRGB(x, y, 0xFF0000FF);
+				if (world.minimap().get(cx, cz) == 1) {
+					renderBuffer.setRGB(x, y,
+							world.getChunkColor(new ChunkPosition(cx, cz)).getRGB());
+				}
 			}
 		}
 	}
 
-	public void render(World world, RenderBuffer rbuff, Chunk.Renderer renderer) {
+	public void render(World world, RenderBuffer renderBuffer,
+			Chunk.Renderer renderer) {
 		
-		int width = rbuff.getWidth();
-		int height = rbuff.getHeight();
+		int width = renderBuffer.getWidth();
+		int height = renderBuffer.getHeight();
 		
-		Collection<List<ChunkPosition>> visible = rbuff.getView().visibleChunks();
+		Collection<List<ChunkPosition>> visible =
+				renderBuffer.getView().visibleChunks();
 		Collection<ChunkPosition> updated = updateTracker.pollUpdatedChunks();
 
-		Graphics g = rbuff.getGraphics();
+		Graphics g = renderBuffer.getGraphics();
 		if (world.isNullWorld()) {
 			renderEmpty(g, width, height);
 			return;
@@ -100,24 +107,27 @@ public class WorldRenderer {
 
 			for (ChunkPosition pos : sublist) {
 				
-				if (updated.contains(pos) || !rbuff.isBuffered(pos)) {
+				if (updated.contains(pos) || !renderBuffer.isBuffered(pos)) {
 					
 					Chunk chunk = world.getChunk(pos);
-					renderer.render(chunk, rbuff, pos.x, pos.z);
+					renderer.render(chunk, renderBuffer, pos.x, pos.z);
 					if (highlightEnabled)
-						chunk.renderHighlight(rbuff, pos.x, pos.z, hlBlock, hlColor);
+						chunk.renderHighlight(renderBuffer, pos.x, pos.z,
+								hlBlock, hlColor);
 					renderedChunks.add(pos);
-					rbuff.setBuffered(pos);
+					renderBuffer.setBuffered(pos);
 				}
 			}
 		}
 	}
 	
-	public void renderHUD(World world, ChunkSelectionTracker selection, Graphics g, RenderBuffer rbuff,
+	public void renderHUD(World world, ChunkSelectionTracker selection,
+			Graphics g, RenderBuffer renderBuffer,
 			Chunk.Renderer renderer, boolean loadIndicator) {
-		ChunkView view = rbuff.getView();
+		ChunkView view = renderBuffer.getView();
 		
-		Collection<List<ChunkPosition>> visible = rbuff.getView().visibleChunks();
+		Collection<List<ChunkPosition>> visible =
+				renderBuffer.getView().visibleChunks();
 		
 		int ix0 = (int) Math.round(view.scale * view.x0);
 		int iz0 = (int) Math.round(view.scale * view.z0);
@@ -139,7 +149,8 @@ public class WorldRenderer {
 		
 		if (world.hasPlayerLoc()) {
 			renderPlayer(world, g, view,
-					renderer == Chunk.surfaceRenderer || world.playerLocY() == getCurrentLayer());
+					renderer == Chunk.surfaceRenderer
+					|| world.playerLocY() == getCurrentLayer());
 		}
 	}
 

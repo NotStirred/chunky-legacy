@@ -287,4 +287,8 @@ public class Chunk {
 	public synchronized boolean allNeighborsParsed() {
 		return neighbors == neighborMask;
 	}
+
+	public synchronized Color avgColor() {
+		return surface.getAvgColor();
+	}
 }

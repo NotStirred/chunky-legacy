@@ -36,6 +36,7 @@ public class Layer {
 
 	private byte[] blocks = null;
 	private Color[] bitmap = null;
+	private Color avgColor = Color.black;
 	private static Color selectionColor = new Color(0xFF, 0x00, 0x00, 0x75);
 	
 	public static Layer emptyLayer = new Layer() {
@@ -504,28 +505,32 @@ public class Layer {
 		return out;
 	}
 
+	/**
+	 * Add topographical gradient to this chunk and calculate average color
+	 * @param position
+	 * @param heightmap
+	 */
 	public synchronized void addTopography(ChunkPosition position, Quadtree heightmap) {
 		int cx = position.x * Chunk.X_MAX;
 		int cz = position.z * Chunk.Z_MAX;
 		
-		if (bitmap == null) {
+		/*if (bitmap == null) {
+			// TODO this is an error!
 		    bitmap = new Color[16*16];
 		    for (int x = 0; x < 16; ++x) {
 	            for (int z = 0; z < 16; ++z) {
 	                bitmap[x*16 + z] = new Color(0xFF0000);
 	            }
 		    }
-		}
-		else
+		    avgColor = new Color(0xFF0000);
+		} else {*/
+		
+		float[] avg = new float[3];
 		for (int x = 0; x < 16; ++x) {
 			for (int z = 0; z < 16; ++z) {
 				Color color = bitmap[x*16 + z];
 				float[] rgb = new float[3];
 				color.getRGBColorComponents(rgb);
-				
-				float ra = rgb[0];
-				float ga = rgb[1];
-				float ba = rgb[2];
 				
 				//if (!underwater) {
 				float gradient = (
@@ -537,21 +542,29 @@ public class Layer {
 						- heightmap.get(cx+x-1, cz+z+1)
 						);
 				gradient = (float) ( (Math.atan(gradient / 15) / (Math.PI/1.7) ) + 1 );
-				ra *= gradient;
-				ga *= gradient;
-				ba *= gradient;
 				
-				ra = Math.max(0.f, ra);
-				ra = Math.min(1.f, ra);
-				ga = Math.max(0.f, ga);
-				ga = Math.min(1.f, ga);
-				ba = Math.max(0.f, ba);
-				ba = Math.min(1.f, ba);
+				rgb[0] *= gradient;
+				rgb[1] *= gradient;
+				rgb[2] *= gradient;
+				
+				// clip the result
+				rgb[0] = Math.max(0.f, rgb[0]);
+				rgb[0] = Math.min(1.f, rgb[0]);
+				rgb[1] = Math.max(0.f, rgb[1]);
+				rgb[1] = Math.min(1.f, rgb[1]);
+				rgb[2] = Math.max(0.f, rgb[2]);
+				rgb[2] = Math.min(1.f, rgb[2]);
 				//}
 				
-				bitmap[x*16 + z] = new Color(ra, ga, ba);
+				bitmap[x*16 + z] = new Color(rgb[0], rgb[1], rgb[2]);
+				
+				avg[0] += rgb[0];
+				avg[1] += rgb[1];
+				avg[2] += rgb[2];
 			}
 		}
+		avgColor = new Color(avg[0] / (16 * 16), avg[1] / (16 * 16),
+				avg[2] / (16 * 16));
 	}
 
 	/**
@@ -638,6 +651,10 @@ public class Layer {
 				heightmap.set(y, pos.x*16+x, pos.z*16+z);
 			}
 		}
+	}
+
+	public Color getAvgColor() {
+		return avgColor ;
 	}
 
 }

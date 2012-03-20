@@ -29,6 +29,9 @@ import se.llbit.chunky.world.ChunkView;
 import se.llbit.chunky.world.World;
 import se.llbit.chunky.world.WorldRenderer;
 
+/**
+ * @author Jesper &Ouml;qvist (jesper@llbit.se)
+ */
 @SuppressWarnings("serial")
 public class Minimap extends Canvas {
 

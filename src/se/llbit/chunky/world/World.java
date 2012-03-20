@@ -16,6 +16,7 @@
  */
 package se.llbit.chunky.world;
 
+import java.awt.Color;
 import java.io.DataInputStream;
 import java.io.DataOutputStream;
 import java.io.File;
@@ -50,8 +51,7 @@ import se.llbit.util.Tuple;
  * It has a map of all chunks in the world and is responsible for parsing
  * chunks when needed. All rendering is done through the WorldRenderer class.
  * 
- * @author Jesper
- *
+ * @author Jesper &Ouml;qvist (jesper@llbit.se)
  */
 public class World {
 
@@ -619,6 +619,12 @@ public class World {
 	public synchronized boolean haveDimension(int i) {
 		File dir = getDataDirectory(i);
 		return dir.exists() && dir.isDirectory();
+	}
+
+	public Color getChunkColor(ChunkPosition chunkPosition) {
+		if (chunkMap.containsKey(chunkPosition))
+			return chunkMap.get(chunkPosition).avgColor();
+		return Color.red;
 	}
 
 }
