@@ -44,6 +44,7 @@ import javax.swing.JTextField;
 import javax.swing.LayoutStyle;
 import javax.swing.event.ChangeEvent;
 import javax.swing.event.ChangeListener;
+import javax.swing.filechooser.FileFilter;
 
 import se.llbit.chunky.world.Block;
 import se.llbit.chunky.world.Chunk;
@@ -93,18 +94,9 @@ public class Controls extends JPanel {
 		
 		JTabbedPane tabbedPane = new JTabbedPane();
 		
-		JComponent viewPanel = new JPanel();
-		initViewPanel(viewPanel);
-		
-		JComponent highlightPanel = new JPanel();
-		initHighlightPanel(highlightPanel);
-		
-		JComponent editPanel = new JPanel();
-		initEditPanel(editPanel);
-		
-		tabbedPane.addTab("View", viewPanel);
-		tabbedPane.addTab("Edit", editPanel);
-		tabbedPane.addTab("Highlight", highlightPanel);
+		tabbedPane.addTab("View", buildViewPanel());
+		tabbedPane.addTab("Edit", buildEditPanel());
+		tabbedPane.addTab("Highlight", buildHighlightPanel());
 		
 		JButton loaderingBtn = new JButton();
 		loaderingBtn.setText(Messages.getString("Controls.SelectWorld_lbl")); //$NON-NLS-1$
@@ -147,13 +139,15 @@ public class Controls extends JPanel {
 	}
 
 	/**
-	 * Initialize the highlight panel.
+	 * Build the highlight tab.
 	 * This is where the user selects which block type to highlight
 	 * and the color of the highlight.
-	 * 
-	 * @param highlightPanel
+	 * @return the highlight tab component
 	 */
-	private void initHighlightPanel(JComponent highlightPanel) {
+	private JComponent buildHighlightPanel() {
+		
+		JComponent highlightPanel = new JPanel();
+		
 		// TODO: use custom color chooser dialog
 		JButton colorChooserBtn = new JButton();
 		/*
@@ -230,23 +224,26 @@ public class Controls extends JPanel {
 						.addComponent(colorChooserBtn))
 					.addContainerGap())
 			);
-			layout.setVerticalGroup(
-				layout.createParallelGroup(GroupLayout.Alignment.LEADING)
-				.addGroup(layout.createSequentialGroup()
-					.addContainerGap()
-					.addComponent(enableHighlight, GroupLayout.PREFERRED_SIZE, GroupLayout.PREFERRED_SIZE, GroupLayout.PREFERRED_SIZE)
-					.addComponent(blockTypeBox, GroupLayout.PREFERRED_SIZE, GroupLayout.PREFERRED_SIZE, GroupLayout.PREFERRED_SIZE)
-					.addComponent(colorChooserBtn)
-					.addContainerGap(10, 10))
-			);
+		layout.setVerticalGroup(
+			layout.createParallelGroup(GroupLayout.Alignment.LEADING)
+			.addGroup(layout.createSequentialGroup()
+				.addContainerGap()
+				.addComponent(enableHighlight, GroupLayout.PREFERRED_SIZE, GroupLayout.PREFERRED_SIZE, GroupLayout.PREFERRED_SIZE)
+				.addComponent(blockTypeBox, GroupLayout.PREFERRED_SIZE, GroupLayout.PREFERRED_SIZE, GroupLayout.PREFERRED_SIZE)
+				.addComponent(colorChooserBtn)
+				.addContainerGap(10, 10))
+		);
+		
+		return highlightPanel;
 	}
 
 	/**
-	 * Initialize the view tab.
-	 * 
-	 * @param viewPanel
+	 * Build the view tab.
+	 * @return the view tab component
 	 */
-	private void initViewPanel(JComponent viewPanel) {
+	private JComponent buildViewPanel() {
+		
+		JComponent viewPanel = new JPanel();
 		
 		ButtonGroup buttonGroup1 = new ButtonGroup();
 		JLabel viewLabel = new JLabel();
@@ -442,14 +439,16 @@ public class Controls extends JPanel {
 						.addComponent(layerField, GroupLayout.PREFERRED_SIZE, GroupLayout.DEFAULT_SIZE, GroupLayout.PREFERRED_SIZE))
 					.addComponent(layerSlider, GroupLayout.PREFERRED_SIZE, GroupLayout.DEFAULT_SIZE, GroupLayout.PREFERRED_SIZE)))
 		);
+		
+		return viewPanel;
 	}
 
 	/**
 	 * Initialize the edit tab.
-	 * 
 	 * @param editPanel
 	 */
-	private void initEditPanel(JComponent editPanel) {
+	private JComponent buildEditPanel() {
+		JComponent editPanel = new JPanel();
 		JLabel selectLbl = new JLabel("Select: ");
 		selectAllBtn = new JButton();
 		selectionInvertBtn = new JButton();
@@ -463,14 +462,50 @@ public class Controls extends JPanel {
 			@Override
 			public void actionPerformed(ActionEvent e) {
 				JFileChooser fileChooser = new JFileChooser();
+				fileChooser.setFileFilter(new FileFilter() {
+					@Override
+					public String getDescription() {
+						return "Zip files";
+					}
+					@Override
+					public boolean accept(File file) {
+						return file.getName().endsWith(".zip");
+					}
+				});
 				fileChooser.setSelectedFile(new File(chunky.getWorldDirectory().getName()+".zip"));
 				fileChooser.setDialogTitle("Export ZIP");
 				fileChooser.setFileFilter(new ZipFileFilter());
 				fileChooser.setFileSelectionMode(JFileChooser.FILES_ONLY);
 				int result = fileChooser.showSaveDialog(null);
 				if (result == JFileChooser.APPROVE_OPTION) {
-					// TODO: ask to replace file!
 					chunky.exportZip(fileChooser.getSelectedFile(), progressPanel);
+				}
+			}
+		});
+		
+		JButton renderViewBtn = new JButton();
+		renderViewBtn.setText("Render View");
+		renderViewBtn.addActionListener(new ActionListener() {
+			@Override
+			public void actionPerformed(ActionEvent arg0) {
+				JFileChooser fileChooser = new JFileChooser();
+				fileChooser.setFileFilter(new FileFilter() {
+					@Override
+					public String getDescription() {
+						return "PNG image files";
+					}
+					@Override
+					public boolean accept(File file) {
+						return file.getName().endsWith(".png");
+					}
+				});
+				fileChooser.setSelectedFile(new File(chunky.getWorldDirectory().getName()+".png"));
+				fileChooser.setDialogTitle("Render View");
+				fileChooser.setFileFilter(new ZipFileFilter());
+				fileChooser.setFileSelectionMode(JFileChooser.FILES_ONLY);
+				int result = fileChooser.showSaveDialog(null);
+				if (result == JFileChooser.APPROVE_OPTION) {
+					chunky.renderView(fileChooser.getSelectedFile(), progressPanel);
 				}
 			}
 		});
@@ -525,25 +560,31 @@ public class Controls extends JPanel {
 								.addComponent(selectNoneBtn))
 						.addComponent(deleteChunksBtn, GroupLayout.DEFAULT_SIZE, 237, Short.MAX_VALUE)
 						.addComponent(progressPanel, GroupLayout.DEFAULT_SIZE, 237, Short.MAX_VALUE)
-						.addComponent(exportZipBtn))
+						.addComponent(exportZipBtn, GroupLayout.DEFAULT_SIZE, 237, Short.MAX_VALUE)
+						.addComponent(renderViewBtn, GroupLayout.DEFAULT_SIZE, 237, Short.MAX_VALUE))
 					.addContainerGap())
 			);
-			layout.setVerticalGroup(
-				layout.createParallelGroup(GroupLayout.Alignment.LEADING)
-				.addGroup(layout.createSequentialGroup()
-					.addContainerGap()
-					.addGroup(layout.createParallelGroup()
-							.addComponent(selectLbl)
-							.addComponent(selectAllBtn)
-							.addComponent(selectionInvertBtn)
-							.addComponent(selectNoneBtn))
-					.addPreferredGap(LayoutStyle.ComponentPlacement.RELATED)
-					.addComponent(deleteChunksBtn, GroupLayout.PREFERRED_SIZE, 33, GroupLayout.PREFERRED_SIZE)
-					.addComponent(exportZipBtn, GroupLayout.PREFERRED_SIZE, 33, GroupLayout.PREFERRED_SIZE)
-					.addPreferredGap(LayoutStyle.ComponentPlacement.RELATED, 18, Short.MAX_VALUE)
-					.addComponent(progressPanel, GroupLayout.PREFERRED_SIZE, GroupLayout.PREFERRED_SIZE, GroupLayout.PREFERRED_SIZE)
-					.addContainerGap(10, 10))
-			);
+		layout.setVerticalGroup(
+			layout.createParallelGroup(GroupLayout.Alignment.LEADING)
+			.addGroup(layout.createSequentialGroup()
+				.addContainerGap()
+				.addGroup(layout.createParallelGroup()
+						.addComponent(selectLbl)
+						.addComponent(selectAllBtn)
+						.addComponent(selectionInvertBtn)
+						.addComponent(selectNoneBtn))
+				.addPreferredGap(LayoutStyle.ComponentPlacement.RELATED)
+				.addComponent(deleteChunksBtn, GroupLayout.PREFERRED_SIZE, 33, GroupLayout.PREFERRED_SIZE)
+				.addPreferredGap(LayoutStyle.ComponentPlacement.UNRELATED)
+				.addComponent(exportZipBtn, GroupLayout.PREFERRED_SIZE, 33, GroupLayout.PREFERRED_SIZE)
+				.addPreferredGap(LayoutStyle.ComponentPlacement.UNRELATED)
+				.addComponent(renderViewBtn, GroupLayout.PREFERRED_SIZE, 33, GroupLayout.PREFERRED_SIZE)
+				.addPreferredGap(LayoutStyle.ComponentPlacement.RELATED, 18, Short.MAX_VALUE)
+				.addComponent(progressPanel, GroupLayout.PREFERRED_SIZE, GroupLayout.PREFERRED_SIZE, GroupLayout.PREFERRED_SIZE)
+				.addContainerGap(10, 10))
+		);
+		
+		return editPanel;
 	}
 
 	public void setLayer(int layer) {

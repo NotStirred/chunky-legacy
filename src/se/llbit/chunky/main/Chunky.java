@@ -619,4 +619,26 @@ public class Chunky extends Canvas {
 		}
 	}
 
+	public void renderView(File targetFile, ProgressPanel progress) {
+		if (!progress.isBusy()) {
+		    if (targetFile.exists()) {
+		        Object[] options = {Messages.getString("Chunky.Cancel_lbl"), //$NON-NLS-1$
+		                Messages.getString("Chunky.AcceptOverwrite_lbl")}; //$NON-NLS-1$
+		        int n = JOptionPane.showOptionDialog(null,
+		                String.format("The selected file (%s) already exists. Are you sure you want to overwrite it?",
+		                        targetFile.getName()),
+		                Messages.getString("Confirm overwrite"), //$NON-NLS-1$
+		                JOptionPane.YES_NO_OPTION,
+		                JOptionPane.WARNING_MESSAGE,
+		                null,
+		                options,
+		                options[0]);
+		        if (n != 1)
+		            return;
+		    }
+		    
+		    renderBuffer.renderPng(targetFile);
+		}
+	}
+
 }

@@ -19,9 +19,13 @@ package se.llbit.chunky.main;
 import java.awt.Color;
 import java.awt.Graphics;
 import java.awt.image.BufferedImage;
+import java.io.File;
+import java.io.IOException;
 import java.util.HashSet;
 import java.util.Iterator;
 import java.util.Set;
+
+import javax.imageio.ImageIO;
 
 import se.llbit.chunky.world.Chunk;
 import se.llbit.chunky.world.Chunk.Renderer;
@@ -149,6 +153,17 @@ public class RenderBuffer {
 
 	public ChunkView getView() {
 		return view;
+	}
+
+	public synchronized void renderPng(File targetFile) {
+		try {
+			BufferedImage crop = new BufferedImage(view.width, view.height, BufferedImage.TYPE_INT_ARGB);
+			crop.getGraphics().drawImage(buffer, x_offset, y_offset, null);
+			ImageIO.write(crop, "png", targetFile);
+		} catch (IOException e) {
+			// TODO Auto-generated catch block
+			e.printStackTrace();
+		}
 	}
 
 }
