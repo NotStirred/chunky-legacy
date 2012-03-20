@@ -92,10 +92,10 @@ public class Chunky extends Canvas {
 
 
 	public static final String getAppName() {
-		return String.format("%s %s (%s)",
-			Messages.getString("Chunky.appname"),
-			Messages.getString("Chunky.version"),
-			Messages.getString("Chunky.revision"));
+		return String.format("%s %s (%s)", //$NON-NLS-1$
+			Messages.getString("Chunky.appname"), //$NON-NLS-1$
+			Messages.getString("Chunky.version"), //$NON-NLS-1$
+			Messages.getString("Chunky.revision")); //$NON-NLS-1$
 	}
 
 	/**
@@ -529,19 +529,19 @@ public class Chunky extends Canvas {
 	}
 
 	public static File getSavesDirectory() {
-		String home = System.getProperty("user.home", ".");  
-		String os = System.getProperty("os.name").toLowerCase(); 
+		String home = System.getProperty("user.home", ".");   //$NON-NLS-1$ //$NON-NLS-2$
+		String os = System.getProperty("os.name").toLowerCase();  //$NON-NLS-1$
 		
-		if (os.contains("win")) { 
-			String appdata = System.getenv("APPDATA"); 
+		if (os.contains("win")) {  //$NON-NLS-1$
+			String appdata = System.getenv("APPDATA");  //$NON-NLS-1$
 			if (appdata != null)
-				return new File(appdata, ".minecraft/saves/"); 
+				return new File(appdata, ".minecraft/saves/");  //$NON-NLS-1$
 			else
-				return new File(home, ".minecraft/saves/"); 
-		} else if (os.contains("mac")) { 
-			return new File(home, "Library/Application Support/minecraft/saves/"); 
+				return new File(home, ".minecraft/saves/");  //$NON-NLS-1$
+		} else if (os.contains("mac")) {  //$NON-NLS-1$
+			return new File(home, "Library/Application Support/minecraft/saves/");  //$NON-NLS-1$
 		} else {
-			return new File(home, ".minecraft/saves/"); 
+			return new File(home, ".minecraft/saves/");  //$NON-NLS-1$
 		}
 	}
 	
@@ -606,9 +606,9 @@ public class Chunky extends Canvas {
 		        Object[] options = {Messages.getString("Chunky.Cancel_lbl"), //$NON-NLS-1$
 		                Messages.getString("Chunky.AcceptOverwrite_lbl")}; //$NON-NLS-1$
 		        int n = JOptionPane.showOptionDialog(null,
-		                String.format("The selected file (%s) already exists. Are you sure you want to overwrite it?",
+		                String.format(Messages.getString("Chunky.Confirm_overwrite_msg"), //$NON-NLS-1$
 		                        targetFile.getName()),
-		                Messages.getString("Confirm overwrite"), //$NON-NLS-1$
+		                Messages.getString("Chunky.Confirm_overwrite_title"), //$NON-NLS-1$
 		                JOptionPane.YES_NO_OPTION,
 		                JOptionPane.WARNING_MESSAGE,
 		                null,
@@ -627,9 +627,9 @@ public class Chunky extends Canvas {
 		        Object[] options = {Messages.getString("Chunky.Cancel_lbl"), //$NON-NLS-1$
 		                Messages.getString("Chunky.AcceptOverwrite_lbl")}; //$NON-NLS-1$
 		        int n = JOptionPane.showOptionDialog(null,
-		                String.format("The selected file (%s) already exists. Are you sure you want to overwrite it?",
+		                String.format(Messages.getString("Chunky.Confirm_overwrite_msg"), //$NON-NLS-1$
 		                        targetFile.getName()),
-		                Messages.getString("Confirm overwrite"), //$NON-NLS-1$
+		                Messages.getString("Chunky.Confirm_overwrite_title"), //$NON-NLS-1$
 		                JOptionPane.YES_NO_OPTION,
 		                JOptionPane.WARNING_MESSAGE,
 		                null,
