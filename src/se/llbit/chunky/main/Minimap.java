@@ -89,7 +89,7 @@ public class Minimap extends Canvas {
 		Graphics g = strategy.getDrawGraphics();
 		g.clearRect(0, 0, mapView.width, mapView.height);
 		
-		renderBuffer.setView(mapView, null, renderer.getCurrentLayer());
+		renderBuffer.setView(mapView, null, 0);
 		renderer.renderMinimap(world, renderBuffer);
 		renderBuffer.renderBuffered(g);
 		

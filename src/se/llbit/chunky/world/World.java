@@ -66,6 +66,7 @@ public class World {
 	private int currentLayer = DEFAULT_LAYER;
 	private File worldDirectory = null;
 	private boolean havePlayerPos = false;
+	private boolean haveSpawnPos = false;
 	private double playerX;
 	private double playerY;
 	private double playerZ;
@@ -85,6 +86,9 @@ public class World {
 	
 	private Collection<ChunkDeletionListener> chunkDeletionListeners = new LinkedList<ChunkDeletionListener>();
 	private Collection<ChunkUpdateListener> chunkUpdateListeners = new LinkedList<ChunkUpdateListener>();
+    private int spawnX;
+    private int spawnY;
+    private int spawnZ;
 	
 	public World(File worldDir) {
 		this.worldDirectory = worldDir;
@@ -143,6 +147,7 @@ public class World {
 	 */
 	private void loadAdditionalData() {
 		havePlayerPos = false;
+		haveSpawnPos = false;
 		try {
 			DataInputStream in = new DataInputStream(new GZIPInputStream(
 				new FileInputStream(new File(worldDirectory, "level.dat")))); //$NON-NLS-1$
@@ -151,7 +156,9 @@ public class World {
 			request.add(".Data.Player.Pos.0");
 			request.add(".Data.Player.Pos.1");
 			request.add(".Data.Player.Pos.2");
-			request.add(".Data.Player.Pos.2");
+			request.add(".Data.Player.SpawnX");
+            request.add(".Data.Player.SpawnY");
+            request.add(".Data.Player.SpawnZ");
 			request.add(".Data.LevelName");
 			Map<String, AnyTag> result = NamedTag.quickParse(in, request);
 			
@@ -161,17 +168,24 @@ public class World {
 			AnyTag posX = result.get(".Data.Player.Pos.0");
 			AnyTag posY = result.get(".Data.Player.Pos.1");
 			AnyTag posZ = result.get(".Data.Player.Pos.2");
+			AnyTag spawnX = result.get(".Data.Player.SpawnX");
+            AnyTag spawnY = result.get(".Data.Player.SpawnY");
+            AnyTag spawnZ = result.get(".Data.Player.SpawnZ");
 			
 			playerX = posX.doubleValue();
 			playerY = posY.doubleValue();
 			playerZ = posZ.doubleValue();
+			this.spawnX = spawnX.intValue();
+            this.spawnY = spawnY.intValue();
+            this.spawnZ = spawnZ.intValue();
 			havePlayerPos = ! (posX.isError() || posY.isError() || posZ.isError());
-			if (hasPlayerLoc())
-			currentLayer = playerLocY();
+			haveSpawnPos = ! (spawnX.isError() || spawnY.isError() || spawnZ.isError());
+			if (havePlayerPos())
+			    currentLayer = playerLocY();
 			
 			AnyTag levelNameTag = result.get(".Data.LevelName");
 			if (!levelNameTag.isError())
-			levelName = levelNameTag.stringValue();
+			    levelName = levelNameTag.stringValue();
 			
 		} catch (FileNotFoundException e) {
 			// chunk not generated
@@ -203,7 +217,7 @@ public class World {
 			return;
 		
 		Chunk chunk = chunkMap.get(pos);
-		if (chunk.getLoadedLayer() != getCurrentLayer()) {
+		if (chunk.getLoadedLayer() != currentLayer()) {
 			parseQueue.add(chunk);
 			notifyAll();
 		}
@@ -229,7 +243,7 @@ public class World {
 		updateChunks(view.visibleChunks());
 	}
 
-	public synchronized int getCurrentLayer() {
+	public synchronized int currentLayer() {
 		return currentLayer;
 	}
 
@@ -250,10 +264,14 @@ public class World {
         return getDataDirectory(dimension);
     }
 	
-	public synchronized boolean hasPlayerLoc() {
+	public synchronized boolean havePlayerPos() {
 		return havePlayerPos && playerDimension == dimension;
 	}
 	
+    public synchronized boolean haveSpawnPos() {
+        return haveSpawnPos && playerDimension == 0;
+    }
+    
 	public synchronized int currentDimension() {
 		return dimension;
 	}
@@ -267,7 +285,7 @@ public class World {
 	}
 
 	public synchronized int playerLocY() {
-		if (hasPlayerLoc())
+		if (havePlayerPos())
 			return (int) (playerY - 0.5);
 		return -1;
 	}
@@ -279,7 +297,7 @@ public class World {
 		int cz1 = (int) Math.floor(16 * (z - cz));
 		ChunkPosition pos = new ChunkPosition(cx, cz);
 		if (chunkMap.containsKey(pos)) {
-			chunkMap.get(pos).getBlockInfo(cx1, cz1, getCurrentLayer(), getDataDirectory());
+			chunkMap.get(pos).getBlockInfo(cx1, cz1, currentLayer(), getDataDirectory());
 		}
 	}
 
@@ -626,5 +644,17 @@ public class World {
 			return chunkMap.get(chunkPosition).avgColor();
 		return Color.red;
 	}
+
+    public double spawnPosZ() {
+        return spawnZ;
+    }
+
+    public double spawnPosY() {
+        return spawnY;
+    }
+    
+    public double spawnPosX() {
+        return spawnX;
+    }
 
 }

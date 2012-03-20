@@ -32,14 +32,6 @@ import se.llbit.resources.ImageLoader;
  */
 public class WorldRenderer {
 
-	private static final int DEFAULT_LAYER = 63;
-
-	private int currentLayer = DEFAULT_LAYER;
-	private Image face;
-	private Image clock;
-	public static Image load;
-	public static Image emptyLayer;
-	private Image transparentFace;
 	private boolean highlightEnabled;
 	private Block hlBlock = Block.DIAMONDORE;
 	private Color hlColor = Color.red;
@@ -47,9 +39,26 @@ public class WorldRenderer {
 	private boolean mapUpdated = false;
 
     private ChunkUpdateTracker updateTracker;
+    
+    private static Image face;
+    private static Image home;
+    private static Image clock;
+    public static Image load;
+    public static Image emptyLayer;
+    private static Image transparentFace;
+    private static Image transparentHome;
+    static {
+        face = ImageLoader.instance.get(Messages.getString("World.9")); //$NON-NLS-1$
+        home = ImageLoader.instance.get("home.png");
+        transparentFace = ImageLoader.instance.get(Messages.getString("World.10")); //$NON-NLS-1$
+        transparentHome = ImageLoader.instance.get("home_t.png");
+        clock = ImageLoader.instance.get(Messages.getString("World.11")); //$NON-NLS-1$
+        load = ImageLoader.instance.get(Messages.getString("World.12")); //$NON-NLS-1$
+        emptyLayer = ImageLoader.instance.get("empty-layer.png");
+    }
+
 	
 	public WorldRenderer(ChunkUpdateTracker updateTracker) {
-		loadBitmaps();
 		this.updateTracker = updateTracker;
 	}
 
@@ -147,24 +156,15 @@ public class WorldRenderer {
 			g.drawImage(clock, view.width-32, 0, 32, 32, null);
 		}
 		
-		if (world.hasPlayerLoc()) {
+		if (world.havePlayerPos())
 			renderPlayer(world, g, view,
 					renderer == Chunk.surfaceRenderer
-					|| world.playerLocY() == getCurrentLayer());
-		}
-	}
-
-	private void loadBitmaps() {
-
-		face = ImageLoader.instance.get(Messages.getString("World.9")); //$NON-NLS-1$
-		transparentFace = ImageLoader.instance.get(Messages.getString("World.10")); //$NON-NLS-1$
-		clock = ImageLoader.instance.get(Messages.getString("World.11")); //$NON-NLS-1$
-		load = ImageLoader.instance.get(Messages.getString("World.12")); //$NON-NLS-1$
-		emptyLayer = ImageLoader.instance.get("empty-layer.png");
-	}
-
-	public synchronized int getCurrentLayer() {
-		return currentLayer;
+					|| world.playerLocY() == world.currentLayer());
+		
+		if (world.haveSpawnPos())
+			renderSpawn(world, g, view,
+			        renderer == Chunk.surfaceRenderer
+			        || world.spawnPosY() == world.currentLayer());
 	}
 
 	private void renderPlayer(World world, Graphics g, ChunkView view, boolean sameLayer) {
@@ -181,6 +181,21 @@ public class WorldRenderer {
 			g.drawImage(transparentFace, ppx, ppy, ppx + pw, ppy + pw, 0, 0, 8, 8, null);
 		g.setColor(Color.red);
 	}
+
+	private void renderSpawn(World world, Graphics g, ChunkView view, boolean sameLayer) {
+        int scale = view.scale / 16;
+        int ppx = (int) Math.round(view.width - (((world.spawnPosZ() + 0.5) - view.z0 * 16) * scale));
+        int ppy = (int) Math.round(((world.spawnPosX() - 0.5) - view.x0 * 16) * scale);
+        int pw = Math.max(8, Math.min(16, scale * 2));
+        ppx = Math.min(view.width-pw, Math.max(0, ppx));
+        ppy = Math.min(view.height-pw, Math.max(0, ppy));
+        
+        if (sameLayer)
+            g.drawImage(home, ppx, ppy, ppx + pw, ppy + pw, 0, 0, 8, 8, null);
+        else
+            g.drawImage(transparentHome, ppx, ppy, ppx + pw, ppy + pw, 0, 0, 8, 8, null);
+        g.setColor(Color.red);
+    }
 
 	public synchronized void setHighlightEnabled(boolean value) {
 		highlightEnabled = value;

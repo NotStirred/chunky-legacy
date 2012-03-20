@@ -178,8 +178,8 @@ public class Chunky extends Canvas {
 		x0 = ORIGIN_X;
 		z0 = ORIGIN_Z;
 		world.loadWorld(currentDimension);
-		controls.setLayer(world.getCurrentLayer());
-		if (world.hasPlayerLoc()) {
+		controls.setLayer(world.currentLayer());
+		if (world.havePlayerPos()) {
 			x0 = world.playerPosX() / 16;
 			z0 = world.playerPosZ() / 16;
 		}
@@ -237,7 +237,7 @@ public class Chunky extends Canvas {
 		ChunkView view = getView();
 		
 		Graphics g = strategy.getDrawGraphics();
-		renderBuffer.setView(view,chunkRenderer, world.getCurrentLayer());
+		renderBuffer.setView(view,chunkRenderer, world.currentLayer());
 		worldRenderer.render(world, renderBuffer, chunkRenderer);
 		g.clearRect(0, 0, view.width, view.height);
 		renderBuffer.renderBuffered(g);
@@ -479,7 +479,7 @@ public class Chunky extends Canvas {
 	
 	public synchronized void setLayer(int value) {
 		int layerNew = Math.max(0, Math.min(Chunk.Y_MAX-1, value));
-		if (layerNew != world.getCurrentLayer()) {
+		if (layerNew != world.currentLayer()) {
 			world.setCurrentLayer(layerNew);
 			if (chunkRenderer == Chunk.layerRenderer)
 				renderBuffer.flushCache();
@@ -490,7 +490,7 @@ public class Chunky extends Canvas {
 	}
 	
 	public synchronized int getLayer() {
-		return world.getCurrentLayer();
+		return world.currentLayer();
 	}
 
 	public void deleteSelectedChunks() {
