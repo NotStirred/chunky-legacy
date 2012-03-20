@@ -46,16 +46,17 @@ public class Layer {
 
         @Override
         public synchronized void render(RenderBuffer rbuff, int cx, int cz) {
-            int scale = rbuff.getScale()/16;
+        	ChunkView view = rbuff.getView();
             int width = rbuff.getWidth();
-            int w = 16 * scale;
-            int x0 = w * (cx - rbuff.getX0());
-    		int z0 = w * (cz - rbuff.getZ0());
+            int x0 = view.scale * (cx - view.ix0);
+    		int z0 = view.scale * (cz - view.iz0);
             
             Graphics g = rbuff.getGraphics();
-            g.fillRect(width-z0-16*scale, x0, 16*scale, 16*scale);
+            g.fillRect(width-z0-view.scale, x0, view.scale, view.scale);
             
-            g.drawImage(WorldRenderer.emptyLayer, width-z0-16*scale, x0, 16*scale, 16*scale, null);
+            g.drawImage(WorldRenderer.emptyLayer,
+            		width - z0 - view.scale, x0,
+            		view.scale, view.scale, null);
         }
         
     };
@@ -68,16 +69,18 @@ public class Layer {
 
         @Override
         public synchronized void render(RenderBuffer rbuff, int cx, int cz) {
-            int scale = rbuff.getScale()/16;
+        	ChunkView view = rbuff.getView();
+    		int scale = view.scale / 16;
             int width = rbuff.getWidth();
-            int w = 16 * scale;
-            int x0 = w * (cx - rbuff.getX0());
-    		int z0 = w * (cz - rbuff.getZ0());
+            int x0 = view.scale * (cx - view.ix0);
+    		int z0 = view.scale * (cz - view.iz0);
             
             Graphics g = rbuff.getGraphics();
             g.fillRect(width-z0-16*scale, x0, 16*scale, 16*scale);
             
-            g.drawImage(WorldRenderer.load, width-z0-16*scale, x0, 16*scale, 16*scale, null);
+            g.drawImage(WorldRenderer.load,
+            		width - z0 - view.scale, x0,
+            		view.scale, view.scale, null);
         }
         
     };
@@ -90,19 +93,20 @@ public class Layer {
 
         @Override
         public synchronized void render(RenderBuffer rbuff, int cx, int cz) {
-            int scale = rbuff.getScale()/16;
+        	ChunkView view = rbuff.getView();
+    		int scale = view.scale / 16;
             int width = rbuff.getWidth();
-            int w = 16 * scale;
-            int x0 = w * (cx - rbuff.getX0());
-    		int z0 = w * (cz - rbuff.getZ0());
+            int x0 = view.scale * (cx - view.ix0);
+    		int z0 = view.scale * (cz - view.iz0);
             
             Graphics g = rbuff.getGraphics();
             g.fillRect(width-z0-16*scale, x0, 16*scale, 16*scale);
             
             if (this == corruptLayer) {
-                int lx0 = width-z0-16*scale;
+                int lx0 = width - z0 - view.scale;
                 int ly0 = x0;
-                g.drawImage(ImageLoader.instance.get("corrupt_layer.png"), lx0, ly0, 16*scale, 16*scale, null);
+                g.drawImage(ImageLoader.instance.get("corrupt_layer.png"),
+                		lx0, ly0, view.scale, view.scale, null);
             }
         }
 	    
@@ -125,12 +129,12 @@ public class Layer {
 	public synchronized void renderHighlight(RenderBuffer rbuff, int cx, int cz,
 			Block hlBlock, Color highlight) {
 		
-		int scale = rbuff.getScale()/16;
+		ChunkView view = rbuff.getView();
+		int scale = view.scale / 16;
 		int width = rbuff.getWidth();
 		int height = rbuff.getHeight();
-		int w = 16 * scale;
-		int x0 = w * (cx - rbuff.getX0());
-		int z0 = w * (cz - rbuff.getZ0());
+		int x0 = view.scale * (cx - view.ix0);
+		int z0 = view.scale * (cz - view.iz0);
 		
 		if (blocks == null)
 			return;
@@ -196,12 +200,12 @@ public class Layer {
 	 */
 	public synchronized void render(RenderBuffer rbuff, int cx, int cz) {
 		
-		int scale = rbuff.getScale()/16;
+		ChunkView view = rbuff.getView();
+		int scale = view.scale / 16;
 		int width = rbuff.getWidth();
 		int height = rbuff.getHeight();
-		int w = 16 * scale;
-		int x0 = w * (cx - rbuff.getX0());
-		int z0 = w * (cz - rbuff.getZ0());
+		int x0 = view.scale * (cx - view.ix0);
+		int z0 = view.scale * (cz - view.iz0);
 		
 		Graphics g = rbuff.getGraphics();
 		g.fillRect(width-z0-16*scale, x0, 16*scale, 16*scale);

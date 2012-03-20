@@ -57,8 +57,9 @@ public class WorldRenderer {
 	}
 
 	public void renderMinimap(World world, RenderBuffer rbuff) {
-		int width = rbuff.getInnerWidth();
-		int height = rbuff.getInnerHeight();
+		ChunkView view = rbuff.getView();
+		int width = view.width;
+		int height = view.height;
 		Graphics g = rbuff.getGraphics();
 
 		if (world.isNullWorld()) {
@@ -69,8 +70,8 @@ public class WorldRenderer {
 		g.setColor(Color.white);
 		g.fillRect(0, 0, width, height);
 
-		int x0 = rbuff.getX0();
-		int cz = rbuff.getZ0() + width;
+		int x0 = view.ix0;
+		int cz = view.iz0 + width;
 		for (int x = 0; x < width; x++, cz--) {
 			int cx = x0;
 			for (int y = 0; y < height; y++, cx++) {
@@ -114,32 +115,30 @@ public class WorldRenderer {
 	
 	public void renderHUD(World world, ChunkSelectionTracker selection, Graphics g, RenderBuffer rbuff,
 			Chunk.Renderer renderer, boolean loadIndicator) {
-		int width = rbuff.getInnerWidth();
-		int height = rbuff.getInnerHeight();
-		int scale = rbuff.getScale()/16;
 		ChunkView view = rbuff.getView();
 		
 		Collection<List<ChunkPosition>> visible = rbuff.getView().visibleChunks();
 		
-		int w = 16 * scale;
-		int ix0 = (int) Math.round(w * view.x0);
-		int iz0 = (int) Math.round(w * view.z0);
+		int ix0 = (int) Math.round(view.scale * view.x0);
+		int iz0 = (int) Math.round(view.scale * view.z0);
 		
 		for (List<ChunkPosition> sublist : visible) {
 			for (ChunkPosition pos : sublist) {
 				
 				if (selection.isSelected(pos))
-					Layer.renderSelection(g, pos.x * w - ix0, pos.z * w - iz0,
-							width, height, scale);
+					Layer.renderSelection(g,
+							pos.x * view.scale - ix0,
+							pos.z * view.scale - iz0,
+							view.width, view.height, view.scale / 16);
 			}
 		}
 		
 		if (loadIndicator && world.loadingChunks()) {
-			g.drawImage(clock, width-32, 0, 32, 32, null);
+			g.drawImage(clock, view.width-32, 0, 32, 32, null);
 		}
 		
 		if (world.hasPlayerLoc()) {
-			renderPlayer(world, g, view, rbuff.getInnerWidth(), rbuff.getInnerHeight(), scale,
+			renderPlayer(world, g, view,
 					renderer == Chunk.surfaceRenderer || world.playerLocY() == getCurrentLayer());
 		}
 	}
@@ -157,13 +156,13 @@ public class WorldRenderer {
 		return currentLayer;
 	}
 
-	private void renderPlayer(World world, Graphics g, ChunkView view, int width,
-			int height, int scale, boolean sameLayer) {
-		int ppx = (int) Math.round(width - (((world.playerPosZ() + 0.5) - view.z0 * 16) * scale));
+	private void renderPlayer(World world, Graphics g, ChunkView view, boolean sameLayer) {
+		int scale = view.scale / 16;
+		int ppx = (int) Math.round(view.width - (((world.playerPosZ() + 0.5) - view.z0 * 16) * scale));
 		int ppy = (int) Math.round(((world.playerPosX() - 0.5) - view.x0 * 16) * scale);
 		int pw = Math.max(8, Math.min(16, scale * 2));
-		ppx = Math.min(width-pw, Math.max(0, ppx));
-		ppy = Math.min(height-pw, Math.max(0, ppy));
+		ppx = Math.min(view.width-pw, Math.max(0, ppx));
+		ppy = Math.min(view.height-pw, Math.max(0, ppy));
 		
 		if (sameLayer)
 			g.drawImage(face, ppx, ppy, ppx + pw, ppy + pw, 0, 0, 8, 8, null);

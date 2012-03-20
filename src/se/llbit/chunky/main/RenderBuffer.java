@@ -46,8 +46,6 @@ public class RenderBuffer {
 	private Set<ChunkPosition> buffered = new HashSet<ChunkPosition>();
 	private int x_offset = 0;
 	private int y_offset = 0;
-	private int width;
-	private int height;
 	
 	public RenderBuffer(ChunkView view) {
 		this.view = view;
@@ -63,11 +61,7 @@ public class RenderBuffer {
 		buffered.clear();
 	}
 	
-	public synchronized void setView(ChunkView newView, int width,
-			int height, Renderer renderer, int layer) {
-		
-		this.width = width;
-		this.height = height;
+	public synchronized void setView(ChunkView newView, Renderer renderer, int layer) {
 		
 		boolean bufferedMode = buffMode == renderer
 				&& (buffMode != Chunk.layerRenderer || buffLayer == layer);
@@ -137,14 +131,6 @@ public class RenderBuffer {
 		return buffer.getGraphics();
 	}
 
-	public synchronized int getInnerWidth() {
-		return width;
-	}
-
-	public synchronized int getInnerHeight() {
-		return height;
-	}
-	
 	public synchronized int getWidth() {
 		return buffW;
 	}
@@ -153,26 +139,6 @@ public class RenderBuffer {
 		return buffH;
 	}
 	
-	public synchronized int getScale() {
-		return view.scale;
-	}
-
-	public synchronized int getX0() {
-		return view.ix0;
-	}
-
-	public synchronized int getZ0() {
-		return view.iz0;
-	}
-
-	public synchronized int getX1() {
-		return view.ix1;
-	}
-
-	public synchronized int getZ1() {
-		return view.iz1;
-	}
-
 	public synchronized void setRGB(int xp, int yp, int rgb) {
 		buffer.setRGB(xp, yp, rgb);
 	}

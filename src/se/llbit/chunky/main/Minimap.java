@@ -71,7 +71,7 @@ public class Minimap extends Canvas {
 		int height = getHeight();
 		double mw = width / 2.0;
 		double mh = height/ 2.0;
-		return new ChunkView(x0 - mh, x0 + mh, z0 - mw, z0 + mw, 1);
+		return new ChunkView(x0 - mh, x0 + mh, z0 - mw, z0 + mw, width, height, 1);
 	}
 
 	public void init() {
@@ -79,29 +79,29 @@ public class Minimap extends Canvas {
 		strategy = getBufferStrategy();
 	}
 	
-	public void refresh(WorldRenderer renderer, World world, double x0, double z0, ChunkView view) {
-		int width = getWidth();
-		int height = getHeight();
-		Graphics g = strategy.getDrawGraphics();
-		g.clearRect(0, 0, width, height);
+	public void refresh(WorldRenderer renderer, World world, double x0, double z0, ChunkView mainView) {
 		
-		double mw = width / 2.0;
-		double mh = height / 2.0;
-		double wx0 = x0-mh;
-		double wz0 = z0-mw;
-		renderBuffer.setView(getView(x0, z0), width, height, null, renderer.getCurrentLayer());
+		ChunkView mapView = getView(x0, z0);
+		
+		Graphics g = strategy.getDrawGraphics();
+		g.clearRect(0, 0, mapView.width, mapView.height);
+		
+		renderBuffer.setView(mapView, null, renderer.getCurrentLayer());
 		renderer.renderMinimap(world, renderBuffer);
 		renderBuffer.renderBuffered(g);
 		
 		g.setColor(Color.orange);
-		g.drawRect((int)Math.round((view.iz0 - wz0)), (int)Math.round((view.ix0 - wx0)),
-				view.iz1-view.iz0, view.ix1-view.ix0);
+		g.drawRect(
+				(int) Math.round(mainView.z0 - mapView.z0),
+				(int) Math.round(mainView.x0 - mapView.x0),
+				(int) (mainView.width / (float) mainView.scale),
+				(int) (mainView.height / (float) mainView.scale));
 		g.setFont(dirFont);
 		g.setColor(Color.red);
-		g.drawString("N", width/2, 10);
+		g.drawString("N", mapView.width / 2, 10);
 		
 		g.setColor(Color.black);
-		g.drawString(world.levelName(), 10, height-10);
+		g.drawString(world.levelName(), 10, mapView.height-10);
 		
 		g.dispose();
 		strategy.show();

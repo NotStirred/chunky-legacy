@@ -29,18 +29,27 @@ public class ChunkView {
 	public final int iz0;
 	public final int ix1;
 	public final int iz1;
+	public final int width;
+	public final int height;
 	public final int scale;
 	private final List<List<ChunkPosition>> visible;
 
-	public ChunkView(double x0, double x1, double z0, double z1) {
-		this(x0, x1, z0, z1, 16);
+	
+	public ChunkView() {
+		this(0, 0, 0, 0, 0, 0);
 	}
 	
-	public ChunkView(double x0, double x1, double z0, double z1, int scale) {
+	public ChunkView(double x0, double x1, double z0, double z1, int width, int height) {
+		this(x0, x1, z0, z1, width, height, 16);
+	}
+	
+	public ChunkView(double x0, double x1, double z0, double z1, int width, int height, int scale) {
 		this.x0 = x0;
 		this.z0 = z0;
 		this.x1 = x1;
 		this.z1 = z1;
+		this.width = width;
+		this.height = height;
 		ix0 = (int) Math.floor(x0-2);
 		ix1 = (int) Math.ceil(x1+1);
 		iz0 = (int) Math.floor(z0-1);
@@ -55,10 +64,6 @@ public class ChunkView {
 			}
 			visible.add(sublist);
 		}
-	}
-	
-	public ChunkView() {
-		this(0, 0, 0, 0);
 	}
 
 	public boolean isVisible(ChunkPosition pos) {

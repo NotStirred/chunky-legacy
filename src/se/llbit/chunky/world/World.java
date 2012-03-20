@@ -79,7 +79,7 @@ public class World {
 	private Quadtree heightmap = new Quadtree(32, SEA_LEVEL);
 	private Quadtree minimap = new Quadtree(32, 0);
 	
-	private ChunkView view = new ChunkView(0, 0, 0, 0);
+	private ChunkView view = new ChunkView();
 	private boolean mapUpdated = false;
 	private String levelName = "unknown";
 	

@@ -76,7 +76,7 @@ public class Chunky extends Canvas {
 
 	private Minimap minimap;
 
-	private int scale = DEFAULT_SCALE;
+	private int blockScale = DEFAULT_SCALE;
 
 	private Controls controls;
 	private int currentDimension = 0;
@@ -193,7 +193,7 @@ public class Chunky extends Canvas {
 	}
 	
 	public synchronized int getScale() {
-		return scale;
+		return blockScale;
 	}
 	
 	public synchronized void updateView() {
@@ -233,12 +233,12 @@ public class Chunky extends Canvas {
 	 * Refresh/redraw the view.
 	 */
 	public synchronized void refresh() {
-		int width = getWidth();
-		int height = getHeight();
+		ChunkView view = getView();
+		
 		Graphics g = strategy.getDrawGraphics();
-		renderBuffer.setView(getView(), width, height, chunkRenderer, world.getCurrentLayer());
+		renderBuffer.setView(view,chunkRenderer, world.getCurrentLayer());
 		worldRenderer.render(world, renderBuffer, chunkRenderer);
-		g.clearRect(0, 0, width, height);
+		g.clearRect(0, 0, view.width, view.height);
 		renderBuffer.renderBuffered(g);
 		worldRenderer.renderHUD(world, chunkSelection, g, renderBuffer, chunkRenderer, true);
 		drawSelectionRect(g);
@@ -250,9 +250,9 @@ public class Chunky extends Canvas {
 	private ChunkView getView() {
 		int width = getWidth();
 		int height = getHeight();
-		double mw = width / (32.0 * scale);
-		double mh = height / (32.0 * scale);
-		return new ChunkView(x0 - mh, x0 + mh, z0 - mw, z0 + mw, 16 * scale);
+		double mw = width / (32.0 * blockScale);
+		double mh = height / (32.0 * blockScale);
+		return new ChunkView(x0 - mh, x0 + mh, z0 - mw, z0 + mw, width, height, 16 * blockScale);
 	}
 
 	private void refreshMinimap() {
@@ -418,10 +418,10 @@ public class Chunky extends Canvas {
 		if (selectRect) {
 			int width = getWidth();
 			int height = getHeight();
-			int cx0 = (int) Math.floor(x0 + (ry - height/2) / (scale * 16.0));
-			int cz0 = (int) Math.floor(z0 + (width/2 - rx - rw) / (scale * 16.0));
-			int cx1 = (int) Math.floor(x0 + (ry - height/2 + rh) / (scale * 16.0));
-			int cz1 = (int) Math.floor(z0 + (width/2 - rx) / (scale * 16.0));
+			int cx0 = (int) Math.floor(x0 + (ry - height/2) / (blockScale * 16.0));
+			int cz0 = (int) Math.floor(z0 + (width/2 - rx - rw) / (blockScale * 16.0));
+			int cx1 = (int) Math.floor(x0 + (ry - height/2 + rh) / (blockScale * 16.0));
+			int cz1 = (int) Math.floor(z0 + (width/2 - rx) / (blockScale * 16.0));
 			chunkSelection.selectChunks(world, cx0, cz0, cx1, cz1);
 			controls.setChunksSelected(chunkSelection.numSelectedChunks() > 0);
 		}
@@ -443,15 +443,15 @@ public class Chunky extends Canvas {
 	}
 
 	public synchronized void selectChunk(int x, int y) {
-		double cx = x0 + (y - getHeight()/2) / (double)(scale*16);
-		double cz = z0 - (x - getWidth()/2) / (double)(scale*16);
+		double cx = x0 + (y - getHeight()/2) / (double)(blockScale*16);
+		double cz = z0 - (x - getWidth()/2) / (double)(blockScale*16);
 		chunkSelection.selectChunk(world, (int) Math.floor(cx), (int) Math.floor(cz));
 		controls.setChunksSelected(chunkSelection.numSelectedChunks() > 0);
 	}
 	
 	public synchronized void getChunkInfo(int x, int y) {
-		int cx = (int)Math.floor(x0 + (y - getHeight()/2) / (double)(scale*16));
-		int cz = (int)Math.floor(z0 - (x - getWidth()/2) / (double)(scale*16));
+		int cx = (int)Math.floor(x0 + (y - getHeight()/2) / (double)(blockScale*16));
+		int cz = (int)Math.floor(z0 - (x - getWidth()/2) / (double)(blockScale*16));
 		ChunkPosition pos = new ChunkPosition(cx, cz);
 		JOptionPane.showMessageDialog(null, "chunk clicked: "+pos);
 	}
@@ -463,14 +463,14 @@ public class Chunky extends Canvas {
 	 * @param dy
 	 */
 	public synchronized void adjustWorldOrigin(int dx, int dy) {
-		x0 += dy / (double)(scale*16);
-		z0 -= dx / (double)(scale*16);
+		x0 += dy / (double)(blockScale*16);
+		z0 -= dx / (double)(blockScale*16);
 	}
 
 	public synchronized void setScale(int value) {
 		int scaleNew = Math.max(1, Math.min(16, value));
-		if (scaleNew != scale) {
-			scale = scaleNew;
+		if (scaleNew != blockScale) {
+			blockScale = scaleNew;
 			updateView();
 			refresh();
 		}
