@@ -76,15 +76,24 @@ public class RenderBuffer {
 			buffH = (int) (newView.scale * (newView.ix1 - newView.ix0 + 1));
 			buffer = new BufferedImage(buffW, buffH,
 					BufferedImage.TYPE_INT_ARGB);
+
+			int ix0 = newView.scale * (view.ix0 - newView.ix0);
+			int iz0 = newView.scale * (view.iz1 - newView.iz1);
+
+			if (newView.scale != view.scale)
+				buffer.getGraphics().drawImage(prev, -iz0, ix0,
+						(int) (newView.scale * (view.iz1 - view.iz0 + 1)),
+						(int) (newView.scale * (view.ix1 - view.ix0 + 1)), null);
+			else
+				buffer.getGraphics().drawImage(prev, -iz0, ix0, null);
+			
+			flushHidden(newView);
 			
 			if (buffMode == renderer && view.scale == newView.scale
 					&& (buffMode != Chunk.layerRenderer || buffLayer == layer)) {
-				int ix0 = view.scale * (view.ix0 - newView.ix0);
-				int iz0 = view.scale * (view.iz1 - newView.iz1);
-				Graphics g = buffer.getGraphics();
-				g.drawImage(prev, -iz0, ix0, null);
 				
 				flushHidden(newView);
+				
 			} else {
 				
 				buffered.clear();
