@@ -69,7 +69,10 @@ public class RenderBuffer {
 		this.width = width;
 		this.height = height;
 		
-		if (!newView.equals(view)) {
+		boolean bufferedMode = buffMode == renderer
+				&& (buffMode != Chunk.layerRenderer || buffLayer == layer);
+		
+		if (!newView.equals(view) || !bufferedMode) {
 			
 			BufferedImage prev = buffer;
 			buffW = (int) (newView.scale * (newView.iz1 - newView.iz0 + 1));
@@ -89,8 +92,7 @@ public class RenderBuffer {
 			
 			flushHidden(newView);
 			
-			if (buffMode == renderer && view.scale == newView.scale
-					&& (buffMode != Chunk.layerRenderer || buffLayer == layer)) {
+			if (bufferedMode && view.scale == newView.scale) {
 				
 				flushHidden(newView);
 				

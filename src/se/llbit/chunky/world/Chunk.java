@@ -239,7 +239,7 @@ public class Chunk {
 						caves = Layer.loadCaves(chunkData, chunkHeightmap);
 						Layer.updateHeightmap(heightmap, position, chunkData, chunkHeightmap);
 						surface = Layer.loadSurface(dim, position, chunkData, chunkBiomes, blockData);
-				} else {
+				} else if (!ls) {
 				    layer = Layer.emptyLayer;
 				    caves = Layer.emptyLayer;
 				    surface = Layer.emptyLayer;
