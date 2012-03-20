@@ -95,8 +95,8 @@ public class Minimap extends Canvas {
 		
 		g.setColor(Color.orange);
 		g.drawRect(
-				(int) Math.round(mainView.z0 - mapView.z0),
-				(int) Math.round(mainView.x0 - mapView.x0),
+				(int) Math.round(mainView.z0 - mapView.iz0)-5,
+				(int) Math.round(mainView.x0 - mapView.ix0)-3,
 				(int) (mainView.width / (float) mainView.scale),
 				(int) (mainView.height / (float) mainView.scale));
 		g.setFont(dirFont);
