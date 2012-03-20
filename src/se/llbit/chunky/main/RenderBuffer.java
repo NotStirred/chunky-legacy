@@ -34,10 +34,10 @@ import se.llbit.chunky.world.ChunkView;
 
 /**
  * Keeps a buffered image of rendered chunks. Only re-render chunks when
- * they are not buffered.
+ * they are not buffered. The buffer contains all visible chunks, plus some
+ * outside of the view.
  * 
- * @author Jesper
- *
+ * @author Jesper &Ouml;qvist (jesper@llbit.se)
  */
 public class RenderBuffer {
 	

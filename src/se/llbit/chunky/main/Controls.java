@@ -55,8 +55,7 @@ import se.llbit.resources.ImageLoader;
  * 
  * It has a tabbed pane which currently contains three tabs; View, Edit, Highlight
  * 
- * @author Jesper
- *
+ * @author Jesper &Ouml;qvist (jesper@llbit.se)
  */
 @SuppressWarnings("serial")
 public class Controls extends JPanel {
@@ -75,6 +74,9 @@ public class Controls extends JPanel {
 	private JButton selectAllBtn;
 	private JButton selectionInvertBtn;
 	private JButton exportZipBtn;
+	private JRadioButton earthBtn;
+	private JRadioButton netherBtn;
+	private JRadioButton endBtn;
 	
 	public Controls(Chunky chunky, Minimap minimap) {
 		this.chunky = chunky;
@@ -260,15 +262,16 @@ public class Controls extends JPanel {
 		JLabel dimLabel = new JLabel();
 		
 		ButtonGroup buttonGroup2 = new ButtonGroup();
-		JRadioButton earthBtn = new JRadioButton();
-		JRadioButton netherBtn = new JRadioButton();
-		JRadioButton endBtn = new JRadioButton();
+		earthBtn = new JRadioButton();
+		netherBtn = new JRadioButton();
+		endBtn = new JRadioButton();
 		
 		dimLabel.setText(Messages.getString("Controls.Dimension_lbl")); //$NON-NLS-1$
 		
 		buttonGroup2.add(earthBtn);
 		earthBtn.setText(Messages.getString("Controls.Earth_lbl")); //$NON-NLS-1$
 		earthBtn.setSelected(true);
+		earthBtn.setEnabled(false);
 		earthBtn.addActionListener(new ActionListener() {
 			@Override
 			public void actionPerformed(ActionEvent arg0) {
@@ -278,6 +281,7 @@ public class Controls extends JPanel {
 		
 		buttonGroup2.add(netherBtn);
 		netherBtn.setText(Messages.getString("Controls.Nether_lbl")); //$NON-NLS-1$
+		netherBtn.setEnabled(false);
 		netherBtn.addActionListener(new ActionListener() {
 			@Override
 			public void actionPerformed(ActionEvent arg0) {
@@ -287,6 +291,7 @@ public class Controls extends JPanel {
 		
 		buttonGroup2.add(endBtn);
         endBtn.setText(Messages.getString("Controls.End_lbl")); //$NON-NLS-1$
+        endBtn.setEnabled(false);
         endBtn.addActionListener(new ActionListener() {
             @Override
             public void actionPerformed(ActionEvent arg0) {
@@ -617,5 +622,19 @@ public class Controls extends JPanel {
 
 	public ProgressPanel getProgressPanel() {
 		return progressPanel;
+	}
+
+	public void enableDimension(int i, boolean haveDimension) {
+		switch (i) {
+		case 0:
+			earthBtn.setEnabled(haveDimension);
+			break;
+		case -1:
+			netherBtn.setEnabled(haveDimension);
+			break;
+		case 1:
+			endBtn.setEnabled(haveDimension);
+			break;
+		}
 	}
 }

@@ -56,8 +56,7 @@ import se.llbit.chunky.world.WorldRenderer;
 /**
  * This class is a bit messy and should be split into a monitor/viewer/controller.
  * 
- * @author Jesper
- *
+ * @author Jesper &Ouml;qvist (jesper@llbit.se)
  */
 @SuppressWarnings("serial")
 public class Chunky extends Canvas {
@@ -190,6 +189,9 @@ public class Chunky extends Canvas {
 		updateView();
 		refresh();
 		controls.setPlayerY(world.playerLocY());
+		controls.enableDimension(0, world.haveDimension(0));
+		controls.enableDimension(-1, world.haveDimension(-1));
+		controls.enableDimension(1, world.haveDimension(1));
 	}
 	
 	public synchronized int getScale() {

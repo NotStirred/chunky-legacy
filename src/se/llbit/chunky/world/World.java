@@ -233,10 +233,19 @@ public class World {
 		return currentLayer;
 	}
 
+	/**
+	 * Get the data directory for the given dimension
+	 * @param dimension the dimension
+	 * @return File object pointing to the data directory
+	 */
 	public synchronized File getDataDirectory(int dimension) {
 		return dimension == 0 ? worldDirectory : new File(worldDirectory, "DIM"+dimension); //$NON-NLS-1$
 	}
 	
+	/**
+	 * Get the data directory for the current dimension
+	 * @return File object pointing to the data directory
+	 */
 	public synchronized File getDataDirectory() {
         return getDataDirectory(dimension);
     }
@@ -605,6 +614,11 @@ public class World {
 		chunkParser.start();
 		topoRenderer = new TopoRenderer(this);
 		topoRenderer.start();
+	}
+
+	public synchronized boolean haveDimension(int i) {
+		File dir = getDataDirectory(i);
+		return dir.exists() && dir.isDirectory();
 	}
 
 }
