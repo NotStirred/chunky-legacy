@@ -57,8 +57,8 @@ public class WorldRenderer {
 	}
 
 	public void renderMinimap(World world, RenderBuffer rbuff) {
-		int width = rbuff.getWidth();
-		int height = rbuff.getHeight();
+		int width = rbuff.getInnerWidth();
+		int height = rbuff.getInnerHeight();
 		Graphics g = rbuff.getGraphics();
 
 		if (world.isNullWorld()) {

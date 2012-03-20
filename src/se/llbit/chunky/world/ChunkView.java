@@ -32,11 +32,11 @@ public class ChunkView {
 	public final int scale;
 	private final List<List<ChunkPosition>> visible;
 
-	public ChunkView(double x0, double z0, double x1, double z1) {
-		this(x0, z0, x1, z1, 16);
+	public ChunkView(double x0, double x1, double z0, double z1) {
+		this(x0, x1, z0, z1, 16);
 	}
 	
-	public ChunkView(double x0, double z0, double x1, double z1, int scale) {
+	public ChunkView(double x0, double x1, double z0, double z1, int scale) {
 		this.x0 = x0;
 		this.z0 = z0;
 		this.x1 = x1;

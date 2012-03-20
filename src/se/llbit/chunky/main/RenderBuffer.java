@@ -16,6 +16,7 @@
  */
 package se.llbit.chunky.main;
 
+import java.awt.Color;
 import java.awt.Graphics;
 import java.awt.image.BufferedImage;
 import java.util.HashSet;
@@ -41,43 +42,45 @@ public class RenderBuffer {
 	private int buffH;
 	private Chunk.Renderer buffMode;
 	private int buffLayer;
-	private ChunkView view = new ChunkView();
+	private ChunkView view;
 	private Set<ChunkPosition> buffered = new HashSet<ChunkPosition>();
 	private int x_offset = 0;
 	private int y_offset = 0;
 	private int width;
 	private int height;
 	
-	public RenderBuffer() {
-		buffer = null;
-		buffW = buffH = 0;
+	public RenderBuffer(ChunkView view) {
+		this.view = view;
+		buffW = (int) (view.scale * 16 * (view.iz1 - view.iz0 + 1));
+		buffH = (int) (view.scale * 16 * (view.ix1 - view.ix0 + 1));
+		buffer = new BufferedImage(buffW, buffH,
+				BufferedImage.TYPE_INT_ARGB);
 	}
 	
 	public void flushCache() {
-		buffer = null;
+		buffer.getGraphics().setColor(Color.white);
+		buffer.getGraphics().fillRect(0, 0, buffW, buffH);
 		buffered.clear();
 	}
 	
-	public synchronized void setView(double x0, double z0, double x1, double z1, int width,
-			int height, int scale, Renderer renderer, int layer) {
+	public synchronized void setView(ChunkView newView, int width,
+			int height, Renderer renderer, int layer) {
 		
-		ChunkView newView = new ChunkView(x0, z0, x1, z1, scale);
-		buffW = (int) (scale * (newView.iz1 - newView.iz0 + 1));
-		buffH = (int) (scale * (newView.ix1 - newView.ix0 + 1));
 		this.width = width;
 		this.height = height;
 		
 		if (!newView.equals(view)) {
 			
 			BufferedImage prev = buffer;
+			buffW = (int) (newView.scale * (newView.iz1 - newView.iz0 + 1));
+			buffH = (int) (newView.scale * (newView.ix1 - newView.ix0 + 1));
 			buffer = new BufferedImage(buffW, buffH,
 					BufferedImage.TYPE_INT_ARGB);
 			
-			if (prev != null && buffMode == renderer &&
-					view.scale == newView.scale
+			if (buffMode == renderer && view.scale == newView.scale
 					&& (buffMode != Chunk.layerRenderer || buffLayer == layer)) {
-				int ix0 = scale * (view.ix0 - newView.ix0);
-				int iz0 = scale * (view.iz1 - newView.iz1);
+				int ix0 = view.scale * (view.ix0 - newView.ix0);
+				int iz0 = view.scale * (view.iz1 - newView.iz1);
 				Graphics g = buffer.getGraphics();
 				g.drawImage(prev, -iz0, ix0, null);
 				
@@ -92,8 +95,8 @@ public class RenderBuffer {
 		buffLayer = layer;
 		
 		view = newView;
-		x_offset = - (int) (scale * (view.iz1 - z1));
-		y_offset = (int) (scale * (view.ix0 - x0));
+		x_offset = - (int) (view.scale * (view.iz1 - view.z1));
+		y_offset = (int) (view.scale * (view.ix0 - view.x0));
 	}
 	
 	private void flushHidden(ChunkView view) {

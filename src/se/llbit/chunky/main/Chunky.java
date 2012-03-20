@@ -85,7 +85,7 @@ public class Chunky extends Canvas {
 	private int rw;
 	private int rh;
 	private boolean selectRect = false;
-	private RenderBuffer rbuff = new RenderBuffer();
+	private RenderBuffer renderBuffer;
 	private Chunk.Renderer chunkRenderer = Chunk.surfaceRenderer;
 	private ChunkUpdateTracker chunkUpdateTracker = new ChunkUpdateTracker();
 	private WorldRenderer worldRenderer = new WorldRenderer(chunkUpdateTracker);
@@ -157,6 +157,9 @@ public class Chunky extends Canvas {
 
 		frame.pack();
 		
+		ChunkView view = new ChunkView();
+		renderBuffer = new RenderBuffer(view);
+		
 		frame.setResizable(true);
 		frame.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
 		frame.setLocationByPlatform(true);
@@ -182,7 +185,7 @@ public class Chunky extends Canvas {
 			x0 = world.playerPosX() / 16;
 			z0 = world.playerPosZ() / 16;
 		}
-		rbuff.flushCache();
+		renderBuffer.flushCache();
 		minimap.flushCache();
 		updateView();
 		refresh();
@@ -194,11 +197,7 @@ public class Chunky extends Canvas {
 	}
 	
 	public synchronized void updateView() {
-		int width = getWidth();
-		int height = getHeight();
-		double mw = width/(double)(16*scale*2);
-		double mh = height/(double)(16*scale*2);
-		world.setView(new ChunkView(x0 - mh, z0 - mw, x0 + mh, z0 + mw));
+		world.setView(getView());
 	}
 
 	public static void main(String[] args) {
@@ -237,26 +236,27 @@ public class Chunky extends Canvas {
 		int width = getWidth();
 		int height = getHeight();
 		Graphics g = strategy.getDrawGraphics();
-		
-		double mw = width/(double)(16*scale*2);
-		double mh = height/(double)(16*scale*2);
-		double wx0 = x0-mh;
-		double wx1 = x0+mh;
-		double wz0 = z0-mw;
-		double wz1 = z0+mw;
-		rbuff.setView(wx0, wz0, wx1, wz1, width, height, scale*16, chunkRenderer, world.getCurrentLayer());
-		worldRenderer.render(world, rbuff, chunkRenderer);
+		renderBuffer.setView(getView(), width, height, chunkRenderer, world.getCurrentLayer());
+		worldRenderer.render(world, renderBuffer, chunkRenderer);
 		g.clearRect(0, 0, width, height);
-		rbuff.renderBuffered(g);
-		worldRenderer.renderHUD(world, chunkSelection, g, rbuff, chunkRenderer, true);
+		renderBuffer.renderBuffered(g);
+		worldRenderer.renderHUD(world, chunkSelection, g, renderBuffer, chunkRenderer, true);
 		drawSelectionRect(g);
 		g.dispose();
 		strategy.show();
 		refreshMinimap();
 	}
 
+	private ChunkView getView() {
+		int width = getWidth();
+		int height = getHeight();
+		double mw = width / (32.0 * scale);
+		double mh = height / (32.0 * scale);
+		return new ChunkView(x0 - mh, x0 + mh, z0 - mw, z0 + mw, 16 * scale);
+	}
+
 	private void refreshMinimap() {
-		minimap.refresh(worldRenderer, world, x0, z0, rbuff.getView());
+		minimap.refresh(worldRenderer, world, x0, z0, renderBuffer.getView());
 	}
 
 	private void drawSelectionRect(Graphics g) {
@@ -481,7 +481,7 @@ public class Chunky extends Canvas {
 		if (layerNew != world.getCurrentLayer()) {
 			world.setCurrentLayer(layerNew);
 			if (chunkRenderer == Chunk.layerRenderer)
-				rbuff.flushCache();
+				renderBuffer.flushCache();
 			else
 				minimap.flushCache();
 			updateView();
@@ -553,7 +553,7 @@ public class Chunky extends Canvas {
 
 	public void setHighlightEnable(boolean value) {
 		worldRenderer.setHighlightEnabled(value);
-		rbuff.flushCache();
+		renderBuffer.flushCache();
 		refresh();
 	}
 	
@@ -564,14 +564,14 @@ public class Chunky extends Canvas {
 	public void highlightBlock(Block hlBlock) {
 		worldRenderer.highlightBlock(hlBlock);
 		// TODO: make change sensitive
-		rbuff.flushCache();
+		renderBuffer.flushCache();
 		refresh();
 	}
 
 	public void setHighlightColor(Color newColor) {
 		worldRenderer.setHighlightColor(newColor);
 		// TODO: make change sensitive
-		rbuff.flushCache();
+		renderBuffer.flushCache();
 		refresh();
 	}
 

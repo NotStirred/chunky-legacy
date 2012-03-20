@@ -32,7 +32,7 @@ import se.llbit.chunky.world.WorldRenderer;
 @SuppressWarnings("serial")
 public class Minimap extends Canvas {
 
-	private RenderBuffer rbuff = new RenderBuffer();
+	private RenderBuffer renderBuffer;
 	private BufferStrategy strategy;
 	private Font dirFont = new Font("Sans serif", Font.BOLD, 11);
 	private Chunky chunky;
@@ -43,6 +43,9 @@ public class Minimap extends Canvas {
 		setPreferredSize(new Dimension(150, 150));
 		setMinimumSize(new Dimension(100, 100));
 		setIgnoreRepaint(true);
+		
+		renderBuffer = new RenderBuffer(getView(0, 0));
+		
 		addMouseListener(new MouseListener() {
 			@Override
 			public void mouseReleased(MouseEvent e) {
@@ -63,6 +66,14 @@ public class Minimap extends Canvas {
 		});
 	}
 	
+	private ChunkView getView(double x0, double z0) {
+		int width = getWidth();
+		int height = getHeight();
+		double mw = width / 2.0;
+		double mh = height/ 2.0;
+		return new ChunkView(x0 - mh, x0 + mh, z0 - mw, z0 + mw, 1);
+	}
+
 	public void init() {
 		createBufferStrategy(2);
 		strategy = getBufferStrategy();
@@ -74,15 +85,13 @@ public class Minimap extends Canvas {
 		Graphics g = strategy.getDrawGraphics();
 		g.clearRect(0, 0, width, height);
 		
-		double mw = width/2.0;
-		double mh = height/2.0;
+		double mw = width / 2.0;
+		double mh = height / 2.0;
 		double wx0 = x0-mh;
-		double wx1 = x0+mh;
 		double wz0 = z0-mw;
-		double wz1 = z0+mw;
-		rbuff.setView(wx0, wz0, wx1, wz1, width, height, 1, null, renderer.getCurrentLayer());
-		renderer.renderMinimap(world, rbuff);
-		rbuff.renderBuffered(g);
+		renderBuffer.setView(getView(x0, z0), width, height, null, renderer.getCurrentLayer());
+		renderer.renderMinimap(world, renderBuffer);
+		renderBuffer.renderBuffered(g);
 		
 		g.setColor(Color.orange);
 		g.drawRect((int)Math.round((view.iz0 - wz0)), (int)Math.round((view.ix0 - wx0)),
@@ -99,7 +108,7 @@ public class Minimap extends Canvas {
 	}
 
 	public synchronized void flushCache() {
-		rbuff.flushCache();
+		renderBuffer.flushCache();
 	}
 
 }
