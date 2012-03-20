@@ -85,8 +85,8 @@ public class Minimap extends Canvas {
 		rbuff.renderBuffered(g);
 		
 		g.setColor(Color.orange);
-		g.drawRect((int)Math.round((view.z0 - wz0)), (int)Math.round((view.x0 - wx0)),
-				(int)Math.round((view.z1-view.z0)), (int)Math.round((view.x1-view.x0)));
+		g.drawRect((int)Math.round((view.iz0 - wz0)), (int)Math.round((view.ix0 - wx0)),
+				view.iz1-view.iz0, view.ix1-view.ix0);
 		g.setFont(dirFont);
 		g.setColor(Color.red);
 		g.drawString("N", width/2, 10);

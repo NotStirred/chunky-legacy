@@ -45,6 +45,8 @@ public class RenderBuffer {
 	private Set<ChunkPosition> buffered = new HashSet<ChunkPosition>();
 	private int x_offset = 0;
 	private int y_offset = 0;
+	private int width;
+	private int height;
 	
 	public RenderBuffer() {
 		buffer = null;
@@ -62,6 +64,8 @@ public class RenderBuffer {
 		ChunkView newView = new ChunkView(x0, z0, x1, z1, scale);
 		buffW = (int) (scale * (newView.iz1 - newView.iz0 + 1));
 		buffH = (int) (scale * (newView.ix1 - newView.ix0 + 1));
+		this.width = width;
+		this.height = height;
 		
 		if (!newView.equals(view)) {
 			
@@ -70,7 +74,8 @@ public class RenderBuffer {
 					BufferedImage.TYPE_INT_ARGB);
 			
 			if (prev != null && buffMode == renderer &&
-					(buffMode != Chunk.layerRenderer || buffLayer == layer)) {
+					view.scale == newView.scale
+					&& (buffMode != Chunk.layerRenderer || buffLayer == layer)) {
 				int ix0 = scale * (view.ix0 - newView.ix0);
 				int iz0 = scale * (view.iz1 - newView.iz1);
 				Graphics g = buffer.getGraphics();
@@ -81,9 +86,6 @@ public class RenderBuffer {
 				
 				buffered.clear();
 			}
-		} else {
-			
-			buffered.clear();
 		}
 		
 		buffMode = renderer;
@@ -121,6 +123,14 @@ public class RenderBuffer {
 		return buffer.getGraphics();
 	}
 
+	public synchronized int getInnerWidth() {
+		return width;
+	}
+
+	public synchronized int getInnerHeight() {
+		return height;
+	}
+	
 	public synchronized int getWidth() {
 		return buffW;
 	}

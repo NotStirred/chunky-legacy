@@ -30,6 +30,7 @@ public class ChunkView {
 	public final int ix1;
 	public final int iz1;
 	public final int scale;
+	private final List<List<ChunkPosition>> visible;
 
 	public ChunkView(double x0, double z0, double x1, double z1) {
 		this(x0, z0, x1, z1, 16);
@@ -45,6 +46,15 @@ public class ChunkView {
 		iz0 = (int) Math.floor(z0-1);
 		iz1 = (int) Math.ceil(z1+2);
 		this.scale = scale;
+		
+		visible = new ArrayList<List<ChunkPosition>>(ix1 - ix0 + 1);
+		for (int x = ix0; x <= ix1; ++x) {
+			List<ChunkPosition> sublist = new ArrayList<ChunkPosition>(iz1 - iz0 + 1);
+			for (int z = iz0; z <= iz1; ++z) {
+				sublist.add(new ChunkPosition(x, z));
+			}
+			visible.add(sublist);
+		}
 	}
 	
 	public ChunkView() {
@@ -61,14 +71,6 @@ public class ChunkView {
 	 * @return a collection of the visible chunk positions
 	 */
 	public List<List<ChunkPosition>> visibleChunks() {
-		List<List<ChunkPosition>> visible = new ArrayList<List<ChunkPosition>>(ix1 - ix0 + 1);
-		for (int x = ix0; x <= ix1; ++x) {
-			List<ChunkPosition> sublist = new ArrayList<ChunkPosition>(iz1 - iz0 + 1);
-			for (int z = iz0; z <= iz1; ++z) {
-				sublist.add(new ChunkPosition(x, z));
-			}
-			visible.add(sublist);
-		}
 		return visible;
 	}
 
