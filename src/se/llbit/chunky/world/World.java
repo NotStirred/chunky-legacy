@@ -295,7 +295,7 @@ public class World {
 		int cz = (int)Math.floor(z);
 		int cx1 = (int) Math.floor(16 * (x - cx));
 		int cz1 = (int) Math.floor(16 * (z - cz));
-		ChunkPosition pos = new ChunkPosition(cx, cz);
+		ChunkPosition pos = ChunkPosition.get(cx, cz);
 		if (chunkMap.containsKey(pos)) {
 			chunkMap.get(pos).getBlockInfo(cx1, cz1, currentLayer(), getDataDirectory());
 		}
@@ -351,7 +351,7 @@ public class World {
 				
 				if (RegionFileCache.chunkExists(getDataDirectory(), chunkX, chunkZ)) {
 					minimap.set(1, chunkX, chunkZ);
-					ChunkPosition chunkPos = new ChunkPosition(chunkX, chunkZ);
+					ChunkPosition chunkPos = ChunkPosition.get(chunkX, chunkZ);
 					
 					if (!chunkMap.containsKey(chunkPos))
 						chunkMap.put(chunkPos, new Chunk(chunkPos));
@@ -408,7 +408,7 @@ public class World {
 	            chunkSet = new HashSet<ChunkPosition>();
 	            regionMap.put(regionPosition, chunkSet);
 	        }
-	        chunkSet.add(new ChunkPosition(chunk.x & 31, chunk.z & 31));
+	        chunkSet.add(ChunkPosition.get(chunk.x & 31, chunk.z & 31));
 	    }
 	    
 	    int work = 0;
@@ -570,14 +570,14 @@ public class World {
 			if (chunk.allNeighborsParsed())
 				topo.add(chunk);
 			
-			setNeighbor(1, chunkMap.get(new ChunkPosition(position.x-1, position.z-1)));
-			setNeighbor(2, chunkMap.get(new ChunkPosition(position.x-1, position.z  )));
-			setNeighbor(3, chunkMap.get(new ChunkPosition(position.x-1, position.z+1)));
-			setNeighbor(4, chunkMap.get(new ChunkPosition(position.x,   position.z-1)));
-			setNeighbor(5, chunkMap.get(new ChunkPosition(position.x,   position.z+1)));
-			setNeighbor(6, chunkMap.get(new ChunkPosition(position.x+1, position.z-1)));
-			setNeighbor(7, chunkMap.get(new ChunkPosition(position.x+1, position.z  )));
-			setNeighbor(8, chunkMap.get(new ChunkPosition(position.x+1, position.z+1)));
+			setNeighbor(1, chunkMap.get(ChunkPosition.get(position.x-1, position.z-1)));
+			setNeighbor(2, chunkMap.get(ChunkPosition.get(position.x-1, position.z  )));
+			setNeighbor(3, chunkMap.get(ChunkPosition.get(position.x-1, position.z+1)));
+			setNeighbor(4, chunkMap.get(ChunkPosition.get(position.x,   position.z-1)));
+			setNeighbor(5, chunkMap.get(ChunkPosition.get(position.x,   position.z+1)));
+			setNeighbor(6, chunkMap.get(ChunkPosition.get(position.x+1, position.z-1)));
+			setNeighbor(7, chunkMap.get(ChunkPosition.get(position.x+1, position.z  )));
+			setNeighbor(8, chunkMap.get(ChunkPosition.get(position.x+1, position.z+1)));
 		}
 		
 		fireChunkUpdated(position);

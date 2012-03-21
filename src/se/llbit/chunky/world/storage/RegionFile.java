@@ -291,7 +291,7 @@ public class RegionFile {
         int nextFree = 2;// 2 sectors reserved for offsets and timestamps
         for (int i = 0; i < SECTOR_INTS; ++i) {
             int offset = offsets[i];
-            if (offset != 0 && (chunks == null || chunks.contains(new ChunkPosition(i & 31, i >> 5)))) {
+            if (offset != 0 && (chunks == null || chunks.contains(ChunkPosition.get(i & 31, i >> 5)))) {
                 offsets_out[i] = nextFree << 8 | offset & 0xFF;
                 nextFree += offset & 0xFF;
             }

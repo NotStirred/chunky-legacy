@@ -70,7 +70,7 @@ public class WorldRenderer {
 			for (int y = 0; y < height; y++, cx++) {
 				if (world.minimap().get(cx, cz) == 1) {
 					renderBuffer.setRGB(x, y,
-							world.getChunkColor(new ChunkPosition(cx, cz)).getRGB());
+							world.getChunkColor(ChunkPosition.get(cx, cz)).getRGB());
 				}
 			}
 		}

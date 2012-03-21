@@ -16,38 +16,23 @@
  */
 package se.llbit.chunky.world;
 
+import java.util.HashMap;
+import java.util.Map;
+
 /**
  * A chunk position consists of two integer coordinates x and z.
  * 
  * The filename of a chunk is uniquely defined by it's position.
  * 
- * @author Jesper
+ * @author Jesper &Ouml;qvist (jesper@llbit.se)
  *
  */
-public class ChunkPosition {
+public final class ChunkPosition {
 	public int x, z;
 	
-	public ChunkPosition(int x, int z) {
+	private ChunkPosition(int x, int z) {
 		this.x = x;
 		this.z = z;
-	}
-	
-	@Override
-	public boolean equals(Object o) {
-		if (this == o)
-			return true;
-		if (o.hashCode() != hashCode())
-			return false;
-		if (o instanceof ChunkPosition) {
-			ChunkPosition other = (ChunkPosition) o;
-			return other.x == x && other.z == z;
-		}
-		return false;
-	}
-
-	@Override
-	public int hashCode() {
-		return new Integer(x+z).hashCode();
 	}
 	
 	@Override
@@ -58,5 +43,23 @@ public class ChunkPosition {
 	public RegionPosition regionPosition() {
 		return new RegionPosition(x >> 5, z >> 5);
 	}
+
+	private final static Map<Integer, Map<Integer, ChunkPosition>> map =
+	        new HashMap<Integer, Map<Integer,ChunkPosition>>();
 	
+	public static ChunkPosition get(int x, int z) {
+	    Map<Integer, ChunkPosition> submap = map.get(x);
+	    if (submap == null) {
+	        submap = new HashMap<Integer, ChunkPosition>();
+	        map.put(x, submap);
+	    }
+	    
+	    ChunkPosition chunkPosition = submap.get(z);
+	    if (chunkPosition == null) {
+	        chunkPosition = new ChunkPosition(x, z);
+	        submap.put(z, chunkPosition);
+	    }
+	    
+	    return chunkPosition;
+	}
 }

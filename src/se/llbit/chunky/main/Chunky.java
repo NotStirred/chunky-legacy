@@ -453,7 +453,7 @@ public class Chunky extends Canvas {
 	public synchronized void getChunkInfo(int x, int y) {
 		int cx = (int)Math.floor(x0 + (y - getHeight()/2) / (double)(blockScale*16));
 		int cz = (int)Math.floor(z0 - (x - getWidth()/2) / (double)(blockScale*16));
-		ChunkPosition pos = new ChunkPosition(cx, cz);
+		ChunkPosition pos = ChunkPosition.get(cx, cz);
 		JOptionPane.showMessageDialog(null, "chunk clicked: "+pos);
 	}
 

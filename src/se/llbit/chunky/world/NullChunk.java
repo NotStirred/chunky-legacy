@@ -31,7 +31,7 @@ public class NullChunk extends Chunk {
 	public static NullChunk instance = new NullChunk();
 
 	private NullChunk() {
-		super(new ChunkPosition(0, 0));
+		super(ChunkPosition.get(0, 0));
 		surface = Layer.corruptLayer;
 		caves = Layer.corruptLayer;
 		layer = Layer.corruptLayer;

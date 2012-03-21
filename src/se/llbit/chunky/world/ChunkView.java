@@ -60,7 +60,7 @@ public class ChunkView {
 		for (int x = ix0; x <= ix1; ++x) {
 			List<ChunkPosition> sublist = new ArrayList<ChunkPosition>(iz1 - iz0 + 1);
 			for (int z = iz0; z <= iz1; ++z) {
-				sublist.add(new ChunkPosition(x, z));
+				sublist.add(ChunkPosition.get(x, z));
 			}
 			visible.add(sublist);
 		}
