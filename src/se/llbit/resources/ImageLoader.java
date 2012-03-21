@@ -26,9 +26,9 @@ import java.util.HashMap;
 import javax.imageio.ImageIO;
 
 /**
- * Singleton class to take care of loading images.
+ * Singleton class that loads images.
  * 
- * @author Jesper
+ * @author Jesper &Ouml;qvist (jesper@llbit.se)
  *
  */
 public class ImageLoader {
@@ -64,18 +64,6 @@ public class ImageLoader {
 		return map.get(key);
 	}
 	
-	/**
-	 * Associate an image with a given key value.
-	 * 
-	 * @param key
-	 * @param image
-	 */
-	public synchronized void set(String key, BufferedImage image) {
-		if (!map.containsKey(key)) {
-			map.put(key, image);
-		}
-	}
-
 	/**
 	 * Attempt to load an image with filename equal to the given key.
 	 * 

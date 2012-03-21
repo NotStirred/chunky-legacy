@@ -19,13 +19,11 @@ package se.llbit.chunky.world;
 import java.awt.Color;
 import java.awt.Font;
 import java.awt.Graphics;
-import java.awt.Image;
 import java.util.Collection;
 import java.util.LinkedList;
 import java.util.List;
 
 import se.llbit.chunky.main.RenderBuffer;
-import se.llbit.resources.ImageLoader;
 
 /**
  * @author Jesper &Ouml;qvist (jesper@llbit.se)
@@ -40,24 +38,6 @@ public class WorldRenderer {
 
     private ChunkUpdateTracker updateTracker;
     
-    private static Image face;
-    private static Image home;
-    private static Image clock;
-    public static Image load;
-    public static Image emptyLayer;
-    private static Image transparentFace;
-    private static Image transparentHome;
-    static {
-        face = ImageLoader.instance.get(Messages.getString("World.9")); //$NON-NLS-1$
-        home = ImageLoader.instance.get("home.png");
-        transparentFace = ImageLoader.instance.get(Messages.getString("World.10")); //$NON-NLS-1$
-        transparentHome = ImageLoader.instance.get("home_t.png");
-        clock = ImageLoader.instance.get(Messages.getString("World.11")); //$NON-NLS-1$
-        load = ImageLoader.instance.get(Messages.getString("World.12")); //$NON-NLS-1$
-        emptyLayer = ImageLoader.instance.get("empty-layer.png");
-    }
-
-	
 	public WorldRenderer(ChunkUpdateTracker updateTracker) {
 		this.updateTracker = updateTracker;
 	}
@@ -153,7 +133,7 @@ public class WorldRenderer {
 		}
 		
 		if (loadIndicator && world.loadingChunks()) {
-			g.drawImage(clock, view.width-32, 0, 32, 32, null);
+			g.drawImage(MiscImages.clock, view.width-32, 0, 32, 32, null);
 		}
 		
 		if (world.havePlayerPos())
@@ -176,9 +156,9 @@ public class WorldRenderer {
 		ppy = Math.min(view.height-pw, Math.max(0, ppy));
 		
 		if (sameLayer)
-			g.drawImage(face, ppx, ppy, ppx + pw, ppy + pw, 0, 0, 8, 8, null);
+			g.drawImage(MiscImages.face, ppx, ppy, ppx + pw, ppy + pw, 0, 0, 8, 8, null);
 		else
-			g.drawImage(transparentFace, ppx, ppy, ppx + pw, ppy + pw, 0, 0, 8, 8, null);
+			g.drawImage(MiscImages.face_t, ppx, ppy, ppx + pw, ppy + pw, 0, 0, 8, 8, null);
 		g.setColor(Color.red);
 	}
 
@@ -191,9 +171,9 @@ public class WorldRenderer {
         ppy = Math.min(view.height-pw, Math.max(0, ppy));
         
         if (sameLayer)
-            g.drawImage(home, ppx, ppy, ppx + pw, ppy + pw, 0, 0, 8, 8, null);
+            g.drawImage(MiscImages.home, ppx, ppy, ppx + pw, ppy + pw, 0, 0, 8, 8, null);
         else
-            g.drawImage(transparentHome, ppx, ppy, ppx + pw, ppy + pw, 0, 0, 8, 8, null);
+            g.drawImage(MiscImages.home_t, ppx, ppy, ppx + pw, ppy + pw, 0, 0, 8, 8, null);
         g.setColor(Color.red);
     }
 

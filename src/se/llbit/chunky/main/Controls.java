@@ -48,6 +48,7 @@ import javax.swing.filechooser.FileFilter;
 
 import se.llbit.chunky.world.Block;
 import se.llbit.chunky.world.Chunk;
+import se.llbit.chunky.world.MiscImages;
 import se.llbit.resources.ImageLoader;
 
 /**
@@ -82,8 +83,7 @@ public class Controls extends JPanel {
 		this.chunky = chunky;
 		this.minimap = minimap;
 		
-		faceIcon = new ImageIcon(ImageLoader.instance.get(
-				Messages.getString("Controls.face_png"))); //$NON-NLS-1$
+		faceIcon = new ImageIcon(MiscImages.face);
 		
 		initComponents();
 	}

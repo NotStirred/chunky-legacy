@@ -21,7 +21,7 @@ import java.awt.Graphics;
 
 import se.llbit.chunky.main.RenderBuffer;
 import se.llbit.chunky.quadtree.Quadtree;
-import se.llbit.resources.ImageLoader;
+import se.llbit.util.ImageTools;
 
 /**
  * A layer describes the visible part of a chunk.
@@ -40,6 +40,7 @@ public class Layer {
 	private static Color selectionColor = new Color(0xFF, 0x00, 0x00, 0x75);
 	
 	public static Layer emptyLayer = new Layer() {
+		
         @Override
         public synchronized void addTopography(ChunkPosition position,
                 Quadtree heightmap) {
@@ -55,14 +56,22 @@ public class Layer {
             Graphics g = rbuff.getGraphics();
             g.fillRect(width-z0-view.scale, x0, view.scale, view.scale);
             
-            g.drawImage(WorldRenderer.emptyLayer,
+            g.drawImage(MiscImages.emptyLayer,
             		width - z0 - view.scale, x0,
             		view.scale, view.scale, null);
+        }
+        
+        private Color averageColor = ImageTools.calcAvgColor(MiscImages.emptyLayer);
+        
+        @Override
+        public Color getAvgColor() {
+        	return averageColor;
         }
         
     };
     
     public static Layer unknownLayer = new Layer() {
+    	
         @Override
         public synchronized void addTopography(ChunkPosition position,
                 Quadtree heightmap) {
@@ -79,11 +88,17 @@ public class Layer {
             Graphics g = rbuff.getGraphics();
             g.fillRect(width-z0-16*scale, x0, 16*scale, 16*scale);
             
-            g.drawImage(WorldRenderer.load,
+            g.drawImage(MiscImages.load,
             		width - z0 - view.scale, x0,
             		view.scale, view.scale, null);
         }
         
+        private Color averageColor = ImageTools.calcAvgColor(MiscImages.load);
+        
+        @Override
+        public Color getAvgColor() {
+        	return averageColor;
+        }
     };
     
 	public static Layer corruptLayer = new Layer() {
@@ -106,11 +121,17 @@ public class Layer {
             if (this == corruptLayer) {
                 int lx0 = width - z0 - view.scale;
                 int ly0 = x0;
-                g.drawImage(ImageLoader.instance.get("corrupt_layer.png"),
+                g.drawImage(MiscImages.corruptLayer,
                 		lx0, ly0, view.scale, view.scale, null);
             }
         }
-	    
+        
+        private Color averageColor = ImageTools.calcAvgColor(MiscImages.corruptLayer);
+
+        @Override
+        public Color getAvgColor() {
+        	return averageColor;
+        }
 	};
 	
 	private Layer(byte[] data) {
