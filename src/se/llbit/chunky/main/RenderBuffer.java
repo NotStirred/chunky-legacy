@@ -90,14 +90,8 @@ public class RenderBuffer {
 			
 			flushHidden(newView);
 			
-			if (bufferedMode && view.scale == newView.scale) {
-				
-				flushHidden(newView);
-				
-			} else {
-				
+			if (!bufferedMode || view.scale != newView.scale)
 				buffered.clear();
-			}
 		}
 		
 		buffMode = renderer;
