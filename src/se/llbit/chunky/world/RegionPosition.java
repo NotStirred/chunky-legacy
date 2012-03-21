@@ -18,29 +18,29 @@ package se.llbit.chunky.world;
 
 public class RegionPosition {
 	
-	public int x, z;
+	public final int x, z;
+	private final int serial;
 
 	public RegionPosition(int x, int z) {
 		this.x = x;
 		this.z = z;
+		this.serial = x << 5 | z;
 	}
 
 	@Override
 	public boolean equals(Object o) {
 		if (this == o)
 			return true;
-		if (o.hashCode() != hashCode())
-			return false;
-		if (o instanceof RegionPosition) {
-			RegionPosition other = (RegionPosition) o;
-			return other.x == x && other.z == z;
-		}
+		
+		if (o instanceof RegionPosition) 
+			return serial == ((RegionPosition) o).serial;
+		
 		return false;
 	}
 
 	@Override
 	public int hashCode() {
-		return new Integer(x+z).hashCode();
+		return serial;
 	}
 
 	@Override
