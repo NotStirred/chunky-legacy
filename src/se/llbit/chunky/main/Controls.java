@@ -49,7 +49,6 @@ import javax.swing.filechooser.FileFilter;
 import se.llbit.chunky.resources.MiscImages;
 import se.llbit.chunky.world.Block;
 import se.llbit.chunky.world.Chunk;
-import se.llbit.resources.ImageLoader;
 
 /**
  * This is the toolbox that's shown in the left part of the main Chunky GUI.
