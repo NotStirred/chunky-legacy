@@ -18,6 +18,8 @@ package se.llbit.chunky.main;
 
 import java.awt.Color;
 import java.awt.Graphics;
+import java.awt.Graphics2D;
+import java.awt.RenderingHints;
 import java.awt.image.BufferedImage;
 import java.io.File;
 import java.io.IOException;
@@ -57,6 +59,7 @@ public class RenderBuffer {
 		buffH = (int) (view.scale * 16 * (view.ix1 - view.ix0 + 1));
 		buffer = new BufferedImage(buffW, buffH,
 				BufferedImage.TYPE_INT_ARGB);
+		setHints(buffer);
 	}
 	
 	public void flushCache() {
@@ -77,6 +80,7 @@ public class RenderBuffer {
 			buffH = (int) (newView.scale * (newView.ix1 - newView.ix0 + 1));
 			buffer = new BufferedImage(buffW, buffH,
 					BufferedImage.TYPE_INT_ARGB);
+			setHints(buffer);
 
 			int ix0 = newView.scale * (view.ix0 - newView.ix0);
 			int iz0 = newView.scale * (view.iz1 - newView.iz1);
@@ -102,6 +106,20 @@ public class RenderBuffer {
 		y_offset = (int) (view.scale * (view.ix0 - view.x0));
 	}
 	
+	/**
+	 * Set the antialiasing=off hint.
+	 * @param buffer
+	 */
+	private void setHints(BufferedImage buffer) {
+		if (buffer.getGraphics() instanceof Graphics2D) {
+			
+			Graphics2D g2d = (Graphics2D) buffer.getGraphics();
+			g2d.addRenderingHints(new RenderingHints(
+					RenderingHints.KEY_ANTIALIASING,
+					RenderingHints.VALUE_ANTIALIAS_OFF));
+		}
+	}
+
 	private void flushHidden(ChunkView view) {
 		Iterator<ChunkPosition> iter = buffered.iterator();
 		while (iter.hasNext()) {
