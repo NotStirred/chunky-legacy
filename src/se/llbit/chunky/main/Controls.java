@@ -46,9 +46,9 @@ import javax.swing.event.ChangeEvent;
 import javax.swing.event.ChangeListener;
 import javax.swing.filechooser.FileFilter;
 
+import se.llbit.chunky.resources.MiscImages;
 import se.llbit.chunky.world.Block;
 import se.llbit.chunky.world.Chunk;
-import se.llbit.chunky.world.MiscImages;
 import se.llbit.resources.ImageLoader;
 
 /**

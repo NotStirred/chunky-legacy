@@ -21,6 +21,7 @@ import java.awt.Graphics;
 
 import se.llbit.chunky.main.RenderBuffer;
 import se.llbit.chunky.quadtree.Quadtree;
+import se.llbit.chunky.resources.MiscImages;
 import se.llbit.util.ImageTools;
 
 /**
