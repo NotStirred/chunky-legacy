@@ -285,11 +285,11 @@ public enum Block {
 	private String textureName;
 	private String topTextureName;
 	private boolean solid;
-	private BufferedImage texture;
-	private Color avgColor;
+	private BufferedImage texture = null;
+	private Color avgColor = null;
 	private int avgRGB;
-	private BufferedImage topTexture;
-	private Color avgTopColor;
+	private BufferedImage topTexture = null;
+	private Color avgTopColor = null;
 	private int avgTopRGB;
 
 	Block(int id, String name, String textureName, boolean solid) {
@@ -302,13 +302,6 @@ public enum Block {
 		this.textureName = textureName;
 		this.topTextureName = topTextureName;
 		this.solid = solid;
-		
-		this.texture = ImageLoader.instance.get("tiles/"+textureName+".png");
-		this.avgColor = ImageTools.calcAvgColor(texture);
-		this.avgRGB = avgColor.getRGB();
-		this.topTexture = ImageLoader.instance.get("tiles/"+topTextureName+".png");
-		this.avgTopColor = ImageTools.calcAvgColor(topTexture);
-		this.avgTopRGB = avgTopColor.getRGB();
 	}
 
 	/**
@@ -331,31 +324,12 @@ public enum Block {
 	}
 	
 	/**
-	 * The name of the texture file for the block, without
-	 * file type extension. All block textures are assumed
-	 * to be PNG files.
-	 * 
-	 * @return
-	 */
-	public String getTextureName() {
-		return textureName;
-	}
-	
-	/**
-	 * The name of the top-texture (as seen in map view).
-	 * 
-	 * @return
-	 */
-	public String getTopTextureName() {
-		return topTextureName;
-	}
-	
-	/**
 	 * Get the texture for the block.
 	 * 
 	 * @return block texture
 	 */
 	public BufferedImage getTexture() {
+		loadTextures();
 		return texture;
 	}
 	
@@ -365,6 +339,7 @@ public enum Block {
 	 * @return average color
 	 */
 	public Color getAvgColor() {
+		loadTextures();
 		return avgColor;
 	}
 	
@@ -375,6 +350,7 @@ public enum Block {
 	 * @return average color (RGB)
 	 */
 	public int getAvgRGB() {
+		loadTextures();
 		return avgRGB;
 	}
 	
@@ -384,6 +360,7 @@ public enum Block {
 	 * @return block texture
 	 */
 	public BufferedImage getTopTexture() {
+		loadTextures();
 		return topTexture;
 	}
 	
@@ -393,6 +370,7 @@ public enum Block {
 	 * @return average color
 	 */
 	public Color getAvgTopColor() {
+		loadTextures();
 		return avgTopColor;
 	}
 	
@@ -403,11 +381,23 @@ public enum Block {
 	 * @return average color (RGB)
 	 */
 	public int getAvgTopRGB() {
+		loadTextures();
 		return avgTopRGB;
 	}
 	
 	@Override
 	public String toString() {
 		return getBlockName();
+	}
+	
+	private void loadTextures() {
+		if (texture == null) {
+			this.texture = ImageLoader.instance.get("tiles/"+textureName+".png");
+			this.avgColor = ImageTools.calcAvgColor(texture);
+			this.avgRGB = avgColor.getRGB();
+			this.topTexture = ImageLoader.instance.get("tiles/"+topTextureName+".png");
+			this.avgTopColor = ImageTools.calcAvgColor(topTexture);
+			this.avgTopRGB = avgTopColor.getRGB();
+		}
 	}
 }
