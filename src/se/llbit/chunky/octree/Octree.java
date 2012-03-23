@@ -159,9 +159,9 @@ public class Octree {
 	 */
     public synchronized int trace(Vector3f d, Vector3f o) {
         // TODO Unit test this!
-        int x = (int) Math.floor(o.x);
-        int y = (int) Math.floor(o.y);
-        int z = (int) Math.floor(o.z);
+        int x = (int) o.x;
+        int y = (int) o.y;
+        int z = (int) o.z;
         
         if (Math.abs(x) >= (1<<levels-1)
                 || Math.abs(y) >= (1<<levels-1)
@@ -187,42 +187,36 @@ public class Octree {
         
         float tNear = Float.POSITIVE_INFINITY;
         float t1, t2;
-        do {
-            
-            if (d.x != 0) {
-                t1 = ((nx<<level) - o.x) / d.x;
-                t2 = (((nx+1)<<level) - 1 - o.x) / d.x;
-                if (t1 > epsilon && t1 < tNear)
-                    tNear = t1;
-                if (t2 > -epsilon && t2 < tNear)
-                    tNear = t2;
-            }
-            if (d.y != 0) {
-                t1 = ((ny<<level) - o.y) / d.y;
-                t2 = (((ny+1)<<level) - 1 - o.y) / d.y;
-                if (t1 > -epsilon && t1 < tNear)
-                    tNear = t1;
-                if (t2 > -epsilon && t2 < tNear)
-                    tNear = t2;
-            }
-            if (d.z != 0) {
-                t1 = ((nz<<level) - o.z) / d.z;
-                t2 = (((nz+1)<<level) - 1 - o.z) / d.z;
-                if (t1 > -epsilon && t1 < tNear)
-                    tNear = t1;
-                if (t2 > -epsilon && t2 < tNear)
-                    tNear = t2;
-            }
-            o.x = o.x + d.x * (tNear + 0.2f);
-            o.y = o.y + d.y * (tNear + 0.2f);
-            o.z = o.z + d.z * (tNear + 0.2f);
-            x = (int) Math.floor(o.x);
-            y = (int) Math.floor(o.y);
-            z = (int) Math.floor(o.z);
-            
-        } while (x >>> level == nx
-                && y >>> level == ny
-                && z >>> level == nz);
+        if (d.x != 0) {
+            t1 = ((nx<<level) - o.x) / d.x;
+            t2 = (((nx+1)<<level) - 1 - o.x) / d.x;
+            if (t1 > epsilon && t1 < tNear)
+                tNear = t1;
+            if (t2 > -epsilon && t2 < tNear)
+                tNear = t2;
+        }
+        if (d.y != 0) {
+            t1 = ((ny<<level) - o.y) / d.y;
+            t2 = (((ny+1)<<level) - 1 - o.y) / d.y;
+            if (t1 > -epsilon && t1 < tNear)
+                tNear = t1;
+            if (t2 > -epsilon && t2 < tNear)
+                tNear = t2;
+        }
+        if (d.z != 0) {
+            t1 = ((nz<<level) - o.z) / d.z;
+            t2 = (((nz+1)<<level) - 1 - o.z) / d.z;
+            if (t1 > -epsilon && t1 < tNear)
+                tNear = t1;
+            if (t2 > -epsilon && t2 < tNear)
+                tNear = t2;
+        }
+        o.x = o.x + d.x * (tNear + 0.1f);
+        o.y = o.y + d.y * (tNear + 0.1f);
+        o.z = o.z + d.z * (tNear + 0.1f);
+        x = (int) o.x;
+        y = (int) o.y;
+        z = (int) o.z;
         return trace(d, o);
     }
 

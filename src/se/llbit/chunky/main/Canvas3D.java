@@ -49,7 +49,7 @@ public class Canvas3D extends Canvas {
         Matrix3f cameraTransform = new Matrix3f();
         cameraTransform.rotZ(-0.5f);
         Matrix3f rot2 = new Matrix3f();
-        rot2.rotY(0.2f * (frame % 7) - 1.f);
+        rot2.rotY(0.2f * frame - 1.f);
         cameraTransform.mul(rot2);
         
         long millis = System.currentTimeMillis();
@@ -182,10 +182,12 @@ public class Canvas3D extends Canvas {
         millis = System.currentTimeMillis() - millis;
         System.out.println("rendered frame " + (frame++) + " (" + (millis / 1000.f) + "s)");
         
-        Graphics g = strategy.getDrawGraphics();
-        g.drawImage(image, 0, 0, null);
-        g.dispose();
-        strategy.show();
+        if (isDisplayable()) {
+            Graphics g = strategy.getDrawGraphics();
+            g.drawImage(image, 0, 0, null);
+            g.dispose();
+            strategy.show();
+        }
     }
 
     public void init() {
