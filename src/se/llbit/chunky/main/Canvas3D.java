@@ -44,14 +44,13 @@ public class Canvas3D extends Canvas {
         setIgnoreRepaint(true);
     }
 
-    static int frame = 0;
-    
-    public void refresh() {
+    private static int frame = 0;
+    public void refresh(int value) {
         if (getWidth() != width || getHeight() != height)
             initBufferImage();
         
         Matrix3f worldTransform = new Matrix3f();
-        worldTransform.rotY(0.2f * frame - 1.f);
+        worldTransform.rotY((float) (- (Math.PI / 50) * value) + 0.5f * frame);
         Matrix3f tmp = new Matrix3f();
         tmp.rotZ(-.5f);
         worldTransform.mul(tmp);
@@ -60,6 +59,9 @@ public class Canvas3D extends Canvas {
         cameraTransform.mul(tmp);
         
         long millis = System.currentTimeMillis();
+        
+        Vector3f light = new Vector3f(new float[] { .4f, -1, .4f });
+        light.normalize();
         
         Vector3f o = new Vector3f(new float[] { 0, 150, 0 });
         worldTransform.transform(o);
@@ -80,16 +82,16 @@ public class Canvas3D extends Canvas {
                         o.x + d.x * 0.01f,
                         o.y + d.y * 0.01f,
                         o.z + d.z * 0.01f
-                }), n);
+                }), n, 0);
                 
-                cameraTransform.transform(n);
+                worldTransform.transform(n);
                 
                 Block block = Block.values()[blockId];
                 if (block != Block.AIR) {
                 	float[] color = new float[4];
                 	block.getAvgColor().getColorComponents(color);
                 	Vector3f cv = new Vector3f(color);
-                	cv.scale(d.dot(n));
+                	cv.scale(n.dot(light));
                 	cv.clamp(0, 1);
                     image.setRGB(x, y, new Color(cv.x, cv.y, cv.z).getRGB());
                 }

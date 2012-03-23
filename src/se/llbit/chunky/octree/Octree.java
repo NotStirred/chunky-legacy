@@ -156,14 +156,18 @@ public class Octree {
 		cz = 0;
 	}
 
-	private static final float epsilon = 0.00001f;
+	private static final float epsilon = 0.000005f;
 	/**
 	 * 
 	 * @param d direction of the ray
 	 * @param o origin of the ray
+	 * @param depth 
 	 * @return
 	 */
-    public int trace(Vector3f d, Vector3f o, Vector3f n) {
+    public int trace(Vector3f d, Vector3f o, Vector3f n, int depth) {
+    	if (depth > 100) {
+    		bp();
+    	}
         // TODO Unit test this!
         int x = (int) Math.floor(o.x);
         int y = (int) Math.floor(o.y);
@@ -196,7 +200,7 @@ public class Octree {
         if (d.x != 0) {
             t1 = ((nx<<level) - o.x) / d.x;
             t2 = (((nx+1)<<level) - o.x) / d.x;
-            if (t1 > epsilon && t1 < tNear) {
+            if (t1 > -epsilon && t1 < tNear) {
                 tNear = t1;
                 n.x = -1;
                 n.y = 0;
@@ -226,7 +230,7 @@ public class Octree {
             }
         }
         if (d.z != 0) {
-            t1 = ((z<<level) - o.z) / d.z;
+            t1 = ((nz<<level) - o.z) / d.z;
             t2 = (((nz+1)<<level) - o.z) / d.z;
             if (t1 > -epsilon && t1 < tNear) {
                 tNear = t1;
@@ -244,7 +248,11 @@ public class Octree {
         o.x = o.x + d.x * (tNear + 0.001f);
         o.y = o.y + d.y * (tNear + 0.001f);
         o.z = o.z + d.z * (tNear + 0.001f);
-        return trace(d, o, n);
+        return trace(d, o, n, depth+1);
     }
+
+	private static final void bp() {
+		
+	}
 
 }
