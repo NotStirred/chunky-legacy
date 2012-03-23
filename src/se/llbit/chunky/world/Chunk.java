@@ -195,11 +195,6 @@ public class Chunk {
 				surface = Layer.corruptLayer;
 				caves = Layer.corruptLayer;
 			}
-		} catch (FileNotFoundException e) {
-			// chunk not generated
-			layer = Layer.corruptLayer;
-			surface = Layer.corruptLayer;
-			caves = Layer.corruptLayer;
 		} catch (IOException e) {
 			// Oops. Oh well.
 			layer = Layer.corruptLayer;
@@ -236,4 +231,51 @@ public class Chunk {
 	public synchronized Color avgColor() {
 		return surface.getAvgColor();
 	}
+
+    public synchronized byte[] getBlockData(File dataDirectory) {
+        byte[] chunkData = new byte[X_MAX * Y_MAX * Z_MAX];
+        byte[] blockData = new byte[X_MAX * Y_MAX * Z_MAX];
+        
+        try {
+            Set<String> request = new HashSet<String>();
+            request.add(LEVEL_SECTIONS);
+            request.add(LEVEL_BIOMES);
+            if (surface == Layer.unknownLayer)
+                request.add(LEVEL_HEIGHT_MAP);
+            
+            Map<String, AnyTag> result = this.chunkData.get();
+            
+            if (result == null) {
+            
+                DataInputStream in = getDataInputStream(dataDirectory);
+                if (in == null) {
+                    layer = Layer.corruptLayer;
+                    return blockData;
+                }
+                
+                result = NamedTag.quickParse(in, request);
+                this.chunkData = new SoftReference<Map<String,AnyTag>>(result);
+                in.close();
+            }
+            
+            AnyTag sections = result.get(LEVEL_SECTIONS); 
+            if (sections.isList()) {
+                
+                for (SpecificTag section : ((ListTag) sections).getItemList()) {
+                    AnyTag yTag = section.get("Y");
+                    AnyTag blocks = section.get("Blocks");
+                    AnyTag data = section.get("Data");
+                    int yOffset = yTag.byteValue() & 0xFF;
+                    if (blocks.isByteArray(SECTION_BYTES) && data.isByteArray(SECTION_HALF_BYTES)) {
+                        System.arraycopy(blocks.byteArray(), 0, chunkData, SECTION_BYTES*yOffset, SECTION_BYTES);
+                        System.arraycopy(data.byteArray(), 0, blockData, SECTION_HALF_BYTES*yOffset, SECTION_HALF_BYTES);
+                    }
+                }
+            }
+        } catch (IOException e) {
+            // TODO
+        }
+        
+        return blockData;
+    }
 }

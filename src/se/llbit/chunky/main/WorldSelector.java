@@ -47,14 +47,19 @@ public class WorldSelector extends JDialog implements ListSelectionListener {
 	private DefaultListModel listModel;
 	private JList worldList;
 
-	/** Creates new form WorldSelector 
-	 * @param chunky */
+	/**
+	 * Creates new form WorldSelector 
+	 * @param chunky
+	 */
 	public WorldSelector(Chunky chunky) {
 		super(chunky.frame);
 		this.chunky = chunky;
 		
 		initComponents();
 
+		setDefaultCloseOperation(javax.swing.WindowConstants.DISPOSE_ON_CLOSE);
+        setModalityType(Dialog.ModalityType.APPLICATION_MODAL);
+		
 		setTitle("World Selector");
 		pack();
 		setLocationRelativeTo(chunky.frame);
@@ -69,9 +74,6 @@ public class WorldSelector extends JDialog implements ListSelectionListener {
 		jLabel1 = new javax.swing.JLabel();
 		browseBtn = new javax.swing.JButton();
 		jSeparator1 = new javax.swing.JSeparator();
-
-		setDefaultCloseOperation(javax.swing.WindowConstants.DISPOSE_ON_CLOSE);
-		setModalityType(Dialog.ModalityType.APPLICATION_MODAL);
 
 		listModel = new DefaultListModel();
 		worldList = new JList(listModel);
