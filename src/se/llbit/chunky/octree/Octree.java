@@ -21,6 +21,12 @@ import java.util.List;
 
 import javax.vecmath.Vector3f;
 
+/**
+ * Not thread safe.
+ * 
+ * @author Jesper &Ouml;qvist (jesper@llbit.se)
+ *
+ */
 public class Octree {
 	
 	private class OctNode {
@@ -157,7 +163,7 @@ public class Octree {
 	 * @param o origin of the ray
 	 * @return
 	 */
-    public synchronized int trace(Vector3f d, Vector3f o) {
+    public int trace(Vector3f d, Vector3f o) {
         // TODO Unit test this!
         int x = (int) o.x;
         int y = (int) o.y;
