@@ -17,8 +17,6 @@
 package se.llbit.chunky.main;
 
 import java.awt.Dialog;
-import java.awt.Dimension;
-import java.awt.Point;
 import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
 import java.io.File;
@@ -57,26 +55,9 @@ public class WorldSelector extends JDialog implements ListSelectionListener {
 		
 		initComponents();
 
-		int x;
-		int y;
-		
-		Point topLeft = chunky.frame.getLocationOnScreen();
-		Dimension parentSize = chunky.frame.getSize();
-
-		Dimension mySize = getSize();
-
-		if (parentSize.width > mySize.width) 
-		  x = ((parentSize.width - mySize.width)/2) + topLeft.x;
-		else 
-		  x = topLeft.x;
-		 
-		if (parentSize.height > mySize.height) 
-		  y = ((parentSize.height - mySize.height)/2) + topLeft.y;
-		else 
-		  y = topLeft.y;
-
 		setTitle("World Selector");
-		setLocation(x, y);
+		pack();
+		setLocationRelativeTo(chunky.frame);
 		setVisible(true);
 		requestFocus();
 	}
