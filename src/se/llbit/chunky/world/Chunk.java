@@ -276,6 +276,6 @@ public class Chunk {
             // TODO
         }
         
-        return blockData;
+        return chunkData;
     }
 }

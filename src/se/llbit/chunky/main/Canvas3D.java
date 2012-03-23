@@ -7,6 +7,11 @@ import java.awt.Graphics;
 import java.awt.image.BufferStrategy;
 import java.awt.image.BufferedImage;
 
+import javax.vecmath.Matrix3f;
+import javax.vecmath.Vector3f;
+
+import se.llbit.chunky.world.Block;
+
 @SuppressWarnings("serial")
 public class Canvas3D extends Canvas {
     
@@ -26,62 +31,81 @@ public class Canvas3D extends Canvas {
         setIgnoreRepaint(true);
     }
 
-    static int i = 0;
+    static int frame = 0;
+    
     public void refresh() {
         if (getWidth() != width || getHeight() != height)
             initBufferImage();
         
-        double ox = 0;
-        double oy = 0;
-        double oz = -10;
-        double r = 4;
+        Matrix3f rot = new Matrix3f();
+        rot.rotZ(-0.2f);
+        
+        long millis = System.currentTimeMillis();
+        
+        Vector3f o = new Vector3f(new float[] { 8, 100, 8 });
+        rot.transform(o);
+        float r = .2f;
         for (int x = 0; x < width; ++x) {
             for (int y = 0; y < height; ++y) {
-                double vx = 1 - (2.0 * x) / width;
-                double vy = -1 + (2.0 * y) / height;
-                double vz = 2;
+                image.setRGB(x, y, 0xFFFFFFFF);
                 
-                double len = Math.sqrt(vx*vx + vy*vy + vz*vz);
-                vx /= len;
-                vy /= len;
-                vz /= len;
+                Vector3f d = new Vector3f(new float[] {
+                        -1 + (2.f * y) / height,
+                        -2.f,
+                        1 - (2.f * x) / width
+                });
+                d.normalize();
+                rot.transform(d);
                 
-                double A = vx*vx + vy*vy + vz*vz;
-                double B = 2 * (vx*ox + vy*oy + vz*oz);
-                double C = ox*ox + oy*oy + oz*oz - r*r;
-                
-                double disc = B*B - 4*A*C;
-                
-                if (disc < 0) {
-                    image.setRGB(x, y, 0xFFFFFFFF);
-                } else {
-                    double q;
-                    if (B < 0)
-                        q = (-B + Math.sqrt(disc)) / 2;
-                    else
-                        q = (-B - Math.sqrt(disc)) / 2;
-                    
-                    double t0 = q / A;
-                    double t1 = C / q;
-                    if (t0 > t1) {
-                        double tmp = t0;
-                        t0 = t1;
-                        t1 = tmp;
+                ray_hit:
+                for (int cy = 65; cy >= 43; --cy)
+                {
+                    for (int cz = 15; cz >= 0; --cz) {
+                        for (int cx = 15; cx >= 0; --cx) {
+                            
+                            Block block = Block.values()[0xFF & blockData[cx + 16 * (cz + 16 * cy)]];
+                            if (block == Block.AIR)
+                                continue;
+                            
+                            Vector3f d2 = new Vector3f(new float[] {
+                                    o.x - cx, o.y - cy, o.z - cz
+                            });
+                            
+                            float B = 2 * d.dot(d2);
+                            float C = d2.lengthSquared() - r*r;
+                            
+                            double disc = B*B - 4*C;
+                            
+                            if (disc >= 0) {
+                                double q;
+                                if (B < 0)
+                                    q = (-B + Math.sqrt(disc)) / 2;
+                                else
+                                    q = (-B - Math.sqrt(disc)) / 2;
+                                
+                                double t0 = q;
+                                double t1 = C / q;
+                                if (t0 > t1) {
+                                    double tmp = t0;
+                                    t0 = t1;
+                                    t1 = tmp;
+                                }
+                                
+                                if (t1 >= 0) {
+                                    image.setRGB(x, y, block.getAvgRGB());
+                                    break ray_hit;
+                                }
+                            }
+                        }
                     }
-                    
-                    if (t1 < 0)
-                        image.setRGB(x, y, 0xFFFFFFFF);
-                    else
-                        image.setRGB(x, y, 0xFF0000FF);
                 }
             }
         }
+        millis = System.currentTimeMillis() - millis;
+        System.out.println("rendered frame " + (frame++) + " (" + (millis / 1000.f) + "s)");
         
         Graphics g = strategy.getDrawGraphics();
-        
-        g.setColor(Color.blue);
         g.drawImage(image, 0, 0, null);
-        
         g.dispose();
         strategy.show();
     }
