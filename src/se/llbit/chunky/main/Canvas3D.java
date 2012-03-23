@@ -42,7 +42,7 @@ public class Canvas3D extends Canvas {
         }
         
         setBackground(Color.white);
-        setPreferredSize(new Dimension(400, 400));
+        setPreferredSize(new Dimension(600, 600));
         setMinimumSize(new Dimension(100, 100));
         setIgnoreRepaint(true);
     }
@@ -79,7 +79,8 @@ public class Canvas3D extends Canvas {
                 cameraTransform.transform(d);
                 
                 float[] c = octree.trace(d, new Vector3f(o), new Vector3f(),
-                		worldTransform, light, new float[] { 1, 1, 1, 0 });
+                		worldTransform, light, new float[] { 1, 1, 1, 0 },
+                		0, 0);
                 image.setRGB(x, y, new Color(c[0], c[1], c[2]).getRGB());
             }
         }

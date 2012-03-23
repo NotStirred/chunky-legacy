@@ -169,7 +169,8 @@ public class Octree {
 	 * @return
 	 */
     public float[] trace(Vector3f d, Vector3f o, Vector3f n,
-    		Matrix3f worldTransform, Vector3f light, float[] mix) {
+    		Matrix3f worldTransform, Vector3f light, float[] mix,
+    		int prev, float dist) {
         // TODO Unit test this!
         int x = (int) Math.floor(o.x);
         int y = (int) Math.floor(o.y);
@@ -177,8 +178,23 @@ public class Octree {
         
         if (Math.abs(x) >= (1<<levels-1)
                 || Math.abs(y) >= (1<<levels-1)
-                || Math.abs(z) >= (1<<levels-1) )
-            return mix;// outside of octree!
+                || Math.abs(z) >= (1<<levels-1) ) {
+
+        	// outside of octree!
+        	if (prev != 0) {
+        		float[] color = new float[4];
+            	float[] out = new float[4];
+            	
+            	Block.values()[prev].getAvgColor().getComponents(color);
+	        	color[3] = Math.min(1.f, color[3] * dist);
+	        	
+	    		out[3] = mix[3] + color[3] * (1-mix[3]);
+	    		out[0] = ( mix[0] * mix[3] + color[0] * color[3] * (1-mix[3]) ) / out[3];
+	    		out[1] = ( mix[1] * mix[3] + color[1] * color[3] * (1-mix[3]) ) / out[3];
+	    		out[2] = ( mix[2] * mix[3] + color[2] * color[3] * (1-mix[3]) ) / out[3];
+        	}
+        	return mix;
+        }
         
         OctNode node = root;
         int level = levels-1;
@@ -190,26 +206,41 @@ public class Octree {
             node = node.children[(xbit<<2) | (ybit<<1) | zbit];
         }
         
-        if (node.type != 0) {
-        	worldTransform.transform(n);
-            
-            Block block = Block.values()[node.type];
+        Block block = Block.values()[node.type];
+        
+        if (prev != node.type) {
+        	
         	float[] color = new float[4];
-        	block.getAvgColor().getComponents(color);
-        	Vector3f cv = new Vector3f(color);
-        	//cv.scale(n.dot(light));
-        	//cv.clamp(0, 1);
-            
-            float[] out = new float[4];
-    		out[3] = mix[3] + color[3] * (1-mix[3]);
-    		out[0] = ( mix[0] * mix[3] + color[0] * color[3] * (1-mix[3]) ) / out[3];
-    		out[1] = ( mix[1] * mix[3] + color[1] * color[3] * (1-mix[3]) ) / out[3];
-    		out[2] = ( mix[2] * mix[3] + color[2] * color[3] * (1-mix[3]) ) / out[3];
-    		
-    		if (block.isSolid())
-    			return out;
-    		
-    		System.arraycopy(out, 0, mix, 0, 4);
+        	float[] out = new float[4];
+        	
+        	if (prev != 0) {
+	        	Block.values()[prev].getAvgColor().getComponents(color);
+	        	color[3] = Math.min(1.f, color[3] * dist);
+	        	
+	    		out[3] = mix[3] + color[3] * (1-mix[3]);
+	    		out[0] = ( mix[0] * mix[3] + color[0] * color[3] * (1-mix[3]) ) / out[3];
+	    		out[1] = ( mix[1] * mix[3] + color[1] * color[3] * (1-mix[3]) ) / out[3];
+	    		out[2] = ( mix[2] * mix[3] + color[2] * color[3] * (1-mix[3]) ) / out[3];
+	    		
+	    		if (out[3] >= 1 - epsilon)
+	    			return out;
+	    		
+	    		System.arraycopy(out, 0, mix, 0, 4);
+        	}
+        	
+        	if (block.isSolid()) {
+	        	block.getAvgColor().getComponents(color);
+	        	color[3] = Math.min(1.f, color[3] * dist);
+	        	
+	    		out[3] = mix[3] + color[3] * (1-mix[3]);
+	    		out[0] = ( mix[0] * mix[3] + color[0] * color[3] * (1-mix[3]) ) / out[3];
+	    		out[1] = ( mix[1] * mix[3] + color[1] * color[3] * (1-mix[3]) ) / out[3];
+	    		out[2] = ( mix[2] * mix[3] + color[2] * color[3] * (1-mix[3]) ) / out[3];
+	    		
+	    		return out;
+        	} else {
+        		dist = 0;
+        	}
         }
         
         int nx = x >>> level;
@@ -269,7 +300,7 @@ public class Octree {
         o.x = o.x + d.x * (tNear + 0.0001f);
         o.y = o.y + d.y * (tNear + 0.0001f);
         o.z = o.z + d.z * (tNear + 0.0001f);
-        return trace(d, o, n, worldTransform, light, mix);
+        return trace(d, o, n, worldTransform, light, mix, node.type, dist + tNear);
     }
 
 }
