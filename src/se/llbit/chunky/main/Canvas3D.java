@@ -50,17 +50,19 @@ public class Canvas3D extends Canvas {
         if (getWidth() != width || getHeight() != height)
             initBufferImage();
         
-        Matrix3f cameraTransform = new Matrix3f();
-        cameraTransform.rotY(0.2f * frame - 1.f);
-        Matrix3f rot2 = new Matrix3f();
-        rot2.rotZ(-.5f);
-        cameraTransform.mul(rot2);
-        rot2.rotZ(-0.2f);
+        Matrix3f worldTransform = new Matrix3f();
+        worldTransform.rotY(0.2f * frame - 1.f);
+        Matrix3f tmp = new Matrix3f();
+        tmp.rotZ(-.5f);
+        worldTransform.mul(tmp);
+        Matrix3f cameraTransform = new Matrix3f(worldTransform);
+        tmp.rotZ(-0.2f);
+        cameraTransform.mul(tmp);
         
         long millis = System.currentTimeMillis();
         
         Vector3f o = new Vector3f(new float[] { 0, 150, 0 });
-        cameraTransform.transform(o);
+        worldTransform.transform(o);
         for (int x = 0; x < width; ++x) {
             for (int y = 0; y < height; ++y) {
                 image.setRGB(x, y, 0xFFFFFFFF);
@@ -71,7 +73,6 @@ public class Canvas3D extends Canvas {
                         1 - (2.f * x) / width
                 });
                 d.normalize();
-                rot2.transform(d);
                 cameraTransform.transform(d);
                 
                 Vector3f n = new Vector3f();
@@ -81,7 +82,7 @@ public class Canvas3D extends Canvas {
                         o.z + d.z * 0.01f
                 }), n);
                 
-                rot2.transform(n);
+                cameraTransform.transform(n);
                 
                 Block block = Block.values()[blockId];
                 if (block != Block.AIR) {
