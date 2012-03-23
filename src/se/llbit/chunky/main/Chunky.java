@@ -416,13 +416,6 @@ public class Chunky extends Canvas {
 		refresh();
 	}
 
-	public byte[] getChunkBlockData(int x, int y) {
-	    int cx = (int)Math.floor(x0 + (y - getHeight()/2) / (double)(blockScale*16));
-        int cz = (int)Math.floor(z0 - (x - getWidth()/2) / (double)(blockScale*16));
-        ChunkPosition pos = ChunkPosition.get(cx, cz);
-        return world.getChunk(pos).getBlockData(world.getDataDirectory());
-    }
-
     public synchronized void selectWithinRect() {
 		if (selectRect) {
 			int width = getWidth();
@@ -452,18 +445,26 @@ public class Chunky extends Canvas {
 	}
 
 	public synchronized void selectChunk(int x, int y) {
-		double cx = x0 + (y - getHeight()/2) / (double)(blockScale*16);
-		double cz = z0 - (x - getWidth()/2) / (double)(blockScale*16);
-		chunkSelection.selectChunk(world, (int) Math.floor(cx), (int) Math.floor(cz));
+	    int cx = (int) Math.floor(x0 + (y - getHeight()/2) / (double)(blockScale*16));
+        int cz = (int) Math.floor(z0 - (x - getWidth()/2) / (double)(blockScale*16));
+		chunkSelection.selectChunk(world, cx, cz);
 		controls.setChunksSelected(chunkSelection.numSelectedChunks() > 0);
 	}
 	
 	public synchronized void getChunkInfo(int x, int y) {
-		int cx = (int)Math.floor(x0 + (y - getHeight()/2) / (double)(blockScale*16));
-		int cz = (int)Math.floor(z0 - (x - getWidth()/2) / (double)(blockScale*16));
+		int cx = (int) Math.floor(x0 + (y - getHeight()/2) / (double)(blockScale*16));
+		int cz = (int) Math.floor(z0 - (x - getWidth()/2) / (double)(blockScale*16));
 		ChunkPosition pos = ChunkPosition.get(cx, cz);
 		JOptionPane.showMessageDialog(null, "chunk clicked: "+pos);
 	}
+	
+
+    public byte[] getChunkBlockData(int x, int y) {
+        int cx = (int) Math.floor(x0 + (y - getHeight()/2) / (double)(blockScale*16));
+        int cz = (int) Math.floor(z0 - (x - getWidth()/2) / (double)(blockScale*16));
+        ChunkPosition pos = ChunkPosition.get(cx, cz);
+        return world.getChunk(pos).getBlockData(world.getDataDirectory());
+    }
 
 	/**
 	 * Adjust the world origin according to a change in pixel space of dx, dy.

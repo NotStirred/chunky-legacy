@@ -49,7 +49,7 @@ public class Canvas3D extends Canvas {
         Matrix3f cameraTransform = new Matrix3f();
         cameraTransform.rotZ(-0.5f);
         Matrix3f rot2 = new Matrix3f();
-        rot2.rotY(0.2f * frame - 1.f);
+        rot2.rotY(3.82f);
         cameraTransform.mul(rot2);
         
         long millis = System.currentTimeMillis();
