@@ -290,17 +290,6 @@ public class World {
 		return -1;
 	}
 
-	public synchronized void getBlockInfo(double x, double z) {
-		int cx = (int)Math.floor(x);
-		int cz = (int)Math.floor(z);
-		int cx1 = (int) Math.floor(16 * (x - cx));
-		int cz1 = (int) Math.floor(16 * (z - cz));
-		ChunkPosition pos = ChunkPosition.get(cx, cz);
-		if (chunkMap.containsKey(pos)) {
-			chunkMap.get(pos).getBlockInfo(cx1, cz1, currentLayer(), getDataDirectory());
-		}
-	}
-
 	public Quadtree heightmap() {
 		return heightmap;
 	}

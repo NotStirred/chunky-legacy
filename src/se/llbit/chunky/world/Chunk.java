@@ -21,6 +21,7 @@ import java.io.DataInputStream;
 import java.io.File;
 import java.io.FileNotFoundException;
 import java.io.IOException;
+import java.lang.ref.SoftReference;
 import java.util.HashSet;
 import java.util.Map;
 import java.util.Set;
@@ -38,7 +39,7 @@ import se.llbit.nbt.SpecificTag;
  * 
  * If the chunk is not yet loaded the loadedLayer field is equal to -1.
  * 
- * @author Jesper
+ * @author Jesper &Ouml;qvist (jesper@llbit.se)
  *
  */
 public class Chunk {
@@ -53,8 +54,17 @@ public class Chunk {
 	private static final int SECTION_BYTES = X_MAX*SECTION_Y_MAX*Z_MAX;
 	private static final int SECTION_HALF_BYTES = SECTION_BYTES / 2;
 	
-	public int neighbors = 0;
-	public int neighborMask = 1;
+	private int neighbors = 0;
+	private int neighborMask = 1;
+	
+	private ChunkPosition position;
+    private int loadedLayer = -1;
+    protected Layer layer = Layer.unknownLayer;
+    protected Layer surface = Layer.unknownLayer;
+    protected Layer caves = Layer.unknownLayer;
+    private boolean haveTopography = false;
+    
+    private SoftReference<Map<String, AnyTag>> chunkData = new SoftReference<Map<String,AnyTag>>(null);
 
 	public interface Renderer {
 		public void render(Chunk chunk, RenderBuffer rbuff, int cx, int cz);
@@ -78,14 +88,6 @@ public class Chunk {
 		}
 	};
 	
-	private ChunkPosition position;
-	private int loadedLayer = -1;
-	protected Layer layer = Layer.unknownLayer;
-	protected Layer surface = Layer.unknownLayer;
-	protected Layer caves = Layer.unknownLayer;
-	private boolean loadedStatic = false;
-	private boolean haveTopography = false;
-
 	public Chunk(ChunkPosition pos) {
 		this.position = pos;
 	}
@@ -106,70 +108,6 @@ public class Chunk {
 		return loadedLayer;
 	}
 	
-	public void flushLayer() {
-		if (layer != Layer.corruptLayer) {
-			loadedLayer = -1;
-			layer = new Layer();
-		}
-	}
-
-	public void flushAll() {
-		loadedLayer = -1;
-		layer = new Layer();
-		surface = new Layer();
-		caves = new Layer();
-	}
-
-	public void getBlockInfo(int x, int z, int y, File dataDirectory) {
-		//TODO
-		/*
-		if (layer == Layer.corruptLayer)
-			JOptionPane.showMessageDialog(null, "Chunk not loaded.");
-			
-		try {
-			DataInputStream in = getDataInputStream(dataDirectory);
-			AnyTag tag = NamedTag.read(in);
-			in.close();
-			Object blockObj = tag.unpack().get("Level").get("Blocks").payload();
-			Object dataObj = tag.unpack().get("Level").get("Data").payload();
-			if (blockObj instanceof byte[]) {
-				byte[] blocks = (byte[]) blockObj;
-				byte[] data = (byte[]) dataObj;
-				int offs = y + ( z * Y_MAX + ( x * Y_MAX * Z_MAX ) );
-				byte block = blocks[offs];
-				byte datum = data[offs/2];
-				if (offs%2 == 1)
-					datum >>>= 4;
-				else
-					datum &= 0xF;
-				String message = "block id: "+block+" ("+Block.idtbl[block]+"), data: "+datum;
-				JOptionPane.showMessageDialog(null, message);
-			} else {
-				synchronized (this) {
-					layer = Layer.corruptLayer;
-					surface = Layer.corruptLayer;
-					caves = Layer.corruptLayer;
-				}
-				JOptionPane.showMessageDialog(null, "Chunk not generated.");
-			}
-		} catch (FileNotFoundException e) {
-			// chunk not generated
-			synchronized (this) {
-				layer = Layer.corruptLayer;
-				surface = Layer.corruptLayer;
-				caves = Layer.corruptLayer;
-			}
-		} catch (IOException e) {
-			// Oops. Oh well.
-			synchronized (this) {
-				layer = Layer.corruptLayer;
-				surface = Layer.corruptLayer;
-				caves = Layer.corruptLayer;
-			}
-		}*/
-		
-	}
-
 	private DataInputStream getDataInputStream(File dataDirectory) {
 		return RegionFileCache.getChunkDataInputStream(dataDirectory, position.x, position.z);
 	}
@@ -187,28 +125,34 @@ public class Chunk {
 		layer.renderHighlight(rbuff, cx, cz, hlBlock, highlight);
 	}
 
-	public synchronized void parse(File dataDirectory, int dim, int y, Quadtree heightmap) {
-		boolean ls;
+	public synchronized void parse(File dataDirectory, int dimension,
+	        int requestedLayer, Quadtree heightmap) {
+	    
+	    loadedLayer = requestedLayer;
 		if (layer == Layer.corruptLayer)
 			return;
-		ls = loadedStatic;
-		loadedStatic = true;
 		
 		try {
-			DataInputStream in = getDataInputStream(dataDirectory);
-			if (in == null) {
-				layer = Layer.corruptLayer;
-				return;
-			}
-			
 			Set<String> request = new HashSet<String>();
 			request.add(LEVEL_SECTIONS);
 			request.add(LEVEL_BIOMES);
-			if (!ls)
+			if (surface == Layer.unknownLayer)
 				request.add(LEVEL_HEIGHT_MAP);
+
+			Map<String, AnyTag> result = chunkData.get();
 			
-			Map<String, AnyTag> result = NamedTag.quickParse(in, request);
-			in.close();
+			if (result == null) {
+			
+    			DataInputStream in = getDataInputStream(dataDirectory);
+    			if (in == null) {
+                    layer = Layer.corruptLayer;
+                    return;
+                }
+    			
+    			result = NamedTag.quickParse(in, request);
+    			chunkData = new SoftReference<Map<String,AnyTag>>(result);
+    			in.close();
+			}
 			
 			AnyTag sections = result.get(LEVEL_SECTIONS); 
 			if (sections.isList()) {
@@ -226,23 +170,24 @@ public class Chunk {
 					}
 				}
 				
-				layer = Layer.loadLayer(chunkData, y); 
-				loadedLayer = y;
-				
 				AnyTag heightmapTag = result.get(LEVEL_HEIGHT_MAP);
 				AnyTag biomesTag = result.get(LEVEL_BIOMES);
-				if (!ls && heightmapTag.isIntArray(X_MAX*Z_MAX)
+				if (surface == Layer.unknownLayer
+				        && heightmapTag.isIntArray(X_MAX*Z_MAX)
 						&& biomesTag.isByteArray(X_MAX*Z_MAX)) {
 					
-						int[] chunkHeightmap = heightmapTag.intArray();
-						byte[] chunkBiomes = biomesTag.byteArray();
-						caves = Layer.loadCaves(chunkData, chunkHeightmap);
-						Layer.updateHeightmap(heightmap, position, chunkData, chunkHeightmap);
-						surface = Layer.loadSurface(dim, position, chunkData, chunkBiomes, blockData);
-				} else if (!ls) {
+				    int[] chunkHeightmap = heightmapTag.intArray();
+					byte[] chunkBiomes = biomesTag.byteArray();
+					caves = Layer.loadCaves(chunkData, chunkHeightmap);
+					Layer.updateHeightmap(heightmap, position, chunkData, chunkHeightmap);
+					surface = Layer.loadSurface(dimension, position, chunkData, chunkBiomes, blockData);
+					layer = Layer.loadLayer(chunkData, requestedLayer);
+				} else if (surface == Layer.unknownLayer) {
 				    layer = Layer.emptyLayer;
 				    caves = Layer.emptyLayer;
 				    surface = Layer.emptyLayer;
+				} else {
+				    layer = Layer.loadLayer(chunkData, requestedLayer);
 				}
 
 			} else {
