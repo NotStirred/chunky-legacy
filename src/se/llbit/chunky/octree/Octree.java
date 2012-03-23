@@ -21,6 +21,8 @@ import java.util.List;
 
 import javax.vecmath.Vector3f;
 
+import se.llbit.chunky.world.Block;
+
 /**
  * Not thread safe.
  * 
@@ -186,7 +188,7 @@ public class Octree {
             node = node.children[(xbit<<2) | (ybit<<1) | zbit];
         }
         
-        if (node.type != 0)
+        if (node.type != 0 && node.type != Block.WATER.id && node.type != Block.STATIONARYWATER.id)
             return node.type;
         
         int nx = x >>> level;

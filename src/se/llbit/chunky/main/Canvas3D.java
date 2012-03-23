@@ -16,6 +16,9 @@ import se.llbit.chunky.world.Block;
 
 @SuppressWarnings("serial")
 public class Canvas3D extends Canvas {
+	
+	public static final int CHUNKS_X = 6;
+	public static final int CHUNKS_Z = 6;
     
     private BufferStrategy strategy;
     private BufferedImage image;
@@ -25,13 +28,14 @@ public class Canvas3D extends Canvas {
 
     public Canvas3D(List<byte[]> blockData) {
         octree = new Octree(10);
-        for (int x = 0; x < 3; ++x) {
-            for (int z = 0; z < 3; ++z) {
-                byte[] data = blockData.get(x + z*3);
-                for (int cy = 0; cy < 256; ++cy) {
+        for (int x = 0; x < CHUNKS_X; ++x) {
+            for (int z = 0; z < CHUNKS_Z; ++z) {
+                byte[] data = blockData.get(x + z*CHUNKS_X);
+                for (int cy = 0; cy < 60; ++cy) {
                     for (int cz = 0; cz < 16; ++cz) {
                         for (int cx = 0; cx < 16; ++cx) {
-                            octree.set(0xFF & data[cx + 16 * (cz + 16 * cy)], cx + x*16 - 24, cy, cz + z*16 - 24);
+                            octree.set(0xFF & data[cx + 16 * (cz + 16 * cy)],
+                            		cx + x*16 - CHUNKS_X * 8, cy, cz + z*16 - CHUNKS_Z * 8);
                         }
                     }
                 }
