@@ -19,7 +19,6 @@ package se.llbit.chunky.world;
 import java.awt.Color;
 import java.io.DataInputStream;
 import java.io.File;
-import java.io.FileNotFoundException;
 import java.io.IOException;
 import java.lang.ref.SoftReference;
 import java.util.HashSet;

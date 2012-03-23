@@ -12,7 +12,6 @@ import javax.vecmath.Matrix3f;
 import javax.vecmath.Vector3f;
 
 import se.llbit.chunky.octree.Octree;
-import se.llbit.chunky.world.Block;
 
 @SuppressWarnings("serial")
 public class Canvas3D extends Canvas {
@@ -43,7 +42,7 @@ public class Canvas3D extends Canvas {
         }
         
         setBackground(Color.white);
-        setPreferredSize(new Dimension(600, 600));
+        setPreferredSize(new Dimension(400, 400));
         setMinimumSize(new Dimension(100, 100));
         setIgnoreRepaint(true);
     }
@@ -71,7 +70,6 @@ public class Canvas3D extends Canvas {
         worldTransform.transform(o);
         for (int x = 0; x < width; ++x) {
             for (int y = 0; y < height; ++y) {
-            	image.setRGB(x, y, 0xFFFFFFFF);
                 Vector3f d = new Vector3f(new float[] {
                         -1 + (2.f * y) / height,
                         -2.f,
@@ -80,21 +78,9 @@ public class Canvas3D extends Canvas {
                 d.normalize();
                 cameraTransform.transform(d);
                 
-                Vector3f n = new Vector3f();
-                
-                int blockId = octree.trace(d, new Vector3f(o), n);
-                
-                worldTransform.transform(n);
-                
-                Block block = Block.values()[blockId];
-                if (block != Block.AIR) {
-                	float[] color = new float[4];
-                	block.getAvgColor().getColorComponents(color);
-                	Vector3f cv = new Vector3f(color);
-                	cv.scale(n.dot(light));
-                	cv.clamp(0, 1);
-                    image.setRGB(x, y, new Color(cv.x, cv.y, cv.z).getRGB());
-                }
+                float[] c = octree.trace(d, new Vector3f(o), new Vector3f(),
+                		worldTransform, light, new float[] { 1, 1, 1, 0 });
+                image.setRGB(x, y, new Color(c[0], c[1], c[2]).getRGB());
             }
         }
         millis = System.currentTimeMillis() - millis;

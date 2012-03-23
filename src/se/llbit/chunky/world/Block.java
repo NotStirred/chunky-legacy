@@ -300,10 +300,15 @@ public enum Block {
 		this.solid = solid;
 		
 		this.texture = ImageLoader.instance.get("tiles/"+textureName+".png");
-        this.avgColor = ImageTools.calcAvgColor(texture);
+		this.topTexture = ImageLoader.instance.get("tiles/"+topTextureName+".png");
+		
+		Color avg = ImageTools.calcAvgColor(texture);
+			this.avgColor = avg;
+		
+		avg = ImageTools.calcAvgColor(texture);
+        	this.avgTopColor = avg;
+        
         this.avgRGB = avgColor.getRGB();
-        this.topTexture = ImageLoader.instance.get("tiles/"+topTextureName+".png");
-        this.avgTopColor = ImageTools.calcAvgColor(topTexture);
         this.avgTopRGB = avgTopColor.getRGB();
 	}
 
