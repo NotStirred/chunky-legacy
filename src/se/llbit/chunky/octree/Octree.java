@@ -178,23 +178,8 @@ public class Octree {
         
         if (Math.abs(x) >= (1<<levels-1)
                 || Math.abs(y) >= (1<<levels-1)
-                || Math.abs(z) >= (1<<levels-1) ) {
-
-        	// outside of octree!
-        	if (prev != 0) {
-        		float[] color = new float[4];
-            	float[] out = new float[4];
-            	
-            	Block.values()[prev].getAvgColor().getComponents(color);
-	        	color[3] = Math.min(1.f, color[3] * dist);
-	        	
-	    		out[3] = mix[3] + color[3] * (1-mix[3]);
-	    		out[0] = ( mix[0] * mix[3] + color[0] * color[3] * (1-mix[3]) ) / out[3];
-	    		out[1] = ( mix[1] * mix[3] + color[1] * color[3] * (1-mix[3]) ) / out[3];
-	    		out[2] = ( mix[2] * mix[3] + color[2] * color[3] * (1-mix[3]) ) / out[3];
-        	}
-        	return mix;
-        }
+                || Math.abs(z) >= (1<<levels-1) )
+        	return mix;// outside of octree!
         
         OctNode node = root;
         int level = levels-1;
@@ -206,10 +191,9 @@ public class Octree {
             node = node.children[(xbit<<2) | (ybit<<1) | zbit];
         }
         
-        Block block = Block.values()[node.type];
-        
         if (prev != node.type) {
         	
+        	Block block = Block.values()[node.type];
         	float[] color = new float[4];
         	float[] out = new float[4];
         	
