@@ -74,15 +74,23 @@ public class Canvas3D extends Canvas {
                 d.normalize();
                 cameraTransform.transform(d);
                 
+                Vector3f n = new Vector3f();
                 int blockId = octree.trace(d, new Vector3f(new float[] {
                         o.x + d.x * 0.01f,
                         o.y + d.y * 0.01f,
                         o.z + d.z * 0.01f
-                }));
+                }), n);
+                
+                rot2.transform(n);
                 
                 Block block = Block.values()[blockId];
                 if (block != Block.AIR) {
-                    image.setRGB(x, y, 0xFF000000 | (0x00FFFFFF & block.getAvgRGB()));
+                	float[] color = new float[4];
+                	block.getAvgColor().getColorComponents(color);
+                	Vector3f cv = new Vector3f(color);
+                	cv.scale(d.dot(n));
+                	cv.clamp(0, 1);
+                    image.setRGB(x, y, new Color(cv.x, cv.y, cv.z).getRGB());
                 }
                 
                 /*
@@ -189,6 +197,7 @@ public class Canvas3D extends Canvas {
         
         if (isDisplayable()) {
             Graphics g = strategy.getDrawGraphics();
+            g.clearRect(0, 0, width, height);
             g.drawImage(image, 0, 0, null);
             g.dispose();
             strategy.show();

@@ -156,14 +156,14 @@ public class Octree {
 		cz = 0;
 	}
 
-	private static final float epsilon = 0.0001f;
+	private static final float epsilon = 0.00001f;
 	/**
 	 * 
 	 * @param d direction of the ray
 	 * @param o origin of the ray
 	 * @return
 	 */
-    public int trace(Vector3f d, Vector3f o) {
+    public int trace(Vector3f d, Vector3f o, Vector3f n) {
         // TODO Unit test this!
         int x = (int) Math.floor(o.x);
         int y = (int) Math.floor(o.y);
@@ -196,31 +196,55 @@ public class Octree {
         if (d.x != 0) {
             t1 = ((nx<<level) - o.x) / d.x;
             t2 = (((nx+1)<<level) - o.x) / d.x;
-            if (t1 > epsilon && t1 < tNear)
+            if (t1 > epsilon && t1 < tNear) {
                 tNear = t1;
-            if (t2 > -epsilon && t2 < tNear)
+                n.x = -1;
+                n.y = 0;
+                n.z = 0;
+            }
+            if (t2 > -epsilon && t2 < tNear) {
                 tNear = t2;
+                n.x = 1;
+                n.y = 0;
+                n.z = 0;
+            }
         }
         if (d.y != 0) {
             t1 = ((ny<<level) - o.y) / d.y;
             t2 = (((ny+1)<<level) - o.y) / d.y;
-            if (t1 > -epsilon && t1 < tNear)
+            if (t1 > -epsilon && t1 < tNear) {
                 tNear = t1;
-            if (t2 > -epsilon && t2 < tNear)
+                n.x = 0;
+                n.y = -1;
+                n.z = 0;
+            }
+            if (t2 > -epsilon && t2 < tNear) {
                 tNear = t2;
+                n.x = 0;
+                n.y = 1;
+                n.z = 0;
+            }
         }
         if (d.z != 0) {
             t1 = ((z<<level) - o.z) / d.z;
             t2 = (((nz+1)<<level) - o.z) / d.z;
-            if (t1 > -epsilon && t1 < tNear)
+            if (t1 > -epsilon && t1 < tNear) {
                 tNear = t1;
-            if (t2 > -epsilon && t2 < tNear)
+                n.x = 0;
+                n.y = 0;
+                n.z = -1;
+            }
+            if (t2 > -epsilon && t2 < tNear) {
                 tNear = t2;
+                n.x = 0;
+                n.y = 0;
+                n.z = 1;
+            }
         }
-        o.x = o.x + d.x * (tNear + 0.01f);
-        o.y = o.y + d.y * (tNear + 0.01f);
-        o.z = o.z + d.z * (tNear + 0.01f);
-        return trace(d, o);
+        o.x = o.x + d.x * (tNear + 0.0001f);
+        o.y = o.y + d.y * (tNear + 0.0001f);
+        o.z = o.z + d.z * (tNear + 0.0001f);
+        return trace(d, o, n);
     }
 
 }
