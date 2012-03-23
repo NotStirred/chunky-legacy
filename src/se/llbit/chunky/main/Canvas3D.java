@@ -10,6 +10,7 @@ import java.awt.image.BufferedImage;
 import javax.vecmath.Matrix3f;
 import javax.vecmath.Vector3f;
 
+import se.llbit.chunky.octree.Octree;
 import se.llbit.chunky.world.Block;
 
 @SuppressWarnings("serial")
@@ -19,10 +20,18 @@ public class Canvas3D extends Canvas {
     private BufferedImage image;
     private int width;
     private int height;
+    private Octree octree;
     private byte[] blockData;
 
     public Canvas3D(byte[] blockData) {
-        
+        octree = new Octree(10);
+        for (int cy = 0; cy < 256; ++cy) {
+            for (int cz = 0; cz < 16; ++cz) {
+                for (int cx = 0; cx < 16; ++cx) {
+                    octree.set(0xFF & blockData[cx + 16 * (cz + 16 * cy)], cx, cy, cz);
+                }
+            }
+        }
         this.blockData = blockData;
         
         setBackground(Color.white);
@@ -37,14 +46,17 @@ public class Canvas3D extends Canvas {
         if (getWidth() != width || getHeight() != height)
             initBufferImage();
         
-        Matrix3f rot = new Matrix3f();
-        rot.rotZ(-0.2f);
+        Matrix3f cameraTransform = new Matrix3f();
+        cameraTransform.rotZ(-0.5f);
+        Matrix3f rot2 = new Matrix3f();
+        rot2.rotY(0.2f * (frame % 7) - 1.f);
+        cameraTransform.mul(rot2);
         
         long millis = System.currentTimeMillis();
         
         Vector3f o = new Vector3f(new float[] { 8, 100, 8 });
-        rot.transform(o);
-        float r = .2f;
+        cameraTransform.transform(o);
+        o.x -= 32;
         for (int x = 0; x < width; ++x) {
             for (int y = 0; y < height; ++y) {
                 image.setRGB(x, y, 0xFFFFFFFF);
@@ -55,11 +67,77 @@ public class Canvas3D extends Canvas {
                         1 - (2.f * x) / width
                 });
                 d.normalize();
-                rot.transform(d);
+                cameraTransform.transform(d);
+                
+                int blockId = octree.trace(d, new Vector3f(new float[] {
+                        o.x + d.x * 0.01f,
+                        o.y + d.y * 0.01f,
+                        o.z + d.z * 0.01f
+                }));
+                
+                Block block = Block.values()[blockId];
+                if (block != Block.AIR) {
+                    image.setRGB(x, y, 0xFF000000 | (0x00FFFFFF & block.getAvgRGB()));
+                }
+                
+                /*
+                // AABB check
+                float tNear = Float.NEGATIVE_INFINITY;
+                float tFar = Float.POSITIVE_INFINITY;
+
+                if (d.x == 0) {
+                    if (o.x < 0 || o.x > 16)
+                        break next_ray;
+                } else {
+                    float t1 = - o.x / d.x;
+                    float t2 = (16 - o.x) / d.x;
+                    if (t1 > t2) {
+                        float tmp = t1;
+                        t1 = t2;
+                        t2 = tmp;
+                    }
+                    if (t1 > tNear) tNear = t1;
+                    if (t2 < tFar) tFar = t2;
+                    if (tNear > tFar) continue next_ray;
+                    if (tFar < 0) continue next_ray;
+                }
+                
+                if (d.y == 0) {
+                    if (o.y < 0 || o.y > 256)
+                        continue next_ray;
+                } else {
+                    float t1 = - o.y / d.y;
+                    float t2 = (256 - o.y) / d.y;
+                    if (t1 > t2) {
+                        float tmp = t1;
+                        t1 = t2;
+                        t2 = tmp;
+                    }
+                    if (t1 > tNear) tNear = t1;
+                    if (t2 < tFar) tFar = t2;
+                    if (tNear > tFar) continue next_ray;
+                    if (tFar < 0) continue next_ray;
+                }
+                
+                if (d.z == 0) {
+                    if (o.z < 0 || o.z > 16)
+                        continue next_ray;
+                } else {
+                    float t1 = - o.z / d.z;
+                    float t2 = (16 - o.z) / d.z;
+                    if (t1 > t2) {
+                        float tmp = t1;
+                        t1 = t2;
+                        t2 = tmp;
+                    }
+                    if (t1 > tNear) tNear = t1;
+                    if (t2 < tFar) tFar = t2;
+                    if (tNear > tFar) continue next_ray;
+                    if (tFar < 0) continue next_ray;
+                }
                 
                 ray_hit:
-                for (int cy = 65; cy >= 43; --cy)
-                {
+                for (int cy = 70; cy >= 0; --cy) {
                     for (int cz = 15; cz >= 0; --cz) {
                         for (int cx = 15; cx >= 0; --cx) {
                             
@@ -98,7 +176,7 @@ public class Canvas3D extends Canvas {
                             }
                         }
                     }
-                }
+                }*/
             }
         }
         millis = System.currentTimeMillis() - millis;

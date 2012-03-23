@@ -23,6 +23,7 @@ public class TopoRenderer extends Thread {
 	private World world;
 
 	public TopoRenderer(World world) {
+	    super("Topo Renderer");
 		this.world = world;
 		heightmap = world.heightmap();// FIXME
 	}

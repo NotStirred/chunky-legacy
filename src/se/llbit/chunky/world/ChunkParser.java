@@ -34,6 +34,7 @@ public class ChunkParser extends Thread {
 	private World world;
 
 	public ChunkParser(World world) {
+	    super("Chunk Parser");
 		this.world = world;
 		dimension = world.currentDimension();
 		heightmap = world.heightmap();// FIXME

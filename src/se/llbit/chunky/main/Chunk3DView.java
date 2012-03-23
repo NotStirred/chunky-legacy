@@ -30,12 +30,7 @@ public class Chunk3DView extends JDialog {
         
         canvas.init();
         
-        async3DRefresh = new Thread() {
-            public void run() {
-                while (!isInterrupted())
-                    canvas.refresh();
-            }
-        };
+        async3DRefresh = new Render3DWorker(canvas);
         async3DRefresh.start();
         
         addWindowListener(new WindowListener() {

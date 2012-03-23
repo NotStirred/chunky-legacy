@@ -31,6 +31,7 @@ public class WorldScanner extends Thread {
 	private static Pattern anvilPattern = Pattern.compile("r\\.([^\\.]+)\\.([^\\.]+)\\.mca");
 
 	public WorldScanner(World world) {
+	    super("World Scanner");
 		this.world = world;
 	}
 	

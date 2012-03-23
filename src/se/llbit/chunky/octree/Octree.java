@@ -1,4 +1,4 @@
-/* Copyright (c) 2010 Jesper Öqvist <jesper@llbit.se>
+/* Copyright (c) 2010-2012 Jesper Öqvist <jesper@llbit.se>
  *
  * This file is part of Chunky.
  *
@@ -18,6 +18,8 @@ package se.llbit.chunky.octree;
 
 import java.util.ArrayList;
 import java.util.List;
+
+import javax.vecmath.Vector3f;
 
 public class Octree {
 	
@@ -147,5 +149,81 @@ public class Octree {
 		cy = 0;
 		cz = 0;
 	}
+
+	private static final float epsilon = 0.0001f;
+	/**
+	 * 
+	 * @param d direction of the ray
+	 * @param o origin of the ray
+	 * @return
+	 */
+    public synchronized int trace(Vector3f d, Vector3f o) {
+        // TODO Unit test this!
+        int x = (int) Math.floor(o.x);
+        int y = (int) Math.floor(o.y);
+        int z = (int) Math.floor(o.z);
+        
+        if (Math.abs(x) >= (1<<levels-1)
+                || Math.abs(y) >= (1<<levels-1)
+                || Math.abs(z) >= (1<<levels-1) )
+            return 0;// outside of octree!
+        
+        OctNode node = root;
+        int level = levels-1;
+        for (int i = level; node.type == -1 && i >= 0; --i) {
+            level = i;
+            int xbit = 0x01 & (x >> level);
+            int ybit = 0x01 & (y >> level);
+            int zbit = 0x01 & (z >> level);
+            node = node.children[(xbit<<2) | (ybit<<1) | zbit];
+        }
+        
+        if (node.type != 0)
+            return node.type;
+        
+        int nx = x >>> level;
+        int ny = y >>> level;
+        int nz = z >>> level;
+        
+        float tNear = Float.POSITIVE_INFINITY;
+        float t1, t2;
+        do {
+            
+            if (d.x != 0) {
+                t1 = ((nx<<level) - o.x) / d.x;
+                t2 = (((nx+1)<<level) - 1 - o.x) / d.x;
+                if (t1 > epsilon && t1 < tNear)
+                    tNear = t1;
+                if (t2 > -epsilon && t2 < tNear)
+                    tNear = t2;
+            }
+            if (d.y != 0) {
+                t1 = ((ny<<level) - o.y) / d.y;
+                t2 = (((ny+1)<<level) - 1 - o.y) / d.y;
+                if (t1 > -epsilon && t1 < tNear)
+                    tNear = t1;
+                if (t2 > -epsilon && t2 < tNear)
+                    tNear = t2;
+            }
+            if (d.z != 0) {
+                t1 = ((nz<<level) - o.z) / d.z;
+                t2 = (((nz+1)<<level) - 1 - o.z) / d.z;
+                if (t1 > -epsilon && t1 < tNear)
+                    tNear = t1;
+                if (t2 > -epsilon && t2 < tNear)
+                    tNear = t2;
+            }
+            o.x = o.x + d.x * (tNear + 0.2f);
+            o.y = o.y + d.y * (tNear + 0.2f);
+            o.z = o.z + d.z * (tNear + 0.2f);
+            x = (int) Math.floor(o.x);
+            y = (int) Math.floor(o.y);
+            z = (int) Math.floor(o.z);
+            
+        } while (x >>> level == nx
+                && y >>> level == ny
+                && z >>> level == nz);
+        return trace(d, o);
+    }
 
 }
