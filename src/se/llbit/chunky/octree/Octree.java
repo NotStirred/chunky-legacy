@@ -241,9 +241,9 @@ public class Octree {
                 n.z = 1;
             }
         }
-        o.x = o.x + d.x * (tNear + 0.0001f);
-        o.y = o.y + d.y * (tNear + 0.0001f);
-        o.z = o.z + d.z * (tNear + 0.0001f);
+        o.x = o.x + d.x * (tNear + 0.001f);
+        o.y = o.y + d.y * (tNear + 0.001f);
+        o.z = o.z + d.z * (tNear + 0.001f);
         return trace(d, o, n);
     }
 

@@ -31,7 +31,7 @@ public class Canvas3D extends Canvas {
                 for (int cy = 0; cy < 256; ++cy) {
                     for (int cz = 0; cz < 16; ++cz) {
                         for (int cx = 0; cx < 16; ++cx) {
-                            octree.set(0xFF & data[cx + 16 * (cz + 16 * cy)], cx + x*16 - 16, cy, cz + z*16 - 16);
+                            octree.set(0xFF & data[cx + 16 * (cz + 16 * cy)], cx + x*16 - 24, cy, cz + z*16 - 24);
                         }
                     }
                 }
@@ -51,17 +51,16 @@ public class Canvas3D extends Canvas {
             initBufferImage();
         
         Matrix3f cameraTransform = new Matrix3f();
-        cameraTransform.rotZ(-0.5f);
+        cameraTransform.rotY(0.2f * frame - 1.f);
         Matrix3f rot2 = new Matrix3f();
-        rot2.rotY(0.2f * frame - 1.f);
-        //rot2.rotY(3.82f);
-        //cameraTransform.mul(rot2);
+        rot2.rotZ(-.5f);
+        cameraTransform.mul(rot2);
+        rot2.rotZ(-0.2f);
         
         long millis = System.currentTimeMillis();
         
-        Vector3f o = new Vector3f(new float[] { 8, 150, 8 });
+        Vector3f o = new Vector3f(new float[] { 0, 150, 0 });
         cameraTransform.transform(o);
-        o.x -= 32;
         for (int x = 0; x < width; ++x) {
             for (int y = 0; y < height; ++y) {
                 image.setRGB(x, y, 0xFFFFFFFF);
@@ -72,6 +71,7 @@ public class Canvas3D extends Canvas {
                         1 - (2.f * x) / width
                 });
                 d.normalize();
+                rot2.transform(d);
                 cameraTransform.transform(d);
                 
                 Vector3f n = new Vector3f();
