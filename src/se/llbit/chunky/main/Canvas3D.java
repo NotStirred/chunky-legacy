@@ -20,9 +20,6 @@ public class Canvas3D extends Canvas {
 	public static final int CHUNKS_Z = 6;
     
     private BufferStrategy strategy;
-    private BufferedImage image;
-    private int width;
-    private int height;
     private Octree octree;
 
     public Canvas3D(List<byte[]> blockData) {
@@ -46,11 +43,17 @@ public class Canvas3D extends Canvas {
         setMinimumSize(new Dimension(100, 100));
         setIgnoreRepaint(true);
     }
+    
+    public void init() {
+        createBufferStrategy(2);
+        strategy = getBufferStrategy();
+    }
 
     private static int frame = 0;
-    public void refresh(int value) {
-        if (getWidth() != width || getHeight() != height)
-            initBufferImage();
+    public void refresh(BufferedImage img, int value, int width, int height, int xoffs) {
+    	
+    	int canvasWidth = getWidth();
+    	int canvasHeight= getHeight();
         
         Matrix3f worldTransform = new Matrix3f();
         worldTransform.rotY((float) (- (Math.PI / 50) * value) + 0.5f * frame);
@@ -61,8 +64,6 @@ public class Canvas3D extends Canvas {
         tmp.rotZ(-0.2f);
         cameraTransform.mul(tmp);
         
-        long millis = System.currentTimeMillis();
-        
         Vector3f light = new Vector3f(new float[] { .4f, -1, .4f });
         light.normalize();
         
@@ -71,9 +72,9 @@ public class Canvas3D extends Canvas {
         for (int x = 0; x < width; ++x) {
             for (int y = 0; y < height; ++y) {
                 Vector3f d = new Vector3f(new float[] {
-                        -1 + (2.f * y) / height,
+                        -1 + (2.f * y) / canvasHeight,
                         -2.f,
-                        1 - (2.f * x) / width
+                        1 - (2.f * (x+xoffs)) / canvasWidth
                 });
                 d.normalize();
                 cameraTransform.transform(d);
@@ -81,31 +82,70 @@ public class Canvas3D extends Canvas {
                 float[] c = octree.trace(d, new Vector3f(o), new Vector3f(),
                 		worldTransform, light, new float[] { 1, 1, 1, 0 },
                 		0, 0);
-                image.setRGB(x, y, new Color(c[0], c[1], c[2]).getRGB());
+                img.setRGB(x, y, new Color(c[0], c[1], c[2]).getRGB());
             }
         }
-        millis = System.currentTimeMillis() - millis;
-        System.out.println("rendered frame " + (frame++) + " (" + (millis / 1000.f) + "s)");
-        
-        if (isDisplayable()) {
-            Graphics g = strategy.getDrawGraphics();
-            g.clearRect(0, 0, width, height);
-            g.drawImage(image, 0, 0, null);
-            g.dispose();
+    }
+
+    public Graphics getGraphics() {
+    	return strategy.getDrawGraphics();
+    }
+    
+    private boolean doneFirst;
+	private boolean doneSecond;
+	private Graphics graphics;
+    
+    public synchronized void setFirst(BufferedImage first) {
+    	if (!doneSecond)
+    		graphics = strategy.getDrawGraphics();
+    	
+		graphics.drawImage(first, 0, 0, null);
+		doneFirst = true;
+		if (doneSecond)
+			update();
+	}
+	
+	public synchronized void setSecond(BufferedImage second, int x) {
+		if (!doneFirst)
+    		graphics = strategy.getDrawGraphics();
+		
+		graphics.drawImage(second, x, 0, null);
+		doneSecond = true;
+		if (doneFirst)
+			update();
+	}
+
+	public synchronized void update() {
+		if (isDisplayable()) {
+            graphics.dispose();
             strategy.show();
         }
-    }
-
-    public void init() {
-        createBufferStrategy(2);
-        strategy = getBufferStrategy();
-        initBufferImage();
-    }
-
-    private void initBufferImage() {
-        width = getWidth();
-        height = getHeight();
-        image = new BufferedImage(width, height, BufferedImage.TYPE_4BYTE_ABGR);
-    }
+		doneFirst = doneSecond = false;
+		frame += 1;
+	}
+	
+	boolean second = false;
+	public synchronized void waitSecond() throws InterruptedException {
+		while (!second)
+			wait();
+		second = false;
+	}
+	
+	public synchronized void notifyFirst() throws InterruptedException {
+		second = true;
+		notifyAll();
+	}
+	
+	boolean first = false;
+	public synchronized void waitFirst() throws InterruptedException {
+		while (!first)
+			wait();
+		first = false;
+	}
+	
+	public synchronized void notifySecond() throws InterruptedException {
+		first = true;
+		notifyAll();
+	}
 
 }
