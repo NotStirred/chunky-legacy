@@ -82,7 +82,7 @@ public class Canvas3D extends Canvas {
                         o.x + d.x * 0.01f,
                         o.y + d.y * 0.01f,
                         o.z + d.z * 0.01f
-                }), n, 0);
+                }), n);
                 
                 worldTransform.transform(n);
                 
