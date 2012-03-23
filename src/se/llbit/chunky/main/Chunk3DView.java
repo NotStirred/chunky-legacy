@@ -3,6 +3,7 @@ package se.llbit.chunky.main;
 import java.awt.Dialog;
 import java.awt.event.WindowEvent;
 import java.awt.event.WindowListener;
+import java.util.List;
 
 import javax.swing.JDialog;
 
@@ -13,7 +14,7 @@ public class Chunk3DView extends JDialog {
     
     private Canvas3D canvas;
 
-    public Chunk3DView(Chunky chunky, byte[] blockData) {
+    public Chunk3DView(Chunky chunky, List<byte[]> blockData) {
         super(chunky.frame);
 
         canvas = new Canvas3D(blockData);

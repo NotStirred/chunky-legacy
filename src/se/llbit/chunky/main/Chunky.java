@@ -35,7 +35,9 @@ import java.awt.event.MouseWheelListener;
 import java.awt.image.BufferStrategy;
 import java.io.File;
 import java.net.URL;
+import java.util.ArrayList;
 import java.util.Collection;
+import java.util.List;
 
 import javax.swing.GroupLayout;
 import javax.swing.JFrame;
@@ -459,11 +461,18 @@ public class Chunky extends Canvas {
 	}
 	
 
-    public byte[] getChunkBlockData(int x, int y) {
-        int cx = (int) Math.floor(x0 + (y - getHeight()/2) / (double)(blockScale*16));
-        int cz = (int) Math.floor(z0 - (x - getWidth()/2) / (double)(blockScale*16));
-        ChunkPosition pos = ChunkPosition.get(cx, cz);
-        return world.getChunk(pos).getBlockData(world.getDataDirectory());
+    public List<byte[]> getChunkBlockData(int ix, int iy) {
+        int cx = (int) Math.floor(x0 + (iy - getHeight()/2) / (double)(blockScale*16));
+        int cz = (int) Math.floor(z0 - (ix - getWidth()/2) / (double)(blockScale*16));
+        
+        List<byte[]> blockData = new ArrayList<byte[]>();
+        for (int z = 0; z < 3; ++z) {
+            for (int x = 0; x < 3; ++x) {
+                ChunkPosition pos = ChunkPosition.get(cx+x, cz+z);
+                blockData.add(world.getChunk(pos).getBlockData(world.getDataDirectory()));        
+            }
+        }
+        return blockData;
     }
 
 	/**

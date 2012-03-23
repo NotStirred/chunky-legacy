@@ -189,7 +189,7 @@ public class Octree {
         float t1, t2;
         if (d.x != 0) {
             t1 = ((nx<<level) - o.x) / d.x;
-            t2 = (((nx+1)<<level) - o.x) / d.x;
+            t2 = (((nx+1)<<level) - 1 - o.x) / d.x;
             if (t1 > epsilon && t1 < tNear)
                 tNear = t1;
             if (t2 > -epsilon && t2 < tNear)
@@ -197,7 +197,7 @@ public class Octree {
         }
         if (d.y != 0) {
             t1 = ((ny<<level) - o.y) / d.y;
-            t2 = (((ny+1)<<level) - o.y) / d.y;
+            t2 = (((ny+1)<<level) - 1 - o.y) / d.y;
             if (t1 > -epsilon && t1 < tNear)
                 tNear = t1;
             if (t2 > -epsilon && t2 < tNear)
@@ -205,7 +205,7 @@ public class Octree {
         }
         if (d.z != 0) {
             t1 = ((z<<level) - o.z) / d.z;
-            t2 = (((nz+1)<<level) - o.z) / d.z;
+            t2 = (((nz+1)<<level) - 1 - o.z) / d.z;
             if (t1 > -epsilon && t1 < tNear)
                 tNear = t1;
             if (t2 > -epsilon && t2 < tNear)

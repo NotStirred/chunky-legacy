@@ -12,8 +12,8 @@ public class Render3DWorker extends Thread {
     
     public void run() {
         while (!isInterrupted()) {
-            while (!isInterrupted())
-                canvas.refresh();
+            canvas.refresh();
+            //break;
         }
     }
 

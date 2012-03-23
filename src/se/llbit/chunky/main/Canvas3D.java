@@ -6,6 +6,7 @@ import java.awt.Dimension;
 import java.awt.Graphics;
 import java.awt.image.BufferStrategy;
 import java.awt.image.BufferedImage;
+import java.util.List;
 
 import javax.vecmath.Matrix3f;
 import javax.vecmath.Vector3f;
@@ -21,21 +22,24 @@ public class Canvas3D extends Canvas {
     private int width;
     private int height;
     private Octree octree;
-    private byte[] blockData;
 
-    public Canvas3D(byte[] blockData) {
+    public Canvas3D(List<byte[]> blockData) {
         octree = new Octree(10);
-        for (int cy = 0; cy < 256; ++cy) {
-            for (int cz = 0; cz < 16; ++cz) {
-                for (int cx = 0; cx < 16; ++cx) {
-                    octree.set(0xFF & blockData[cx + 16 * (cz + 16 * cy)], cx, cy, cz);
+        for (int x = 0; x < 3; ++x) {
+            for (int z = 0; z < 3; ++z) {
+                byte[] data = blockData.get(x + z*3);
+                for (int cy = 0; cy < 256; ++cy) {
+                    for (int cz = 0; cz < 16; ++cz) {
+                        for (int cx = 0; cx < 16; ++cx) {
+                            octree.set(0xFF & data[cx + 16 * (cz + 16 * cy)], cx + x*16 - 16, cy, cz + z*16 - 16);
+                        }
+                    }
                 }
             }
         }
-        this.blockData = blockData;
         
         setBackground(Color.white);
-        setPreferredSize(new Dimension(150, 150));
+        setPreferredSize(new Dimension(600, 600));
         setMinimumSize(new Dimension(100, 100));
         setIgnoreRepaint(true);
     }
@@ -51,11 +55,11 @@ public class Canvas3D extends Canvas {
         Matrix3f rot2 = new Matrix3f();
         rot2.rotY(0.2f * frame - 1.f);
         //rot2.rotY(3.82f);
-        cameraTransform.mul(rot2);
+        //cameraTransform.mul(rot2);
         
         long millis = System.currentTimeMillis();
         
-        Vector3f o = new Vector3f(new float[] { 8, 100, 8 });
+        Vector3f o = new Vector3f(new float[] { 8, 150, 8 });
         cameraTransform.transform(o);
         o.x -= 32;
         for (int x = 0; x < width; ++x) {
