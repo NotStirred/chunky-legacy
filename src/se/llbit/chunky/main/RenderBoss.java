@@ -39,7 +39,7 @@ public class RenderBoss extends Thread {
 	
 	public static final int CHUNKS_X = 6;
 	public static final int CHUNKS_Z = 6;
-
+	
 	public RenderBoss(Canvas3D canvas, List<byte[]> blockData) {
 		super("Render Boss");
 		
@@ -69,10 +69,14 @@ public class RenderBoss extends Thread {
 		try {
 			while (!isInterrupted()) {
 
+				long frameTime = System.currentTimeMillis();
 				updateBuffers();
 				giveTickets();
 				waitOnWorkers();
 				updateCanvas();
+				frame++;
+				System.out.println(String.format("frame %d took %.3fs",
+						frame, (System.currentTimeMillis() - frameTime) / 1000.f));
 			}
 		} catch (InterruptedException e) {
 		}
@@ -101,7 +105,6 @@ public class RenderBoss extends Thread {
 		}
 		g.dispose();
 		canvas.update();
-		frame++;
 	}
 	
 	private synchronized void waitOnWorkers() throws InterruptedException {
