@@ -15,8 +15,6 @@ import javax.swing.event.ChangeListener;
 @SuppressWarnings("serial")
 public class Chunk3DView extends JDialog {
     
-    Thread[] async3DRefresh;
-    
     private Canvas3D canvas;
     private JSlider slider;
 
@@ -26,7 +24,7 @@ public class Chunk3DView extends JDialog {
         JPanel panel = new JPanel(new BorderLayout());
         getContentPane().add(panel);
         
-        canvas = new Canvas3D(blockData);
+        canvas = new Canvas3D();
         panel.add(canvas, BorderLayout.CENTER);
         
         slider = new JSlider(0, 100);
@@ -54,12 +52,8 @@ public class Chunk3DView extends JDialog {
         
         canvas.init();
         
-        
-        async3DRefresh = new Thread[2];
-        async3DRefresh[0] = new Render3DWorker(canvas, 0, false);
-        async3DRefresh[1] = new Render3DWorker(canvas, 0, true);
-        async3DRefresh[0].start();
-        async3DRefresh[1].start();
+        final Thread renderBoss = new RenderBoss(canvas, blockData);
+        renderBoss.start();
         
         addWindowListener(new WindowListener() {
             @Override
@@ -76,8 +70,7 @@ public class Chunk3DView extends JDialog {
             }
             @Override
             public void windowClosing(WindowEvent e) {
-                async3DRefresh[0].interrupt();
-                async3DRefresh[1].interrupt();
+                renderBoss.interrupt();
             }
             @Override
             public void windowClosed(WindowEvent e) {
