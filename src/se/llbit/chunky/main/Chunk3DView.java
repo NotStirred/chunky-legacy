@@ -20,7 +20,7 @@ public class Chunk3DView extends JDialog {
 
     public Chunk3DView(Chunky chunky, List<byte[]> blockData) {
         super(chunky.frame);
-
+        
         JPanel panel = new JPanel(new BorderLayout());
         getContentPane().add(panel);
         
@@ -28,17 +28,6 @@ public class Chunk3DView extends JDialog {
         panel.add(canvas, BorderLayout.CENTER);
         
         slider = new JSlider(0, 100);
-//        slider.addChangeListener(new ChangeListener() {
-//			@Override
-//			public void stateChanged(ChangeEvent e) {
-//				JSlider source = (JSlider) e.getSource();
-//				if (async3DRefresh != null && async3DRefresh.isAlive())
-//					return;
-//				System.out.println("rendering " + source.getValue());
-//				async3DRefresh = new Render3DWorker(canvas, source.getValue());
-//		        async3DRefresh.start();
-//			}
-//		});
         panel.add(slider, BorderLayout.SOUTH);
         
         setDefaultCloseOperation(javax.swing.WindowConstants.DISPOSE_ON_CLOSE);
@@ -52,8 +41,16 @@ public class Chunk3DView extends JDialog {
         
         canvas.init();
         
-        final Thread renderBoss = new RenderBoss(canvas, blockData);
+        final RenderBoss renderBoss = new RenderBoss(canvas, blockData);
         renderBoss.start();
+        
+        slider.addChangeListener(new ChangeListener() {
+			@Override
+			public void stateChanged(ChangeEvent e) {
+				JSlider source = (JSlider) e.getSource();
+				renderBoss.setValue(source.getValue());
+			}
+		});
         
         addWindowListener(new WindowListener() {
             @Override

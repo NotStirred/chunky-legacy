@@ -5,13 +5,6 @@ import java.awt.Color;
 import java.awt.Dimension;
 import java.awt.Graphics;
 import java.awt.image.BufferStrategy;
-import java.awt.image.BufferedImage;
-import java.util.List;
-
-import javax.vecmath.Matrix3f;
-import javax.vecmath.Vector3f;
-
-import se.llbit.chunky.octree.Octree;
 
 @SuppressWarnings("serial")
 public class Canvas3D extends Canvas {

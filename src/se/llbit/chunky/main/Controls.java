@@ -514,6 +514,33 @@ public class Controls extends JPanel {
 			}
 		});
 		
+		JButton renderDimensionBtn = new JButton();
+		renderDimensionBtn.setText("Render Dimension");
+		renderDimensionBtn.addActionListener(new ActionListener() {
+			@Override
+			public void actionPerformed(ActionEvent arg0) {
+				JFileChooser fileChooser = new JFileChooser();
+				fileChooser.setFileFilter(new FileFilter() {
+					@Override
+					public String getDescription() {
+						return "PNG image files";
+					}
+					@Override
+					public boolean accept(File file) {
+						return file.getName().endsWith(".png");
+					}
+				});
+				fileChooser.setSelectedFile(new File(chunky.getWorldDirectory().getName()+".png"));
+				fileChooser.setDialogTitle("Render Dimension");
+				fileChooser.setFileFilter(new ZipFileFilter());
+				fileChooser.setFileSelectionMode(JFileChooser.FILES_ONLY);
+				int result = fileChooser.showSaveDialog(null);
+				if (result == JFileChooser.APPROVE_OPTION) {
+					chunky.renderDimension(fileChooser.getSelectedFile(), progressPanel);
+				}
+			}
+		});
+		
 		selectAllBtn.setText("All");
 		selectAllBtn.setEnabled(true);
 		selectAllBtn.addActionListener(new ActionListener() {

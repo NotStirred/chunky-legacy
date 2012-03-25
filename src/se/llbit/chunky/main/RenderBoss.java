@@ -35,15 +35,13 @@ public class RenderBoss extends Thread {
 	 */
 	private int done;
 	
-	private static int frame = 0;
-	
-	public static final int CHUNKS_X = 6;
-	public static final int CHUNKS_Z = 6;
+	public static final int CHUNKS_X = 15;
+	public static final int CHUNKS_Z = 15;
 	
 	public RenderBoss(Canvas3D canvas, List<byte[]> blockData) {
 		super("Render Boss");
 		
-		octree = new Octree(10);
+		octree = new Octree(30);
         for (int x = 0; x < CHUNKS_X; ++x) {
             for (int z = 0; z < CHUNKS_Z; ++z) {
                 byte[] data = blockData.get(x + z*CHUNKS_X);
@@ -65,18 +63,37 @@ public class RenderBoss extends Thread {
         workers[1].start();
 	}
 	
+	private boolean refresh = true;
+	private int value = 50;
+	
+	public synchronized void setValue(int i) {
+		if (value == i)
+			return;
+		value = i;
+		refresh = true;
+		notifyAll();
+	}
+	
+	private synchronized void waitValueUpdate() throws InterruptedException {
+		while (!refresh)
+			wait();
+		refresh = false;
+	}
+	
+	private int frame = 0;
 	public void run() {
 		try {
 			while (!isInterrupted()) {
 
+				waitValueUpdate();
+				
 				long frameTime = System.currentTimeMillis();
 				updateBuffers();
 				giveTickets();
 				waitOnWorkers();
 				updateCanvas();
-				frame++;
 				System.out.println(String.format("frame %d took %.3fs",
-						frame, (System.currentTimeMillis() - frameTime) / 1000.f));
+						frame++, (System.currentTimeMillis() - frameTime) / 1000.f));
 			}
 		} catch (InterruptedException e) {
 		}
@@ -135,10 +152,8 @@ public class RenderBoss extends Thread {
     	int canvasWidth = canvas.getWidth();
     	int canvasHeight= canvas.getHeight();
     	
-    	int value = 0;// TODO
-        
         Matrix3f worldTransform = new Matrix3f();
-        worldTransform.rotY((float) (- (Math.PI / 50) * value) + 0.5f * frame);
+        worldTransform.rotY((float) (- (Math.PI / 50) * value));
         Matrix3f tmp = new Matrix3f();
         tmp.rotZ(-.5f);
         worldTransform.mul(tmp);
@@ -149,7 +164,7 @@ public class RenderBoss extends Thread {
         Vector3f light = new Vector3f(new float[] { .4f, -1, .4f });
         light.normalize();
         
-        Vector3f o = new Vector3f(new float[] { 0, 150, 0 });
+        Vector3f o = new Vector3f(new float[] { 0, 300, 0 });
         worldTransform.transform(o);
         for (int x = 0; x < width[workerId]; ++x) {
             for (int y = 0; y < height[workerId]; ++y) {
