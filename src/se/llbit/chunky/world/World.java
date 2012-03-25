@@ -44,6 +44,11 @@ import se.llbit.chunky.world.storage.RegionFile;
 import se.llbit.chunky.world.storage.RegionFileCache;
 import se.llbit.nbt.AnyTag;
 import se.llbit.nbt.NamedTag;
+import se.llbit.png.IDAT;
+import se.llbit.png.IDAT.IDATOutputStream;
+import se.llbit.png.IEND;
+import se.llbit.png.IHDR;
+import se.llbit.png.PngFileWriter;
 import se.llbit.util.Tuple;
 
 /**
@@ -58,6 +63,7 @@ public class World {
     public static final int[] OTHER_DIMENSIONS = new int[] {-1, 1};
 	private static final int DEFAULT_LAYER = 63;
 	public static final int SEA_LEVEL = 64;
+	private static final int CHUNKS_PER_IDAT = 1000;
 	
 	private HashMap<ChunkPosition, Chunk> chunkMap = new HashMap<ChunkPosition, Chunk>();
 	private Queue<Chunk> parseQueue = new LinkedList<Chunk>();
@@ -645,5 +651,72 @@ public class World {
     public double spawnPosX() {
         return spawnX;
     }
+
+	public synchronized void renderPng(File targetFile, ProgressPanel progress) {
+		int x0 = Integer.MAX_VALUE;// bottom chunk
+		int x1 = Integer.MIN_VALUE;// top chunk
+		int z0 = Integer.MAX_VALUE;// right chunk
+		int z1 = Integer.MIN_VALUE;// left chunk
+		for (ChunkPosition pos : chunkMap.keySet()) {
+			if (pos.x < x0)
+				x0 = pos.x;
+			if (pos.x > x1)
+				x1 = pos.x;
+			if (pos.z < z0)
+				z0 = pos.z;
+			if (pos.z > z1)
+				z1 = pos.z;
+		}
+		int width = (z1-z0+1) * 16;
+		int height = (x1-x0+1) * 16;
+		
+		progress.setJob("Rendering PNG", height);
+		
+		try {
+			PngFileWriter pngWriter = new PngFileWriter(targetFile);
+			pngWriter.writeChunk(new IHDR(width, height));
+			
+			IDAT idat = new IDAT();
+			IDATOutputStream idatOut = idat.getIDATOutputStream();
+			
+			int chunks = 0;
+			
+			for (int x = x0; x <= x1; ++x) {
+				for (int line = 0; line < 16; ++line) {
+					progress.setValue((x-x0)*16 + line);
+					idatOut.write(IDAT.FILTER_TYPE_NONE);
+					for (int z = z1; z >= z0; --z) {
+//						if (chunks == CHUNKS_PER_IDAT) {
+//							chunks = 0;
+//							idatOut.close();
+//							pngWriter.writeChunk(idat);
+//							idatOut.reset();
+//						}
+						
+						Chunk chunk = getChunk(ChunkPosition.get(x, z));
+						chunk.writePngLine(line, idatOut);
+						chunks++;
+					}
+				}
+			}
+			
+			if (chunks > 0) {
+				idatOut.close();
+				pngWriter.writeChunk(idat);
+			}
+			
+			pngWriter.writeChunk(new IEND());
+			pngWriter.close();
+		} catch (IOException e) {
+			e.printStackTrace();
+		}
+		
+		progress.finishJob();
+		
+	}
+
+	public synchronized int numChunks() {
+		return chunkMap.size();
+	}
 
 }

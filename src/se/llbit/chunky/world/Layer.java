@@ -18,6 +18,9 @@ package se.llbit.chunky.world;
 
 import java.awt.Color;
 import java.awt.Graphics;
+import java.io.IOException;
+import java.io.OutputStream;
+import java.nio.Buffer;
 
 import se.llbit.chunky.main.RenderBuffer;
 import se.llbit.chunky.quadtree.Quadtree;
@@ -677,6 +680,24 @@ public class Layer {
 
 	public Color getAvgColor() {
 		return avgColor ;
+	}
+
+	public void writePngLine(int scanline, OutputStream out) throws IOException {
+		if (bitmap != null) {
+			byte[] rgb = new byte[] {0, 0, 0};
+			for (int x = 15; x >= 0; --x) {
+				int rgbInt = bitmap[x + scanline * 16].getRGB();
+				rgb[0] = (byte) (rgbInt >> 16);
+				rgb[1] = (byte) (rgbInt >> 8);
+				rgb[2] = (byte) rgbInt;
+				out.write(rgb);
+			}
+		} else {
+			byte[] empty = new byte[] {0, 0, 0};
+			for (int x = 0; x < 16; ++x) {
+				out.write(empty);
+			}
+		}
 	}
 
 }

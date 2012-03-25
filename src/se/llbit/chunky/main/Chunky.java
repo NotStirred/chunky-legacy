@@ -678,7 +678,12 @@ public class Chunky extends Canvas {
 		            return;
 		    }
 		    
-		    renderBuffer.renderPng(targetFile);
+		    if (world.numChunks() != 0) {
+		    	// don't render PNG if world is empty
+		    	new RenderDimensionJob(world, targetFile, progress).start();
+		    } else {
+		    	System.err.println("No chunks to render!");
+		    }
 		}
 	}
 

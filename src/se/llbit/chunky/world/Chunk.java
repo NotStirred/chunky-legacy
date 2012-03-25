@@ -20,6 +20,7 @@ import java.awt.Color;
 import java.io.DataInputStream;
 import java.io.File;
 import java.io.IOException;
+import java.io.OutputStream;
 import java.lang.ref.SoftReference;
 import java.util.HashSet;
 import java.util.Map;
@@ -277,4 +278,8 @@ public class Chunk {
         
         return chunkData;
     }
+
+	public void writePngLine(int scanline, OutputStream out) throws IOException {
+		surface.writePngLine(scanline, out);
+	}
 }

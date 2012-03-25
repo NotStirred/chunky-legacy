@@ -592,7 +592,8 @@ public class Controls extends JPanel {
 						.addComponent(deleteChunksBtn, GroupLayout.DEFAULT_SIZE, 237, Short.MAX_VALUE)
 						.addComponent(progressPanel, GroupLayout.DEFAULT_SIZE, 237, Short.MAX_VALUE)
 						.addComponent(exportZipBtn, GroupLayout.DEFAULT_SIZE, 237, Short.MAX_VALUE)
-						.addComponent(renderViewBtn, GroupLayout.DEFAULT_SIZE, 237, Short.MAX_VALUE))
+						.addComponent(renderViewBtn, GroupLayout.DEFAULT_SIZE, 237, Short.MAX_VALUE)
+						.addComponent(renderDimensionBtn, GroupLayout.DEFAULT_SIZE, 237, Short.MAX_VALUE))
 					.addContainerGap())
 			);
 		layout.setVerticalGroup(
@@ -610,6 +611,8 @@ public class Controls extends JPanel {
 				.addComponent(exportZipBtn, GroupLayout.PREFERRED_SIZE, 33, GroupLayout.PREFERRED_SIZE)
 				.addPreferredGap(LayoutStyle.ComponentPlacement.UNRELATED)
 				.addComponent(renderViewBtn, GroupLayout.PREFERRED_SIZE, 33, GroupLayout.PREFERRED_SIZE)
+				.addPreferredGap(LayoutStyle.ComponentPlacement.UNRELATED)
+				.addComponent(renderDimensionBtn, GroupLayout.PREFERRED_SIZE, 33, GroupLayout.PREFERRED_SIZE)
 				.addPreferredGap(LayoutStyle.ComponentPlacement.RELATED, 18, Short.MAX_VALUE)
 				.addComponent(progressPanel, GroupLayout.PREFERRED_SIZE, GroupLayout.PREFERRED_SIZE, GroupLayout.PREFERRED_SIZE)
 				.addContainerGap(10, 10))
