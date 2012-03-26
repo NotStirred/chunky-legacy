@@ -39,8 +39,7 @@ import se.llbit.nbt.SpecificTag;
  * 
  * If the chunk is not yet loaded the loadedLayer field is equal to -1.
  * 
- * @author Jesper &Ouml;qvist (jesper@llbit.se)
- *
+ * @author Jesper Öqvist (jesper@llbit.se)
  */
 public class Chunk {
 	

@@ -55,7 +55,7 @@ import se.llbit.chunky.world.Chunk;
  * 
  * It has a tabbed pane which currently contains three tabs; View, Edit, Highlight
  * 
- * @author Jesper &Ouml;qvist (jesper@llbit.se)
+ * @author Jesper Öqvist (jesper@llbit.se)
  */
 @SuppressWarnings("serial")
 public class Controls extends JPanel {

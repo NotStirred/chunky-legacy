@@ -39,7 +39,7 @@ import se.llbit.chunky.world.ChunkView;
  * they are not buffered. The buffer contains all visible chunks, plus some
  * outside of the view.
  * 
- * @author Jesper &Ouml;qvist (jesper@llbit.se)
+ * @author Jesper Öqvist (jesper@llbit.se)
  */
 public class RenderBuffer {
 	

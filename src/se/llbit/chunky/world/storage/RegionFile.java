@@ -1,5 +1,3 @@
-package se.llbit.chunky.world.storage;
-
 /*
  ** 2011 January 5
  **
@@ -57,6 +55,7 @@ package se.llbit.chunky.world.storage;
  data is the chunk length - 1.
 
  */
+package se.llbit.chunky.world.storage;
 
 import java.io.*;
 import java.util.ArrayList;

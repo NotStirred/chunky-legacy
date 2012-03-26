@@ -23,6 +23,7 @@ import java.util.zip.CRC32;
 /**
  * Calculate CRC of the written data.
  *
+ * @author Jesper Öqvist (jesper@llbit.se)
  */
 public class CrcOutputStream extends OutputStream {
 	

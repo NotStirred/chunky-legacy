@@ -56,7 +56,7 @@ import se.llbit.util.Tuple;
  * It has a map of all chunks in the world and is responsible for parsing
  * chunks when needed. All rendering is done through the WorldRenderer class.
  * 
- * @author Jesper &Ouml;qvist (jesper@llbit.se)
+ * @author Jesper Öqvist (jesper@llbit.se)
  */
 public class World {
 

@@ -27,7 +27,7 @@ import se.llbit.chunky.main.RenderBuffer;
 import se.llbit.chunky.resources.MiscImages;
 
 /**
- * @author Jesper &Ouml;qvist (jesper@llbit.se)
+ * @author Jesper Öqvist (jesper@llbit.se)
  */
 public class WorldRenderer {
 

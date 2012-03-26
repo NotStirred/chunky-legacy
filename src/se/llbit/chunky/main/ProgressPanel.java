@@ -30,10 +30,9 @@ import javax.swing.JProgressBar;
 import javax.swing.border.TitledBorder;
 
 /**
- * A dialog box which displays a progress bar.
+ * A dialog box that displays a progress bar.
  * 
- * @author Jesper
- *
+ * @author Jesper Öqvist (jesper@llbit.se)
  */
 @SuppressWarnings("serial")
 public class ProgressPanel extends JPanel {

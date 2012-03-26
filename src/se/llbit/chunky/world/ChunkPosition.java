@@ -24,8 +24,7 @@ import java.util.Map;
  * 
  * The filename of a chunk is uniquely defined by it's position.
  * 
- * @author Jesper &Ouml;qvist (jesper@llbit.se)
- *
+ * @author Jesper Öqvist (jesper@llbit.se)
  */
 public final class ChunkPosition {
 	public int x, z;

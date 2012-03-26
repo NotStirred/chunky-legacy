@@ -16,7 +16,6 @@
  */
 package se.llbit.chunky.world;
 
-
 public class NullWorld extends World {
 
 	public NullWorld() {

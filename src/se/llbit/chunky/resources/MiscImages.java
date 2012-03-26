@@ -24,7 +24,7 @@ import se.llbit.resources.ImageLoader;
 /**
  * Miscellaneous images used by Chunky.
  * 
- * @author Jesper &Ouml;qvist (jesper@llbit.se)
+ * @author Jesper Öqvist (jesper@llbit.se)
  */
 public interface MiscImages {
 	BufferedImage face = ImageLoader.instance.get(Messages.getString("MiscImages.0")); //$NON-NLS-1$

@@ -28,8 +28,7 @@ import javax.imageio.ImageIO;
 /**
  * Singleton class that loads images.
  * 
- * @author Jesper &Ouml;qvist (jesper@llbit.se)
- *
+ * @author Jesper Öqvist (jesper@llbit.se)
  */
 public class ImageLoader {
 	

@@ -38,7 +38,7 @@ import se.llbit.chunky.world.World;
  * five standard worlds in the Minecraft save directory and a sixth for loading a
  * world outside the standard save directory. 
  * 
- * @author Jesper &Ouml;qvist (jesper@llbit.se)
+ * @author Jesper Öqvist (jesper@llbit.se)
  */
 @SuppressWarnings("serial")
 public class WorldSelector extends JDialog implements ListSelectionListener {

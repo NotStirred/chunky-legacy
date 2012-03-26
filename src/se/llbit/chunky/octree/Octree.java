@@ -16,7 +16,6 @@
  */
 package se.llbit.chunky.octree;
 
-import java.awt.Color;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -26,10 +25,10 @@ import javax.vecmath.Vector3f;
 import se.llbit.chunky.world.Block;
 
 /**
- * Not thread safe.
+ * Octree. Only thread safe if you finish twiddling with it before
+ * you start tracing rays in it!
  * 
- * @author Jesper &Ouml;qvist (jesper@llbit.se)
- *
+ * @author Jesper Öqvist (jesper@llbit.se)
  */
 public class Octree {
 	
@@ -61,7 +60,7 @@ public class Octree {
 		}
 	}
 	
-	public int levels;
+	private int levels;
 	private OctNode root;
 	private OctNode cache;
 	private int cx = 0;
@@ -84,7 +83,7 @@ public class Octree {
 	 * @param z
 	 * @return
 	 */
-	public void set(int type, int x, int y, int z) {
+	public synchronized void set(int type, int x, int y, int z) {
 		List<OctNode> parents = new ArrayList<OctNode>();
 		OctNode node = root;
 		for (int i = levels-1; i >= 0; --i) {
@@ -129,7 +128,7 @@ public class Octree {
 		
 	}
 	
-	public int get(int x, int y, int z) {
+	public synchronized int get(int x, int y, int z) {
 		if (cache != root && ((x >>> cacheLevel) != cx ||
 				(y >>> cacheLevel) != cy ||
 				(z >>> cacheLevel) != cz))
@@ -152,7 +151,7 @@ public class Octree {
 		return cache.type;
 	}
 	
-	private void flushCache() {
+	private synchronized void flushCache() {
 		cache = root;
 		cacheLevel = levels-1;
 		cx = 0;

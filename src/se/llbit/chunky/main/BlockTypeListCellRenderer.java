@@ -31,7 +31,6 @@ import se.llbit.chunky.world.Block;
  * Renderer for cells in a block type list.
  * 
  * @author Jesper Öqvist (jesper@llbit.se)
- *
  */
 public class BlockTypeListCellRenderer extends JLabel implements ListCellRenderer {
 	

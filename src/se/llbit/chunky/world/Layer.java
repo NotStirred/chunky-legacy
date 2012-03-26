@@ -32,8 +32,7 @@ import se.llbit.util.ImageTools;
  * A chunk typically stores three layers;
  * current layer, cave layer and surface layer.
  * 
- * @author Jesper
- *
+ * @author Jesper Öqvist (jesper@llbit.se)
  */
 public class Layer {
 

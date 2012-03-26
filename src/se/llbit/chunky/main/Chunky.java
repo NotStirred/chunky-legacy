@@ -58,7 +58,7 @@ import se.llbit.chunky.world.WorldRenderer;
 /**
  * This class is a bit messy and should be split into a monitor/viewer/controller.
  * 
- * @author Jesper &Ouml;qvist (jesper@llbit.se)
+ * @author Jesper Öqvist (jesper@llbit.se)
  */
 @SuppressWarnings("serial")
 public class Chunky extends Canvas {
