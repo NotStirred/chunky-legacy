@@ -32,7 +32,8 @@ import javax.swing.event.ChangeListener;
 public class Chunk3DView extends JDialog {
     
     private Canvas3D canvas;
-    private JSlider slider;
+    private JSlider yawSlider;
+    private JSlider zoomSlider;
 
     public Chunk3DView(Chunky chunky, List<byte[]> blockData) {
         super(chunky.frame);
@@ -41,10 +42,14 @@ public class Chunk3DView extends JDialog {
         getContentPane().add(panel);
         
         canvas = new Canvas3D();
-        panel.add(canvas, BorderLayout.CENTER);
+        panel.add(canvas, BorderLayout.NORTH);
         
-        slider = new JSlider(0, 100);
-        panel.add(slider, BorderLayout.SOUTH);
+        yawSlider = new JSlider(0, 100);
+        panel.add(yawSlider, BorderLayout.CENTER);
+        
+        zoomSlider = new JSlider(100, 300);
+        zoomSlider.setValue(300);
+        panel.add(zoomSlider, BorderLayout.SOUTH);
         
         setDefaultCloseOperation(javax.swing.WindowConstants.DISPOSE_ON_CLOSE);
         setModalityType(Dialog.ModalityType.MODELESS);
@@ -60,13 +65,21 @@ public class Chunk3DView extends JDialog {
         final RenderBoss renderBoss = new RenderBoss(canvas, blockData);
         renderBoss.start();
         
-        slider.addChangeListener(new ChangeListener() {
+        yawSlider.addChangeListener(new ChangeListener() {
 			@Override
 			public void stateChanged(ChangeEvent e) {
 				JSlider source = (JSlider) e.getSource();
-				renderBoss.setValue(source.getValue());
+				renderBoss.setYaw(source.getValue());
 			}
 		});
+        
+        zoomSlider.addChangeListener(new ChangeListener() {
+            @Override
+            public void stateChanged(ChangeEvent e) {
+                JSlider source = (JSlider) e.getSource();
+                renderBoss.setZoom(source.getValue());
+            }
+        });
         
         addWindowListener(new WindowListener() {
             @Override

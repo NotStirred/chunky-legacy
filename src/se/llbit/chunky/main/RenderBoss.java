@@ -80,16 +80,25 @@ public class RenderBoss extends Thread {
 	}
 	
 	private boolean refresh = true;
-	private int value = 50;
+	private int yaw = 50;
+	private int zoom = 300;
 	
-	public synchronized void setValue(int i) {
-		if (value == i)
+	public synchronized void setYaw(int i) {
+		if (yaw == i)
 			return;
-		value = i;
+		yaw = i;
 		refresh = true;
 		notifyAll();
 	}
 	
+	public synchronized void setZoom(int i) {
+        if (zoom == i)
+            return;
+        zoom = i;
+        refresh = true;
+        notifyAll();
+    }
+    
 	private synchronized void waitValueUpdate() throws InterruptedException {
 		while (!refresh)
 			wait();
@@ -169,7 +178,7 @@ public class RenderBoss extends Thread {
     	int canvasHeight= canvas.getHeight();
     	
         Matrix3f worldTransform = new Matrix3f();
-        worldTransform.rotY((float) (- (Math.PI / 50) * value));
+        worldTransform.rotY((float) (- (Math.PI / 50) * yaw));
         Matrix3f tmp = new Matrix3f();
         tmp.rotZ(-.5f);
         worldTransform.mul(tmp);
@@ -180,7 +189,7 @@ public class RenderBoss extends Thread {
         Vector3f light = new Vector3f(new float[] { .4f, -1, .4f });
         light.normalize();
         
-        Vector3f o = new Vector3f(new float[] { 0, 300, 0 });
+        Vector3f o = new Vector3f(new float[] { 0, zoom, 0 });
         worldTransform.transform(o);
         for (int x = 0; x < width[workerId]; ++x) {
             for (int y = 0; y < height[workerId]; ++y) {
