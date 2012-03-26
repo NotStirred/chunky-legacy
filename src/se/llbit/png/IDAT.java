@@ -34,10 +34,15 @@ public class IDAT extends PngChunk {
 			out = new DeflaterOutputStream(bos);
 		}
 		
+		public void finishChunk() {
+		    compressedData = bos.toByteArray();
+		}
+		
 		@Override
 		public void close() throws IOException {
-			out.finish();
-			compressedData = bos.toByteArray();
+		    out.finish();
+		    compressedData = bos.toByteArray();
+		    out.close();
 		}
 
 		@Override
@@ -61,9 +66,7 @@ public class IDAT extends PngChunk {
 		}
 
 		public void reset() throws IOException {
-			out.close();
-			bos = new ByteArrayOutputStream();
-			out = new DeflaterOutputStream(bos);
+			bos.reset();
 		}
 
 	}
