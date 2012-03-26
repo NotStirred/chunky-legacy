@@ -722,17 +722,19 @@ public class World {
 			for (int x = x0; x <= x1; ++x) {
 				for (int line = 0; line < 16; ++line) {
 					progress.setValue((x-x0)*16 + line);
-					if (pixels >= PIXELS_PER_IDAT_CHUNK) {
-                        pixels = 0;
-                        idatOut.finishChunk();
-                        pngWriter.writeChunk(idat);
-                        idatOut.reset();
-                    }
 					idatOut.write(IDAT.FILTER_TYPE_NONE);
 					
 					for (int z = z1; z >= z0; --z) {
 					    if (progress.isInterrupted())
 					        break render_loop;
+					    
+					    
+					    if (pixels >= PIXELS_PER_IDAT_CHUNK) {
+	                        pixels = 0;
+	                        idatOut.finishChunk();
+	                        pngWriter.writeChunk(idat);
+	                        idatOut.reset();
+	                    }
 					    
 						Chunk chunk = getChunk(ChunkPosition.get(x, z));
 						chunk.writePngLine(line, idatOut);
