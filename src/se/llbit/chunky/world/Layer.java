@@ -20,7 +20,6 @@ import java.awt.Color;
 import java.awt.Graphics;
 import java.io.IOException;
 import java.io.OutputStream;
-import java.nio.Buffer;
 
 import se.llbit.chunky.main.RenderBuffer;
 import se.llbit.chunky.quadtree.Quadtree;

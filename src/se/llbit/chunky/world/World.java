@@ -67,7 +67,7 @@ public class World {
 	
 	private HashMap<ChunkPosition, Chunk> chunkMap = new HashMap<ChunkPosition, Chunk>();
 	private Queue<Chunk> parseQueue = new LinkedList<Chunk>();
-    private Queue<Chunk> topo = new LinkedList<Chunk>();
+    private Queue<Chunk> topoQueue = new LinkedList<Chunk>();
     
 	private int currentLayer = DEFAULT_LAYER;
 	private File worldDirectory = null;
@@ -374,7 +374,7 @@ public class World {
     	
     	chunkMap.clear();
 		parseQueue.clear();
-		topo.clear();
+		topoQueue.clear();
 	}
 	
 	/**
@@ -556,14 +556,14 @@ public class World {
         return minimap;
     }
 
-	public synchronized void parsed(Chunk chunk) {
+	public synchronized void doneParsing(Chunk chunk) {
 		ChunkPosition position = chunk.getPosition();
 		
 		if (!chunk.haveTopography()) {
 			
 			chunk.setNeighbor(0);
 			if (chunk.allNeighborsParsed())
-				topo.add(chunk);
+				topoQueue.add(chunk);
 			
 			setNeighbor(1, chunkMap.get(ChunkPosition.get(position.x-1, position.z-1)));
 			setNeighbor(2, chunkMap.get(ChunkPosition.get(position.x-1, position.z  )));
@@ -576,7 +576,7 @@ public class World {
 		}
 		
 		fireChunkUpdated(position);
-		notifyAll();
+		notifyAll();// notify chunk refresh waiters
 	}
 	
 	private synchronized void setNeighbor(int i, Chunk neighbor) {
@@ -584,20 +584,21 @@ public class World {
 			
 			neighbor.setNeighbor(i);
 			if (neighbor.allNeighborsParsed())
-				topo.add(neighbor);
+				topoQueue.add(neighbor);
 		}
 	}
 
 	public synchronized Chunk getNextFromTopoQueue()
 			throws InterruptedException {
-		while (topo.isEmpty())
+		while (topoQueue.isEmpty())
 			wait();
 	
-		return topo.poll();
+		return topoQueue.poll();
 	}
 
 	public synchronized void doneTopo(ChunkPosition position) {
 		fireChunkUpdated(position);
+		notifyAll();// notify chunk refresh waiters
 	}
 
 	public synchronized void finalizeChunkDiscovery() {
@@ -652,12 +653,17 @@ public class World {
         return spawnX;
     }
 
-	public synchronized void renderPng(File targetFile, ProgressPanel progress) {
+	public synchronized void renderPng(File targetFile, ProgressPanel progress) throws InterruptedException {
+	    
+	    Set<RegionPosition> needRefresh = new HashSet<RegionPosition>();
+	    
 		int x0 = Integer.MAX_VALUE;// bottom chunk
 		int x1 = Integer.MIN_VALUE;// top chunk
 		int z0 = Integer.MAX_VALUE;// right chunk
 		int z1 = Integer.MIN_VALUE;// left chunk
-		for (ChunkPosition pos : chunkMap.keySet()) {
+		for (Map.Entry<ChunkPosition, Chunk> entry : chunkMap.entrySet()) {
+		    ChunkPosition pos = entry.getKey();
+		    
 			if (pos.x < x0)
 				x0 = pos.x;
 			if (pos.x > x1)
@@ -666,10 +672,41 @@ public class World {
 				z0 = pos.z;
 			if (pos.z > z1)
 				z1 = pos.z;
+			
+			if (!entry.getValue().haveTopography()) {
+			    needRefresh.add(pos.regionPosition());
+			}
 		}
 		int width = (z1-z0+1) * 16;
 		int height = (x1-x0+1) * 16;
 		
+		int numRefresh = 0;
+		for (RegionPosition region : needRefresh) {
+		    for (int x = 0; x < 32; ++x) {
+		        for (int z = 0; z < 32; ++z) {
+		            ChunkPosition pos = ChunkPosition.get(region.x * 32 + x, region.z * 32 + z);
+		            Chunk chunk = chunkMap.get(pos);
+		            if (chunk != null && !chunk.haveTopography()) {
+		                parseQueue.add(chunk);
+		                numRefresh++;
+		            }
+		        }
+		    }
+		}
+		
+		progress.setJob("Refreshing Chunks", numRefresh);
+		notifyAll();
+		
+		while (!parseQueue.isEmpty() || !topoQueue.isEmpty()) {
+		    if (progress.isInterrupted()) {
+		        parseQueue.clear();
+		        topoQueue.clear();
+		        return;
+		    }
+		    progress.setValue(numRefresh - parseQueue.size());
+		    wait();
+		}
+		progress.finishJob();
 		progress.setJob("Rendering PNG", height);
 		
 		try {
@@ -686,6 +723,10 @@ public class World {
 					progress.setValue((x-x0)*16 + line);
 					idatOut.write(IDAT.FILTER_TYPE_NONE);
 					for (int z = z1; z >= z0; --z) {
+					    if (progress.isInterrupted()) {
+					        pngWriter.close();
+			                return;
+			            }
 //						if (chunks == CHUNKS_PER_IDAT) {
 //							chunks = 0;
 //							idatOut.close();

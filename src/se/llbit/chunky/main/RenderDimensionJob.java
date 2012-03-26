@@ -28,6 +28,7 @@ public class RenderDimensionJob extends Thread {
 
 	public RenderDimensionJob(World world, File file,
 			ProgressPanel progress) {
+	    super("Render Dimension Job");
 		
 		this.world = world;
 		this.targetFile = file;
@@ -35,7 +36,12 @@ public class RenderDimensionJob extends Thread {
 	}
 
 	public void run() {
-		world.renderPng(targetFile, progress);
+		try {
+            world.renderPng(targetFile, progress);
+        } catch (InterruptedException e) {
+            // TODO Auto-generated catch block
+            e.printStackTrace();
+        }
 	}
 
 }
