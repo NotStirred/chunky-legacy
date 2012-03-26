@@ -391,4 +391,10 @@ public enum Block {
 	public String toString() {
 		return getBlockName();
 	}
+
+    public int getColor(float u, float v) {
+        return texture.getRGB(
+                Math.min(texture.getWidth()-1, (int) (u * texture.getWidth())),
+                Math.min(texture.getHeight()-1, (int) (v * texture.getHeight())));
+    }
 }

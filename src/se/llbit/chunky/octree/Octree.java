@@ -212,8 +212,13 @@ public class Octree {
         	}
         	
         	if (block.isSolid()) {
-	        	block.getAvgColor().getComponents(color);
-	        	color[3] = Math.min(1.f, color[3] * dist);
+        	    float u = o.x - x;
+        	    float v = o.z - z;
+        	    int rgb = block.getColor(u, v);
+        	    color[3] = 1.f;
+        	    color[0] = (0xFF & (rgb >> 16)) / 255.f;
+        	    color[1] = (0xFF & (rgb >> 8)) / 255.f;
+        	    color[2] = (0xFF & rgb) / 255.f;
 	        	Vector3f cv = new Vector3f(color);
 	        	cv.scale(light.dot(n));
 	        	cv.clamp(0, 1.f);
@@ -221,10 +226,10 @@ public class Octree {
 	        	color[1] = cv.y;
 	        	color[2] = cv.z;
 	        	
-	    		out[3] = mix[3] + color[3] * (1-mix[3]);
-	    		out[0] = ( mix[0] * mix[3] + color[0] * color[3] * (1-mix[3]) ) / out[3];
-	    		out[1] = ( mix[1] * mix[3] + color[1] * color[3] * (1-mix[3]) ) / out[3];
-	    		out[2] = ( mix[2] * mix[3] + color[2] * color[3] * (1-mix[3]) ) / out[3];
+	    		out[3] = 1;
+	    		out[0] = mix[0] * mix[3] + color[0] * (1-mix[3]);
+	    		out[1] = mix[1] * mix[3] + color[1] * (1-mix[3]);
+	    		out[2] = mix[2] * mix[3] + color[2] * (1-mix[3]);
 	    		
 	    		return out;
         	} else {
