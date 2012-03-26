@@ -18,6 +18,7 @@ package se.llbit.chunky.world;
 
 import java.awt.Color;
 import java.awt.Graphics;
+import java.io.File;
 
 import se.llbit.chunky.main.RenderBuffer;
 
@@ -37,7 +38,15 @@ public class NullChunk extends Chunk {
 		layer = Layer.corruptLayer;
 	}
 	
-	private NullChunk(ChunkPosition pos) {
+	@Override
+    public synchronized byte[] getBlockData(File dataDirectory) {
+	    byte[] blockData = new byte[X_MAX * Y_MAX * Z_MAX];
+	    for (int i = 0; i < X_MAX * Y_MAX * Z_MAX; ++i)
+	        blockData[i] = 0;
+	    return blockData;
+    }
+
+    private NullChunk(ChunkPosition pos) {
 		super(pos);
 	}
 	
