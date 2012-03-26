@@ -63,7 +63,7 @@ public class World {
     public static final int[] OTHER_DIMENSIONS = new int[] {-1, 1};
 	private static final int DEFAULT_LAYER = 63;
 	public static final int SEA_LEVEL = 64;
-	private static final int CHUNKS_PER_IDAT = 1000;
+	private static final int PIXELS_PER_IDAT_CHUNK = 10000;
 	
 	private HashMap<ChunkPosition, Chunk> chunkMap = new HashMap<ChunkPosition, Chunk>();
 	private Queue<Chunk> parseQueue = new LinkedList<Chunk>();
@@ -716,32 +716,35 @@ public class World {
 			IDAT idat = new IDAT();
 			IDATOutputStream idatOut = idat.getIDATOutputStream();
 			
-			int chunks = 0;
+			int pixels = 0;
 			
+			render_loop:
 			for (int x = x0; x <= x1; ++x) {
 				for (int line = 0; line < 16; ++line) {
 					progress.setValue((x-x0)*16 + line);
 					idatOut.write(IDAT.FILTER_TYPE_NONE);
+					
 					for (int z = z1; z >= z0; --z) {
-					    if (progress.isInterrupted()) {
-					        pngWriter.close();
-			                return;
-			            }
-//						if (chunks == CHUNKS_PER_IDAT) {
-//							chunks = 0;
-//							idatOut.close();
-//							pngWriter.writeChunk(idat);
-//							idatOut.reset();
-//						}
+					    if (progress.isInterrupted())
+					        break render_loop;
+					    
+						/*if (pixels >= PIXELS_PER_IDAT_CHUNK) {
+							pixels = 0;
+							idatOut.close();
+							pngWriter.writeChunk(idat);
+							idat = new IDAT();
+				            idatOut = idat.getIDATOutputStream();
+						}*/
 						
 						Chunk chunk = getChunk(ChunkPosition.get(x, z));
 						chunk.writePngLine(line, idatOut);
-						chunks++;
+						
+						pixels += 1;
 					}
 				}
 			}
 			
-			if (chunks > 0) {
+			if (pixels > 0) {
 				idatOut.close();
 				pngWriter.writeChunk(idat);
 			}
