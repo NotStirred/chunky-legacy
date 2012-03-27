@@ -22,8 +22,12 @@ import java.awt.image.BufferedImage;
 import se.llbit.resources.ImageLoader;
 import se.llbit.util.ImageTools;
 
+/**
+ * @author Jesper Öqvist <jesper.oqvist@cs.lth.se>
+ */
+@SuppressWarnings("javadoc")
 public enum Block {
-	AIR				(0x00, "Air", "air", false),
+	AIR				(0x00, "Air", "air", 1.000293f),
 	STONE			(0x01, "Stone", "stone", true),
 	GRASS			(0x02, "Grass", "grass", true),
 	DIRT			(0x03, "Dirt", "dirt", true),
@@ -281,6 +285,7 @@ public enum Block {
 	UNKNOWN0xFF		(0xFF, "Unknown Block 0xFF", "unknown", false);
 
 	public int id;
+	public float refractionIndex;
 	private final String name;
 	private final boolean solid;
 	private final BufferedImage texture;
@@ -290,14 +295,23 @@ public enum Block {
 	private final Color avgTopColor;
 	private final int avgTopRGB;
 
+	Block(int id, String name, String textureName, float refractionIndex) {
+		this(id, name, textureName, textureName, false, refractionIndex);
+	}
+	
 	Block(int id, String name, String textureName, boolean solid) {
 		this(id, name, textureName, textureName, solid);
 	}
 
 	Block(int id, String name, String textureName, String topTextureName, boolean solid) {
+		this(id, name, textureName, topTextureName, solid, 1.333f);
+	}
+	
+	Block(int id, String name, String textureName, String topTextureName, boolean solid, float refractionIndex) {
 		this.id = id;
 		this.name = name;
 		this.solid = solid;
+		this.refractionIndex = refractionIndex;
 		
 		this.texture = ImageLoader.instance.get("tiles/"+textureName+".png");
 		this.topTexture = ImageLoader.instance.get("tiles/"+topTextureName+".png");

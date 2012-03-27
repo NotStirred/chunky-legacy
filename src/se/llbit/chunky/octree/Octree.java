@@ -23,6 +23,7 @@ import javax.vecmath.Matrix3f;
 import javax.vecmath.Vector3f;
 
 import se.llbit.chunky.world.Block;
+import se.llbit.chunky.world.BlockType;
 
 /**
  * Octree. Only thread safe if you finish twiddling with it before
@@ -214,6 +215,8 @@ public class Octree {
         	
         	if (prev != 0) {
 	        	Block.values()[prev].getAvgColor().getComponents(color);
+	        	if (BlockType.water.contains(prev))
+	        		color[3] = 0.25f;
 	        	color[3] = Math.min(1.f, color[3] * dist);
 	        	
 	    		out[3] = mix[3] + color[3] * (1-mix[3]);
@@ -252,6 +255,20 @@ public class Octree {
         		dist = 0;
         	}
         }
+        
+        if (prev != node.type) {
+			
+			// air-water refraction
+			float n1 = Block.values()[prev].refractionIndex;
+			float n2 = Block.values()[node.type].refractionIndex;
+			float n1n2 = n1 / n2;
+			Vector3f minusd = new Vector3f(-d.x, -d.y, -d.z);
+			float t1 = n.dot(minusd);
+			float t2 = (float) Math.sqrt(1 - n1n2*n1n2 * (1 - t1*t1));
+			d.x = n1n2*d.x - (n1n2*t1 - t2)*n.x;
+			d.y = n1n2*d.y - (n1n2*t1 - t2)*n.y;
+			d.z = n1n2*d.z - (n1n2*t1 - t2)*n.z;
+		}
         
         int nx = x >>> level;
         int ny = y >>> level;
@@ -307,6 +324,7 @@ public class Octree {
                 n.z = 1;
             }
         }
+        // add small offset to avoid recursion to the same voxel
         tNear += 0.0001f;
         o.x = o.x + d.x * tNear;
         o.y = o.y + d.y * tNear;
