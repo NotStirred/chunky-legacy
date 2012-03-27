@@ -68,6 +68,10 @@ public class Octree {
 	private int cz = 0;
 	private int cacheLevel;
 	
+	/**
+	 * Create a new Octree. The maximum voxel dimensions of the Octree are 2^levels.
+	 * @param levels The number of levels in the Octree.
+	 */
 	public Octree(int levels) {
 		this.levels = levels;
 		root = new OctNode(0);
@@ -75,13 +79,12 @@ public class Octree {
 	}
 	
 	/**
-	 * Set the voxel at the given coordinates to a specific type.
+	 * Set the voxel type at the given coordinates.
 	 * 
-	 * @param newType
+	 * @param type The new voxel type to be set
 	 * @param x
 	 * @param y
 	 * @param z
-	 * @return
 	 */
 	public synchronized void set(int type, int x, int y, int z) {
 		List<OctNode> parents = new ArrayList<OctNode>();
@@ -128,6 +131,12 @@ public class Octree {
 		
 	}
 	
+	/**
+	 * @param x
+	 * @param y
+	 * @param z
+	 * @return The voxel type at the given coordinates
+	 */
 	public synchronized int get(int x, int y, int z) {
 		if (cache != root && ((x >>> cacheLevel) != cx ||
 				(y >>> cacheLevel) != cy ||
@@ -162,10 +171,17 @@ public class Octree {
 	private static final float epsilon = 0.000005f;
 	
 	/**
+	 * Trace a ray in the Octree.
 	 * 
 	 * @param d direction of the ray
 	 * @param o origin of the ray
-	 * @return
+	 * @param n normal of the previous reflection/refraction
+	 * @param worldTransform world-space coordinate transform of the Octree
+	 * @param light light direction
+	 * @param mix current color mix for the ray
+	 * @param prev previous voxel type
+	 * @param dist distance the ray has travelled in the current medium
+	 * @return final color of the ray
 	 */
     public float[] trace(Vector3f d, Vector3f o, Vector3f n,
     		Matrix3f worldTransform, Vector3f light, float[] mix,
