@@ -29,7 +29,7 @@ public class Canvas3D extends Canvas {
 
     public Canvas3D() {
         setBackground(Color.white);
-        setPreferredSize(new Dimension(600, 600));
+        setPreferredSize(new Dimension(400, 400));
         setMinimumSize(new Dimension(100, 100));
         setIgnoreRepaint(true);
     }

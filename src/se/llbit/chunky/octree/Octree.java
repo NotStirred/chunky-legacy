@@ -22,6 +22,7 @@ import java.util.List;
 import javax.vecmath.Matrix3f;
 import javax.vecmath.Vector3f;
 
+import se.llbit.chunky.quadtree.test.TestQuadtree;
 import se.llbit.chunky.world.Block;
 import se.llbit.chunky.world.BlockType;
 
@@ -254,21 +255,251 @@ public class Octree {
         	} else {
         		dist = 0;
         	}
+        	
+        	// refraction
+            float n1 = Block.values()[prev].refractionIndex;
+            float n2 = Block.values()[node.type].refractionIndex;
+            float n1n2 = n1 / n2;
+            Vector3f minusd = new Vector3f(-d.x, -d.y, -d.z);
+            float t1 = n.dot(minusd);
+            float t2 = (float) Math.sqrt(1 - n1n2*n1n2 * (1 - t1*t1));
+            d.x = n1n2*d.x - (n1n2*t1 - t2)*n.x;
+            d.y = n1n2*d.y - (n1n2*t1 - t2)*n.y;
+            d.z = n1n2*d.z - (n1n2*t1 - t2)*n.z;
+        }
+        
+        int nx = x >>> level;
+        int ny = y >>> level;
+        int nz = z >>> level;
+        
+        float tNear = Float.POSITIVE_INFINITY;
+        float t1, t2;
+        if (d.x != 0) {
+            t1 = ((nx<<level) - o.x) / d.x;
+            t2 = (((nx+1)<<level) - o.x) / d.x;
+            if (t1 > epsilon && t1 < tNear) {
+                tNear = t1;
+                n.x = -1;
+                n.y = 0;
+                n.z = 0;
+            }
+            if (t2 > epsilon && t2 < tNear) {
+                tNear = t2;
+                n.x = 1;
+                n.y = 0;
+                n.z = 0;
+            }
+        }
+        if (d.y != 0) {
+            t1 = ((ny<<level) - o.y) / d.y;
+            t2 = (((ny+1)<<level) - o.y) / d.y;
+            if (t1 > epsilon && t1 < tNear) {
+                tNear = t1;
+                n.x = 0;
+                n.y = -1;
+                n.z = 0;
+            }
+            if (t2 > epsilon && t2 < tNear) {
+                tNear = t2;
+                n.x = 0;
+                n.y = 1;
+                n.z = 0;
+            }
+        }
+        if (d.z != 0) {
+            t1 = ((nz<<level) - o.z) / d.z;
+            t2 = (((nz+1)<<level) - o.z) / d.z;
+            if (t1 > epsilon && t1 < tNear) {
+                tNear = t1;
+                n.x = 0;
+                n.y = 0;
+                n.z = -1;
+            }
+            if (t2 > epsilon && t2 < tNear) {
+                tNear = t2;
+                n.x = 0;
+                n.y = 0;
+                n.z = 1;
+            }
+        }
+        // add small offset to avoid recursion to the same octree node!
+        tNear += 0.0001f;
+        o.x = o.x + d.x * tNear;
+        o.y = o.y + d.y * tNear;
+        o.z = o.z + d.z * tNear;
+        return trace(d, o, n, worldTransform, light, mix, node.type, dist + tNear);
+    }
+    
+    /**
+     * Test whether the ray intersects any voxel before exiting the world Octree.
+     * @param d ray direction
+     * @param o ray origin
+     * @return <code>true</code> if the ray intersects a voxel
+     */
+    public boolean intersectionTest(Vector3f d, Vector3f o) {
+
+        int x = (int) Math.floor(o.x);
+        int y = (int) Math.floor(o.y);
+        int z = (int) Math.floor(o.z);
+        
+        if (Math.abs(x) >= (1<<levels-1)
+                || Math.abs(y) >= (1<<levels-1)
+                || Math.abs(z) >= (1<<levels-1) )
+            return false;// outside of octree!
+        
+        OctNode node = root;
+        int level = levels-1;
+        for (int i = level; node.type == -1 && i >= 0; --i) {
+            level = i;
+            int xbit = 0x01 & (x >> level);
+            int ybit = 0x01 & (y >> level);
+            int zbit = 0x01 & (z >> level);
+            node = node.children[(xbit<<2) | (ybit<<1) | zbit];
+        }
+        
+        if (node.type != 0)
+            return true;
+        
+        int nx = x >>> level;
+        int ny = y >>> level;
+        int nz = z >>> level;
+        
+        float tNear = Float.POSITIVE_INFINITY;
+        float t1, t2;
+        if (d.x != 0) {
+            t1 = ((nx<<level) - o.x) / d.x;
+            t2 = (((nx+1)<<level) - o.x) / d.x;
+            if (t1 > epsilon && t1 < tNear)
+                tNear = t1;
+            if (t2 > epsilon && t2 < tNear)
+                tNear = t2;
+        }
+        if (d.y != 0) {
+            t1 = ((ny<<level) - o.y) / d.y;
+            t2 = (((ny+1)<<level) - o.y) / d.y;
+            if (t1 > epsilon && t1 < tNear)
+                tNear = t1;
+            if (t2 > epsilon && t2 < tNear)
+                tNear = t2;
+        }
+        if (d.z != 0) {
+            t1 = ((nz<<level) - o.z) / d.z;
+            t2 = (((nz+1)<<level) - o.z) / d.z;
+            if (t1 > epsilon && t1 < tNear)
+                tNear = t1;
+            if (t2 > epsilon && t2 < tNear)
+                tNear = t2;
+        }
+        // add small offset to avoid recursion to the same octree node!
+        tNear += 0.0001f;
+        o.x = o.x + d.x * tNear;
+        o.y = o.y + d.y * tNear;
+        o.z = o.z + d.z * tNear;
+        return intersectionTest(d, o);
+    }
+    
+    /**
+     * Whitted ray tracing.
+     * @param d ray direction
+     * @param o origin (previous hit location)
+     * @param n previous hit normal
+     * @param light light position
+     * @param mix color mix
+     * @param prev previous voxel type
+     * @param dist distance in previous voxel type
+     * @return
+     */
+    public float[] trace2(Vector3f d, Vector3f o, Vector3f n,
+            Vector3f light, float[] mix, int prev, float dist) {
+
+        int x = (int) Math.floor(o.x);
+        int y = (int) Math.floor(o.y);
+        int z = (int) Math.floor(o.z);
+        
+        if (Math.abs(x) >= (1<<levels-1)
+                || Math.abs(y) >= (1<<levels-1)
+                || Math.abs(z) >= (1<<levels-1) )
+            return mix;// outside of octree!
+        
+        OctNode node = root;
+        int level = levels-1;
+        for (int i = level; node.type == -1 && i >= 0; --i) {
+            level = i;
+            int xbit = 0x01 & (x >> level);
+            int ybit = 0x01 & (y >> level);
+            int zbit = 0x01 & (z >> level);
+            node = node.children[(xbit<<2) | (ybit<<1) | zbit];
         }
         
         if (prev != node.type) {
-			
-			// air-water refraction
-			float n1 = Block.values()[prev].refractionIndex;
-			float n2 = Block.values()[node.type].refractionIndex;
-			float n1n2 = n1 / n2;
-			Vector3f minusd = new Vector3f(-d.x, -d.y, -d.z);
-			float t1 = n.dot(minusd);
-			float t2 = (float) Math.sqrt(1 - n1n2*n1n2 * (1 - t1*t1));
-			d.x = n1n2*d.x - (n1n2*t1 - t2)*n.x;
-			d.y = n1n2*d.y - (n1n2*t1 - t2)*n.y;
-			d.z = n1n2*d.z - (n1n2*t1 - t2)*n.z;
-		}
+            
+            Block block = Block.values()[node.type];
+            float[] color = new float[4];
+            float[] out = new float[4];
+            
+            if (prev != 0) {
+                Block.values()[prev].getAvgColor().getComponents(color);
+                if (BlockType.water.contains(prev))
+                    color[3] = 0.25f;
+                color[3] = Math.min(1.f, color[3] * dist);
+                
+                out[3] = mix[3] + color[3] * (1-mix[3]);
+                out[0] = ( mix[0] * mix[3] + color[0] * color[3] * (1-mix[3]) ) / out[3];
+                out[1] = ( mix[1] * mix[3] + color[1] * color[3] * (1-mix[3]) ) / out[3];
+                out[2] = ( mix[2] * mix[3] + color[2] * color[3] * (1-mix[3]) ) / out[3];
+                
+                if (out[3] >= 1 - epsilon)
+                    return out;
+                
+                System.arraycopy(out, 0, mix, 0, 4);
+            }
+            
+            if (block.isSolid()) {
+                float u = o.x - x;
+                float v = o.z - z;
+                int rgb = block.getColor(u, v);
+                color[0] = (0xFF & (rgb >> 16)) / 255.f;
+                color[1] = (0xFF & (rgb >> 8)) / 255.f;
+                color[2] = (0xFF & rgb) / 255.f;
+                color[3] = 0.f;
+                
+                Vector3f lightDir = new Vector3f(light);
+                lightDir.sub(o);
+                lightDir.normalize();
+                
+                Vector3f start = new Vector3f(lightDir);
+                start.scaleAdd(0.01f, o);
+                
+                // get direct light
+                if (!intersectionTest(lightDir, start)) {
+                    lightDir.scale(-1);
+                    color[3] = lightDir.dot(n);
+                }
+                
+                color[3] += 0.1f;
+                color[3] = Math.min(1.f, color[3]);
+                
+                out[3] = mix[3] + color[3] * (1-mix[3]);
+                out[0] = ( mix[0] * mix[3] + color[0] * color[3] * (1-mix[3]) ) / out[3];
+                out[1] = ( mix[1] * mix[3] + color[1] * color[3] * (1-mix[3]) ) / out[3];
+                out[2] = ( mix[2] * mix[3] + color[2] * color[3] * (1-mix[3]) ) / out[3];
+                
+                return out;
+            } else {
+                dist = 0;
+            }
+            
+            // refraction
+            float n1 = Block.values()[prev].refractionIndex;
+            float n2 = Block.values()[node.type].refractionIndex;
+            float n1n2 = n1 / n2;
+            Vector3f minusd = new Vector3f(-d.x, -d.y, -d.z);
+            float t1 = n.dot(minusd);
+            float t2 = (float) Math.sqrt(1 - n1n2*n1n2 * (1 - t1*t1));
+            d.x = n1n2*d.x - (n1n2*t1 - t2)*n.x;
+            d.y = n1n2*d.y - (n1n2*t1 - t2)*n.y;
+            d.z = n1n2*d.z - (n1n2*t1 - t2)*n.z;
+        }
         
         int nx = x >>> level;
         int ny = y >>> level;
@@ -329,7 +560,7 @@ public class Octree {
         o.x = o.x + d.x * tNear;
         o.y = o.y + d.y * tNear;
         o.z = o.z + d.z * tNear;
-        return trace(d, o, n, worldTransform, light, mix, node.type, dist + tNear);
+        return trace2(d, o, n, light, mix, node.type, dist + tNear);
     }
 
 }

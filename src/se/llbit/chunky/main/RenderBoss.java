@@ -81,6 +81,7 @@ public class RenderBoss extends Thread {
 	
 	private boolean refresh = true;
 	private int yaw = 50;
+	private int pitch = 50;
 	private int zoom = 300;
 	
 	public synchronized void setYaw(int i) {
@@ -91,6 +92,14 @@ public class RenderBoss extends Thread {
 		notifyAll();
 	}
 	
+	public synchronized void setPitch(int i) {
+        if (pitch == i)
+            return;
+        pitch = i;
+        refresh = true;
+        notifyAll();
+    }
+    
 	public synchronized void setZoom(int i) {
         if (zoom == i)
             return;
@@ -180,14 +189,13 @@ public class RenderBoss extends Thread {
         Matrix3f worldTransform = new Matrix3f();
         worldTransform.rotY((float) (- (Math.PI / 50) * yaw));
         Matrix3f tmp = new Matrix3f();
-        tmp.rotZ(-.5f);
+        tmp.rotZ((float) (- (Math.PI / 50) * pitch));
         worldTransform.mul(tmp);
         Matrix3f cameraTransform = new Matrix3f(worldTransform);
         tmp.rotZ(-0.2f);
         cameraTransform.mul(tmp);
         
-        Vector3f light = new Vector3f(new float[] { .4f, -1, .4f });
-        light.normalize();
+        Vector3f light = new Vector3f(new float[] { 60000, 10000, 400 });
         
         Vector3f o = new Vector3f(new float[] { 0, zoom, 0 });
         worldTransform.transform(o);
@@ -201,9 +209,15 @@ public class RenderBoss extends Thread {
                 d.normalize();
                 cameraTransform.transform(d);
                 
-                float[] c = octree.trace(d, new Vector3f(o), new Vector3f(),
-                		worldTransform, light, new float[] { 1, 1, 1, 0 },
+                float[] c = octree.trace2(d, new Vector3f(o), new Vector3f(),
+                		light, new float[] { 0, 0, 0, 0.2f },
                 		0, 0);
+                c[0] = Math.min(1.f, c[0]);
+                c[0] = Math.max(0.f, c[0]);
+                c[1] = Math.min(1.f, c[1]);
+                c[1] = Math.max(0.f, c[1]);
+                c[2] = Math.min(1.f, c[2]);
+                c[2] = Math.max(0.f, c[2]);
                 buffer.setRGB(x, y, new Color(c[0], c[1], c[2]).getRGB());
             }
         }

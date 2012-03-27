@@ -46,7 +46,10 @@ public class Chunk3DView extends JDialog {
 
         JPanel controls = new JPanel(new BorderLayout());
         yawSlider = new JSlider(0, 100);
-        controls.add(yawSlider, BorderLayout.CENTER);
+        controls.add(yawSlider, BorderLayout.NORTH);
+        
+        JSlider pitchSlider = new JSlider(0, 100);
+        controls.add(pitchSlider, BorderLayout.CENTER);
         
         zoomSlider = new JSlider(100, 300);
         zoomSlider.setValue(300);
@@ -75,6 +78,14 @@ public class Chunk3DView extends JDialog {
 				renderBoss.setYaw(source.getValue());
 			}
 		});
+        
+        pitchSlider.addChangeListener(new ChangeListener() {
+            @Override
+            public void stateChanged(ChangeEvent e) {
+                JSlider source = (JSlider) e.getSource();
+                renderBoss.setPitch(source.getValue());
+            }
+        });
         
         zoomSlider.addChangeListener(new ChangeListener() {
             @Override
