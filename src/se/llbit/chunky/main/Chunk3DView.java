@@ -42,14 +42,17 @@ public class Chunk3DView extends JDialog {
         getContentPane().add(panel);
         
         canvas = new Canvas3D();
-        panel.add(canvas, BorderLayout.NORTH);
-        
+        panel.add(canvas, BorderLayout.CENTER);
+
+        JPanel controls = new JPanel(new BorderLayout());
         yawSlider = new JSlider(0, 100);
-        panel.add(yawSlider, BorderLayout.CENTER);
+        controls.add(yawSlider, BorderLayout.CENTER);
         
         zoomSlider = new JSlider(100, 300);
         zoomSlider.setValue(300);
-        panel.add(zoomSlider, BorderLayout.SOUTH);
+        controls.add(zoomSlider, BorderLayout.SOUTH);
+        
+        panel.add(controls, BorderLayout.SOUTH);
         
         setDefaultCloseOperation(javax.swing.WindowConstants.DISPOSE_ON_CLOSE);
         setModalityType(Dialog.ModalityType.MODELESS);
