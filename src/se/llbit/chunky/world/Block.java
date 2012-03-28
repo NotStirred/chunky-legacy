@@ -313,8 +313,8 @@ public enum Block {
 		this.solid = solid;
 		this.refractionIndex = refractionIndex;
 		
-		this.texture = ImageLoader.instance.get("tiles/"+textureName+".png");
-		this.topTexture = ImageLoader.instance.get("tiles/"+topTextureName+".png");
+		this.texture = ImageLoader.get("tiles/"+textureName+".png");
+		this.topTexture = ImageLoader.get("tiles/"+topTextureName+".png");
 		
 		Color avg = ImageTools.calcAvgColor(texture);
 			this.avgColor = avg;
