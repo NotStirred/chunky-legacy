@@ -437,10 +437,9 @@ public class Octree {
             float[] color = new float[4];
             float[] out = new float[4];
             
-            if (prev != 0) {
+            if (prev != Block.AIR.id) {
                 Block.values()[prev].getAvgColor().getComponents(color);
-                if (BlockType.water.contains(prev))
-                    color[3] = 0.25f;
+                color[3] = 0.25f;
                 color[3] = Math.min(1.f, color[3] * dist);
                 
                 out[3] = mix[3] + color[3] * (1-mix[3]);
@@ -489,16 +488,18 @@ public class Octree {
                 dist = 0;
             }
             
-            // refraction
-            float n1 = Block.values()[prev].refractionIndex;
-            float n2 = Block.values()[node.type].refractionIndex;
-            float n1n2 = n1 / n2;
-            Vector3f minusd = new Vector3f(-d.x, -d.y, -d.z);
-            float t1 = n.dot(minusd);
-            float t2 = (float) Math.sqrt(1 - n1n2*n1n2 * (1 - t1*t1));
-            d.x = n1n2*d.x - (n1n2*t1 - t2)*n.x;
-            d.y = n1n2*d.y - (n1n2*t1 - t2)*n.y;
-            d.z = n1n2*d.z - (n1n2*t1 - t2)*n.z;
+            // water refraction
+            if (BlockType.water.contains(prev) || BlockType.water.contains(node.type)) {
+                float n1 = Block.values()[prev].refractionIndex;
+                float n2 = Block.values()[node.type].refractionIndex;
+                float n1n2 = n1 / n2;
+                Vector3f minusd = new Vector3f(-d.x, -d.y, -d.z);
+                float t1 = n.dot(minusd);
+                float t2 = (float) Math.sqrt(1 - n1n2*n1n2 * (1 - t1*t1));
+                d.x = n1n2*d.x - (n1n2*t1 - t2)*n.x;
+                d.y = n1n2*d.y - (n1n2*t1 - t2)*n.y;
+                d.z = n1n2*d.z - (n1n2*t1 - t2)*n.z;
+            }
         }
         
         int nx = x >>> level;
