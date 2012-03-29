@@ -49,6 +49,7 @@ public class Chunk3DView extends JDialog {
         controls.add(yawSlider, BorderLayout.NORTH);
         
         JSlider pitchSlider = new JSlider(0, 100);
+        pitchSlider.setValue(10);
         controls.add(pitchSlider, BorderLayout.CENTER);
         
         zoomSlider = new JSlider(100, 300);

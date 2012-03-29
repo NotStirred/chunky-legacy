@@ -81,7 +81,7 @@ public class RenderBoss extends Thread {
 	
 	private boolean refresh = true;
 	private int yaw = 50;
-	private int pitch = 50;
+	private int pitch = 10;
 	private int zoom = 300;
 	
 	public synchronized void setYaw(int i) {
