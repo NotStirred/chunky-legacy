@@ -51,8 +51,8 @@ public class RenderBoss extends Thread {
 	 */
 	private int done;
 	
-	public static final int CHUNKS_X = 15;
-	public static final int CHUNKS_Z = 15;
+	public static final int CHUNKS_X = 5;
+	public static final int CHUNKS_Z = 5;
 	
 	public RenderBoss(Canvas3D canvas, List<byte[]> blockData) {
 		super("Render Boss");
@@ -189,13 +189,13 @@ public class RenderBoss extends Thread {
         Matrix3f worldTransform = new Matrix3f();
         worldTransform.rotY((float) (- (Math.PI / 50) * yaw));
         Matrix3f tmp = new Matrix3f();
-        tmp.rotZ((float) (- (Math.PI / 50) * pitch));
+        tmp.rotZ((float) (- (Math.PI / 200) * pitch));
         worldTransform.mul(tmp);
         Matrix3f cameraTransform = new Matrix3f(worldTransform);
         tmp.rotZ(-0.2f);
         cameraTransform.mul(tmp);
         
-        Vector3f light = new Vector3f(new float[] { 60000, 10000, 400 });
+        Vector3f light = new Vector3f(new float[] { 4000, 10000, 4000 });
         
         Vector3f o = new Vector3f(new float[] { 0, zoom, 0 });
         worldTransform.transform(o);
@@ -210,14 +210,11 @@ public class RenderBoss extends Thread {
                 cameraTransform.transform(d);
                 
                 float[] c = octree.trace2(d, new Vector3f(o), new Vector3f(),
-                		light, new float[] { 0, 0, 0, 0.2f },
+                		light, 0.8f, 0.2f, new float[] { 0, 0, 0, 0 },
                 		0, 0);
                 c[0] = Math.min(1.f, c[0]);
-                c[0] = Math.max(0.f, c[0]);
                 c[1] = Math.min(1.f, c[1]);
-                c[1] = Math.max(0.f, c[1]);
                 c[2] = Math.min(1.f, c[2]);
-                c[2] = Math.max(0.f, c[2]);
                 buffer.setRGB(x, y, new Color(c[0], c[1], c[2]).getRGB());
             }
         }

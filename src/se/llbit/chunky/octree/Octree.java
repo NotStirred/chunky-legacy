@@ -357,7 +357,7 @@ public class Octree {
             node = node.children[(xbit<<2) | (ybit<<1) | zbit];
         }
         
-        if (node.type != 0)
+        if (Block.values()[node.type].isSolid())
             return true;
         
         int nx = x >>> level;
@@ -410,7 +410,8 @@ public class Octree {
      * @return
      */
     public float[] trace2(Vector3f d, Vector3f o, Vector3f n,
-            Vector3f light, float[] mix, int prev, float dist) {
+            Vector3f light, float lightIntensity, float ambientIntensity,
+            float[] mix, int prev, float dist) {
 
         int x = (int) Math.floor(o.x);
         int y = (int) Math.floor(o.y);
@@ -436,52 +437,72 @@ public class Octree {
             Block block = Block.values()[node.type];
             float[] color = new float[4];
             float[] out = new float[4];
+
+            Vector3f lightDir = new Vector3f(light);
+            lightDir.sub(o);
+            lightDir.normalize();
+            Vector3f start = new Vector3f(lightDir);
+            start.scaleAdd(0.01f, o);
             
-            if (prev != Block.AIR.id) {
-                Block.values()[prev].getAvgColor().getComponents(color);
-                color[3] = 0.25f;
-                color[3] = Math.min(1.f, color[3] * dist);
-                
-                out[3] = mix[3] + color[3] * (1-mix[3]);
-                out[0] = ( mix[0] * mix[3] + color[0] * color[3] * (1-mix[3]) ) / out[3];
-                out[1] = ( mix[1] * mix[3] + color[1] * color[3] * (1-mix[3]) ) / out[3];
-                out[2] = ( mix[2] * mix[3] + color[2] * color[3] * (1-mix[3]) ) / out[3];
-                
-                if (out[3] >= 1 - epsilon)
-                    return out;
-                
-                System.arraycopy(out, 0, mix, 0, 4);
-            }
+//            if (prev != Block.AIR.id) {
+//                Block.values()[prev].getAvgColor().getComponents(color);
+//                
+//                // get direct light
+//                if (!intersectionTest(lightDir, start)) {
+//                    lightDir.scale(-1);
+//                    color[3] *= dist + lightDir.dot(n);
+//                    color[3] = Math.max(0.f, color[3]);
+//                } else {
+//                    color[3] = 0.f;
+//                }
+//                
+//                // ambient term
+//                color[3] += 0.1f;
+//                
+//                out[0] = mix[0] + color[0] * color[3];
+//                out[1] = mix[1] + color[1] * color[3];
+//                out[2] = mix[2] + color[2] * color[3];
+//                out[3] = mix[3] + color[3];
+//                
+//                if (out[3] >= 1)
+//                    return out;
+//                
+//                System.arraycopy(out, 0, mix, 0, 4);
+//            }
             
             if (block.isSolid()) {
-                float u = o.x - x;
-                float v = o.z - z;
+                float u,v;
+                if (n.y != 0) {
+                    u = o.x - x;
+                    v = o.z - z;
+                } else if (n.x != 0) {
+                    u = o.y - y;
+                    v = o.z - z;
+                } else {
+                    u = o.x - x;
+                    v = o.y - y;
+                }
                 int rgb = block.getColor(u, v);
                 color[0] = (0xFF & (rgb >> 16)) / 255.f;
                 color[1] = (0xFF & (rgb >> 8)) / 255.f;
                 color[2] = (0xFF & rgb) / 255.f;
-                color[3] = 0.f;
-                
-                Vector3f lightDir = new Vector3f(light);
-                lightDir.sub(o);
-                lightDir.normalize();
-                
-                Vector3f start = new Vector3f(lightDir);
-                start.scaleAdd(0.01f, o);
                 
                 // get direct light
                 if (!intersectionTest(lightDir, start)) {
                     lightDir.scale(-1);
-                    color[3] = lightDir.dot(n);
+                    color[3] = lightIntensity * lightDir.dot(n);
+                    color[3] = Math.max(0.f, color[3]);
+                } else {
+                    color[3] = 0.f;
                 }
                 
-                color[3] += 0.1f;
-                color[3] = Math.min(1.f, color[3]);
+                // ambient term
+                color[3] += ambientIntensity;
                 
-                out[3] = mix[3] + color[3] * (1-mix[3]);
-                out[0] = ( mix[0] * mix[3] + color[0] * color[3] * (1-mix[3]) ) / out[3];
-                out[1] = ( mix[1] * mix[3] + color[1] * color[3] * (1-mix[3]) ) / out[3];
-                out[2] = ( mix[2] * mix[3] + color[2] * color[3] * (1-mix[3]) ) / out[3];
+                out[0] = mix[0] + color[0] * color[3];
+                out[1] = mix[1] + color[1] * color[3];
+                out[2] = mix[2] + color[2] * color[3];
+                out[3] = mix[3] + color[3];
                 
                 return out;
             } else {
@@ -561,7 +582,8 @@ public class Octree {
         o.x = o.x + d.x * tNear;
         o.y = o.y + d.y * tNear;
         o.z = o.z + d.z * tNear;
-        return trace2(d, o, n, light, mix, node.type, dist + tNear);
+        return trace2(d, o, n, light, lightIntensity, ambientIntensity,
+                mix, node.type, dist + tNear);
     }
 
 }
