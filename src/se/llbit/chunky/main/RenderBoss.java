@@ -197,6 +197,8 @@ public class RenderBoss extends Thread {
         
         Vector3f light = new Vector3f(new float[] { 4000, 10000, 4000 });
         
+        boolean quickTrace = true;
+        
         Vector3f o = new Vector3f(new float[] { 0, 0.8f * zoom, 0 });
         worldTransform.transform(o);
         for (int x = 0; x < width[workerId]; ++x) {
@@ -209,8 +211,11 @@ public class RenderBoss extends Thread {
                 d.normalize();
                 cameraTransform.transform(d);
                 
-                //float[] c = octree.quickTrace(d, new Vector3f(o));
-                float[] c = octree.trace2(d, new Vector3f(o), light, 0.8f, 0.2f);
+                float[] c;
+                if (quickTrace)
+                	c = octree.quickTrace(d, new Vector3f(o));
+                else
+                	c = octree.trace2(d, new Vector3f(o), light, 0.8f, 0.2f);
                 c[0] = Math.min(1.f, c[0]);
                 c[1] = Math.min(1.f, c[1]);
                 c[2] = Math.min(1.f, c[2]);
