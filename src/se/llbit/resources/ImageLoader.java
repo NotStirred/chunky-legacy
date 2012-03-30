@@ -47,6 +47,7 @@ public final class ImageLoader {
 		g.drawLine(0, 16, 16, 0);
 		g.setColor(Color.white);
 		g.drawRect(0, 0, 16, 16);
+		g.dispose();
 	}
 	
 	/**
