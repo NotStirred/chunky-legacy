@@ -20,6 +20,8 @@ import java.awt.BorderLayout;
 import java.awt.Dialog;
 import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
+import java.awt.event.ComponentEvent;
+import java.awt.event.ComponentListener;
 import java.awt.event.WindowEvent;
 import java.awt.event.WindowListener;
 import java.util.List;
@@ -134,6 +136,22 @@ public class Chunk3DView extends JDialog {
             }
             @Override
             public void windowActivated(WindowEvent e) {
+            }
+        });
+        
+        addComponentListener(new ComponentListener() {
+            @Override
+            public void componentShown(ComponentEvent e) {
+            }
+            @Override
+            public void componentResized(ComponentEvent e) {
+                renderBoss.refresh();
+            }
+            @Override
+            public void componentMoved(ComponentEvent e) {
+            }
+            @Override
+            public void componentHidden(ComponentEvent e) {
             }
         });
     }

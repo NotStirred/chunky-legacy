@@ -53,8 +53,8 @@ public class RenderBoss extends Thread {
 	 */
 	private int done;
 	
-	public static final int CHUNKS_X = 20;
-	public static final int CHUNKS_Z = 20;
+	public static final int CHUNKS_X = 5;
+	public static final int CHUNKS_Z = 5;
 	
 	public RenderBoss(Canvas3D canvas, List<byte[]> blockData) {
 		super("Render Boss");
@@ -117,6 +117,11 @@ public class RenderBoss extends Thread {
 		while (!refresh)
 			wait();
 		refresh = false;
+	}
+	
+	public synchronized void refresh() {
+	    refresh = true;
+	    notifyAll();
 	}
 	
 	private int frame = 0;
