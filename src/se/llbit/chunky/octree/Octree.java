@@ -281,16 +281,20 @@ public class Octree {
         return intersect(ray);
     }
     
-    public float[] quickTrace(Vector3f d, Vector3f o, Vector3f n,
-            Vector3f light, float lightIntensity, float ambientIntensity,
-            float[] mix, int prev, float dist) {
+    /**
+     * @param d
+     * @param o
+     * @return color
+     */
+    public float[] quickTrace(Vector3f d, Vector3f o) {
     	
     	Ray ray = new Ray();
     	ray.d = d;
     	ray.o = o;
     	
-    	if (intersect(ray))
-    		return getIntersectionColor(ray);
+    	if (intersect(ray)) {
+    		return Block.values()[ray.currentMaterial].getAvgColor().getColorComponents(null);
+    	}
     	
     	return new float[] { .5f, .5f, .5f };
     }
@@ -299,16 +303,13 @@ public class Octree {
      * Whitted ray tracing.
      * @param d ray direction
      * @param o origin (previous hit location)
-     * @param n previous hit normal
      * @param light light position
-     * @param mix color mix
-     * @param prev previous voxel type
-     * @param dist distance in previous voxel type
-     * @return
+     * @param lightIntensity 
+     * @param ambientIntensity 
+     * @return color
      */
-    public float[] trace2(Vector3f d, Vector3f o, Vector3f n,
-            Vector3f light, float lightIntensity, float ambientIntensity,
-            float[] mix, int prev, float dist) {
+    public float[] trace2(Vector3f d, Vector3f o,
+            Vector3f light, float lightIntensity, float ambientIntensity) {
     	
     	Ray ray = new Ray();
     	ray.d = d;
@@ -317,13 +318,21 @@ public class Octree {
     	return rayTrace(ray, light, lightIntensity, ambientIntensity);
     }
     
+    /**
+     * @param ray
+     * @param light
+     * @param lightIntensity
+     * @param ambientIntensity
+     * @return color
+     */
     public float[] rayTrace(Ray ray, Vector3f light, float lightIntensity, float ambientIntensity) {
-    	float[] mix = new float[] { 0, 0, 0, 0 };
     	int m1 = ray.currentMaterial;
     	
     	while (intersect(ray)) {
     		
     		if (ray.currentMaterial != 0) {
+    			
+    			float[] mix = new float[] { 0, 0, 0 };
         		
     			float[] color = getIntersectionColor(ray);
 

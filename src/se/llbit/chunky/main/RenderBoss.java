@@ -209,9 +209,8 @@ public class RenderBoss extends Thread {
                 d.normalize();
                 cameraTransform.transform(d);
                 
-                float[] c = octree.trace2(d, new Vector3f(o), new Vector3f(),
-                		light, 0.8f, 0.2f, new float[] { 0, 0, 0, 0 },
-                		0, 0);
+                //float[] c = octree.quickTrace(d, new Vector3f(o));
+                float[] c = octree.trace2(d, new Vector3f(o), light, 0.8f, 0.2f);
                 c[0] = Math.min(1.f, c[0]);
                 c[1] = Math.min(1.f, c[1]);
                 c[2] = Math.min(1.f, c[2]);
