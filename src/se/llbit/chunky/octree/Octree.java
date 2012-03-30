@@ -204,10 +204,6 @@ public class Octree {
             node = node.children[(xbit<<2) | (ybit<<1) | zbit];
         }
         
-        // TODO remove!
-        if (node.type == Block.STATIONARYWATER.id)
-        	node.type = Block.WATER.id;
-        
         if (node.type != ray.currentMaterial) {
         	ray.currentMaterial = node.type;
             return true;

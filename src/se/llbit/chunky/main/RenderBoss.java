@@ -25,6 +25,8 @@ import javax.vecmath.Matrix3f;
 import javax.vecmath.Vector3f;
 
 import se.llbit.chunky.octree.Octree;
+import se.llbit.chunky.world.Block;
+import se.llbit.chunky.world.BlockType;
 
 public class RenderBoss extends Thread {
 
@@ -64,7 +66,10 @@ public class RenderBoss extends Thread {
                 for (int cy = 0; cy < 256; ++cy) {
                     for (int cz = 0; cz < 16; ++cz) {
                         for (int cx = 0; cx < 16; ++cx) {
-                            octree.set(0xFF & data[cx + 16 * (cz + 16 * cy)],
+                        	int type = 0xFF & data[cx + 16 * (cz + 16 * cy)];
+                        	if (BlockType.water.contains(type))
+                        		type = Block.WATER.id;
+                            octree.set(type,
                             		cx + x*16 - CHUNKS_X * 8, cy, cz + z*16 - CHUNKS_Z * 8);
                         }
                     }
