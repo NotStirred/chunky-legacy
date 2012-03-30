@@ -53,8 +53,8 @@ public class RenderBoss extends Thread {
 	 */
 	private int done;
 	
-	public static final int CHUNKS_X = 5;
-	public static final int CHUNKS_Z = 5;
+	public static final int CHUNKS_X = 20;
+	public static final int CHUNKS_Z = 20;
 	
 	public RenderBoss(Canvas3D canvas, List<byte[]> blockData) {
 		super("Render Boss");
@@ -133,6 +133,7 @@ public class RenderBoss extends Thread {
 				updateCanvas();
 				System.out.println(String.format("frame %d took %.3fs",
 						frame++, (System.currentTimeMillis() - frameTime) / 1000.f));
+				renderSlow = false;
 			}
 		} catch (InterruptedException e) {
 		}
@@ -217,10 +218,11 @@ public class RenderBoss extends Thread {
                 cameraTransform.transform(d);
                 
                 float[] c;
-                if (quickTrace)
-                	c = octree.quickTrace(d, new Vector3f(o));
-                else
+                if (renderSlow)
                 	c = octree.trace2(d, new Vector3f(o), light, 0.8f, 0.2f);
+                else
+                	c = octree.quickTrace(d, new Vector3f(o));
+                	
                 c[0] = Math.min(1.f, c[0]);
                 c[1] = Math.min(1.f, c[1]);
                 c[2] = Math.min(1.f, c[2]);
@@ -228,5 +230,14 @@ public class RenderBoss extends Thread {
             }
         }
     }
+
+	private boolean renderSlow = false;
+	public synchronized void renderSlow() {
+		if (renderSlow)
+            return;
+		renderSlow = true;
+        refresh = true;
+        notifyAll();
+	}
 
 }

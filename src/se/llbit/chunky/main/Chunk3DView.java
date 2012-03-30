@@ -18,10 +18,13 @@ package se.llbit.chunky.main;
 
 import java.awt.BorderLayout;
 import java.awt.Dialog;
+import java.awt.event.ActionEvent;
+import java.awt.event.ActionListener;
 import java.awt.event.WindowEvent;
 import java.awt.event.WindowListener;
 import java.util.List;
 
+import javax.swing.JButton;
 import javax.swing.JDialog;
 import javax.swing.JPanel;
 import javax.swing.JSlider;
@@ -45,17 +48,23 @@ public class Chunk3DView extends JDialog {
         panel.add(canvas, BorderLayout.CENTER);
 
         JPanel controls = new JPanel(new BorderLayout());
+        
+        JPanel sliders = new JPanel(new BorderLayout());
         yawSlider = new JSlider(0, 100);
-        controls.add(yawSlider, BorderLayout.NORTH);
+        sliders.add(yawSlider, BorderLayout.NORTH);
         
         JSlider pitchSlider = new JSlider(0, 100);
         pitchSlider.setValue(10);
-        controls.add(pitchSlider, BorderLayout.CENTER);
+        sliders.add(pitchSlider, BorderLayout.CENTER);
         
         zoomSlider = new JSlider(100, 300);
         zoomSlider.setValue(300);
-        controls.add(zoomSlider, BorderLayout.SOUTH);
+        sliders.add(zoomSlider, BorderLayout.SOUTH);
         
+        JButton goBtn = new JButton("Go");
+        
+        controls.add(sliders, BorderLayout.CENTER);
+        controls.add(goBtn, BorderLayout.EAST);
         panel.add(controls, BorderLayout.SOUTH);
         
         setDefaultCloseOperation(javax.swing.WindowConstants.DISPOSE_ON_CLOSE);
@@ -95,6 +104,13 @@ public class Chunk3DView extends JDialog {
                 renderBoss.setZoom(source.getValue());
             }
         });
+        
+        goBtn.addActionListener(new ActionListener() {
+			@Override
+			public void actionPerformed(ActionEvent arg0) {
+				renderBoss.renderSlow();
+			}
+		});
         
         addWindowListener(new WindowListener() {
             @Override
