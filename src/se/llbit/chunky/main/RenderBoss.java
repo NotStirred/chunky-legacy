@@ -197,7 +197,7 @@ public class RenderBoss extends Thread {
         
         Vector3f light = new Vector3f(new float[] { 4000, 10000, 4000 });
         
-        Vector3f o = new Vector3f(new float[] { 0, zoom, 0 });
+        Vector3f o = new Vector3f(new float[] { 0, 0.8f * zoom, 0 });
         worldTransform.transform(o);
         for (int x = 0; x < width[workerId]; ++x) {
             for (int y = 0; y < height[workerId]; ++y) {
