@@ -203,9 +203,12 @@ public class Octree {
             node = node.children[(xbit<<2) | (ybit<<1) | zbit];
         }
         
+        // TODO remove!
+        if (node.type == Block.STATIONARYWATER.id)
+        	node.type = Block.WATER.id;
+        
         if (node.type != ray.currentMaterial) {
         	ray.currentMaterial = node.type;
-        	ray.materialDepth += 1;
             return true;
         }
         
@@ -295,43 +298,102 @@ public class Octree {
     	Ray ray = new Ray();
     	ray.d = d;
     	ray.o = o;
-    	ray.intersection = new Vector3f(o);
-    	ray.intersectionNormal = new Vector3f();
-    	ray.currentMaterial = 0;
-    	ray.materialDepth = 0;
-    	ray.rayDepth = 2;
-    	return rayTrace(ray);
+    	
+    	return rayTrace(ray, light, lightIntensity, ambientIntensity);
     }
     
-    public float[] rayTrace(Ray ray) {
+    public float[] rayTrace(Ray ray, Vector3f light, float lightIntensity, float ambientIntensity) {
     	float[] mix = new float[] { 0, 0, 0, 0 };
     	int m1 = ray.currentMaterial;
     	
-    	if (intersect(ray)) {
-    		int x = (int) Math.floor(ray.intersection.x);
-            int y = (int) Math.floor(ray.intersection.y);
-            int z = (int) Math.floor(ray.intersection.z);
-            
-			float u, v;
-			if (ray.intersectionNormal.y != 0) {
-				u = ray.intersection.x - x;
-				v = ray.intersection.z - z;
-			} else if (ray.intersectionNormal.x != 0) {
-				u = ray.intersection.y - y;
-				v = ray.intersection.z - z;
-			} else {
-				u = ray.intersection.x - x;
-				v = ray.intersection.y - y;
-			}
-			Block block = Block.values()[ray.currentMaterial];
-			int rgb = block.getColor(u, v);
-			mix[0] = (0xFF & (rgb >> 16)) / 255.f;
-			mix[1] = (0xFF & (rgb >> 8)) / 255.f;
-			mix[2] = (0xFF & rgb) / 255.f;
-			mix[3] = (0xFF & (rgb >> 24)) / 255.f;
+    	while (intersect(ray)) {
+    		
+    		if (ray.currentMaterial != 0) {
+        		
+    			float[] color = getIntersectionColor(ray);
+
+    			Ray transmittedRay = new Ray(ray);
+    			transmittedRay.o = new Vector3f(ray.o);
+    			transmittedRay.d = new Vector3f(ray.d);
+    			transmittedRay.attenuation = ray.attenuation * (1 - color[3]);
+    			ray.attenuation *= color[3];
+    			
+    			if (ray.attenuation > epsilon) {
+    				Vector3f lightDir = new Vector3f(light);
+    		    	lightDir.sub(ray.intersection);
+    		    	lightDir.normalize();
+    		    	
+    				Ray shadowRay = new Ray(ray);
+    				shadowRay.o = new Vector3f(lightDir);
+    				shadowRay.o.scaleAdd(0.01f, ray.intersection);
+    				shadowRay.d = new Vector3f(lightDir);
+    				shadowRay.currentMaterial = m1;
+    				
+    				float intensity = 0.f;
+    				while (intersect(shadowRay)) {
+    					float[] shadowColor = getIntersectionColor(shadowRay);
+    					shadowRay.attenuation *= (1 - shadowColor[3]);
+    				}
+    				if (shadowRay.attenuation > epsilon) {
+    					lightDir.scale(-1);
+    					intensity = lightIntensity * ray.intersectionNormal.dot(lightDir);
+    					intensity = Math.max(0.f, intensity);
+    				}
+    				intensity += ambientIntensity;
+    				ray.attenuation *= intensity;
+    				
+    				color[0] *= ray.attenuation;
+    				color[1] *= ray.attenuation;
+    				color[2] *= ray.attenuation;
+    				
+    				mix[0] += color[0];
+    				mix[1] += color[1];
+    				mix[2] += color[2];
+    			}
+    			
+    			if (transmittedRay.attenuation > epsilon && transmittedRay.rayDepth > 0) {
+    	    		color = rayTrace(transmittedRay, light, lightIntensity, ambientIntensity);
+    	    		if (ray.currentMaterial != 0) {
+    		    		mix[0] += color[0];
+    					mix[1] += color[1];
+    					mix[2] += color[2];
+    	    		}
+    	    	}
+    			break;
+        	}
+    		
+    		m1 = ray.currentMaterial;
+    		
     	}
+    	
     	return mix; 
     }
+
+	private float[] getIntersectionColor(Ray ray) {
+		int x = (int) Math.floor(ray.intersection.x);
+        int y = (int) Math.floor(ray.intersection.y);
+        int z = (int) Math.floor(ray.intersection.z);
+        
+		float u, v;
+		if (ray.intersectionNormal.y != 0) {
+			u = ray.intersection.x - x;
+			v = ray.intersection.z - z;
+		} else if (ray.intersectionNormal.x != 0) {
+			v = 1 - (ray.intersection.y - y);
+			u = (ray.intersection.z - z);
+		} else {
+			u = ray.intersection.x - x;
+			v = 1 - (ray.intersection.y - y);
+		}
+		Block block = Block.values()[ray.currentMaterial];
+		int rgb = block.getColor(u, v);
+		float[] color = new float[4];
+		color[3] = (0xFF & (rgb >> 24)) / 255.f;
+		color[0] = (0xFF & (rgb >> 16)) / 255.f;
+		color[1] = (0xFF & (rgb >> 8)) / 255.f;
+		color[2] = (0xFF & rgb) / 255.f;
+		return color;
+	}
 
 //        int x = (int) Math.floor(o.x);
 //        int y = (int) Math.floor(o.y);
