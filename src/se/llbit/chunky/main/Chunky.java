@@ -315,7 +315,7 @@ public class Chunky extends Canvas {
 		@Override
 		public void mousePressed(MouseEvent e) {
 			if (e.getButton() == MouseEvent.BUTTON3) {
-			    new Chunk3DView(Chunky.this, getChunkBlockData(e.getX(), e.getY()));
+			    //new Chunk3DView(Chunky.this, getChunkBlockData(e.getX(), e.getY()));
 				//getChunkInfo(e.getX(), e.getY());
 			} else
 				setOrigin(e);
