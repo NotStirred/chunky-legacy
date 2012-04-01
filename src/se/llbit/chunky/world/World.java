@@ -415,6 +415,9 @@ public class World {
             progress.setValue(++work);
         
     	    for (Map.Entry<RegionPosition, Set<ChunkPosition>> entry : regionMap.entrySet()) {
+    	    	
+    	    	if (progress.isInterrupted())
+    	    		break;
 
     	        RegionPosition region = entry.getKey();
     	        
@@ -477,6 +480,9 @@ public class World {
             progress.setValue(++work);
 
             for (Tuple<File, RegionPosition> region : regions) {
+            	
+            	if (progress.isInterrupted())
+            		break;
                 
                 String regionDirectory = (region.thing1 == worldDirectory) ?
                         worldDirectory.getName() :
