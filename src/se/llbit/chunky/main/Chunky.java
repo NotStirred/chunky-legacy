@@ -656,7 +656,12 @@ public class Chunky extends Canvas {
 		            return;
 		    }
 		    
-		    renderBuffer.renderPng(targetFile);
+		    if (progress.tryStartJob()) {
+		    	progress.setJobName("PNG export");
+		    	progress.setSize(1);
+		    	renderBuffer.renderPng(targetFile);
+		    	progress.finishJob();
+		    }
 		}
 	}
 

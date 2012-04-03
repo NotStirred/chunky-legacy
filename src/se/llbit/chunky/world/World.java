@@ -401,7 +401,7 @@ public class World {
 	    }
 	    
 	    int work = 0;
-        progress.setJob("Zip Export", regionMap.size()+1);
+        progress.setSize(regionMap.size()+1);
         
         ZipOutputStream zout = null;
 
@@ -437,7 +437,6 @@ public class World {
         	        zout.close();
     	    } catch (IOException e) {
     	    }
-    		progress.finishJob();
     	}
 	}
 	
@@ -471,7 +470,7 @@ public class World {
 	    WorldScanner.findExistingChunks(new File(worldDirectory, "DIM1"), operator);
         
         int work = 0;
-        progress.setJob("Zip Export", regions.size()+1);
+        progress.setSize(regions.size()+1);
         
         ZipOutputStream zout = null;
         try {
@@ -504,7 +503,6 @@ public class World {
                     zout.close();
             } catch (IOException e) {
             }
-            progress.finishJob();
         }
 	}
 

@@ -1,4 +1,4 @@
-/* Copyright (c) 2010 Jesper Öqvist <jesper@llbit.se>
+/* Copyright (c) 2010-2012 Jesper Öqvist <jesper@llbit.se>
  *
  * This file is part of Chunky.
  *
@@ -30,9 +30,13 @@ import javax.swing.JProgressBar;
 import javax.swing.border.TitledBorder;
 
 /**
- * A dialog box which displays a progress bar.
+ * A panel to display job progress.
  * 
- * @author Jesper
+ * <p>Jobs that use the progress panel can be interrupted
+ * if they use the isInterrupted method to check the interrupted
+ * status of the progress panel.
+ * 
+ * @author Jesper Öqvist (jesper@llbit.se)
  *
  */
 @SuppressWarnings("serial")
@@ -65,7 +69,7 @@ public class ProgressPanel extends JPanel {
 	    cancelBtn.addActionListener(new ActionListener() {
 			@Override
 			public void actionPerformed(ActionEvent arg0) {
-				interrupted = true;
+				setInterrupted();
 			}
 		});
 	    
@@ -74,27 +78,38 @@ public class ProgressPanel extends JPanel {
 		add(cancelBtn, BorderLayout.SOUTH);
 	}
 	
-	public boolean isInterrupted() {
-		return interrupted;
+	protected synchronized void setInterrupted() {
+		interrupted = true;
 	}
 
-	public void setValue(int value) {
+	public synchronized boolean isInterrupted() {
+		return interrupted;
+	}
+	
+	public synchronized void setJobName(String jobName) {
+		border.setTitle(jobName);
+	}
+	
+	public synchronized void setSize(int size) {
+		progress.setMaximum(size);
+	}
+
+	public synchronized void setValue(int value) {
 		progress.setValue(value);
 	}
 
-	public void setJob(String jobName, int size) {
+	public synchronized boolean tryStartJob() {
+		if (busy)
+			return false;
 		interrupted = false;
 		busy = true;
-		border.setTitle(jobName);
-		setBorder(border);
-		progress.setMinimum(0);
-		progress.setMaximum(size);
 		cancelBtn.setEnabled(true);
 		repaint();
 		window.setCursor(Cursor.getPredefinedCursor(Cursor.WAIT_CURSOR));
+		return true;
 	}
 
-	public void finishJob() {
+	public synchronized void finishJob() {
 		busy = false;
 		border.setTitle("Job progress:");
 		progress.setValue(progress.getMaximum());
@@ -104,7 +119,7 @@ public class ProgressPanel extends JPanel {
 		window.setCursor(Cursor.getPredefinedCursor(Cursor.DEFAULT_CURSOR));
 	}
 
-	public boolean isBusy() {
+	public synchronized boolean isBusy() {
 		return busy;
 	}
 }

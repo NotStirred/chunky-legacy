@@ -42,15 +42,19 @@ public class ZipExportJob extends Thread {
 	}
 
 	public void run() {
-		try {
-		    if (selected.isEmpty())
-		        world.exportWorldToZip(targetFile, progress);
-		    else
-		        world.exportChunksToZip(targetFile, selected, world.currentDimension(), progress);
-		} catch (FileNotFoundException e) {
-		    JOptionPane.showMessageDialog(null, "Could not write zip file:\n" + e.getMessage());
-		} catch (IOException e) {
-		    JOptionPane.showMessageDialog(null, "Error while exporting to zip file:\n" + e.getMessage());
+		if (progress.tryStartJob()) {
+			try {
+				progress.setJobName("Zip Export");
+			    if (selected.isEmpty())
+			        world.exportWorldToZip(targetFile, progress);
+			    else
+			        world.exportChunksToZip(targetFile, selected, world.currentDimension(), progress);
+			} catch (FileNotFoundException e) {
+			    JOptionPane.showMessageDialog(null, "Could not write zip file:\n" + e.getMessage());
+			} catch (IOException e) {
+			    JOptionPane.showMessageDialog(null, "Error while exporting to zip file:\n" + e.getMessage());
+			}
+			progress.finishJob();
 		}
 	}
 }
