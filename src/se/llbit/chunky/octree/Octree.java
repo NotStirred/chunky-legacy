@@ -171,8 +171,8 @@ public class Octree {
     public float[] trace(Vector3f d, Vector3f o, Vector3f n,
     		Matrix3f worldTransform, Vector3f light, float[] mix,
     		int prev, float dist) {
-        // TODO Unit test this!
-        int x = (int) Math.floor(o.x);
+
+    	int x = (int) Math.floor(o.x);
         int y = (int) Math.floor(o.y);
         int z = (int) Math.floor(o.z);
         
@@ -281,9 +281,10 @@ public class Octree {
                 n.z = 1;
             }
         }
-        o.x = o.x + d.x * (tNear + 0.0001f);
-        o.y = o.y + d.y * (tNear + 0.0001f);
-        o.z = o.z + d.z * (tNear + 0.0001f);
+        tNear += 0.0001f;
+        o.x = o.x + d.x * tNear;
+        o.y = o.y + d.y * tNear;
+        o.z = o.z + d.z * tNear;
         return trace(d, o, n, worldTransform, light, mix, node.type, dist + tNear);
     }
 

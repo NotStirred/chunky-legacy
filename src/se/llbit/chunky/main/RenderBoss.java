@@ -1,0 +1,172 @@
+package se.llbit.chunky.main;
+
+import java.awt.Color;
+import java.awt.Graphics;
+import java.awt.image.BufferedImage;
+import java.util.List;
+
+import javax.vecmath.Matrix3f;
+import javax.vecmath.Vector3f;
+
+import se.llbit.chunky.octree.Octree;
+
+public class RenderBoss extends Thread {
+
+	private static final int NUM_WORKERS = 2;
+	private Canvas3D canvas;
+	private Thread[] workers = new Thread[NUM_WORKERS];
+	private BufferedImage[] buffers = new BufferedImage[NUM_WORKERS];
+	private int canvasWidth;
+	private int canvasHeight;
+	private int[] width = new int[NUM_WORKERS];
+	private int[] height = new int[NUM_WORKERS];
+	private int[] xoffset = new int[NUM_WORKERS];
+	private int[] yoffset = new int[NUM_WORKERS];
+	
+	private Octree octree;
+	
+	/**
+	 * Bitmask for worker threads.
+	 */
+	private int tickets;
+	
+	/**
+	 * Bitmask for done tiles.
+	 */
+	private int done;
+	
+	private static int frame = 0;
+	
+	public static final int CHUNKS_X = 6;
+	public static final int CHUNKS_Z = 6;
+	
+	public RenderBoss(Canvas3D canvas, List<byte[]> blockData) {
+		super("Render Boss");
+		
+		octree = new Octree(10);
+        for (int x = 0; x < CHUNKS_X; ++x) {
+            for (int z = 0; z < CHUNKS_Z; ++z) {
+                byte[] data = blockData.get(x + z*CHUNKS_X);
+                for (int cy = 0; cy < 256; ++cy) {
+                    for (int cz = 0; cz < 16; ++cz) {
+                        for (int cx = 0; cx < 16; ++cx) {
+                            octree.set(0xFF & data[cx + 16 * (cz + 16 * cy)],
+                            		cx + x*16 - CHUNKS_X * 8, cy, cz + z*16 - CHUNKS_Z * 8);
+                        }
+                    }
+                }
+            }
+        }
+        
+		this.canvas = canvas;
+        workers[0] = new Render3DWorker(this, 0);
+        workers[1] = new Render3DWorker(this, 1);
+        workers[0].start();
+        workers[1].start();
+	}
+	
+	public void run() {
+		try {
+			while (!isInterrupted()) {
+
+				long frameTime = System.currentTimeMillis();
+				updateBuffers();
+				giveTickets();
+				waitOnWorkers();
+				updateCanvas();
+				frame++;
+				System.out.println(String.format("frame %d took %.3fs",
+						frame, (System.currentTimeMillis() - frameTime) / 1000.f));
+			}
+		} catch (InterruptedException e) {
+		}
+	}
+	
+	private void updateBuffers() {
+		if (canvasWidth != canvas.getWidth() || canvasHeight != canvas.getHeight()) {
+			canvasWidth = canvas.getWidth();
+			canvasHeight = canvas.getHeight();
+			width[0] = canvasWidth/2;
+			height[0] = canvasHeight;
+			buffers[0] = new BufferedImage(width[0], height[0], BufferedImage.TYPE_4BYTE_ABGR);
+			xoffset[0] = yoffset[0] = 0;
+			width[1] = canvasWidth - canvasWidth/2;
+			height[1] = canvasHeight;
+			buffers[1] = new BufferedImage(width[1], height[1], BufferedImage.TYPE_4BYTE_ABGR);
+			xoffset[1] = canvasWidth/2;
+			yoffset[1] = 0;
+		}
+	}
+	
+	private synchronized void updateCanvas() {
+		Graphics g = canvas.getGraphics();
+		for (int i = 0; i < NUM_WORKERS; ++i) {
+			g.drawImage(buffers[i], xoffset[i], yoffset[i], null);
+		}
+		g.dispose();
+		canvas.update();
+	}
+	
+	private synchronized void waitOnWorkers() throws InterruptedException {
+		while (done != (1<<NUM_WORKERS) - 1)
+			wait();
+		done = 0;
+	}
+	
+	private synchronized void giveTickets() {
+		tickets = (1<<NUM_WORKERS) - 1;
+		notifyAll();
+	}
+
+	public final synchronized void workerWait(int workerId) throws InterruptedException {
+		while ((tickets & (1<<workerId)) == 0)
+			wait();
+		tickets = tickets ^ (1<<workerId);
+	}
+	
+	public final synchronized void workerDone(int workerId) {
+		done = done | (1<<workerId);
+		notifyAll();
+	}
+	
+	public final void work(int workerId) {
+
+		BufferedImage buffer = buffers[workerId];
+    	int canvasWidth = canvas.getWidth();
+    	int canvasHeight= canvas.getHeight();
+    	
+    	int value = 0;// TODO
+        
+        Matrix3f worldTransform = new Matrix3f();
+        worldTransform.rotY((float) (- (Math.PI / 50) * value) + 0.5f * frame);
+        Matrix3f tmp = new Matrix3f();
+        tmp.rotZ(-.5f);
+        worldTransform.mul(tmp);
+        Matrix3f cameraTransform = new Matrix3f(worldTransform);
+        tmp.rotZ(-0.2f);
+        cameraTransform.mul(tmp);
+        
+        Vector3f light = new Vector3f(new float[] { .4f, -1, .4f });
+        light.normalize();
+        
+        Vector3f o = new Vector3f(new float[] { 0, 150, 0 });
+        worldTransform.transform(o);
+        for (int x = 0; x < width[workerId]; ++x) {
+            for (int y = 0; y < height[workerId]; ++y) {
+                Vector3f d = new Vector3f(new float[] {
+                        -1 + (2.f * (y + yoffset[workerId])) / canvasHeight,
+                        -2.f,
+                        1 - (2.f * (x + xoffset[workerId])) / canvasWidth
+                });
+                d.normalize();
+                cameraTransform.transform(d);
+                
+                float[] c = octree.trace(d, new Vector3f(o), new Vector3f(),
+                		worldTransform, light, new float[] { 1, 1, 1, 0 },
+                		0, 0);
+                buffer.setRGB(x, y, new Color(c[0], c[1], c[2]).getRGB());
+            }
+        }
+    }
+
+}
