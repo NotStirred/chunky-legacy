@@ -48,6 +48,7 @@
 			destdir="${bin.dir}"
 			includes="**/*.java"
 			includeantruntime="false"
+			classpath="lib/vecmath.jar"
 			/>
 	</target>
 

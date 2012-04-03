@@ -44,6 +44,11 @@ import se.llbit.chunky.world.storage.RegionFile;
 import se.llbit.chunky.world.storage.RegionFileCache;
 import se.llbit.nbt.AnyTag;
 import se.llbit.nbt.NamedTag;
+import se.llbit.png.IDAT;
+import se.llbit.png.IDAT.IDATOutputStream;
+import se.llbit.png.IEND;
+import se.llbit.png.IHDR;
+import se.llbit.png.PngFileWriter;
 import se.llbit.util.Tuple;
 
 /**
@@ -51,17 +56,18 @@ import se.llbit.util.Tuple;
  * It has a map of all chunks in the world and is responsible for parsing
  * chunks when needed. All rendering is done through the WorldRenderer class.
  * 
- * @author Jesper &Ouml;qvist (jesper@llbit.se)
+ * @author Jesper Öqvist (jesper@llbit.se)
  */
 public class World {
 
     public static final int[] OTHER_DIMENSIONS = new int[] {-1, 1};
 	private static final int DEFAULT_LAYER = 63;
 	public static final int SEA_LEVEL = 64;
+	private static final int PIXELS_PER_IDAT_CHUNK = 10000;
 	
 	private HashMap<ChunkPosition, Chunk> chunkMap = new HashMap<ChunkPosition, Chunk>();
 	private Queue<Chunk> parseQueue = new LinkedList<Chunk>();
-    private Queue<Chunk> topo = new LinkedList<Chunk>();
+    private Queue<Chunk> topoQueue = new LinkedList<Chunk>();
     
 	private int currentLayer = DEFAULT_LAYER;
 	private File worldDirectory = null;
@@ -368,7 +374,7 @@ public class World {
     	
     	chunkMap.clear();
 		parseQueue.clear();
-		topo.clear();
+		topoQueue.clear();
 	}
 	
 	/**
@@ -401,7 +407,7 @@ public class World {
 	    }
 	    
 	    int work = 0;
-        progress.setSize(regionMap.size()+1);
+        progress.setJobSize(regionMap.size()+1);
         
         ZipOutputStream zout = null;
 
@@ -412,7 +418,7 @@ public class World {
         try {
             zout = new ZipOutputStream(new FileOutputStream(target));
             writeLevelDatToZip(zout);
-            progress.setValue(++work);
+            progress.setProgress(++work);
         
     	    for (Map.Entry<RegionPosition, Set<ChunkPosition>> entry : regionMap.entrySet()) {
     	    	
@@ -428,7 +434,7 @@ public class World {
     	                regionDirectory + "/" + region.getMcaName(),
     	                entry.getValue());
 
-                progress.setValue(++work);
+                progress.setProgress(++work);
     	    }
     		
     	} finally {
@@ -470,13 +476,13 @@ public class World {
 	    WorldScanner.findExistingChunks(new File(worldDirectory, "DIM1"), operator);
         
         int work = 0;
-        progress.setSize(regions.size()+1);
+        progress.setJobSize(regions.size()+1);
         
         ZipOutputStream zout = null;
         try {
             zout = new ZipOutputStream(new FileOutputStream(target));
             writeLevelDatToZip(zout);
-            progress.setValue(++work);
+            progress.setProgress(++work);
 
             for (Tuple<File, RegionPosition> region : regions) {
             	
@@ -494,7 +500,7 @@ public class World {
                         regionDirectory + "/" + region.thing2.getMcaName(),
                         null);
                 
-                progress.setValue(++work);
+                progress.setProgress(++work);
             }
             
         } finally {
@@ -554,14 +560,14 @@ public class World {
         return minimap;
     }
 
-	public synchronized void parsed(Chunk chunk) {
+	public synchronized void doneParsing(Chunk chunk) {
 		ChunkPosition position = chunk.getPosition();
 		
 		if (!chunk.haveTopography()) {
 			
 			chunk.setNeighbor(0);
 			if (chunk.allNeighborsParsed())
-				topo.add(chunk);
+				topoQueue.add(chunk);
 			
 			setNeighbor(1, chunkMap.get(ChunkPosition.get(position.x-1, position.z-1)));
 			setNeighbor(2, chunkMap.get(ChunkPosition.get(position.x-1, position.z  )));
@@ -574,7 +580,7 @@ public class World {
 		}
 		
 		fireChunkUpdated(position);
-		notifyAll();
+		notifyAll();// notify chunk refresh waiters
 	}
 	
 	private synchronized void setNeighbor(int i, Chunk neighbor) {
@@ -582,20 +588,21 @@ public class World {
 			
 			neighbor.setNeighbor(i);
 			if (neighbor.allNeighborsParsed())
-				topo.add(neighbor);
+				topoQueue.add(neighbor);
 		}
 	}
 
 	public synchronized Chunk getNextFromTopoQueue()
 			throws InterruptedException {
-		while (topo.isEmpty())
+		while (topoQueue.isEmpty())
 			wait();
 	
-		return topo.poll();
+		return topoQueue.poll();
 	}
 
 	public synchronized void doneTopo(ChunkPosition position) {
 		fireChunkUpdated(position);
+		notifyAll();// notify chunk refresh waiters
 	}
 
 	public synchronized void finalizeChunkDiscovery() {
@@ -649,5 +656,116 @@ public class World {
     public double spawnPosX() {
         return spawnX;
     }
+
+	public synchronized void renderPng(File targetFile, ProgressPanel progress) throws InterruptedException {
+		
+		progress.setJobName("Refreshing Chunks");
+	    
+	    Set<RegionPosition> needRefresh = new HashSet<RegionPosition>();
+	    
+		int x0 = Integer.MAX_VALUE;// bottom chunk
+		int x1 = Integer.MIN_VALUE;// top chunk
+		int z0 = Integer.MAX_VALUE;// right chunk
+		int z1 = Integer.MIN_VALUE;// left chunk
+		for (Map.Entry<ChunkPosition, Chunk> entry : chunkMap.entrySet()) {
+		    ChunkPosition pos = entry.getKey();
+		    
+			if (pos.x < x0)
+				x0 = pos.x;
+			if (pos.x > x1)
+				x1 = pos.x;
+			if (pos.z < z0)
+				z0 = pos.z;
+			if (pos.z > z1)
+				z1 = pos.z;
+			
+			if (!entry.getValue().haveTopography()) {
+			    needRefresh.add(pos.regionPosition());
+			}
+		}
+		int width = (z1-z0+1) * 16;
+		int height = (x1-x0+1) * 16;
+		
+		int numRefresh = 0;
+		for (RegionPosition region : needRefresh) {
+		    for (int x = 0; x < 32; ++x) {
+		        for (int z = 0; z < 32; ++z) {
+		            ChunkPosition pos = ChunkPosition.get(region.x * 32 + x, region.z * 32 + z);
+		            Chunk chunk = chunkMap.get(pos);
+		            if (chunk != null && !chunk.haveTopography()) {
+		                parseQueue.add(chunk);
+		                numRefresh++;
+		            }
+		        }
+		    }
+		}
+		
+		progress.setJobSize(numRefresh);
+		notifyAll();
+		
+		while (!parseQueue.isEmpty() || !topoQueue.isEmpty()) {
+		    if (progress.isInterrupted()) {
+		        parseQueue.clear();
+		        topoQueue.clear();
+		        return;
+		    }
+		    progress.setProgress(numRefresh - parseQueue.size());
+		    wait();
+		}
+		progress.finishJob();
+		progress.setJobName("Rendering PNG");
+		progress.setJobSize(height);
+		
+		try {
+			PngFileWriter pngWriter = new PngFileWriter(targetFile);
+			pngWriter.writeChunk(new IHDR(width, height));
+			
+			IDAT idat = new IDAT();
+			IDATOutputStream idatOut = idat.getIDATOutputStream();
+			
+			int pixels = 0;
+			
+			render_loop:
+			for (int x = x0; x <= x1; ++x) {
+				for (int line = 0; line < 16; ++line) {
+					progress.setProgress((x-x0)*16 + line);
+					idatOut.write(IDAT.FILTER_TYPE_NONE);
+					
+					for (int z = z1; z >= z0; --z) {
+					    if (progress.isInterrupted())
+					        break render_loop;
+					    
+					    
+					    if (pixels >= PIXELS_PER_IDAT_CHUNK) {
+	                        pixels = 0;
+	                        idatOut.finishChunk();
+	                        pngWriter.writeChunk(idat);
+	                        idatOut.reset();
+	                    }
+					    
+						Chunk chunk = getChunk(ChunkPosition.get(x, z));
+						chunk.writePngLine(line, idatOut);
+						
+						pixels += 1;
+					}
+				}
+			}
+			
+			if (pixels > 0) {
+				idatOut.close();
+				pngWriter.writeChunk(idat);
+			}
+			
+			pngWriter.writeChunk(new IEND());
+			pngWriter.close();
+		} catch (IOException e) {
+			e.printStackTrace();
+		}
+		
+	}
+
+	public synchronized int numChunks() {
+		return chunkMap.size();
+	}
 
 }

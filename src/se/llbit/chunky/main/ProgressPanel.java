@@ -37,7 +37,6 @@ import javax.swing.border.TitledBorder;
  * status of the progress panel.
  * 
  * @author Jesper Öqvist (jesper@llbit.se)
- *
  */
 @SuppressWarnings("serial")
 public class ProgressPanel extends JPanel {
@@ -88,13 +87,14 @@ public class ProgressPanel extends JPanel {
 	
 	public synchronized void setJobName(String jobName) {
 		border.setTitle(jobName);
+		repaint();
 	}
 	
-	public synchronized void setSize(int size) {
+	public synchronized void setJobSize(int size) {
 		progress.setMaximum(size);
 	}
 
-	public synchronized void setValue(int value) {
+	public synchronized void setProgress(int value) {
 		progress.setValue(value);
 	}
 
@@ -104,7 +104,6 @@ public class ProgressPanel extends JPanel {
 		interrupted = false;
 		busy = true;
 		cancelBtn.setEnabled(true);
-		repaint();
 		window.setCursor(Cursor.getPredefinedCursor(Cursor.WAIT_CURSOR));
 		return true;
 	}

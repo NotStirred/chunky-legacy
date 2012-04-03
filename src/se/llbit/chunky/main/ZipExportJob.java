@@ -35,6 +35,8 @@ public class ZipExportJob extends Thread {
 
 	public ZipExportJob(World world, Collection<ChunkPosition> selected,
 	        File target, ProgressPanel progress) {
+	    super("Zip Export Job");
+	    
 		this.world = world;
 		this.selected = selected;
 		this.targetFile = target;

@@ -22,8 +22,7 @@ import se.llbit.chunky.quadtree.Quadtree;
  * ChunkParser parses chunks after they have been read from
  * the filesystem by WorldLoader.
  * 
- * @author Jesper
- *
+ * @author Jesper Öqvist (jesper@llbit.se)
  */
 public class ChunkParser extends Thread {
 	
@@ -45,7 +44,7 @@ public class ChunkParser extends Thread {
 			while (!isInterrupted()) {
 				Chunk chunk = world.getNextFromParseQueue();
 				chunk.parse(world.getDataDirectory(), dimension, world.currentLayer(), heightmap);
-				world.parsed(chunk);
+				world.doneParsing(chunk);
 			}
 		} catch (InterruptedException e) {
 		}

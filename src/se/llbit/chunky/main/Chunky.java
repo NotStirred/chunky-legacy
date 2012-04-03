@@ -58,7 +58,7 @@ import se.llbit.chunky.world.WorldRenderer;
 /**
  * This class is a bit messy and should be split into a monitor/viewer/controller.
  * 
- * @author Jesper &Ouml;qvist (jesper@llbit.se)
+ * @author Jesper Öqvist (jesper@llbit.se)
  */
 @SuppressWarnings("serial")
 public class Chunky extends Canvas {
@@ -658,9 +658,36 @@ public class Chunky extends Canvas {
 		    
 		    if (progress.tryStartJob()) {
 		    	progress.setJobName("PNG export");
-		    	progress.setSize(1);
+		    	progress.setJobSize(1);
 		    	renderBuffer.renderPng(targetFile);
 		    	progress.finishJob();
+		    }
+		}
+	}
+	
+	public void renderDimension(File targetFile, ProgressPanel progress) {
+		if (!progress.isBusy()) {
+		    if (targetFile.exists()) {
+		        Object[] options = {Messages.getString("Chunky.Cancel_lbl"), //$NON-NLS-1$
+		                Messages.getString("Chunky.AcceptOverwrite_lbl")}; //$NON-NLS-1$
+		        int n = JOptionPane.showOptionDialog(null,
+		                String.format(Messages.getString("Chunky.Confirm_overwrite_msg"), //$NON-NLS-1$
+		                        targetFile.getName()),
+		                Messages.getString("Chunky.Confirm_overwrite_title"), //$NON-NLS-1$
+		                JOptionPane.YES_NO_OPTION,
+		                JOptionPane.WARNING_MESSAGE,
+		                null,
+		                options,
+		                options[0]);
+		        if (n != 1)
+		            return;
+		    }
+		    
+		    if (world.numChunks() != 0) {
+		    	// don't render PNG if world is empty
+		    	new RenderDimensionJob(world, targetFile, progress).start();
+		    } else {
+		    	System.err.println("No chunks to render!");
 		    }
 		}
 	}

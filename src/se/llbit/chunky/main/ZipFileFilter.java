@@ -21,9 +21,9 @@ import java.io.File;
 import javax.swing.filechooser.FileFilter;
 
 /**
+ * A simple FileFilter for Zip files.
  * 
- * @author Jesper
- *
+ * @author Jesper Öqvist (jesper@llbit.se)
  */
 public class ZipFileFilter extends FileFilter {
 

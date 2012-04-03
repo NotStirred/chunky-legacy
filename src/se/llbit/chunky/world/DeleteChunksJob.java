@@ -24,7 +24,6 @@ import se.llbit.chunky.main.ProgressPanel;
  * A job for deleting selected chunks.
  * 
  * @author Jesper Öqvist (jesper@llbit.se)
- *
  */
 public class DeleteChunksJob extends Thread {
 
@@ -43,13 +42,13 @@ public class DeleteChunksJob extends Thread {
 	public void run() {
 		if (progress.tryStartJob()) {
 			progress.setJobName("Deleting chunks");
-			progress.setSize(selected.size());
+			progress.setJobSize(selected.size());
 			int ndeleted = 0;
 			for (ChunkPosition pos : selected) {
 				if (progress.isInterrupted())
 					break;
 				world.deleteChunk(pos);
-				progress.setValue(++ndeleted);
+				progress.setProgress(++ndeleted);
 			}
 			progress.finishJob();
 		}

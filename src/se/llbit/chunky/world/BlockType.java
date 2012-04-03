@@ -22,8 +22,7 @@ import java.util.Set;
 /**
  * Block types. Would be nice to have block classes too.
  * 
- * @author Jesper
- * 
+ * @author Jesper Öqvist (jesper@llbit.se)
  */
 public abstract class BlockType {
 

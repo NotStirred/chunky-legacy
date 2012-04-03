@@ -1,4 +1,4 @@
-/* Copyright (c) 2010 Jesper Öqvist <jesper@llbit.se>
+/* Copyright (c) 2010-2012 Jesper Öqvist <jesper@llbit.se>
  *
  * This file is part of Chunky.
  *
@@ -30,8 +30,7 @@ import se.llbit.chunky.world.Block;
 /**
  * Renderer for cells in a block type list.
  * 
- * @author Jesper
- *
+ * @author Jesper Öqvist (jesper@llbit.se)
  */
 public class BlockTypeListCellRenderer extends JLabel implements ListCellRenderer {
 	

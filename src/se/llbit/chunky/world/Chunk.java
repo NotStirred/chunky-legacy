@@ -20,6 +20,7 @@ import java.awt.Color;
 import java.io.DataInputStream;
 import java.io.File;
 import java.io.IOException;
+import java.io.OutputStream;
 import java.lang.ref.SoftReference;
 import java.util.HashSet;
 import java.util.Map;
@@ -38,8 +39,7 @@ import se.llbit.nbt.SpecificTag;
  * 
  * If the chunk is not yet loaded the loadedLayer field is equal to -1.
  * 
- * @author Jesper &Ouml;qvist (jesper@llbit.se)
- *
+ * @author Jesper Öqvist (jesper@llbit.se)
  */
 public class Chunk {
 	
@@ -277,4 +277,8 @@ public class Chunk {
         
         return chunkData;
     }
+
+	public void writePngLine(int scanline, OutputStream out) throws IOException {
+		surface.writePngLine(scanline, out);
+	}
 }

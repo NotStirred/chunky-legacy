@@ -22,8 +22,12 @@ import java.awt.image.BufferedImage;
 import se.llbit.resources.ImageLoader;
 import se.llbit.util.ImageTools;
 
+/**
+ * @author Jesper Öqvist <jesper.oqvist@cs.lth.se>
+ */
+@SuppressWarnings("javadoc")
 public enum Block {
-	AIR				(0x00, "Air", "air", false),
+	AIR				(0x00, "Air", "air", 1.000293f),
 	STONE			(0x01, "Stone", "stone", true),
 	GRASS			(0x02, "Grass", "grass", true),
 	DIRT			(0x03, "Dirt", "dirt", true),
@@ -101,7 +105,7 @@ public enum Block {
 	REDSTONETORCHOFF(0x4B, "Redstone Torch (off)", "redstone-torch-off", false),
 	REDSTONETORCHON	(0x4C, "Redstone Torch (on)", "redstone-torch-on", false),
 	STONEBUTTON		(0x4D, "Stone Button", "stone-button", false),
-	SNOW			(0x4E, "Snow", "snow", true),
+	SNOW			(0x4E, "Snow", "snow", false),
 	ICE				(0x4F, "Ice", "ice", false),
 	SNOWBLOCK		(0x50, "Snow Block", "snow", true),
 	CACTUS			(0x51, "Cactus", "cactus", false),
@@ -281,6 +285,7 @@ public enum Block {
 	UNKNOWN0xFF		(0xFF, "Unknown Block 0xFF", "unknown", false);
 
 	public int id;
+	public float refractionIndex;
 	private final String name;
 	private final boolean solid;
 	private final BufferedImage texture;
@@ -290,17 +295,26 @@ public enum Block {
 	private final Color avgTopColor;
 	private final int avgTopRGB;
 
+	Block(int id, String name, String textureName, float refractionIndex) {
+		this(id, name, textureName, textureName, false, refractionIndex);
+	}
+	
 	Block(int id, String name, String textureName, boolean solid) {
 		this(id, name, textureName, textureName, solid);
 	}
 
 	Block(int id, String name, String textureName, String topTextureName, boolean solid) {
+		this(id, name, textureName, topTextureName, solid, 1.333f);
+	}
+	
+	Block(int id, String name, String textureName, String topTextureName, boolean solid, float refractionIndex) {
 		this.id = id;
 		this.name = name;
 		this.solid = solid;
+		this.refractionIndex = refractionIndex;
 		
-		this.texture = ImageLoader.instance.get("tiles/"+textureName+".png");
-		this.topTexture = ImageLoader.instance.get("tiles/"+topTextureName+".png");
+		this.texture = ImageLoader.get("tiles/"+textureName+".png");
+		this.topTexture = ImageLoader.get("tiles/"+topTextureName+".png");
 		
 		Color avg = ImageTools.calcAvgColor(texture);
 			this.avgColor = avg;
@@ -391,4 +405,10 @@ public enum Block {
 	public String toString() {
 		return getBlockName();
 	}
+
+    public int getColor(float u, float v) {
+        return texture.getRGB(
+                Math.min(texture.getWidth()-1, (int) (u * texture.getWidth())),
+                Math.min(texture.getHeight()-1, (int) (v * texture.getHeight())));
+    }
 }

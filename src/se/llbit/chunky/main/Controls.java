@@ -55,7 +55,7 @@ import se.llbit.chunky.world.Chunk;
  * 
  * It has a tabbed pane which currently contains three tabs; View, Edit, Highlight
  * 
- * @author Jesper &Ouml;qvist (jesper@llbit.se)
+ * @author Jesper Öqvist (jesper@llbit.se)
  */
 @SuppressWarnings("serial")
 public class Controls extends JPanel {
@@ -514,6 +514,33 @@ public class Controls extends JPanel {
 			}
 		});
 		
+		JButton renderDimensionBtn = new JButton();
+		renderDimensionBtn.setText("Render Dimension");
+		renderDimensionBtn.addActionListener(new ActionListener() {
+			@Override
+			public void actionPerformed(ActionEvent arg0) {
+				JFileChooser fileChooser = new JFileChooser();
+				fileChooser.setFileFilter(new FileFilter() {
+					@Override
+					public String getDescription() {
+						return "PNG image files";
+					}
+					@Override
+					public boolean accept(File file) {
+						return file.getName().endsWith(".png");
+					}
+				});
+				fileChooser.setSelectedFile(new File(chunky.getWorldDirectory().getName()+".png"));
+				fileChooser.setDialogTitle("Render Dimension");
+				fileChooser.setFileFilter(new ZipFileFilter());
+				fileChooser.setFileSelectionMode(JFileChooser.FILES_ONLY);
+				int result = fileChooser.showSaveDialog(null);
+				if (result == JFileChooser.APPROVE_OPTION) {
+					chunky.renderDimension(fileChooser.getSelectedFile(), progressPanel);
+				}
+			}
+		});
+		
 		selectAllBtn.setText("All");
 		selectAllBtn.setEnabled(true);
 		selectAllBtn.addActionListener(new ActionListener() {
@@ -565,7 +592,8 @@ public class Controls extends JPanel {
 						.addComponent(deleteChunksBtn, GroupLayout.DEFAULT_SIZE, 237, Short.MAX_VALUE)
 						.addComponent(progressPanel, GroupLayout.DEFAULT_SIZE, 237, Short.MAX_VALUE)
 						.addComponent(exportZipBtn, GroupLayout.DEFAULT_SIZE, 237, Short.MAX_VALUE)
-						.addComponent(renderViewBtn, GroupLayout.DEFAULT_SIZE, 237, Short.MAX_VALUE))
+						.addComponent(renderViewBtn, GroupLayout.DEFAULT_SIZE, 237, Short.MAX_VALUE)
+						.addComponent(renderDimensionBtn, GroupLayout.DEFAULT_SIZE, 237, Short.MAX_VALUE))
 					.addContainerGap())
 			);
 		layout.setVerticalGroup(
@@ -583,6 +611,8 @@ public class Controls extends JPanel {
 				.addComponent(exportZipBtn, GroupLayout.PREFERRED_SIZE, 33, GroupLayout.PREFERRED_SIZE)
 				.addPreferredGap(LayoutStyle.ComponentPlacement.UNRELATED)
 				.addComponent(renderViewBtn, GroupLayout.PREFERRED_SIZE, 33, GroupLayout.PREFERRED_SIZE)
+				.addPreferredGap(LayoutStyle.ComponentPlacement.UNRELATED)
+				.addComponent(renderDimensionBtn, GroupLayout.PREFERRED_SIZE, 33, GroupLayout.PREFERRED_SIZE)
 				.addPreferredGap(LayoutStyle.ComponentPlacement.RELATED, 18, Short.MAX_VALUE)
 				.addComponent(progressPanel, GroupLayout.PREFERRED_SIZE, GroupLayout.PREFERRED_SIZE, GroupLayout.PREFERRED_SIZE)
 				.addContainerGap(10, 10))

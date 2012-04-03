@@ -1,3 +1,19 @@
+/* Copyright (c) 2012 Jesper Öqvist <jesper@llbit.se>
+ *
+ * This file is part of Chunky.
+ *
+ * Chunky is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation, either version 3 of the License, or
+ * (at your option) any later version.
+ *
+ * Chunky is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ * GNU General Public License for more details.
+ * You should have received a copy of the GNU General Public License
+ * along with Chunky.  If not, see <http://www.gnu.org/licenses/>.
+ */
 package se.llbit.chunky.main;
 
 import java.awt.Color;
@@ -9,6 +25,8 @@ import javax.vecmath.Matrix3f;
 import javax.vecmath.Vector3f;
 
 import se.llbit.chunky.octree.Octree;
+import se.llbit.chunky.world.Block;
+import se.llbit.chunky.world.BlockType;
 
 public class RenderBoss extends Thread {
 
@@ -35,22 +53,23 @@ public class RenderBoss extends Thread {
 	 */
 	private int done;
 	
-	private static int frame = 0;
-	
-	public static final int CHUNKS_X = 6;
-	public static final int CHUNKS_Z = 6;
+	public static final int CHUNKS_X = 5;
+	public static final int CHUNKS_Z = 5;
 	
 	public RenderBoss(Canvas3D canvas, List<byte[]> blockData) {
 		super("Render Boss");
 		
-		octree = new Octree(10);
+		octree = new Octree(30);
         for (int x = 0; x < CHUNKS_X; ++x) {
             for (int z = 0; z < CHUNKS_Z; ++z) {
                 byte[] data = blockData.get(x + z*CHUNKS_X);
                 for (int cy = 0; cy < 256; ++cy) {
                     for (int cz = 0; cz < 16; ++cz) {
                         for (int cx = 0; cx < 16; ++cx) {
-                            octree.set(0xFF & data[cx + 16 * (cz + 16 * cy)],
+                        	int type = 0xFF & data[cx + 16 * (cz + 16 * cy)];
+                        	if (BlockType.water.contains(type))
+                        		type = Block.WATER.id;
+                            octree.set(type,
                             		cx + x*16 - CHUNKS_X * 8, cy, cz + z*16 - CHUNKS_Z * 8);
                         }
                     }
@@ -65,18 +84,61 @@ public class RenderBoss extends Thread {
         workers[1].start();
 	}
 	
+	private boolean refresh = true;
+	private int yaw = 50;
+	private int pitch = 10;
+	private int zoom = 300;
+	
+	public synchronized void setYaw(int i) {
+		if (yaw == i)
+			return;
+		yaw = i;
+		refresh = true;
+		notifyAll();
+	}
+	
+	public synchronized void setPitch(int i) {
+        if (pitch == i)
+            return;
+        pitch = i;
+        refresh = true;
+        notifyAll();
+    }
+    
+	public synchronized void setZoom(int i) {
+        if (zoom == i)
+            return;
+        zoom = i;
+        refresh = true;
+        notifyAll();
+    }
+    
+	private synchronized void waitValueUpdate() throws InterruptedException {
+		while (!refresh)
+			wait();
+		refresh = false;
+	}
+	
+	public synchronized void refresh() {
+	    refresh = true;
+	    notifyAll();
+	}
+	
+	private int frame = 0;
 	public void run() {
 		try {
 			while (!isInterrupted()) {
 
+				waitValueUpdate();
+				
 				long frameTime = System.currentTimeMillis();
 				updateBuffers();
 				giveTickets();
 				waitOnWorkers();
 				updateCanvas();
-				frame++;
 				System.out.println(String.format("frame %d took %.3fs",
-						frame, (System.currentTimeMillis() - frameTime) / 1000.f));
+						frame++, (System.currentTimeMillis() - frameTime) / 1000.f));
+				renderSlow = false;
 			}
 		} catch (InterruptedException e) {
 		}
@@ -135,21 +197,20 @@ public class RenderBoss extends Thread {
     	int canvasWidth = canvas.getWidth();
     	int canvasHeight= canvas.getHeight();
     	
-    	int value = 0;// TODO
-        
         Matrix3f worldTransform = new Matrix3f();
-        worldTransform.rotY((float) (- (Math.PI / 50) * value) + 0.5f * frame);
+        worldTransform.rotY((float) (- (Math.PI / 50) * yaw));
         Matrix3f tmp = new Matrix3f();
-        tmp.rotZ(-.5f);
+        tmp.rotZ((float) (- (Math.PI / 200) * pitch));
         worldTransform.mul(tmp);
         Matrix3f cameraTransform = new Matrix3f(worldTransform);
         tmp.rotZ(-0.2f);
         cameraTransform.mul(tmp);
         
-        Vector3f light = new Vector3f(new float[] { .4f, -1, .4f });
-        light.normalize();
+        Vector3f light = new Vector3f(new float[] { 4000, 10000, 4000 });
         
-        Vector3f o = new Vector3f(new float[] { 0, 150, 0 });
+        boolean quickTrace = true;
+        
+        Vector3f o = new Vector3f(new float[] { 0, 0.8f * zoom, 0 });
         worldTransform.transform(o);
         for (int x = 0; x < width[workerId]; ++x) {
             for (int y = 0; y < height[workerId]; ++y) {
@@ -161,12 +222,27 @@ public class RenderBoss extends Thread {
                 d.normalize();
                 cameraTransform.transform(d);
                 
-                float[] c = octree.trace(d, new Vector3f(o), new Vector3f(),
-                		worldTransform, light, new float[] { 1, 1, 1, 0 },
-                		0, 0);
+                float[] c;
+                if (renderSlow)
+                	c = octree.trace2(d, new Vector3f(o), light, 0.8f, 0.2f);
+                else
+                	c = octree.quickTrace(d, new Vector3f(o));
+                	
+                c[0] = Math.min(1.f, c[0]);
+                c[1] = Math.min(1.f, c[1]);
+                c[2] = Math.min(1.f, c[2]);
                 buffer.setRGB(x, y, new Color(c[0], c[1], c[2]).getRGB());
             }
         }
     }
+
+	private boolean renderSlow = false;
+	public synchronized void renderSlow() {
+		if (renderSlow)
+            return;
+		renderSlow = true;
+        refresh = true;
+        notifyAll();
+	}
 
 }

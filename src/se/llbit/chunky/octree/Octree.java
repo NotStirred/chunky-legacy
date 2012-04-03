@@ -16,20 +16,22 @@
  */
 package se.llbit.chunky.octree;
 
-import java.awt.Color;
 import java.util.ArrayList;
 import java.util.List;
 
 import javax.vecmath.Matrix3f;
 import javax.vecmath.Vector3f;
 
+import se.llbit.chunky.meta.Ray;
+import se.llbit.chunky.quadtree.test.TestQuadtree;
 import se.llbit.chunky.world.Block;
+import se.llbit.chunky.world.BlockType;
 
 /**
- * Not thread safe.
+ * Octree. Only thread safe if you finish twiddling with it before
+ * you start tracing rays in it!
  * 
- * @author Jesper &Ouml;qvist (jesper@llbit.se)
- *
+ * @author Jesper Öqvist (jesper@llbit.se)
  */
 public class Octree {
 	
@@ -61,7 +63,7 @@ public class Octree {
 		}
 	}
 	
-	public int levels;
+	private int levels;
 	private OctNode root;
 	private OctNode cache;
 	private int cx = 0;
@@ -69,6 +71,10 @@ public class Octree {
 	private int cz = 0;
 	private int cacheLevel;
 	
+	/**
+	 * Create a new Octree. The maximum voxel dimensions of the Octree are 2^levels.
+	 * @param levels The number of levels in the Octree.
+	 */
 	public Octree(int levels) {
 		this.levels = levels;
 		root = new OctNode(0);
@@ -76,15 +82,14 @@ public class Octree {
 	}
 	
 	/**
-	 * Set the voxel at the given coordinates to a specific type.
+	 * Set the voxel type at the given coordinates.
 	 * 
-	 * @param newType
+	 * @param type The new voxel type to be set
 	 * @param x
 	 * @param y
 	 * @param z
-	 * @return
 	 */
-	public void set(int type, int x, int y, int z) {
+	public synchronized void set(int type, int x, int y, int z) {
 		List<OctNode> parents = new ArrayList<OctNode>();
 		OctNode node = root;
 		for (int i = levels-1; i >= 0; --i) {
@@ -129,7 +134,13 @@ public class Octree {
 		
 	}
 	
-	public int get(int x, int y, int z) {
+	/**
+	 * @param x
+	 * @param y
+	 * @param z
+	 * @return The voxel type at the given coordinates
+	 */
+	public synchronized int get(int x, int y, int z) {
 		if (cache != root && ((x >>> cacheLevel) != cx ||
 				(y >>> cacheLevel) != cy ||
 				(z >>> cacheLevel) != cz))
@@ -152,7 +163,7 @@ public class Octree {
 		return cache.type;
 	}
 	
-	private void flushCache() {
+	private synchronized void flushCache() {
 		cache = root;
 		cacheLevel = levels-1;
 		cx = 0;
@@ -160,26 +171,28 @@ public class Octree {
 		cz = 0;
 	}
 
-	private static final float epsilon = 0.000005f;
+	private static final float EPSILON = 0.000005f;
+	private static final float RAY_OFFSET = 0.0001f;
 	
-	/**
-	 * 
-	 * @param d direction of the ray
-	 * @param o origin of the ray
-	 * @return
-	 */
-    public float[] trace(Vector3f d, Vector3f o, Vector3f n,
-    		Matrix3f worldTransform, Vector3f light, float[] mix,
-    		int prev, float dist) {
+    /**
+     * Test whether the ray intersects any voxel before exiting the Octree.
+     * @param d ray direction
+     * @param o ray origin
+     * @return <code>true</code> if the ray intersects a voxel
+     */
+    public boolean intersect(Ray ray) {
 
-    	int x = (int) Math.floor(o.x);
+    	Vector3f o = ray.o;
+    	Vector3f d = ray.d;
+    	
+        int x = (int) Math.floor(o.x);
         int y = (int) Math.floor(o.y);
         int z = (int) Math.floor(o.z);
         
         if (Math.abs(x) >= (1<<levels-1)
                 || Math.abs(y) >= (1<<levels-1)
                 || Math.abs(z) >= (1<<levels-1) )
-        	return mix;// outside of octree!
+            return false;// outside of octree!
         
         OctNode node = root;
         int level = levels-1;
@@ -191,40 +204,9 @@ public class Octree {
             node = node.children[(xbit<<2) | (ybit<<1) | zbit];
         }
         
-        if (prev != node.type) {
-        	
-        	Block block = Block.values()[node.type];
-        	float[] color = new float[4];
-        	float[] out = new float[4];
-        	
-        	if (prev != 0) {
-	        	Block.values()[prev].getAvgColor().getComponents(color);
-	        	color[3] = Math.min(1.f, color[3] * dist);
-	        	
-	    		out[3] = mix[3] + color[3] * (1-mix[3]);
-	    		out[0] = ( mix[0] * mix[3] + color[0] * color[3] * (1-mix[3]) ) / out[3];
-	    		out[1] = ( mix[1] * mix[3] + color[1] * color[3] * (1-mix[3]) ) / out[3];
-	    		out[2] = ( mix[2] * mix[3] + color[2] * color[3] * (1-mix[3]) ) / out[3];
-	    		
-	    		if (out[3] >= 1 - epsilon)
-	    			return out;
-	    		
-	    		System.arraycopy(out, 0, mix, 0, 4);
-        	}
-        	
-        	if (block.isSolid()) {
-	        	block.getAvgColor().getComponents(color);
-	        	color[3] = Math.min(1.f, color[3] * dist);
-	        	
-	    		out[3] = mix[3] + color[3] * (1-mix[3]);
-	    		out[0] = ( mix[0] * mix[3] + color[0] * color[3] * (1-mix[3]) ) / out[3];
-	    		out[1] = ( mix[1] * mix[3] + color[1] * color[3] * (1-mix[3]) ) / out[3];
-	    		out[2] = ( mix[2] * mix[3] + color[2] * color[3] * (1-mix[3]) ) / out[3];
-	    		
-	    		return out;
-        	} else {
-        		dist = 0;
-        	}
+        if (node.type != ray.currentMaterial) {
+        	ray.currentMaterial = node.type;
+            return true;
         }
         
         int nx = x >>> level;
@@ -236,56 +218,224 @@ public class Octree {
         if (d.x != 0) {
             t1 = ((nx<<level) - o.x) / d.x;
             t2 = (((nx+1)<<level) - o.x) / d.x;
-            if (t1 > epsilon && t1 < tNear) {
+            if (t1 > EPSILON && t1 < tNear) {
                 tNear = t1;
-                n.x = -1;
-                n.y = 0;
-                n.z = 0;
+                ray.intersectionNormal.x = -1;
+                ray.intersectionNormal.y = 0;
+                ray.intersectionNormal.z = 0;
             }
-            if (t2 > epsilon && t2 < tNear) {
+            if (t2 > EPSILON && t2 < tNear) {
                 tNear = t2;
-                n.x = 1;
-                n.y = 0;
-                n.z = 0;
-            }
+	            ray.intersectionNormal.x = 1;
+	            ray.intersectionNormal.y = 0;
+	            ray.intersectionNormal.z = 0;
+	        }
         }
         if (d.y != 0) {
             t1 = ((ny<<level) - o.y) / d.y;
             t2 = (((ny+1)<<level) - o.y) / d.y;
-            if (t1 > epsilon && t1 < tNear) {
+            if (t1 > EPSILON && t1 < tNear) {
                 tNear = t1;
-                n.x = 0;
-                n.y = -1;
-                n.z = 0;
-            }
-            if (t2 > epsilon && t2 < tNear) {
+	            ray.intersectionNormal.x = 0;
+	            ray.intersectionNormal.y = -1;
+	            ray.intersectionNormal.z = 0;
+	        }
+            if (t2 > EPSILON && t2 < tNear) {
                 tNear = t2;
-                n.x = 0;
-                n.y = 1;
-                n.z = 0;
-            }
+	            ray.intersectionNormal.x = 0;
+	            ray.intersectionNormal.y = 1;
+	            ray.intersectionNormal.z = 0;
+	        }
         }
         if (d.z != 0) {
             t1 = ((nz<<level) - o.z) / d.z;
             t2 = (((nz+1)<<level) - o.z) / d.z;
-            if (t1 > epsilon && t1 < tNear) {
+            if (t1 > EPSILON && t1 < tNear) {
                 tNear = t1;
-                n.x = 0;
-                n.y = 0;
-                n.z = -1;
-            }
-            if (t2 > epsilon && t2 < tNear) {
+	            ray.intersectionNormal.x = 0;
+	            ray.intersectionNormal.y = 0;
+	            ray.intersectionNormal.z = -1;
+	        }
+            if (t2 > EPSILON && t2 < tNear) {
                 tNear = t2;
-                n.x = 0;
-                n.y = 0;
-                n.z = 1;
-            }
+	            ray.intersectionNormal.x = 0;
+	            ray.intersectionNormal.y = 0;
+	            ray.intersectionNormal.z = 1;
+	        }
         }
-        tNear += 0.0001f;
+        
+        ray.intersection.x = o.x + d.x * tNear;
+        ray.intersection.y = o.y + d.y * tNear;
+        ray.intersection.z = o.z + d.z * tNear;
+        
+        // add small offset past the intersection to avoid
+        // recursion to the same octree node!
+        tNear += RAY_OFFSET;
         o.x = o.x + d.x * tNear;
         o.y = o.y + d.y * tNear;
         o.z = o.z + d.z * tNear;
-        return trace(d, o, n, worldTransform, light, mix, node.type, dist + tNear);
+        return intersect(ray);
     }
+    
+    /**
+     * @param d
+     * @param o
+     * @return color
+     */
+    public float[] quickTrace(Vector3f d, Vector3f o) {
+    	
+    	Ray ray = new Ray();
+    	ray.d = d;
+    	ray.o = o;
+    	
+    	if (intersect(ray)) {
+    		return Block.values()[ray.currentMaterial].getAvgColor().getColorComponents(null);
+    	}
+    	
+    	return new float[] { .5f, .5f, .5f };
+    }
+    
+    /**
+     * Whitted ray tracing.
+     * @param d ray direction
+     * @param o origin (previous hit location)
+     * @param light light position
+     * @param lightIntensity 
+     * @param ambientIntensity 
+     * @return color
+     */
+    public float[] trace2(Vector3f d, Vector3f o,
+            Vector3f light, float lightIntensity, float ambientIntensity) {
+    	
+    	Ray ray = new Ray();
+    	ray.d = d;
+    	ray.o = o;
+    	
+    	return rayTrace(ray, light, lightIntensity, ambientIntensity);
+    }
+    
+    /**
+     * @param ray
+     * @param light
+     * @param lightIntensity
+     * @param ambientIntensity
+     * @return color
+     */
+    public float[] rayTrace(Ray ray, Vector3f light, float lightIntensity, float ambientIntensity) {
+    	int m1 = ray.currentMaterial;
+    	
+    	while (intersect(ray)) {
+    		
+    		if (ray.currentMaterial != 0) {
+    			
+    			float[] mix = new float[] { 0, 0, 0 };
+        		
+    			float[] color = getIntersectionColor(ray);
+
+    			Ray transmittedRay = new Ray(ray);
+    			transmittedRay.o = new Vector3f(ray.o);
+    			transmittedRay.d = new Vector3f(ray.d);
+    			transmittedRay.attenuation = ray.attenuation * (1 - color[3]);
+    			ray.attenuation *= color[3];
+    			
+    			if (ray.attenuation > EPSILON) {
+    				Vector3f lightDir = new Vector3f(light);
+    		    	lightDir.sub(ray.intersection);
+    		    	lightDir.normalize();
+    		    	
+    				Ray shadowRay = new Ray(ray);
+    				shadowRay.o = new Vector3f(lightDir);
+    				shadowRay.o.scaleAdd(0.01f, ray.intersection);
+    				shadowRay.d = new Vector3f(lightDir);
+    				shadowRay.currentMaterial = m1;
+    				
+    				float intensity = 0.f;
+    				while (intersect(shadowRay)) {
+    					float[] shadowColor = getIntersectionColor(shadowRay);
+    					shadowRay.attenuation *= (1 - shadowColor[3]);
+    				}
+    				if (shadowRay.attenuation > EPSILON) {
+    					lightDir.scale(-1);
+    					intensity = lightIntensity * ray.intersectionNormal.dot(lightDir);
+    					intensity = Math.max(0.f, intensity);
+    				}
+    				intensity += ambientIntensity;
+    				ray.attenuation *= intensity;
+    				
+    				color[0] *= ray.attenuation;
+    				color[1] *= ray.attenuation;
+    				color[2] *= ray.attenuation;
+    				
+    				mix[0] += color[0];
+    				mix[1] += color[1];
+    				mix[2] += color[2];
+    			}
+    			
+    			if (transmittedRay.attenuation > EPSILON && transmittedRay.rayDepth > 0) {
+    				
+    				// water refraction
+    	            if (BlockType.water.contains(m1) || BlockType.water.contains(ray.currentMaterial)) {
+    	                float n1 = Block.values()[m1].refractionIndex;
+    	                float n2 = Block.values()[ray.currentMaterial].refractionIndex;
+    	                float n1n2 = n1 / n2;
+    	                Vector3f minusd = new Vector3f(-ray.d.x, -ray.d.y, -ray.d.z);
+    	                float t1 = ray.intersectionNormal.dot(minusd);
+    	                float t2 = (float) Math.sqrt(1 - n1n2*n1n2 * (1 - t1*t1));
+    	                if (t1 > 0) {
+	    	                transmittedRay.d.x = n1n2*ray.d.x + (n1n2*t1 - t2)*ray.intersectionNormal.x;
+	    	                transmittedRay.d.y = n1n2*ray.d.y + (n1n2*t1 - t2)*ray.intersectionNormal.y;
+	    	                transmittedRay.d.z = n1n2*ray.d.z + (n1n2*t1 - t2)*ray.intersectionNormal.z;
+    	                } else {
+    	                	transmittedRay.d.x = n1n2*ray.d.x - (n1n2*t1 - t2)*ray.intersectionNormal.x;
+	    	                transmittedRay.d.y = n1n2*ray.d.y - (n1n2*t1 - t2)*ray.intersectionNormal.y;
+	    	                transmittedRay.d.z = n1n2*ray.d.z - (n1n2*t1 - t2)*ray.intersectionNormal.z;
+    	                }
+    	                transmittedRay.o.x = ray.intersection.x + transmittedRay.d.x * RAY_OFFSET;
+    	                transmittedRay.o.y = ray.intersection.y + transmittedRay.d.y * RAY_OFFSET;
+    	                transmittedRay.o.z = ray.intersection.z + transmittedRay.d.z * RAY_OFFSET;
+    	            }
+    				
+    	    		color = rayTrace(transmittedRay, light, lightIntensity, ambientIntensity);
+    	    		if (ray.currentMaterial != 0) {
+    		    		mix[0] += color[0];
+    					mix[1] += color[1];
+    					mix[2] += color[2];
+    	    		}
+    	    	}
+    			return mix; 
+        	}
+    		
+    		m1 = ray.currentMaterial;
+    		
+    	}
+
+    	return new float[] { .5f, .5f, .5f };
+    }
+
+	private float[] getIntersectionColor(Ray ray) {
+		int x = (int) Math.floor(ray.intersection.x);
+        int y = (int) Math.floor(ray.intersection.y);
+        int z = (int) Math.floor(ray.intersection.z);
+        
+		float u, v;
+		if (ray.intersectionNormal.y != 0) {
+			u = ray.intersection.x - x;
+			v = ray.intersection.z - z;
+		} else if (ray.intersectionNormal.x != 0) {
+			v = 1 - (ray.intersection.y - y);
+			u = (ray.intersection.z - z);
+		} else {
+			u = ray.intersection.x - x;
+			v = 1 - (ray.intersection.y - y);
+		}
+		Block block = Block.values()[ray.currentMaterial];
+		int rgb = block.getColor(u, v);
+		float[] color = new float[4];
+		color[3] = (0xFF & (rgb >> 24)) / 255.f;
+		color[0] = (0xFF & (rgb >> 16)) / 255.f;
+		color[1] = (0xFF & (rgb >> 8)) / 255.f;
+		color[2] = (0xFF & rgb) / 255.f;
+		return color;
+	}
 
 }

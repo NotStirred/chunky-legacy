@@ -24,15 +24,15 @@ import se.llbit.resources.ImageLoader;
 /**
  * Miscellaneous images used by Chunky.
  * 
- * @author Jesper &Ouml;qvist (jesper@llbit.se)
+ * @author Jesper Öqvist (jesper@llbit.se)
  */
 public interface MiscImages {
-	BufferedImage face = ImageLoader.instance.get(Messages.getString("MiscImages.0")); //$NON-NLS-1$
-	BufferedImage face_t = ImageLoader.instance.get(Messages.getString("MiscImages.1")); //$NON-NLS-1$
-	BufferedImage home = ImageLoader.instance.get(Messages.getString("MiscImages.2")); //$NON-NLS-1$
-	BufferedImage home_t = ImageLoader.instance.get(Messages.getString("MiscImages.3")); //$NON-NLS-1$
-	BufferedImage clock = ImageLoader.instance.get(Messages.getString("MiscImages.4")); //$NON-NLS-1$
-	BufferedImage load = ImageLoader.instance.get(Messages.getString("MiscImages.5")); //$NON-NLS-1$
-	BufferedImage emptyLayer = ImageLoader.instance.get(Messages.getString("MiscImages.6")); //$NON-NLS-1$
-	BufferedImage corruptLayer = ImageLoader.instance.get(Messages.getString("MiscImages.7")); //$NON-NLS-1$
+	BufferedImage face = ImageLoader.get(Messages.getString("MiscImages.0")); //$NON-NLS-1$
+	BufferedImage face_t = ImageLoader.get(Messages.getString("MiscImages.1")); //$NON-NLS-1$
+	BufferedImage home = ImageLoader.get(Messages.getString("MiscImages.2")); //$NON-NLS-1$
+	BufferedImage home_t = ImageLoader.get(Messages.getString("MiscImages.3")); //$NON-NLS-1$
+	BufferedImage clock = ImageLoader.get(Messages.getString("MiscImages.4")); //$NON-NLS-1$
+	BufferedImage load = ImageLoader.get(Messages.getString("MiscImages.5")); //$NON-NLS-1$
+	BufferedImage emptyLayer = ImageLoader.get(Messages.getString("MiscImages.6")); //$NON-NLS-1$
+	BufferedImage corruptLayer = ImageLoader.get(Messages.getString("MiscImages.7")); //$NON-NLS-1$
 }

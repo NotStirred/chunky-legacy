@@ -19,8 +19,7 @@ package se.llbit.util;
 /**
  * Utility class for Base36.
  * 
- * @author Jesper
- *
+ * @author Jesper Öqvist (jesper@llbit.se)
  */
 public class Base36 {
 

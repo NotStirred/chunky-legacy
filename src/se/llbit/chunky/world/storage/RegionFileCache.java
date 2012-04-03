@@ -1,5 +1,3 @@
-package se.llbit.chunky.world.storage;
-
 /*
  ** 2011 January 5
  **
@@ -24,6 +22,7 @@ package se.llbit.chunky.world.storage;
  */
 
 // A simple cache and wrapper for efficiently multiple RegionFiles simultaneously.
+package se.llbit.chunky.world.storage;
 
 import java.io.*;
 import java.lang.ref.*;

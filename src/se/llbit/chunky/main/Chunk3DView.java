@@ -1,11 +1,32 @@
+/* Copyright (c) 2012 Jesper Öqvist <jesper@llbit.se>
+ *
+ * This file is part of Chunky.
+ *
+ * Chunky is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation, either version 3 of the License, or
+ * (at your option) any later version.
+ *
+ * Chunky is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ * GNU General Public License for more details.
+ * You should have received a copy of the GNU General Public License
+ * along with Chunky.  If not, see <http://www.gnu.org/licenses/>.
+ */
 package se.llbit.chunky.main;
 
 import java.awt.BorderLayout;
 import java.awt.Dialog;
+import java.awt.event.ActionEvent;
+import java.awt.event.ActionListener;
+import java.awt.event.ComponentEvent;
+import java.awt.event.ComponentListener;
 import java.awt.event.WindowEvent;
 import java.awt.event.WindowListener;
 import java.util.List;
 
+import javax.swing.JButton;
 import javax.swing.JDialog;
 import javax.swing.JPanel;
 import javax.swing.JSlider;
@@ -16,30 +37,37 @@ import javax.swing.event.ChangeListener;
 public class Chunk3DView extends JDialog {
     
     private Canvas3D canvas;
-    private JSlider slider;
+    private JSlider yawSlider;
+    private JSlider zoomSlider;
 
     public Chunk3DView(Chunky chunky, List<byte[]> blockData) {
         super(chunky.frame);
-
+        
         JPanel panel = new JPanel(new BorderLayout());
         getContentPane().add(panel);
         
         canvas = new Canvas3D();
         panel.add(canvas, BorderLayout.CENTER);
+
+        JPanel controls = new JPanel(new BorderLayout());
         
-        slider = new JSlider(0, 100);
-//        slider.addChangeListener(new ChangeListener() {
-//			@Override
-//			public void stateChanged(ChangeEvent e) {
-//				JSlider source = (JSlider) e.getSource();
-//				if (async3DRefresh != null && async3DRefresh.isAlive())
-//					return;
-//				System.out.println("rendering " + source.getValue());
-//				async3DRefresh = new Render3DWorker(canvas, source.getValue());
-//		        async3DRefresh.start();
-//			}
-//		});
-        panel.add(slider, BorderLayout.SOUTH);
+        JPanel sliders = new JPanel(new BorderLayout());
+        yawSlider = new JSlider(0, 100);
+        sliders.add(yawSlider, BorderLayout.NORTH);
+        
+        JSlider pitchSlider = new JSlider(0, 100);
+        pitchSlider.setValue(10);
+        sliders.add(pitchSlider, BorderLayout.CENTER);
+        
+        zoomSlider = new JSlider(100, 300);
+        zoomSlider.setValue(300);
+        sliders.add(zoomSlider, BorderLayout.SOUTH);
+        
+        JButton goBtn = new JButton("Go");
+        
+        controls.add(sliders, BorderLayout.CENTER);
+        controls.add(goBtn, BorderLayout.EAST);
+        panel.add(controls, BorderLayout.SOUTH);
         
         setDefaultCloseOperation(javax.swing.WindowConstants.DISPOSE_ON_CLOSE);
         setModalityType(Dialog.ModalityType.MODELESS);
@@ -52,8 +80,39 @@ public class Chunk3DView extends JDialog {
         
         canvas.init();
         
-        final Thread renderBoss = new RenderBoss(canvas, blockData);
+        final RenderBoss renderBoss = new RenderBoss(canvas, blockData);
         renderBoss.start();
+        
+        yawSlider.addChangeListener(new ChangeListener() {
+			@Override
+			public void stateChanged(ChangeEvent e) {
+				JSlider source = (JSlider) e.getSource();
+				renderBoss.setYaw(source.getValue());
+			}
+		});
+        
+        pitchSlider.addChangeListener(new ChangeListener() {
+            @Override
+            public void stateChanged(ChangeEvent e) {
+                JSlider source = (JSlider) e.getSource();
+                renderBoss.setPitch(source.getValue());
+            }
+        });
+        
+        zoomSlider.addChangeListener(new ChangeListener() {
+            @Override
+            public void stateChanged(ChangeEvent e) {
+                JSlider source = (JSlider) e.getSource();
+                renderBoss.setZoom(source.getValue());
+            }
+        });
+        
+        goBtn.addActionListener(new ActionListener() {
+			@Override
+			public void actionPerformed(ActionEvent arg0) {
+				renderBoss.renderSlow();
+			}
+		});
         
         addWindowListener(new WindowListener() {
             @Override
@@ -77,6 +136,22 @@ public class Chunk3DView extends JDialog {
             }
             @Override
             public void windowActivated(WindowEvent e) {
+            }
+        });
+        
+        addComponentListener(new ComponentListener() {
+            @Override
+            public void componentShown(ComponentEvent e) {
+            }
+            @Override
+            public void componentResized(ComponentEvent e) {
+                renderBoss.refresh();
+            }
+            @Override
+            public void componentMoved(ComponentEvent e) {
+            }
+            @Override
+            public void componentHidden(ComponentEvent e) {
             }
         });
     }
