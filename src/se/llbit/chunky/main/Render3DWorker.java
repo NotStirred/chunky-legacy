@@ -19,9 +19,9 @@ package se.llbit.chunky.main;
 public class Render3DWorker extends Thread {
     
 	private int id;
-	private RenderBoss boss;
+	private RenderController boss;
 
-    public Render3DWorker(RenderBoss boss, int id) {
+    public Render3DWorker(RenderController boss, int id) {
         super("3D Render Worker");
         
         this.boss = boss;

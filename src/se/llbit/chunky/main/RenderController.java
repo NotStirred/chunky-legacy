@@ -28,7 +28,7 @@ import se.llbit.chunky.octree.Octree;
 import se.llbit.chunky.world.Block;
 import se.llbit.chunky.world.BlockType;
 
-public class RenderBoss extends Thread {
+public class RenderController extends Thread {
 
 	private static final int NUM_WORKERS = 2;
 	private Canvas3D canvas;
@@ -56,7 +56,10 @@ public class RenderBoss extends Thread {
 	public static final int CHUNKS_X = 5;
 	public static final int CHUNKS_Z = 5;
 	
-	public RenderBoss(Canvas3D canvas, List<byte[]> blockData) {
+	private Vector3f d = new Vector3f(0, 0, -1);
+    private Vector3f o = new Vector3f(0, 0, 300);
+	
+	public RenderController(Canvas3D canvas, List<byte[]> blockData) {
 		super("Render Boss");
 		
 		octree = new Octree(30);

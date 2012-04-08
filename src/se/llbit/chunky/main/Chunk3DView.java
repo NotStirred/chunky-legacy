@@ -22,6 +22,8 @@ import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
 import java.awt.event.ComponentEvent;
 import java.awt.event.ComponentListener;
+import java.awt.event.KeyEvent;
+import java.awt.event.KeyListener;
 import java.awt.event.WindowEvent;
 import java.awt.event.WindowListener;
 import java.util.List;
@@ -39,7 +41,7 @@ public class Chunk3DView extends JDialog {
     private Canvas3D canvas;
     private JSlider yawSlider;
     private JSlider zoomSlider;
-
+    
     public Chunk3DView(Chunky chunky, List<byte[]> blockData) {
         super(chunky.frame);
         
@@ -80,7 +82,7 @@ public class Chunk3DView extends JDialog {
         
         canvas.init();
         
-        final RenderBoss renderBoss = new RenderBoss(canvas, blockData);
+        final RenderController renderBoss = new RenderController(canvas, blockData);
         renderBoss.start();
         
         yawSlider.addChangeListener(new ChangeListener() {
@@ -152,6 +154,26 @@ public class Chunk3DView extends JDialog {
             }
             @Override
             public void componentHidden(ComponentEvent e) {
+            }
+        });
+        
+        addKeyListener(new KeyListener() {
+            @Override
+            public void keyTyped(KeyEvent e) {
+                // TODO Auto-generated method stub
+                
+            }
+            
+            @Override
+            public void keyReleased(KeyEvent e) {
+                // TODO Auto-generated method stub
+                
+            }
+            
+            @Override
+            public void keyPressed(KeyEvent e) {
+                // TODO Auto-generated method stub
+                
             }
         });
     }
