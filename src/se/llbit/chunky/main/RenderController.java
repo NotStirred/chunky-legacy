@@ -57,7 +57,8 @@ public class RenderController extends Thread {
 	public static final int CHUNKS_Z = 5;
 	
 	private Vector3f d = new Vector3f(0, 0, -1);
-    private Vector3f o = new Vector3f(0, 0, 300);
+    private Vector3f o = new Vector3f(0, 300, 0);
+    private Vector3f up = new Vector3f(0, 1, 0);
 	
 	public RenderController(Canvas3D canvas, List<byte[]> blockData) {
 		super("Render Boss");
@@ -213,7 +214,7 @@ public class RenderController extends Thread {
         
         boolean quickTrace = true;
         
-        Vector3f o = new Vector3f(new float[] { 0, 0.8f * zoom, 0 });
+        Vector3f o = new Vector3f(this.o);
         worldTransform.transform(o);
         for (int x = 0; x < width[workerId]; ++x) {
             for (int y = 0; y < height[workerId]; ++y) {
@@ -247,5 +248,33 @@ public class RenderController extends Thread {
         refresh = true;
         notifyAll();
 	}
+	
+	public synchronized void moveForward(float v) {
+	    o.scaleAdd(v, d, o);
+	    refresh = true;
+	    notifyAll();
+	}
+	
+	public synchronized void moveBackward(float v) {
+	    o.scaleAdd(-v, d, o);
+        refresh = true;
+        notifyAll();
+    }
+	
+	public synchronized void strafeLeft(float v) {
+	    Vector3f right = new Vector3f();
+	    right.cross(d, up);
+	    o.scaleAdd(-v, right, o);
+        refresh = true;
+        notifyAll();
+    }
+	
+	public synchronized void strafeRight(float v) {
+	    Vector3f right = new Vector3f();
+        right.cross(d, up);
+        o.scaleAdd(v, right, o);
+        refresh = true;
+        notifyAll();
+    }
 
 }

@@ -18,6 +18,8 @@ package se.llbit.chunky.main;
 
 import java.awt.BorderLayout;
 import java.awt.Dialog;
+import java.awt.KeyEventDispatcher;
+import java.awt.KeyboardFocusManager;
 import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
 import java.awt.event.ComponentEvent;
@@ -82,14 +84,14 @@ public class Chunk3DView extends JDialog {
         
         canvas.init();
         
-        final RenderController renderBoss = new RenderController(canvas, blockData);
-        renderBoss.start();
+        final RenderController renderController = new RenderController(canvas, blockData);
+        renderController.start();
         
         yawSlider.addChangeListener(new ChangeListener() {
 			@Override
 			public void stateChanged(ChangeEvent e) {
 				JSlider source = (JSlider) e.getSource();
-				renderBoss.setYaw(source.getValue());
+				renderController.setYaw(source.getValue());
 			}
 		});
         
@@ -97,7 +99,7 @@ public class Chunk3DView extends JDialog {
             @Override
             public void stateChanged(ChangeEvent e) {
                 JSlider source = (JSlider) e.getSource();
-                renderBoss.setPitch(source.getValue());
+                renderController.setPitch(source.getValue());
             }
         });
         
@@ -105,14 +107,14 @@ public class Chunk3DView extends JDialog {
             @Override
             public void stateChanged(ChangeEvent e) {
                 JSlider source = (JSlider) e.getSource();
-                renderBoss.setZoom(source.getValue());
+                renderController.setZoom(source.getValue());
             }
         });
         
         goBtn.addActionListener(new ActionListener() {
 			@Override
 			public void actionPerformed(ActionEvent arg0) {
-				renderBoss.renderSlow();
+				renderController.renderSlow();
 			}
 		});
         
@@ -131,7 +133,7 @@ public class Chunk3DView extends JDialog {
             }
             @Override
             public void windowClosing(WindowEvent e) {
-                renderBoss.interrupt();
+                renderController.interrupt();
             }
             @Override
             public void windowClosed(WindowEvent e) {
@@ -147,7 +149,7 @@ public class Chunk3DView extends JDialog {
             }
             @Override
             public void componentResized(ComponentEvent e) {
-                renderBoss.refresh();
+                renderController.refresh();
             }
             @Override
             public void componentMoved(ComponentEvent e) {
@@ -157,23 +159,30 @@ public class Chunk3DView extends JDialog {
             }
         });
         
-        addKeyListener(new KeyListener() {
+        KeyboardFocusManager manager = KeyboardFocusManager
+                .getCurrentKeyboardFocusManager();
+        manager.addKeyEventDispatcher(new KeyEventDispatcher() {
             @Override
-            public void keyTyped(KeyEvent e) {
-                // TODO Auto-generated method stub
+            public boolean dispatchKeyEvent(KeyEvent e) {
+                if (e.getID() == KeyEvent.KEY_RELEASED)
+                    return false;
                 
-            }
-            
-            @Override
-            public void keyReleased(KeyEvent e) {
-                // TODO Auto-generated method stub
+                switch (e.getKeyCode()) {
+                case KeyEvent.VK_LEFT:
+                    renderController.strafeLeft(10);
+                    return true;
+                case KeyEvent.VK_RIGHT:
+                    renderController.strafeRight(10);
+                    return true;
+                case KeyEvent.VK_UP:
+                    renderController.moveForward(10);
+                    return true;
+                case KeyEvent.VK_DOWN:
+                    renderController.moveBackward(10);
+                    return true;
+                }
                 
-            }
-            
-            @Override
-            public void keyPressed(KeyEvent e) {
-                // TODO Auto-generated method stub
-                
+                return false;
             }
         });
     }
