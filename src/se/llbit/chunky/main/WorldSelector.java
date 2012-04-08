@@ -60,7 +60,7 @@ public class WorldSelector extends JDialog implements ListSelectionListener {
 		setDefaultCloseOperation(javax.swing.WindowConstants.DISPOSE_ON_CLOSE);
         setModalityType(Dialog.ModalityType.APPLICATION_MODAL);
 		
-		setTitle("World Selector");
+		setTitle(Messages.getString("WorldSelector.0")); //$NON-NLS-1$
 		pack();
 		setLocationRelativeTo(chunky.frame);
 		setVisible(true);
@@ -90,15 +90,15 @@ public class WorldSelector extends JDialog implements ListSelectionListener {
 		}
 		JScrollPane scrollPane = new JScrollPane(worldList);
 		
-		jLabel1.setText("Select a world:");
+		jLabel1.setText(Messages.getString("WorldSelector.1")); //$NON-NLS-1$
 
-		browseBtn.setText("Browse...");
+		browseBtn.setText(Messages.getString("WorldSelector.2")); //$NON-NLS-1$
 		browseBtn.addActionListener(new ActionListener() {
 			
 			@Override
 			public void actionPerformed(ActionEvent arg0) {
 				JFileChooser fileChooser = new JFileChooser(Chunky.getSavesDirectory());
-				fileChooser.setDialogTitle("Select World");
+				fileChooser.setDialogTitle(Messages.getString("WorldSelector.0")); //$NON-NLS-1$
 				fileChooser.setFileSelectionMode(JFileChooser.DIRECTORIES_ONLY);
 				int result = fileChooser.showOpenDialog(null);
 				if (result == JFileChooser.APPROVE_OPTION) {

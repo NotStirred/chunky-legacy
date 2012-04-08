@@ -101,8 +101,9 @@ public class Chunky extends Canvas {
 
 	/**
 	 * Create a new instance of the application GUI.
+	 * @param args 
 	 */
-	public Chunky() {
+	public Chunky(String[] args) {
 	    chunkSelection.addChunkUpdateListener(chunkUpdateTracker);
 	    
 		frame = new JFrame(getAppName());
@@ -133,7 +134,17 @@ public class Chunky extends Canvas {
 		
 		requestFocus();
 		
-		new WorldSelector(this);
+		boolean selectedWorld = false;
+		if (args.length > 0) {
+		    File worldDir = new File(args[0]);
+		    if (worldDir.exists() && worldDir.isDirectory()) {
+		        loadWorld(new World(worldDir));
+		        selectedWorld = true;
+		    }
+		}
+		
+		if (!selectedWorld)
+		    new WorldSelector(this);
 	}
 	
 	/**
@@ -210,7 +221,7 @@ public class Chunky extends Canvas {
 			// pop up a dialog to ask if a .bat or .sh should be created
 			// to start Chunky with more memory
 		}
-		Chunky thisObj = new Chunky();
+		Chunky thisObj = new Chunky(args);
 		thisObj.refresh();
 		thisObj.refreshLoop();
 	}
