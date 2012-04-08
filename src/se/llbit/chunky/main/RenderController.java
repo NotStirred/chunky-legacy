@@ -56,12 +56,17 @@ public class RenderController extends Thread {
 	public static final int CHUNKS_X = 5;
 	public static final int CHUNKS_Z = 5;
 	
-	private Vector3f d = new Vector3f(0, 0, -1);
-    private Vector3f o = new Vector3f(0, 300, 0);
+    private Vector3f cameraPos = new Vector3f(0, 300, 0);
     private Vector3f up = new Vector3f(0, 1, 0);
+    
+    private int frameCounter = 0;
+    private Matrix3f worldTransform;
+    private Matrix3f cameraTransform;
 	
 	public RenderController(Canvas3D canvas, List<byte[]> blockData) {
 		super("Render Boss");
+		
+		updateTransforms();
 		
 		octree = new Octree(30);
         for (int x = 0; x < CHUNKS_X; ++x) {
@@ -97,24 +102,21 @@ public class RenderController extends Thread {
 		if (yaw == i)
 			return;
 		yaw = i;
-		refresh = true;
-		notifyAll();
+		updateTransforms();
 	}
 	
 	public synchronized void setPitch(int i) {
         if (pitch == i)
             return;
         pitch = i;
-        refresh = true;
-        notifyAll();
+        updateTransforms();
     }
     
 	public synchronized void setZoom(int i) {
         if (zoom == i)
             return;
         zoom = i;
-        refresh = true;
-        notifyAll();
+        updateTransforms();
     }
     
 	private synchronized void waitValueUpdate() throws InterruptedException {
@@ -128,7 +130,6 @@ public class RenderController extends Thread {
 	    notifyAll();
 	}
 	
-	private int frame = 0;
 	public void run() {
 		try {
 			while (!isInterrupted()) {
@@ -141,7 +142,7 @@ public class RenderController extends Thread {
 				waitOnWorkers();
 				updateCanvas();
 				System.out.println(String.format("frame %d took %.3fs",
-						frame++, (System.currentTimeMillis() - frameTime) / 1000.f));
+						frameCounter++, (System.currentTimeMillis() - frameTime) / 1000.f));
 				renderSlow = false;
 			}
 		} catch (InterruptedException e) {
@@ -201,26 +202,16 @@ public class RenderController extends Thread {
     	int canvasWidth = canvas.getWidth();
     	int canvasHeight= canvas.getHeight();
     	
-        Matrix3f worldTransform = new Matrix3f();
-        worldTransform.rotY((float) (- (Math.PI / 50) * yaw));
-        Matrix3f tmp = new Matrix3f();
-        tmp.rotZ((float) (- (Math.PI / 200) * pitch));
-        worldTransform.mul(tmp);
-        Matrix3f cameraTransform = new Matrix3f(worldTransform);
-        tmp.rotZ(-0.2f);
-        cameraTransform.mul(tmp);
-        
         Vector3f light = new Vector3f(new float[] { 4000, 10000, 4000 });
-        
-        boolean quickTrace = true;
-        
-        Vector3f o = new Vector3f(this.o);
+
+        // TODO FOV
+        Vector3f o = new Vector3f(this.cameraPos);
         worldTransform.transform(o);
         for (int x = 0; x < width[workerId]; ++x) {
             for (int y = 0; y < height[workerId]; ++y) {
                 Vector3f d = new Vector3f(new float[] {
                         -1 + (2.f * (y + yoffset[workerId])) / canvasHeight,
-                        -2.f,
+                        -1,
                         1 - (2.f * (x + xoffset[workerId])) / canvasWidth
                 });
                 d.normalize();
@@ -239,6 +230,22 @@ public class RenderController extends Thread {
             }
         }
     }
+	
+	/**
+	 * Update the camera and world transformation matrices.
+	 */
+	private synchronized void updateTransforms() {
+	    worldTransform = new Matrix3f();
+        worldTransform.rotY((float) (- (Math.PI / 50) * yaw));
+        Matrix3f tmp = new Matrix3f();
+        tmp.rotZ((float) (- (Math.PI / 200) * pitch));
+        worldTransform.mul(tmp);
+        cameraTransform = new Matrix3f(worldTransform);
+        tmp.rotZ(-0.2f);
+        cameraTransform.mul(tmp);
+        refresh = true;
+        notifyAll();
+	}
 
 	private boolean renderSlow = false;
 	public synchronized void renderSlow() {
@@ -250,29 +257,37 @@ public class RenderController extends Thread {
 	}
 	
 	public synchronized void moveForward(float v) {
-	    o.scaleAdd(v, d, o);
+	    Vector3f d = new Vector3f(0, -1, 0);
+	    cameraTransform.transform(d);
+	    cameraPos.scaleAdd(v, d, cameraPos);
 	    refresh = true;
 	    notifyAll();
 	}
 	
 	public synchronized void moveBackward(float v) {
-	    o.scaleAdd(-v, d, o);
+	    Vector3f d = new Vector3f(0, -1, 0);
+        cameraTransform.transform(d);
+	    cameraPos.scaleAdd(-v, d, cameraPos);
         refresh = true;
         notifyAll();
     }
 	
 	public synchronized void strafeLeft(float v) {
+	    Vector3f d = new Vector3f(0, -1, 0);
+        cameraTransform.transform(d);
 	    Vector3f right = new Vector3f();
 	    right.cross(d, up);
-	    o.scaleAdd(-v, right, o);
+	    cameraPos.scaleAdd(-v, right, cameraPos);
         refresh = true;
         notifyAll();
     }
 	
 	public synchronized void strafeRight(float v) {
+	    Vector3f d = new Vector3f(0, -1, 0);
+        cameraTransform.transform(d);
 	    Vector3f right = new Vector3f();
         right.cross(d, up);
-        o.scaleAdd(v, right, o);
+        cameraPos.scaleAdd(v, right, cameraPos);
         refresh = true;
         notifyAll();
     }
