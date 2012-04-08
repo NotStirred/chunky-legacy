@@ -56,12 +56,16 @@ public class RenderController extends Thread {
 	public static final int CHUNKS_X = 5;
 	public static final int CHUNKS_Z = 5;
 	
-    private Vector3f cameraPos = new Vector3f(0, 300, 0);
+    private Vector3f cameraPos = new Vector3f(0, 150, 0);
     private Vector3f up = new Vector3f(0, 1, 0);
     
     private int frameCounter = 0;
     private Matrix3f worldTransform;
     private Matrix3f cameraTransform;
+    
+    private boolean refresh = true;
+    private float yaw = 0;
+    private float pitch = 0;
 	
 	public RenderController(Canvas3D canvas, List<byte[]> blockData) {
 		super("Render Boss");
@@ -93,11 +97,6 @@ public class RenderController extends Thread {
         workers[1].start();
 	}
 	
-	private boolean refresh = true;
-	private int yaw = 50;
-	private int pitch = 10;
-	private int zoom = 300;
-	
 	public synchronized void setYaw(int i) {
 		if (yaw == i)
 			return;
@@ -113,10 +112,6 @@ public class RenderController extends Thread {
     }
     
 	public synchronized void setZoom(int i) {
-        if (zoom == i)
-            return;
-        zoom = i;
-        updateTransforms();
     }
     
 	private synchronized void waitValueUpdate() throws InterruptedException {
@@ -236,9 +231,9 @@ public class RenderController extends Thread {
 	 */
 	private synchronized void updateTransforms() {
 	    worldTransform = new Matrix3f();
-        worldTransform.rotY((float) (- (Math.PI / 50) * yaw));
+        worldTransform.rotY(yaw);
         Matrix3f tmp = new Matrix3f();
-        tmp.rotZ((float) (- (Math.PI / 200) * pitch));
+        tmp.rotZ(pitch);
         worldTransform.mul(tmp);
         cameraTransform = new Matrix3f(worldTransform);
         tmp.rotZ(-0.2f);
@@ -291,5 +286,11 @@ public class RenderController extends Thread {
         refresh = true;
         notifyAll();
     }
+	
+	public synchronized void rotateView(float yaw, float pitch) {
+	    this.yaw += yaw;
+	    this.pitch += pitch;
+	    updateTransforms();
+	}
 
 }

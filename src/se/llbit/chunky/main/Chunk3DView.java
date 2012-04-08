@@ -26,6 +26,9 @@ import java.awt.event.ComponentEvent;
 import java.awt.event.ComponentListener;
 import java.awt.event.KeyEvent;
 import java.awt.event.KeyListener;
+import java.awt.event.MouseEvent;
+import java.awt.event.MouseListener;
+import java.awt.event.MouseMotionListener;
 import java.awt.event.WindowEvent;
 import java.awt.event.WindowListener;
 import java.util.List;
@@ -43,6 +46,8 @@ public class Chunk3DView extends JDialog {
     private Canvas3D canvas;
     private JSlider yawSlider;
     private JSlider zoomSlider;
+    
+    int x0, y0;
     
     public Chunk3DView(Chunky chunky, List<byte[]> blockData) {
         super(chunky.frame);
@@ -183,6 +188,43 @@ public class Chunk3DView extends JDialog {
                 }
                 
                 return false;
+            }
+        });
+        
+        canvas.addMouseMotionListener(new MouseMotionListener() {
+            @Override
+            public void mouseMoved(MouseEvent e) {
+                // TODO Auto-generated method stub
+                
+            }
+            @Override
+            public void mouseDragged(MouseEvent e) {
+                int dx = e.getX() - x0;
+                int dy = e.getY() - y0;
+                renderController.rotateView(
+                        (float) (Math.PI / 20) * dx,
+                        (float) (Math.PI / 20) * dy);
+                x0 = e.getX();
+                y0 = e.getY();
+            }
+        });
+        canvas.addMouseListener(new MouseListener() {
+            @Override
+            public void mouseReleased(MouseEvent e) {
+            }
+            @Override
+            public void mousePressed(MouseEvent e) {
+                x0 = e.getX();
+                y0 = e.getY();
+            }
+            @Override
+            public void mouseExited(MouseEvent e) {
+            }
+            @Override
+            public void mouseEntered(MouseEvent e) {
+            }
+            @Override
+            public void mouseClicked(MouseEvent e) {
             }
         });
     }
