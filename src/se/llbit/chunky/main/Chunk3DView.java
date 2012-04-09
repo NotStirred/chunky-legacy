@@ -164,30 +164,33 @@ public class Chunk3DView extends JDialog {
             }
         });
         
-        KeyboardFocusManager manager = KeyboardFocusManager
-                .getCurrentKeyboardFocusManager();
-        manager.addKeyEventDispatcher(new KeyEventDispatcher() {
+        canvas.addKeyListener(new KeyListener() {
             @Override
-            public boolean dispatchKeyEvent(KeyEvent e) {
-                if (e.getID() == KeyEvent.KEY_RELEASED)
-                    return false;
-                
+            public void keyTyped(KeyEvent e) {
+                onKeyDown(e);
+            }
+            @Override
+            public void keyReleased(KeyEvent e) {
+            }
+            @Override
+            public void keyPressed(KeyEvent e) {
+                onKeyDown(e);
+            }
+            private void onKeyDown(KeyEvent e) {
                 switch (e.getKeyCode()) {
                 case KeyEvent.VK_LEFT:
                     renderController.strafeLeft(10);
-                    return true;
+                    break;
                 case KeyEvent.VK_RIGHT:
                     renderController.strafeRight(10);
-                    return true;
+                    break;
                 case KeyEvent.VK_UP:
                     renderController.moveForward(10);
-                    return true;
+                    break;
                 case KeyEvent.VK_DOWN:
                     renderController.moveBackward(10);
-                    return true;
-                }
-                
-                return false;
+                    break;
+                }                
             }
         });
         
@@ -202,8 +205,8 @@ public class Chunk3DView extends JDialog {
                 int dx = e.getX() - x0;
                 int dy = e.getY() - y0;
                 renderController.rotateView(
-                        (float) (Math.PI / 20) * dx,
-                        (float) (Math.PI / 20) * dy);
+                        (float) (Math.PI / 150) * dx,
+                        - (float) (Math.PI / 150) * dy);
                 x0 = e.getX();
                 y0 = e.getY();
             }
@@ -227,5 +230,7 @@ public class Chunk3DView extends JDialog {
             public void mouseClicked(MouseEvent e) {
             }
         });
+        
+        canvas.requestFocusInWindow();
     }
 }

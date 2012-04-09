@@ -60,15 +60,14 @@ public class RenderController extends Thread {
     private Vector3f up = new Vector3f(0, 1, 0);
     
     private int frameCounter = 0;
-    private Matrix3f worldTransform;
-    private Matrix3f cameraTransform;
+    private Matrix3f cameraTransform = new Matrix3f();
     
     private boolean refresh = true;
     private float yaw = 0;
     private float pitch = 0;
 	
 	public RenderController(Canvas3D canvas, List<byte[]> blockData) {
-		super("Render Boss");
+		super("Render Controller");
 		
 		updateTransforms();
 		
@@ -201,7 +200,8 @@ public class RenderController extends Thread {
 
         // TODO FOV
         Vector3f o = new Vector3f(this.cameraPos);
-        worldTransform.transform(o);
+        //Vector3f d = new Vector3f(0, -1, 0);
+        //cameraTransform.transform(d);
         for (int x = 0; x < width[workerId]; ++x) {
             for (int y = 0; y < height[workerId]; ++y) {
                 Vector3f d = new Vector3f(new float[] {
@@ -230,14 +230,15 @@ public class RenderController extends Thread {
 	 * Update the camera and world transformation matrices.
 	 */
 	private synchronized void updateTransforms() {
-	    worldTransform = new Matrix3f();
-        worldTransform.rotY(yaw);
-        Matrix3f tmp = new Matrix3f();
-        tmp.rotZ(pitch);
-        worldTransform.mul(tmp);
-        cameraTransform = new Matrix3f(worldTransform);
-        tmp.rotZ(-0.2f);
-        cameraTransform.mul(tmp);
+	    Matrix3f tmp = new Matrix3f();
+	    
+        cameraTransform.rotZ(pitch);
+	    tmp.rotY(yaw);
+        
+//        cameraTransform.mul(tmp);
+	    tmp.mul(cameraTransform);
+	    cameraTransform = tmp;
+        
         refresh = true;
         notifyAll();
 	}
@@ -290,6 +291,17 @@ public class RenderController extends Thread {
 	public synchronized void rotateView(float yaw, float pitch) {
 	    this.yaw += yaw;
 	    this.pitch += pitch;
+	    
+	    if (this.yaw > Math.PI)
+	        this.yaw -= Math.PI;
+	    else if (this.yaw < -Math.PI)
+	        this.yaw += Math.PI;
+	    
+	    if (this.pitch > Math.PI)
+	        this.pitch -= Math.PI;
+	    else if (this.pitch < -Math.PI)
+	        this.pitch += Math.PI;
+	    
 	    updateTransforms();
 	}
 
