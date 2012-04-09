@@ -30,7 +30,7 @@ import se.llbit.chunky.world.BlockType;
 
 public class RenderController extends Thread {
 
-	private static final int NUM_WORKERS = 2;
+	private static final int NUM_WORKERS = 4;
 	private Canvas3D canvas;
 	private Thread[] workers = new Thread[NUM_WORKERS];
 	private BufferedImage[] buffers = new BufferedImage[NUM_WORKERS];
@@ -53,8 +53,8 @@ public class RenderController extends Thread {
 	 */
 	private int done;
 	
-	public static final int CHUNKS_X = 15;
-	public static final int CHUNKS_Z = 15;
+	public static final int CHUNKS_X = 5;
+	public static final int CHUNKS_Z = 5;
 	
     private Vector3f cameraPos = new Vector3f(0, 80, 0);
     private Vector3f up = new Vector3f(0, 1, 0);
@@ -96,10 +96,12 @@ public class RenderController extends Thread {
         }
         
 		this.canvas = canvas;
-        workers[0] = new Render3DWorker(this, 0);
-        workers[1] = new Render3DWorker(this, 1);
-        workers[0].start();
-        workers[1].start();
+		
+		// start worker threads
+		for (int i = 0; i < NUM_WORKERS; ++i) {
+		    workers[i] = new Render3DWorker(this, i);
+		    workers[i].start();
+		}
 	}
 	
 	public synchronized void setYaw(int i) {
@@ -153,15 +155,29 @@ public class RenderController extends Thread {
 		if (canvasWidth != canvas.getWidth() || canvasHeight != canvas.getHeight()) {
 			canvasWidth = canvas.getWidth();
 			canvasHeight = canvas.getHeight();
+			
 			width[0] = canvasWidth/2;
-			height[0] = canvasHeight;
+			height[0] = canvasHeight/2;
 			buffers[0] = new BufferedImage(width[0], height[0], BufferedImage.TYPE_4BYTE_ABGR);
 			xoffset[0] = yoffset[0] = 0;
+			
 			width[1] = canvasWidth - canvasWidth/2;
-			height[1] = canvasHeight;
+			height[1] = canvasHeight/2;
 			buffers[1] = new BufferedImage(width[1], height[1], BufferedImage.TYPE_4BYTE_ABGR);
 			xoffset[1] = canvasWidth/2;
 			yoffset[1] = 0;
+			
+			width[2] = canvasWidth/2;
+            height[2] = canvasHeight - canvasHeight/2;
+            buffers[2] = new BufferedImage(width[2], height[2], BufferedImage.TYPE_4BYTE_ABGR);
+            xoffset[2] = 0;
+            yoffset[2] = canvasHeight/2;
+            
+            width[3] = canvasWidth - canvasWidth/2;
+            height[3] = canvasHeight - canvasHeight/2;
+            buffers[3] = new BufferedImage(width[3], height[3], BufferedImage.TYPE_4BYTE_ABGR);
+            xoffset[3] = canvasWidth/2;
+            yoffset[3] = canvasHeight/2;
 		}
 		
 		bufferedTransform.set(cameraTransform);
