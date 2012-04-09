@@ -59,6 +59,9 @@ public class RenderController extends Thread {
     private Vector3f cameraPos = new Vector3f(0, 150, 0);
     private Vector3f up = new Vector3f(0, 1, 0);
     
+    private Matrix3f bufferedTransform = new Matrix3f();
+    private Vector3f bufferedCameraPos = new Vector3f();
+    
     private int frameCounter = 0;
     private Matrix3f cameraTransform = new Matrix3f();
     
@@ -113,7 +116,7 @@ public class RenderController extends Thread {
 	public synchronized void setZoom(int i) {
     }
     
-	private synchronized void waitValueUpdate() throws InterruptedException {
+	private synchronized void waitOnRefreshRequest() throws InterruptedException {
 		while (!refresh)
 			wait();
 		refresh = false;
@@ -128,7 +131,7 @@ public class RenderController extends Thread {
 		try {
 			while (!isInterrupted()) {
 
-				waitValueUpdate();
+				waitOnRefreshRequest();
 				
 				long frameTime = System.currentTimeMillis();
 				updateBuffers();
@@ -157,6 +160,9 @@ public class RenderController extends Thread {
 			xoffset[1] = canvasWidth/2;
 			yoffset[1] = 0;
 		}
+		
+		bufferedTransform.set(cameraTransform);
+		bufferedCameraPos.set(cameraPos);
 	}
 	
 	private synchronized void updateCanvas() {
@@ -199,9 +205,7 @@ public class RenderController extends Thread {
         Vector3f light = new Vector3f(new float[] { 4000, 10000, 4000 });
 
         // TODO FOV
-        Vector3f o = new Vector3f(this.cameraPos);
-        //Vector3f d = new Vector3f(0, -1, 0);
-        //cameraTransform.transform(d);
+        Vector3f o = new Vector3f(this.bufferedCameraPos);
         for (int x = 0; x < width[workerId]; ++x) {
             for (int y = 0; y < height[workerId]; ++y) {
                 Vector3f d = new Vector3f(new float[] {
@@ -210,7 +214,7 @@ public class RenderController extends Thread {
                         1 - (2.f * (x + xoffset[workerId])) / canvasWidth
                 });
                 d.normalize();
-                cameraTransform.transform(d);
+                bufferedTransform.transform(d);
                 
                 float[] c;
                 if (renderSlow)
@@ -289,18 +293,17 @@ public class RenderController extends Thread {
     }
 	
 	public synchronized void rotateView(float yaw, float pitch) {
+	    final float twopi = (float) (Math.PI * 2);
 	    this.yaw += yaw;
 	    this.pitch += pitch;
 	    
-	    if (this.yaw > Math.PI)
-	        this.yaw -= Math.PI;
-	    else if (this.yaw < -Math.PI)
-	        this.yaw += Math.PI;
+	    this.pitch = Math.min(0, this.pitch);
+	    this.pitch = Math.max(- (float) Math.PI, this.pitch);
 	    
-	    if (this.pitch > Math.PI)
-	        this.pitch -= Math.PI;
-	    else if (this.pitch < -Math.PI)
-	        this.pitch += Math.PI;
+	    if (this.yaw > twopi)
+	        this.yaw -= twopi;
+	    else if (this.yaw < -twopi)
+	        this.yaw += twopi;
 	    
 	    updateTransforms();
 	}
