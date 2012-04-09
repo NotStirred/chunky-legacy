@@ -284,8 +284,8 @@ public enum Block {
 	UNKNOWN0xFE		(0xFE, "Unknown Block 0xFE", "unknown", false),
 	UNKNOWN0xFF		(0xFF, "Unknown Block 0xFF", "unknown", false);
 
-	public int id;
-	public float refractionIndex;
+	public final int id;
+	public final float refractionIndex;
 	private final String name;
 	private final boolean solid;
 	private final BufferedImage texture;

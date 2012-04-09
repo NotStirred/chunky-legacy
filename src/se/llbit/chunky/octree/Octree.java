@@ -322,15 +322,166 @@ public class Octree {
     public float[] rayTrace(Ray ray, Vector3f light, float lightIntensity, float ambientIntensity) {
     	int m1 = ray.currentMaterial;
     	
+    	float[] mix;
+    	float[] color;
+    	float tNear;
+        float t1, t2;
+    	Ray transmittedRay;
+    	
     	while (intersect(ray)) {
     		
-    		if (ray.currentMaterial != 0) {
-    			
-    			float[] mix = new float[] { 0, 0, 0 };
+    	    switch (Block.values()[ray.currentMaterial]) {
+    	    case AIR:
+    	        break;
+    	    case LILYPAD:
+    	        mix = new float[] { 0, 0, 0 };
+    	        
+                int x = (int) Math.floor(ray.o.x);
+                int y = (int) Math.floor(ray.o.y);
+                int z = (int) Math.floor(ray.o.z);
+                
+                tNear = Float.POSITIVE_INFINITY;
+                Vector3f d = ray.d;
+                if (d.x != 0) {
+                    t1 = (x - ray.o.x) / d.x;
+                    t2 = ((x+1) - ray.o.x) / d.x;
+                    if (t1 > EPSILON && t1 < tNear) {
+                        tNear = t1;
+                        ray.intersectionNormal.x = -1;
+                        ray.intersectionNormal.y = 0;
+                        ray.intersectionNormal.z = 0;
+                    }
+                    if (t2 > EPSILON && t2 < tNear) {
+                        tNear = t2;
+                        ray.intersectionNormal.x = 1;
+                        ray.intersectionNormal.y = 0;
+                        ray.intersectionNormal.z = 0;
+                    }
+                }
+                if (d.z != 0) {
+                    t1 = (z - ray.o.z) / d.z;
+                    t2 = ((z+1) - ray.o.z) / d.z;
+                    if (t1 > EPSILON && t1 < tNear) {
+                        tNear = t1;
+                        ray.intersectionNormal.x = 0;
+                        ray.intersectionNormal.y = 0;
+                        ray.intersectionNormal.z = -1;
+                    }
+                    if (t2 > EPSILON && t2 < tNear) {
+                        tNear = t2;
+                        ray.intersectionNormal.x = 0;
+                        ray.intersectionNormal.y = 0;
+                        ray.intersectionNormal.z = 1;
+                    }
+                }
+                boolean hit = false;
+                if (d.y != 0) {
+                    t1 = (y - ray.o.y) / d.y;
+                    if (t1 > EPSILON && t1 < tNear) {
+                        hit = true;
+                        tNear = t1;
+                        ray.intersectionNormal.x = 0;
+                        ray.intersectionNormal.y = -1;
+                        ray.intersectionNormal.z = 0;
+                    }
+                }
+                
+                transmittedRay = new Ray(ray);
+                transmittedRay.o = new Vector3f(ray.o);
+                transmittedRay.d = new Vector3f(ray.d);
+                
+                ray.intersection.x = ray.o.x + d.x * tNear;
+                ray.intersection.y = ray.o.y + d.y * tNear;
+                ray.intersection.z = ray.o.z + d.z * tNear;
+                
+                // add small offset past the intersection to avoid
+                // recursion to the same octree node!
+                tNear += RAY_OFFSET;
+                ray.o.x = ray.o.x + d.x * tNear;
+                ray.o.y = ray.o.y + d.y * tNear;
+                ray.o.z = ray.o.z + d.z * tNear;
+                    
+                if (hit) {
+                    color = getIntersectionColor(ray);
+                    
+                    transmittedRay.attenuation = ray.attenuation * (1 - color[3]);
+                    ray.attenuation *= color[3];
+                    
+                    if (ray.attenuation > EPSILON) {
+                        Vector3f lightDir = new Vector3f(light);
+                        lightDir.sub(ray.intersection);
+                        lightDir.normalize();
+                        
+                        Ray shadowRay = new Ray(ray);
+                        shadowRay.o = new Vector3f(lightDir);
+                        shadowRay.o.scaleAdd(0.01f, ray.intersection);
+                        shadowRay.d = new Vector3f(lightDir);
+                        shadowRay.currentMaterial = m1;
+                        
+                        float intensity = 0.f;
+                        while (intersect(shadowRay)) {
+                            float[] shadowColor = getIntersectionColor(shadowRay);
+                            shadowRay.attenuation *= (1 - shadowColor[3]);
+                        }
+                        if (shadowRay.attenuation > EPSILON) {
+                            lightDir.scale(-1);
+                            intensity = lightIntensity * ray.intersectionNormal.dot(lightDir);
+                            intensity = Math.max(0.f, intensity);
+                        }
+                        intensity += ambientIntensity;
+                        ray.attenuation *= intensity;
+                        
+                        color[0] *= ray.attenuation;
+                        color[1] *= ray.attenuation;
+                        color[2] *= ray.attenuation;
+                        
+                        mix[0] += color[0];
+                        mix[1] += color[1];
+                        mix[2] += color[2];
+                    }
+                    
+                    if (transmittedRay.attenuation > EPSILON && transmittedRay.rayDepth > 0) {
+                        
+                        // water refraction
+                        if (BlockType.water.contains(m1) || BlockType.water.contains(ray.currentMaterial)) {
+                            float n1 = Block.values()[m1].refractionIndex;
+                            float n2 = Block.values()[ray.currentMaterial].refractionIndex;
+                            float n1n2 = n1 / n2;
+                            Vector3f minusd = new Vector3f(-ray.d.x, -ray.d.y, -ray.d.z);
+                            t1 = ray.intersectionNormal.dot(minusd);
+                            t2 = (float) Math.sqrt(1 - n1n2*n1n2 * (1 - t1*t1));
+                            if (t1 > 0) {
+                                transmittedRay.d.x = n1n2*ray.d.x + (n1n2*t1 - t2)*ray.intersectionNormal.x;
+                                transmittedRay.d.y = n1n2*ray.d.y + (n1n2*t1 - t2)*ray.intersectionNormal.y;
+                                transmittedRay.d.z = n1n2*ray.d.z + (n1n2*t1 - t2)*ray.intersectionNormal.z;
+                            } else {
+                                transmittedRay.d.x = n1n2*ray.d.x - (n1n2*t1 - t2)*ray.intersectionNormal.x;
+                                transmittedRay.d.y = n1n2*ray.d.y - (n1n2*t1 - t2)*ray.intersectionNormal.y;
+                                transmittedRay.d.z = n1n2*ray.d.z - (n1n2*t1 - t2)*ray.intersectionNormal.z;
+                            }
+                            transmittedRay.o.x = ray.intersection.x + transmittedRay.d.x * RAY_OFFSET;
+                            transmittedRay.o.y = ray.intersection.y + transmittedRay.d.y * RAY_OFFSET;
+                            transmittedRay.o.z = ray.intersection.z + transmittedRay.d.z * RAY_OFFSET;
+                        }
+                        
+                        color = rayTrace(transmittedRay, light, lightIntensity, ambientIntensity);
+                        if (ray.currentMaterial != 0) {
+                            mix[0] += color[0];
+                            mix[1] += color[1];
+                            mix[2] += color[2];
+                        }
+                    }
+                    return mix;
+                }
+                
+    	        break;
+    	        
+    	    default:
+    			mix = new float[] { 0, 0, 0 };
         		
-    			float[] color = getIntersectionColor(ray);
+    			color = getIntersectionColor(ray);
 
-    			Ray transmittedRay = new Ray(ray);
+    			transmittedRay = new Ray(ray);
     			transmittedRay.o = new Vector3f(ray.o);
     			transmittedRay.d = new Vector3f(ray.d);
     			transmittedRay.attenuation = ray.attenuation * (1 - color[3]);
@@ -377,8 +528,8 @@ public class Octree {
     	                float n2 = Block.values()[ray.currentMaterial].refractionIndex;
     	                float n1n2 = n1 / n2;
     	                Vector3f minusd = new Vector3f(-ray.d.x, -ray.d.y, -ray.d.z);
-    	                float t1 = ray.intersectionNormal.dot(minusd);
-    	                float t2 = (float) Math.sqrt(1 - n1n2*n1n2 * (1 - t1*t1));
+    	                t1 = ray.intersectionNormal.dot(minusd);
+    	                t2 = (float) Math.sqrt(1 - n1n2*n1n2 * (1 - t1*t1));
     	                if (t1 > 0) {
 	    	                transmittedRay.d.x = n1n2*ray.d.x + (n1n2*t1 - t2)*ray.intersectionNormal.x;
 	    	                transmittedRay.d.y = n1n2*ray.d.y + (n1n2*t1 - t2)*ray.intersectionNormal.y;
@@ -400,7 +551,7 @@ public class Octree {
     					mix[2] += color[2];
     	    		}
     	    	}
-    			return mix; 
+    			return mix;
         	}
     		
     		m1 = ray.currentMaterial;

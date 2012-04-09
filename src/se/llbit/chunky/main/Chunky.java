@@ -477,7 +477,7 @@ public class Chunky extends Canvas {
         int cz = (int) Math.floor(z0 - (ix - getWidth()/2) / (double)(blockScale*16));
         
         List<byte[]> blockData = new ArrayList<byte[]>();
-        for (int z = 0; z < RenderController.CHUNKS_Z; ++z) {
+        for (int z = 0; z < RenderController.CHUNKS_X; ++z) {
             for (int x = 0; x < RenderController.CHUNKS_X; ++x) {
                 ChunkPosition pos = ChunkPosition.get(cx+x, cz+z);
                 blockData.add(world.getChunk(pos).getBlockData(world.getDataDirectory()));        
