@@ -178,15 +178,19 @@ public class Chunk3DView extends JDialog {
             }
             private void onKeyDown(KeyEvent e) {
                 switch (e.getKeyCode()) {
+                case KeyEvent.VK_A:
                 case KeyEvent.VK_LEFT:
                     renderController.strafeLeft(10);
                     break;
+                case KeyEvent.VK_D:
                 case KeyEvent.VK_RIGHT:
                     renderController.strafeRight(10);
                     break;
+                case KeyEvent.VK_W:
                 case KeyEvent.VK_UP:
                     renderController.moveForward(10);
                     break;
+                case KeyEvent.VK_S:
                 case KeyEvent.VK_DOWN:
                     renderController.moveBackward(10);
                     break;
