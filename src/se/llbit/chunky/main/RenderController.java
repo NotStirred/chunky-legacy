@@ -59,8 +59,11 @@ public class RenderController extends Thread {
     private Vector3f cameraPos = new Vector3f(0, 80, 0);
     private Vector3f up = new Vector3f(0, 1, 0);
     
+    private boolean renderSlow = false;
+    
     private Matrix3f bufferedTransform = new Matrix3f();
     private Vector3f bufferedCameraPos = new Vector3f();
+    private boolean bufferedRenderSlow;
     
     private int frameCounter = 0;
     private Matrix3f cameraTransform = new Matrix3f();
@@ -139,8 +142,8 @@ public class RenderController extends Thread {
 				waitOnWorkers();
 				updateCanvas();
 				System.out.println(String.format("frame %d took %.3fs",
-						frameCounter++, (System.currentTimeMillis() - frameTime) / 1000.f));
-				renderSlow = false;
+				        frameCounter++,
+				        (System.currentTimeMillis() - frameTime) / 1000.f));
 			}
 		} catch (InterruptedException e) {
 		}
@@ -163,6 +166,8 @@ public class RenderController extends Thread {
 		
 		bufferedTransform.set(cameraTransform);
 		bufferedCameraPos.set(cameraPos);
+		bufferedRenderSlow = renderSlow;
+		renderSlow = false;
 	}
 	
 	private synchronized void updateCanvas() {
@@ -220,7 +225,7 @@ public class RenderController extends Thread {
                 bufferedTransform.transform(d);
                 
                 float[] c;
-                if (renderSlow)
+                if (bufferedRenderSlow)
                 	c = octree.trace2(d, new Vector3f(o), light, 0.8f, 0.2f);
                 else
                 	c = octree.quickTrace(d, new Vector3f(o));
@@ -250,7 +255,6 @@ public class RenderController extends Thread {
         notifyAll();
 	}
 
-	private boolean renderSlow = false;
 	public synchronized void renderSlow() {
 		if (renderSlow)
             return;
