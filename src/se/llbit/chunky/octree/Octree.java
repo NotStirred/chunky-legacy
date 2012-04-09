@@ -19,11 +19,9 @@ package se.llbit.chunky.octree;
 import java.util.ArrayList;
 import java.util.List;
 
-import javax.vecmath.Matrix3f;
 import javax.vecmath.Vector3f;
 
 import se.llbit.chunky.meta.Ray;
-import se.llbit.chunky.quadtree.test.TestQuadtree;
 import se.llbit.chunky.world.Block;
 import se.llbit.chunky.world.BlockType;
 
