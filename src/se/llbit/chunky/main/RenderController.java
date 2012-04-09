@@ -53,8 +53,8 @@ public class RenderController extends Thread {
 	 */
 	private int done;
 	
-	public static final int CHUNKS_X = 5;
-	public static final int CHUNKS_Z = 5;
+	public static final int CHUNKS_X = 15;
+	public static final int CHUNKS_Z = 15;
 	
     private Vector3f cameraPos = new Vector3f(0, 80, 0);
     private Vector3f up = new Vector3f(0, 1, 0);
@@ -206,6 +206,7 @@ public class RenderController extends Thread {
 
         // TODO FOV
         Vector3f o = new Vector3f(this.bufferedCameraPos);
+        float aspect = canvasWidth / (float) canvasHeight;
         for (int x = 0; x < width[workerId]; ++x) {
             for (int y = 0; y < height[workerId]; ++y) {
                 Vector3f d = new Vector3f(new float[] {
@@ -213,6 +214,8 @@ public class RenderController extends Thread {
                         -1,
                         1 - (2.f * (x + xoffset[workerId])) / canvasWidth
                 });
+                d.x /= aspect;
+                d.z *= aspect;
                 d.normalize();
                 bufferedTransform.transform(d);
                 
