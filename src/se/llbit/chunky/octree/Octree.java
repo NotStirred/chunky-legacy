@@ -409,7 +409,8 @@ public class Octree {
     		
     	}
 
-    	return new float[] { .5f, .5f, .5f };
+    	float defaultAmbient = ray.attenuation * .5f;
+    	return new float[] { defaultAmbient, defaultAmbient, defaultAmbient };
     }
 
 	private float[] getIntersectionColor(Ray ray) {
