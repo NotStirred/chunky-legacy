@@ -56,7 +56,7 @@ public enum Block {
 	BED				(0x1A, "Bed", "bed", false),
 	POWEREDRAIL		(0x1B, "Powered Rail", "powered-rail", false),
 	DETECTORRAIL	(0x1C, "Detector Rail", "detector-rail", false),
-	STICKYPISTON	(0x1D, "Sticky Piston", "sticky-piston", true),
+	STICKYPISTON	(0x1D, "Sticky Piston", "piston", true),
 	COBWEB			(0x1E, "Cobweb", "cobweb", false),
 	TALLGRASS		(0x1F, "Tall Grass", "tall-grass", false),
 	DEADBUSH		(0x20, "Dead Bush", "dead-bush", false),

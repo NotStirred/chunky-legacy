@@ -53,8 +53,8 @@ public class RenderController extends Thread {
 	 */
 	private int done;
 	
-	public static final int CHUNKS_X = 5;
-	public static final int CHUNKS_Z = 5;
+	public static final int CHUNKS_X = 15;
+	public static final int CHUNKS_Z = 15;
 	
     private Vector3f cameraPos = new Vector3f(0, 80, 0);
     private Vector3f up = new Vector3f(0, 1, 0);
