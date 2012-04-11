@@ -332,7 +332,7 @@ public class World {
 		return worldDirectory;
 	}
 
-	public synchronized void addRegion(RegionPosition pos) {
+	public synchronized void addRegion(ChunkPosition pos) {
 		for (int i = 0; i < 32; ++i) {
 			int chunkX = pos.x*32 + i;
 			for (int j = 0; j < 32; ++j) {
@@ -385,12 +385,12 @@ public class World {
 	        int dimension,
 	        ProgressPanel progress) throws IOException {
 	    
-	    Map<RegionPosition, Set<ChunkPosition>> regionMap =
-	            new HashMap<RegionPosition, Set<ChunkPosition>>();
+	    Map<ChunkPosition, Set<ChunkPosition>> regionMap =
+	            new HashMap<ChunkPosition, Set<ChunkPosition>>();
 	    
 	    for (ChunkPosition chunk : chunks) {
 	        
-	        RegionPosition regionPosition = chunk.regionPosition();
+	        ChunkPosition regionPosition = chunk.regionPosition();
 	        Set<ChunkPosition> chunkSet = regionMap.get(regionPosition);
 	        if (chunkSet == null) {
 	            chunkSet = new HashSet<ChunkPosition>();
@@ -413,12 +413,12 @@ public class World {
             writeLevelDatToZip(zout);
             progress.setProgress(++work);
         
-    	    for (Map.Entry<RegionPosition, Set<ChunkPosition>> entry : regionMap.entrySet()) {
+    	    for (Map.Entry<ChunkPosition, Set<ChunkPosition>> entry : regionMap.entrySet()) {
     	    	
     	    	if (progress.isInterrupted())
     	    		break;
 
-    	        RegionPosition region = entry.getKey();
+    	        ChunkPosition region = entry.getKey();
     	        
     	        RegionFile regionFile = RegionFileCache.getRegionFile(
     	                getDataDirectory(dimension),
@@ -453,14 +453,15 @@ public class World {
 	    
 	    System.out.println("exporting all dimensions to " + target.getName());
 
-	    final Collection<Tuple<File, RegionPosition>> regions =
-                new LinkedList<Tuple<File,RegionPosition>>();
+	    final Collection<Tuple<File, ChunkPosition>> regions =
+                new LinkedList<Tuple<File, ChunkPosition>>();
 	    regions.clear();
 	    
 	    WorldScanner.Operator operator = new WorldScanner.Operator() {
             @Override
             public void foundRegion(File worldDirectory, int x, int z) {
-                regions.add(new Tuple<File, RegionPosition>(worldDirectory, new RegionPosition(x, z)));
+                regions.add(new Tuple<File, ChunkPosition>(
+                        worldDirectory, ChunkPosition.get(x, z)));
             }
         };
         // TODO make this more dynamic
@@ -477,7 +478,7 @@ public class World {
             writeLevelDatToZip(zout);
             progress.setProgress(++work);
 
-            for (Tuple<File, RegionPosition> region : regions) {
+            for (Tuple<File, ChunkPosition> region : regions) {
             	
             	if (progress.isInterrupted())
             		break;
@@ -643,7 +644,7 @@ public class World {
 		
 		progress.setJobName("Refreshing Chunks");
 	    
-	    Set<RegionPosition> needRefresh = new HashSet<RegionPosition>();
+	    Set<ChunkPosition> needRefresh = new HashSet<ChunkPosition>();
 	    
 		int x0 = Integer.MAX_VALUE;// bottom chunk
 		int x1 = Integer.MIN_VALUE;// top chunk
@@ -669,7 +670,7 @@ public class World {
 		int height = (x1-x0+1) * 16;
 		
 		int numRefresh = 0;
-		for (RegionPosition region : needRefresh) {
+		for (ChunkPosition region : needRefresh) {
 		    for (int x = 0; x < 32; ++x) {
 		        for (int z = 0; z < 32; ++z) {
 		            ChunkPosition pos = ChunkPosition.get(region.x * 32 + x, region.z * 32 + z);

@@ -39,8 +39,8 @@ public final class ChunkPosition {
 		return "["+x+", "+z+"]";
 	}
 
-	public RegionPosition regionPosition() {
-		return new RegionPosition(x >> 5, z >> 5);
+	public ChunkPosition regionPosition() {
+		return get(x >> 5, z >> 5);
 	}
 
 	private final static Map<Integer, Map<Integer, ChunkPosition>> map =
@@ -61,4 +61,11 @@ public final class ChunkPosition {
 	    
 	    return chunkPosition;
 	}
+	
+	/**
+	 * @return The .mca name for the region with this position
+	 */
+	public String getMcaName() {
+        return String.format("r.%d.%d.mca", x, z);
+    }
 }
