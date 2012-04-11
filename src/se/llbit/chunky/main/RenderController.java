@@ -228,6 +228,8 @@ public class RenderController extends Thread {
         Vector3f o = new Vector3f(this.bufferedCameraPos);
         float aspect = canvasWidth / (float) canvasHeight;
         float[] c = new float[4];
+        float[] buf1 = new float[4];
+        float[] buf2 = new float[4];
         for (int x = 0; x < width[workerId]; ++x) {
             for (int y = 0; y < height[workerId]; ++y) {
                 Vector3f d = new Vector3f(new float[] {
@@ -241,7 +243,7 @@ public class RenderController extends Thread {
                 bufferedTransform.transform(d);
                 
                 if (bufferedRenderSlow)
-                	octree.trace2(d, new Vector3f(o), light, 0.8f, 0.2f, c);
+                	octree.trace2(d, new Vector3f(o), light, 0.8f, 0.2f, c, buf1, buf2);
                 else
                 	octree.quickTrace(d, new Vector3f(o), c);
                 	
