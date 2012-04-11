@@ -22,6 +22,7 @@ import java.util.List;
 import javax.vecmath.Vector3f;
 
 import se.llbit.chunky.meta.Ray;
+import se.llbit.chunky.meta.Ray.RayPool;
 import se.llbit.chunky.world.Block;
 import se.llbit.chunky.world.BlockType;
 
@@ -285,9 +286,9 @@ public class Octree {
      * @param o
      * @return color
      */
-    public void quickTrace(Vector3f d, Vector3f o, float[] color) {
+    public void quickTrace(Vector3f d, Vector3f o, float[] color, RayPool queue) {
     	
-    	Ray ray = new Ray();
+        Ray ray = queue.getRay();
     	ray.d = d;
     	ray.o = o;
     	
@@ -301,6 +302,8 @@ public class Octree {
     	
     	    color[0] = color[1] = color[2] = .5f;
     	}
+    	
+    	queue.dispose(ray);
     }
     
     /**
@@ -313,17 +316,18 @@ public class Octree {
      */
     public void trace2(Vector3f d, Vector3f o,
             Vector3f light, float lightIntensity, float ambientIntensity,
-            float[] color, float[] buf1, float[] buf2) {
+            float[] color, float[] buf1, float[] buf2, RayPool queue) {
     	
-    	Ray ray = new Ray();
+    	Ray ray = queue.getRay();
     	ray.d = d;
     	ray.o = o;
     	
-    	rayTrace(ray, light, lightIntensity, ambientIntensity, buf1, buf2);
+    	rayTrace(ray, light, lightIntensity, ambientIntensity, buf1, buf2, queue);
     	
     	color[0] = ray.color[0];
         color[1] = ray.color[1];
         color[2] = ray.color[2];
+        queue.dispose(ray);
     }
     
     /**
@@ -334,7 +338,7 @@ public class Octree {
      */
     public void rayTrace(Ray ray, Vector3f light,
             float lightIntensity, float ambientIntensity,
-            float[] color, float[] shadowColor) {
+            float[] color, float[] shadowColor, RayPool queue) {
     	int m1 = Block.AIR.id;
     	
     	float tNear;
@@ -398,7 +402,7 @@ public class Octree {
                     }
                 }
                 
-                transmittedRay = new Ray(ray);
+                transmittedRay = queue.getRay(ray);
                 transmittedRay.o = new Vector3f(ray.o);
                 transmittedRay.d = new Vector3f(ray.d);
                 
@@ -424,7 +428,7 @@ public class Octree {
                         lightDir.sub(ray.intersection);
                         lightDir.normalize();
                         
-                        Ray shadowRay = new Ray(ray);
+                        Ray shadowRay = queue.getRay(ray);
                         shadowRay.o = new Vector3f(lightDir);
                         shadowRay.o.scaleAdd(0.01f, ray.intersection);
                         shadowRay.d = new Vector3f(lightDir);
@@ -440,6 +444,7 @@ public class Octree {
                             intensity = shadowRay.attenuation * lightIntensity * ray.intersectionNormal.dot(lightDir);
                             intensity = Math.max(0.f, intensity);
                         }
+                        queue.dispose(shadowRay);
                         intensity += ambientIntensity;
                         ray.attenuation *= intensity;
                         
@@ -472,13 +477,14 @@ public class Octree {
                             transmittedRay.o.z = ray.intersection.z + transmittedRay.d.z * RAY_OFFSET;
                         }
                         
-                        rayTrace(transmittedRay, light, lightIntensity, ambientIntensity, color, shadowColor);
+                        rayTrace(transmittedRay, light, lightIntensity, ambientIntensity, color, shadowColor, queue);
                         if (ray.currentMaterial != 0) {
                             ray.color[0] += transmittedRay.color[0];
                             ray.color[1] += transmittedRay.color[1];
                             ray.color[2] += transmittedRay.color[2];
                         }
                     }
+                    queue.dispose(transmittedRay);
                     return;
                 }
                 
@@ -487,7 +493,7 @@ public class Octree {
     	    default:
     			getIntersectionColor(ray, color);
 
-    			transmittedRay = new Ray(ray);
+    			transmittedRay = queue.getRay(ray);
     			transmittedRay.o = new Vector3f(ray.o);
     			transmittedRay.d = new Vector3f(ray.d);
     			
@@ -495,7 +501,7 @@ public class Octree {
     			
     			if (ray.currentMaterial == Block.WATER.id) {
     				final float reflectance = 0.4f;
-	    			reflectedRay = new Ray(ray);
+	    			reflectedRay = queue.getRay(ray);
 	    			reflectedRay.o = new Vector3f(ray.o);
 	    			reflectedRay.d = new Vector3f(ray.intersectionNormal);
 	    			reflectedRay.d.scaleAdd(- 2 * ray.d.dot(ray.intersectionNormal), ray.d);
@@ -511,7 +517,7 @@ public class Octree {
     		    	lightDir.sub(ray.intersection);
     		    	lightDir.normalize();
     		    	
-    				Ray shadowRay = new Ray(ray);
+    				Ray shadowRay = queue.getRay(ray);
     				shadowRay.o = new Vector3f(lightDir);
     				shadowRay.o.scaleAdd(0.01f, ray.intersection);
     				shadowRay.d = new Vector3f(lightDir);
@@ -527,6 +533,7 @@ public class Octree {
     					intensity = shadowRay.attenuation * lightIntensity * ray.intersectionNormal.dot(lightDir);
     					intensity = Math.max(0.f, intensity);
     				}
+    				queue.dispose(shadowRay);
     				intensity += ambientIntensity;
     				ray.attenuation *= intensity;
     				
@@ -535,10 +542,11 @@ public class Octree {
                     ray.color[2] = color[2] * ray.attenuation;
     				
     				if (ray.currentMaterial == Block.WATER.id && reflectedRay.rayDepth > 0) {
-    					rayTrace(reflectedRay, light, lightIntensity, ambientIntensity, color, shadowColor);
+    					rayTrace(reflectedRay, light, lightIntensity, ambientIntensity, color, shadowColor, queue);
     					ray.color[0] += reflectedRay.color[0];
                         ray.color[1] += reflectedRay.color[1];
                         ray.color[2] += reflectedRay.color[2];
+                        queue.dispose(reflectedRay);
     				}
     			}
     			
@@ -566,11 +574,12 @@ public class Octree {
     	                transmittedRay.o.z = ray.intersection.z + transmittedRay.d.z * RAY_OFFSET;
     	            }
     				
-    	    		rayTrace(transmittedRay, light, lightIntensity, ambientIntensity, color, shadowColor);
+    	    		rayTrace(transmittedRay, light, lightIntensity, ambientIntensity, color, shadowColor, queue);
     	    		ray.color[0] += transmittedRay.color[0];
                     ray.color[1] += transmittedRay.color[1];
                     ray.color[2] += transmittedRay.color[2];
     	    	}
+    			queue.dispose(transmittedRay);
     			return;
         	}
     		

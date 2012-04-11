@@ -24,6 +24,8 @@ import java.util.List;
 import javax.vecmath.Matrix3f;
 import javax.vecmath.Vector3f;
 
+import se.llbit.chunky.meta.Ray;
+import se.llbit.chunky.meta.Ray.RayPool;
 import se.llbit.chunky.octree.Octree;
 import se.llbit.chunky.world.Block;
 import se.llbit.chunky.world.BlockType;
@@ -70,6 +72,7 @@ public class RenderController extends Thread {
     private boolean refresh = true;
     private float yaw = 0;
     private float pitch = 0;
+    private RayPool[] rayQueue;
 	
 	public RenderController(Canvas3D canvas, List<byte[]> blockData) {
 		super("Render Controller");
@@ -96,8 +99,11 @@ public class RenderController extends Thread {
         
 		this.canvas = canvas;
 		
+		rayQueue = new RayPool[NUM_WORKERS];
+		
 		// start worker threads
 		for (int i = 0; i < NUM_WORKERS; ++i) {
+		    rayQueue[i] = new Ray.RayPool();
 		    workers[i] = new Render3DWorker(this, i);
 		    workers[i].start();
 		}
@@ -243,9 +249,10 @@ public class RenderController extends Thread {
                 bufferedTransform.transform(d);
                 
                 if (bufferedRenderSlow)
-                	octree.trace2(d, new Vector3f(o), light, 0.8f, 0.2f, c, buf1, buf2);
+                	octree.trace2(d, new Vector3f(o), light, 0.8f, 0.2f, c, buf1, buf2,
+                	        rayQueue[workerId]);
                 else
-                	octree.quickTrace(d, new Vector3f(o), c);
+                	octree.quickTrace(d, new Vector3f(o), c, rayQueue[workerId]);
                 	
                 c[0] = Math.min(1.f, c[0]);
                 c[1] = Math.min(1.f, c[1]);
