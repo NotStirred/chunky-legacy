@@ -19,6 +19,7 @@ package se.llbit.chunky.main;
 import java.awt.Graphics;
 import java.awt.image.BufferedImage;
 import java.util.List;
+import java.util.Random;
 
 import javax.vecmath.Matrix3f;
 import javax.vecmath.Vector3f;
@@ -235,34 +236,44 @@ public class RenderController extends Thread {
     	int canvasHeight= canvas.getHeight();
     	
         Vector3f light = vectorPool[workerId].get(4000, 10000, 4000);
+        
+        Random random = new Random(System.currentTimeMillis());
 
         // TODO FOV
         Vector3f o = vectorPool[workerId].get(this.bufferedCameraPos);
         float aspect = canvasWidth / (float) canvasHeight;
+        int n = bufferedRenderSlow ? 10 : 1;
         for (int x = 0; x < width[workerId]; ++x) {
             for (int y = 0; y < height[workerId]; ++y) {
-                Vector3f d = vectorPool[workerId].get(
-                        -1 + (2.f * (y + yoffset[workerId])) / canvasHeight,
-                        -1, 1 - (2.f * (x + xoffset[workerId])) / canvasWidth);
-                d.x /= aspect;
-                d.z *= aspect;
-                d.normalize();
-                bufferedTransform.transform(d);
                 
-                Vector3f oo = vectorPool[workerId].get(o);
-                if (bufferedRenderSlow)
-                	octree.trace2(d, oo,
-                	        light, 0.8f, 0.4f, buf0, buf1, buf2,
-                	        rayPool[workerId], vectorPool[workerId]);
-                else
-                	octree.quickTrace(d, oo,
-                	        buf0, rayPool[workerId]);
-                vectorPool[workerId].dispose(oo);
-                vectorPool[workerId].dispose(d);
-                	
-                buf0[0] = Math.min(1.f, buf0[0]);
-                buf0[1] = Math.min(1.f, buf0[1]);
-                buf0[2] = Math.min(1.f, buf0[2]);
+                float[] buf3 = new float[3];
+                for (int i = 0; i < n; ++i) {
+                    Vector3f d = vectorPool[workerId].get(
+                            -1 + (2.f * (y + yoffset[workerId] + random.nextFloat() - .5f)) / canvasHeight,
+                            -1, 1 - (2.f * (x + xoffset[workerId] + random.nextFloat() - .5f)) / canvasWidth);
+                    d.x /= aspect;
+                    d.z *= aspect;
+                    d.normalize();
+                    bufferedTransform.transform(d);
+                    
+                    Vector3f oo = vectorPool[workerId].get(o);
+                    if (bufferedRenderSlow)
+                    	octree.trace2(d, oo,
+                    	        light, 0.8f, 0.4f, buf0, buf1, buf2,
+                    	        rayPool[workerId], vectorPool[workerId]);
+                    else
+                    	octree.quickTrace(d, oo,
+                    	        buf0, rayPool[workerId]);
+                    vectorPool[workerId].dispose(oo);
+                    vectorPool[workerId].dispose(d);
+                    	
+                    buf3[0] += buf0[0];
+                    buf3[1] += buf0[1];
+                    buf3[2] += buf0[2];
+                }
+                buf0[0] = Math.min(1.f, buf3[0]/n);
+                buf0[1] = Math.min(1.f, buf3[1]/n);
+                buf0[2] = Math.min(1.f, buf3[2]/n);
                 buffer.setRGB(x, y, Color.getRGB(buf0[0], buf0[1], buf0[2]));
             }
         }
