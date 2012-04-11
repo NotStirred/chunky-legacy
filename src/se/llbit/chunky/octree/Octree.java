@@ -485,6 +485,9 @@ public class Octree {
                             transmittedRay.o.z = ray.intersection.z + transmittedRay.d.z * RAY_OFFSET;
                         }
                         
+                        transmittedRay.color[0] = 0;
+                        transmittedRay.color[1] = 0;
+                        transmittedRay.color[2] = 0;
                         rayTrace(transmittedRay, light, lightIntensity, ambientIntensity, color, shadowColor, pool, vectorPool);
                         if (ray.currentMaterial != 0) {
                             ray.color[0] += transmittedRay.color[0];
@@ -583,6 +586,9 @@ public class Octree {
     	                transmittedRay.o.z = ray.intersection.z + transmittedRay.d.z * RAY_OFFSET;
     	            }
     				
+    	            transmittedRay.color[0] = 0;
+                    transmittedRay.color[1] = 0;
+                    transmittedRay.color[2] = 0;
     	    		rayTrace(transmittedRay, light, lightIntensity, ambientIntensity, color, shadowColor, pool, vectorPool);
     	    		ray.color[0] += transmittedRay.color[0];
                     ray.color[1] += transmittedRay.color[1];

@@ -56,7 +56,8 @@ public class RenderController extends Thread {
 	 */
 	private int done;
 	
-	public static final int CHUNKS_X = 5;
+	public static final int CHUNKS_X = 13;
+	public static final int CHUNKS_Z = CHUNKS_X;
 	
     private Vector3f cameraPos = new Vector3f(0, 80, 0);
     private Vector3f up = new Vector3f(0, 1, 0);
@@ -83,7 +84,7 @@ public class RenderController extends Thread {
 		
 		octree = new Octree(15);
         for (int x = 0; x < CHUNKS_X; ++x) {
-            for (int z = 0; z < CHUNKS_X; ++z) {
+            for (int z = 0; z < CHUNKS_Z; ++z) {
                 byte[] data = blockData.get(x + z*CHUNKS_X);
                 for (int cy = 0; cy < 256; ++cy) {
                     for (int cz = 0; cz < 16; ++cz) {
@@ -92,7 +93,7 @@ public class RenderController extends Thread {
                         	if (BlockType.water.contains(type))
                         		type = Block.WATER.id;
                             octree.set(type,
-                            		cx + x*16 - CHUNKS_X * 8, cy, cz + z*16 - CHUNKS_X * 8);
+                            		cx + x*16 - CHUNKS_X * 8, cy, cz + z*16 - CHUNKS_Z * 8);
                         }
                     }
                 }

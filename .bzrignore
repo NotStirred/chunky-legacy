@@ -2,7 +2,7 @@
 bin
 bin/**/*
 src/se/llbit/nbt/*.java
-Chunky.jar
+Chunky*.jar
 level.dat
 NBTDump.jar
 Chunky.zip

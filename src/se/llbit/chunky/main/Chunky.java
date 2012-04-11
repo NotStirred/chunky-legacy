@@ -326,7 +326,7 @@ public class Chunky extends Canvas {
 		@Override
 		public void mousePressed(MouseEvent e) {
 			if (e.getButton() == MouseEvent.BUTTON3) {
-			    //new Chunk3DView(Chunky.this, getChunkBlockData(e.getX(), e.getY()));
+			    new Chunk3DView(Chunky.this, getChunkBlockData(e.getX(), e.getY()));
 				//getChunkInfo(e.getX(), e.getY());
 			} else
 				setOrigin(e);
@@ -477,7 +477,7 @@ public class Chunky extends Canvas {
         int cz = (int) Math.floor(z0 - (ix - getWidth()/2) / (double)(blockScale*16));
         
         List<byte[]> blockData = new ArrayList<byte[]>();
-        for (int z = 0; z < RenderController.CHUNKS_X; ++z) {
+        for (int z = 0; z < RenderController.CHUNKS_Z; ++z) {
             for (int x = 0; x < RenderController.CHUNKS_X; ++x) {
                 ChunkPosition pos = ChunkPosition.get(cx+x, cz+z);
                 blockData.add(world.getChunk(pos).getBlockData(world.getDataDirectory()));        
