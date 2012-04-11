@@ -22,17 +22,12 @@ public class Ray {
 	public float attenuation;
 	
 	private Ray() {
-	    set();
-	}
-	
-	private Ray(Ray other) {
-	    set(other);
 	}
 	
 	/**
 	 * set default values
 	 */
-	public void set() {
+	public void setDefault() {
         currentMaterial = -1;
         rayDepth = 4;
         attenuation = 1;
@@ -53,26 +48,26 @@ public class Ray {
 	public static class RayPool {
     	private Queue<Ray> pool = new LinkedList<Ray>();
     
-    	public final Ray getRay(Ray ray) {
+    	public final Ray get(Ray other) {
+    	    Ray ray;
     	    if (pool.isEmpty()) {
-    	        Ray newRay = new Ray(ray);
-    	        return newRay;
+    	        ray = new Ray();
     	    } else {
-    	        Ray theRay = pool.poll();
-    	        theRay.set(ray);
-    	        return theRay;
+    	        ray = pool.poll();
     	    }
+    	    ray.set(other);
+            return ray;
         }
     	
-        public final Ray getRay() {
+        public final Ray get() {
+            Ray ray;
             if (pool.isEmpty()) {
-                Ray newRay = new Ray();
-                return newRay;
+                ray = new Ray();
             } else {
-                Ray theRay = pool.poll();
-                theRay.set();
-                return theRay;
+                ray = pool.poll();
             }
+            ray.setDefault();
+            return ray;
         }
         
         public final void dispose(Ray ray) {

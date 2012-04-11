@@ -26,6 +26,7 @@ import javax.vecmath.Vector3f;
 
 import se.llbit.chunky.meta.Ray;
 import se.llbit.chunky.meta.Ray.RayPool;
+import se.llbit.chunky.meta.VectorPool;
 import se.llbit.chunky.octree.Octree;
 import se.llbit.chunky.world.Block;
 import se.llbit.chunky.world.BlockType;
@@ -72,7 +73,8 @@ public class RenderController extends Thread {
     private boolean refresh = true;
     private float yaw = 0;
     private float pitch = 0;
-    private RayPool[] rayQueue;
+    private RayPool[] rayPool;
+    private VectorPool[] vectorPool;
 	
 	public RenderController(Canvas3D canvas, List<byte[]> blockData) {
 		super("Render Controller");
@@ -99,14 +101,17 @@ public class RenderController extends Thread {
         
 		this.canvas = canvas;
 		
-		rayQueue = new RayPool[NUM_WORKERS];
+		rayPool = new RayPool[NUM_WORKERS];
+		vectorPool = new VectorPool[NUM_WORKERS+1];
 		
 		// start worker threads
 		for (int i = 0; i < NUM_WORKERS; ++i) {
-		    rayQueue[i] = new Ray.RayPool();
+		    rayPool[i] = new Ray.RayPool();
+		    vectorPool[i] = new VectorPool();
 		    workers[i] = new Render3DWorker(this, i);
 		    workers[i].start();
 		}
+		vectorPool[NUM_WORKERS] = new VectorPool();
 	}
 	
 	public synchronized void setYaw(int i) {
@@ -228,36 +233,40 @@ public class RenderController extends Thread {
     	int canvasWidth = canvas.getWidth();
     	int canvasHeight= canvas.getHeight();
     	
-        Vector3f light = new Vector3f(new float[] { 4000, 10000, 4000 });
+        Vector3f light = vectorPool[workerId].get(4000, 10000, 4000);
 
         // TODO FOV
-        Vector3f o = new Vector3f(this.bufferedCameraPos);
+        Vector3f o = vectorPool[workerId].get(this.bufferedCameraPos);
         float aspect = canvasWidth / (float) canvasHeight;
         float[] c = new float[4];
         float[] buf1 = new float[4];
         float[] buf2 = new float[4];
         for (int x = 0; x < width[workerId]; ++x) {
             for (int y = 0; y < height[workerId]; ++y) {
-                Vector3f d = new Vector3f(new float[] {
+                Vector3f d = vectorPool[workerId].get(
                         -1 + (2.f * (y + yoffset[workerId])) / canvasHeight,
-                        -1,
-                        1 - (2.f * (x + xoffset[workerId])) / canvasWidth
-                });
+                        -1, 1 - (2.f * (x + xoffset[workerId])) / canvasWidth);
                 d.x /= aspect;
                 d.z *= aspect;
                 d.normalize();
                 bufferedTransform.transform(d);
                 
                 if (bufferedRenderSlow)
-                	octree.trace2(d, new Vector3f(o), light, 0.8f, 0.2f, c, buf1, buf2,
-                	        rayQueue[workerId]);
+                	octree.trace2(d, vectorPool[workerId].get(o),
+                	        light, 0.8f, 0.2f, c, buf1, buf2,
+                	        rayPool[workerId], vectorPool[workerId]);
                 else
-                	octree.quickTrace(d, new Vector3f(o), c, rayQueue[workerId]);
+                	octree.quickTrace(d, vectorPool[workerId].get(o),
+                	        c, rayPool[workerId]);
                 	
                 c[0] = Math.min(1.f, c[0]);
                 c[1] = Math.min(1.f, c[1]);
                 c[2] = Math.min(1.f, c[2]);
-                buffer.setRGB(x, y, new Color(c[0], c[1], c[2]).getRGB());
+                buffer.setRGB(x, y,
+                        0xFF000000 |
+                        ((int)(255 * c[0]) << 16) |
+                        ((int)(255 * c[1]) << 8) |
+                        (int)(255 * c[2]));
             }
         }
     }
@@ -288,7 +297,7 @@ public class RenderController extends Thread {
 	}
 	
 	public synchronized void moveForward(float v) {
-	    Vector3f d = new Vector3f(0, -1, 0);
+	    Vector3f d = vectorPool[NUM_WORKERS].get(0, -1, 0);
 	    cameraTransform.transform(d);
 	    cameraPos.scaleAdd(v, d, cameraPos);
 	    refresh = true;
@@ -296,7 +305,7 @@ public class RenderController extends Thread {
 	}
 	
 	public synchronized void moveBackward(float v) {
-	    Vector3f d = new Vector3f(0, -1, 0);
+	    Vector3f d = vectorPool[NUM_WORKERS].get(0, -1, 0);
         cameraTransform.transform(d);
 	    cameraPos.scaleAdd(-v, d, cameraPos);
         refresh = true;
@@ -304,9 +313,9 @@ public class RenderController extends Thread {
     }
 	
 	public synchronized void strafeLeft(float v) {
-	    Vector3f d = new Vector3f(0, -1, 0);
+	    Vector3f d = vectorPool[NUM_WORKERS].get(0, -1, 0);
         cameraTransform.transform(d);
-	    Vector3f right = new Vector3f();
+	    Vector3f right = vectorPool[NUM_WORKERS].get();
 	    right.cross(d, up);
 	    cameraPos.scaleAdd(-v, right, cameraPos);
         refresh = true;
@@ -314,9 +323,9 @@ public class RenderController extends Thread {
     }
 	
 	public synchronized void strafeRight(float v) {
-	    Vector3f d = new Vector3f(0, -1, 0);
+	    Vector3f d = vectorPool[NUM_WORKERS].get(0, -1, 0);
         cameraTransform.transform(d);
-	    Vector3f right = new Vector3f();
+	    Vector3f right = vectorPool[NUM_WORKERS].get();
         right.cross(d, up);
         cameraPos.scaleAdd(v, right, cameraPos);
         refresh = true;
