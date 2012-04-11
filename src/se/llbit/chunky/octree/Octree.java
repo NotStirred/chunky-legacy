@@ -20,6 +20,7 @@ import java.util.Stack;
 
 import javax.vecmath.Vector3f;
 
+import se.llbit.chunky.meta.Color;
 import se.llbit.chunky.meta.Ray;
 import se.llbit.chunky.meta.Ray.RayPool;
 import se.llbit.chunky.meta.VectorPool;
@@ -299,7 +300,7 @@ public class Octree {
     	if (ray.currentMaterial != 0) {
     	    //return getBorderColor(ray);
     	    Block block = Block.values[ray.currentMaterial];
-    		block.getAvgColor().getColorComponents(color);
+    	    Color.getRGBAComponents(block.getAvgRGB(), color);
     	} else {
     	
     	    color[0] = color[1] = color[2] = .5f;

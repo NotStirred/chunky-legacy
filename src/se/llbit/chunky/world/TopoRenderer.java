@@ -16,10 +16,8 @@
  */
 package se.llbit.chunky.world;
 
-import se.llbit.chunky.quadtree.Quadtree;
-
 public class TopoRenderer extends Thread {
-	private Quadtree heightmap;
+	private Heightmap heightmap;
 	private World world;
 
 	public TopoRenderer(World world) {

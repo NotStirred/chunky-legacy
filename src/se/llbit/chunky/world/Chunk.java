@@ -27,7 +27,6 @@ import java.util.Map;
 import java.util.Set;
 
 import se.llbit.chunky.main.RenderBuffer;
-import se.llbit.chunky.quadtree.Quadtree;
 import se.llbit.chunky.world.storage.RegionFileCache;
 import se.llbit.nbt.AnyTag;
 import se.llbit.nbt.ListTag;
@@ -120,12 +119,12 @@ public class Chunk {
 	}
 
 	public void renderHighlight(RenderBuffer rbuff, int cx, int cz,
-			Block hlBlock, Color highlight) {
-		layer.renderHighlight(rbuff, cx, cz, hlBlock, highlight);
+			Block hlBlock, Color highlightColor) {
+		layer.renderHighlight(rbuff, cx, cz, hlBlock, highlightColor);
 	}
 
 	public synchronized void parse(File dataDirectory, int dimension,
-	        int requestedLayer, Quadtree heightmap) {
+	        int requestedLayer, Heightmap heightmap) {
 	    
 	    loadedLayer = requestedLayer;
 		if (layer == Layer.corruptLayer)
@@ -206,7 +205,7 @@ public class Chunk {
 	    return false;
 	}
 
-	public void topo(Quadtree heightmap) {
+	public void topo(Heightmap heightmap) {
 		surface.addTopography(position, heightmap);
 		haveTopography = true;
 	}
@@ -227,7 +226,7 @@ public class Chunk {
 		return neighbors == neighborMask;
 	}
 
-	public synchronized Color avgColor() {
+	public synchronized int avgColor() {
 		return surface.getAvgColor();
 	}
 

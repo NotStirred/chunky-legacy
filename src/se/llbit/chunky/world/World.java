@@ -16,7 +16,6 @@
  */
 package se.llbit.chunky.world;
 
-import java.awt.Color;
 import java.io.DataInputStream;
 import java.io.DataOutputStream;
 import java.io.File;
@@ -37,7 +36,6 @@ import java.util.zip.ZipEntry;
 import java.util.zip.ZipOutputStream;
 
 import se.llbit.chunky.main.ProgressPanel;
-import se.llbit.chunky.quadtree.Quadtree;
 import se.llbit.chunky.world.listeners.ChunkDeletionListener;
 import se.llbit.chunky.world.listeners.ChunkUpdateListener;
 import se.llbit.chunky.world.storage.RegionFile;
@@ -83,8 +81,7 @@ public class World {
 	private TopoRenderer topoRenderer;
 	private static Chunk nullChunk = NullChunk.instance;
 	
-	private Quadtree heightmap = new Quadtree(32, SEA_LEVEL);
-	private Quadtree minimap = new Quadtree(32, 0);
+	private Heightmap heightmap = new Heightmap();
 	
 	private ChunkView view = new ChunkView();
 	private boolean mapUpdated = false;
@@ -140,7 +137,6 @@ public class World {
 		dispose();
 		
 		this.dimension = dimension;
-		minimap = new Quadtree(32, 0);
 		
 		worldScanner = new WorldScanner(this);
 		worldScanner.start();
@@ -296,7 +292,7 @@ public class World {
 		return -1;
 	}
 
-	public Quadtree heightmap() {
+	public Heightmap heightmap() {
 		return heightmap;
 	}
 
@@ -308,7 +304,6 @@ public class World {
 	public synchronized void addExistingChunk(ChunkPosition pos) {
 		Chunk newChunk = new Chunk(pos);
 		chunkMap.put(pos, newChunk);
-		minimap.set(1, pos.x, pos.z);
 		if (isVisible(pos))
 			updateChunk(pos);
 		mapUpdated	= true;
@@ -322,7 +317,6 @@ public class World {
 		if (chunkMap.containsKey(pos)) {
 			chunkMap.get(pos).delete(getDataDirectory());
 			chunkMap.remove(pos);
-			minimap.set(0, pos.x, pos.z);
 			mapUpdated = true;
 			fireChunkDeleted(pos);
 		}
@@ -345,7 +339,6 @@ public class World {
 				int chunkZ = pos.z*32 + j;
 				
 				if (RegionFileCache.chunkExists(getDataDirectory(), chunkX, chunkZ)) {
-					minimap.set(1, chunkX, chunkZ);
 					ChunkPosition chunkPos = ChunkPosition.get(chunkX, chunkZ);
 					
 					if (!chunkMap.containsKey(chunkPos))
@@ -555,11 +548,6 @@ public class World {
 	    return levelName;
 	}
 
-    public Quadtree minimap() {
-        // TODO concurrency!
-        return minimap;
-    }
-
 	public synchronized void doneParsing(Chunk chunk) {
 		ChunkPosition position = chunk.getPosition();
 		
@@ -609,21 +597,21 @@ public class World {
 		
 		for (Chunk chunk : chunkMap.values()) {
 			ChunkPosition position = chunk.getPosition();
-			if (minimap.get(position.x-1, position.z-1) == 1)
+			if (chunkMap.containsKey(ChunkPosition.get(position.x-1, position.z-1)))
 				chunk.setNeighborMask(8);
-			if (minimap.get(position.x-1, position.z  ) == 1)
+			if (chunkMap.containsKey(ChunkPosition.get(position.x-1, position.z  )))
 				chunk.setNeighborMask(7);
-			if (minimap.get(position.x-1, position.z+1) == 1)
+			if (chunkMap.containsKey(ChunkPosition.get(position.x-1, position.z+1)))
 				chunk.setNeighborMask(6);
-			if (minimap.get(position.x  , position.z-1) == 1)
+			if (chunkMap.containsKey(ChunkPosition.get(position.x  , position.z-1)))
 				chunk.setNeighborMask(5);
-			if (minimap.get(position.x  , position.z+1) == 1)
+			if (chunkMap.containsKey(ChunkPosition.get(position.x  , position.z+1)))
 				chunk.setNeighborMask(4);
-			if (minimap.get(position.x+1, position.z-1) == 1)
+			if (chunkMap.containsKey(ChunkPosition.get(position.x+1, position.z-1)))
 				chunk.setNeighborMask(3);
-			if (minimap.get(position.x+1, position.z  ) == 1)
+			if (chunkMap.containsKey(ChunkPosition.get(position.x+1, position.z  )))
 				chunk.setNeighborMask(2);
-			if (minimap.get(position.x+1, position.z+1) == 1)
+			if (chunkMap.containsKey(ChunkPosition.get(position.x+1, position.z+1)))
 				chunk.setNeighborMask(1);
 				
 		}
@@ -637,12 +625,6 @@ public class World {
 	public synchronized boolean haveDimension(int i) {
 		File dir = getDataDirectory(i);
 		return dir.exists() && dir.isDirectory();
-	}
-
-	public Color getChunkColor(ChunkPosition chunkPosition) {
-		if (chunkMap.containsKey(chunkPosition))
-			return chunkMap.get(chunkPosition).avgColor();
-		return Color.red;
 	}
 
     public double spawnPosZ() {

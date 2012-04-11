@@ -16,7 +16,6 @@
  */
 package se.llbit.chunky.world;
 
-import java.awt.Color;
 import java.awt.image.BufferedImage;
 
 import se.llbit.resources.ImageLoader;
@@ -289,11 +288,9 @@ public enum Block {
 	private final String name;
 	private final boolean solid;
 	private final BufferedImage texture;
-	private final Color avgColor;
-	private final int avgRGB;
+	private final int avgColor;
 	private final BufferedImage topTexture;
-	private final Color avgTopColor;
-	private final int avgTopRGB;
+	private final int avgTopColor;
 
 	Block(int id, String name, String textureName, float refractionIndex) {
 		this(id, name, textureName, textureName, false, refractionIndex);
@@ -316,14 +313,9 @@ public enum Block {
 		this.texture = ImageLoader.get("tiles/"+textureName+".png");
 		this.topTexture = ImageLoader.get("tiles/"+topTextureName+".png");
 		
-		Color avg = ImageTools.calcAvgColor(texture);
-			this.avgColor = avg;
-		
-		avg = ImageTools.calcAvgColor(texture);
-        	this.avgTopColor = avg;
-        
-        this.avgRGB = avgColor.getRGB();
-        this.avgTopRGB = avgTopColor.getRGB();
+        this.avgColor = ImageTools.calcAvgColor(texture);
+
+        this.avgTopColor = ImageTools.calcAvgColor(texture);
 	}
 
 	/**
@@ -355,22 +347,13 @@ public enum Block {
 	}
 	
 	/**
-	 * Get the average color for the block texture.
-	 * 
-	 * @return average color
-	 */
-	public Color getAvgColor() {
-		return avgColor;
-	}
-	
-	/**
 	 * Get the average color for the block texture as an
 	 * RGB value.
 	 * 
 	 * @return average color (RGB)
 	 */
 	public int getAvgRGB() {
-		return avgRGB;
+		return avgColor;
 	}
 	
 	/**
@@ -383,22 +366,13 @@ public enum Block {
 	}
 	
 	/**
-	 * Get the average color for the block texture.
-	 * 
-	 * @return average color
-	 */
-	public Color getAvgTopColor() {
-		return avgTopColor;
-	}
-	
-	/**
 	 * Get the average color for the block texture as an
 	 * RGB value.
 	 * 
 	 * @return average color (RGB)
 	 */
 	public int getAvgTopRGB() {
-		return avgTopRGB;
+		return avgTopColor;
 	}
 	
 	@Override

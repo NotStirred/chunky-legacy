@@ -16,8 +16,6 @@
  */
 package se.llbit.chunky.world;
 
-import se.llbit.chunky.quadtree.Quadtree;
-
 /**
  * ChunkParser parses chunks after they have been read from
  * the filesystem by WorldLoader.
@@ -29,7 +27,7 @@ public class ChunkParser extends Thread {
 	private int dimension;
 	@SuppressWarnings("unused")
 	private int layer;
-	private Quadtree heightmap;
+	private Heightmap heightmap;
 	private World world;
 
 	public ChunkParser(World world) {

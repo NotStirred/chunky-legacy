@@ -16,8 +16,9 @@
  */
 package se.llbit.util;
 
-import java.awt.Color;
 import java.awt.image.BufferedImage;
+
+import se.llbit.chunky.meta.Color;
 
 public class ImageTools {
 
@@ -27,7 +28,7 @@ public class ImageTools {
 	 * @param img
 	 * @return average color value
 	 */
-	public static Color calcAvgColor(BufferedImage img) {
+	public static int calcAvgColor(BufferedImage img) {
 		float ra = 0;
 		float ga = 0;
 		float ba = 0;
@@ -45,11 +46,9 @@ public class ImageTools {
 			}
 		}
 		
-		Color color;
 		if (aa == 0.f)
-			color = new Color(0, 0, 0, 0);
+		    return 0;
 		else
-			color = new Color(ra/aa, ga/aa, ba/aa, aa/n);
-		return color;
+		    return Color.getRGBA(ra/aa, ga/aa, ba/aa, aa/n);
 	}
 }

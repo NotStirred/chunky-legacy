@@ -23,6 +23,7 @@ import java.util.List;
 import javax.vecmath.Matrix3f;
 import javax.vecmath.Vector3f;
 
+import se.llbit.chunky.meta.Color;
 import se.llbit.chunky.meta.Ray;
 import se.llbit.chunky.meta.Ray.RayPool;
 import se.llbit.chunky.meta.VectorPool;
@@ -261,11 +262,7 @@ public class RenderController extends Thread {
                 buf0[0] = Math.min(1.f, buf0[0]);
                 buf0[1] = Math.min(1.f, buf0[1]);
                 buf0[2] = Math.min(1.f, buf0[2]);
-                buffer.setRGB(x, y,
-                        0xFF000000 |
-                        ((int)(255 * buf0[0]) << 16) |
-                        ((int)(255 * buf0[1]) << 8) |
-                        (int)(255 * buf0[2]));
+                buffer.setRGB(x, y, Color.getRGB(buf0[0], buf0[1], buf0[2]));
             }
         }
         vectorPool[workerId].dispose(o);

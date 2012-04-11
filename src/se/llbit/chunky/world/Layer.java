@@ -16,13 +16,12 @@
  */
 package se.llbit.chunky.world;
 
-import java.awt.Color;
 import java.awt.Graphics;
 import java.io.IOException;
 import java.io.OutputStream;
 
 import se.llbit.chunky.main.RenderBuffer;
-import se.llbit.chunky.quadtree.Quadtree;
+import se.llbit.chunky.meta.Color;
 import se.llbit.chunky.resources.MiscImages;
 import se.llbit.util.ImageTools;
 
@@ -37,15 +36,15 @@ import se.llbit.util.ImageTools;
 public class Layer {
 
 	private byte[] blocks = null;
-	private Color[] bitmap = null;
-	private Color avgColor = Color.black;
-	private static Color selectionColor = new Color(0xFF, 0x00, 0x00, 0x75);
+	private int[] bitmap = null;
+	private int avgColor = 0xFF;
+	private static int selectionColor = 0xFF000075;
 	
 	public static Layer emptyLayer = new Layer() {
 		
         @Override
         public synchronized void addTopography(ChunkPosition position,
-                Quadtree heightmap) {
+                Heightmap heightmap) {
         }
 
         @Override
@@ -63,10 +62,10 @@ public class Layer {
             		view.scale, view.scale, null);
         }
         
-        private Color averageColor = ImageTools.calcAvgColor(MiscImages.emptyLayer);
+        private int averageColor = ImageTools.calcAvgColor(MiscImages.emptyLayer);
         
         @Override
-        public Color getAvgColor() {
+        public int getAvgColor() {
         	return averageColor;
         }
         
@@ -76,7 +75,7 @@ public class Layer {
     	
         @Override
         public synchronized void addTopography(ChunkPosition position,
-                Quadtree heightmap) {
+                Heightmap heightmap) {
         }
 
         @Override
@@ -95,10 +94,10 @@ public class Layer {
             		view.scale, view.scale, null);
         }
         
-        private Color averageColor = ImageTools.calcAvgColor(MiscImages.load);
+        private int averageColor = ImageTools.calcAvgColor(MiscImages.load);
         
         @Override
-        public Color getAvgColor() {
+        public int getAvgColor() {
         	return averageColor;
         }
     };
@@ -106,7 +105,7 @@ public class Layer {
 	public static Layer corruptLayer = new Layer() {
         @Override
         public synchronized void addTopography(ChunkPosition position,
-                Quadtree heightmap) {
+                Heightmap heightmap) {
         }
 
         @Override
@@ -128,10 +127,10 @@ public class Layer {
             }
         }
         
-        private Color averageColor = ImageTools.calcAvgColor(MiscImages.corruptLayer);
+        private int averageColor = ImageTools.calcAvgColor(MiscImages.corruptLayer);
 
         @Override
-        public Color getAvgColor() {
+        public int getAvgColor() {
         	return averageColor;
         }
 	};
@@ -140,7 +139,7 @@ public class Layer {
 		blocks = data;
 	}
 	
-	private Layer(Color[] data) {
+	private Layer(int[] data) {
 		bitmap = data;
 	}
 
@@ -151,7 +150,7 @@ public class Layer {
 	}
 
 	public synchronized void renderHighlight(RenderBuffer rbuff, int cx, int cz,
-			Block hlBlock, Color highlight) {
+			Block hlBlock, java.awt.Color highlight) {
 		
 		ChunkView view = rbuff.getView();
 		int scale = view.scale / 16;
@@ -164,7 +163,7 @@ public class Layer {
 			return;
 		
 		Graphics g = rbuff.getGraphics();
-		g.setColor(new Color(1,1,1,0.35f));
+		g.setColor(new java.awt.Color(1,1,1,0.35f));
 		g.fillRect(width-z0-16*scale, x0, scale*16, scale*16);
 		
 		if (scale == 1) {
@@ -299,7 +298,7 @@ public class Layer {
 					if (yp1 > height)
 						yp1 = height;
 					
-					g.setColor(Block.values[block & 0xFF].getAvgColor());
+					g.setColor(new java.awt.Color(Block.values[block & 0xFF].getAvgRGB()));
 					g.fillRect(xp0, yp0, xp1 - xp0, yp1 - yp0);
 				}
 			}
@@ -345,7 +344,7 @@ public class Layer {
 				for (int z = 0; z < 16; ++z) {
 					int xp = width - z0 - (z+1);
 
-					rbuff.setRGB(xp, yp, bitmap[x*16+z].getRGB());
+					rbuff.setRGB(xp, yp, bitmap[x*16+z]);
 				}
 			}
 		} else {
@@ -357,11 +356,11 @@ public class Layer {
 				for (int z = 0; z < 16; ++z) {
 					int xp0 = width - z0 - z * scale - scale;
 	
-					g.setColor(bitmap[x * 16 + z]);
+					g.setColor(new java.awt.Color(bitmap[x * 16 + z]));
 					g.fillRect(xp0, yp0, scale, scale);
 				}
 			}
-			g.setColor(Color.black);
+			g.setColor(java.awt.Color.black);
 		}
 	}
 
@@ -376,7 +375,7 @@ public class Layer {
 	}
 
 	public static void renderSelection(Graphics g, int x0,	int z0, int width, int height, int scale) {
-		g.setColor(selectionColor);
+		g.setColor(new java.awt.Color(selectionColor));
 		g.fillRect(width-z0-scale*16, x0, scale*16, scale*16);
 	}
 
@@ -394,7 +393,7 @@ public class Layer {
 	public static Layer loadSurface(int dim, ChunkPosition position,
 			byte[] blocksArray, byte[] biomes, byte[] blockData) {
 		
-		Color[] surface = new Color[16*16];
+		int[] surface = new int[16*16];
 		for (int x = 0; x < 16; ++x) {
 			for (int z = 0; z < 16; ++z) {
 				
@@ -461,13 +460,13 @@ public class Layer {
 	                    break;
 	                    
 	                case ICE:
-						Block.ICE.getAvgTopColor().getComponents(blockColor);
+						Color.getRGBAComponents(Block.ICE.getAvgTopRGB(), blockColor);
 						color = blend(color, blockColor);
 						y -= 1;
 						
 						for (; y >= 0; --y) {
 							if (Block.values[blocksArray[chunkIndex(x, y, z)] & 0xFF].isSolid()) {
-								block.getAvgTopColor().getComponents(blockColor);
+							    Color.getRGBAComponents(block.getAvgTopRGB(), blockColor);
 								break;
 							}
 						}
@@ -483,12 +482,12 @@ public class Layer {
 							depth += 1;
 						}
 
-						Block.WATER.getAvgTopColor().getComponents(blockColor);
+						Color.getRGBAComponents(Block.WATER.getAvgTopRGB(), blockColor);
 						blockColor[3] = Math.max(0, 1.f - depth/32.f);
 						break;
 						
 	                default:
-						block.getAvgTopColor().getComponents(blockColor);
+	                    Color.getRGBAComponents(block.getAvgTopRGB(), blockColor);
 						
 						if (block.isSolid() && y > 64) {
 							float fade = Math.min(0.6f, (y-World.SEA_LEVEL) / 60.f);
@@ -508,7 +507,7 @@ public class Layer {
                         break colorloop;
 				}
 				
-				surface[x*16+z] = new Color(color[0], color[1], color[2], color[3]);
+				surface[x*16+z] = Color.getRGBA(color[0], color[1], color[2], color[3]);
 			}
 		}
 		return new Layer(surface);
@@ -533,7 +532,7 @@ public class Layer {
 	 * @param position
 	 * @param heightmap
 	 */
-	public synchronized void addTopography(ChunkPosition position, Quadtree heightmap) {
+	public synchronized void addTopography(ChunkPosition position, Heightmap heightmap) {
 		int cx = position.x * Chunk.X_MAX;
 		int cz = position.z * Chunk.Z_MAX;
 		
@@ -549,11 +548,10 @@ public class Layer {
 		} else {*/
 		
 		float[] avg = new float[3];
+		float[] rgb = new float[3];
 		for (int x = 0; x < 16; ++x) {
 			for (int z = 0; z < 16; ++z) {
-				Color color = bitmap[x*16 + z];
-				float[] rgb = new float[3];
-				color.getRGBColorComponents(rgb);
+				Color.getRGBComponents(bitmap[x*16 + z], rgb);
 				
 				//if (!underwater) {
 				float gradient = (
@@ -579,14 +577,16 @@ public class Layer {
 				rgb[2] = Math.min(1.f, rgb[2]);
 				//}
 				
-				bitmap[x*16 + z] = new Color(rgb[0], rgb[1], rgb[2]);
+				bitmap[x*16 + z] = Color.getRGB(rgb[0], rgb[1], rgb[2]);
 				
 				avg[0] += rgb[0];
 				avg[1] += rgb[1];
 				avg[2] += rgb[2];
 			}
 		}
-		avgColor = new Color(avg[0] / (16 * 16), avg[1] / (16 * 16),
+		avgColor = Color.getRGB(
+		        avg[0] / (16 * 16),
+		        avg[1] / (16 * 16),
 				avg[2] / (16 * 16));
 	}
 
@@ -602,7 +602,7 @@ public class Layer {
 	 * @return
 	 */
 	public static Layer loadCaves(byte[] blocksArray, int[] heightmap) {
-		Color[] caves = new Color[16*16];
+		int[] caves = new int[16*16];
 		for (int x = 0; x < 16; ++x) {
 			for (int z = 0; z < 16; ++z) {
 				int y = heightmap[z*16+x];
@@ -632,11 +632,11 @@ public class Layer {
 				}
 				
 				if (luftspalt == 0) {
-					caves[x*16+z] = Color.white;
+					caves[x*16+z] = 0xFFFFFFFF;
 				} else {
 					luftspalt = Math.min(64, luftspalt*3+5);
 					float fade = Math.max(0, 1.f - luftspalt/64.f);
-					caves[x*16+z] = new Color(1.f*fade, 1.f*fade, 1.f);
+					caves[x*16+z] = Color.getRGB(1.f*fade, 1.f*fade, 1.f);
 				}
 			}
 		}
@@ -660,7 +660,7 @@ public class Layer {
 	 * @param blocksArray
 	 * @param chunkHeightmap
 	 */
-	public static void updateHeightmap(Quadtree heightmap, ChunkPosition pos,
+	public static void updateHeightmap(Heightmap heightmap, ChunkPosition pos,
 	        byte[] blocksArray, int[] chunkHeightmap) {
 		for (int x = 0; x < 16; ++x) {
 			for (int z = 0; z < 16; ++z) {
@@ -676,15 +676,15 @@ public class Layer {
 		}
 	}
 
-	public Color getAvgColor() {
-		return avgColor ;
+	public int getAvgColor() {
+		return avgColor;
 	}
 
 	public void writePngLine(int scanline, OutputStream out) throws IOException {
 		if (bitmap != null) {
 			byte[] rgb = new byte[] {0, 0, 0};
 			for (int x = 15; x >= 0; --x) {
-				int rgbInt = bitmap[x + scanline * 16].getRGB();
+				int rgbInt = bitmap[x + scanline * 16];
 				rgb[0] = (byte) (rgbInt >> 16);
 				rgb[1] = (byte) (rgbInt >> 8);
 				rgb[2] = (byte) rgbInt;

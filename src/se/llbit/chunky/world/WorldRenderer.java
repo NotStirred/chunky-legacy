@@ -68,9 +68,9 @@ public class WorldRenderer {
 		for (int x = 0; x < width; x++, cz--) {
 			int cx = x0;
 			for (int y = 0; y < height; y++, cx++) {
-				if (world.minimap().get(cx, cz) == 1) {
-					renderBuffer.setRGB(x, y,
-							world.getChunkColor(ChunkPosition.get(cx, cz)).getRGB());
+			    Chunk chunk = world.getChunk(ChunkPosition.get(cx, cz));
+				if (!chunk.isNullChunk()) {
+					renderBuffer.setRGB(x, y, chunk.avgColor());
 				}
 			}
 		}
