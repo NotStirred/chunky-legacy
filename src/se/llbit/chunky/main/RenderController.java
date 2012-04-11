@@ -77,6 +77,7 @@ public class RenderController extends Thread {
     private float pitch = 0;
     private RayPool[] rayPool;
     private VectorPool[] vectorPool;
+    private Random[] random;
 	
 	public RenderController(Canvas3D canvas, List<byte[]> blockData) {
 		super("Render Controller");
@@ -105,34 +106,20 @@ public class RenderController extends Thread {
 		
 		rayPool = new RayPool[NUM_WORKERS];
 		vectorPool = new VectorPool[NUM_WORKERS+1];
+		random = new Random[NUM_WORKERS];
 		
 		// start worker threads
+		long seed = System.currentTimeMillis();
 		for (int i = 0; i < NUM_WORKERS; ++i) {
 		    rayPool[i] = new Ray.RayPool();
 		    vectorPool[i] = new VectorPool();
+		    random[i] = new Random(seed + i);
 		    workers[i] = new Render3DWorker(this, i);
 		    workers[i].start();
 		}
 		vectorPool[NUM_WORKERS] = new VectorPool();
 	}
 	
-	public synchronized void setYaw(int i) {
-		if (yaw == i)
-			return;
-		yaw = i;
-		updateTransforms();
-	}
-	
-	public synchronized void setPitch(int i) {
-        if (pitch == i)
-            return;
-        pitch = i;
-        updateTransforms();
-    }
-    
-	public synchronized void setZoom(int i) {
-    }
-    
 	private synchronized void waitOnRefreshRequest() throws InterruptedException {
 		while (!refresh)
 			wait();
@@ -237,8 +224,6 @@ public class RenderController extends Thread {
     	
         Vector3f light = vectorPool[workerId].get(4000, 10000, 4000);
         
-        Random random = new Random(System.currentTimeMillis());
-
         // TODO FOV
         Vector3f o = vectorPool[workerId].get(this.bufferedCameraPos);
         float aspect = canvasWidth / (float) canvasHeight;
@@ -249,8 +234,8 @@ public class RenderController extends Thread {
                 float[] buf3 = new float[3];
                 for (int i = 0; i < n; ++i) {
                     Vector3f d = vectorPool[workerId].get(
-                            -1 + (2.f * (y + yoffset[workerId] + random.nextFloat() - .5f)) / canvasHeight,
-                            -1, 1 - (2.f * (x + xoffset[workerId] + random.nextFloat() - .5f)) / canvasWidth);
+                            -1 + (2.f * (y + yoffset[workerId] + random[workerId].nextFloat() - .5f)) / canvasHeight,
+                            -1, 1 - (2.f * (x + xoffset[workerId] + random[workerId].nextFloat() - .5f)) / canvasWidth);
                     d.x /= aspect;
                     d.z *= aspect;
                     d.normalize();

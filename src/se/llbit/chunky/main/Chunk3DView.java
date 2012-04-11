@@ -18,8 +18,6 @@ package se.llbit.chunky.main;
 
 import java.awt.BorderLayout;
 import java.awt.Dialog;
-import java.awt.event.ActionEvent;
-import java.awt.event.ActionListener;
 import java.awt.event.ComponentEvent;
 import java.awt.event.ComponentListener;
 import java.awt.event.KeyEvent;
@@ -31,50 +29,20 @@ import java.awt.event.WindowEvent;
 import java.awt.event.WindowListener;
 import java.util.List;
 
-import javax.swing.JButton;
 import javax.swing.JDialog;
-import javax.swing.JPanel;
-import javax.swing.JSlider;
-import javax.swing.event.ChangeEvent;
-import javax.swing.event.ChangeListener;
 
 @SuppressWarnings("serial")
 public class Chunk3DView extends JDialog {
     
     private Canvas3D canvas;
-    private JSlider yawSlider;
-    private JSlider zoomSlider;
     
     int x0, y0;
     
     public Chunk3DView(Chunky chunky, List<byte[]> blockData) {
         super(chunky.frame);
         
-        JPanel panel = new JPanel(new BorderLayout());
-        getContentPane().add(panel);
-        
         canvas = new Canvas3D();
-        panel.add(canvas, BorderLayout.CENTER);
-
-        JPanel controls = new JPanel(new BorderLayout());
-        
-        JPanel sliders = new JPanel(new BorderLayout());
-        yawSlider = new JSlider(0, 100);
-        sliders.add(yawSlider, BorderLayout.NORTH);
-        
-        JSlider pitchSlider = new JSlider(0, 100);
-        pitchSlider.setValue(10);
-        sliders.add(pitchSlider, BorderLayout.CENTER);
-        
-        zoomSlider = new JSlider(100, 300);
-        zoomSlider.setValue(300);
-        sliders.add(zoomSlider, BorderLayout.SOUTH);
-        
-        JButton goBtn = new JButton("Go");
-        
-        controls.add(sliders, BorderLayout.CENTER);
-        controls.add(goBtn, BorderLayout.EAST);
-        panel.add(controls, BorderLayout.SOUTH);
+        getContentPane().add(canvas, BorderLayout.CENTER);
         
         setDefaultCloseOperation(javax.swing.WindowConstants.DISPOSE_ON_CLOSE);
         setModalityType(Dialog.ModalityType.MODELESS);
@@ -89,37 +57,6 @@ public class Chunk3DView extends JDialog {
         
         final RenderController renderController = new RenderController(canvas, blockData);
         renderController.start();
-        
-        yawSlider.addChangeListener(new ChangeListener() {
-			@Override
-			public void stateChanged(ChangeEvent e) {
-				JSlider source = (JSlider) e.getSource();
-				renderController.setYaw(source.getValue());
-			}
-		});
-        
-        pitchSlider.addChangeListener(new ChangeListener() {
-            @Override
-            public void stateChanged(ChangeEvent e) {
-                JSlider source = (JSlider) e.getSource();
-                renderController.setPitch(source.getValue());
-            }
-        });
-        
-        zoomSlider.addChangeListener(new ChangeListener() {
-            @Override
-            public void stateChanged(ChangeEvent e) {
-                JSlider source = (JSlider) e.getSource();
-                renderController.setZoom(source.getValue());
-            }
-        });
-        
-        goBtn.addActionListener(new ActionListener() {
-			@Override
-			public void actionPerformed(ActionEvent arg0) {
-				renderController.renderSlow();
-			}
-		});
         
         addWindowListener(new WindowListener() {
             @Override
@@ -176,6 +113,9 @@ public class Chunk3DView extends JDialog {
             }
             private void onKeyDown(KeyEvent e) {
                 switch (e.getKeyCode()) {
+                case KeyEvent.VK_G:
+                    renderController.renderSlow();
+                    break;
                 case KeyEvent.VK_A:
                 case KeyEvent.VK_LEFT:
                     renderController.strafeLeft(10);
