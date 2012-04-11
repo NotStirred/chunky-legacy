@@ -252,7 +252,7 @@ public class RenderController extends Thread {
                 Vector3f oo = vectorPool[workerId].get(o);
                 if (bufferedRenderSlow)
                 	octree.trace2(d, oo,
-                	        light, 0.8f, 0.2f, buf0, buf1, buf2,
+                	        light, 0.8f, 0.4f, buf0, buf1, buf2,
                 	        rayPool[workerId], vectorPool[workerId]);
                 else
                 	octree.quickTrace(d, oo,

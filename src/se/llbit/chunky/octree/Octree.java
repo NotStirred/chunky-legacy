@@ -298,7 +298,7 @@ public class Octree {
     	intersect(ray);
     	
     	if (ray.currentMaterial != 0) {
-    	    //return getBorderColor(ray);
+    	    //getBorderColor(ray, color);
     	    Block block = Block.values[ray.currentMaterial];
     	    Color.getRGBAComponents(block.getAvgRGB(), color);
     	} else {
