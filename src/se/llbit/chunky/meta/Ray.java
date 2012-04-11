@@ -10,7 +10,7 @@ public class Ray {
 	public Vector3f intersection = new Vector3f();
 	public Vector3f intersectionNormal = new Vector3f();
 	
-	public int currentMaterial = 0;
+	public int currentMaterial = -1;
 	
 	public int rayDepth = 3;
 	

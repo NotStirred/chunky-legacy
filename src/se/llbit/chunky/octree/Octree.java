@@ -174,8 +174,7 @@ public class Octree {
 	
     /**
      * Test whether the ray intersects any voxel before exiting the Octree.
-     * @param d ray direction
-     * @param o ray origin
+     * @param ray the ray
      * @return <code>true</code> if the ray intersects a voxel
      */
     public boolean intersect(Ray ray) {
@@ -202,7 +201,10 @@ public class Octree {
             node = node.children[(xbit<<2) | (ybit<<1) | zbit];
         }
         
-        if (node.type != ray.currentMaterial) {
+        if (ray.currentMaterial == -1) {
+        	ray.currentMaterial = node.type;
+        	
+        } else if (node.type != ray.currentMaterial) {
         	ray.currentMaterial = node.type;
             return true;
         }
@@ -286,7 +288,7 @@ public class Octree {
     	ray.d = d;
     	ray.o = o;
     	
-    	if (intersect(ray)) {
+    	if (intersect(ray) && ray.currentMaterial != 0) {
     		return Block.values()[ray.currentMaterial].getAvgColor().getColorComponents(null);
     	}
     	
@@ -320,7 +322,7 @@ public class Octree {
      * @return color
      */
     public float[] rayTrace(Ray ray, Vector3f light, float lightIntensity, float ambientIntensity) {
-    	int m1 = ray.currentMaterial;
+    	int m1 = Block.AIR.id;
     	
     	float[] mix;
     	float[] color;
