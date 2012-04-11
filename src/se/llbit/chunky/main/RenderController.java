@@ -76,7 +76,7 @@ public class RenderController extends Thread {
 		
 		updateTransforms();
 		
-		octree = new Octree(30);
+		octree = new Octree(15);
         for (int x = 0; x < CHUNKS_X; ++x) {
             for (int z = 0; z < CHUNKS_X; ++z) {
                 byte[] data = blockData.get(x + z*CHUNKS_X);

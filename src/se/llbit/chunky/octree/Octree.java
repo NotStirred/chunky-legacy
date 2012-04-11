@@ -170,7 +170,7 @@ public class Octree {
 	}
 
 	private static final float EPSILON = 0.000005f;
-	private static final float RAY_OFFSET = 0.0001f;
+	private static final float RAY_OFFSET = 0.01f;
 	
     /**
      * Test whether the ray intersects any voxel before exiting the Octree.
@@ -221,13 +221,13 @@ public class Octree {
             if (d.x != 0) {
                 t1 = ((nx<<level) - o.x) / d.x;
                 t2 = (((nx+1)<<level) - o.x) / d.x;
-                if (t1 > EPSILON && t1 < tNear) {
+                if (t1 > -EPSILON && t1 < tNear) {
                     tNear = t1;
                     ray.intersectionNormal.x = -1;
                     ray.intersectionNormal.y = 0;
                     ray.intersectionNormal.z = 0;
                 }
-                if (t2 > EPSILON && t2 < tNear) {
+                if (t2 > -EPSILON && t2 < tNear) {
                     tNear = t2;
     	            ray.intersectionNormal.x = 1;
     	            ray.intersectionNormal.y = 0;
@@ -237,13 +237,13 @@ public class Octree {
             if (d.y != 0) {
                 t1 = ((ny<<level) - o.y) / d.y;
                 t2 = (((ny+1)<<level) - o.y) / d.y;
-                if (t1 > EPSILON && t1 < tNear) {
+                if (t1 > -EPSILON && t1 < tNear) {
                     tNear = t1;
     	            ray.intersectionNormal.x = 0;
     	            ray.intersectionNormal.y = -1;
     	            ray.intersectionNormal.z = 0;
     	        }
-                if (t2 > EPSILON && t2 < tNear) {
+                if (t2 > -EPSILON && t2 < tNear) {
                     tNear = t2;
     	            ray.intersectionNormal.x = 0;
     	            ray.intersectionNormal.y = 1;
@@ -253,13 +253,13 @@ public class Octree {
             if (d.z != 0) {
                 t1 = ((nz<<level) - o.z) / d.z;
                 t2 = (((nz+1)<<level) - o.z) / d.z;
-                if (t1 > EPSILON && t1 < tNear) {
+                if (t1 > -EPSILON && t1 < tNear) {
                     tNear = t1;
     	            ray.intersectionNormal.x = 0;
     	            ray.intersectionNormal.y = 0;
     	            ray.intersectionNormal.z = -1;
     	        }
-                if (t2 > EPSILON && t2 < tNear) {
+                if (t2 > -EPSILON && t2 < tNear) {
                     tNear = t2;
     	            ray.intersectionNormal.x = 0;
     	            ray.intersectionNormal.y = 0;
