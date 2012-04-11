@@ -30,9 +30,12 @@ public class Render3DWorker extends Thread {
     
     public void run() {
     	try {
+    	    float[] buf0 = new float[4];
+    	    float[] buf1 = new float[4];
+    	    float[] buf2 = new float[4];
 	    	while (!isInterrupted()) {
 	    		boss.workerWait(id);
-	    		boss.work(id);
+	    		boss.work(id, buf0, buf1, buf2);
 	    		boss.workerDone(id);
 	    	}
     	} catch (InterruptedException e) {

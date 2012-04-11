@@ -16,7 +16,6 @@
  */
 package se.llbit.chunky.main;
 
-import java.awt.Color;
 import java.awt.Graphics;
 import java.awt.image.BufferedImage;
 import java.util.List;
@@ -227,7 +226,7 @@ public class RenderController extends Thread {
 		notifyAll();
 	}
 	
-	public final void work(int workerId) {
+	public final void work(int workerId, float[] buf0, float[] buf1, float[] buf2) {
 
 		BufferedImage buffer = buffers[workerId];
     	int canvasWidth = canvas.getWidth();
@@ -238,9 +237,6 @@ public class RenderController extends Thread {
         // TODO FOV
         Vector3f o = vectorPool[workerId].get(this.bufferedCameraPos);
         float aspect = canvasWidth / (float) canvasHeight;
-        float[] c = new float[4];
-        float[] buf1 = new float[4];
-        float[] buf2 = new float[4];
         for (int x = 0; x < width[workerId]; ++x) {
             for (int y = 0; y < height[workerId]; ++y) {
                 Vector3f d = vectorPool[workerId].get(
@@ -253,36 +249,33 @@ public class RenderController extends Thread {
                 
                 if (bufferedRenderSlow)
                 	octree.trace2(d, vectorPool[workerId].get(o),
-                	        light, 0.8f, 0.2f, c, buf1, buf2,
+                	        light, 0.8f, 0.2f, buf0, buf1, buf2,
                 	        rayPool[workerId], vectorPool[workerId]);
                 else
                 	octree.quickTrace(d, vectorPool[workerId].get(o),
-                	        c, rayPool[workerId]);
+                	        buf0, rayPool[workerId]);
                 	
-                c[0] = Math.min(1.f, c[0]);
-                c[1] = Math.min(1.f, c[1]);
-                c[2] = Math.min(1.f, c[2]);
+                buf0[0] = Math.min(1.f, buf0[0]);
+                buf0[1] = Math.min(1.f, buf0[1]);
+                buf0[2] = Math.min(1.f, buf0[2]);
                 buffer.setRGB(x, y,
                         0xFF000000 |
-                        ((int)(255 * c[0]) << 16) |
-                        ((int)(255 * c[1]) << 8) |
-                        (int)(255 * c[2]));
+                        ((int)(255 * buf0[0]) << 16) |
+                        ((int)(255 * buf0[1]) << 8) |
+                        (int)(255 * buf0[2]));
             }
         }
     }
+
+	static Matrix3f tmpTransform = new Matrix3f();
 	
 	/**
 	 * Update the camera and world transformation matrices.
 	 */
 	private synchronized void updateTransforms() {
-	    Matrix3f tmp = new Matrix3f();
-	    
-        cameraTransform.rotZ(pitch);
-	    tmp.rotY(yaw);
-        
-//        cameraTransform.mul(tmp);
-	    tmp.mul(cameraTransform);
-	    cameraTransform = tmp;
+	    tmpTransform.rotZ(pitch);
+        cameraTransform.rotY(yaw);
+	    cameraTransform.mul(tmpTransform);
         
         refresh = true;
         notifyAll();

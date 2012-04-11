@@ -1,8 +1,5 @@
 package se.llbit.chunky.meta;
 
-import java.util.LinkedList;
-import java.util.Queue;
-
 import javax.vecmath.Vector3f;
 
 public class Ray {
@@ -46,14 +43,16 @@ public class Ray {
 	}
 	
 	public static class RayPool {
-    	private Queue<Ray> pool = new LinkedList<Ray>();
+	    private int limit = 10;
+	    private int size = 0;
+    	private Ray[] pool = new Ray[limit];
     
     	public final Ray get(Ray other) {
     	    Ray ray;
-    	    if (pool.isEmpty()) {
+    	    if (size == 0) {
     	        ray = new Ray();
     	    } else {
-    	        ray = pool.poll();
+    	        ray = pool[--size];
     	    }
     	    ray.set(other);
             return ray;
@@ -61,17 +60,24 @@ public class Ray {
     	
         public final Ray get() {
             Ray ray;
-            if (pool.isEmpty()) {
+            if (size == 0) {
                 ray = new Ray();
             } else {
-                ray = pool.poll();
+                ray = pool[--size];
             }
             ray.setDefault();
             return ray;
         }
         
         public final void dispose(Ray ray) {
-            pool.add(ray);
+            if (size == limit) {
+                int newLimit = limit * 2;
+                Ray[] newPool = new Ray[newLimit];
+                System.arraycopy(pool, 0, newPool, 0, limit);
+                limit = newLimit;
+                pool = newPool;
+            }
+            pool[size++] = ray;
         }
 	}
 

@@ -264,7 +264,7 @@ public class Layer {
 					if (block == Block.AIR.id)
 						continue;
 					
-					rbuff.setRGB(xp, yp, Block.values()[block & 0xFF].getAvgRGB());
+					rbuff.setRGB(xp, yp, Block.values[block & 0xFF].getAvgRGB());
 				}
 			}
 		} else if (scale < 12) {
@@ -299,7 +299,7 @@ public class Layer {
 					if (yp1 > height)
 						yp1 = height;
 					
-					g.setColor(Block.values()[block & 0xFF].getAvgColor());
+					g.setColor(Block.values[block & 0xFF].getAvgColor());
 					g.fillRect(xp0, yp0, xp1 - xp0, yp1 - yp0);
 				}
 			}
@@ -326,7 +326,7 @@ public class Layer {
 					if (block == Block.AIR.id)
 						continue;
 					
-					g.drawImage(Block.values()[block & 0xFF].getTexture(),
+					g.drawImage(Block.values[block & 0xFF].getTexture(),
 							xp0, yp0, xp1, yp1,
 							0, 0, 16, 16, null);
 				}
@@ -430,7 +430,7 @@ public class Layer {
 				colorloop:
 				for (; y >= 0 && color[3] < 1.f;) {
 				    int blockId = 0xFF & blocksArray[chunkIndex(x, y, z)];
-					Block block = Block.values()[blockId];
+					Block block = Block.values[blockId];
 					float[] blockColor = new float[4];
 					
 					switch (block) {
@@ -466,7 +466,7 @@ public class Layer {
 						y -= 1;
 						
 						for (; y >= 0; --y) {
-							if (Block.values()[blocksArray[chunkIndex(x, y, z)] & 0xFF].isSolid()) {
+							if (Block.values[blocksArray[chunkIndex(x, y, z)] & 0xFF].isSolid()) {
 								block.getAvgTopColor().getComponents(blockColor);
 								break;
 							}

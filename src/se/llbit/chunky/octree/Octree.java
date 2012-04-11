@@ -298,7 +298,7 @@ public class Octree {
     	
     	if (ray.currentMaterial != 0) {
     	    //return getBorderColor(ray);
-    	    Block block = Block.values()[ray.currentMaterial];
+    	    Block block = Block.values[ray.currentMaterial];
     		block.getAvgColor().getColorComponents(color);
     	} else {
     	
@@ -352,7 +352,7 @@ public class Octree {
     	
     	while (intersect(ray)) {
     		
-    	    switch (Block.values()[ray.currentMaterial]) {
+    	    switch (Block.values[ray.currentMaterial]) {
     	    case AIR:
     	        break;
     	    case LILYPAD:
@@ -429,14 +429,14 @@ public class Octree {
                     ray.attenuation *= color[3];
                     
                     if (ray.attenuation > EPSILON) {
-                        Vector3f lightDir = new Vector3f(light);
+                        Vector3f lightDir = vectorPool.get(light);
                         lightDir.sub(ray.intersection);
                         lightDir.normalize();
                         
                         Ray shadowRay = pool.get(ray);
-                        shadowRay.o = new Vector3f(lightDir);
+                        shadowRay.o.set(lightDir);
                         shadowRay.o.scaleAdd(0.01f, ray.intersection);
-                        shadowRay.d = new Vector3f(lightDir);
+                        shadowRay.d.set(lightDir);
                         shadowRay.currentMaterial = m1;
                         
                         float intensity = 0.f;
@@ -462,10 +462,10 @@ public class Octree {
                         
                         // water refraction
                         if (BlockType.water.contains(m1) || BlockType.water.contains(ray.currentMaterial)) {
-                            float n1 = Block.values()[m1].refractionIndex;
-                            float n2 = Block.values()[ray.currentMaterial].refractionIndex;
+                            float n1 = Block.values[m1].refractionIndex;
+                            float n2 = Block.values[ray.currentMaterial].refractionIndex;
                             float n1n2 = n1 / n2;
-                            Vector3f minusd = new Vector3f(-ray.d.x, -ray.d.y, -ray.d.z);
+                            Vector3f minusd = vectorPool.get(-ray.d.x, -ray.d.y, -ray.d.z);
                             t1 = ray.intersectionNormal.dot(minusd);
                             t2 = (float) Math.sqrt(1 - n1n2*n1n2 * (1 - t1*t1));
                             if (t1 > 0) {
@@ -559,8 +559,8 @@ public class Octree {
     				
     				// water refraction
     	            if (BlockType.water.contains(m1) || BlockType.water.contains(ray.currentMaterial)) {
-    	                float n1 = Block.values()[m1].refractionIndex;
-    	                float n2 = Block.values()[ray.currentMaterial].refractionIndex;
+    	                float n1 = Block.values[m1].refractionIndex;
+    	                float n2 = Block.values[ray.currentMaterial].refractionIndex;
     	                float n1n2 = n1 / n2;
     	                Vector3f minusd = vectorPool.get(-ray.d.x, -ray.d.y, -ray.d.z);
     	                t1 = ray.intersectionNormal.dot(minusd);
@@ -632,7 +632,7 @@ public class Octree {
 			u = ray.intersection.x - x;
 			v = 1 - (ray.intersection.y - y);
 		}
-		Block block = Block.values()[ray.currentMaterial];
+		Block block = Block.values[ray.currentMaterial];
 		int rgb = block.getColor(u, v);
 		color[0] = (0xFF & (rgb >> 16)) / 255.f;
 		color[1] = (0xFF & (rgb >> 8)) / 255.f;

@@ -411,4 +411,6 @@ public enum Block {
                 Math.min(texture.getWidth()-1, (int) (u * texture.getWidth())),
                 Math.min(texture.getHeight()-1, (int) (v * texture.getHeight())));
     }
+    
+    public static final Block[] values = values();
 }
