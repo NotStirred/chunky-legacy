@@ -486,6 +486,19 @@ public class Octree {
     			transmittedRay = new Ray(ray);
     			transmittedRay.o = new Vector3f(ray.o);
     			transmittedRay.d = new Vector3f(ray.d);
+    			
+    			Ray reflectedRay = null;
+    			
+    			if (ray.currentMaterial == Block.WATER.id) {
+    				final float reflectance = 0.4f;
+	    			reflectedRay = new Ray(ray);
+	    			reflectedRay.o = new Vector3f(ray.o);
+	    			reflectedRay.d = new Vector3f(ray.intersectionNormal);
+	    			reflectedRay.d.scaleAdd(- 2 * ray.d.dot(ray.intersectionNormal), ray.d);
+	    			reflectedRay.attenuation = ray.attenuation * reflectance;
+	    			ray.attenuation *= (1 - reflectance);
+    			}
+    			
     			transmittedRay.attenuation = ray.attenuation * (1 - color[3]);
     			ray.attenuation *= color[3];
     			
@@ -520,6 +533,13 @@ public class Octree {
     				mix[0] += color[0];
     				mix[1] += color[1];
     				mix[2] += color[2];
+    				
+    				if (ray.currentMaterial == Block.WATER.id && reflectedRay.rayDepth > 0) {
+    					color = rayTrace(reflectedRay, light, lightIntensity, ambientIntensity);
+    		    		mix[0] += color[0];
+    					mix[1] += color[1];
+    					mix[2] += color[2];
+    				}
     			}
     			
     			if (transmittedRay.attenuation > EPSILON && transmittedRay.rayDepth > 0) {
@@ -547,11 +567,9 @@ public class Octree {
     	            }
     				
     	    		color = rayTrace(transmittedRay, light, lightIntensity, ambientIntensity);
-    	    		if (ray.currentMaterial != 0) {
-    		    		mix[0] += color[0];
-    					mix[1] += color[1];
-    					mix[2] += color[2];
-    	    		}
+		    		mix[0] += color[0];
+					mix[1] += color[1];
+					mix[2] += color[2];
     	    	}
     			return mix;
         	}
