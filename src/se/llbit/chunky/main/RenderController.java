@@ -247,13 +247,16 @@ public class RenderController extends Thread {
                 d.normalize();
                 bufferedTransform.transform(d);
                 
+                Vector3f oo = vectorPool[workerId].get(o);
                 if (bufferedRenderSlow)
-                	octree.trace2(d, vectorPool[workerId].get(o),
+                	octree.trace2(d, oo,
                 	        light, 0.8f, 0.2f, buf0, buf1, buf2,
                 	        rayPool[workerId], vectorPool[workerId]);
                 else
-                	octree.quickTrace(d, vectorPool[workerId].get(o),
+                	octree.quickTrace(d, oo,
                 	        buf0, rayPool[workerId]);
+                vectorPool[workerId].dispose(oo);
+                vectorPool[workerId].dispose(d);
                 	
                 buf0[0] = Math.min(1.f, buf0[0]);
                 buf0[1] = Math.min(1.f, buf0[1]);
@@ -265,6 +268,8 @@ public class RenderController extends Thread {
                         (int)(255 * buf0[2]));
             }
         }
+        vectorPool[workerId].dispose(o);
+        vectorPool[workerId].dispose(light);
     }
 
 	static Matrix3f tmpTransform = new Matrix3f();
@@ -295,6 +300,7 @@ public class RenderController extends Thread {
 	    cameraPos.scaleAdd(v, d, cameraPos);
 	    refresh = true;
 	    notifyAll();
+	    vectorPool[NUM_WORKERS].dispose(d);
 	}
 	
 	public synchronized void moveBackward(float v) {
@@ -303,6 +309,7 @@ public class RenderController extends Thread {
 	    cameraPos.scaleAdd(-v, d, cameraPos);
         refresh = true;
         notifyAll();
+        vectorPool[NUM_WORKERS].dispose(d);
     }
 	
 	public synchronized void strafeLeft(float v) {
@@ -313,6 +320,8 @@ public class RenderController extends Thread {
 	    cameraPos.scaleAdd(-v, right, cameraPos);
         refresh = true;
         notifyAll();
+        vectorPool[NUM_WORKERS].dispose(right);
+        vectorPool[NUM_WORKERS].dispose(d);
     }
 	
 	public synchronized void strafeRight(float v) {
@@ -323,6 +332,8 @@ public class RenderController extends Thread {
         cameraPos.scaleAdd(v, right, cameraPos);
         refresh = true;
         notifyAll();
+        vectorPool[NUM_WORKERS].dispose(right);
+        vectorPool[NUM_WORKERS].dispose(d);
     }
 	
 	public synchronized void rotateView(float yaw, float pitch) {

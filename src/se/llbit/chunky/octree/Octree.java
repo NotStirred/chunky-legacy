@@ -449,6 +449,7 @@ public class Octree {
                             intensity = shadowRay.attenuation * lightIntensity * ray.intersectionNormal.dot(lightDir);
                             intensity = Math.max(0.f, intensity);
                         }
+                        vectorPool.dispose(lightDir);
                         pool.dispose(shadowRay);
                         intensity += ambientIntensity;
                         ray.attenuation *= intensity;
@@ -467,6 +468,7 @@ public class Octree {
                             float n1n2 = n1 / n2;
                             Vector3f minusd = vectorPool.get(-ray.d.x, -ray.d.y, -ray.d.z);
                             t1 = ray.intersectionNormal.dot(minusd);
+                            vectorPool.dispose(minusd);
                             t2 = (float) Math.sqrt(1 - n1n2*n1n2 * (1 - t1*t1));
                             if (t1 > 0) {
                                 transmittedRay.d.x = n1n2*ray.d.x + (n1n2*t1 - t2)*ray.intersectionNormal.x;
@@ -564,6 +566,7 @@ public class Octree {
     	                float n1n2 = n1 / n2;
     	                Vector3f minusd = vectorPool.get(-ray.d.x, -ray.d.y, -ray.d.z);
     	                t1 = ray.intersectionNormal.dot(minusd);
+    	                vectorPool.dispose(minusd);
     	                t2 = (float) Math.sqrt(1 - n1n2*n1n2 * (1 - t1*t1));
     	                if (t1 > 0) {
 	    	                transmittedRay.d.x = n1n2*ray.d.x + (n1n2*t1 - t2)*ray.intersectionNormal.x;
