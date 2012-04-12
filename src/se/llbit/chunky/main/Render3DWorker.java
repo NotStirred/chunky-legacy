@@ -22,7 +22,7 @@ public class Render3DWorker extends Thread {
 	private RenderController boss;
 
     public Render3DWorker(RenderController boss, int id) {
-        super("3D Render Worker");
+        super("3D Render Worker " + id);
         
         this.boss = boss;
         this.id = id;
@@ -33,10 +33,11 @@ public class Render3DWorker extends Thread {
     	    float[] buf0 = new float[4];
     	    float[] buf1 = new float[4];
     	    float[] buf2 = new float[4];
+    	    int jobId;
 	    	while (!isInterrupted()) {
-	    		boss.workerWait(id);
-	    		boss.work(id, buf0, buf1, buf2);
-	    		boss.workerDone(id);
+	    		jobId = boss.getTicket();
+	    		boss.work(id, jobId, buf0, buf1, buf2);
+	    		boss.jobDone(jobId);
 	    	}
     	} catch (InterruptedException e) {
     	}

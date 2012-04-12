@@ -114,7 +114,7 @@ public class Chunk3DView extends JDialog {
             private void onKeyDown(KeyEvent e) {
                 switch (e.getKeyCode()) {
                 case KeyEvent.VK_G:
-                    renderController.renderSlow();
+                    renderController.toggleMonteCarlo();
                     break;
                 case KeyEvent.VK_A:
                 case KeyEvent.VK_LEFT:

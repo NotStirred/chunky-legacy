@@ -39,6 +39,7 @@ public class Ray {
         attenuation = other.attenuation;
         o.set(other.o);
         d.set(other.d);
+        intersectionNormal.set(other.intersectionNormal);
         color[0] = 0;
         color[1] = 0;
         color[2] = 0;
