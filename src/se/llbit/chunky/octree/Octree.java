@@ -692,6 +692,9 @@ public class Octree {
                 
                 getIntersectionColor(ray, color);
                 
+                if (color[3] <= EPSILON)
+                    break;
+                
                 Ray transmittedRay = pool.get(ray);
                 transmittedRay.o.set(ray.o);
                 transmittedRay.d.set(ray.d);
