@@ -345,6 +345,7 @@ public class Octree {
         Ray ray = pool.get();
         ray.d = d;
         ray.o = o;
+        ray.rayDepth = 6;
         ray.color[0] = ray.color[1] = ray.color[2] = 0;
         
         pathTrace(ray, light, lightIntensity, ambientIntensity, buf1, buf2, pool,
@@ -539,6 +540,8 @@ public class Octree {
 	    			reflectedRay.d.scaleAdd(
 	    			        - 2 * ray.d.dot(ray.intersectionNormal),
 	    			        ray.intersectionNormal, ray.d);
+	    			reflectedRay.o.scaleAdd(RAY_OFFSET, reflectedRay.d, ray.intersection);
+	    			reflectedRay.currentMaterial = 0;
 	    			reflectedRay.attenuation = ray.attenuation * reflectance;
 	    			ray.attenuation *= (1 - reflectance);
     			}
@@ -705,12 +708,9 @@ public class Octree {
                 Ray transmittedRay = pool.get(ray);
                 Ray reflectedRay = pool.get(ray);
                 
-                float pDiffuse = 0.8f;
+                float pDiffuse = 0.6f;
                 
-                if (ray.currentMaterial != Block.WATER.id)
-                    pDiffuse = 1.f;
-                
-                if (random.nextFloat() <= pDiffuse) {
+                if (ray.currentMaterial != Block.WATER.id || random.nextFloat() <= pDiffuse) {
 
                     if (reflectedRay.rayDepth > 0) {
                     
@@ -727,11 +727,12 @@ public class Octree {
                             }
                         }
                         
-                        reflectedRay.o.set(ray.o);
+                        reflectedRay.o.scaleAdd(RAY_OFFSET, rd, ray.intersection);
                         reflectedRay.d.set(rd);
+                        reflectedRay.currentMaterial = -1;
                         //float cos_omega = rd.dot(ray.intersectionNormal);
                         //float weight = reflectance * cos_omega * cos_omega;
-                        float weight = objectColor[3] / pDiffuse;
+                        float weight = objectColor[3] * pDiffuse;
                         vectorPool.dispose(rd);
                         
                         pathTrace(reflectedRay, light, lightIntensity, ambientIntensity, color, shadowColor, pool, vectorPool, random);
@@ -768,7 +769,7 @@ public class Octree {
                         }
                         
                         rayTrace(transmittedRay, light, lightIntensity, ambientIntensity, color, shadowColor, pool, vectorPool, random);
-                        float weight = 1 / (1 - pDiffuse);
+                        float weight = (1 - pDiffuse);
                         ray.color[0] = weight * objectColor[0] * transmittedRay.color[0];
                         ray.color[1] = weight * objectColor[1] * transmittedRay.color[1];
                         ray.color[2] = weight * objectColor[2] * transmittedRay.color[2];
