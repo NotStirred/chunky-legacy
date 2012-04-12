@@ -118,19 +118,19 @@ public class Chunk3DView extends JDialog {
                     break;
                 case KeyEvent.VK_A:
                 case KeyEvent.VK_LEFT:
-                    renderController.strafeLeft(10);
+                    renderController.strafeLeft(5);
                     break;
                 case KeyEvent.VK_D:
                 case KeyEvent.VK_RIGHT:
-                    renderController.strafeRight(10);
+                    renderController.strafeRight(5);
                     break;
                 case KeyEvent.VK_W:
                 case KeyEvent.VK_UP:
-                    renderController.moveForward(10);
+                    renderController.moveForward(5);
                     break;
                 case KeyEvent.VK_S:
                 case KeyEvent.VK_DOWN:
-                    renderController.moveBackward(10);
+                    renderController.moveBackward(5);
                     break;
                 }                
             }
@@ -147,8 +147,8 @@ public class Chunk3DView extends JDialog {
                 int dx = e.getX() - x0;
                 int dy = e.getY() - y0;
                 renderController.rotateView(
-                        (float) (Math.PI / 150) * dx,
-                        - (float) (Math.PI / 150) * dy);
+                        (float) (Math.PI / 200) * dx,
+                        - (float) (Math.PI / 200) * dy);
                 x0 = e.getX();
                 y0 = e.getY();
             }
