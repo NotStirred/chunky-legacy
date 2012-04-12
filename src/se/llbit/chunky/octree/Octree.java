@@ -731,7 +731,7 @@ public class Octree {
                         reflectedRay.d.set(rd);
                         //float cos_omega = rd.dot(ray.intersectionNormal);
                         //float weight = reflectance * cos_omega * cos_omega;
-                        float weight = 1 / pDiffuse;
+                        float weight = objectColor[3] / pDiffuse;
                         vectorPool.dispose(rd);
                         
                         pathTrace(reflectedRay, light, lightIntensity, ambientIntensity, color, shadowColor, pool, vectorPool, random);
