@@ -345,7 +345,7 @@ public class Octree {
         Ray ray = pool.get();
         ray.d = d;
         ray.o = o;
-        ray.color[0] = ray.color[1] = ray.color[2] = 1;
+        ray.color[0] = ray.color[1] = ray.color[2] = 0;
         
         pathTrace(ray, light, lightIntensity, ambientIntensity, buf1, buf2, pool,
                 vectorPool, random);
@@ -682,7 +682,13 @@ public class Octree {
             VectorPool vectorPool, Random random) {
         int m1 = Block.AIR.id;
         
-        while (intersect(ray)) {
+        while (true) {
+            
+            if (ray.rayDepth == 0)
+                return;
+            
+            if (!intersect(ray))
+                break;
             
             switch (Block.values[ray.currentMaterial]) {
             case AIR:
@@ -690,26 +696,22 @@ public class Octree {
                 
             default:
                 
-                getIntersectionColor(ray, color);
+                float[] objectColor = new float[4];
+                getIntersectionColor(ray, objectColor);
                 
-                if (color[3] <= EPSILON)
+                if (objectColor[3] <= EPSILON)
                     break;
                 
                 Ray transmittedRay = pool.get(ray);
-                transmittedRay.o.set(ray.o);
-                transmittedRay.d.set(ray.d);
-                transmittedRay.attenuation = 2.5f * ray.attenuation * (1 - color[3]);
+                Ray reflectedRay = pool.get(ray);
                 
-                ray.color[0] *= color[0];
-                ray.color[1] *= color[1];
-                ray.color[2] *= color[2];
-                ray.attenuation *= color[3];
+                float pDiffuse = 0.8f;
                 
-                float reflectance = 0.7f;
+                if (ray.currentMaterial != Block.WATER.id)
+                    pDiffuse = 1.f;
                 
-                if (ray.currentMaterial != Block.WATER.id || random.nextFloat() < reflectance) {
+                if (random.nextFloat() <= pDiffuse) {
 
-                    Ray reflectedRay = pool.get(ray);
                     if (reflectedRay.rayDepth > 0) {
                     
                         Vector3f rd = vectorPool.get();
@@ -727,22 +729,20 @@ public class Octree {
                         
                         reflectedRay.o.set(ray.o);
                         reflectedRay.d.set(rd);
-                        float cos_omega = rd.dot(ray.intersectionNormal);
-                        reflectedRay.attenuation = reflectance * cos_omega * cos_omega;
+                        //float cos_omega = rd.dot(ray.intersectionNormal);
+                        //float weight = reflectance * cos_omega * cos_omega;
+                        float weight = 1 / pDiffuse;
                         vectorPool.dispose(rd);
                         
-                        if (reflectedRay.attenuation > EPSILON) {
-                            
-                            pathTrace(reflectedRay, light, lightIntensity, ambientIntensity, color, shadowColor, pool, vectorPool, random);
-                            ray.color[0] *= reflectedRay.color[0];
-                            ray.color[1] *= reflectedRay.color[1];
-                            ray.color[2] *= reflectedRay.color[2];
-                        }
+                        pathTrace(reflectedRay, light, lightIntensity, ambientIntensity, color, shadowColor, pool, vectorPool, random);
+                        ray.color[0] = weight * objectColor[0] * reflectedRay.color[0];
+                        ray.color[1] = weight * objectColor[1] * reflectedRay.color[1];
+                        ray.color[2] = weight * objectColor[2] * reflectedRay.color[2];
                     }
                     pool.dispose(reflectedRay);
                 } else {
                 
-                    if (transmittedRay.attenuation > EPSILON && transmittedRay.rayDepth > 0) {
+                    if (transmittedRay.rayDepth > 0) {
                         
                         // water refraction
                         if (BlockType.water.contains(m1) || BlockType.water.contains(ray.currentMaterial)) {
@@ -767,13 +767,11 @@ public class Octree {
                             transmittedRay.o.z = ray.intersection.z + transmittedRay.d.z * RAY_OFFSET;
                         }
                         
-                        transmittedRay.color[0] = 0;
-                        transmittedRay.color[1] = 0;
-                        transmittedRay.color[2] = 0;
                         rayTrace(transmittedRay, light, lightIntensity, ambientIntensity, color, shadowColor, pool, vectorPool, random);
-                        ray.color[0] *= transmittedRay.color[0];
-                        ray.color[1] *= transmittedRay.color[1];
-                        ray.color[2] *= transmittedRay.color[2];
+                        float weight = 1 / (1 - pDiffuse);
+                        ray.color[0] = weight * objectColor[0] * transmittedRay.color[0];
+                        ray.color[1] = weight * objectColor[1] * transmittedRay.color[1];
+                        ray.color[2] = weight * objectColor[2] * transmittedRay.color[2];
                     }
                 }
                 pool.dispose(transmittedRay);
@@ -785,7 +783,7 @@ public class Octree {
         }
 
         // sky color
-        ray.color[0] = ray.color[1] = ray.color[2] = ray.attenuation;
+        ray.color[0] = ray.color[1] = ray.color[2] = 1;
     }
 
 }

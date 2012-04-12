@@ -37,9 +37,11 @@ public class Ray {
 	    currentMaterial = other.currentMaterial;
         rayDepth = other.rayDepth-1;
         attenuation = other.attenuation;
-        color[0] = other.color[0];
-        color[1] = other.color[1];
-        color[2] = other.color[2];
+        o.set(other.o);
+        d.set(other.d);
+        color[0] = 0;
+        color[1] = 0;
+        color[2] = 0;
 	}
 	
 	public static class RayPool {
