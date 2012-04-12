@@ -680,7 +680,7 @@ public class Octree {
 	
 	public void pathTrace(Ray ray, RayPool pool,
             VectorPool vectorPool, Random random) {
-        int m1 = Block.AIR.id;
+        int m1 = ray.currentMaterial == -1 ? Block.AIR.id : ray.currentMaterial;
         
         while (true) {
             
@@ -703,9 +703,9 @@ public class Octree {
             
             float pDiffuse = 0.2f;
             
-            if (true) {
+            if (ray.currentMaterial != Block.WATER.id | random.nextFloat() < pDiffuse) {
 
-	        	getDiffuseReflectedRay(ray, reflected, random);
+	        	getDiffuseReflectedRay(ray, reflected, random, m1);
 	        	
 	        	//float cos_omega = rd.dot(ray.intersectionNormal);
 	            //float weight = reflectance * cos_omega * cos_omega;
@@ -713,13 +713,13 @@ public class Octree {
 	
 	            if (reflected.rayDepth > 0) {
 	            	pathTrace(reflected, pool, vectorPool, random);
-		            ray.color[0] = weight * objectColor[0] * reflected.color[0] * objectColor[3];
-		            ray.color[1] = weight * objectColor[1] * reflected.color[1] * objectColor[3];
-		            ray.color[2] = weight * objectColor[2] * reflected.color[2] * objectColor[3];
+		            ray.color[0] = weight * objectColor[0] * reflected.color[0];
+		            ray.color[1] = weight * objectColor[1] * reflected.color[1];
+		            ray.color[2] = weight * objectColor[2] * reflected.color[2];
 	            }
 	                
             } else {
-            
+            	
             	Ray transmittedRay = pool.get(ray);
                 if (transmittedRay.rayDepth > 0) {
                     
@@ -747,7 +747,7 @@ public class Octree {
                     }
                     
                     pathTrace(transmittedRay, pool, vectorPool, random);
-                    float weight = (1 - pDiffuse);
+                    float weight = (1 - objectColor[3]) * (1 - pDiffuse);
                     ray.color[0] = weight * objectColor[0] * transmittedRay.color[0];
                     ray.color[1] = weight * objectColor[1] * transmittedRay.color[1];
                     ray.color[2] = weight * objectColor[2] * transmittedRay.color[2];
@@ -764,7 +764,7 @@ public class Octree {
         ray.color[0] = ray.color[1] = ray.color[2] = 1;
     }
 
-	private void getDiffuseReflectedRay(Ray ray, Ray reflected, Random random) {
+	private void getDiffuseReflectedRay(Ray ray, Ray reflected, Random random, int m1) {
 		reflected.set(ray);
 		
 		if (reflected.rayDepth > 0) {
@@ -784,7 +784,7 @@ public class Octree {
             }
             
             reflected.o.scaleAdd(RAY_OFFSET, rd, ray.intersection);
-            reflected.currentMaterial = 0;
+            reflected.currentMaterial = m1;
         }
 	}
 

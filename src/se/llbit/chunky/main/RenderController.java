@@ -308,12 +308,12 @@ public class RenderController extends Thread {
                     bufferedTransform.transform(d);
                     
                     oo.set(o);
-//                    octree.quickTrace(d, oo,
-//                            buf0, rayPool[workerId]);
-                    octree.trace2(d, oo,
-                            light, 0.8f, 0.4f, buf0, buf1, buf2,
-                            rayPool[workerId], vectorPool[workerId],
-                            random[workerId]);
+                    octree.quickTrace(d, oo,
+                            buf0, rayPool[workerId]);
+//                    octree.trace2(d, oo,
+//                            light, 0.8f, 0.4f, buf0, buf1, buf2,
+//                            rayPool[workerId], vectorPool[workerId],
+//                            random[workerId]);
                         
                     samples[workerId][x][y][0] = buf0[0];
                     samples[workerId][x][y][1] = buf0[1];
