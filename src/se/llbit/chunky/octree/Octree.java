@@ -690,18 +690,20 @@ public class Octree {
             if (!intersect(ray))
                 break;
             
+            if (ray.currentMaterial == 0)
+            	continue;
+            
             float[] objectColor = new float[4];
             getIntersectionColor(ray, objectColor);
             
             if (objectColor[3] <= EPSILON)
-                break;
+                continue;
             
-            Ray transmittedRay = pool.get(ray);
             Ray reflected = pool.get();
             
-            float pDiffuse = 0.4f;
+            float pDiffuse = 0.2f;
             
-            if (ray.currentMaterial != Block.WATER.id || random.nextFloat() <= pDiffuse) {
+            if (true) {
 
 	        	getDiffuseReflectedRay(ray, reflected, random);
 	        	
@@ -711,13 +713,14 @@ public class Octree {
 	
 	            if (reflected.rayDepth > 0) {
 	            	pathTrace(reflected, pool, vectorPool, random);
+		            ray.color[0] = weight * objectColor[0] * reflected.color[0] * objectColor[3];
+		            ray.color[1] = weight * objectColor[1] * reflected.color[1] * objectColor[3];
+		            ray.color[2] = weight * objectColor[2] * reflected.color[2] * objectColor[3];
 	            }
-	            ray.color[0] = weight * objectColor[0] * reflected.color[0] * objectColor[3];
-	            ray.color[1] = weight * objectColor[1] * reflected.color[1] * objectColor[3];
-	            ray.color[2] = weight * objectColor[2] * reflected.color[2] * objectColor[3];
 	                
             } else {
             
+            	Ray transmittedRay = pool.get(ray);
                 if (transmittedRay.rayDepth > 0) {
                     
                     // water refraction
@@ -749,10 +752,10 @@ public class Octree {
                     ray.color[1] = weight * objectColor[1] * transmittedRay.color[1];
                     ray.color[2] = weight * objectColor[2] * transmittedRay.color[2];
                 }
+                pool.dispose(transmittedRay);
             }
             
             pool.dispose(reflected);
-            pool.dispose(transmittedRay);
             return;
             
         }
@@ -775,13 +778,12 @@ public class Octree {
             		rd.x = (float) (2 * x * Math.sqrt(1 - s));
             		rd.y = (float) (2 * y * Math.sqrt(1 - s));
             		rd.z = 1 - 2 * s;
-            		if (rd.dot(ray.intersectionNormal) > EPSILON)
-                        break;
+            		break;
             	}
             }
             
             reflected.o.scaleAdd(RAY_OFFSET, rd, ray.intersection);
-            reflected.currentMaterial = -1;
+            reflected.currentMaterial = 0;
         }
 	}
 

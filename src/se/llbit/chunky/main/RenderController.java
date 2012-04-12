@@ -104,6 +104,24 @@ public class RenderController extends Thread {
             }
         }
         
+//        for (int cy = 0; cy < 30; ++cy) {
+//            for (int cz = 0; cz < 30; ++cz) {
+//                for (int cx = 0; cx < 16; ++cx) {
+//                    octree.set(Block.STONE.id,
+//                            cx, cy, cz);
+//                }
+//            }
+//        }
+//        
+//        for (int cy = 0; cy < 30; ++cy) {
+//            for (int cz = 0; cz < 30; ++cz) {
+//                for (int cx = 0; cx < 16; ++cx) {
+//                    octree.set(Block.COBBLESTONE.id,
+//                            cx - 20, cy, cz);
+//                }
+//            }
+//        }
+        
         this.canvas = canvas;
         
         rayPool = new RayPool[NUM_WORKERS];
@@ -290,12 +308,12 @@ public class RenderController extends Thread {
                     bufferedTransform.transform(d);
                     
                     oo.set(o);
-                    octree.quickTrace(d, oo,
-                            buf0, rayPool[workerId]);
-//                    octree.trace2(d, oo,
-//                            light, 0.8f, 0.4f, buf0, buf1, buf2,
-//                            rayPool[workerId], vectorPool[workerId],
-//                            random[workerId]);
+//                    octree.quickTrace(d, oo,
+//                            buf0, rayPool[workerId]);
+                    octree.trace2(d, oo,
+                            light, 0.8f, 0.4f, buf0, buf1, buf2,
+                            rayPool[workerId], vectorPool[workerId],
+                            random[workerId]);
                         
                     samples[workerId][x][y][0] = buf0[0];
                     samples[workerId][x][y][1] = buf0[1];
