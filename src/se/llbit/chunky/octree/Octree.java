@@ -228,13 +228,13 @@ public class Octree {
                 t2 = (((nx+1)<<level) - o.x) / d.x;
                 if (t1 > EPSILON && t1 < tNear) {
                     tNear = t1;
-                    ray.intersectionNormal.x = -1;
+                    ray.intersectionNormal.x = 1;
                     ray.intersectionNormal.y = 0;
                     ray.intersectionNormal.z = 0;
                 }
                 if (t2 > EPSILON && t2 < tNear) {
                     tNear = t2;
-    	            ray.intersectionNormal.x = 1;
+    	            ray.intersectionNormal.x = -1;
     	            ray.intersectionNormal.y = 0;
     	            ray.intersectionNormal.z = 0;
     	        }
@@ -245,13 +245,13 @@ public class Octree {
                 if (t1 > EPSILON && t1 < tNear) {
                     tNear = t1;
     	            ray.intersectionNormal.x = 0;
-    	            ray.intersectionNormal.y = -1;
+    	            ray.intersectionNormal.y = 1;
     	            ray.intersectionNormal.z = 0;
     	        }
                 if (t2 > EPSILON && t2 < tNear) {
                     tNear = t2;
     	            ray.intersectionNormal.x = 0;
-    	            ray.intersectionNormal.y = 1;
+    	            ray.intersectionNormal.y = -1;
     	            ray.intersectionNormal.z = 0;
     	        }
             }
@@ -262,13 +262,13 @@ public class Octree {
                     tNear = t1;
     	            ray.intersectionNormal.x = 0;
     	            ray.intersectionNormal.y = 0;
-    	            ray.intersectionNormal.z = -1;
+    	            ray.intersectionNormal.z = 1;
     	        }
                 if (t2 > EPSILON && t2 < tNear) {
                     tNear = t2;
     	            ray.intersectionNormal.x = 0;
     	            ray.intersectionNormal.y = 0;
-    	            ray.intersectionNormal.z = 1;
+    	            ray.intersectionNormal.z = -1;
     	        }
             }
             
@@ -778,7 +778,8 @@ public class Octree {
             		rd.x = (float) (2 * x * Math.sqrt(1 - s));
             		rd.y = (float) (2 * y * Math.sqrt(1 - s));
             		rd.z = 1 - 2 * s;
-            		break;
+            		if (rd.dot(ray.intersectionNormal) > EPSILON)
+            			break;
             	}
             }
             
