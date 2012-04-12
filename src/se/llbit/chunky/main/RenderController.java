@@ -37,7 +37,9 @@ public class RenderController extends Thread {
 	private static final int NUM_WORKERS = 4;
 	private Canvas3D canvas;
 	private Thread[] workers = new Thread[NUM_WORKERS];
-	private BufferedImage[] buffers = new BufferedImage[NUM_WORKERS];
+	private BufferedImage buffer;
+	private float[][][][] samples = new float[NUM_WORKERS][][][];
+	private int[][][] numsamples = new int[NUM_WORKERS][][];
 	private int canvasWidth;
 	private int canvasHeight;
 	private int[] width = new int[NUM_WORKERS];
@@ -57,7 +59,7 @@ public class RenderController extends Thread {
 	 */
 	private int done;
 	
-	public static final int CHUNKS_X = 13;
+	public static final int CHUNKS_X = 5;
 	public static final int CHUNKS_Z = CHUNKS_X;
 	
     private Vector3f cameraPos = new Vector3f(0, 80, 0);
@@ -135,7 +137,7 @@ public class RenderController extends Thread {
 		try {
 			while (!isInterrupted()) {
 
-				waitOnRefreshRequest();
+				//waitOnRefreshRequest();
 				
 				long frameTime = System.currentTimeMillis();
 				updateBuffers();
@@ -157,39 +159,53 @@ public class RenderController extends Thread {
 			
 			width[0] = canvasWidth/2;
 			height[0] = canvasHeight/2;
-			buffers[0] = new BufferedImage(width[0], height[0], BufferedImage.TYPE_4BYTE_ABGR);
 			xoffset[0] = yoffset[0] = 0;
 			
 			width[1] = canvasWidth - canvasWidth/2;
 			height[1] = canvasHeight/2;
-			buffers[1] = new BufferedImage(width[1], height[1], BufferedImage.TYPE_4BYTE_ABGR);
 			xoffset[1] = canvasWidth/2;
 			yoffset[1] = 0;
 			
 			width[2] = canvasWidth/2;
             height[2] = canvasHeight - canvasHeight/2;
-            buffers[2] = new BufferedImage(width[2], height[2], BufferedImage.TYPE_4BYTE_ABGR);
             xoffset[2] = 0;
             yoffset[2] = canvasHeight/2;
             
             width[3] = canvasWidth - canvasWidth/2;
             height[3] = canvasHeight - canvasHeight/2;
-            buffers[3] = new BufferedImage(width[3], height[3], BufferedImage.TYPE_4BYTE_ABGR);
             xoffset[3] = canvasWidth/2;
             yoffset[3] = canvasHeight/2;
+            
+            for (int i = 0; i < NUM_WORKERS; ++i) {
+                samples[i] = new float[width[i]][height[i]][3];
+                numsamples[i] = new int[width[i]][height[i]];
+            }
+            
+            buffer = new BufferedImage(canvasWidth, canvasHeight,
+                    BufferedImage.TYPE_4BYTE_ABGR);
 		}
 		
 		bufferedTransform.set(cameraTransform);
 		bufferedCameraPos.set(cameraPos);
-		bufferedRenderSlow = renderSlow;
+		//bufferedRenderSlow = renderSlow;
+		bufferedRenderSlow = true;
 		renderSlow = false;
 	}
 	
 	private synchronized void updateCanvas() {
 		Graphics g = canvas.getGraphics();
 		for (int i = 0; i < NUM_WORKERS; ++i) {
-			g.drawImage(buffers[i], xoffset[i], yoffset[i], null);
+		    for (int x = 0; x < width[i]; ++x) {
+		        for (int y = 0; y < height[i]; ++y) {
+		            samples[i][x][y][0] = Math.min(1.f, samples[i][x][y][0]);
+		            samples[i][x][y][1] = Math.min(1.f, samples[i][x][y][1]);
+		            samples[i][x][y][2] = Math.min(1.f, samples[i][x][y][2]);
+		            buffer.setRGB(xoffset[i] + x, yoffset[i] + y,
+		                    Color.getRGB(samples[i][x][y]));
+		        }
+		    }
 		}
+		g.drawImage(buffer, 0, 0, null);
 		g.dispose();
 		canvas.update();
 	}
@@ -218,7 +234,6 @@ public class RenderController extends Thread {
 	
 	public final void work(int workerId, float[] buf0, float[] buf1, float[] buf2) {
 
-		BufferedImage buffer = buffers[workerId];
     	int canvasWidth = canvas.getWidth();
     	int canvasHeight= canvas.getHeight();
     	
@@ -227,41 +242,46 @@ public class RenderController extends Thread {
         // TODO FOV
         Vector3f o = vectorPool[workerId].get(this.bufferedCameraPos);
         float aspect = canvasWidth / (float) canvasHeight;
-        int n = bufferedRenderSlow ? 10 : 1;
-        for (int x = 0; x < width[workerId]; ++x) {
-            for (int y = 0; y < height[workerId]; ++y) {
-                
-                float[] buf3 = new float[3];
-                for (int i = 0; i < n; ++i) {
-                    Vector3f d = vectorPool[workerId].get(
-                            -1 + (2.f * (y + yoffset[workerId] + random[workerId].nextFloat() - .5f)) / canvasHeight,
-                            -1, 1 - (2.f * (x + xoffset[workerId] + random[workerId].nextFloat() - .5f)) / canvasWidth);
-                    d.x /= aspect;
-                    d.z *= aspect;
-                    d.normalize();
-                    bufferedTransform.transform(d);
+        int n = bufferedRenderSlow ? 100 : 1;
+        int m = bufferedRenderSlow ? 10 : 1;
+        
+        for (int k = 0; k < 10; ++k) {
+            int x = random[workerId].nextInt(width[workerId]);
+            int y = random[workerId].nextInt(height[workerId]);
                     
-                    Vector3f oo = vectorPool[workerId].get(o);
-                    if (bufferedRenderSlow)
-                    	octree.trace2(d, oo,
-                    	        light, 0.8f, 0.4f, buf0, buf1, buf2,
-                    	        rayPool[workerId], vectorPool[workerId],
-                    	        random[workerId]);
-                    else
-                    	octree.quickTrace(d, oo,
-                    	        buf0, rayPool[workerId]);
-                    vectorPool[workerId].dispose(oo);
-                    vectorPool[workerId].dispose(d);
-                    	
-                    buf3[0] += buf0[0];
-                    buf3[1] += buf0[1];
-                    buf3[2] += buf0[2];
-                }
-                buf0[0] = Math.min(1.f, buf3[0]/n);
-                buf0[1] = Math.min(1.f, buf3[1]/n);
-                buf0[2] = Math.min(1.f, buf3[2]/n);
-                buffer.setRGB(x, y, Color.getRGB(buf0[0], buf0[1], buf0[2]));
+            float[] buf3 = new float[3];
+            for (int i = 0; i < n; ++i) {
+                Vector3f d = vectorPool[workerId].get(
+                        -1 + (2.f * (y + yoffset[workerId] + random[workerId].nextFloat() - .5f)) / canvasHeight,
+                        -1, 1 - (2.f * (x + xoffset[workerId] + random[workerId].nextFloat() - .5f)) / canvasWidth);
+                d.x /= aspect;
+                d.z *= aspect;
+                d.normalize();
+                bufferedTransform.transform(d);
+                
+                Vector3f oo = vectorPool[workerId].get(o);
+                if (bufferedRenderSlow)
+                	octree.trace3(d, oo,
+                	        light, 0.8f, 0.4f, buf0, buf1, buf2,
+                	        rayPool[workerId], vectorPool[workerId],
+                	        random[workerId]);
+                else
+                	octree.quickTrace(d, oo,
+                	        buf0, rayPool[workerId]);
+                vectorPool[workerId].dispose(oo);
+                vectorPool[workerId].dispose(d);
+                	
+                buf3[0] += buf0[0];
+                buf3[1] += buf0[1];
+                buf3[2] += buf0[2];
             }
+            int ns = numsamples[workerId][x][y]++;
+            int nsp = numsamples[workerId][x][y];
+            
+            samples[workerId][x][y][0] = samples[workerId][x][y][0] * (ns / (float) nsp) + buf3[0]/(m*nsp);
+            samples[workerId][x][y][1] = samples[workerId][x][y][1] * (ns / (float) nsp) + buf3[2]/(m*nsp);
+            samples[workerId][x][y][2] = samples[workerId][x][y][2] * (ns / (float) nsp) + buf3[2]/(m*nsp);
+            
         }
         vectorPool[workerId].dispose(o);
         vectorPool[workerId].dispose(light);
@@ -277,7 +297,19 @@ public class RenderController extends Thread {
         cameraTransform.rotY(yaw);
 	    cameraTransform.mul(tmpTransform);
         
-        refresh = true;
+	    refreshView();
+	}
+	
+	private synchronized void refreshView() {
+	    for (int i = 0; i < NUM_WORKERS; ++i) {
+	        for (int x = 0; x < width[i]; ++x) {
+	            for (int y = 0; y < height[i]; ++y) {
+	                numsamples[i][x][y] = 0;
+	            }
+	        }
+        }
+	    
+	    refresh = true;
         notifyAll();
 	}
 
@@ -285,26 +317,25 @@ public class RenderController extends Thread {
 		if (renderSlow)
             return;
 		renderSlow = true;
-        refresh = true;
-        notifyAll();
+		refreshView();
 	}
 	
 	public synchronized void moveForward(float v) {
 	    Vector3f d = vectorPool[NUM_WORKERS].get(0, -1, 0);
 	    cameraTransform.transform(d);
 	    cameraPos.scaleAdd(v, d, cameraPos);
-	    refresh = true;
-	    notifyAll();
 	    vectorPool[NUM_WORKERS].dispose(d);
+	    
+	    refreshView();
 	}
 	
 	public synchronized void moveBackward(float v) {
 	    Vector3f d = vectorPool[NUM_WORKERS].get(0, -1, 0);
         cameraTransform.transform(d);
 	    cameraPos.scaleAdd(-v, d, cameraPos);
-        refresh = true;
-        notifyAll();
         vectorPool[NUM_WORKERS].dispose(d);
+        
+        refreshView();
     }
 	
 	public synchronized void strafeLeft(float v) {
@@ -313,10 +344,10 @@ public class RenderController extends Thread {
 	    Vector3f right = vectorPool[NUM_WORKERS].get();
 	    right.cross(d, up);
 	    cameraPos.scaleAdd(-v, right, cameraPos);
-        refresh = true;
-        notifyAll();
         vectorPool[NUM_WORKERS].dispose(right);
         vectorPool[NUM_WORKERS].dispose(d);
+        
+        refreshView();
     }
 	
 	public synchronized void strafeRight(float v) {
@@ -325,10 +356,10 @@ public class RenderController extends Thread {
 	    Vector3f right = vectorPool[NUM_WORKERS].get();
         right.cross(d, up);
         cameraPos.scaleAdd(v, right, cameraPos);
-        refresh = true;
-        notifyAll();
         vectorPool[NUM_WORKERS].dispose(right);
         vectorPool[NUM_WORKERS].dispose(d);
+        
+        refreshView();
     }
 	
 	public synchronized void rotateView(float yaw, float pitch) {

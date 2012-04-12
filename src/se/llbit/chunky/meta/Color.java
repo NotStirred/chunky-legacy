@@ -30,4 +30,11 @@ public final class Color {
         frgb[1] = (0xFF & (irgb >> 8)) / 255.f;
         frgb[2] = (0xFF & irgb) / 255.f;
     }
+
+    public static int getRGB(float[] frgb) {
+        return 0xFF000000 |
+            ((int)(255 * frgb[0]) << 16) |
+            ((int)(255 * frgb[1]) << 8) |
+            (int)(255 * frgb[2]);
+    }
 }
