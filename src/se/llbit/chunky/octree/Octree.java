@@ -345,7 +345,7 @@ public class Octree {
         Ray ray = pool.get();
         ray.d = d;
         ray.o = o;
-        ray.rayDepth = 5;
+        ray.rayDepth = 10;
         ray.color[0] = ray.color[1] = ray.color[2] = 0;
         
         pathTrace(ray, pool, vectorPool, random);
@@ -675,9 +675,9 @@ public class Octree {
 	
 	public void pathTrace(Ray ray, RayPool pool,
             VectorPool vectorPool, Random random) {
-        int m1 = ray.currentMaterial == -1 ? Block.AIR.id : ray.currentMaterial;
-        
         while (true) {
+        	
+        	int m1 = ray.currentMaterial == -1 ? Block.AIR.id : ray.currentMaterial;
             
             if (ray.rayDepth == 0)
                 return;
@@ -708,7 +708,7 @@ public class Octree {
 	        	float cos_omega = reflected.d.dot(ray.intersectionNormal);
 	            float weight = pDiffuse * cos_omega * cos_omega;
 	
-	            if (reflected.rayDepth > 0) {
+	            if (reflected.rayDepth > 0 && weight > EPSILON) {
 	            	pathTrace(reflected, pool, vectorPool, random);
 		            ray.color[0] = weight * objectColor[0] * reflected.color[0];
 		            ray.color[1] = weight * objectColor[1] * reflected.color[1];
@@ -727,7 +727,7 @@ public class Octree {
     	            //float weight = reflectance * cos_omega * cos_omega;
     	            float weight = objectColor[3];
     	
-    	            if (reflected.rayDepth > 0) {
+    	            if (reflected.rayDepth > 0 && weight > EPSILON) {
     	            	pathTrace(reflected, pool, vectorPool, random);
     		            ray.color[0] = weight * objectColor[0] * reflected.color[0];
     		            ray.color[1] = weight * objectColor[1] * reflected.color[1];
@@ -736,7 +736,9 @@ public class Octree {
             		
             	} else {
 	            	Ray transmittedRay = pool.get(ray);
-	                if (transmittedRay.rayDepth > 0) {
+	            	
+	            	float weight = (1 - objectColor[3]);
+	                if (transmittedRay.rayDepth > 0 && weight > EPSILON) {
 	                    
 	                    // water refraction
 	                    if (BlockType.water.contains(m1) || BlockType.water.contains(ray.currentMaterial)) {
@@ -762,7 +764,6 @@ public class Octree {
 	                    }
 	                    
 	                    pathTrace(transmittedRay, pool, vectorPool, random);
-	                    float weight = (1 - objectColor[3]);
 	                    ray.color[0] = weight * objectColor[0] * transmittedRay.color[0];
 	                    ray.color[1] = weight * objectColor[1] * transmittedRay.color[1];
 	                    ray.color[2] = weight * objectColor[2] * transmittedRay.color[2];
