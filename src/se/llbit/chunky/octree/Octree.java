@@ -345,7 +345,7 @@ public class Octree {
         Ray ray = pool.get();
         ray.d = d;
         ray.o = o;
-        ray.rayDepth = 6;
+        ray.rayDepth = 3;
         ray.color[0] = ray.color[1] = ray.color[2] = 0;
         
         pathTrace(ray, light, lightIntensity, ambientIntensity, buf1, buf2, pool,
