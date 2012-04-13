@@ -18,11 +18,19 @@ package se.llbit.chunky.main;
 
 import java.awt.Graphics;
 import java.awt.image.BufferedImage;
-import java.util.List;
+import java.nio.Buffer;
+import java.nio.ByteBuffer;
+import java.util.HashSet;
 import java.util.Random;
+import java.util.Set;
 
 import javax.vecmath.Matrix3f;
 import javax.vecmath.Vector3f;
+
+import org.jocl.Pointer;
+import org.jocl.Sizeof;
+import org.jocl.cl_device_id;
+import org.jocl.cl_platform_id;
 
 import se.llbit.chunky.meta.Color;
 import se.llbit.chunky.meta.Ray;
@@ -31,13 +39,18 @@ import se.llbit.chunky.meta.VectorPool;
 import se.llbit.chunky.octree.Octree;
 import se.llbit.chunky.world.Block;
 import se.llbit.chunky.world.BlockType;
+import se.llbit.chunky.world.ChunkPosition;
+import se.llbit.chunky.world.World;
+
+import static org.jocl.CL.*;
 
 public class RenderController extends Thread {
 
 	private static final int SEG_X = 5;
 	private static final int SEG_Y = 5;
 	private static final int NUM_JOBS = SEG_X * SEG_Y;
-	private static final int SAMPLES_PER_JOB = 4000;
+	private static final int SAMPLES_PER_JOB = 10000;
+	private static final int RAYS_PER_SAMPLE = 1;
     private static final int NUM_THREADS = 16;
     private Canvas3D canvas;
     private Thread[] workers = new Thread[NUM_THREADS];
@@ -63,7 +76,7 @@ public class RenderController extends Thread {
      */
     private int done;
     
-    public static final int CHUNKS_X = 5;
+    public static final int CHUNKS_X = 10;
     public static final int CHUNKS_Z = CHUNKS_X;
     
     private Vector3f cameraPos = new Vector3f(0.5f, 80.5f, 0.5f);
@@ -84,47 +97,18 @@ public class RenderController extends Thread {
     private RayPool[] rayPool;
     private VectorPool[] vectorPool;
     private Random[] random;
+	private World world;
+	
+	private Set<ChunkPosition> loadedChunks = new HashSet<ChunkPosition>();
     
-    public RenderController(Canvas3D canvas, List<byte[]> blockData) {
+    public RenderController(World world, Canvas3D canvas) {
         super("Render Controller");
+        
+        this.world = world;
         
         updateTransforms();
         
         octree = new Octree(15);
-        for (int x = 0; x < CHUNKS_X; ++x) {
-            for (int z = 0; z < CHUNKS_Z; ++z) {
-                byte[] data = blockData.get(x + z*CHUNKS_X);
-                for (int cy = 0; cy < 256; ++cy) {
-                    for (int cz = 0; cz < 16; ++cz) {
-                        for (int cx = 0; cx < 16; ++cx) {
-                            int type = 0xFF & data[cx + 16 * (cz + 16 * cy)];
-                            if (BlockType.water.contains(type))
-                                type = Block.WATER.id;
-                            octree.set(type,
-                                    cx + x*16 - CHUNKS_X * 8, cy, cz + z*16 - CHUNKS_Z * 8);
-                        }
-                    }
-                }
-            }
-        }
-        
-//        for (int cy = 0; cy < 30; ++cy) {
-//            for (int cz = 0; cz < 30; ++cz) {
-//                for (int cx = 0; cx < 16; ++cx) {
-//                    octree.set(Block.STONE.id,
-//                            cx, cy, cz);
-//                }
-//            }
-//        }
-//        
-//        for (int cy = 0; cy < 30; ++cy) {
-//            for (int cz = 0; cz < 30; ++cz) {
-//                for (int cx = 0; cx < 16; ++cx) {
-//                    octree.set(Block.COBBLESTONE.id,
-//                            cx - 20, cy, cz);
-//                }
-//            }
-//        }
         
         this.canvas = canvas;
         
@@ -142,9 +126,93 @@ public class RenderController extends Thread {
             workers[i].start();
         }
         vectorPool[NUM_THREADS] = new VectorPool();
+        
+        setupOpenCL();
     }
     
-    private synchronized void waitOnRefreshRequest() throws InterruptedException {
+    private void setupOpenCL() {
+    	// don't want to do error checks
+    	setExceptionsEnabled(true);
+    	
+    	int[] num_platforms = new int[1];
+    	clGetPlatformIDs(0, null, num_platforms);
+    	
+    	if (num_platforms[0] == 0) {
+    		System.err.println("No OpenCL platforms available!");
+    		return;
+    	}
+    	
+    	cl_platform_id[] platforms = new cl_platform_id[num_platforms[0]];
+    	clGetPlatformIDs(platforms.length, platforms, null);
+    	
+    	for (int i = 0; i < platforms.length; ++i) {
+    		byte[] data = new byte[500];
+    		Pointer dataPtr = Pointer.to(data);
+    		long[] dataSize = new long[1];
+    		
+    		clGetPlatformInfo(platforms[i], CL_PLATFORM_NAME, 500, dataPtr, dataSize);
+    		String name = new String(data, 0, (int) dataSize[0] - 1);
+    		
+    		clGetPlatformInfo(platforms[i], CL_PLATFORM_VERSION, 500, dataPtr, dataSize);
+    		String version = new String(data, 0, (int) dataSize[0] - 1);
+    		
+    		System.out.println(String.format("Platform %d: %s (%s)", i, name, version));
+    	}
+    	
+    	int[] num_devices = new int[1];
+    	clGetDeviceIDs(platforms[0], CL_DEVICE_TYPE_ALL, 0, null, num_devices);
+    	
+    	if (num_devices[0] == 0) {
+    		System.err.println("No devices available for the platform!");
+    		return;
+    	}
+    	
+    	cl_device_id[] devices = new cl_device_id[num_devices[0]];
+    	clGetDeviceIDs(platforms[0], CL_DEVICE_TYPE_ALL, num_devices[0], devices, null);
+    	
+    	for (int i = 0; i < devices.length; ++i) {
+    		long[] cl_long = new long[1];
+    		int[] cl_uint = new int[1];
+    		byte[] data = new byte[500];
+    		Pointer dataPtr = Pointer.to(data);
+    		long[] dataSize = new long[1];
+    		clGetDeviceInfo(devices[i], CL_DEVICE_TYPE, Sizeof.cl_long, Pointer.to(cl_long), null);
+    		
+    		String deviceType = "Unknown";
+    		switch ((int) cl_long[0]) {
+    		case (int) CL_DEVICE_TYPE_CPU:
+    			deviceType = "CPU";
+    			break;
+    		case (int) CL_DEVICE_TYPE_GPU:
+    			deviceType = "GPU";
+    			break;
+    		case (int) CL_DEVICE_TYPE_ACCELERATOR:
+    			deviceType = "ACCELERATOR";
+    			break;
+    		case (int) CL_DEVICE_TYPE_DEFAULT:
+    			deviceType = "DEFAULT";
+    			break;
+    		}
+    		
+    		clGetDeviceInfo(devices[i], CL_DEVICE_NAME, 500, dataPtr, dataSize);
+    		String name = new String(data, 0, (int) dataSize[0] - 1);
+    		
+    		clGetDeviceInfo(devices[i], CL_DEVICE_MAX_COMPUTE_UNITS, Sizeof.cl_uint, Pointer.to(cl_uint), null);
+    		
+    		int computeUnits = cl_uint[0];
+    		
+    		clGetDeviceInfo(devices[i], CL_DEVICE_MAX_WORK_GROUP_SIZE, Sizeof.size_t, Pointer.to(cl_uint), null);
+    		
+    		int workGroupSize = cl_uint[0];
+
+    		System.out.println(String.format("Device %d: Type = %s", i, deviceType));
+    		System.out.println(String.format("Device %d: Name = %s", i, name));
+    		System.out.println(String.format("Device %d: Max compute units = %d", i, computeUnits));
+    		System.out.println(String.format("Device %d: Max work group size = %d", i, workGroupSize));
+    	}
+	}
+
+	private synchronized void waitOnRefreshRequest() throws InterruptedException {
         while (!monteCarlo && !refresh)
             wait();
         refresh = false;
@@ -159,6 +227,7 @@ public class RenderController extends Thread {
         try {
             while (!isInterrupted()) {
 
+            	loadChunks();
                 waitOnRefreshRequest();
                 
                 long frameTime = System.currentTimeMillis();
@@ -166,9 +235,13 @@ public class RenderController extends Thread {
                 giveTickets();
                 waitOnWorkers();
                 updateCanvas();
+                
+                int frameSamples = monteCarlo ? SAMPLES_PER_JOB * NUM_JOBS : canvasWidth * canvasHeight;
+                float frameSeconds = (System.currentTimeMillis() - frameTime) / 1000.f;
                 System.out.println(String.format("frame %d took %.3fs",
-                        frameCounter++,
-                        (System.currentTimeMillis() - frameTime) / 1000.f));
+                        frameCounter++, frameSeconds));
+                System.out.println(String.format("%d samples per second",
+                        (int) (frameSamples / frameSeconds)));
             }
         } catch (InterruptedException e) {
         }
@@ -178,7 +251,40 @@ public class RenderController extends Thread {
         }
     }
     
-    private void updateBuffers() {
+    private void loadChunks() {
+    	int camx = (int) Math.floor(cameraPos.x);
+    	int camz = (int) Math.floor(cameraPos.z);
+    	camx /= 16;
+    	camz /= 16;
+    	
+    	// TODO
+    	for (int x = 0; x < CHUNKS_X; ++x) {
+            for (int z = 0; z < CHUNKS_Z; ++z) {
+            	int chunkx = camx + x - CHUNKS_X/2;
+            	int chunkz = camz + z - CHUNKS_Z/2;
+            	ChunkPosition cp = ChunkPosition.get(chunkx, chunkz);
+            	if (loadedChunks.contains(cp))
+            		continue;
+            	
+                byte[] data = world.getChunk(cp)
+                		.getBlockData(world.getDataDirectory());
+                loadedChunks.add(cp);
+                
+                for (int cy = 0; cy < 256; ++cy) {
+                    for (int cz = 0; cz < 16; ++cz) {
+                        for (int cx = 0; cx < 16; ++cx) {
+                            int type = 0xFF & data[cx + 16 * (cz + 16 * cy)];
+                            if (BlockType.water.contains(type))
+                                type = Block.WATER.id;
+                            octree.set(type, cx + chunkx*16, cy, cz + chunkz*16);
+                        }
+                    }
+                }
+            }
+        }
+	}
+
+	private void updateBuffers() {
         if (canvasWidth != canvas.getWidth() || canvasHeight != canvas.getHeight()) {
             canvasWidth = canvas.getWidth();
             canvasHeight = canvas.getHeight();
@@ -280,15 +386,13 @@ public class RenderController extends Thread {
         float aspect = canvasWidth / (float) canvasHeight;
         
         if (bufferedMonteCarlo) {
-            int n = bufferedMonteCarlo ? 10 : 1;
-            int m = bufferedMonteCarlo ? 1 : 1;
             
             for (int k = 0; k < SAMPLES_PER_JOB; ++k) {
                 int x = random[workerId].nextInt(width[jobId]);
                 int y = random[workerId].nextInt(height[jobId]);
                         
                 float[] buf3 = new float[3];
-                for (int i = 0; i < n; ++i) {
+                for (int i = 0; i < RAYS_PER_SAMPLE; ++i) {
                     d.set(-1 + (2.f * (y + yoffset[jobId] + random[workerId].nextFloat() - .5f)) / canvasHeight,
                             -1, 1 - (2.f * (x + xoffset[jobId] + random[workerId].nextFloat() - .5f)) / canvasWidth);
                     d.x /= aspect;
@@ -310,9 +414,9 @@ public class RenderController extends Thread {
                 int ns = numsamples[jobId][x][y]++;
                 int nsp = numsamples[jobId][x][y];
                 
-                samples[jobId][x][y][0] = samples[jobId][x][y][0] * (ns / (float) nsp) + buf3[0]/(m*nsp);
-                samples[jobId][x][y][1] = samples[jobId][x][y][1] * (ns / (float) nsp) + buf3[1]/(m*nsp);
-                samples[jobId][x][y][2] = samples[jobId][x][y][2] * (ns / (float) nsp) + buf3[2]/(m*nsp);
+                samples[jobId][x][y][0] = samples[jobId][x][y][0] * (ns / (float) nsp) + buf3[0]/(nsp);
+                samples[jobId][x][y][1] = samples[jobId][x][y][1] * (ns / (float) nsp) + buf3[1]/(nsp);
+                samples[jobId][x][y][2] = samples[jobId][x][y][2] * (ns / (float) nsp) + buf3[2]/(nsp);
             }
                 
         } else {

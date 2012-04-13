@@ -184,6 +184,43 @@ public abstract class BlockType {
 		}
 	};
 	
+	/**
+ 	 * Blocks that emit light.
+ 	 */
+	public static final BlockType emitter = new BlockType() {
+		Set<Integer> set = new HashSet<Integer>();
+		{
+			set.add(Block.TORCH.id);
+			set.add(Block.REDSTONELAMPON.id);
+			set.add(Block.GLOWSTONE.id);
+			set.add(Block.REDSTONETORCHON.id);
+			set.add(Block.LAVA.id);
+			set.add(Block.STATIONARYLAVA.id);
+		}
+		@Override
+		public boolean contains(int id) {
+			return set.contains(id);
+		}
+	};
+	
+	/**
+ 	 * Blocks that can shiny.
+ 	 */
+	public static final BlockType shiny = new BlockType() {
+		Set<Integer> set = new HashSet<Integer>();
+		{
+			set.add(Block.WATER.id);
+			set.add(Block.IRONBLOCK.id);
+			set.add(Block.GOLDBLOCK.id);
+			set.add(Block.GLASS.id);
+			set.add(Block.ICE.id);
+		}
+		@Override
+		public boolean contains(int id) {
+			return set.contains(id);
+		}
+	};
+	
 	public static final BlockType water = new BlockType() {
 		@Override
 		public boolean contains(int id) {

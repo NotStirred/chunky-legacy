@@ -38,7 +38,7 @@ public class Chunk3DView extends JDialog {
     
     int x0, y0;
     
-    public Chunk3DView(Chunky chunky, List<byte[]> blockData) {
+    public Chunk3DView(Chunky chunky) {
         super(chunky.frame);
         
         canvas = new Canvas3D();
@@ -55,7 +55,7 @@ public class Chunk3DView extends JDialog {
         
         canvas.init();
         
-        final RenderController renderController = new RenderController(canvas, blockData);
+        final RenderController renderController = new RenderController(chunky.getWorld(), canvas);
         renderController.start();
         
         addWindowListener(new WindowListener() {
