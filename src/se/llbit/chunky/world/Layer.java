@@ -38,7 +38,7 @@ public class Layer {
 	private byte[] blocks = null;
 	private int[] bitmap = null;
 	private int avgColor = 0xFF;
-	private static int selectionColor = 0xFF000075;
+	private static int selectionColor = 0x75FF0000;
 	
 	public static Layer emptyLayer = new Layer() {
 		
@@ -375,7 +375,7 @@ public class Layer {
 	}
 
 	public static void renderSelection(Graphics g, int x0,	int z0, int width, int height, int scale) {
-		g.setColor(new java.awt.Color(selectionColor));
+		g.setColor(new java.awt.Color(selectionColor, true));
 		g.fillRect(width-z0-scale*16, x0, scale*16, scale*16);
 	}
 
