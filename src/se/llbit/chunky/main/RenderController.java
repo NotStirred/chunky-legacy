@@ -19,12 +19,22 @@ package se.llbit.chunky.main;
 import java.awt.Cursor;
 import java.awt.Graphics;
 import java.awt.image.BufferedImage;
+import java.io.DataInputStream;
+import java.io.DataOutputStream;
+import java.io.File;
+import java.io.FileInputStream;
+import java.io.FileOutputStream;
+import java.io.IOException;
 import java.util.Collection;
 import java.util.HashSet;
 import java.util.LinkedList;
 import java.util.Random;
 import java.util.Set;
 
+import javax.imageio.ImageIO;
+import javax.swing.JFileChooser;
+import javax.swing.JOptionPane;
+import javax.swing.filechooser.FileFilter;
 import javax.vecmath.Matrix3f;
 import javax.vecmath.Vector3f;
 
@@ -118,10 +128,12 @@ public class RenderController extends Thread {
         vectorPool = new VectorPool[NUM_THREADS+1];
         random = new Random[NUM_THREADS];
         
-        if (!selectedChunks.isEmpty())
+        if (!selectedChunks.isEmpty()) {
             loadChunks(selectedChunks);
-        else
-            loadChunks();
+        } else {
+            if (!loadView())
+                loadChunks();
+        }
         
         // start worker threads
         long seed = System.currentTimeMillis();
@@ -271,11 +283,6 @@ public class RenderController extends Thread {
             	int chunkx = camx + x - CHUNKS_X/2;
             	int chunkz = camz + z - CHUNKS_Z/2;
             	ChunkPosition cp = ChunkPosition.get(chunkx, chunkz);
-            	if (loadedChunks.contains(cp))
-            		continue;
-
-            	loadedChunks.add(cp);
-            	
             	if (world.getChunk(cp).isNullChunk())
             	    continue;
             	
@@ -289,6 +296,12 @@ public class RenderController extends Thread {
 	private void loadChunks(Collection<ChunkPosition> chunksToLoad) {
 	    canvas.setCursor(Cursor.getPredefinedCursor(Cursor.WAIT_CURSOR));
 	    for (ChunkPosition cp : chunksToLoad) {
+	        
+	        if (loadedChunks.contains(cp))
+                continue;
+
+            loadedChunks.add(cp);
+            
     	    byte[] data = world.getChunk(cp)
                     .getBlockData(world.getDataDirectory());
             
@@ -564,6 +577,145 @@ public class RenderController extends Thread {
             this.yaw += twopi;
         
         updateTransforms();
+    }
+    
+    public synchronized void saveView() {
+        
+        JFileChooser fileChooser = new JFileChooser();
+        fileChooser.setFileFilter(new FileFilter() {
+            @Override
+            public String getDescription() {
+                return "Chunk View Files";
+            }
+            @Override
+            public boolean accept(File file) {
+                return file.isDirectory() || file.getName().endsWith(".cvf");
+            }
+        });
+        fileChooser.setSelectedFile(new File(world.getWorldDirectory().getName()+".cvf"));
+        fileChooser.setDialogTitle("Save View");
+        fileChooser.setFileSelectionMode(JFileChooser.FILES_ONLY);
+        int result = fileChooser.showSaveDialog(null);
+        if (result == JFileChooser.APPROVE_OPTION) {
+            File targetFile = fileChooser.getSelectedFile();
+            if (targetFile.exists()) {
+                Object[] options = {Messages.getString("Chunky.Cancel_lbl"), //$NON-NLS-1$
+                        Messages.getString("Chunky.AcceptOverwrite_lbl")}; //$NON-NLS-1$
+                int n = JOptionPane.showOptionDialog(null,
+                        String.format(Messages.getString("Chunky.Confirm_overwrite_msg"), //$NON-NLS-1$
+                                targetFile.getName()),
+                        Messages.getString("Chunky.Confirm_overwrite_title"), //$NON-NLS-1$
+                        JOptionPane.YES_NO_OPTION,
+                        JOptionPane.WARNING_MESSAGE,
+                        null,
+                        options,
+                        options[0]);
+                if (n != 1)
+                    return;
+            }
+            try {
+                DataOutputStream out = new DataOutputStream(new FileOutputStream(targetFile));
+                out.writeFloat(cameraPos.x);
+                out.writeFloat(cameraPos.y);
+                out.writeFloat(cameraPos.z);
+                out.writeFloat(pitch);
+                out.writeFloat(yaw);
+                out.writeInt(loadedChunks.size());
+                for (ChunkPosition cp : loadedChunks) {
+                    out.writeInt(cp.x);
+                    out.writeInt(cp.z);
+                }
+            } catch (IOException e) {
+                e.printStackTrace();
+            }
+        }
+    }
+    
+    public synchronized boolean loadView() {
+        
+        JFileChooser fileChooser = new JFileChooser();
+        fileChooser.setFileFilter(new FileFilter() {
+            @Override
+            public String getDescription() {
+                return "Chunk View Files";
+            }
+            @Override
+            public boolean accept(File file) {
+                return file.isDirectory() || file.getName().endsWith(".cvf");
+            }
+        });
+        fileChooser.setDialogTitle("Open View");
+        fileChooser.setFileSelectionMode(JFileChooser.FILES_ONLY);
+        int result = fileChooser.showOpenDialog(null);
+        if (result == JFileChooser.APPROVE_OPTION) {
+            File targetFile = fileChooser.getSelectedFile();
+            try {
+                DataInputStream in = new DataInputStream(new FileInputStream(targetFile));
+                cameraPos.x = in.readFloat();
+                cameraPos.y = in.readFloat();
+                cameraPos.z = in.readFloat();
+                pitch = in.readFloat();
+                yaw = in.readFloat();
+                
+                Collection<ChunkPosition> chunksToLoad = new LinkedList<ChunkPosition>();
+                int nChunks = in.readInt();
+                for (int i = 0; i < nChunks; ++i) {
+                    int x = in.readInt();
+                    int z = in.readInt();
+                    chunksToLoad.add(ChunkPosition.get(x, z));
+                }
+                
+                loadChunks(chunksToLoad);
+                monteCarlo = true;
+                updateTransforms();
+                return true;
+            } catch (IOException e) {
+                e.printStackTrace();
+            }
+        }
+        return false;
+    }
+
+    public synchronized void savePNG() {
+        
+        JFileChooser fileChooser = new JFileChooser();
+        fileChooser.setFileFilter(new FileFilter() {
+            @Override
+            public String getDescription() {
+                return "PNG image files";
+            }
+            @Override
+            public boolean accept(File file) {
+                return file.isDirectory() || file.getName().endsWith(".png");
+            }
+        });
+        fileChooser.setSelectedFile(new File(world.getWorldDirectory().getName()+".png"));
+        fileChooser.setDialogTitle("Save PNG");
+        fileChooser.setFileSelectionMode(JFileChooser.FILES_ONLY);
+        int result = fileChooser.showSaveDialog(null);
+        if (result == JFileChooser.APPROVE_OPTION) {
+            File targetFile = fileChooser.getSelectedFile();
+            if (targetFile.exists()) {
+                Object[] options = {Messages.getString("Chunky.Cancel_lbl"), //$NON-NLS-1$
+                        Messages.getString("Chunky.AcceptOverwrite_lbl")}; //$NON-NLS-1$
+                int n = JOptionPane.showOptionDialog(null,
+                        String.format(Messages.getString("Chunky.Confirm_overwrite_msg"), //$NON-NLS-1$
+                                targetFile.getName()),
+                        Messages.getString("Chunky.Confirm_overwrite_title"), //$NON-NLS-1$
+                        JOptionPane.YES_NO_OPTION,
+                        JOptionPane.WARNING_MESSAGE,
+                        null,
+                        options,
+                        options[0]);
+                if (n != 1)
+                    return;
+            }
+            try {
+                ImageIO.write(buffer, "png", targetFile);
+            } catch (IOException e) {
+                e.printStackTrace();
+            }
+        }
     }
 
 }

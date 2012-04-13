@@ -473,12 +473,11 @@ public class Controls extends JPanel {
 					}
 					@Override
 					public boolean accept(File file) {
-						return file.getName().endsWith(".zip");
+						return file.isDirectory() || file.getName().endsWith(".zip");
 					}
 				});
 				fileChooser.setSelectedFile(new File(chunky.getWorldDirectory().getName()+".zip"));
 				fileChooser.setDialogTitle("Export ZIP");
-				fileChooser.setFileFilter(new ZipFileFilter());
 				fileChooser.setFileSelectionMode(JFileChooser.FILES_ONLY);
 				int result = fileChooser.showSaveDialog(null);
 				if (result == JFileChooser.APPROVE_OPTION) {
@@ -500,12 +499,11 @@ public class Controls extends JPanel {
 					}
 					@Override
 					public boolean accept(File file) {
-						return file.getName().endsWith(".png");
+						return file.isDirectory() || file.getName().endsWith(".png");
 					}
 				});
 				fileChooser.setSelectedFile(new File(chunky.getWorldDirectory().getName()+".png"));
 				fileChooser.setDialogTitle("Render View");
-				fileChooser.setFileFilter(new ZipFileFilter());
 				fileChooser.setFileSelectionMode(JFileChooser.FILES_ONLY);
 				int result = fileChooser.showSaveDialog(null);
 				if (result == JFileChooser.APPROVE_OPTION) {
@@ -527,12 +525,11 @@ public class Controls extends JPanel {
 					}
 					@Override
 					public boolean accept(File file) {
-						return file.getName().endsWith(".png");
+						return file.isDirectory() || file.getName().endsWith(".png");
 					}
 				});
 				fileChooser.setSelectedFile(new File(chunky.getWorldDirectory().getName()+".png"));
 				fileChooser.setDialogTitle("Render Dimension");
-				fileChooser.setFileFilter(new ZipFileFilter());
 				fileChooser.setFileSelectionMode(JFileChooser.FILES_ONLY);
 				int result = fileChooser.showSaveDialog(null);
 				if (result == JFileChooser.APPROVE_OPTION) {
