@@ -27,9 +27,11 @@ import java.awt.event.MouseListener;
 import java.awt.event.MouseMotionListener;
 import java.awt.event.WindowEvent;
 import java.awt.event.WindowListener;
-import java.util.List;
+import java.util.Collection;
 
 import javax.swing.JDialog;
+
+import se.llbit.chunky.world.ChunkPosition;
 
 @SuppressWarnings("serial")
 public class Chunk3DView extends JDialog {
@@ -38,7 +40,7 @@ public class Chunk3DView extends JDialog {
     
     int x0, y0;
     
-    public Chunk3DView(Chunky chunky) {
+    public Chunk3DView(Chunky chunky, Collection<ChunkPosition> collection) {
         super(chunky.frame);
         
         canvas = new Canvas3D();
@@ -55,7 +57,8 @@ public class Chunk3DView extends JDialog {
         
         canvas.init();
         
-        final RenderController renderController = new RenderController(chunky.getWorld(), canvas);
+        final RenderController renderController = new RenderController(
+                chunky.getWorld(), canvas, collection);
         renderController.start();
         
         addWindowListener(new WindowListener() {

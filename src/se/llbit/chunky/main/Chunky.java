@@ -89,7 +89,7 @@ public class Chunky extends Canvas {
 	private Chunk.Renderer chunkRenderer = Chunk.surfaceRenderer;
 	private ChunkUpdateTracker chunkUpdateTracker = new ChunkUpdateTracker();
 	private WorldRenderer worldRenderer = new WorldRenderer(chunkUpdateTracker);
-	private ChunkSelectionTracker chunkSelection = new ChunkSelectionTracker();
+	protected ChunkSelectionTracker chunkSelection = new ChunkSelectionTracker();
 
 
 	public static final String getAppName() {
@@ -326,7 +326,7 @@ public class Chunky extends Canvas {
 		@Override
 		public void mousePressed(MouseEvent e) {
 			if (e.getButton() == MouseEvent.BUTTON3) {
-			    new Chunk3DView(Chunky.this);
+			    new Chunk3DView(Chunky.this, chunkSelection.getSelection());
 				//getChunkInfo(e.getX(), e.getY());
 			} else
 				setOrigin(e);

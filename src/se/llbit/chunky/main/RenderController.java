@@ -16,11 +16,12 @@
  */
 package se.llbit.chunky.main;
 
+import java.awt.Cursor;
 import java.awt.Graphics;
 import java.awt.image.BufferedImage;
-import java.nio.Buffer;
-import java.nio.ByteBuffer;
+import java.util.Collection;
 import java.util.HashSet;
+import java.util.LinkedList;
 import java.util.Random;
 import java.util.Set;
 
@@ -76,7 +77,7 @@ public class RenderController extends Thread {
      */
     private int done;
     
-    public static final int CHUNKS_X = 10;
+    public static final int CHUNKS_X = 5;
     public static final int CHUNKS_Z = CHUNKS_X;
     
     private Vector3f cameraPos = new Vector3f(0.5f, 80.5f, 0.5f);
@@ -101,7 +102,8 @@ public class RenderController extends Thread {
 	
 	private Set<ChunkPosition> loadedChunks = new HashSet<ChunkPosition>();
     
-    public RenderController(World world, Canvas3D canvas) {
+    public RenderController(World world, Canvas3D canvas,
+            Collection<ChunkPosition> selectedChunks) {
         super("Render Controller");
         
         this.world = world;
@@ -115,6 +117,11 @@ public class RenderController extends Thread {
         rayPool = new RayPool[NUM_THREADS];
         vectorPool = new VectorPool[NUM_THREADS+1];
         random = new Random[NUM_THREADS];
+        
+        if (!selectedChunks.isEmpty())
+            loadChunks(selectedChunks);
+        else
+            loadChunks();
         
         // start worker threads
         long seed = System.currentTimeMillis();
@@ -227,7 +234,7 @@ public class RenderController extends Thread {
         try {
             while (!isInterrupted()) {
 
-            	loadChunks();
+            	//loadChunks();
                 waitOnRefreshRequest();
                 
                 long frameTime = System.currentTimeMillis();
@@ -257,7 +264,8 @@ public class RenderController extends Thread {
     	camx /= 16;
     	camz /= 16;
     	
-    	// TODO
+    	Collection<ChunkPosition> chunksToLoad = new LinkedList<ChunkPosition>();
+    	
     	for (int x = 0; x < CHUNKS_X; ++x) {
             for (int z = 0; z < CHUNKS_Z; ++z) {
             	int chunkx = camx + x - CHUNKS_X/2;
@@ -265,26 +273,40 @@ public class RenderController extends Thread {
             	ChunkPosition cp = ChunkPosition.get(chunkx, chunkz);
             	if (loadedChunks.contains(cp))
             		continue;
+
+            	loadedChunks.add(cp);
             	
-                byte[] data = world.getChunk(cp)
-                		.getBlockData(world.getDataDirectory());
-                loadedChunks.add(cp);
-                
-                for (int cy = 0; cy < 256; ++cy) {
-                    for (int cz = 0; cz < 16; ++cz) {
-                        for (int cx = 0; cx < 16; ++cx) {
-                            int type = 0xFF & data[cx + 16 * (cz + 16 * cy)];
-                            if (BlockType.water.contains(type))
-                                type = Block.WATER.id;
-                            octree.set(type, cx + chunkx*16, cy, cz + chunkz*16);
-                        }
+            	if (world.getChunk(cp).isNullChunk())
+            	    continue;
+            	
+            	chunksToLoad.add(cp);
+            }
+        }
+    	
+    	loadChunks(chunksToLoad);
+	}
+
+	private void loadChunks(Collection<ChunkPosition> chunksToLoad) {
+	    canvas.setCursor(Cursor.getPredefinedCursor(Cursor.WAIT_CURSOR));
+	    for (ChunkPosition cp : chunksToLoad) {
+    	    byte[] data = world.getChunk(cp)
+                    .getBlockData(world.getDataDirectory());
+            
+            for (int cy = 0; cy < 256; ++cy) {
+                for (int cz = 0; cz < 16; ++cz) {
+                    for (int cx = 0; cx < 16; ++cx) {
+                        int type = 0xFF & data[cx + 16 * (cz + 16 * cy)];
+                        if (BlockType.water.contains(type))
+                            type = Block.WATER.id;
+                        octree.set(type, cx + cp.x*16, cy, cz + cp.z*16);
                     }
                 }
             }
-        }
-	}
+	    }
+	    canvas.setCursor(Cursor.getDefaultCursor());
+    }
 
-	private void updateBuffers() {
+    private void updateBuffers() {
         if (canvasWidth != canvas.getWidth() || canvasHeight != canvas.getHeight()) {
             canvasWidth = canvas.getWidth();
             canvasHeight = canvas.getHeight();
