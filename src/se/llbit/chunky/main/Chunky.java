@@ -434,9 +434,9 @@ public class Chunky extends Canvas {
 			int width = getWidth();
 			int height = getHeight();
 			int cx0 = (int) Math.floor(x0 + (ry - height/2) / (blockScale * 16.0));
-			int cz0 = (int) Math.floor(z0 + (width/2 - rx - rw) / (blockScale * 16.0));
+			int cz0 = (int) Math.ceil(z0 + (width/2 - rx - rw) / (blockScale * 16.0));
 			int cx1 = (int) Math.floor(x0 + (ry - height/2 + rh) / (blockScale * 16.0));
-			int cz1 = (int) Math.floor(z0 + (width/2 - rx) / (blockScale * 16.0));
+			int cz1 = (int) Math.ceil(z0 + (width/2 - rx) / (blockScale * 16.0));
 			chunkSelection.selectChunks(world, cx0, cz0, cx1, cz1);
 			controls.setChunksSelected(chunkSelection.numSelectedChunks() > 0);
 		}
@@ -459,7 +459,7 @@ public class Chunky extends Canvas {
 
 	public synchronized void selectChunk(int x, int y) {
 	    int cx = (int) Math.floor(x0 + (y - getHeight()/2) / (double)(blockScale*16));
-        int cz = (int) Math.floor(z0 - (x - getWidth()/2) / (double)(blockScale*16));
+        int cz = (int) Math.ceil(z0 - (x - getWidth()/2) / (double)(blockScale*16));
 		chunkSelection.selectChunk(world, cx, cz);
 		controls.setChunksSelected(chunkSelection.numSelectedChunks() > 0);
 	}

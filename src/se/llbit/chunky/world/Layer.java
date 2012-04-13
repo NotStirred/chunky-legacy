@@ -376,7 +376,7 @@ public class Layer {
 
 	public static void renderSelection(Graphics g, int x0,	int z0, int width, int height, int scale) {
 		g.setColor(new java.awt.Color(selectionColor, true));
-		g.fillRect(width-z0-scale*16, x0, scale*16, scale*16);
+		g.fillRect(width-z0, x0, scale*16, scale*16);
 	}
 
 	/**
