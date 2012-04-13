@@ -60,7 +60,7 @@ public class Chunk3DView extends JDialog {
         canvas.init();
         
         final RenderController renderController = new RenderController(
-                chunky.getWorld(), canvas, collection);
+                chunky.getWorld(), this, canvas, collection);
         renderController.start();
         
         addWindowListener(new WindowListener() {
@@ -174,8 +174,8 @@ public class Chunk3DView extends JDialog {
                     int dx = e.getX() - x0;
                     int dy = e.getY() - y0;
                     renderController.rotateView(
-                            (float) (Math.PI / 200) * dx,
-                            - (float) (Math.PI / 200) * dy);
+                            - (float) (Math.PI / 200) * dx,
+                            (float) (Math.PI / 200) * dy);
                 }
                 x0 = e.getX();
                 y0 = e.getY();

@@ -17,6 +17,7 @@
 package se.llbit.chunky.main;
 
 import java.awt.Cursor;
+import java.awt.Dimension;
 import java.awt.Graphics;
 import java.awt.image.BufferedImage;
 import java.io.DataInputStream;
@@ -111,11 +112,13 @@ public class RenderController extends Thread {
 	private World world;
 	
 	private Set<ChunkPosition> loadedChunks = new HashSet<ChunkPosition>();
+    private Chunk3DView view;
     
-    public RenderController(World world, Canvas3D canvas,
-            Collection<ChunkPosition> selectedChunks) {
+    public RenderController(World world, Chunk3DView view,
+            Canvas3D canvas, Collection<ChunkPosition> selectedChunks) {
         super("Render Controller");
         
+        this.view = view;
         this.world = world;
         
         updateTransforms();
@@ -615,6 +618,8 @@ public class RenderController extends Thread {
             }
             try {
                 DataOutputStream out = new DataOutputStream(new FileOutputStream(targetFile));
+                out.writeInt(canvasWidth);
+                out.writeInt(canvasHeight);
                 out.writeFloat(cameraPos.x);
                 out.writeFloat(cameraPos.y);
                 out.writeFloat(cameraPos.z);
@@ -651,6 +656,11 @@ public class RenderController extends Thread {
             File targetFile = fileChooser.getSelectedFile();
             try {
                 DataInputStream in = new DataInputStream(new FileInputStream(targetFile));
+                int width = in.readInt();
+                int height = in.readInt();
+                canvas.setPreferredSize(new Dimension(width, height));
+                view.pack();
+                
                 cameraPos.x = in.readFloat();
                 cameraPos.y = in.readFloat();
                 cameraPos.z = in.readFloat();
