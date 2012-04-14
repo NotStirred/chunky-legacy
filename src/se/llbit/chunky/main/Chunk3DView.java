@@ -125,22 +125,22 @@ public class Chunk3DView extends JDialog {
                 case KeyEvent.VK_A:
                 case KeyEvent.VK_LEFT:
                     if (!viewLock)
-                        renderController.strafeLeft(5);
+                        renderController.strafeLeft(1);
                     break;
                 case KeyEvent.VK_D:
                 case KeyEvent.VK_RIGHT:
                     if (!viewLock)
-                        renderController.strafeRight(5);
+                        renderController.strafeRight(1);
                     break;
                 case KeyEvent.VK_W:
                 case KeyEvent.VK_UP:
                     if (!viewLock)
-                        renderController.moveForward(5);
+                        renderController.moveForward(1);
                     break;
                 case KeyEvent.VK_S:
                 case KeyEvent.VK_DOWN:
                     if (!viewLock)
-                        renderController.moveBackward(5);
+                        renderController.moveBackward(1);
                     break;
                 case KeyEvent.VK_R:
                     renderController.moveUp(0.1f);

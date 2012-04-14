@@ -490,39 +490,89 @@ public class Octree {
     }
 
 	private boolean getInternalIntersection(Ray ray, int m1) {
+	    boolean miss = true;
+	    float t1, t2, tNear;
+	    float u,v;
+	    
 	    switch (Block.values[ray.currentMaterial]) {
 	    case LILYPAD:
-	        // lily pad
-	        boolean miss = false;
 	        if (ray.d.y != 0) {
 	            
-	            float t1 =  - (ray.intersection.y - (float) Math.floor(ray.o.y)) / ray.d.y;
-	            if (t1 < 0)
-	                return false;
-	            
-	            float u = (ray.intersection.x - (float) Math.floor(ray.o.x)) + ray.d.x * t1;
-	            float v = (ray.intersection.z - (float) Math.floor(ray.o.z)) + ray.d.z * t1;
-	            
-	            if (u >= 0 && u <= 1 && v >= 0 && v <= 1) {
-	                int rgb = Block.LILYPAD.getColor(u, v);
-	                if ((rgb >>> 24) / 255.f > 0) {
-	                    Color.getRGBAComponents(rgb, ray.color);
-	                    ray.intersection.x = ray.intersection.x + ray.d.x * t1;
-                        ray.intersection.y = ray.intersection.y + ray.d.y * t1;
-                        ray.intersection.z = ray.intersection.z + ray.d.z * t1;
-                        ray.intersectionNormal.x = 0;
-                        ray.intersectionNormal.y = 1;
-                        ray.intersectionNormal.z = 0;
-	                } else {
-	                    miss = true;
-	                }
+	            t1 =  - (ray.intersection.y - (float) Math.floor(ray.o.y)) / ray.d.y;
+	            if (t1 >= 0) {
+    	            
+    	            u = (ray.intersection.x - (float) Math.floor(ray.o.x)) + ray.d.x * t1;
+    	            v = (ray.intersection.z - (float) Math.floor(ray.o.z)) + ray.d.z * t1;
+    	            
+    	            if (u >= 0 && u <= 1 && v >= 0 && v <= 1) {
+    	                int rgb = Block.LILYPAD.getColor(u, v);
+    	                if ((rgb >>> 24) / 255.f > 0) {
+    	                    Color.getRGBAComponents(rgb, ray.color);
+    	                    ray.intersection.x = ray.intersection.x + ray.d.x * t1;
+                            ray.intersection.y = ray.intersection.y + ray.d.y * t1;
+                            ray.intersection.z = ray.intersection.z + ray.d.z * t1;
+                            ray.intersectionNormal.x = 0;
+                            ray.intersectionNormal.y = 1;
+                            ray.intersectionNormal.z = 0;
+                            miss = false;
+    	                }
+    	            }
 	            }
-	            
-	        } else {
-	            miss = true;
 	        }
 
 	        return !miss;
+	        
+	    case TORCH:
+            if (ray.d.y != 0) {
+                
+                t1 =  - (ray.intersection.x - (float) Math.floor(ray.o.x) - .5f) / ray.d.x;
+                t2 =  - (ray.intersection.z - (float) Math.floor(ray.o.z) - .5f) / ray.d.z;
+                tNear = Float.POSITIVE_INFINITY;
+                
+                if (t1 >= 0) {
+                    
+                    u = (ray.intersection.z - (float) Math.floor(ray.o.z)) + ray.d.z * t1;
+                    v = (ray.intersection.y - (float) Math.floor(ray.o.y)) + ray.d.y * t1;
+                    
+                    if (u >= 0 && u <= 1 && v >= 0 && v <= 1) {
+                        int rgb = Block.TORCH.getColor(u, 1-v);
+                        if ((rgb >>> 24) / 255.f > 0) {
+                            Color.getRGBAComponents(rgb, ray.color);
+                            ray.intersection.x = ray.intersection.x + ray.d.x * t1;
+                            ray.intersection.y = ray.intersection.y + ray.d.y * t1;
+                            ray.intersection.z = ray.intersection.z + ray.d.z * t1;
+                            ray.intersectionNormal.x = 0;
+                            ray.intersectionNormal.y = 1;
+                            ray.intersectionNormal.z = 0;
+                            miss = false;
+                            tNear = t1;
+                        }
+                    }
+                }
+                
+                if (t2 >= 0 && t2 < tNear) {
+                    t1 = t2;
+                    
+                    u = (ray.intersection.x - (float) Math.floor(ray.o.x)) + ray.d.x * t1;
+                    v = (ray.intersection.y - (float) Math.floor(ray.o.y)) + ray.d.y * t1;
+                    
+                    if (u >= 0 && u <= 1 && v >= 0 && v <= 1) {
+                        int rgb = Block.TORCH.getColor(u, 1-v);
+                        if ((rgb >>> 24) / 255.f > 0) {
+                            Color.getRGBAComponents(rgb, ray.color);
+                            ray.intersection.x = ray.intersection.x + ray.d.x * t1;
+                            ray.intersection.y = ray.intersection.y + ray.d.y * t1;
+                            ray.intersection.z = ray.intersection.z + ray.d.z * t1;
+                            ray.intersectionNormal.x = 0;
+                            ray.intersectionNormal.y = 1;
+                            ray.intersectionNormal.z = 0;
+                            miss = false;
+                        }
+                    }
+                }
+            }
+
+            return !miss;
 	    default:
 	        getIntersectionColor(ray);
 	        return true;

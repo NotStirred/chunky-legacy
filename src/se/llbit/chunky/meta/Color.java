@@ -25,7 +25,7 @@ public final class Color {
     }
     
     public static final void getRGBAComponents(int irgb, float[] frgb) {
-        frgb[3] = (0xFF & (irgb >> 24)) / 255.f;
+        frgb[3] = (irgb >>> 24) / 255.f;
         frgb[0] = (0xFF & (irgb >> 16)) / 255.f;
         frgb[1] = (0xFF & (irgb >> 8)) / 255.f;
         frgb[2] = (0xFF & irgb) / 255.f;
