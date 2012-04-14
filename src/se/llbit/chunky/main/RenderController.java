@@ -123,7 +123,7 @@ public class RenderController extends Thread {
         
         updateTransforms();
         
-        octree = new Octree(15);
+        octree = new Octree(13);
         
         this.canvas = canvas;
         
@@ -538,6 +538,18 @@ public class RenderController extends Thread {
         cameraTransform.transform(d);
         cameraPos.scaleAdd(-v, d, cameraPos);
         vectorPool[NUM_THREADS].dispose(d);
+        
+        refreshView();
+    }
+    
+    public synchronized void moveUp(float v) {
+        cameraPos.scaleAdd(v, up, cameraPos);
+        
+        refreshView();
+    }
+    
+    public synchronized void moveDown(float v) {
+        cameraPos.scaleAdd(-v, up, cameraPos);
         
         refreshView();
     }

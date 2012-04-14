@@ -16,6 +16,7 @@
  */
 package se.llbit.chunky.octree;
 
+import java.awt.image.BufferedImage;
 import java.util.Random;
 import java.util.Stack;
 
@@ -27,6 +28,7 @@ import se.llbit.chunky.meta.Ray.RayPool;
 import se.llbit.chunky.meta.VectorPool;
 import se.llbit.chunky.world.Block;
 import se.llbit.chunky.world.BlockType;
+import se.llbit.resources.ImageLoader;
 
 /**
  * Octree. Only thread safe if you finish twiddling with it before
@@ -666,10 +668,7 @@ public class Octree {
 		}
 		Block block = Block.values[ray.currentMaterial];
 		int rgb = block.getColor(u, v);
-		color[0] = (0xFF & (rgb >> 16)) / 255.f;
-		color[1] = (0xFF & (rgb >> 8)) / 255.f;
-		color[2] = (0xFF & rgb) / 255.f;
-		color[3] = (0xFF & (rgb >> 24)) / 255.f;
+		Color.getRGBAComponents(rgb, color);
 		return color;
 	}
 	
@@ -701,49 +700,52 @@ public class Octree {
             
             float pDiffuse = objectColor[3];
             
-            if (random.nextFloat() <= pDiffuse+EPSILON) {
-            	
-            	getDiffuseReflectedRay(ray, reflected, random, m1);
-	        	
-            	if (BlockType.emitter.contains(ray.currentMaterial)) {
-            		float weight = pDiffuse * 90;
-            		ray.color[0] = weight * objectColor[0];
-		            ray.color[1] = weight * objectColor[1];
-		            ray.color[2] = weight * objectColor[2];
-	            } else {
-            	
-	            	float cos_omega = reflected.d.dot(ray.intersectionNormal);
-		            float weight = pDiffuse * cos_omega * cos_omega;
-		            
-		            if (reflected.rayDepth > 0 && weight > EPSILON) {
-		            	pathTrace(reflected, pool, vectorPool, random);
-			            ray.color[0] = weight * objectColor[0] * reflected.color[0];
-			            ray.color[1] = weight * objectColor[1] * reflected.color[1];
-			            ray.color[2] = weight * objectColor[2] * reflected.color[2];
-		            }
-	            }
-	                
+            float pSpecular = 0.3f;
+            
+            if (BlockType.shiny.contains(ray.currentMaterial) &&
+                    random.nextFloat() < pSpecular) {
+            
+                getReflectedRay(ray, reflected, m1);
+                
+                //float cos_omega = rd.dot(ray.intersectionNormal);
+                //float weight = reflectance * cos_omega * cos_omega;
+                float weight = pSpecular;
+    
+                if (reflected.rayDepth > 0 && weight > EPSILON) {
+                    pathTrace(reflected, pool, vectorPool, random);
+                    weight *= reflected.attenuation;
+                    ray.color[0] = weight * objectColor[0] * reflected.color[0];
+                    ray.color[1] = weight * objectColor[1] * reflected.color[1];
+                    ray.color[2] = weight * objectColor[2] * reflected.color[2];
+                }
+                
             } else {
-            	
-            	float pSpecular = 0.3f;
-            	
-            	if (BlockType.shiny.contains(ray.currentMaterial) &&
-            			random.nextFloat() < pSpecular) {
-            	
-            		getReflectedRay(ray, reflected, m1);
+                if (random.nextFloat() <= pDiffuse+EPSILON) {
+                	
+                	getDiffuseReflectedRay(ray, reflected, random, m1);
     	        	
-    	        	//float cos_omega = rd.dot(ray.intersectionNormal);
-    	            //float weight = reflectance * cos_omega * cos_omega;
-    	            float weight = objectColor[3];
-    	
-    	            if (reflected.rayDepth > 0 && weight > EPSILON) {
-    	            	pathTrace(reflected, pool, vectorPool, random);
-    		            ray.color[0] = weight * objectColor[0] * reflected.color[0];
-    		            ray.color[1] = weight * objectColor[1] * reflected.color[1];
-    		            ray.color[2] = weight * objectColor[2] * reflected.color[2];
+                	if (BlockType.emitter.contains(ray.currentMaterial)) {
+                		float weight = pDiffuse;
+                		ray.color[0] = weight * objectColor[0];
+    		            ray.color[1] = weight * objectColor[1];
+    		            ray.color[2] = weight * objectColor[2];
+    		            ray.attenuation = 90.f;
+    	            } else {
+                	
+    	            	float cos_omega = reflected.d.dot(ray.intersectionNormal);
+    		            float weight = pDiffuse * cos_omega * cos_omega;
+    		            
+    		            if (reflected.rayDepth > 0 && weight > EPSILON) {
+    		            	pathTrace(reflected, pool, vectorPool, random);
+    		            	weight *= reflected.attenuation;
+    			            ray.color[0] = weight * objectColor[0] * reflected.color[0];
+    			            ray.color[1] = weight * objectColor[1] * reflected.color[1];
+    			            ray.color[2] = weight * objectColor[2] * reflected.color[2];
+    		            }
     	            }
-            		
-            	} else {
+    	                
+                } else {
+            	
 	            	Ray transmitted = pool.get(ray);
 	            	
 	            	float weight = (1 - objectColor[3]);
@@ -776,6 +778,7 @@ public class Octree {
 	                    ray.color[0] = weight * objectColor[0] * transmitted.color[0];
 	                    ray.color[1] = weight * objectColor[1] * transmitted.color[1];
 	                    ray.color[2] = weight * objectColor[2] * transmitted.color[2];
+	                    ray.attenuation *= transmitted.attenuation;
 	                }
 	                pool.dispose(transmitted);
             	}
@@ -787,10 +790,113 @@ public class Octree {
         }
 
         // sky color
-        ray.color[0] = ray.color[1] = ray.color[2] = 5;
+        getSkyColor2(ray);
     }
 
-	private void getDiffuseReflectedRay(Ray ray, Ray reflected, Random random, int m1) {
+	private static final int SKYBOX = 1;
+	private static BufferedImage top = ImageLoader.get("top"+SKYBOX+".jpg");
+	private static BufferedImage left = ImageLoader.get("left"+SKYBOX+".jpg");
+	private static BufferedImage right = ImageLoader.get("right"+SKYBOX+".jpg");
+	private static BufferedImage front = ImageLoader.get("front"+SKYBOX+".jpg");
+	private static BufferedImage back = ImageLoader.get("back"+SKYBOX+".jpg");
+	private void getSkyColor(Ray ray) {
+	    int face = 0;
+	    float tNear = Float.POSITIVE_INFINITY;
+        float t1, t2;
+        if (ray.d.x != 0) {
+            t1 = 1 / ray.d.x;
+            t2 = Math.abs(t1);
+            if (t2 < tNear) {
+                tNear = t1;
+                if (t1 > 0) {
+                    tNear = t1;
+                    face = 0;
+                } else {
+                    tNear = t2;
+                    face = 1;
+                }
+            }
+        }
+        if (ray.d.y != 0) {
+            t1 = Math.abs(1 / ray.d.y);
+            if (t1 < tNear) {
+                tNear = t1;
+                face = 2;
+            }
+        }
+        if (ray.d.z != 0) {
+            t1 = 1 / ray.d.z;
+            t2 = Math.abs(t1);
+            if (t2 < tNear) {
+                if (t1 > 0) {
+                    tNear = t1;
+                    face = 3;
+                } else {
+                    tNear = t2;
+                    face = 4;
+                }
+            }
+        }
+        
+        float x = ray.d.x * tNear;
+        float y = ray.d.y * tNear;
+        float z = ray.d.z * tNear;
+        
+        float u = 0, v = 0;
+        BufferedImage texture = left;
+        switch (face) {
+        case 0:
+            texture = right;
+            v = 1 - (y / 2 + .5f);
+            u = 1 - (z / 2 + .5f);
+            break;
+        case 1:
+            texture = left;
+            v = 1 - (y / 2 + .5f);
+            u = (z / 2 + .5f);
+            break;
+        case 2:
+            texture = top;
+            u = x / 2 + .5f;
+            v = z / 2 + .5f;
+            break;
+        case 3:
+            texture = front;
+            u = (x / 2 + .5f);
+            v = 1 - (y / 2 + .5f);
+            break;
+        case 4:
+            texture = back;
+            u = 1 - (x / 2 + .5f);
+            v = 1 - (y / 2 + .5f);
+            break;
+        }
+        int rgb = texture.getRGB((int) (u * (texture.getWidth() - 1)),
+                (int) (v * (texture.getHeight() - 1)));
+        Color.getRGBComponents(rgb, ray.color);
+        ray.attenuation = (ray.color[0] + ray.color[1] + ray.color[2]) * 7;
+    }
+	
+    private static BufferedImage sky = ImageLoader.get("sky.jpg");
+	private void getSkyColor2(Ray ray) {
+	    float r = ray.d.z * ray.d.z + ray.d.x * ray.d.x;
+        float theta = 0;
+        if (r > EPSILON)
+            theta = (float) Math.asin(ray.d.x / Math.sqrt(r));
+        if (ray.d.z < 0)
+            theta = (float) (Math.PI - theta);
+        theta += Math.PI / 2;
+        float phi = (float) Math.abs(Math.asin(ray.d.y));
+        theta /= 2 * Math.PI;
+        phi /= Math.PI / 2;
+        phi = 1 - phi;
+        int rgb = sky.getRGB((int) (theta * (sky.getWidth() - 1)),
+                (int) (phi * (sky.getHeight() - 1)));
+        Color.getRGBComponents(rgb, ray.color);
+        ray.attenuation = (ray.color[0] + ray.color[1] + ray.color[2]) * 5;
+    }
+
+    private void getDiffuseReflectedRay(Ray ray, Ray reflected, Random random, int m1) {
 		reflected.set(ray);
 		
 		if (reflected.rayDepth > 0) {
