@@ -312,34 +312,7 @@ public class Octree {
     	queue.dispose(ray);
     }
     
-    /**
-     * Whitted ray tracing.
-     * @param d ray direction
-     * @param o origin (previous hit location)
-     * @param light light position
-     * @param lightIntensity 
-     * @param ambientIntensity 
-     * @param random 
-     */
-    public void trace2(Vector3f d, Vector3f o,
-            Vector3f light, float lightIntensity, float ambientIntensity,
-            float[] color, float[] buf1, float[] buf2, RayPool pool,
-            VectorPool vectorPool, Random random) {
-    	
-    	Ray ray = pool.get();
-    	ray.d = d;
-    	ray.o = o;
-    	
-    	rayTrace(ray, light, lightIntensity, ambientIntensity, buf1, buf2, pool,
-    	        vectorPool, random);
-    	
-    	color[0] = ray.color[0];
-        color[1] = ray.color[1];
-        color[2] = ray.color[2];
-        pool.dispose(ray);
-    }
-    
-    public void trace3(Vector3f d, Vector3f o,
+    public void pathTrace(Vector3f d, Vector3f o,
             Vector3f light, float lightIntensity, float ambientIntensity,
             float[] color, float[] buf1, float[] buf2, RayPool pool,
             VectorPool vectorPool, Random random) {
@@ -358,299 +331,7 @@ public class Octree {
         pool.dispose(ray);
     }
     
-    /**
-     * @param ray
-     * @param light
-     * @param lightIntensity
-     * @param ambientIntensity
-     * @param random 
-     */
-    public void rayTrace(Ray ray, Vector3f light,
-            float lightIntensity, float ambientIntensity,
-            float[] color, float[] shadowColor, RayPool pool,
-            VectorPool vectorPool, Random random) {
-    	int m1 = Block.AIR.id;
-    	
-    	float tNear;
-        float t1, t2;
-    	Ray transmittedRay;
-    	
-    	while (intersect(ray)) {
-    		
-    	    switch (Block.values[ray.currentMaterial]) {
-    	    case AIR:
-    	        break;
-    	    case LILYPAD:
-    	        
-                int x = (int) Math.floor(ray.o.x);
-                int y = (int) Math.floor(ray.o.y);
-                int z = (int) Math.floor(ray.o.z);
-                
-                tNear = Float.POSITIVE_INFINITY;
-                Vector3f d = ray.d;
-                if (d.x != 0) {
-                    t1 = (x - ray.o.x) / d.x;
-                    t2 = ((x+1) - ray.o.x) / d.x;
-                    if (t1 > EPSILON && t1 < tNear) {
-                        tNear = t1;
-                        ray.intersectionNormal.x = -1;
-                        ray.intersectionNormal.y = 0;
-                        ray.intersectionNormal.z = 0;
-                    }
-                    if (t2 > EPSILON && t2 < tNear) {
-                        tNear = t2;
-                        ray.intersectionNormal.x = 1;
-                        ray.intersectionNormal.y = 0;
-                        ray.intersectionNormal.z = 0;
-                    }
-                }
-                if (d.z != 0) {
-                    t1 = (z - ray.o.z) / d.z;
-                    t2 = ((z+1) - ray.o.z) / d.z;
-                    if (t1 > EPSILON && t1 < tNear) {
-                        tNear = t1;
-                        ray.intersectionNormal.x = 0;
-                        ray.intersectionNormal.y = 0;
-                        ray.intersectionNormal.z = -1;
-                    }
-                    if (t2 > EPSILON && t2 < tNear) {
-                        tNear = t2;
-                        ray.intersectionNormal.x = 0;
-                        ray.intersectionNormal.y = 0;
-                        ray.intersectionNormal.z = 1;
-                    }
-                }
-                boolean hit = false;
-                if (d.y != 0) {
-                    t1 = (y - ray.o.y) / d.y;
-                    if (t1 > EPSILON && t1 < tNear) {
-                        hit = true;
-                        tNear = t1;
-                        ray.intersectionNormal.x = 0;
-                        ray.intersectionNormal.y = -1;
-                        ray.intersectionNormal.z = 0;
-                    }
-                }
-                
-                transmittedRay = pool.get(ray);
-                transmittedRay.o.set(ray.o);
-                transmittedRay.d.set(ray.d);
-                
-                ray.intersection.x = ray.o.x + d.x * tNear;
-                ray.intersection.y = ray.o.y + d.y * tNear;
-                ray.intersection.z = ray.o.z + d.z * tNear;
-                
-                // add small offset past the intersection to avoid
-                // recursion to the same octree node!
-                tNear += RAY_OFFSET;
-                ray.o.x = ray.o.x + d.x * tNear;
-                ray.o.y = ray.o.y + d.y * tNear;
-                ray.o.z = ray.o.z + d.z * tNear;
-                    
-                if (hit) {
-                    getIntersectionColor(ray, color);
-                    
-                    transmittedRay.attenuation = ray.attenuation * (1 - color[3]);
-                    ray.attenuation *= color[3];
-                    
-                    if (ray.attenuation > EPSILON) {
-                        Vector3f lightDir = vectorPool.get(light);
-                        lightDir.sub(ray.intersection);
-                        lightDir.normalize();
-                        
-                        Ray shadowRay = pool.get(ray);
-                        shadowRay.o.set(lightDir);
-                        shadowRay.o.scaleAdd(0.01f, ray.intersection);
-                        shadowRay.d.set(lightDir);
-                        shadowRay.currentMaterial = m1;
-                        
-                        float intensity = 0.f;
-                        while (intersect(shadowRay)) {
-                            getIntersectionColor(shadowRay, shadowColor);
-                            shadowRay.attenuation *= (1 - shadowColor[3]);
-                        }
-                        if (shadowRay.attenuation > EPSILON) {
-                            lightDir.scale(-1);
-                            intensity = shadowRay.attenuation * lightIntensity * ray.intersectionNormal.dot(lightDir);
-                            intensity = Math.max(0.f, intensity);
-                        }
-                        vectorPool.dispose(lightDir);
-                        pool.dispose(shadowRay);
-                        intensity += ambientIntensity;
-                        ray.attenuation *= intensity;
-                        
-                        ray.color[0] = color[0] * ray.attenuation;
-                        ray.color[1] = color[1] * ray.attenuation;
-                        ray.color[2] = color[2] * ray.attenuation;
-                    }
-                    
-                    if (transmittedRay.attenuation > EPSILON && transmittedRay.rayDepth > 0) {
-                        
-                        // water refraction
-                        if (BlockType.water.contains(m1) || BlockType.water.contains(ray.currentMaterial)) {
-                            float n1 = Block.values[m1].refractionIndex;
-                            float n2 = Block.values[ray.currentMaterial].refractionIndex;
-                            float n1n2 = n1 / n2;
-                            Vector3f minusd = vectorPool.get(-ray.d.x, -ray.d.y, -ray.d.z);
-                            t1 = ray.intersectionNormal.dot(minusd);
-                            vectorPool.dispose(minusd);
-                            t2 = (float) Math.sqrt(1 - n1n2*n1n2 * (1 - t1*t1));
-                            if (t1 > 0) {
-                                transmittedRay.d.x = n1n2*ray.d.x + (n1n2*t1 - t2)*ray.intersectionNormal.x;
-                                transmittedRay.d.y = n1n2*ray.d.y + (n1n2*t1 - t2)*ray.intersectionNormal.y;
-                                transmittedRay.d.z = n1n2*ray.d.z + (n1n2*t1 - t2)*ray.intersectionNormal.z;
-                            } else {
-                                transmittedRay.d.x = n1n2*ray.d.x - (n1n2*t1 - t2)*ray.intersectionNormal.x;
-                                transmittedRay.d.y = n1n2*ray.d.y - (n1n2*t1 - t2)*ray.intersectionNormal.y;
-                                transmittedRay.d.z = n1n2*ray.d.z - (n1n2*t1 - t2)*ray.intersectionNormal.z;
-                            }
-                            transmittedRay.o.x = ray.intersection.x + transmittedRay.d.x * RAY_OFFSET;
-                            transmittedRay.o.y = ray.intersection.y + transmittedRay.d.y * RAY_OFFSET;
-                            transmittedRay.o.z = ray.intersection.z + transmittedRay.d.z * RAY_OFFSET;
-                        }
-                        
-                        transmittedRay.color[0] = 0;
-                        transmittedRay.color[1] = 0;
-                        transmittedRay.color[2] = 0;
-                        rayTrace(transmittedRay, light, lightIntensity, ambientIntensity, color, shadowColor, pool, vectorPool, random);
-                        if (ray.currentMaterial != 0) {
-                            ray.color[0] += transmittedRay.color[0];
-                            ray.color[1] += transmittedRay.color[1];
-                            ray.color[2] += transmittedRay.color[2];
-                        }
-                    }
-                    pool.dispose(transmittedRay);
-                    return;
-                }
-                
-    	        break;
-    	        
-    	    default:
-    			getIntersectionColor(ray, color);
-
-    			transmittedRay = pool.get(ray);
-    			transmittedRay.o.set(ray.o);
-    			transmittedRay.d.set(ray.d);
-    			
-    			Ray reflectedRay = null;
-    			
-    			if (ray.currentMaterial == Block.WATER.id) {
-    				final float reflectance = 0.4f;
-	    			reflectedRay = pool.get(ray);
-	    			getReflectedRay(ray, reflectedRay, m1);
-	    			reflectedRay.attenuation = ray.attenuation * reflectance;
-	    			ray.attenuation *= (1 - reflectance);
-    			}
-    			
-    			transmittedRay.attenuation = ray.attenuation * (1 - color[3]);
-    			ray.attenuation *= color[3];
-    			
-    			if (ray.attenuation > EPSILON) {
-    			    Ray shadowRay = pool.get(ray);
-    			    shadowRay.d.set(light);
-    			    shadowRay.d.sub(ray.intersection);
-    			    shadowRay.d.normalize();
-    				shadowRay.o.set(shadowRay.d);
-    				shadowRay.o.scaleAdd(0.01f, ray.intersection);
-    				
-    				shadowRay.currentMaterial = m1;
-    				
-    				float intensity = 0.f;
-    				while (intersect(shadowRay)) {
-    					getIntersectionColor(shadowRay, shadowColor);
-    					shadowRay.attenuation *= (1 - shadowColor[3]);
-    				}
-    				if (shadowRay.attenuation > EPSILON) {
-    					intensity = shadowRay.attenuation * lightIntensity *
-    					        (- ray.intersectionNormal.dot(shadowRay.d));
-    					intensity = Math.max(0.f, intensity);
-    				}
-    				pool.dispose(shadowRay);
-    				intensity += ambientIntensity;
-    				ray.attenuation *= intensity;
-    				
-    				ray.color[0] = color[0] * ray.attenuation;
-                    ray.color[1] = color[1] * ray.attenuation;
-                    ray.color[2] = color[2] * ray.attenuation;
-                    
-    				if (ray.currentMaterial == Block.WATER.id && reflectedRay.rayDepth > 0) {
-    				    reflectedRay.color[0] = 0;
-                        reflectedRay.color[1] = 0;
-                        reflectedRay.color[2] = 0;
-    					rayTrace(reflectedRay, light, lightIntensity, ambientIntensity, color, shadowColor, pool, vectorPool, random);
-    					ray.color[0] += reflectedRay.color[0];
-                        ray.color[1] += reflectedRay.color[1];
-                        ray.color[2] += reflectedRay.color[2];
-                        pool.dispose(reflectedRay);
-    				}
-    			}
-    			
-    			if (transmittedRay.attenuation > EPSILON && transmittedRay.rayDepth > 0) {
-    				
-    				// water refraction
-    			    float n1 = Block.values[m1].refractionIndex;
-    			    float n2 = Block.values[ray.currentMaterial].refractionIndex;
-    	            if (n1 != n2) {
-    	                float n1n2 = n1 / n2;
-    	                Vector3f minusd = vectorPool.get(-ray.d.x, -ray.d.y, -ray.d.z);
-    	                t1 = ray.intersectionNormal.dot(minusd);
-    	                vectorPool.dispose(minusd);
-    	                t2 = (float) Math.sqrt(1 - n1n2*n1n2 * (1 - t1*t1));
-    	                if (t1 > 0) {
-	    	                transmittedRay.d.x = n1n2*ray.d.x + (n1n2*t1 - t2)*ray.intersectionNormal.x;
-	    	                transmittedRay.d.y = n1n2*ray.d.y + (n1n2*t1 - t2)*ray.intersectionNormal.y;
-	    	                transmittedRay.d.z = n1n2*ray.d.z + (n1n2*t1 - t2)*ray.intersectionNormal.z;
-    	                } else {
-    	                	transmittedRay.d.x = n1n2*ray.d.x - (n1n2*t1 - t2)*ray.intersectionNormal.x;
-	    	                transmittedRay.d.y = n1n2*ray.d.y - (n1n2*t1 - t2)*ray.intersectionNormal.y;
-	    	                transmittedRay.d.z = n1n2*ray.d.z - (n1n2*t1 - t2)*ray.intersectionNormal.z;
-    	                }
-    	                transmittedRay.o.x = ray.intersection.x + transmittedRay.d.x * RAY_OFFSET;
-    	                transmittedRay.o.y = ray.intersection.y + transmittedRay.d.y * RAY_OFFSET;
-    	                transmittedRay.o.z = ray.intersection.z + transmittedRay.d.z * RAY_OFFSET;
-    	            }
-    				
-    	            transmittedRay.color[0] = 0;
-                    transmittedRay.color[1] = 0;
-                    transmittedRay.color[2] = 0;
-    	    		rayTrace(transmittedRay, light, lightIntensity, ambientIntensity, color, shadowColor, pool, vectorPool, random);
-    	    		ray.color[0] += transmittedRay.color[0];
-                    ray.color[1] += transmittedRay.color[1];
-                    ray.color[2] += transmittedRay.color[2];
-    	    	}
-    			pool.dispose(transmittedRay);
-    			return;
-        	}
-    		
-    		m1 = ray.currentMaterial;
-    		
-    	}
-
-    	// sky color
-    	ray.color[0] = ray.color[1] = ray.color[2] = ray.attenuation * .5f;
-    }
-    
-    private void getBorderColor(Ray ray, float[] color) {
-        int x = (int) Math.floor(ray.intersection.x);
-        int y = (int) Math.floor(ray.intersection.y);
-        int z = (int) Math.floor(ray.intersection.z);
-        
-        float u, v;
-        if (ray.intersectionNormal.y != 0) {
-            u = ray.intersection.x - x;
-            v = ray.intersection.z - z;
-        } else if (ray.intersectionNormal.x != 0) {
-            v = 1 - (ray.intersection.y - y);
-            u = (ray.intersection.z - z);
-        } else {
-            u = ray.intersection.x - x;
-            v = 1 - (ray.intersection.y - y);
-        }
-        float m = Math.max(Math.abs(.5f - u), Math.abs(.5f - v));
-        color[0] = color[1] = color[2] = m;
-    }
-
-	private float[] getIntersectionColor(Ray ray, float[] color) {
+	private void getIntersectionColor(Ray ray) {
 		int x = (int) Math.floor(ray.intersection.x);
         int y = (int) Math.floor(ray.intersection.y);
         int z = (int) Math.floor(ray.intersection.z);
@@ -668,8 +349,7 @@ public class Octree {
 		}
 		Block block = Block.values[ray.currentMaterial];
 		int rgb = block.getColor(u, v);
-		Color.getRGBAComponents(rgb, color);
-		return color;
+		Color.getRGBAComponents(rgb, ray.color);
 	}
 	
 	public void pathTrace(Ray ray, RayPool pool,
@@ -687,8 +367,12 @@ public class Octree {
             if (ray.currentMaterial == 0)
             	continue;
             
-            float[] objectColor = new float[4];
-            getIntersectionColor(ray, objectColor);
+            if (Block.values[ray.currentMaterial].isSolid()) {
+                getIntersectionColor(ray);
+            } else {
+                if (!getInternalIntersection(ray, m1))
+                    continue;
+            }
             
             Ray reflected = pool.get();
             
@@ -714,10 +398,10 @@ public class Octree {
                 
             } else {
                 
-                if (objectColor[3] <= EPSILON)
+                if (ray.color[3] <= EPSILON)
                     continue;
                 
-                float pDiffuse = objectColor[3];
+                float pDiffuse = ray.color[3];
                 
                 if (ray.currentMaterial == Block.WATER.id)
                     pDiffuse = 0.3f;
@@ -728,9 +412,9 @@ public class Octree {
     	        	
                 	if (BlockType.emitter.contains(ray.currentMaterial)) {
                 		float weight = pDiffuse;
-                		ray.color[0] = weight * objectColor[0];
-    		            ray.color[1] = weight * objectColor[1];
-    		            ray.color[2] = weight * objectColor[2];
+                		ray.color[0] = weight * ray.color[0];
+    		            ray.color[1] = weight * ray.color[1];
+    		            ray.color[2] = weight * ray.color[2];
     		            ray.attenuation = 90.f;
     	            } else {
                 	
@@ -740,9 +424,9 @@ public class Octree {
     		            if (reflected.rayDepth > 0 && weight > EPSILON) {
     		            	pathTrace(reflected, pool, vectorPool, random);
     		            	weight *= reflected.attenuation;
-    			            ray.color[0] = weight * objectColor[0] * reflected.color[0];
-    			            ray.color[1] = weight * objectColor[1] * reflected.color[1];
-    			            ray.color[2] = weight * objectColor[2] * reflected.color[2];
+    			            ray.color[0] = weight * ray.color[0] * reflected.color[0];
+    			            ray.color[1] = weight * ray.color[1] * reflected.color[1];
+    			            ray.color[2] = weight * ray.color[2] * reflected.color[2];
     		            }
     	            }
     	                
@@ -787,9 +471,9 @@ public class Octree {
 	                    }
 	                    
 	                    pathTrace(transmitted, pool, vectorPool, random);
-	                    ray.color[0] = weight * objectColor[0] * transmitted.color[0];
-	                    ray.color[1] = weight * objectColor[1] * transmitted.color[1];
-	                    ray.color[2] = weight * objectColor[2] * transmitted.color[2];
+	                    ray.color[0] = weight * ray.color[0] * transmitted.color[0];
+	                    ray.color[1] = weight * ray.color[1] * transmitted.color[1];
+	                    ray.color[2] = weight * ray.color[2] * transmitted.color[2];
 	                    ray.attenuation *= transmitted.attenuation;
 	                }
 	                pool.dispose(transmitted);
@@ -805,7 +489,47 @@ public class Octree {
         getSkyColor2(ray);
     }
 
-	private static final int SKYBOX = 1;
+	private boolean getInternalIntersection(Ray ray, int m1) {
+	    switch (Block.values[ray.currentMaterial]) {
+	    case LILYPAD:
+	        // lily pad
+	        boolean miss = false;
+	        if (ray.d.y != 0) {
+	            
+	            float t1 =  - (ray.intersection.y - (float) Math.floor(ray.o.y)) / ray.d.y;
+	            if (t1 < 0)
+	                return false;
+	            
+	            float u = (ray.intersection.x - (float) Math.floor(ray.o.x)) + ray.d.x * t1;
+	            float v = (ray.intersection.z - (float) Math.floor(ray.o.z)) + ray.d.z * t1;
+	            
+	            if (u >= 0 && u <= 1 && v >= 0 && v <= 1) {
+	                int rgb = Block.LILYPAD.getColor(u, v);
+	                if ((rgb >>> 24) / 255.f > 0) {
+	                    Color.getRGBAComponents(rgb, ray.color);
+	                    ray.intersection.x = ray.intersection.x + ray.d.x * t1;
+                        ray.intersection.y = ray.intersection.y + ray.d.y * t1;
+                        ray.intersection.z = ray.intersection.z + ray.d.z * t1;
+                        ray.intersectionNormal.x = 0;
+                        ray.intersectionNormal.y = 1;
+                        ray.intersectionNormal.z = 0;
+	                } else {
+	                    miss = true;
+	                }
+	            }
+	            
+	        } else {
+	            miss = true;
+	        }
+
+	        return !miss;
+	    default:
+	        getIntersectionColor(ray);
+	        return true;
+	    }
+    }
+
+    private static final int SKYBOX = 1;
 	private static BufferedImage top = ImageLoader.get("top"+SKYBOX+".jpg");
 	private static BufferedImage left = ImageLoader.get("left"+SKYBOX+".jpg");
 	private static BufferedImage right = ImageLoader.get("right"+SKYBOX+".jpg");
@@ -905,7 +629,7 @@ public class Octree {
         int rgb = sky.getRGB((int) (theta * (sky.getWidth() - 1)),
                 (int) (phi * (sky.getHeight() - 1)));
         Color.getRGBComponents(rgb, ray.color);
-        ray.attenuation = (ray.color[0] + ray.color[1] + ray.color[2]) * 5;
+        ray.attenuation = (ray.color[0] + ray.color[1] + ray.color[2]) * 4;
     }
 
     private void getDiffuseReflectedRay(Ray ray, Ray reflected, Random random, int m1) {

@@ -10,7 +10,7 @@ public class Ray {
 	public Vector3f intersection = new Vector3f();
 	public Vector3f intersectionNormal = new Vector3f();
 	
-	public float[] color = new float[3];
+	public float[] color = new float[4];
 	
 	public int currentMaterial;
 	
@@ -31,6 +31,7 @@ public class Ray {
         color[0] = 0;
         color[1] = 0;
         color[2] = 0;
+        color[3] = 0;
     }
 	
 	public void set(Ray other) {
@@ -43,6 +44,7 @@ public class Ray {
         color[0] = 0;
         color[1] = 0;
         color[2] = 0;
+        color[3] = 0;
 	}
 	
 	public static class RayPool {

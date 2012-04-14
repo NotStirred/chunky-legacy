@@ -440,7 +440,7 @@ public class RenderController extends Thread {
                     
                     
                     oo.set(o);
-                    octree.trace3(d, oo,
+                    octree.pathTrace(d, oo,
                             light, 0.8f, 0.4f, buf0, buf1, buf2,
                             rayPool[workerId], vectorPool[workerId],
                             random[workerId]);
