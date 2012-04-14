@@ -373,9 +373,9 @@ public class Octree {
     	intersect(ray);
     	
     	if (ray.currentMaterial != 0) {
-    	    //getBorderColor(ray, color);
-    	    Block block = Block.values[ray.currentMaterial];
-    	    Color.getRGBAComponents(block.getAvgRGB(), color);
+    	    color[0] = ray.color[0];
+    	    color[1] = ray.color[1];
+    	    color[2] = ray.color[2];
     	} else {
     	
     	    color[0] = color[1] = color[2] = .5f;
@@ -564,7 +564,7 @@ public class Octree {
 
 	private boolean getInternalIntersection(Ray ray) {
 	    boolean miss = true;
-	    float t1, t2;
+	    float t1 = 0, t2 = 0;
 	    float u,v;
 	    float tNear = Float.POSITIVE_INFINITY;
 	    
@@ -582,19 +582,17 @@ public class Octree {
     	                int rgb = Block.LILYPAD.getColor(u, v);
     	                if ((rgb >>> 24) / 255.f > 0) {
     	                    Color.getRGBAComponents(rgb, ray.color);
-    	                    ray.intersection.x = ray.intersection.x + ray.d.x * t1;
-                            ray.intersection.y = ray.intersection.y + ray.d.y * t1;
-                            ray.intersection.z = ray.intersection.z + ray.d.z * t1;
                             ray.intersectionNormal.x = 0;
                             ray.intersectionNormal.y = 1;
                             ray.intersectionNormal.z = 0;
                             miss = false;
+                            tNear = t1;
     	                }
     	            }
 	            }
 	        }
 
-	        return !miss;
+	        break;
 	        
 	    case FENCE:
 	        
@@ -609,9 +607,6 @@ public class Octree {
                         int rgb = Block.WOODENPLANKS.getColor(u, 1-v);
                         if ((rgb >>> 24) / 255.f > 0) {
                             Color.getRGBAComponents(rgb, ray.color);
-                            ray.intersection.x = ray.intersection.x + ray.d.x * t1;
-                            ray.intersection.y = ray.intersection.y + ray.d.y * t1;
-                            ray.intersection.z = ray.intersection.z + ray.d.z * t1;
                             ray.intersectionNormal.x = - Math.signum(ray.d.x);
                             ray.intersectionNormal.y = 0;
                             ray.intersectionNormal.z = 0;
@@ -631,9 +626,6 @@ public class Octree {
                         int rgb = Block.WOODENPLANKS.getColor(u, 1-v);
                         if ((rgb >>> 24) / 255.f > 0) {
                             Color.getRGBAComponents(rgb, ray.color);
-                            ray.intersection.x = ray.intersection.x + ray.d.x * t1;
-                            ray.intersection.y = ray.intersection.y + ray.d.y * t1;
-                            ray.intersection.z = ray.intersection.z + ray.d.z * t1;
                             ray.intersectionNormal.x = - Math.signum(ray.d.x);
                             ray.intersectionNormal.y = 0;
                             ray.intersectionNormal.z = 0;
@@ -643,8 +635,8 @@ public class Octree {
                     }
                 }
             }
-	        
-	        return !miss;
+
+	        break;
 	        
 	    case TORCH:
 	        
@@ -659,9 +651,6 @@ public class Octree {
                         int rgb = Block.TORCH.getColor(u, 1-v);
                         if ((rgb >>> 24) / 255.f > 0) {
                             Color.getRGBAComponents(rgb, ray.color);
-                            ray.intersection.x = ray.intersection.x + ray.d.x * t1;
-                            ray.intersection.y = ray.intersection.y + ray.d.y * t1;
-                            ray.intersection.z = ray.intersection.z + ray.d.z * t1;
                             ray.intersectionNormal.x = - Math.signum(ray.d.x);
                             ray.intersectionNormal.y = 0;
                             ray.intersectionNormal.z = 0;
@@ -684,23 +673,32 @@ public class Octree {
                         int rgb = Block.TORCH.getColor(u, 1-v);
                         if ((rgb >>> 24) / 255.f > 0) {
                             Color.getRGBAComponents(rgb, ray.color);
-                            ray.intersection.x = ray.intersection.x + ray.d.x * t1;
-                            ray.intersection.y = ray.intersection.y + ray.d.y * t1;
-                            ray.intersection.z = ray.intersection.z + ray.d.z * t1;
                             ray.intersectionNormal.x = 0;
                             ray.intersectionNormal.y = 0;
                             ray.intersectionNormal.z = - Math.signum(ray.d.z);
                             miss = false;
+                            tNear = t1;
                         }
                     }
                 }
             }
 
-            return !miss;
+            break;
 	    default:
 	        getIntersectionColor(ray);
 	        return true;
 	    }
+	    
+	    if (!miss) {
+	        ray.o.x = ray.intersection.x + ray.d.x * (tNear + RAY_OFFSET);
+            ray.o.y = ray.intersection.y + ray.d.y * (tNear + RAY_OFFSET);
+            ray.o.z = ray.intersection.z + ray.d.z * (tNear + RAY_OFFSET);
+	        ray.intersection.x = ray.intersection.x + ray.d.x * tNear;
+            ray.intersection.y = ray.intersection.y + ray.d.y * tNear;
+            ray.intersection.z = ray.intersection.z + ray.d.z * tNear;
+	    }
+	    
+	    return !miss;
     }
 
     private static final int SKYBOX = 1;
