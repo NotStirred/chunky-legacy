@@ -491,8 +491,9 @@ public class Octree {
 
 	private boolean getInternalIntersection(Ray ray, int m1) {
 	    boolean miss = true;
-	    float t1, t2, tNear;
+	    float t1, t2;
 	    float u,v;
+	    float tNear = Float.POSITIVE_INFINITY;
 	    
 	    switch (Block.values[ray.currentMaterial]) {
 	    case LILYPAD:
@@ -522,13 +523,60 @@ public class Octree {
 
 	        return !miss;
 	        
+	    case FENCE:
+	        
+	        if (ray.d.x != 0) {
+                t1 =  - (ray.intersection.x - (float) Math.floor(ray.o.x) - .4f) / ray.d.x;
+                if (t1 >= 0) {
+                    
+                    u = (ray.intersection.z - (float) Math.floor(ray.o.z)) + ray.d.z * t1;
+                    v = (ray.intersection.y - (float) Math.floor(ray.o.y)) + ray.d.y * t1;
+                    
+                    if (u >= .4f && u <= .6f && v > 0 && v <= 1) {
+                        int rgb = Block.WOODENPLANKS.getColor(u, 1-v);
+                        if ((rgb >>> 24) / 255.f > 0) {
+                            Color.getRGBAComponents(rgb, ray.color);
+                            ray.intersection.x = ray.intersection.x + ray.d.x * t1;
+                            ray.intersection.y = ray.intersection.y + ray.d.y * t1;
+                            ray.intersection.z = ray.intersection.z + ray.d.z * t1;
+                            ray.intersectionNormal.x = - Math.signum(ray.d.x);
+                            ray.intersectionNormal.y = 0;
+                            ray.intersectionNormal.z = 0;
+                            miss = false;
+                            tNear = t1;
+                        }
+                    }
+                }
+                
+                t1 =  - (ray.intersection.x - (float) Math.floor(ray.o.x) - .6f) / ray.d.x;
+                if (t1 >= 0 && t1 < tNear) {
+                    
+                    u = (ray.intersection.z - (float) Math.floor(ray.o.z)) + ray.d.z * t1;
+                    v = (ray.intersection.y - (float) Math.floor(ray.o.y)) + ray.d.y * t1;
+                    
+                    if (u >= .4f && u <= .6f && v > 0 && v <= 1) {
+                        int rgb = Block.WOODENPLANKS.getColor(u, 1-v);
+                        if ((rgb >>> 24) / 255.f > 0) {
+                            Color.getRGBAComponents(rgb, ray.color);
+                            ray.intersection.x = ray.intersection.x + ray.d.x * t1;
+                            ray.intersection.y = ray.intersection.y + ray.d.y * t1;
+                            ray.intersection.z = ray.intersection.z + ray.d.z * t1;
+                            ray.intersectionNormal.x = - Math.signum(ray.d.x);
+                            ray.intersectionNormal.y = 0;
+                            ray.intersectionNormal.z = 0;
+                            miss = false;
+                            tNear = t1;
+                        }
+                    }
+                }
+            }
+	        
+	        return !miss;
+	        
 	    case TORCH:
-            if (ray.d.y != 0) {
-                
+	        
+            if (ray.d.x != 0) {
                 t1 =  - (ray.intersection.x - (float) Math.floor(ray.o.x) - .5f) / ray.d.x;
-                t2 =  - (ray.intersection.z - (float) Math.floor(ray.o.z) - .5f) / ray.d.z;
-                tNear = Float.POSITIVE_INFINITY;
-                
                 if (t1 >= 0) {
                     
                     u = (ray.intersection.z - (float) Math.floor(ray.o.z)) + ray.d.z * t1;
@@ -541,15 +589,18 @@ public class Octree {
                             ray.intersection.x = ray.intersection.x + ray.d.x * t1;
                             ray.intersection.y = ray.intersection.y + ray.d.y * t1;
                             ray.intersection.z = ray.intersection.z + ray.d.z * t1;
-                            ray.intersectionNormal.x = 0;
-                            ray.intersectionNormal.y = 1;
+                            ray.intersectionNormal.x = - Math.signum(ray.d.x);
+                            ray.intersectionNormal.y = 0;
                             ray.intersectionNormal.z = 0;
                             miss = false;
                             tNear = t1;
                         }
                     }
                 }
-                
+            }
+            
+            if (ray.d.z != 0) {
+                t2 =  - (ray.intersection.z - (float) Math.floor(ray.o.z) - .5f) / ray.d.z;
                 if (t2 >= 0 && t2 < tNear) {
                     t1 = t2;
                     
@@ -564,8 +615,8 @@ public class Octree {
                             ray.intersection.y = ray.intersection.y + ray.d.y * t1;
                             ray.intersection.z = ray.intersection.z + ray.d.z * t1;
                             ray.intersectionNormal.x = 0;
-                            ray.intersectionNormal.y = 1;
-                            ray.intersectionNormal.z = 0;
+                            ray.intersectionNormal.y = 0;
+                            ray.intersectionNormal.z = - Math.signum(ray.d.z);
                             miss = false;
                         }
                     }
