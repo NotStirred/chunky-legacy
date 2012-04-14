@@ -187,12 +187,11 @@ public class Octree {
     public boolean intersect(Ray ray) {
 
         while (true) {
-        	Vector3f o = ray.o;
         	Vector3f d = ray.d;
         	
-            int x = (int) Math.floor(o.x);
-            int y = (int) Math.floor(o.y);
-            int z = (int) Math.floor(o.z);
+            int x = (int) Math.floor(ray.o.x);
+            int y = (int) Math.floor(ray.o.y);
+            int z = (int) Math.floor(ray.o.z);
             
             if (Math.abs(x) >= (1<<levels-1)
                     || Math.abs(y) >= (1<<levels-1)
@@ -214,7 +213,7 @@ public class Octree {
             if (ray.currentMaterial == -1)
                 ray.currentMaterial = node.type;
             
-            if (ray.currentMaterial != node.type && BlockType.internalIntersect.contains(node.type)) {
+            if (BlockType.internalIntersect.contains(node.type)) {
                 
                 ray.currentMaterial = node.type;
                 
@@ -224,8 +223,8 @@ public class Octree {
                     float tNear = Float.POSITIVE_INFINITY;
                     float t1, t2;
                     if (d.x != 0) {
-                        t1 = (x - o.x) / d.x;
-                        t2 = ((x+1) - o.x) / d.x;
+                        t1 = (x - ray.intersection.x) / d.x;
+                        t2 = ((x+1) - ray.intersection.x) / d.x;
                         if (t1 > EPSILON && t1 < tNear) {
                             tNear = t1;
                             ray.intersectionNormal.x = 1;
@@ -240,8 +239,8 @@ public class Octree {
                         }
                     }
                     if (d.y != 0) {
-                        t1 = (y - o.y) / d.y;
-                        t2 = ((y+1) - o.y) / d.y;
+                        t1 = (y - ray.intersection.y) / d.y;
+                        t2 = ((y+1) - ray.intersection.y) / d.y;
                         if (t1 > EPSILON && t1 < tNear) {
                             tNear = t1;
                             ray.intersectionNormal.x = 0;
@@ -256,8 +255,8 @@ public class Octree {
                         }
                     }
                     if (d.z != 0) {
-                        t1 = (z - o.z) / d.z;
-                        t2 = ((z+1) - o.z) / d.z;
+                        t1 = (z - ray.intersection.z) / d.z;
+                        t2 = ((z+1) - ray.intersection.z) / d.z;
                         if (t1 > EPSILON && t1 < tNear) {
                             tNear = t1;
                             ray.intersectionNormal.x = 0;
@@ -272,16 +271,16 @@ public class Octree {
                         }
                     }
                     
-                    ray.intersection.x = o.x + d.x * tNear;
-                    ray.intersection.y = o.y + d.y * tNear;
-                    ray.intersection.z = o.z + d.z * tNear;
+                    ray.intersection.x = ray.intersection.x + d.x * tNear;
+                    ray.intersection.y = ray.intersection.y + d.y * tNear;
+                    ray.intersection.z = ray.intersection.z + d.z * tNear;
                     
                     // add small offset past the intersection to avoid
                     // recursion to the same octree node!
                     tNear += RAY_OFFSET;
-                    o.x = o.x + d.x * tNear;
-                    o.y = o.y + d.y * tNear;
-                    o.z = o.z + d.z * tNear;
+                    ray.o.x = ray.intersection.x + d.x * tNear;
+                    ray.o.y = ray.intersection.y + d.y * tNear;
+                    ray.o.z = ray.intersection.z + d.z * tNear;
                     continue;
                 }
             }
@@ -299,8 +298,8 @@ public class Octree {
             float tNear = Float.POSITIVE_INFINITY;
             float t1, t2;
             if (d.x != 0) {
-                t1 = ((nx<<level) - o.x) / d.x;
-                t2 = (((nx+1)<<level) - o.x) / d.x;
+                t1 = ((nx<<level) - ray.intersection.x) / d.x;
+                t2 = (((nx+1)<<level) - ray.intersection.x) / d.x;
                 if (t1 > EPSILON && t1 < tNear) {
                     tNear = t1;
                     ray.intersectionNormal.x = 1;
@@ -315,8 +314,8 @@ public class Octree {
     	        }
             }
             if (d.y != 0) {
-                t1 = ((ny<<level) - o.y) / d.y;
-                t2 = (((ny+1)<<level) - o.y) / d.y;
+                t1 = ((ny<<level) - ray.intersection.y) / d.y;
+                t2 = (((ny+1)<<level) - ray.intersection.y) / d.y;
                 if (t1 > EPSILON && t1 < tNear) {
                     tNear = t1;
     	            ray.intersectionNormal.x = 0;
@@ -331,8 +330,8 @@ public class Octree {
     	        }
             }
             if (d.z != 0) {
-                t1 = ((nz<<level) - o.z) / d.z;
-                t2 = (((nz+1)<<level) - o.z) / d.z;
+                t1 = ((nz<<level) - ray.intersection.z) / d.z;
+                t2 = (((nz+1)<<level) - ray.intersection.z) / d.z;
                 if (t1 > EPSILON && t1 < tNear) {
                     tNear = t1;
     	            ray.intersectionNormal.x = 0;
@@ -347,16 +346,15 @@ public class Octree {
     	        }
             }
             
-            ray.intersection.x = o.x + d.x * tNear;
-            ray.intersection.y = o.y + d.y * tNear;
-            ray.intersection.z = o.z + d.z * tNear;
-            
             // add small offset past the intersection to avoid
             // recursion to the same octree node!
-            tNear += RAY_OFFSET;
-            o.x = o.x + d.x * tNear;
-            o.y = o.y + d.y * tNear;
-            o.z = o.z + d.z * tNear;
+            ray.o.x = ray.intersection.x + d.x * (tNear + RAY_OFFSET);
+            ray.o.y = ray.intersection.y + d.y * (tNear + RAY_OFFSET);
+            ray.o.z = ray.intersection.z + d.z * (tNear + RAY_OFFSET);
+            
+            ray.intersection.x = ray.intersection.x + d.x * tNear;
+            ray.intersection.y = ray.intersection.y + d.y * tNear;
+            ray.intersection.z = ray.intersection.z + d.z * tNear;
         }
     }
     
@@ -368,8 +366,9 @@ public class Octree {
     public void quickTrace(Vector3f d, Vector3f o, float[] color, RayPool queue) {
     	
         Ray ray = queue.get();
-    	ray.d = d;
-    	ray.o = o;
+        ray.d.set(d);
+        ray.o.set(o);
+    	ray.intersection.set(o);
     	
     	intersect(ray);
     	
@@ -391,8 +390,9 @@ public class Octree {
             VectorPool vectorPool, Random random) {
         
         Ray ray = pool.get();
-        ray.d = d;
-        ray.o = o;
+        ray.d.set(d);
+        ray.o.set(o);
+        ray.intersection.set(o);
         ray.rayDepth = 7;
         ray.color[0] = ray.color[1] = ray.color[2] = 0;
         

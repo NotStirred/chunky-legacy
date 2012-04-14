@@ -63,7 +63,7 @@ public class RenderController extends Thread {
 	private static final int NUM_JOBS = SEG_X * SEG_Y;
 	private static final int SAMPLES_PER_JOB = 10000;
 	private static final int RAYS_PER_SAMPLE = 1;
-    private static final int NUM_THREADS = 16;
+    private static final int NUM_THREADS = 4;
     private Canvas3D canvas;
     private Thread[] workers = new Thread[NUM_THREADS];
     private BufferedImage buffer;
