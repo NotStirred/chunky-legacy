@@ -149,7 +149,7 @@ public class RenderController extends Thread {
         }
         vectorPool[NUM_THREADS] = new VectorPool();
         
-        setupOpenCL();
+        //setupOpenCL();
     }
     
     private void setupOpenCL() {
