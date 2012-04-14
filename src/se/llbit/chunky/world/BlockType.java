@@ -222,6 +222,19 @@ public abstract class BlockType {
 		}
 	};
 	
+	public static final BlockType internalIntersect = new BlockType() {
+        Set<Integer> set = new HashSet<Integer>();
+        {
+            set.add(Block.TORCH.id);
+            set.add(Block.LILYPAD.id);
+            set.add(Block.FENCE.id);
+        }
+        @Override
+        public boolean contains(int id) {
+            return set.contains(id);
+        }
+    };
+	
 	public static final BlockType water = new BlockType() {
 		@Override
 		public boolean contains(int id) {

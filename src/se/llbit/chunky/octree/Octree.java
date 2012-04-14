@@ -211,11 +211,84 @@ public class Octree {
                 node = node.children[(xbit<<2) | (ybit<<1) | zbit];
             }
             
-            if (ray.currentMaterial == -1) {
+            if (ray.currentMaterial == -1)
+                ray.currentMaterial = node.type;
+            
+            if (ray.currentMaterial != node.type && BlockType.internalIntersect.contains(node.type)) {
+                
+                ray.currentMaterial = node.type;
+                
+                if (getInternalIntersection(ray)) {
+                    return true;
+                } else {
+                    float tNear = Float.POSITIVE_INFINITY;
+                    float t1, t2;
+                    if (d.x != 0) {
+                        t1 = (x - o.x) / d.x;
+                        t2 = ((x+1) - o.x) / d.x;
+                        if (t1 > EPSILON && t1 < tNear) {
+                            tNear = t1;
+                            ray.intersectionNormal.x = 1;
+                            ray.intersectionNormal.y = 0;
+                            ray.intersectionNormal.z = 0;
+                        }
+                        if (t2 > EPSILON && t2 < tNear) {
+                            tNear = t2;
+                            ray.intersectionNormal.x = -1;
+                            ray.intersectionNormal.y = 0;
+                            ray.intersectionNormal.z = 0;
+                        }
+                    }
+                    if (d.y != 0) {
+                        t1 = (y - o.y) / d.y;
+                        t2 = ((y+1) - o.y) / d.y;
+                        if (t1 > EPSILON && t1 < tNear) {
+                            tNear = t1;
+                            ray.intersectionNormal.x = 0;
+                            ray.intersectionNormal.y = 1;
+                            ray.intersectionNormal.z = 0;
+                        }
+                        if (t2 > EPSILON && t2 < tNear) {
+                            tNear = t2;
+                            ray.intersectionNormal.x = 0;
+                            ray.intersectionNormal.y = -1;
+                            ray.intersectionNormal.z = 0;
+                        }
+                    }
+                    if (d.z != 0) {
+                        t1 = (z - o.z) / d.z;
+                        t2 = ((z+1) - o.z) / d.z;
+                        if (t1 > EPSILON && t1 < tNear) {
+                            tNear = t1;
+                            ray.intersectionNormal.x = 0;
+                            ray.intersectionNormal.y = 0;
+                            ray.intersectionNormal.z = 1;
+                        }
+                        if (t2 > EPSILON && t2 < tNear) {
+                            tNear = t2;
+                            ray.intersectionNormal.x = 0;
+                            ray.intersectionNormal.y = 0;
+                            ray.intersectionNormal.z = -1;
+                        }
+                    }
+                    
+                    ray.intersection.x = o.x + d.x * tNear;
+                    ray.intersection.y = o.y + d.y * tNear;
+                    ray.intersection.z = o.z + d.z * tNear;
+                    
+                    // add small offset past the intersection to avoid
+                    // recursion to the same octree node!
+                    tNear += RAY_OFFSET;
+                    o.x = o.x + d.x * tNear;
+                    o.y = o.y + d.y * tNear;
+                    o.z = o.z + d.z * tNear;
+                    continue;
+                }
+            }
+            
+            if (node.type != ray.currentMaterial) {
             	ray.currentMaterial = node.type;
-            	
-            } else if (node.type != ray.currentMaterial) {
-            	ray.currentMaterial = node.type;
+            	getIntersectionColor(ray);
                 return true;
             }
             
@@ -367,10 +440,10 @@ public class Octree {
             if (ray.currentMaterial == 0)
             	continue;
             
-            if (Block.values[ray.currentMaterial].isSolid()) {
+            if (BlockType.internalIntersect.contains(ray.currentMaterial)) {
                 getIntersectionColor(ray);
             } else {
-                if (!getInternalIntersection(ray, m1))
+                if (!getInternalIntersection(ray))
                     continue;
             }
             
@@ -489,7 +562,7 @@ public class Octree {
         getSkyColor2(ray);
     }
 
-	private boolean getInternalIntersection(Ray ray, int m1) {
+	private boolean getInternalIntersection(Ray ray) {
 	    boolean miss = true;
 	    float t1, t2;
 	    float u,v;
