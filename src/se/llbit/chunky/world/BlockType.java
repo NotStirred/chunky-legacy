@@ -213,6 +213,7 @@ public abstract class BlockType {
 			set.add(Block.IRONBLOCK.id);
 			set.add(Block.GOLDBLOCK.id);
 			set.add(Block.GLASS.id);
+			set.add(Block.GLASSPANE.id);
 			set.add(Block.ICE.id);
 		}
 		@Override

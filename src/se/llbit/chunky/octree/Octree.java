@@ -588,9 +588,9 @@ public class Octree {
     			if (transmittedRay.attenuation > EPSILON && transmittedRay.rayDepth > 0) {
     				
     				// water refraction
-    	            if (BlockType.water.contains(m1) || BlockType.water.contains(ray.currentMaterial)) {
-    	                float n1 = Block.values[m1].refractionIndex;
-    	                float n2 = Block.values[ray.currentMaterial].refractionIndex;
+    			    float n1 = Block.values[m1].refractionIndex;
+    			    float n2 = Block.values[ray.currentMaterial].refractionIndex;
+    	            if (n1 != n2) {
     	                float n1n2 = n1 / n2;
     	                Vector3f minusd = vectorPool.get(-ray.d.x, -ray.d.y, -ray.d.z);
     	                t1 = ray.intersectionNormal.dot(minusd);
@@ -701,14 +701,15 @@ public class Octree {
                 
                 //float cos_omega = rd.dot(ray.intersectionNormal);
                 //float weight = reflectance * cos_omega * cos_omega;
-                float weight = pSpecular;
+                float cos_omega = reflected.d.dot(ray.intersectionNormal);
+                float weight = pSpecular * cos_omega * cos_omega;
     
                 if (reflected.rayDepth > 0 && weight > EPSILON) {
                     pathTrace(reflected, pool, vectorPool, random);
                     weight *= reflected.attenuation;
-                    ray.color[0] = weight * objectColor[0] * reflected.color[0];
-                    ray.color[1] = weight * objectColor[1] * reflected.color[1];
-                    ray.color[2] = weight * objectColor[2] * reflected.color[2];
+                    ray.color[0] = weight * reflected.color[0];
+                    ray.color[1] = weight * reflected.color[1];
+                    ray.color[2] = weight * reflected.color[2];
                 }
                 
             } else {
@@ -753,26 +754,36 @@ public class Octree {
 	                if (transmitted.rayDepth > 0 && weight > EPSILON) {
 	                    
 	                    // water refraction
-	                    if (BlockType.water.contains(m1) || BlockType.water.contains(ray.currentMaterial)) {
-	                        float n1 = Block.values[m1].refractionIndex;
-	                        float n2 = Block.values[ray.currentMaterial].refractionIndex;
+	                    float n1 = Block.values[m1].refractionIndex;
+	                    float n2 = Block.values[ray.currentMaterial].refractionIndex;
+	                    if (n1 != n2) {
 	                        float n1n2 = n1 / n2;
-	                        Vector3f minusd = vectorPool.get(-ray.d.x, -ray.d.y, -ray.d.z);
-	                        float t1 = ray.intersectionNormal.dot(minusd);
-	                        vectorPool.dispose(minusd);
-	                        float t2 = (float) Math.sqrt(1 - n1n2*n1n2 * (1 - t1*t1));
-	                        if (t1 > 0) {
-	                            transmitted.d.x = n1n2*ray.d.x + (n1n2*t1 - t2)*ray.intersectionNormal.x;
-	                            transmitted.d.y = n1n2*ray.d.y + (n1n2*t1 - t2)*ray.intersectionNormal.y;
-	                            transmitted.d.z = n1n2*ray.d.z + (n1n2*t1 - t2)*ray.intersectionNormal.z;
+	                        float t1 = - ray.intersectionNormal.dot(ray.d);
+	                        float radicand = 1 - n1n2*n1n2 * (1 - t1*t1);
+	                        if (radicand < EPSILON) {
+	                            // total internal reflection
+	                            getReflectedRay(ray, transmitted, m1);
+	                            ray.color[0] = transmitted.color[0];
+	                            ray.color[1] = transmitted.color[1];
+	                            ray.color[2] = transmitted.color[2];
+	                            pool.dispose(transmitted);
+	                            pool.dispose(reflected);
+	                            return;
 	                        } else {
-	                            transmitted.d.x = n1n2*ray.d.x - (n1n2*t1 - t2)*ray.intersectionNormal.x;
-	                            transmitted.d.y = n1n2*ray.d.y - (n1n2*t1 - t2)*ray.intersectionNormal.y;
-	                            transmitted.d.z = n1n2*ray.d.z - (n1n2*t1 - t2)*ray.intersectionNormal.z;
+    	                        float t2 = (float) Math.sqrt(radicand);
+    	                        if (t1 > 0) {
+    	                            transmitted.d.x = n1n2*ray.d.x + (n1n2*t1 - t2)*ray.intersectionNormal.x;
+    	                            transmitted.d.y = n1n2*ray.d.y + (n1n2*t1 - t2)*ray.intersectionNormal.y;
+    	                            transmitted.d.z = n1n2*ray.d.z + (n1n2*t1 - t2)*ray.intersectionNormal.z;
+    	                        } else {
+    	                            transmitted.d.x = n1n2*ray.d.x - (n1n2*t1 - t2)*ray.intersectionNormal.x;
+    	                            transmitted.d.y = n1n2*ray.d.y - (n1n2*t1 - t2)*ray.intersectionNormal.y;
+    	                            transmitted.d.z = n1n2*ray.d.z - (n1n2*t1 - t2)*ray.intersectionNormal.z;
+    	                        }
+    	                        transmitted.o.x = ray.intersection.x + transmitted.d.x * RAY_OFFSET;
+    	                        transmitted.o.y = ray.intersection.y + transmitted.d.y * RAY_OFFSET;
+    	                        transmitted.o.z = ray.intersection.z + transmitted.d.z * RAY_OFFSET;
 	                        }
-	                        transmitted.o.x = ray.intersection.x + transmitted.d.x * RAY_OFFSET;
-	                        transmitted.o.y = ray.intersection.y + transmitted.d.y * RAY_OFFSET;
-	                        transmitted.o.z = ray.intersection.z + transmitted.d.z * RAY_OFFSET;
 	                    }
 	                    
 	                    pathTrace(transmitted, pool, vectorPool, random);
