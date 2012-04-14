@@ -567,7 +567,7 @@ public class Octree {
 	    case LILYPAD:
 	        if (ray.d.y != 0) {
 	            
-	            t1 =  - (ray.intersection.y - y) / ray.d.y;
+	            t1 =  (y - ray.intersection.y) / ray.d.y;
 	            if (t1 >= 0) {
     	            
     	            u = (ray.intersection.x - x) + ray.d.x * t1;
@@ -591,10 +591,30 @@ public class Octree {
 	        
 	    case FENCE:
 	        
-	        if (ray.d.x != 0) {
-                t1 =  - (ray.intersection.x - x - .4f) / ray.d.x;
-                t2 =  - (ray.intersection.x - x - .6f) / ray.d.x;
+	        if (ray.d.y != 0) {
+                t1 =  (y + 1-EPSILON - ray.intersection.y) / ray.d.y;
                 if (t1 > EPSILON) {
+                    u = (ray.intersection.x - x) + ray.d.x * t1;
+                    v = (ray.intersection.z - z) + ray.d.z * t1;
+                    
+                    if (u >= .4f && u <= .6f && v >= .4f && v <= .6f) {
+                        int rgb = Block.WOODENPLANKS.getColor(u, 1-v);
+                        if ((rgb >>> 24) / 255.f > 0) {
+                            Color.getRGBAComponents(rgb, ray.color);
+                            ray.intersectionNormal.x = 0;
+                            ray.intersectionNormal.y = 1;
+                            ray.intersectionNormal.z = 0;
+                            miss = false;
+                            tNear = t1;
+                        }
+                    }
+                }
+            }
+	        
+	        if (ray.d.x != 0) {
+                t1 =  (x + .4f - ray.intersection.x) / ray.d.x;
+                t2 =  (x + .6f - ray.intersection.x) / ray.d.x;
+                if (t1 > EPSILON && t1 < tNear) {
                     u = (ray.intersection.z - z) + ray.d.z * t1;
                     v = (ray.intersection.y - y) + ray.d.y * t1;
                     
@@ -629,8 +649,8 @@ public class Octree {
             }
 	        
 	        if (ray.d.z != 0) {
-                t1 =  - (ray.intersection.z - z - .4f) / ray.d.z;
-                t2 =  - (ray.intersection.z - z - .6f) / ray.d.z;
+	            t1 =  (z + .4f - ray.intersection.z) / ray.d.z;
+                t2 =  (z + .6f - ray.intersection.z) / ray.d.z;
                 if (t1 > EPSILON && t1 < tNear) {
                     u = (ray.intersection.x - x) + ray.d.x * t1;
                     v = (ray.intersection.y - y) + ray.d.y * t1;
@@ -695,7 +715,7 @@ public class Octree {
             }
             
             if (ray.d.z != 0) {
-                t1 =  - (ray.intersection.z - z - .5f) / ray.d.z;
+                t1 =  (z + .5f - ray.intersection.z) / ray.d.z;
                 if (t1 > EPSILON && t1 < tNear) {
                     u = (ray.intersection.x - x) + ray.d.x * t1;
                     v = (ray.intersection.y - y) + ray.d.y * t1;
