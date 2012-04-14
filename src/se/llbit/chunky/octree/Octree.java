@@ -690,15 +690,7 @@ public class Octree {
             float[] objectColor = new float[4];
             getIntersectionColor(ray, objectColor);
             
-            if (objectColor[3] <= EPSILON)
-                continue;
-            
-            if (ray.currentMaterial == Block.WATER.id)
-            	objectColor[3] = 0.3f;
-            
             Ray reflected = pool.get();
-            
-            float pDiffuse = objectColor[3];
             
             float pSpecular = 0.3f;
             
@@ -720,6 +712,15 @@ public class Octree {
                 }
                 
             } else {
+                
+                if (objectColor[3] <= EPSILON)
+                    continue;
+                
+                float pDiffuse = objectColor[3];
+                
+                if (ray.currentMaterial == Block.WATER.id)
+                    pDiffuse = 0.3f;
+                
                 if (random.nextFloat() <= pDiffuse+EPSILON) {
                 	
                 	getDiffuseReflectedRay(ray, reflected, random, m1);
@@ -748,7 +749,7 @@ public class Octree {
             	
 	            	Ray transmitted = pool.get(ray);
 	            	
-	            	float weight = (1 - objectColor[3]);
+	            	float weight = (1 - pDiffuse);
 	                if (transmitted.rayDepth > 0 && weight > EPSILON) {
 	                    
 	                    // water refraction
