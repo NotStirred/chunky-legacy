@@ -165,7 +165,7 @@ public class Chunky extends Canvas {
             Map<Integer, Block> textureMap = new HashMap<Integer, Block>();
             textureMap.put(0x01, Block.STONE);
             textureMap.put(0x04, Block.WOODENPLANKS);
-            textureMap.put(0x05, Block.STONESLAB);
+            textureMap.put(0x06, Block.STONESLAB);
             textureMap.put(0x07, Block.BRICKS);
             textureMap.put(0x08, Block.TNT);
             textureMap.put(0x0B, Block.COBWEB);
