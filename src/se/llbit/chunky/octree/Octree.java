@@ -395,7 +395,7 @@ public class Octree {
         ray.d.set(d);
         ray.o.set(o);
         ray.intersection.set(o);
-        ray.rayDepth = 10;
+        ray.rayDepth = 7;
         ray.color[0] = ray.color[1] = ray.color[2] = 0;
         
         pathTrace(ray, pool, vectorPool, random);
@@ -488,9 +488,6 @@ public class Octree {
                 
                 float pDiffuse = ray.color[3];
                 
-                if ((ray.currentMaterial & 0xFF) == Block.WATER.id)
-                    pDiffuse = 0.3f;
-                
                 if (random.nextFloat() <= pDiffuse+EPSILON) {
                 	
                 	getDiffuseReflectedRay(ray, reflected, random);
@@ -558,9 +555,9 @@ public class Octree {
                         transmitted.intersection.set(transmitted.o);
 	                    
 	                    pathTrace(transmitted, pool, vectorPool, random);
-	                    ray.color[0] = ray.color[0] * transmitted.color[0];
-	                    ray.color[1] = ray.color[1] * transmitted.color[1];
-	                    ray.color[2] = ray.color[2] * transmitted.color[2];
+	                    ray.color[0] = transmitted.color[0];
+	                    ray.color[1] = transmitted.color[1];
+	                    ray.color[2] = transmitted.color[2];
 	                    ray.attenuation *= transmitted.attenuation;
 	                }
 	                pool.dispose(transmitted);
