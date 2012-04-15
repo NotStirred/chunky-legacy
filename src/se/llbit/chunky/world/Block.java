@@ -287,7 +287,7 @@ public enum Block {
 	public final float refractionIndex;
 	private final String name;
 	private final boolean solid;
-	private final BufferedImage texture;
+	private BufferedImage texture;
 	private final int avgColor;
 	private final BufferedImage topTexture;
 	private final int avgTopColor;
@@ -387,4 +387,8 @@ public enum Block {
     }
     
     public static final Block[] values = values();
+
+    public void setTexture(BufferedImage newTexture) {
+        texture = newTexture;
+    }
 }

@@ -33,12 +33,17 @@ import java.awt.event.MouseMotionListener;
 import java.awt.event.MouseWheelEvent;
 import java.awt.event.MouseWheelListener;
 import java.awt.image.BufferStrategy;
+import java.awt.image.BufferedImage;
 import java.io.File;
+import java.io.IOException;
 import java.net.URL;
 import java.util.ArrayList;
 import java.util.Collection;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
+import javax.imageio.ImageIO;
 import javax.swing.GroupLayout;
 import javax.swing.JFrame;
 import javax.swing.JOptionPane;
@@ -54,6 +59,7 @@ import se.llbit.chunky.world.DeleteChunksJob;
 import se.llbit.chunky.world.NullWorld;
 import se.llbit.chunky.world.World;
 import se.llbit.chunky.world.WorldRenderer;
+import se.llbit.resources.ImageLoader;
 
 /**
  * This class is a bit messy and should be split into a monitor/viewer/controller.
@@ -135,11 +141,16 @@ public class Chunky extends Canvas {
 		requestFocus();
 		
 		boolean selectedWorld = false;
-		if (args.length > 0) {
-		    File worldDir = new File(args[0]);
-		    if (worldDir.exists() && worldDir.isDirectory()) {
-		        loadWorld(new World(worldDir));
-		        selectedWorld = true;
+		for (int i = 0; i < args.length; ++i) {
+		    if (args[i].equals("-texture") && args.length > i+1) {
+		        i += 1;
+		        loadTexturePack(args[i]);
+		    } else if (!selectedWorld) {
+		        File worldDir = new File(args[i]);
+	            if (worldDir.exists() && worldDir.isDirectory()) {
+	                loadWorld(new World(worldDir));
+	                selectedWorld = true;
+	            }		        
 		    }
 		}
 		
@@ -147,7 +158,61 @@ public class Chunky extends Canvas {
 		    new WorldSelector(this);
 	}
 	
-	/**
+	private void loadTexturePack(String textureFileName) {
+	    try {
+            BufferedImage texture = ImageIO.read(new File(textureFileName));
+            
+            Map<Integer, Block> textureMap = new HashMap<Integer, Block>();
+            textureMap.put(0x01, Block.STONE);
+            textureMap.put(0x04, Block.WOODENPLANKS);
+            textureMap.put(0x05, Block.STONESLAB);
+            textureMap.put(0x07, Block.BRICKS);
+            textureMap.put(0x08, Block.TNT);
+            textureMap.put(0x0B, Block.COBWEB);
+            textureMap.put(0x0C, Block.REDROSE);
+            textureMap.put(0x0D, Block.YELLOWFLOWER);
+            textureMap.put(0x0E, Block.PORTAL);
+            textureMap.put(0x0F, Block.SAPLING);
+            textureMap.put(0x10, Block.COBBLESTONE);
+            textureMap.put(0x11, Block.BEDROCK);
+            textureMap.put(0x12, Block.SAND);
+            textureMap.put(0x13, Block.GRAVEL);
+            textureMap.put(0x14, Block.WOOD);
+            textureMap.put(0x16, Block.IRONBLOCK);
+            textureMap.put(0x17, Block.GOLDBLOCK);
+            textureMap.put(0x18, Block.DIAMONDBLOCK);
+            textureMap.put(0x1C, Block.REDMUSHROOM);
+            textureMap.put(0x1D, Block.BROWNMUSHROOM);
+            textureMap.put(0x20, Block.GOLDORE);
+            textureMap.put(0x21, Block.IRONORE);
+            textureMap.put(0x22, Block.COALORE);
+            textureMap.put(0x23, Block.BOOKSHELF);
+            textureMap.put(0x24, Block.MOSSSTONE);
+            textureMap.put(0x25, Block.OBSIDIAN);
+            textureMap.put(0x31, Block.GLASS);
+            
+            int texW = texture.getWidth() / 16;
+            
+            for (Map.Entry<Integer, Block> entry : textureMap.entrySet()) {
+                int texindex = entry.getKey();
+                BufferedImage wp = new BufferedImage(texW, texW, BufferedImage.TYPE_4BYTE_ABGR);
+                int xo = texW * (texindex & 0xF);
+                int yo = texW * (texindex >>> 4);
+                for (int y = 0; y < texW; ++y) {
+                    for (int x = 0; x < texW; ++x) {
+                        int rgb = texture.getRGB(x + xo, y + yo);
+                        wp.setRGB(x, y, rgb);
+                    }
+                }
+                entry.getValue().setTexture(wp);
+            }
+        } catch (IOException e) {
+            // TODO Auto-generated catch block
+            e.printStackTrace();
+        }
+    }
+
+    /**
 	 * Set up the main application frame.
 	 */
 	private void setupFrame() {
