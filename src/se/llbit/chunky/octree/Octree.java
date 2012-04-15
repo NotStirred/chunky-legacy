@@ -534,11 +534,13 @@ public class Octree {
     	                            transmitted.d.y = n1n2*ray.d.y - (n1n2*t1 - t2)*ray.intersectionNormal.y;
     	                            transmitted.d.z = n1n2*ray.d.z - (n1n2*t1 - t2)*ray.intersectionNormal.z;
     	                        }
-    	                        transmitted.o.x = transmitted.intersection.x + transmitted.d.x * RAY_OFFSET;
-    	                        transmitted.o.y = transmitted.intersection.y + transmitted.d.y * RAY_OFFSET;
-    	                        transmitted.o.z = transmitted.intersection.z + transmitted.d.z * RAY_OFFSET;
 	                        }
 	                    }
+	                    
+	                    transmitted.o.x = transmitted.intersection.x + transmitted.d.x * RAY_OFFSET;
+                        transmitted.o.y = transmitted.intersection.y + transmitted.d.y * RAY_OFFSET;
+                        transmitted.o.z = transmitted.intersection.z + transmitted.d.z * RAY_OFFSET;
+                        transmitted.intersection.set(transmitted.o);
 	                    
 	                    pathTrace(transmitted, pool, vectorPool, random);
 	                    ray.color[0] = weight * transmitted.color[0];
@@ -601,8 +603,8 @@ public class Octree {
 	        
 	        if (ray.d.y != 0) {
 	            t1 = (y - ray.intersection.y) / ray.d.y;
-                t2 =  (y + 1-EPSILON - ray.intersection.y) / ray.d.y;
-                if (t1 > EPSILON) {
+                t2 =  (y + 1 - ray.intersection.y) / ray.d.y;
+                if (t1 >= 0) {
                     u = (ray.intersection.x - x) + ray.d.x * t1;
                     v = (ray.intersection.z - z) + ray.d.z * t1;
                     
@@ -618,7 +620,7 @@ public class Octree {
                         }
                     }
                 }
-                if (t2 > EPSILON && t2 < tNear) {
+                if (t2 >= 0 && t2 < tNear) {
                     u = (ray.intersection.x - x) + ray.d.x * t2;
                     v = (ray.intersection.z - z) + ray.d.z * t2;
                     
@@ -639,7 +641,7 @@ public class Octree {
 	        if (ray.d.x != 0) {
                 t1 =  (x + .4f - ray.intersection.x) / ray.d.x;
                 t2 =  (x + .6f - ray.intersection.x) / ray.d.x;
-                if (t1 > EPSILON && t1 < tNear) {
+                if (t1 >= 0 && t1 < tNear) {
                     u = (ray.intersection.z - z) + ray.d.z * t1;
                     v = (ray.intersection.y - y) + ray.d.y * t1;
                     
@@ -655,7 +657,7 @@ public class Octree {
                         }
                     }
                 }
-                if (t2 > EPSILON && t2 < tNear) {
+                if (t2 >= 0 && t2 < tNear) {
                     u = (ray.intersection.z - z) + ray.d.z * t2;
                     v = (ray.intersection.y - y) + ray.d.y * t2;
                     
@@ -676,7 +678,7 @@ public class Octree {
 	        if (ray.d.z != 0) {
 	            t1 =  (z + .4f - ray.intersection.z) / ray.d.z;
                 t2 =  (z + .6f - ray.intersection.z) / ray.d.z;
-                if (t1 > EPSILON && t1 < tNear) {
+                if (t1 >= 0 && t1 < tNear) {
                     u = (ray.intersection.x - x) + ray.d.x * t1;
                     v = (ray.intersection.y - y) + ray.d.y * t1;
                     
@@ -692,7 +694,7 @@ public class Octree {
                         }
                     }
                 }
-                if (t2 > EPSILON && t2 < tNear) {
+                if (t2 >= 0 && t2 < tNear) {
                     u = (ray.intersection.x - x) + ray.d.x * t2;
                     v = (ray.intersection.y - y) + ray.d.y * t2;
                     
@@ -721,9 +723,9 @@ public class Octree {
 	            texture = Block.STONE;
 	        
 	        if (ray.d.z != 0) {
-                t1 = (z + EPSILON - ray.intersection.z) / ray.d.z;
-                t2 =  (z + 1-EPSILON - ray.intersection.z) / ray.d.z;
-                if (t1 > EPSILON) {
+                t1 = (z - ray.intersection.z) / ray.d.z;
+                t2 =  (z + 1 - ray.intersection.z) / ray.d.z;
+                if (t1 >= 0) {
                     u = (ray.intersection.x - x) + ray.d.x * t1;
                     v = (ray.intersection.y - y) + ray.d.y * t1;
                     
@@ -740,7 +742,7 @@ public class Octree {
                         }
                     }
                 }
-                if (t2 > EPSILON && t2 < tNear) {
+                if (t2 >= 0 && t2 < tNear) {
                     u = (ray.intersection.x - x) + ray.d.x * t2;
                     v = (ray.intersection.y - y) + ray.d.y * t2;
                     
@@ -760,11 +762,11 @@ public class Octree {
             }
 	        
 	        if (ray.d.y != 0) {
-                t1 = (y + 1-EPSILON - ray.intersection.y) / ray.d.y;
+                t1 = (y + 1 - ray.intersection.y) / ray.d.y;
                 t2 = (y + .66f - ray.intersection.y) / ray.d.y;
                 t3 = (y + .33f - ray.intersection.y) / ray.d.y;
-                t4 = (y + EPSILON - ray.intersection.y) / ray.d.y;
-                if (t1 > EPSILON && t1 < tNear) {
+                t4 = (y - ray.intersection.y) / ray.d.y;
+                if (t1 >= 0 && t1 < tNear) {
                     u = (ray.intersection.x - x) + ray.d.x * t1;
                     v = (ray.intersection.z - z) + ray.d.z * t1;
                     
@@ -780,7 +782,7 @@ public class Octree {
                         }
                     }
                 }
-                if (t2 > EPSILON && t2 < tNear) {
+                if (t2 >= 0 && t2 < tNear) {
                     u = (ray.intersection.x - x) + ray.d.x * t2;
                     v = (ray.intersection.z - z) + ray.d.z * t2;
                     
@@ -796,7 +798,7 @@ public class Octree {
                         }
                     }
                 }
-                if (t3 > EPSILON && t3 < tNear) {
+                if (t3 >= 0 && t3 < tNear) {
                     u = (ray.intersection.x - x) + ray.d.x * t3;
                     v = (ray.intersection.z - z) + ray.d.z * t3;
                     
@@ -812,7 +814,7 @@ public class Octree {
                         }
                     }
                 }
-                if (t4 > EPSILON && t4 < tNear) {
+                if (t4 >= 0 && t4 < tNear) {
                     u = (ray.intersection.x - x) + ray.d.x * t4;
                     v = (ray.intersection.z - z) + ray.d.z * t4;
                     
@@ -831,11 +833,11 @@ public class Octree {
             }
 	        
 	        if (ray.d.x != 0) {
-                t1 = (x + 1-EPSILON - ray.intersection.x) / ray.d.x;
+                t1 = (x + 1 - ray.intersection.x) / ray.d.x;
                 t2 = (x + .66f - ray.intersection.x) / ray.d.x;
                 t3 = (x + .33f - ray.intersection.x) / ray.d.x;
-                t4 = (x + EPSILON - ray.intersection.x) / ray.d.x;
-                if (t1 > EPSILON && t1 < tNear) {
+                t4 = (x - ray.intersection.x) / ray.d.x;
+                if (t1 >= 0 && t1 < tNear) {
                     u = (ray.intersection.y - y) + ray.d.y * t1;
                     v = (ray.intersection.z - z) + ray.d.z * t1;
                     
@@ -851,7 +853,7 @@ public class Octree {
                         }
                     }
                 }
-                if (t2 > EPSILON && t2 < tNear) {
+                if (t2 >= 0 && t2 < tNear) {
                     u = (ray.intersection.y - y) + ray.d.y * t2;
                     v = (ray.intersection.z - z) + ray.d.z * t2;
                     
@@ -867,7 +869,7 @@ public class Octree {
                         }
                     }
                 }
-                if (t3 > EPSILON && t3 < tNear) {
+                if (t3 >= 0 && t3 < tNear) {
                     u = (ray.intersection.y - y) + ray.d.y * t3;
                     v = (ray.intersection.z - z) + ray.d.z * t3;
                     
@@ -883,7 +885,7 @@ public class Octree {
                         }
                     }
                 }
-                if (t4 > EPSILON && t4 < tNear) {
+                if (t4 >= 0 && t4 < tNear) {
                     u = (ray.intersection.y - y) + ray.d.y * t4;
                     v = (ray.intersection.z - z) + ray.d.z * t4;
                     
@@ -916,7 +918,7 @@ public class Octree {
 	        
             if (ray.d.x != 0) {
                 t1 =  (x + .5f - ray.intersection.x) / ray.d.x;
-                if (t1 > EPSILON) {
+                if (t1 >= 0) {
                     u = (ray.intersection.z - z) + ray.d.z * t1;
                     v = (ray.intersection.y - y) + ray.d.y * t1;
                     
@@ -936,7 +938,7 @@ public class Octree {
             
             if (ray.d.z != 0) {
                 t1 =  (z + .5f - ray.intersection.z) / ray.d.z;
-                if (t1 > EPSILON && t1 < tNear) {
+                if (t1 >= 0 && t1 < tNear) {
                     u = (ray.intersection.x - x) + ray.d.x * t1;
                     v = (ray.intersection.y - y) + ray.d.y * t1;
                     
@@ -957,8 +959,7 @@ public class Octree {
             break;
             
 	    default:
-	        getIntersectionColor(ray);
-	        return true;
+	        throw new Error("internal intersection not implemented for "+texture.name());
 	    }
 	    
 	    if (!miss) {
@@ -1101,6 +1102,7 @@ public class Octree {
             }
             
             reflected.o.scaleAdd(RAY_OFFSET, rd, ray.intersection);
+            reflected.intersection.set(reflected.o);
             reflected.prevMaterial = ray.prevMaterial;
             reflected.currentMaterial = ray.prevMaterial;
         }
@@ -1113,6 +1115,7 @@ public class Octree {
 			        - 2 * ray.d.dot(ray.intersectionNormal),
 			        ray.intersectionNormal, ray.d);
 			reflected.o.scaleAdd(RAY_OFFSET, reflected.d, ray.intersection);
+			reflected.intersection.set(reflected.o);
 			reflected.prevMaterial = ray.prevMaterial;
 			reflected.currentMaterial = ray.prevMaterial;
 		}
