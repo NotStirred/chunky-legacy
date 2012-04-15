@@ -189,7 +189,35 @@ public class Chunky extends Canvas {
             textureMap.put(0x23, Block.BOOKSHELF);
             textureMap.put(0x24, Block.MOSSSTONE);
             textureMap.put(0x25, Block.OBSIDIAN);
+            textureMap.put(0x2B, Block.WORKBENCH);
+            textureMap.put(0x2C, Block.FURNACEUNLIT);
+            textureMap.put(0x30, Block.SPONGE);
             textureMap.put(0x31, Block.GLASS);
+            textureMap.put(0x32, Block.DIAMONDORE);
+            textureMap.put(0x33, Block.REDSTONEORE);
+            textureMap.put(0x36, Block.STONEBRICKS);
+            textureMap.put(0x37, Block.DEADBUSH);
+            textureMap.put(0x3D, Block.FURNACELIT);
+            textureMap.put(0x40, Block.WOOL);
+            textureMap.put(0x41, Block.MONSTERSPAWNER);
+            textureMap.put(0x42, Block.SNOW);
+            textureMap.put(0x42, Block.SNOWBLOCK);
+            textureMap.put(0x43, Block.ICE);
+            textureMap.put(0x46, Block.CACTUS);
+            textureMap.put(0x48, Block.CLAY);
+            textureMap.put(0x49, Block.SUGARCANE);
+            textureMap.put(0x4B, Block.JUKEBOX);
+            textureMap.put(0x4E, Block.MYCELIUM);
+            textureMap.put(0x50, Block.TORCH);
+            textureMap.put(0x53, Block.LADDER);
+            textureMap.put(0x54, Block.TRAPDOOR);
+            textureMap.put(0x55, Block.IRONBARS);
+            textureMap.put(0x56, Block.SOIL);
+            textureMap.put(0x63, Block.REDSTONETORCHON);
+            textureMap.put(0x67, Block.NETHERRACK);
+            textureMap.put(0x68, Block.SOULSAND);
+            textureMap.put(0x69, Block.GLOWSTONE);
+            textureMap.put(0x73, Block.REDSTONETORCHOFF);
             
             int texW = texture.getWidth() / 16;
             

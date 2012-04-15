@@ -12,6 +12,7 @@ public class Ray {
 	
 	public float[] color = new float[4];
 	
+	public int prevMaterial;
 	public int currentMaterial;
 	
 	public int rayDepth;
@@ -25,6 +26,7 @@ public class Ray {
 	 * set default values
 	 */
 	public void setDefault() {
+	    prevMaterial = 0;
         currentMaterial = -1;
         rayDepth = 4;
         attenuation = 1;
@@ -35,6 +37,7 @@ public class Ray {
     }
 	
 	public void set(Ray other) {
+	    prevMaterial = other.prevMaterial;
 	    currentMaterial = other.currentMaterial;
         rayDepth = other.rayDepth-1;
         attenuation = other.attenuation;

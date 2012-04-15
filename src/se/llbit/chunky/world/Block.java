@@ -87,8 +87,8 @@ public enum Block {
 	WORKBENCH		(0x3A, "Workbench", "workbench", true),
 	CROPS			(0x3B, "Crops", "wheat", false),
 	SOIL			(0x3C, "Soil", "soil", true),
-	FURNACE			(0x3D, "Furnace", "furnace", true),
-	BURNINGFURNACE	(0x3E, "Burning Furnace", "furnace-lit", true),
+	FURNACEUNLIT    (0x3D, "Furnace", "furnace", true),
+	FURNACELIT      (0x3E, "Burning Furnace", "furnace-lit", true),
 	SIGNPOST		(0x3F, "Sign Post", "sign-post", false),
 	WOODENDOOR		(0x40, "Wooden Door", "wooden-door", false),
 	LADDER			(0x41, "Ladder", "ladder", false),
@@ -288,7 +288,7 @@ public enum Block {
 	private final String name;
 	private final boolean solid;
 	private BufferedImage texture;
-	private final int avgColor;
+	private int avgColor;
 	private final BufferedImage topTexture;
 	private final int avgTopColor;
 
@@ -310,11 +310,9 @@ public enum Block {
 		this.solid = solid;
 		this.refractionIndex = refractionIndex;
 		
-		this.texture = ImageLoader.get("tiles/"+textureName+".png");
+		setTexture(ImageLoader.get("tiles/"+textureName+".png"));
 		this.topTexture = ImageLoader.get("tiles/"+topTextureName+".png");
 		
-        this.avgColor = ImageTools.calcAvgColor(texture);
-
         this.avgTopColor = ImageTools.calcAvgColor(texture);
 	}
 
@@ -390,5 +388,6 @@ public enum Block {
 
     public void setTexture(BufferedImage newTexture) {
         texture = newTexture;
+        this.avgColor = ImageTools.calcAvgColor(texture);
     }
 }

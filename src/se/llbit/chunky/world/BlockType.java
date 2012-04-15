@@ -109,8 +109,8 @@ public abstract class BlockType {
 			set.add(Block.DIAMONDBLOCK.id);
 			set.add(Block.WORKBENCH.id);
 			set.add(Block.SOIL.id);
-			set.add(Block.FURNACE.id);
-			set.add(Block.BURNINGFURNACE.id);
+			set.add(Block.FURNACEUNLIT.id);
+			set.add(Block.FURNACELIT.id);
 			set.add(Block.STONESTAIRS.id);
 			set.add(Block.REDSTONEORE.id);
 			set.add(Block.GLOWINGREDSTONEORE.id);
@@ -162,8 +162,8 @@ public abstract class BlockType {
 			set.add(Block.DIAMONDBLOCK.id);
 			set.add(Block.WORKBENCH.id);
 			set.add(Block.SOIL.id);
-			set.add(Block.FURNACE.id);
-			set.add(Block.BURNINGFURNACE.id);
+			set.add(Block.FURNACEUNLIT.id);
+			set.add(Block.FURNACELIT.id);
 			set.add(Block.STONESTAIRS.id);
 			set.add(Block.REDSTONEORE.id);
 			set.add(Block.GLOWINGREDSTONEORE.id);
@@ -233,6 +233,10 @@ public abstract class BlockType {
             set.add(Block.TALLGRASS.id);
             set.add(Block.REDSTONETORCHOFF.id);
             set.add(Block.REDSTONETORCHON.id);
+            set.add(Block.REDMUSHROOM.id);
+            set.add(Block.BROWNMUSHROOM.id);
+            set.add(Block.SAPLING.id);
+            set.add(Block.DEADBUSH.id);
         }
         @Override
         public boolean contains(int id) {
