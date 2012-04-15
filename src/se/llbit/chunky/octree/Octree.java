@@ -464,7 +464,14 @@ public class Octree {
             
             Ray reflected = pool.get();
             
-            float pSpecular = 0.4f;
+            float pSpecular = 0;
+            
+            if (BlockType.shiny.contains(ray.currentMaterial & 0xFF))
+                pSpecular = 0.4f;
+            
+            float pDiffuse = ray.color[3];
+            
+            float weight;
             
             if (BlockType.shiny.contains(ray.currentMaterial & 0xFF) &&
                     random.nextFloat() < pSpecular) {
@@ -474,21 +481,19 @@ public class Octree {
                 //float cos_omega = rd.dot(ray.intersectionNormal);
                 //float weight = reflectance * cos_omega * cos_omega;
                 float cos_omega = reflected.d.dot(ray.intersectionNormal);
-                float weight = cos_omega * cos_omega;
+                weight = pSpecular * cos_omega * cos_omega;
     
                 if (reflected.rayDepth > 0 && weight > EPSILON) {
                     pathTrace(reflected, pool, vectorPool, random);
                     ray.color[0] = weight * reflected.color[0];
                     ray.color[1] = weight * reflected.color[1];
                     ray.color[2] = weight * reflected.color[2];
-                    ray.attenuation *= reflected.attenuation;
+                    ray.attenuation = weight * reflected.attenuation;
                 }
                 
             } else {
                 
-                float pDiffuse = ray.color[3];
-                
-                if (random.nextFloat() <= pDiffuse+EPSILON) {
+                if (random.nextFloat() < pDiffuse) {
                 	
                 	getDiffuseReflectedRay(ray, reflected, random);
     	        	
@@ -500,7 +505,7 @@ public class Octree {
     	            } else {
                 	
     	            	float cos_omega = reflected.d.dot(ray.intersectionNormal);
-    		            float weight = cos_omega * cos_omega;
+    		            weight = (1-pSpecular) * pDiffuse * cos_omega * cos_omega;
     		            
     		            if (reflected.rayDepth > 0 && weight > EPSILON) {
     		            	pathTrace(reflected, pool, vectorPool, random);
@@ -517,6 +522,8 @@ public class Octree {
 	            	
 	                if (transmitted.rayDepth > 0) {
 	                    
+	                    weight = (1-pSpecular) * (1-pDiffuse);
+	                    
 	                    float n1 = getPrevBlock(ray).refractionIndex;
 	                    float n2 = getCurrentBlock(ray).refractionIndex;
 	                    if (n1 != n2) {
@@ -528,9 +535,9 @@ public class Octree {
 	                            // total internal reflection
 	                            getReflectedRay(ray, transmitted);
 	                            pathTrace(transmitted, pool, vectorPool, random);
-	                            ray.color[0] = transmitted.color[0];
-	                            ray.color[1] = transmitted.color[1];
-	                            ray.color[2] = transmitted.color[2];
+	                            ray.color[0] = weight * transmitted.color[0];
+	                            ray.color[1] = weight * transmitted.color[1];
+	                            ray.color[2] = weight * transmitted.color[2];
 	                            ray.attenuation *= transmitted.attenuation;
 	                            pool.dispose(transmitted);
 	                            pool.dispose(reflected);
@@ -555,10 +562,10 @@ public class Octree {
                         transmitted.intersection.set(transmitted.o);
 	                    
 	                    pathTrace(transmitted, pool, vectorPool, random);
-	                    ray.color[0] = transmitted.color[0];
-	                    ray.color[1] = transmitted.color[1];
-	                    ray.color[2] = transmitted.color[2];
-	                    ray.attenuation *= transmitted.attenuation;
+	                    ray.color[0] = weight * transmitted.color[0];
+	                    ray.color[1] = weight * transmitted.color[1];
+	                    ray.color[2] = weight * transmitted.color[2];
+	                    ray.attenuation = weight * transmitted.attenuation;
 	                }
 	                pool.dispose(transmitted);
             	}
