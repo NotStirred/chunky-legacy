@@ -396,13 +396,16 @@ public class Octree {
         ray.o.set(o);
         ray.intersection.set(o);
         ray.rayDepth = 7;
-        ray.color[0] = ray.color[1] = ray.color[2] = 0;
         
         pathTrace(ray, pool, vectorPool, random);
         
-        color[0] = ray.color[0];
-        color[1] = ray.color[1];
-        color[2] = ray.color[2];
+        if (ray.attenuation > 0) {
+            color[0] = ray.color[0];
+            color[1] = ray.color[1];
+            color[2] = ray.color[2];
+        } else {
+            color[0] = color[1] = color[2] = 0;
+        }
         pool.dispose(ray);
     }
     
@@ -519,6 +522,7 @@ public class Octree {
     			            ray.color[0] = weight * ray.color[0] * reflected.color[0];
     			            ray.color[1] = weight * ray.color[1] * reflected.color[1];
     			            ray.color[2] = weight * ray.color[2] * reflected.color[2];
+    			            ray.attenuation = 1;
     		            }
     	            }
     	                

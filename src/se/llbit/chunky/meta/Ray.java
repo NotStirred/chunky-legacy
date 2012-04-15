@@ -29,7 +29,7 @@ public class Ray {
 	    prevMaterial = 0;
         currentMaterial = -1;
         rayDepth = 4;
-        attenuation = 1;
+        attenuation = 0;
         color[0] = 0;
         color[1] = 0;
         color[2] = 0;
