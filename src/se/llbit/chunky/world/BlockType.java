@@ -237,6 +237,8 @@ public abstract class BlockType {
             set.add(Block.BROWNMUSHROOM.id);
             set.add(Block.SAPLING.id);
             set.add(Block.DEADBUSH.id);
+            set.add(Block.STONESTAIRS.id);
+            set.add(Block.WOODENSTAIRS.id);
         }
         @Override
         public boolean contains(int id) {

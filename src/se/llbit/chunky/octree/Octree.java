@@ -561,7 +561,7 @@ public class Octree {
 
 	private boolean getInternalIntersection(Ray ray) {
 	    boolean miss = true;
-	    float t1 = 0, t2 = 0;
+	    float t1, t2, t3, t4;
 	    float u,v;
 	    float tNear = Float.POSITIVE_INFINITY;
 	    
@@ -569,8 +569,8 @@ public class Octree {
         int y = (int) Math.floor(ray.o.y);
         int z = (int) Math.floor(ray.o.z);
 	    
-        Block block = Block.values[ray.currentMaterial];
-	    switch (block) {
+        Block texture = Block.values[ray.currentMaterial];
+	    switch (texture) {
 	    case LILYPAD:
 	        if (ray.d.y != 0) {
 	            
@@ -581,7 +581,7 @@ public class Octree {
     	            v = (ray.intersection.z - z) + ray.d.z * t1;
     	            
     	            if (u >= 0 && u <= 1 && v >= 0 && v <= 1) {
-    	                int rgb = Block.LILYPAD.getColor(u, v);
+    	                int rgb = texture.getColor(u, v);
     	                if ((rgb >>> 24) / 255.f > 0) {
     	                    Color.getRGBAComponents(rgb, ray.color);
                             ray.intersectionNormal.x = 0;
@@ -597,22 +597,40 @@ public class Octree {
 	        break;
 	        
 	    case FENCE:
+	        texture = Block.WOODENPLANKS;
 	        
 	        if (ray.d.y != 0) {
-                t1 =  (y + 1-EPSILON - ray.intersection.y) / ray.d.y;
+	            t1 = (y - ray.intersection.y) / ray.d.y;
+                t2 =  (y + 1-EPSILON - ray.intersection.y) / ray.d.y;
                 if (t1 > EPSILON) {
                     u = (ray.intersection.x - x) + ray.d.x * t1;
                     v = (ray.intersection.z - z) + ray.d.z * t1;
                     
                     if (u >= .4f && u <= .6f && v >= .4f && v <= .6f) {
-                        int rgb = Block.WOODENPLANKS.getColor(u, 1-v);
+                        int rgb = texture.getColor(u, 1-v);
                         if ((rgb >>> 24) / 255.f > 0) {
                             Color.getRGBAComponents(rgb, ray.color);
                             ray.intersectionNormal.x = 0;
-                            ray.intersectionNormal.y = 1;
+                            ray.intersectionNormal.y = - Math.signum(ray.d.y);
                             ray.intersectionNormal.z = 0;
                             miss = false;
                             tNear = t1;
+                        }
+                    }
+                }
+                if (t2 > EPSILON && t2 < tNear) {
+                    u = (ray.intersection.x - x) + ray.d.x * t2;
+                    v = (ray.intersection.z - z) + ray.d.z * t2;
+                    
+                    if (u >= .4f && u <= .6f && v >= .4f && v <= .6f) {
+                        int rgb = texture.getColor(u, 1-v);
+                        if ((rgb >>> 24) / 255.f > 0) {
+                            Color.getRGBAComponents(rgb, ray.color);
+                            ray.intersectionNormal.x = 0;
+                            ray.intersectionNormal.y = - Math.signum(ray.d.y);
+                            ray.intersectionNormal.z = 0;
+                            miss = false;
+                            tNear = t2;
                         }
                     }
                 }
@@ -626,7 +644,7 @@ public class Octree {
                     v = (ray.intersection.y - y) + ray.d.y * t1;
                     
                     if (u >= .4f && u <= .6f && v > 0 && v <= 1) {
-                        int rgb = Block.WOODENPLANKS.getColor(u, 1-v);
+                        int rgb = texture.getColor(u, 1-v);
                         if ((rgb >>> 24) / 255.f > 0) {
                             Color.getRGBAComponents(rgb, ray.color);
                             ray.intersectionNormal.x = -Math.signum(ray.d.x);
@@ -642,7 +660,7 @@ public class Octree {
                     v = (ray.intersection.y - y) + ray.d.y * t2;
                     
                     if (u >= .4f && u <= .6f && v > 0 && v <= 1) {
-                        int rgb = Block.WOODENPLANKS.getColor(u, 1-v);
+                        int rgb = texture.getColor(u, 1-v);
                         if ((rgb >>> 24) / 255.f > 0) {
                             Color.getRGBAComponents(rgb, ray.color);
                             ray.intersectionNormal.x = -Math.signum(ray.d.x);
@@ -663,7 +681,7 @@ public class Octree {
                     v = (ray.intersection.y - y) + ray.d.y * t1;
                     
                     if (u >= .4f && u <= .6f && v >= 0 && v <= 1) {
-                        int rgb = Block.WOODENPLANKS.getColor(u, 1-v);
+                        int rgb = texture.getColor(u, 1-v);
                         if ((rgb >>> 24) / 255.f > 0) {
                             Color.getRGBAComponents(rgb, ray.color);
                             ray.intersectionNormal.x = 0;
@@ -679,7 +697,7 @@ public class Octree {
                     v = (ray.intersection.y - y) + ray.d.y * t2;
                     
                     if (u >= .4f && u <= .6f && v >= 0 && v <= 1) {
-                        int rgb = Block.WOODENPLANKS.getColor(u, 1-v);
+                        int rgb = texture.getColor(u, 1-v);
                         if ((rgb >>> 24) / 255.f > 0) {
                             Color.getRGBAComponents(rgb, ray.color);
                             ray.intersectionNormal.x = 0;
@@ -692,6 +710,197 @@ public class Octree {
                 }
             }
 
+	        break;
+	        
+	    case WOODENSTAIRS:
+	    case STONESTAIRS:
+	        
+	        if (texture == Block.WOODENSTAIRS)
+	            texture = Block.WOODENPLANKS;
+	        else
+	            texture = Block.STONE;
+	        
+	        if (ray.d.z != 0) {
+                t1 = (z + EPSILON - ray.intersection.z) / ray.d.z;
+                t2 =  (z + 1-EPSILON - ray.intersection.z) / ray.d.z;
+                if (t1 > EPSILON) {
+                    u = (ray.intersection.x - x) + ray.d.x * t1;
+                    v = (ray.intersection.y - y) + ray.d.y * t1;
+                    
+                    if (u >= 0 && v >= 0.f &&
+                            ((u <= .33f && v <= 1.f) || (u <= .66f && v <= .66f) || (u <= 1.f && v <= .33f))) {
+                        int rgb = texture.getColor(u, 1-v);
+                        if ((rgb >>> 24) / 255.f > 0) {
+                            Color.getRGBAComponents(rgb, ray.color);
+                            ray.intersectionNormal.x = 0;
+                            ray.intersectionNormal.y = 0;
+                            ray.intersectionNormal.z = - Math.signum(ray.d.z);
+                            miss = false;
+                            tNear = t1;
+                        }
+                    }
+                }
+                if (t2 > EPSILON && t2 < tNear) {
+                    u = (ray.intersection.x - x) + ray.d.x * t2;
+                    v = (ray.intersection.y - y) + ray.d.y * t2;
+                    
+                    if (u >= 0 && v >= 0.f &&
+                            ((u <= .33f && v <= 1.f) || (u <= .66f && v <= .66f) || (u <= 1.f && v <= .33f))) {
+                        int rgb = texture.getColor(u, 1-v);
+                        if ((rgb >>> 24) / 255.f > 0) {
+                            Color.getRGBAComponents(rgb, ray.color);
+                            ray.intersectionNormal.x = 0;
+                            ray.intersectionNormal.y = 0;
+                            ray.intersectionNormal.z = - Math.signum(ray.d.z);
+                            miss = false;
+                            tNear = t2;
+                        }
+                    }
+                }
+            }
+	        
+	        if (ray.d.y != 0) {
+                t1 = (y + 1-EPSILON - ray.intersection.y) / ray.d.y;
+                t2 = (y + .66f - ray.intersection.y) / ray.d.y;
+                t3 = (y + .33f - ray.intersection.y) / ray.d.y;
+                t4 = (y + EPSILON - ray.intersection.y) / ray.d.y;
+                if (t1 > EPSILON && t1 < tNear) {
+                    u = (ray.intersection.x - x) + ray.d.x * t1;
+                    v = (ray.intersection.z - z) + ray.d.z * t1;
+                    
+                    if (u >= 0 && u <= .33f && v >= 0 && v <= 1) {
+                        int rgb = texture.getColor(u, 1-v);
+                        if ((rgb >>> 24) / 255.f > 0) {
+                            Color.getRGBAComponents(rgb, ray.color);
+                            ray.intersectionNormal.x = 0;
+                            ray.intersectionNormal.y = - Math.signum(ray.d.y);
+                            ray.intersectionNormal.z = 0;
+                            miss = false;
+                            tNear = t1;
+                        }
+                    }
+                }
+                if (t2 > EPSILON && t2 < tNear) {
+                    u = (ray.intersection.x - x) + ray.d.x * t2;
+                    v = (ray.intersection.z - z) + ray.d.z * t2;
+                    
+                    if (u >= .33f && u <= .66f && v >= 0 && v <= 1) {
+                        int rgb = texture.getColor(u, 1-v);
+                        if ((rgb >>> 24) / 255.f > 0) {
+                            Color.getRGBAComponents(rgb, ray.color);
+                            ray.intersectionNormal.x = 0;
+                            ray.intersectionNormal.y = - Math.signum(ray.d.y);
+                            ray.intersectionNormal.z = 0;
+                            miss = false;
+                            tNear = t2;
+                        }
+                    }
+                }
+                if (t3 > EPSILON && t3 < tNear) {
+                    u = (ray.intersection.x - x) + ray.d.x * t3;
+                    v = (ray.intersection.z - z) + ray.d.z * t3;
+                    
+                    if (u >= .66f && u <= 1 && v >= 0 && v <= 1) {
+                        int rgb = texture.getColor(u, 1-v);
+                        if ((rgb >>> 24) / 255.f > 0) {
+                            Color.getRGBAComponents(rgb, ray.color);
+                            ray.intersectionNormal.x = 0;
+                            ray.intersectionNormal.y = - Math.signum(ray.d.y);
+                            ray.intersectionNormal.z = 0;
+                            miss = false;
+                            tNear = t3;
+                        }
+                    }
+                }
+                if (t4 > EPSILON && t4 < tNear) {
+                    u = (ray.intersection.x - x) + ray.d.x * t4;
+                    v = (ray.intersection.z - z) + ray.d.z * t4;
+                    
+                    if (u >= 0 && u <= 1 && v >= 0 && v <= 1) {
+                        int rgb = texture.getColor(u, 1-v);
+                        if ((rgb >>> 24) / 255.f > 0) {
+                            Color.getRGBAComponents(rgb, ray.color);
+                            ray.intersectionNormal.x = 0;
+                            ray.intersectionNormal.y = - Math.signum(ray.d.y);
+                            ray.intersectionNormal.z = 0;
+                            miss = false;
+                            tNear = t4;
+                        }
+                    }
+                }
+            }
+	        
+	        if (ray.d.x != 0) {
+                t1 = (x + 1-EPSILON - ray.intersection.x) / ray.d.x;
+                t2 = (x + .66f - ray.intersection.x) / ray.d.x;
+                t3 = (x + .33f - ray.intersection.x) / ray.d.x;
+                t4 = (x + EPSILON - ray.intersection.x) / ray.d.x;
+                if (t1 > EPSILON && t1 < tNear) {
+                    u = (ray.intersection.y - y) + ray.d.y * t1;
+                    v = (ray.intersection.z - z) + ray.d.z * t1;
+                    
+                    if (u >= 0 && u <= .33f && v >= 0 && v <= 1) {
+                        int rgb = texture.getColor(u, 1-v);
+                        if ((rgb >>> 24) / 255.f > 0) {
+                            Color.getRGBAComponents(rgb, ray.color);
+                            ray.intersectionNormal.x = - Math.signum(ray.d.x);
+                            ray.intersectionNormal.y = 0;
+                            ray.intersectionNormal.z = 0;
+                            miss = false;
+                            tNear = t1;
+                        }
+                    }
+                }
+                if (t2 > EPSILON && t2 < tNear) {
+                    u = (ray.intersection.y - y) + ray.d.y * t2;
+                    v = (ray.intersection.z - z) + ray.d.z * t2;
+                    
+                    if (u >= .33f && u <= .66f && v >= 0 && v <= 1) {
+                        int rgb = texture.getColor(u, 1-v);
+                        if ((rgb >>> 24) / 255.f > 0) {
+                            Color.getRGBAComponents(rgb, ray.color);
+                            ray.intersectionNormal.x = - Math.signum(ray.d.x);
+                            ray.intersectionNormal.y = 0;
+                            ray.intersectionNormal.z = 0;
+                            miss = false;
+                            tNear = t2;
+                        }
+                    }
+                }
+                if (t3 > EPSILON && t3 < tNear) {
+                    u = (ray.intersection.y - y) + ray.d.y * t3;
+                    v = (ray.intersection.z - z) + ray.d.z * t3;
+                    
+                    if (u >= .66f && u <= 1 && v >= 0 && v <= 1) {
+                        int rgb = texture.getColor(u, 1-v);
+                        if ((rgb >>> 24) / 255.f > 0) {
+                            Color.getRGBAComponents(rgb, ray.color);
+                            ray.intersectionNormal.x = - Math.signum(ray.d.x);
+                            ray.intersectionNormal.y = 0;
+                            ray.intersectionNormal.z = 0;
+                            miss = false;
+                            tNear = t3;
+                        }
+                    }
+                }
+                if (t4 > EPSILON && t4 < tNear) {
+                    u = (ray.intersection.y - y) + ray.d.y * t4;
+                    v = (ray.intersection.z - z) + ray.d.z * t4;
+                    
+                    if (u >= 0 && u <= 1 && v >= 0 && v <= 1) {
+                        int rgb = texture.getColor(u, 1-v);
+                        if ((rgb >>> 24) / 255.f > 0) {
+                            Color.getRGBAComponents(rgb, ray.color);
+                            ray.intersectionNormal.x = - Math.signum(ray.d.x);
+                            ray.intersectionNormal.y = 0;
+                            ray.intersectionNormal.z = 0;
+                            miss = false;
+                            tNear = t4;
+                        }
+                    }
+                }
+            }
+	        
 	        break;
 
 	    case REDROSE:
@@ -712,7 +921,7 @@ public class Octree {
                     v = (ray.intersection.y - y) + ray.d.y * t1;
                     
                     if (u >= 0 && u <= 1 && v >= 0 && v <= 1) {
-                        int rgb = block.getColor(u, 1-v);
+                        int rgb = texture.getColor(u, 1-v);
                         if ((rgb >>> 24) / 255.f > 0) {
                             Color.getRGBAComponents(rgb, ray.color);
                             ray.intersectionNormal.x = -Math.signum(ray.d.x);
@@ -732,7 +941,7 @@ public class Octree {
                     v = (ray.intersection.y - y) + ray.d.y * t1;
                     
                     if (u >= 0 && u <= 1 && v >= 0 && v <= 1) {
-                        int rgb = block.getColor(u, 1-v);
+                        int rgb = texture.getColor(u, 1-v);
                         if ((rgb >>> 24) / 255.f > 0) {
                             Color.getRGBAComponents(rgb, ray.color);
                             ray.intersectionNormal.x = 0;
