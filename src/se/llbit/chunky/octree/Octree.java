@@ -421,18 +421,24 @@ public class Octree {
         int z = (int) Math.floor(ray.intersection.z);
         
 		float u, v;
+		Block block = getCurrentBlock(ray);
+		int rgb;
 		if (ray.intersectionNormal.y != 0) {
 			u = ray.intersection.x - x;
 			v = ray.intersection.z - z;
+			if (ray.intersectionNormal.y > 0)
+			    rgb = block.getTopColor(u, v);
+			else
+			    rgb = block.getBottomColor(u, v);
 		} else if (ray.intersectionNormal.x != 0) {
 			v = 1 - (ray.intersection.y - y);
 			u = (ray.intersection.z - z);
+            rgb = block.getSideColor(u, v);
 		} else {
 			u = ray.intersection.x - x;
 			v = 1 - (ray.intersection.y - y);
+			rgb = block.getFrontColor(u, v);
 		}
-		Block block = getCurrentBlock(ray);
-		int rgb = block.getColor(u, v);
 		Color.getRGBAComponents(rgb, ray.color);
 		switch (block) {
 		case WOOL:
@@ -600,7 +606,7 @@ public class Octree {
     	            v = (ray.intersection.z - z) + ray.d.z * t1;
     	            
     	            if (u >= 0 && u <= 1 && v >= 0 && v <= 1) {
-    	                int rgb = texture.getColor(u, v);
+    	                int rgb = texture.getFrontColor(u, v);
     	                if ((rgb >>> 24) / 255.f > 0) {
     	                    Color.getRGBAComponents(rgb, ray.color);
                             ray.intersectionNormal.x = 0;
@@ -626,7 +632,7 @@ public class Octree {
                     v = (ray.intersection.z - z) + ray.d.z * t1;
                     
                     if (u >= .4f && u <= .6f && v >= .4f && v <= .6f) {
-                        int rgb = texture.getColor(u, 1-v);
+                        int rgb = texture.getFrontColor(u, 1-v);
                         if ((rgb >>> 24) / 255.f > 0) {
                             Color.getRGBAComponents(rgb, ray.color);
                             ray.intersectionNormal.x = 0;
@@ -642,7 +648,7 @@ public class Octree {
                     v = (ray.intersection.z - z) + ray.d.z * t2;
                     
                     if (u >= .4f && u <= .6f && v >= .4f && v <= .6f) {
-                        int rgb = texture.getColor(u, 1-v);
+                        int rgb = texture.getFrontColor(u, 1-v);
                         if ((rgb >>> 24) / 255.f > 0) {
                             Color.getRGBAComponents(rgb, ray.color);
                             ray.intersectionNormal.x = 0;
@@ -663,7 +669,7 @@ public class Octree {
                     v = (ray.intersection.y - y) + ray.d.y * t1;
                     
                     if (u >= .4f && u <= .6f && v > 0 && v <= 1) {
-                        int rgb = texture.getColor(u, 1-v);
+                        int rgb = texture.getFrontColor(u, 1-v);
                         if ((rgb >>> 24) / 255.f > 0) {
                             Color.getRGBAComponents(rgb, ray.color);
                             ray.intersectionNormal.x = -Math.signum(ray.d.x);
@@ -679,7 +685,7 @@ public class Octree {
                     v = (ray.intersection.y - y) + ray.d.y * t2;
                     
                     if (u >= .4f && u <= .6f && v > 0 && v <= 1) {
-                        int rgb = texture.getColor(u, 1-v);
+                        int rgb = texture.getFrontColor(u, 1-v);
                         if ((rgb >>> 24) / 255.f > 0) {
                             Color.getRGBAComponents(rgb, ray.color);
                             ray.intersectionNormal.x = -Math.signum(ray.d.x);
@@ -700,7 +706,7 @@ public class Octree {
                     v = (ray.intersection.y - y) + ray.d.y * t1;
                     
                     if (u >= .4f && u <= .6f && v >= 0 && v <= 1) {
-                        int rgb = texture.getColor(u, 1-v);
+                        int rgb = texture.getFrontColor(u, 1-v);
                         if ((rgb >>> 24) / 255.f > 0) {
                             Color.getRGBAComponents(rgb, ray.color);
                             ray.intersectionNormal.x = 0;
@@ -716,7 +722,7 @@ public class Octree {
                     v = (ray.intersection.y - y) + ray.d.y * t2;
                     
                     if (u >= .4f && u <= .6f && v >= 0 && v <= 1) {
-                        int rgb = texture.getColor(u, 1-v);
+                        int rgb = texture.getFrontColor(u, 1-v);
                         if ((rgb >>> 24) / 255.f > 0) {
                             Color.getRGBAComponents(rgb, ray.color);
                             ray.intersectionNormal.x = 0;
@@ -748,7 +754,7 @@ public class Octree {
                     
                     if (u >= 0 && v >= 0.f &&
                             ((u <= .33f && v <= 1.f) || (u <= .66f && v <= .66f) || (u <= 1.f && v <= .33f))) {
-                        int rgb = texture.getColor(u, 1-v);
+                        int rgb = texture.getFrontColor(u, 1-v);
                         if ((rgb >>> 24) / 255.f > 0) {
                             Color.getRGBAComponents(rgb, ray.color);
                             ray.intersectionNormal.x = 0;
@@ -765,7 +771,7 @@ public class Octree {
                     
                     if (u >= 0 && v >= 0.f &&
                             ((u <= .33f && v <= 1.f) || (u <= .66f && v <= .66f) || (u <= 1.f && v <= .33f))) {
-                        int rgb = texture.getColor(u, 1-v);
+                        int rgb = texture.getFrontColor(u, 1-v);
                         if ((rgb >>> 24) / 255.f > 0) {
                             Color.getRGBAComponents(rgb, ray.color);
                             ray.intersectionNormal.x = 0;
@@ -788,7 +794,7 @@ public class Octree {
                     v = (ray.intersection.z - z) + ray.d.z * t1;
                     
                     if (u >= 0 && u <= .33f && v >= 0 && v <= 1) {
-                        int rgb = texture.getColor(u, 1-v);
+                        int rgb = texture.getFrontColor(u, 1-v);
                         if ((rgb >>> 24) / 255.f > 0) {
                             Color.getRGBAComponents(rgb, ray.color);
                             ray.intersectionNormal.x = 0;
@@ -804,7 +810,7 @@ public class Octree {
                     v = (ray.intersection.z - z) + ray.d.z * t2;
                     
                     if (u >= .33f && u <= .66f && v >= 0 && v <= 1) {
-                        int rgb = texture.getColor(u, 1-v);
+                        int rgb = texture.getFrontColor(u, 1-v);
                         if ((rgb >>> 24) / 255.f > 0) {
                             Color.getRGBAComponents(rgb, ray.color);
                             ray.intersectionNormal.x = 0;
@@ -820,7 +826,7 @@ public class Octree {
                     v = (ray.intersection.z - z) + ray.d.z * t3;
                     
                     if (u >= .66f && u <= 1 && v >= 0 && v <= 1) {
-                        int rgb = texture.getColor(u, 1-v);
+                        int rgb = texture.getFrontColor(u, 1-v);
                         if ((rgb >>> 24) / 255.f > 0) {
                             Color.getRGBAComponents(rgb, ray.color);
                             ray.intersectionNormal.x = 0;
@@ -836,7 +842,7 @@ public class Octree {
                     v = (ray.intersection.z - z) + ray.d.z * t4;
                     
                     if (u >= 0 && u <= 1 && v >= 0 && v <= 1) {
-                        int rgb = texture.getColor(u, 1-v);
+                        int rgb = texture.getFrontColor(u, 1-v);
                         if ((rgb >>> 24) / 255.f > 0) {
                             Color.getRGBAComponents(rgb, ray.color);
                             ray.intersectionNormal.x = 0;
@@ -859,7 +865,7 @@ public class Octree {
                     v = (ray.intersection.z - z) + ray.d.z * t1;
                     
                     if (u >= 0 && u <= .33f && v >= 0 && v <= 1) {
-                        int rgb = texture.getColor(u, 1-v);
+                        int rgb = texture.getFrontColor(u, 1-v);
                         if ((rgb >>> 24) / 255.f > 0) {
                             Color.getRGBAComponents(rgb, ray.color);
                             ray.intersectionNormal.x = - Math.signum(ray.d.x);
@@ -875,7 +881,7 @@ public class Octree {
                     v = (ray.intersection.z - z) + ray.d.z * t2;
                     
                     if (u >= .33f && u <= .66f && v >= 0 && v <= 1) {
-                        int rgb = texture.getColor(u, 1-v);
+                        int rgb = texture.getFrontColor(u, 1-v);
                         if ((rgb >>> 24) / 255.f > 0) {
                             Color.getRGBAComponents(rgb, ray.color);
                             ray.intersectionNormal.x = - Math.signum(ray.d.x);
@@ -891,7 +897,7 @@ public class Octree {
                     v = (ray.intersection.z - z) + ray.d.z * t3;
                     
                     if (u >= .66f && u <= 1 && v >= 0 && v <= 1) {
-                        int rgb = texture.getColor(u, 1-v);
+                        int rgb = texture.getFrontColor(u, 1-v);
                         if ((rgb >>> 24) / 255.f > 0) {
                             Color.getRGBAComponents(rgb, ray.color);
                             ray.intersectionNormal.x = - Math.signum(ray.d.x);
@@ -907,7 +913,7 @@ public class Octree {
                     v = (ray.intersection.z - z) + ray.d.z * t4;
                     
                     if (u >= 0 && u <= 1 && v >= 0 && v <= 1) {
-                        int rgb = texture.getColor(u, 1-v);
+                        int rgb = texture.getFrontColor(u, 1-v);
                         if ((rgb >>> 24) / 255.f > 0) {
                             Color.getRGBAComponents(rgb, ray.color);
                             ray.intersectionNormal.x = - Math.signum(ray.d.x);
@@ -941,7 +947,7 @@ public class Octree {
                     v = (ray.intersection.y - y) + ray.d.y * t1;
                     
                     if (u >= 0 && u <= 1 && v >= 0 && v <= 1) {
-                        int rgb = texture.getColor(u, 1-v);
+                        int rgb = texture.getFrontColor(u, 1-v);
                         if ((rgb >>> 24) / 255.f > 0) {
                             Color.getRGBAComponents(rgb, ray.color);
                             ray.intersectionNormal.x = -Math.signum(ray.d.x);
@@ -961,7 +967,7 @@ public class Octree {
                     v = (ray.intersection.y - y) + ray.d.y * t1;
                     
                     if (u >= 0 && u <= 1 && v >= 0 && v <= 1) {
-                        int rgb = texture.getColor(u, 1-v);
+                        int rgb = texture.getFrontColor(u, 1-v);
                         if ((rgb >>> 24) / 255.f > 0) {
                             Color.getRGBAComponents(rgb, ray.color);
                             ray.intersectionNormal.x = 0;

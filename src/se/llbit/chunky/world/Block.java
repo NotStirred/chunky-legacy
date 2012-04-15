@@ -287,10 +287,12 @@ public enum Block {
 	public final float refractionIndex;
 	private final String name;
 	private final boolean solid;
-	private BufferedImage texture;
+	private BufferedImage frontTexture;
+	private BufferedImage sideTexture;
+	private BufferedImage bottomTexture;
 	private int avgColor;
-	private final BufferedImage topTexture;
-	private final int avgTopColor;
+	private BufferedImage topTexture;
+	private int avgTopColor;
 
 	Block(int id, String name, String textureName, float refractionIndex) {
 		this(id, name, textureName, textureName, false, refractionIndex);
@@ -310,10 +312,10 @@ public enum Block {
 		this.solid = solid;
 		this.refractionIndex = refractionIndex;
 		
-		setTexture(ImageLoader.get("tiles/"+textureName+".png"));
-		this.topTexture = ImageLoader.get("tiles/"+topTextureName+".png");
-		
-        this.avgTopColor = ImageTools.calcAvgColor(texture);
+		setFrontTexture(ImageLoader.get("tiles/"+textureName+".png"));
+		sideTexture = frontTexture;
+		setTopTexture(ImageLoader.get("tiles/"+topTextureName+".png"));
+		bottomTexture = topTexture;
 	}
 
 	/**
@@ -341,7 +343,7 @@ public enum Block {
 	 * @return block texture
 	 */
 	public BufferedImage getTexture() {
-		return texture;
+		return frontTexture;
 	}
 	
 	/**
@@ -378,16 +380,56 @@ public enum Block {
 		return getBlockName();
 	}
 
-    public int getColor(float u, float v) {
-        return texture.getRGB(
-                (int) (u * (texture.getWidth()-1)),
-                (int) (v * (texture.getHeight()-1)));
+    public int getFrontColor(float u, float v) {
+        return frontTexture.getRGB(
+                (int) (u * (frontTexture.getWidth()-1)),
+                (int) (v * (frontTexture.getHeight()-1)));
+    }
+    
+    public int getTopColor(float u, float v) {
+        return topTexture.getRGB(
+                (int) (u * (topTexture.getWidth()-1)),
+                (int) (v * (topTexture.getHeight()-1)));
+    }
+    
+    public int getSideColor(float u, float v) {
+        return sideTexture.getRGB(
+                (int) (u * (sideTexture.getWidth()-1)),
+                (int) (v * (sideTexture.getHeight()-1)));
+    }
+    
+    public int getBottomColor(float u, float v) {
+        return bottomTexture.getRGB(
+                (int) (u * (bottomTexture.getWidth()-1)),
+                (int) (v * (bottomTexture.getHeight()-1)));
     }
     
     public static final Block[] values = values();
 
     public void setTexture(BufferedImage newTexture) {
-        texture = newTexture;
-        this.avgColor = ImageTools.calcAvgColor(texture);
+        frontTexture = newTexture;
+        sideTexture = newTexture;
+        bottomTexture = newTexture;
+        topTexture = newTexture;
+        this.avgColor = ImageTools.calcAvgColor(frontTexture);
+        this.avgTopColor = ImageTools.calcAvgColor(topTexture);
+    }
+    
+    public void setFrontTexture(BufferedImage newTexture) {
+        frontTexture = newTexture;
+        this.avgColor = ImageTools.calcAvgColor(frontTexture);
+    }
+    
+    public void setSideTexture(BufferedImage newTexture) {
+        sideTexture = newTexture;
+    }
+    
+    public void setBottomTexture(BufferedImage newTexture) {
+        bottomTexture = newTexture;
+    }
+    
+    public void setTopTexture(BufferedImage newTexture) {
+        topTexture = newTexture;
+        this.avgTopColor = ImageTools.calcAvgColor(topTexture);
     }
 }

@@ -38,8 +38,6 @@ import java.io.File;
 import java.io.IOException;
 import java.net.URL;
 import java.util.Collection;
-import java.util.HashMap;
-import java.util.Map;
 
 import javax.imageio.ImageIO;
 import javax.swing.GroupLayout;
@@ -159,83 +157,87 @@ public class Chunky extends Canvas {
 	    try {
             BufferedImage texture = ImageIO.read(new File(textureFileName));
             
-            Map<Integer, Block> textureMap = new HashMap<Integer, Block>();
-            textureMap.put(0x01, Block.STONE);
-            textureMap.put(0x04, Block.WOODENPLANKS);
-            textureMap.put(0x06, Block.STONESLAB);
-            textureMap.put(0x06, Block.DOUBLESTONESLAB);
-            textureMap.put(0x07, Block.BRICKS);
-            textureMap.put(0x08, Block.TNT);
-            textureMap.put(0x0B, Block.COBWEB);
-            textureMap.put(0x0C, Block.REDROSE);
-            textureMap.put(0x0D, Block.YELLOWFLOWER);
-            textureMap.put(0x0E, Block.PORTAL);
-            textureMap.put(0x0F, Block.SAPLING);
-            textureMap.put(0x10, Block.COBBLESTONE);
-            textureMap.put(0x11, Block.BEDROCK);
-            textureMap.put(0x12, Block.SAND);
-            textureMap.put(0x13, Block.GRAVEL);
-            textureMap.put(0x14, Block.WOOD);
-            textureMap.put(0x16, Block.IRONBLOCK);
-            textureMap.put(0x17, Block.GOLDBLOCK);
-            textureMap.put(0x18, Block.DIAMONDBLOCK);
-            textureMap.put(0x1C, Block.REDMUSHROOM);
-            textureMap.put(0x1D, Block.BROWNMUSHROOM);
-            textureMap.put(0x20, Block.GOLDORE);
-            textureMap.put(0x21, Block.IRONORE);
-            textureMap.put(0x22, Block.COALORE);
-            textureMap.put(0x23, Block.BOOKSHELF);
-            textureMap.put(0x24, Block.MOSSSTONE);
-            textureMap.put(0x25, Block.OBSIDIAN);
-            textureMap.put(0x2B, Block.WORKBENCH);
-            textureMap.put(0x2C, Block.FURNACEUNLIT);
-            textureMap.put(0x30, Block.SPONGE);
-            textureMap.put(0x31, Block.GLASS);
-            textureMap.put(0x32, Block.DIAMONDORE);
-            textureMap.put(0x33, Block.REDSTONEORE);
-            textureMap.put(0x36, Block.STONEBRICKS);
-            textureMap.put(0x37, Block.DEADBUSH);
-            textureMap.put(0x3D, Block.FURNACELIT);
-            textureMap.put(0x40, Block.WOOL);
-            textureMap.put(0x41, Block.MONSTERSPAWNER);
-            textureMap.put(0x42, Block.SNOW);
-            textureMap.put(0x42, Block.SNOWBLOCK);
-            textureMap.put(0x43, Block.ICE);
-            textureMap.put(0x46, Block.CACTUS);
-            textureMap.put(0x48, Block.CLAY);
-            textureMap.put(0x49, Block.SUGARCANE);
-            textureMap.put(0x4B, Block.JUKEBOX);
-            textureMap.put(0x4E, Block.MYCELIUM);
-            textureMap.put(0x50, Block.TORCH);
-            textureMap.put(0x53, Block.LADDER);
-            textureMap.put(0x54, Block.TRAPDOOR);
-            textureMap.put(0x55, Block.IRONBARS);
-            textureMap.put(0x56, Block.SOIL);
-            textureMap.put(0x63, Block.REDSTONETORCHON);
-            textureMap.put(0x67, Block.NETHERRACK);
-            textureMap.put(0x68, Block.SOULSAND);
-            textureMap.put(0x69, Block.GLOWSTONE);
-            textureMap.put(0x73, Block.REDSTONETORCHOFF);
+            Block.STONE.setTexture(getTexture(texture, 0x01));
+            Block.WOODENPLANKS.setTexture(getTexture(texture, 0x04));
+            Block.STONESLAB.setTexture(getTexture(texture, 0x06));
+            Block.DOUBLESTONESLAB.setTexture(getTexture(texture, 0x06));
+            Block.BRICKS.setTexture(getTexture(texture, 0x07));
+            Block.TNT.setTexture(getTexture(texture, 0x08));
+            Block.COBWEB.setTexture(getTexture(texture, 0x0B));
+            Block.REDROSE.setTexture(getTexture(texture, 0x0C));
+            Block.YELLOWFLOWER.setTexture(getTexture(texture, 0x0D));
+            Block.PORTAL.setTexture(getTexture(texture, 0x0E));
+            Block.SAPLING.setTexture(getTexture(texture, 0x0F));
+            Block.COBBLESTONE.setTexture(getTexture(texture, 0x10));
+            Block.BEDROCK.setTexture(getTexture(texture, 0x11));
+            Block.SAND.setTexture(getTexture(texture, 0x12));
+            Block.GRAVEL.setTexture(getTexture(texture, 0x13));
+            Block.WOOD.setTexture(getTexture(texture, 0x14));
+            Block.IRONBLOCK.setTexture(getTexture(texture, 0x16));
+            Block.GOLDBLOCK.setTexture(getTexture(texture, 0x17));
+            Block.DIAMONDBLOCK.setTexture(getTexture(texture, 0x18));
+            Block.CHEST.setTopTexture(getTexture(texture, 0x19));
+            Block.CHEST.setBottomTexture(getTexture(texture, 0x19));
+            Block.CHEST.setSideTexture(getTexture(texture, 0x1A));
+            Block.CHEST.setFrontTexture(getTexture(texture, 0x1B));
+            Block.REDMUSHROOM.setTexture(getTexture(texture, 0x1C));
+            Block.BROWNMUSHROOM.setTexture(getTexture(texture, 0x1D));
+            Block.GOLDORE.setTexture(getTexture(texture, 0x20));
+            Block.IRONORE.setTexture(getTexture(texture, 0x21));
+            Block.COALORE.setTexture(getTexture(texture, 0x22));
+            Block.BOOKSHELF.setTexture(getTexture(texture, 0x23));
+            Block.MOSSSTONE.setTexture(getTexture(texture, 0x24));
+            Block.OBSIDIAN.setTexture(getTexture(texture, 0x25));
+            Block.WORKBENCH.setTexture(getTexture(texture, 0x2B));
+            Block.FURNACEUNLIT.setTexture(getTexture(texture, 0x2C));
+            Block.SPONGE.setTexture(getTexture(texture, 0x30));
+            Block.GLASS.setTexture(getTexture(texture, 0x31));
+            Block.DIAMONDORE.setTexture(getTexture(texture, 0x32));
+            Block.REDSTONEORE.setTexture(getTexture(texture, 0x33));
+            Block.STONEBRICKS.setTexture(getTexture(texture, 0x36));
+            Block.DEADBUSH.setTexture(getTexture(texture, 0x37));
+            Block.FURNACELIT.setTexture(getTexture(texture, 0x3D));
+            Block.WOOL.setTexture(getTexture(texture, 0x40));
+            Block.MONSTERSPAWNER.setTexture(getTexture(texture, 0x41));
+            Block.SNOW.setTexture(getTexture(texture, 0x42));
+            Block.SNOWBLOCK.setTexture(getTexture(texture, 0x42));
+            Block.ICE.setTexture(getTexture(texture, 0x43));
+            Block.CACTUS.setTexture(getTexture(texture, 0x46));
+            Block.CLAY.setTexture(getTexture(texture, 0x48));
+            Block.SUGARCANE.setTexture(getTexture(texture, 0x49));
+            Block.JUKEBOX.setTexture(getTexture(texture, 0x4B));
+            Block.MYCELIUM.setTexture(getTexture(texture, 0x4E));
+            Block.TORCH.setTexture(getTexture(texture, 0x50));
+            Block.LADDER.setTexture(getTexture(texture, 0x53));
+            Block.TRAPDOOR.setTexture(getTexture(texture, 0x54));
+            Block.IRONBARS.setTexture(getTexture(texture, 0x55));
+            Block.SOIL.setTexture(getTexture(texture, 0x56));
+            Block.REDSTONETORCHON.setTexture(getTexture(texture, 0x63));
+            Block.NETHERRACK.setTexture(getTexture(texture, 0x67));
+            Block.SOULSAND.setTexture(getTexture(texture, 0x68));
+            Block.GLOWSTONE.setTexture(getTexture(texture, 0x69));
+            Block.REDSTONETORCHOFF.setTexture(getTexture(texture, 0x73));
             
-            int texW = texture.getWidth() / 16;
-            
-            for (Map.Entry<Integer, Block> entry : textureMap.entrySet()) {
-                int texindex = entry.getKey();
-                BufferedImage wp = new BufferedImage(texW, texW, BufferedImage.TYPE_4BYTE_ABGR);
-                int xo = texW * (texindex & 0xF);
-                int yo = texW * (texindex >>> 4);
-                for (int y = 0; y < texW; ++y) {
-                    for (int x = 0; x < texW; ++x) {
-                        int rgb = texture.getRGB(x + xo, y + yo);
-                        wp.setRGB(x, y, rgb);
-                    }
-                }
-                entry.getValue().setTexture(wp);
-            }
         } catch (IOException e) {
             // TODO Auto-generated catch block
             e.printStackTrace();
         }
+    }
+
+    private BufferedImage getTexture(BufferedImage texture, int texindex) {
+        int texW = texture.getWidth() / 16;
+        BufferedImage wp = new BufferedImage(texW, texW, BufferedImage.TYPE_4BYTE_ABGR);
+        
+        int xo = texW * (texindex & 0xF);
+        int yo = texW * (texindex >>> 4);
+        for (int y = 0; y < texW; ++y) {
+            for (int x = 0; x < texW; ++x) {
+                int rgb = texture.getRGB(x + xo, y + yo);
+                wp.setRGB(x, y, rgb);
+            }
+        }
+        
+        return wp;
     }
 
     /**
