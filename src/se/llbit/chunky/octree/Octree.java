@@ -488,7 +488,7 @@ public class Octree {
                     ray.color[0] = weight * reflected.color[0];
                     ray.color[1] = weight * reflected.color[1];
                     ray.color[2] = weight * reflected.color[2];
-                    ray.attenuation = weight * reflected.attenuation;
+                    ray.attenuation = reflected.attenuation;
                 }
                 
             } else {
@@ -538,7 +538,7 @@ public class Octree {
 	                            ray.color[0] = weight * transmitted.color[0];
 	                            ray.color[1] = weight * transmitted.color[1];
 	                            ray.color[2] = weight * transmitted.color[2];
-	                            ray.attenuation *= transmitted.attenuation;
+	                            ray.attenuation = transmitted.attenuation;
 	                            pool.dispose(transmitted);
 	                            pool.dispose(reflected);
 	                            return;
@@ -565,7 +565,7 @@ public class Octree {
 	                    ray.color[0] = weight * transmitted.color[0];
 	                    ray.color[1] = weight * transmitted.color[1];
 	                    ray.color[2] = weight * transmitted.color[2];
-	                    ray.attenuation = weight * transmitted.attenuation;
+	                    ray.attenuation = transmitted.attenuation;
 	                }
 	                pool.dispose(transmitted);
             	}
