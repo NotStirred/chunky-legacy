@@ -39,11 +39,12 @@ public class NullChunk extends Chunk {
 	}
 	
 	@Override
-    public synchronized byte[] getBlockData(File dataDirectory) {
-	    byte[] blockData = new byte[X_MAX * Y_MAX * Z_MAX];
+    public synchronized void getBlockData(File dataDirectory, byte[] blocks, byte[] data) {
 	    for (int i = 0; i < X_MAX * Y_MAX * Z_MAX; ++i)
-	        blockData[i] = 0;
-	    return blockData;
+	        blocks[i] = 0;
+	    
+	    for (int i = 0; i < (X_MAX * Y_MAX * Z_MAX) / 2; ++i)
+            data[i] = 0;
     }
 
     private NullChunk(ChunkPosition pos) {

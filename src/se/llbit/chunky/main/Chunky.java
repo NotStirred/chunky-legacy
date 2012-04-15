@@ -37,10 +37,8 @@ import java.awt.image.BufferedImage;
 import java.io.File;
 import java.io.IOException;
 import java.net.URL;
-import java.util.ArrayList;
 import java.util.Collection;
 import java.util.HashMap;
-import java.util.List;
 import java.util.Map;
 
 import javax.imageio.ImageIO;
@@ -59,7 +57,6 @@ import se.llbit.chunky.world.DeleteChunksJob;
 import se.llbit.chunky.world.NullWorld;
 import se.llbit.chunky.world.World;
 import se.llbit.chunky.world.WorldRenderer;
-import se.llbit.resources.ImageLoader;
 
 /**
  * This class is a bit messy and should be split into a monitor/viewer/controller.
@@ -166,6 +163,7 @@ public class Chunky extends Canvas {
             textureMap.put(0x01, Block.STONE);
             textureMap.put(0x04, Block.WOODENPLANKS);
             textureMap.put(0x06, Block.STONESLAB);
+            textureMap.put(0x06, Block.DOUBLESTONESLAB);
             textureMap.put(0x07, Block.BRICKS);
             textureMap.put(0x08, Block.TNT);
             textureMap.put(0x0B, Block.COBWEB);
@@ -564,20 +562,6 @@ public class Chunky extends Canvas {
 		JOptionPane.showMessageDialog(null, "chunk clicked: "+pos);
 	}
 	
-
-    public List<byte[]> getChunkBlockData(int ix, int iy) {
-        int cx = (int) Math.floor(x0 + (iy - getHeight()/2) / (double)(blockScale*16));
-        int cz = (int) Math.floor(z0 - (ix - getWidth()/2) / (double)(blockScale*16));
-        
-        List<byte[]> blockData = new ArrayList<byte[]>();
-        for (int z = 0; z < RenderController.CHUNKS_Z; ++z) {
-            for (int x = 0; x < RenderController.CHUNKS_X; ++x) {
-                ChunkPosition pos = ChunkPosition.get(cx+x, cz+z);
-                blockData.add(world.getChunk(pos).getBlockData(world.getDataDirectory()));        
-            }
-        }
-        return blockData;
-    }
 
 	/**
 	 * Adjust the world origin according to a change in pixel space of dx, dy.

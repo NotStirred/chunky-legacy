@@ -230,9 +230,14 @@ public class Chunk {
 		return surface.getAvgColor();
 	}
 
-    public synchronized byte[] getBlockData(File dataDirectory) {
-        byte[] chunkData = new byte[X_MAX * Y_MAX * Z_MAX];
-        byte[] blockData = new byte[X_MAX * Y_MAX * Z_MAX];
+    public synchronized void getBlockData(File dataDirectory,
+            byte[] blocks, byte[] data) {
+        
+        for (int i = 0; i < X_MAX * Y_MAX * Z_MAX; ++i)
+            blocks[i] = 0;
+        
+        for (int i = 0; i < (X_MAX * Y_MAX * Z_MAX) / 2; ++i)
+            data[i] = 0;
         
         try {
             Set<String> request = new HashSet<String>();
@@ -248,7 +253,7 @@ public class Chunk {
                 DataInputStream in = getDataInputStream(dataDirectory);
                 if (in == null) {
                     layer = Layer.corruptLayer;
-                    return blockData;
+                    return;
                 }
                 
                 result = NamedTag.quickParse(in, request);
@@ -261,23 +266,30 @@ public class Chunk {
                 
                 for (SpecificTag section : ((ListTag) sections).getItemList()) {
                     AnyTag yTag = section.get("Y");
-                    AnyTag blocks = section.get("Blocks");
-                    AnyTag data = section.get("Data");
+                    AnyTag blocksTag = section.get("Blocks");
+                    AnyTag dataTag = section.get("Data");
                     int yOffset = yTag.byteValue() & 0xFF;
-                    if (blocks.isByteArray(SECTION_BYTES) && data.isByteArray(SECTION_HALF_BYTES)) {
-                        System.arraycopy(blocks.byteArray(), 0, chunkData, SECTION_BYTES*yOffset, SECTION_BYTES);
-                        System.arraycopy(data.byteArray(), 0, blockData, SECTION_HALF_BYTES*yOffset, SECTION_HALF_BYTES);
+                    if (blocksTag.isByteArray(SECTION_BYTES) && dataTag.isByteArray(SECTION_HALF_BYTES)) {
+                        System.arraycopy(blocksTag.byteArray(), 0, blocks, SECTION_BYTES*yOffset, SECTION_BYTES);
+                        System.arraycopy(dataTag.byteArray(), 0, data, SECTION_HALF_BYTES*yOffset, SECTION_HALF_BYTES);
                     }
                 }
             }
         } catch (IOException e) {
             // TODO
         }
-        
-        return chunkData;
     }
 
 	public void writePngLine(int scanline, OutputStream out) throws IOException {
 		surface.writePngLine(scanline, out);
 	}
+	
+
+    public static final int chunkIndex(int x, int y, int z) {
+        return x + Chunk.X_MAX * ( z + Chunk.Z_MAX * y ); 
+    }
+
+    public static final int chunkXZIndex(int x, int z) {
+        return x + Chunk.X_MAX * z;
+    }
 }

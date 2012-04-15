@@ -368,7 +368,7 @@ public class Layer {
 		byte[] data = new byte[16*16];
 		for (int x = 0; x < 16; ++x) {
 			for (int z = 0; z < 16; ++z) {
-				data[x*16+z] = blockData[chunkIndex(x, layer, z)];
+				data[x*16+z] = blockData[Chunk.chunkIndex(x, layer, z)];
 			}
 		}
 		return new Layer(data);
@@ -401,24 +401,24 @@ public class Layer {
 				int y = Chunk.Y_MAX-1;
 				if (dim != -1) {
 					for (; y > 0; --y) {
-						int block = 0xFF & blocksArray[chunkIndex(x, y, z)];
+						int block = 0xFF & blocksArray[Chunk.chunkIndex(x, y, z)];
 						if (block != Block.AIR.id)
 							break;
 					}
 				} else {
 				    // nether worlds have a ceiling that we want to skip
 				    for (; y > 1; --y) {
-                        int block = 0xFF & blocksArray[chunkIndex(x, y, z)];
+                        int block = 0xFF & blocksArray[Chunk.chunkIndex(x, y, z)];
                         if (block != Block.AIR.id)
                             break;
                     }
 					for (; y > 1; --y) {
-						int block = 0xFF & blocksArray[chunkIndex(x, y, z)];
+						int block = 0xFF & blocksArray[Chunk.chunkIndex(x, y, z)];
 						if (block == Block.AIR.id)
 							break;
 					}
 					for (; y > 1; --y) {
-						int block = 0xFF & blocksArray[chunkIndex(x, y, z)];
+						int block = 0xFF & blocksArray[Chunk.chunkIndex(x, y, z)];
 						if (block != Block.AIR.id)
 							break;
 					}
@@ -428,14 +428,14 @@ public class Layer {
 				
 				colorloop:
 				for (; y >= 0 && color[3] < 1.f;) {
-				    int blockId = 0xFF & blocksArray[chunkIndex(x, y, z)];
+				    int blockId = 0xFF & blocksArray[Chunk.chunkIndex(x, y, z)];
 					Block block = Block.values[blockId];
 					float[] blockColor = new float[4];
 					
 					switch (block) {
 					
 					case GRASS:
-	                    int biomeId = 0xFF & biomes[chunkXZIndex(x, z)];
+	                    int biomeId = 0xFF & biomes[Chunk.chunkXZIndex(x, z)];
 	                    if (biomeId < Biomes.grassColor.length) {
 	                        Biomes.grassColor[biomeId].getColorComponents(blockColor);
 	                    } else if (biomeId == 0xFF) {
@@ -447,7 +447,7 @@ public class Layer {
 	                    break;
 	                    
 					case WOOL:
-	                    int woolType = 0xFF & blockData[chunkIndex(x, y, z)/2];
+	                    int woolType = 0xFF & blockData[Chunk.chunkIndex(x, y, z)/2];
 	                    if (x % 2 == 1)
 	                        woolType >>= 4;
 	                    else
@@ -465,7 +465,7 @@ public class Layer {
 						y -= 1;
 						
 						for (; y >= 0; --y) {
-							if (Block.values[blocksArray[chunkIndex(x, y, z)] & 0xFF].isSolid()) {
+							if (Block.values[blocksArray[Chunk.chunkIndex(x, y, z)] & 0xFF].isSolid()) {
 							    Color.getRGBAComponents(block.getAvgTopRGB(), blockColor);
 								break;
 							}
@@ -477,7 +477,7 @@ public class Layer {
 						int depth = 1;
 						y -= 1;
 						for (; y >= 0; --y) {
-							if (!BlockType.water.contains(blocksArray[chunkIndex(x, y, z)]))
+							if (!BlockType.water.contains(blocksArray[Chunk.chunkIndex(x, y, z)]))
 								break;
 							depth += 1;
 						}
@@ -610,7 +610,7 @@ public class Layer {
 
 				// find ground level
 				for (; y > 1; --y) {
-					int block = blocksArray[chunkIndex(x, y, z)] & 0xFF;
+					int block = blocksArray[Chunk.chunkIndex(x, y, z)] & 0xFF;
 					if (block != Block.AIR.id
 							&& block != Block.LEAVES.id
 							&& block != Block.WOOD.id)
@@ -620,10 +620,10 @@ public class Layer {
 				// find caves
 				int luftspalt = 0; 
 				for (; y > 1; --y) {
-					int block = blocksArray[chunkIndex(x, y, z)] & 0xFF;
+					int block = blocksArray[Chunk.chunkIndex(x, y, z)] & 0xFF;
 					if (BlockType.unoccupiedBlock.contains(block)) {
 						y -= 1;
-						int block1 = blocksArray[chunkIndex(x, y, z)] & 0xFF;
+						int block1 = blocksArray[Chunk.chunkIndex(x, y, z)] & 0xFF;
 						if (BlockType.unoccupiedBlock.contains(block1)) {
 							luftspalt++;
 							y -= 1;
@@ -643,14 +643,6 @@ public class Layer {
 		return new Layer(caves);
 	}
 
-	private static final int chunkIndex(int x, int y, int z) {
-		return x + Chunk.X_MAX * ( z + Chunk.Z_MAX * y ); 
-	}
-
-	private static final int chunkXZIndex(int x, int z) {
-		return x + Chunk.X_MAX * z;
-	}
-
 	/**
 	 * Load heightmap information from a chunk heightmap array
 	 * and insert into a quadtree.
@@ -667,7 +659,7 @@ public class Layer {
 				int y = chunkHeightmap[z*16+x];
 				y = Math.max(1, y-1);
 				for (; y > 1; --y) {
-					byte block = blocksArray[chunkIndex(x, y, z)];
+					byte block = blocksArray[Chunk.chunkIndex(x, y, z)];
 					if (block != Block.AIR.id && !BlockType.water.contains(block))
 						break;
 				}

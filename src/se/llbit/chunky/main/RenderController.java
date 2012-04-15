@@ -51,6 +51,7 @@ import se.llbit.chunky.meta.VectorPool;
 import se.llbit.chunky.octree.Octree;
 import se.llbit.chunky.world.Block;
 import se.llbit.chunky.world.BlockType;
+import se.llbit.chunky.world.Chunk;
 import se.llbit.chunky.world.ChunkPosition;
 import se.llbit.chunky.world.World;
 
@@ -296,6 +297,8 @@ public class RenderController extends Thread {
     	loadChunks(chunksToLoad);
 	}
 
+    private static byte[] blocks = new byte[Chunk.X_MAX * Chunk.Y_MAX * Chunk.Z_MAX];
+    private static byte[] data = new byte[(Chunk.X_MAX * Chunk.Y_MAX * Chunk.Z_MAX) / 2];
 	private void loadChunks(Collection<ChunkPosition> chunksToLoad) {
 	    canvas.setCursor(Cursor.getPredefinedCursor(Cursor.WAIT_CURSOR));
 	    for (ChunkPosition cp : chunksToLoad) {
@@ -304,15 +307,21 @@ public class RenderController extends Thread {
                 continue;
 
             loadedChunks.add(cp);
-            
-    	    byte[] data = world.getChunk(cp)
-                    .getBlockData(world.getDataDirectory());
+
+    	    world.getChunk(cp).getBlockData(world.getDataDirectory(), blocks, data);
             
             for (int cy = 0; cy < 256; ++cy) {
                 for (int cz = 0; cz < 16; ++cz) {
                     for (int cx = 0; cx < 16; ++cx) {
-                        int type = 0xFF & data[cx + 16 * (cz + 16 * cy)];
-                        if (BlockType.water.contains(type))
+                        int index = Chunk.chunkIndex(cx, cy, cz);
+                        int block = 0xFF & blocks[index];
+                        int dataValue = 0xFF & data[index/2];
+                        if (cx % 2 == 1)
+                            dataValue >>= 4;
+                        else
+                            dataValue &= 0xF;
+                        int type = block | (dataValue << 16);
+                        if (BlockType.water.contains(block))
                             type = Block.WATER.id;
                         octree.set(type, cx + cp.x*16, cy, cz + cp.z*16);
                     }

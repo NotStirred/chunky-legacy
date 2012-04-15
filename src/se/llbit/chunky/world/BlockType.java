@@ -196,6 +196,7 @@ public abstract class BlockType {
 			set.add(Block.REDSTONETORCHON.id);
 			set.add(Block.LAVA.id);
 			set.add(Block.STATIONARYLAVA.id);
+			set.add(Block.FIRE.id);
 		}
 		@Override
 		public boolean contains(int id) {
@@ -236,6 +237,7 @@ public abstract class BlockType {
             set.add(Block.REDMUSHROOM.id);
             set.add(Block.BROWNMUSHROOM.id);
             set.add(Block.SAPLING.id);
+            set.add(Block.FIRE.id);
             set.add(Block.DEADBUSH.id);
             set.add(Block.STONESTAIRS.id);
             set.add(Block.WOODENSTAIRS.id);

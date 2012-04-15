@@ -215,7 +215,7 @@ public class Octree {
                 ray.currentMaterial = node.type;
             }
             
-            if (BlockType.internalIntersect.contains(node.type)) {
+            if (BlockType.internalIntersect.contains(node.type & 0xFFFF)) {
                 
                 ray.prevMaterial = ray.currentMaterial;
                 ray.currentMaterial = node.type;
@@ -407,7 +407,7 @@ public class Octree {
     
 	private void getIntersectionColor(Ray ray) {
 	    
-	    if (ray.currentMaterial == 0) {
+	    if ((ray.currentMaterial & 0xFF) == 0) {
 	        ray.color[0] = 1;
 	        ray.color[1] = 1;
 	        ray.color[2] = 1;
@@ -430,12 +430,20 @@ public class Octree {
 			u = ray.intersection.x - x;
 			v = 1 - (ray.intersection.y - y);
 		}
-		Block block = Block.values[ray.currentMaterial];
+		Block block = getCurrentBlock(ray);
 		int rgb = block.getColor(u, v);
 		Color.getRGBAComponents(rgb, ray.color);
 	}
 	
-	public void pathTrace(Ray ray, RayPool pool,
+	private Block getPrevBlock(Ray ray) {
+        return Block.values[ray.prevMaterial & 0xFFFF];
+    }
+	
+	private Block getCurrentBlock(Ray ray) {
+        return Block.values[ray.currentMaterial & 0xFFFF];
+    }
+
+    public void pathTrace(Ray ray, RayPool pool,
             VectorPool vectorPool, Random random) {
         while (true) {
         	
@@ -449,7 +457,7 @@ public class Octree {
             
             float pSpecular = 0.3f;
             
-            if (BlockType.shiny.contains(ray.currentMaterial) &&
+            if (BlockType.shiny.contains(ray.currentMaterial & 0xFFFF) &&
                     random.nextFloat() < pSpecular) {
             
                 getReflectedRay(ray, reflected);
@@ -471,19 +479,19 @@ public class Octree {
                 
                 float pDiffuse = ray.color[3];
                 
-                if (ray.currentMaterial == Block.WATER.id)
+                if ((ray.currentMaterial & 0xFFFF) == Block.WATER.id)
                     pDiffuse = 0.3f;
                 
                 if (random.nextFloat() <= pDiffuse+EPSILON) {
                 	
                 	getDiffuseReflectedRay(ray, reflected, random);
     	        	
-                	if (BlockType.emitter.contains(ray.currentMaterial)) {
+                	if (BlockType.emitter.contains(ray.currentMaterial & 0xFFFF)) {
                 		float weight = pDiffuse;
                 		ray.color[0] = weight * ray.color[0];
     		            ray.color[1] = weight * ray.color[1];
     		            ray.color[2] = weight * ray.color[2];
-    		            ray.attenuation = 20;
+    		            ray.attenuation = 50;
     	            } else {
                 	
     	            	float cos_omega = reflected.d.dot(ray.intersectionNormal);
@@ -505,8 +513,8 @@ public class Octree {
 	            	float weight = (1 - pDiffuse);
 	                if (transmitted.rayDepth > 0 && weight > EPSILON) {
 	                    
-	                    float n1 = Block.values[ray.prevMaterial].refractionIndex;
-	                    float n2 = Block.values[ray.currentMaterial].refractionIndex;
+	                    float n1 = getPrevBlock(ray).refractionIndex;
+	                    float n2 = getCurrentBlock(ray).refractionIndex;
 	                    if (n1 != n2) {
 	                        // refraction
 	                        float n1n2 = n1 / n2;
@@ -543,9 +551,9 @@ public class Octree {
                         transmitted.intersection.set(transmitted.o);
 	                    
 	                    pathTrace(transmitted, pool, vectorPool, random);
-	                    ray.color[0] = weight * transmitted.color[0];
-	                    ray.color[1] = weight * transmitted.color[1];
-	                    ray.color[2] = weight * transmitted.color[2];
+	                    ray.color[0] = weight * ray.color[0] * transmitted.color[0];
+	                    ray.color[1] = weight * ray.color[1] *transmitted.color[1];
+	                    ray.color[2] = weight * ray.color[2] *transmitted.color[2];
 	                    ray.attenuation *= transmitted.attenuation;
 	                }
 	                pool.dispose(transmitted);
@@ -571,7 +579,7 @@ public class Octree {
         int y = (int) Math.floor(ray.o.y);
         int z = (int) Math.floor(ray.o.z);
 	    
-        Block texture = Block.values[ray.currentMaterial];
+        Block texture = getCurrentBlock(ray);
 	    switch (texture) {
 	    case LILYPAD:
 	        if (ray.d.y != 0) {
@@ -915,6 +923,7 @@ public class Octree {
 	    case BROWNMUSHROOM:
 	    case SAPLING:
 	    case DEADBUSH:
+	    case FIRE:
 	        
             if (ray.d.x != 0) {
                 t1 =  (x + .5f - ray.intersection.x) / ray.d.x;
