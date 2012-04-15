@@ -461,10 +461,10 @@ public class Octree {
     
                 if (reflected.rayDepth > 0 && weight > EPSILON) {
                     pathTrace(reflected, pool, vectorPool, random);
-                    weight *= reflected.attenuation;
                     ray.color[0] = weight * reflected.color[0];
                     ray.color[1] = weight * reflected.color[1];
                     ray.color[2] = weight * reflected.color[2];
+                    ray.attenuation *= reflected.attenuation;
                 }
                 
             } else {
@@ -483,7 +483,7 @@ public class Octree {
                 		ray.color[0] = weight * ray.color[0];
     		            ray.color[1] = weight * ray.color[1];
     		            ray.color[2] = weight * ray.color[2];
-    		            ray.attenuation = 1;
+    		            ray.attenuation = 20;
     	            } else {
                 	
     	            	float cos_omega = reflected.d.dot(ray.intersectionNormal);
@@ -519,6 +519,7 @@ public class Octree {
 	                            ray.color[0] = transmitted.color[0];
 	                            ray.color[1] = transmitted.color[1];
 	                            ray.color[2] = transmitted.color[2];
+	                            ray.attenuation *= transmitted.attenuation;
 	                            pool.dispose(transmitted);
 	                            pool.dispose(reflected);
 	                            return;
@@ -540,10 +541,10 @@ public class Octree {
 	                    }
 	                    
 	                    pathTrace(transmitted, pool, vectorPool, random);
-	                    weight *= transmitted.attenuation;
-	                    ray.color[0] = weight * ray.color[0] * transmitted.color[0];
-	                    ray.color[1] = weight * ray.color[1] * transmitted.color[1];
-	                    ray.color[2] = weight * ray.color[2] * transmitted.color[2];
+	                    ray.color[0] = weight * transmitted.color[0];
+	                    ray.color[1] = weight * transmitted.color[1];
+	                    ray.color[2] = weight * transmitted.color[2];
+	                    ray.attenuation *= transmitted.attenuation;
 	                }
 	                pool.dispose(transmitted);
             	}
@@ -853,8 +854,8 @@ public class Octree {
 	    float r = ray.d.z * ray.d.z + ray.d.x * ray.d.x;
         float theta = 0;
         if (r > EPSILON)
-            theta = (float) Math.asin(ray.d.x / Math.sqrt(r));
-        if (ray.d.z < 0)
+            theta = (float) Math.asin(ray.d.z / Math.sqrt(r));
+        if (ray.d.x < 0)
             theta = (float) (Math.PI - theta);
         theta += Math.PI / 2;
         float phi = (float) Math.abs(Math.asin(ray.d.y));
@@ -866,12 +867,9 @@ public class Octree {
         int rgb = sky.getRGB(x, y);
         Color.getRGBComponents(rgb, ray.color);
         int light = skylight.getRGB(x, y);
-        float light_f = ((0xFF & light) / 25.f);
+        float light_f = ((0xFF & light) / 15.f);
         light_f *= light_f;
-        ray.color[0] *= light_f;
-        ray.color[1] *= light_f;
-        ray.color[2] *= light_f;
-        ray.attenuation = 1;
+        ray.attenuation = light_f;
     }
 
     private void getDiffuseReflectedRay(Ray ray, Ray reflected, Random random) {
