@@ -158,6 +158,7 @@ public class Chunky extends Canvas {
             BufferedImage texture = ImageIO.read(new File(textureFileName));
             
             Block.STONE.setTexture(getTexture(texture, 0x01));
+            Block.DIRT.setTexture(getTexture(texture, 0x02));
             Block.WOODENPLANKS.setTexture(getTexture(texture, 0x04));
             Block.STONESLAB.setTexture(getTexture(texture, 0x06));
             Block.DOUBLESTONESLAB.setTexture(getTexture(texture, 0x06));
