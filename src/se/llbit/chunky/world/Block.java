@@ -301,7 +301,7 @@ public enum Block {
 	}
 
 	Block(int id, String name, String textureName, String topTextureName, boolean solid) {
-		this(id, name, textureName, topTextureName, solid, 1.333f);
+		this(id, name, textureName, topTextureName, solid, 1.000293f);
 	}
 	
 	Block(int id, String name, String textureName, String topTextureName, boolean solid, float refractionIndex) {

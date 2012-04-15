@@ -394,7 +394,7 @@ public class Octree {
         ray.d.set(d);
         ray.o.set(o);
         ray.intersection.set(o);
-        ray.rayDepth = 7;
+        ray.rayDepth = 10;
         ray.color[0] = ray.color[1] = ray.color[2] = 0;
         
         pathTrace(ray, pool, vectorPool, random);
@@ -483,7 +483,7 @@ public class Octree {
                 		ray.color[0] = weight * ray.color[0];
     		            ray.color[1] = weight * ray.color[1];
     		            ray.color[2] = weight * ray.color[2];
-    		            ray.attenuation = 90.f;
+    		            ray.attenuation = 1;
     	            } else {
                 	
     	            	float cos_omega = reflected.d.dot(ray.intersectionNormal);
@@ -848,6 +848,7 @@ public class Octree {
     }
 	
     private static BufferedImage sky = ImageLoader.get("sky.jpg");
+    private static BufferedImage skylight = ImageLoader.get("skylight.jpg");
 	private void getSkyColor2(Ray ray) {
 	    float r = ray.d.z * ray.d.z + ray.d.x * ray.d.x;
         float theta = 0;
@@ -860,10 +861,17 @@ public class Octree {
         theta /= 2 * Math.PI;
         phi /= Math.PI / 2;
         phi = 1 - phi;
-        int rgb = sky.getRGB((int) (theta * (sky.getWidth() - 1)),
-                (int) (phi * (sky.getHeight() - 1)));
+        int x = (int) (theta * (sky.getWidth() - 1));
+        int y = (int) (phi * (sky.getHeight() - 1));
+        int rgb = sky.getRGB(x, y);
         Color.getRGBComponents(rgb, ray.color);
-        ray.attenuation = (ray.color[0] + ray.color[1] + ray.color[2]) * 4;
+        int light = skylight.getRGB(x, y);
+        float light_f = ((0xFF & light) / 25.f);
+        light_f *= light_f;
+        ray.color[0] *= light_f;
+        ray.color[1] *= light_f;
+        ray.color[2] *= light_f;
+        ray.attenuation = 1;
     }
 
     private void getDiffuseReflectedRay(Ray ray, Ray reflected, Random random) {
