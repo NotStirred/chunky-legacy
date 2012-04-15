@@ -320,7 +320,7 @@ public class RenderController extends Thread {
                             dataValue >>= 4;
                         else
                             dataValue &= 0xF;
-                        int type = block | (dataValue << 16);
+                        int type = block | (dataValue << 8);
                         if (BlockType.water.contains(block))
                             type = Block.WATER.id;
                         octree.set(type, cx + cp.x*16, cy, cz + cp.z*16);

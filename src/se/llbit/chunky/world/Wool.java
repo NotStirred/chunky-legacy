@@ -16,27 +16,25 @@
  */
 package se.llbit.chunky.world;
 
-import java.awt.Color;
-
 public interface Wool {
 
-    Color[] woolColor = new Color[] {
-            new Color(0xFBFBFB),
-            new Color(0xea7f36),
-            new Color(0xbf4ac9),
-            new Color(0x6a8dd5),
-            new Color(0xbfb11b),
-            new Color(0x3abb2f),
-            new Color(0xda839b),
-            new Color(0x424242),
-            new Color(0x9ca6a6),
-            new Color(0x277495),
-            new Color(0x8236c4),
-            new Color(0x2c399e),
-            new Color(0x55331c),
-            new Color(0x374c18),
-            new Color(0xa32d28),
-            new Color(0x211d1d),
+    int[] woolColor = new int[] {
+            0xFBFBFB,
+            0xea7f36,
+            0xbf4ac9,
+            0x6a8dd5,
+            0xbfb11b,
+            0x3abb2f,
+            0xda839b,
+            0x424242,
+            0x9ca6a6,
+            0x277495,
+            0x8236c4,
+            0x2c399e,
+            0x55331c,
+            0x374c18,
+            0xa32d28,
+            0x211d1d,
     };
 
 }

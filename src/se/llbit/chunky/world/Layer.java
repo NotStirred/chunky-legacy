@@ -453,7 +453,7 @@ public class Layer {
 	                    else
 	                        woolType &= 0xF;
 	                    
-	                    Wool.woolColor[woolType].getComponents(blockColor);
+	                    Color.getRGBAComponents(Wool.woolColor[woolType], blockColor);
 	                    blockColor[3] = 1.f;// wool colors don't include alpha
 	                    
 	                    y -= 1;
