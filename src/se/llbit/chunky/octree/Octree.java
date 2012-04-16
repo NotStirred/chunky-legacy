@@ -1107,7 +1107,8 @@ public class Octree {
             break;
             
 	    default:
-	        throw new Error("internal intersection not implemented for "+texture.name());
+	        getIntersectionColor(ray);
+	        return ray.color[3] > EPSILON;
 	    }
 	    
 	    if (!miss) {
