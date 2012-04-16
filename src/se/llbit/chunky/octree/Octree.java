@@ -506,25 +506,24 @@ public class Octree {
                 	
                 	getDiffuseReflectedRay(ray, reflected, random);
     	        	
-                	if (BlockType.emitter.contains(ray.currentMaterial & 0xFF)) {
-                		ray.color[0] = ray.color[0];
-    		            ray.color[1] = ray.color[1];
-    		            ray.color[2] = ray.color[2];
+	            	float cos_omega = reflected.d.dot(ray.intersectionNormal);
+		            weight = cos_omega * cos_omega;
+		            
+		            if (reflected.rayDepth > 0 && weight > EPSILON) {
+		            	pathTrace(reflected, pool, vectorPool, random);
+		            	weight *= reflected.attenuation;
+			            ray.color[0] = weight * ray.color[0] * reflected.color[0];
+			            ray.color[1] = weight * ray.color[1] * reflected.color[1];
+			            ray.color[2] = weight * ray.color[2] * reflected.color[2];
+			            ray.attenuation = 1;
+		            }
+		            
+		            if (BlockType.emitter.contains(ray.currentMaterial & 0xFF)) {
+                		ray.color[0] += ray.color[0];
+    		            ray.color[1] += ray.color[1];
+    		            ray.color[2] += ray.color[2];
     		            ray.attenuation = 50;
-    	            } else {
-                	
-    	            	float cos_omega = reflected.d.dot(ray.intersectionNormal);
-    		            weight = cos_omega * cos_omega;
-    		            
-    		            if (reflected.rayDepth > 0 && weight > EPSILON) {
-    		            	pathTrace(reflected, pool, vectorPool, random);
-    		            	weight *= reflected.attenuation;
-    			            ray.color[0] = weight * ray.color[0] * reflected.color[0];
-    			            ray.color[1] = weight * ray.color[1] * reflected.color[1];
-    			            ray.color[2] = weight * ray.color[2] * reflected.color[2];
-    			            ray.attenuation = 1;
-    		            }
-    	            }
+		            }
     	                
                 } else {
             	
@@ -1110,6 +1109,25 @@ public class Octree {
         ray.attenuation = light_f;
         ray.color[0] = ray.color[1] = ray.color[2] = 1.f;
         ray.attenuation = 2.f;
+    }
+	
+	private void getSkyColorPanoramic(Ray ray) {
+	    float r = ray.d.z * ray.d.z + ray.d.x * ray.d.x;
+        float theta = 0;
+        if (r > EPSILON)
+            theta = (float) Math.asin(ray.d.z / Math.sqrt(r));
+        if (ray.d.x < 0)
+            theta = (float) (Math.PI - theta);
+        theta += Math.PI / 2;
+        float phi = (float) Math.abs(Math.asin(ray.d.y));
+        theta /= 2 * Math.PI;
+        phi /= Math.PI / 2;
+        phi = 1 - phi;
+        int x = (int) (theta * (sky.getWidth() - 1));
+        int y = (int) (phi * (sky.getHeight() - 1));
+        int rgb = sky.getRGB(x, y);
+        Color.getRGBComponents(rgb, ray.color);
+        ray.attenuation = 8.f;
     }
 	
 	private void getSkyColor3(Ray ray) {
