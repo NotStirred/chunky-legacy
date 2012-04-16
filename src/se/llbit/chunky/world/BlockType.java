@@ -245,6 +245,7 @@ public abstract class BlockType {
             set.add(Block.WALLSIGN.id);
             set.add(Block.LADDER.id);
             set.add(Block.LEAVES.id);
+            set.add(Block.COBWEB.id);
         }
         @Override
         public boolean contains(int id) {

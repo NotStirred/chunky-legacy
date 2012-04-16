@@ -1063,6 +1063,7 @@ public class Octree {
 	    case SAPLING:
 	    case DEADBUSH:
 	    case FIRE:
+	    case COBWEB:
 	        
             if (ray.d.x != 0) {
                 t1 =  (x + .5f - ray.intersection.x) / ray.d.x;
