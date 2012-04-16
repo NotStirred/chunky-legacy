@@ -485,7 +485,6 @@ public class RenderController extends Thread {
                 for (int i = 0; i < RAYS_PER_SAMPLE; ++i) {
                     d.set(-1 + (2.f * (y + yoffset[jobId] + random[workerId].nextFloat() - .5f)) / canvasHeight,
                             -1, 1 - (2.f * (x + xoffset[jobId] + random[workerId].nextFloat() - .5f)) / canvasWidth);
-                    d.x /= aspect;
                     d.z *= aspect;
                     d.normalize();
                     bufferedTransform.transform(d);
@@ -516,7 +515,6 @@ public class RenderController extends Thread {
                 for (int y = 0; y < height[jobId]; ++y) {
                     d.set(-1 + (2.f * (y + yoffset[jobId])) / canvasHeight,
                             -1, 1 - (2.f * (x + xoffset[jobId])) / canvasWidth);
-                    d.x /= aspect;
                     d.z *= aspect;
                     d.normalize();
                     bufferedTransform.transform(d);
