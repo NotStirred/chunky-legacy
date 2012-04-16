@@ -26,6 +26,7 @@ import java.io.File;
 import java.io.FileInputStream;
 import java.io.FileOutputStream;
 import java.io.IOException;
+import java.io.PrintStream;
 import java.util.Collection;
 import java.util.HashSet;
 import java.util.LinkedList;
@@ -289,6 +290,22 @@ public class RenderController extends Thread {
                             (int) (totalSamples / (frameMillis / 1000.f))));
                     System.out.println(String.format("%.2f samples per pixel",
                     		(totalSamples / (float) (canvasWidth * canvasHeight))));
+                    
+                    if (frameCounter % 1000 == 0) {
+                    	try {
+    						ImageIO.write(buffer, "png", new File("frame" + frameCounter + ".png"));
+    						PrintStream out = new PrintStream(new FileOutputStream("frame" + frameCounter + ".txt"));
+    						out.println(String.format("baked for %d hours, %d minutes, %d seconds (frame %d)",
+    	                    		hours, minutes, seconds, frameCounter));
+    	                    out.println(String.format("%d samples per second",
+    	                            (int) (totalSamples / (frameMillis / 1000.f))));
+    	                    out.println(String.format("%.2f samples per pixel",
+    	                    		(totalSamples / (float) (canvasWidth * canvasHeight))));
+    					} catch (IOException e) {
+    						// TODO Auto-generated catch block
+    						e.printStackTrace();
+    					}
+                    }
                 }
             }
         } catch (InterruptedException e) {
