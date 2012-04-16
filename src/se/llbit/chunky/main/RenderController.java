@@ -295,8 +295,9 @@ public class RenderController extends Thread {
                     	try {
     						ImageIO.write(buffer, "png", new File("frame" + frameCounter + ".png"));
     						PrintStream out = new PrintStream(new FileOutputStream("frame" + frameCounter + ".txt"));
-    						out.println(String.format("baked for %d hours, %d minutes, %d seconds (frame %d)",
+    						out.println(String.format("baked for %d hours, %d minutes, %02d seconds (frame %d)",
     	                    		hours, minutes, seconds, frameCounter));
+    						out.println(String.format("%dk total samples", totalSamples / 1000));
     	                    out.println(String.format("%d samples per second",
     	                            (int) (totalSamples / (frameMillis / 1000.f))));
     	                    out.println(String.format("%.2f samples per pixel",
