@@ -48,7 +48,7 @@
 			destdir="${bin.dir}"
 			includes="**/*.java"
 			includeantruntime="false"
-			classpath="lib/vecmath.jar"
+			classpath="lib/vecmath.jar:lib/JOCL-0.1.7.jar"
 			/>
 	</target>
 

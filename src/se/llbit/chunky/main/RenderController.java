@@ -286,7 +286,7 @@ public class RenderController extends Thread {
                     System.out.println(String.format("baked for %d hours, %d minutes, %d seconds (frame %d)",
                     		hours, minutes, seconds, frameCounter));
                     System.out.println(String.format("%d samples per second",
-                            (int) (frameSamples / ((1 + frameMillis) / 1000.f))));
+                            (int) (totalSamples / (frameMillis / 1000.f))));
                     System.out.println("" + (totalSamples / (float) (canvasWidth * canvasHeight)) + " samples per pixel");
                 }
             }
