@@ -287,7 +287,8 @@ public class RenderController extends Thread {
                     		hours, minutes, seconds, frameCounter));
                     System.out.println(String.format("%d samples per second",
                             (int) (totalSamples / (frameMillis / 1000.f))));
-                    System.out.println("" + (totalSamples / (float) (canvasWidth * canvasHeight)) + " samples per pixel");
+                    System.out.println(String.format("%.2f samples per pixel",
+                    		(totalSamples / (float) (canvasWidth * canvasHeight))));
                 }
             }
         } catch (InterruptedException e) {
