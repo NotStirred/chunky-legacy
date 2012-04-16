@@ -377,14 +377,15 @@ public class Octree {
     			break;
     	}
     	
-    	if (ray.currentMaterial != 0) {
-    	    color[0] = ray.color[0];
-    	    color[1] = ray.color[1];
-    	    color[2] = ray.color[2];
-    	} else {
+    	if (ray.currentMaterial == 0) {
     	
-    	    color[0] = color[1] = color[2] = .5f;
+    	    getSkyColor4(ray);
+    	    
     	}
+    	
+    	color[0] = ray.color[0];
+        color[1] = ray.color[1];
+        color[2] = ray.color[2];
     	
     	queue.dispose(ray);
     }
