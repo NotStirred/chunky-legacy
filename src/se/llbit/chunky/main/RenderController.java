@@ -64,7 +64,7 @@ public class RenderController extends Thread {
 	private static final int NUM_JOBS = SEG_X * SEG_Y;
 	private static final int SAMPLES_PER_JOB = 10000;
 	private static final int RAYS_PER_SAMPLE = 1;
-    private static final int NUM_THREADS = 4;
+    private static final int NUM_THREADS = 8;
     private Canvas3D canvas;
     private Thread[] workers = new Thread[NUM_THREADS];
     private BufferedImage buffer;
@@ -101,7 +101,6 @@ public class RenderController extends Thread {
     private Vector3f bufferedCameraPos = new Vector3f();
     private boolean bufferedMonteCarlo;
     
-    private int frameCounter = 0;
     private Matrix3f cameraTransform = new Matrix3f();
     
     private boolean refresh = true;
@@ -247,24 +246,49 @@ public class RenderController extends Thread {
     }
     
     public void run() {
+    	long totalSamples = 0;
+    	int frameCounter = 0;
+    	long frameStart = System.currentTimeMillis();
+    	int frameSamples;
         try {
             while (!isInterrupted()) {
 
             	//loadChunks();
                 waitOnRefreshRequest();
                 
-                long frameTime = System.currentTimeMillis();
                 updateBuffers();
+                
+                if (!bufferedMonteCarlo) {
+                	frameCounter = 0;
+                	totalSamples = 0;
+                	frameSamples = canvasWidth * canvasHeight;
+                } else {
+                	frameSamples = SAMPLES_PER_JOB * NUM_JOBS;
+                }
+                if (frameCounter == 0) {
+                	frameStart = System.currentTimeMillis();
+                }
+                
                 giveTickets();
                 waitOnWorkers();
                 updateCanvas();
                 
-                int frameSamples = monteCarlo ? SAMPLES_PER_JOB * NUM_JOBS : canvasWidth * canvasHeight;
-                float frameSeconds = (System.currentTimeMillis() - frameTime) / 1000.f;
-                System.out.println(String.format("frame %d took %.3fs",
-                        frameCounter++, frameSeconds));
-                System.out.println(String.format("%d samples per second",
-                        (int) (frameSamples / frameSeconds)));
+                
+                totalSamples += frameSamples;
+                frameCounter += 1;
+                
+                if (frameCounter % 10 == 0) {
+                	long frameMillis = System.currentTimeMillis() - frameStart;
+                    int seconds = (int) ((frameMillis / 1000) % 60);
+                    int minutes = (int) ((frameMillis / 60000) % 60);
+                    int hours = (int) (frameMillis / 3600000);
+                    
+                    System.out.println(String.format("baked for %d hours, %d minutes, %d seconds (frame %d)",
+                    		hours, minutes, seconds, frameCounter));
+                    System.out.println(String.format("%d samples per second",
+                            (int) (frameSamples / ((1 + frameMillis) / 1000.f))));
+                    System.out.println("" + (totalSamples / (float) (canvasWidth * canvasHeight)) + " samples per pixel");
+                }
             }
         } catch (InterruptedException e) {
         }

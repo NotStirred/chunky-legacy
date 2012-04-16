@@ -585,7 +585,7 @@ public class Octree {
         }
 
         // sky color
-        getSkyColor2(ray);
+        getSkyColor3(ray);
     }
 
 	private boolean getInternalIntersection(Ray ray) {
@@ -1108,6 +1108,29 @@ public class Octree {
         float light_f = ((0xFF & light) / 15.f);
         light_f *= light_f;
         ray.attenuation = light_f;
+        ray.color[0] = ray.color[1] = ray.color[2] = 1.f;
+        ray.attenuation = 2.f;
+    }
+	
+	private void getSkyColor3(Ray ray) {
+	    float r = ray.d.z * ray.d.z + ray.d.x * ray.d.x;
+        float theta = 0;
+        if (r > EPSILON)
+            theta = (float) Math.asin(ray.d.z / Math.sqrt(r));
+        if (ray.d.x < 0)
+            theta = (float) (Math.PI - theta);
+        theta += Math.PI / 2;
+        float phi = (float) Math.abs(Math.asin(ray.d.y));
+        final float sun_angle = 0.1f;
+        final float ang_t = (float) (Math.PI * 2 - 1.4);
+        if (theta >= ang_t && theta <= (ang_t + sun_angle) && (phi >= 0.5f && phi <= (.5f + sun_angle))) { 
+        	ray.color[0] = ray.color[1] = ray.color[2] = 1.f;
+        	ray.attenuation = 900.f;
+        } else {
+        	ray.color[0] = ray.color[1] = 0.76f;
+        	ray.color[2] = 1.f;
+        	ray.attenuation = 3.f;
+        }
     }
 
     private void getDiffuseReflectedRay(Ray ray, Ray reflected, Random random) {
