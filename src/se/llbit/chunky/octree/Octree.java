@@ -599,6 +599,8 @@ public class Octree {
 	    int x = (int) Math.floor(ray.o.x);
         int y = (int) Math.floor(ray.o.y);
         int z = (int) Math.floor(ray.o.z);
+        
+        int data;
 	    
         Block texture = getCurrentBlock(ray);
 	    switch (texture) {
@@ -628,12 +630,68 @@ public class Octree {
 	        }
 
 	        break;
+	    
+	    case LADDER:
+	    	
+	    	data = 0xF & (ray.currentMaterial >> 8);
+	    	if (data == 0x4 || data == 0x5) {
+		    	if (ray.d.x != 0) {
+		    		if (data == 0x4) {
+		                t1 =  (x + 1 - ray.intersection.x) / ray.d.x;
+		    		} else {
+		    			t1 =  (x - ray.intersection.x) / ray.d.x;
+		    		}
+	                if (t1 >= 0 && t1 < tNear) {
+	                    u = (ray.intersection.z - z) + ray.d.z * t1;
+	                    v = (ray.intersection.y - y) + ray.d.y * t1;
+	                    
+	                    if (u >= 0 && u <= 1 && v > 0 && v <= 1) {
+	                        int rgb = texture.getFrontColor(u, 1-v);
+	                        if ((rgb >>> 24) / 255.f > 0) {
+	                            Color.getRGBAComponents(rgb, ray.color);
+	                            ray.intersectionNormal.x = -Math.signum(ray.d.x);
+	                            ray.intersectionNormal.y = 0;
+	                            ray.intersectionNormal.z = 0;
+	                            miss = false;
+	                            tNear = t1;
+	                        }
+	                    }
+	                }
+		    	}
+            } else {
+	        
+		        if (ray.d.z != 0) {
+		        	if (data == 0x2) {
+		                t1 =  (z + 1 - ray.intersection.z) / ray.d.z;
+		    		} else {
+		    			t1 =  (z - ray.intersection.z) / ray.d.z;
+		    		}
+	                if (t1 >= 0 && t1 < tNear) {
+	                    u = (ray.intersection.x - x) + ray.d.x * t1;
+	                    v = (ray.intersection.y - y) + ray.d.y * t1;
+	                    
+	                    if (u >= 0 && u <= 1 && v > 0 && v <= 1) {
+	                        int rgb = texture.getFrontColor(u, 1-v);
+	                        if ((rgb >>> 24) / 255.f > 0) {
+	                            Color.getRGBAComponents(rgb, ray.color);
+	                            ray.intersectionNormal.x = 0;
+	                            ray.intersectionNormal.y = 0;
+	                            ray.intersectionNormal.z = -Math.signum(ray.d.z);
+	                            miss = false;
+	                            tNear = t1;
+	                        }
+	                    }
+	                }
+                }
+            }
+	    	
+	    	break;
 	        
 	    case WALLSIGN:
 	    	
 	    	texture = Block.WOODENPLANKS;
 	    	
-	    	int data = 0xF & (ray.currentMaterial >> 8);
+	    	data = 0xF & (ray.currentMaterial >> 8);
 	    	if (data == 0x4 || data == 0x5) {
 		    	if (ray.d.x != 0) {
 		    		if (data == 0x4) {
