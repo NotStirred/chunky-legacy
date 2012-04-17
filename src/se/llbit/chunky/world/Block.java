@@ -380,28 +380,28 @@ public enum Block {
 		return getBlockName();
 	}
 
-    public int getFrontColor(float u, float v) {
+    public int getFrontColor(double u, double v) {
         return frontTexture.getRGB(
-                (int) (u * (frontTexture.getWidth()-1) + .5f),
-                (int) (v * (frontTexture.getHeight()-1) + .5f));
+                (int) (u * (frontTexture.getWidth()-1) + .5),
+                (int) (v * (frontTexture.getHeight()-1) + .5));
     }
     
-    public int getTopColor(float u, float v) {
+    public int getTopColor(double u, double v) {
         return topTexture.getRGB(
-                (int) (u * (topTexture.getWidth()-1) + .5f),
-                (int) (v * (topTexture.getHeight()-1) + .5f));
+                (int) (u * (topTexture.getWidth()-1) + .5),
+                (int) (v * (topTexture.getHeight()-1) + .5));
     }
     
-    public int getSideColor(float u, float v) {
+    public int getSideColor(double u, double v) {
         return sideTexture.getRGB(
-                (int) (u * (sideTexture.getWidth()-1) + .5f),
-                (int) (v * (sideTexture.getHeight()-1) + .5f));
+                (int) (u * (sideTexture.getWidth()-1) + .5),
+                (int) (v * (sideTexture.getHeight()-1) + .5));
     }
     
-    public int getBottomColor(float u, float v) {
+    public int getBottomColor(double u, double v) {
         return bottomTexture.getRGB(
-                (int) (u * (bottomTexture.getWidth()-1) + .5f),
-                (int) (v * (bottomTexture.getHeight()-1) + .5f));
+                (int) (u * (bottomTexture.getWidth()-1) + .5),
+                (int) (v * (bottomTexture.getHeight()-1) + .5));
     }
     
     public static final Block[] values = values();

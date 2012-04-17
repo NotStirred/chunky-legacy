@@ -59,12 +59,11 @@ public class RenderController extends Thread {
 	private static final int SEG_Y = 5;
 	private static final int NUM_JOBS = SEG_X * SEG_Y;
 	private static final int SAMPLES_PER_JOB = 5000;
-	private static final int RAYS_PER_SAMPLE = 1;
     private static final int NUM_THREADS = 8;
     private Canvas3D canvas;
     private Thread[] workers = new Thread[NUM_THREADS];
     private BufferedImage buffer;
-    private float[][][][] samples = new float[NUM_JOBS][][][];
+    private double[][][][] samples = new double[NUM_JOBS][][][];
     private int[][][] numsamples = new int[NUM_JOBS][][];
     private int canvasWidth;
     private int canvasHeight;
@@ -100,8 +99,8 @@ public class RenderController extends Thread {
     private Matrix3d cameraTransform = new Matrix3d();
     
     private boolean refresh = true;
-    private float yaw = 0;
-    private float pitch = 0;
+    private double yaw = 0;
+    private double pitch = 0;
     private RayPool[] rayPool;
     private VectorPool[] vectorPool;
     private Random[] random;
@@ -282,11 +281,11 @@ public class RenderController extends Thread {
                     System.out.println(String.format("baked for %d hours, %d minutes, %d seconds (frame %d)",
                     		hours, minutes, seconds, frameCounter));
                     System.out.println(String.format("%d samples per second",
-                            (int) (totalSamples / (frameMillis / 1000.f))));
+                            (int) (totalSamples / (frameMillis / 1000.0))));
     		    System.out.println(String.format("%dk total samples",
 				totalSamples / 1000));
                     System.out.println(String.format("%.2f samples per pixel",
-                    		(totalSamples / (float) (canvasWidth * canvasHeight))));
+                    		(totalSamples / (double) (canvasWidth * canvasHeight))));
                     
                     if (frameCounter % 1000 == 0) {
                     	try {
@@ -299,7 +298,7 @@ public class RenderController extends Thread {
     	                    out.println(String.format("%d samples per second",
     	                            (int) (totalSamples / (frameMillis / 1000.f))));
     	                    out.println(String.format("%.2f samples per pixel",
-    	                    		(totalSamples / (float) (canvasWidth * canvasHeight))));
+    	                    		(totalSamples / (double) (canvasWidth * canvasHeight))));
     					} catch (IOException e) {
     						// TODO Auto-generated catch block
     						e.printStackTrace();
@@ -371,7 +370,7 @@ public class RenderController extends Thread {
             }
 
             for (int i = 0; i < NUM_JOBS; ++i) {
-                samples[i] = new float[width[i]][height[i]][3];
+                samples[i] = new double[width[i]][height[i]][3];
                 numsamples[i] = new int[width[i]][height[i]];
             }
             
@@ -434,7 +433,7 @@ public class RenderController extends Thread {
         notifyAll();
     }
     
-    public final void work(int workerId, int jobId, float[] buf0, float[] buf1, float[] buf2) {
+    public final void work(int workerId, int jobId) {
 
         int canvasWidth = canvas.getWidth();
         int canvasHeight= canvas.getHeight();
@@ -443,7 +442,9 @@ public class RenderController extends Thread {
         Vector3d o = vectorPool[workerId].get(this.bufferedCameraPos);
         Vector3d oo = vectorPool[workerId].get();
         Vector3d d = vectorPool[workerId].get();
-        float aspect = canvasWidth / (float) canvasHeight;
+        double aspect = canvasWidth / (double) canvasHeight;
+        
+        double[] color = new double[3];
         
         if (bufferedMonteCarlo) {
             
@@ -451,40 +452,34 @@ public class RenderController extends Thread {
                 int x = random[workerId].nextInt(width[jobId]);
                 int y = random[workerId].nextInt(height[jobId]);
                         
-                float[] buf3 = new float[3];
-                for (int i = 0; i < RAYS_PER_SAMPLE; ++i) {
-                    float oy = 2 * random[workerId].nextFloat();
-                    float ox = 2 * random[workerId].nextFloat();
-                    if (oy < 1)
-                        oy = (float) (Math.sqrt(oy) - 1);
-                    else
-                        oy = (float) (1 - Math.sqrt(2 - oy));
-                    if (ox < 1)
-                        ox = (float) (Math.sqrt(ox) - 1);
-                    else
-                        ox = (float) (1 - Math.sqrt(2 - ox));
-                    d.set(-1 + (2.f * (y + yoffset[jobId] + oy)) / canvasHeight,
-                            -1, 1 - (2.f * (x + xoffset[jobId] + ox)) / canvasWidth);
-                    d.z *= aspect;
-                    d.normalize();
-                    bufferedTransform.transform(d);
-                    
-                    oo.set(o);
-                    octree.pathTrace(d, oo,
-                            light, 0.8f, 0.4f, buf0, buf1, buf2,
-                            rayPool[workerId], vectorPool[workerId],
-                            random[workerId]);
-                        
-                    buf3[0] += buf0[0];
-                    buf3[1] += buf0[1];
-                    buf3[2] += buf0[2];
-                }
-                int ns = numsamples[jobId][x][y]++;
-                int nsp = numsamples[jobId][x][y];
+                double oy = 2 * random[workerId].nextDouble();
+                double ox = 2 * random[workerId].nextDouble();
+                if (oy < 1)
+                    oy = Math.sqrt(oy) - 1;
+                else
+                    oy = 1 - Math.sqrt(2 - oy);
+                if (ox < 1)
+                    ox = Math.sqrt(ox) - 1;
+                else
+                    ox = 1 - Math.sqrt(2 - ox);
+                d.set(-1 + (2.f * (y + yoffset[jobId] + oy)) / canvasHeight,
+                        -1, 1 - (2.f * (x + xoffset[jobId] + ox)) / canvasWidth);
+                d.z *= aspect;
+                d.normalize();
+                bufferedTransform.transform(d);
                 
-                samples[jobId][x][y][0] = samples[jobId][x][y][0] * (ns / (float) nsp) + buf3[0]/(nsp);
-                samples[jobId][x][y][1] = samples[jobId][x][y][1] * (ns / (float) nsp) + buf3[1]/(nsp);
-                samples[jobId][x][y][2] = samples[jobId][x][y][2] * (ns / (float) nsp) + buf3[2]/(nsp);
+                oo.set(o);
+                octree.pathTrace(d, oo,
+                        light, 0.8f, 0.4f, color,
+                        rayPool[workerId], vectorPool[workerId],
+                        random[workerId]);
+                        
+                int ns = numsamples[jobId][x][y]++;
+                double sinv = 1.0 / numsamples[jobId][x][y];
+                
+                samples[jobId][x][y][0] = (samples[jobId][x][y][0] * ns + color[0]) * sinv;
+                samples[jobId][x][y][1] = (samples[jobId][x][y][1] * ns + color[1]) * sinv;
+                samples[jobId][x][y][2] = (samples[jobId][x][y][2] * ns + color[2]) * sinv;
             }
                 
         } else {
@@ -500,11 +495,11 @@ public class RenderController extends Thread {
                     
                     oo.set(o);
                     octree.quickTrace(d, oo,
-                            buf0, rayPool[workerId]);
+                            color, rayPool[workerId]);
                         
-                    samples[jobId][x][y][0] = buf0[0];
-                    samples[jobId][x][y][1] = buf0[1];
-                    samples[jobId][x][y][2] = buf0[2];
+                    samples[jobId][x][y][0] = color[0];
+                    samples[jobId][x][y][1] = color[1];
+                    samples[jobId][x][y][2] = color[2];
                 }
             }
 
@@ -606,17 +601,16 @@ public class RenderController extends Thread {
     }
     
     public synchronized void rotateView(float yaw, float pitch) {
-        final float twopi = (float) (Math.PI * 2);
         this.yaw += yaw;
         this.pitch += pitch;
         
         this.pitch = Math.min(0, this.pitch);
-        this.pitch = Math.max(- (float) Math.PI, this.pitch);
+        this.pitch = Math.max(-Math.PI, this.pitch);
         
-        if (this.yaw > twopi)
-            this.yaw -= twopi;
-        else if (this.yaw < -twopi)
-            this.yaw += twopi;
+        if (this.yaw > Math.PI * 2)
+            this.yaw -= Math.PI * 2;
+        else if (this.yaw < -Math.PI * 2)
+            this.yaw += Math.PI * 2;
         
         updateTransforms();
     }
@@ -663,8 +657,8 @@ public class RenderController extends Thread {
                 out.writeFloat((float) cameraPos.x);
                 out.writeFloat((float) cameraPos.y);
                 out.writeFloat((float) cameraPos.z);
-                out.writeFloat(pitch);
-                out.writeFloat(yaw);
+                out.writeFloat((float) pitch);
+                out.writeFloat((float) yaw);
                 Collection<ChunkPosition> loadedChunks = octree.loadedChunks();
                 out.writeInt(loadedChunks.size());
                 for (ChunkPosition cp : loadedChunks) {

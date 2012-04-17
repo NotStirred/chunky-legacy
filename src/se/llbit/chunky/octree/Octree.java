@@ -377,7 +377,7 @@ public class Octree {
 	 * @param o
 	 * @return color
 	 */
-	public void quickTrace(Vector3d d, Vector3d o, float[] color,
+	public void quickTrace(Vector3d d, Vector3d o, double[] color,
 			RayPool queue) {
 
 		Ray ray = queue.get();
@@ -405,7 +405,7 @@ public class Octree {
 
 	public void pathTrace(Vector3d d, Vector3d o,
 			Vector3d light, float lightIntensity, float ambientIntensity,
-			float[] color, float[] buf1, float[] buf2, RayPool pool,
+			double[] color, RayPool pool,
 			VectorPool vectorPool, Random random) {
 
 		Ray ray = pool.get();
@@ -439,23 +439,23 @@ public class Octree {
 		int y = (int) Math.floor(ray.intersection.y);
 		int z = (int) Math.floor(ray.intersection.z);
 
-		float u, v;
+		double u, v;
 		Block block = ray.getCurrentBlock();
 		int rgb;
 		if (ray.intersectionNormal.y != 0) {
-			u = (float) (ray.intersection.x - x);
-			v = (float) (ray.intersection.z - z);
+			u = ray.intersection.x - x;
+			v = ray.intersection.z - z;
 			if (ray.intersectionNormal.y > 0)
 				rgb = block.getTopColor(u, v);
 			else
 				rgb = block.getBottomColor(u, v);
 		} else if (ray.intersectionNormal.x != 0) {
-			v = (float) (1 - (ray.intersection.y - y));
-			u = (float) (ray.intersection.z - z);
+			v = 1 - (ray.intersection.y - y);
+			u = ray.intersection.z - z;
 			rgb = block.getSideColor(u, v);
 		} else {
-			u = (float) (ray.intersection.x - x);
-			v = (float) (1 - (ray.intersection.y - y));
+			u = ray.intersection.x - x;
+			v = 1 - (ray.intersection.y - y);
 			if (ray.intersectionNormal.z > 0)
 				rgb = block.getFrontColor(u, v);
 			else
@@ -466,9 +466,9 @@ public class Octree {
 			case WOOL:
 				Color.getRGBAComponents(rgb, ray.color);
 				int woolColor = Wool.woolColor[ray.getBlockMetadata()];
-				ray.color[0] *= (0xFF & (woolColor >> 16)) / 255.f;
-				ray.color[1] *= (0xFF & (woolColor >> 8)) / 255.f;
-				ray.color[2] *= (0xFF & woolColor) / 255.f;
+				ray.color[0] *= (0xFF & (woolColor >> 16)) / 255.0;
+				ray.color[1] *= (0xFF & (woolColor >> 8)) / 255.0;
+				ray.color[2] *= (0xFF & woolColor) / 255.0;
 				break;
 			case WOODENDOOR:
 			case IRONDOOR:
@@ -499,7 +499,7 @@ public class Octree {
 			if (BlockType.shiny.contains(ray.getCurrentBlockType()))
 				pSpecular = 0.31f;
 
-			float pDiffuse = ray.color[3];
+			double pDiffuse = ray.color[3];
 
 			if (BlockType.shiny.contains(ray.getCurrentBlockType()) &&
 					random.nextDouble() < pSpecular) {
@@ -603,9 +603,9 @@ public class Octree {
 					reflected.set(ray);
 					if (!kill(reflected, random)) {
 
-						float[] color = new float[3];
-						float[] emittance = new float[3];
-						float[] directLight = new float[3];
+						double[] color = new double[3];
+						double[] emittance = new double[3];
+						double[] directLight = new double[3];
 
 						if (BlockType.emitter.contains(
 									ray.getCurrentBlockType())) {
@@ -661,8 +661,8 @@ public class Octree {
     							}
     							
     							if (!intersected) {
-    								float weight = (float) (2 * (1-sun_angle_cos) * sun_emittance
-    										* reflected.d.dot(ray.intersectionNormal));
+    								double weight = 2 * (1-sun_angle_cos) * sun_emittance
+    										* reflected.d.dot(ray.intersectionNormal);
     								directLight[0] = color[0] * weight;
     								directLight[1] = color[1] * weight;
     								directLight[2] = color[2] * weight;
@@ -736,7 +736,8 @@ public class Octree {
         double t2;
         double t3;
         double t4;
-		float u,v;
+		double u;
+        double v;
 		double tNear = Float.POSITIVE_INFINITY;
 
 		int x = (int) Math.floor(ray.o.x);
@@ -755,8 +756,8 @@ public class Octree {
 					t1 =  (y - ray.intersection.y) / ray.d.y;
 					if (t1 >= 0) {
 
-						u = (float) ((ray.intersection.x - x) + ray.d.x * t1);
-						v = (float) ((ray.intersection.z - z) + ray.d.z * t1);
+						u = (ray.intersection.x - x) + ray.d.x * t1;
+						v = (ray.intersection.z - z) + ray.d.z * t1;
 
 						if (u >= 0 && u <= 1 && v >= 0 && v <= 1) {
 							int rgb = texture.getFrontColor(u, v);
@@ -785,8 +786,8 @@ public class Octree {
 							t1 =  (x - ray.intersection.x) / ray.d.x;
 						}
 						if (t1 >= 0 && t1 < tNear) {
-							u = (float) ((ray.intersection.z - z) + ray.d.z * t1);
-							v = (float) ((ray.intersection.y - y) + ray.d.y * t1);
+							u = (ray.intersection.z - z) + ray.d.z * t1;
+							v = (ray.intersection.y - y) + ray.d.y * t1;
 
 							if (u >= 0 && u <= 1 && v > 0 && v <= 1) {
 								int rgb = texture.getFrontColor(u, 1-v);
@@ -810,8 +811,8 @@ public class Octree {
 							t1 =  (z - ray.intersection.z) / ray.d.z;
 						}
 						if (t1 >= 0 && t1 < tNear) {
-							u = (float) ((ray.intersection.x - x) + ray.d.x * t1);
-							v = (float) ((ray.intersection.y - y) + ray.d.y * t1);
+							u = (ray.intersection.x - x) + ray.d.x * t1;
+							v = (ray.intersection.y - y) + ray.d.y * t1;
 
 							if (u >= 0 && u <= 1 && v > 0 && v <= 1) {
 								int rgb = texture.getFrontColor(u, 1-v);
@@ -837,8 +838,8 @@ public class Octree {
 					if (ray.d.x != 0) {
 						t1 =  (x - ray.intersection.x) / ray.d.x;
 						if (t1 >= 0 && t1 < tNear) {
-							u = (float) ((ray.intersection.z - z) + ray.d.z * t1);
-							v = (float) ((ray.intersection.y - y) + ray.d.y * t1);
+							u = (ray.intersection.z - z) + ray.d.z * t1;
+							v = (ray.intersection.y - y) + ray.d.y * t1;
 
 							if (u >= 0 && u <= 1 && v > 0 && v <= 1) {
 								int rgb = texture.getFrontColor(u, 1-v);
@@ -858,8 +859,8 @@ public class Octree {
 					if (ray.d.x != 0) {
 						t1 =  (x + 1 - ray.intersection.x) / ray.d.x;
 						if (t1 >= 0 && t1 < tNear) {
-							u = (float) ((ray.intersection.z - z) + ray.d.z * t1);
-							v = (float) ((ray.intersection.y - y) + ray.d.y * t1);
+							u = (ray.intersection.z - z) + ray.d.z * t1;
+							v = (ray.intersection.y - y) + ray.d.y * t1;
 
 							if (u >= 0 && u <= 1 && v > 0 && v <= 1) {
 								int rgb = texture.getFrontColor(u, 1-v);
@@ -879,8 +880,8 @@ public class Octree {
 					if (ray.d.z != 0) {
 						t1 =  (z + 1 - ray.intersection.z) / ray.d.z;
 						if (t1 >= 0 && t1 < tNear) {
-							u = (float) ((ray.intersection.x - x) + ray.d.x * t1);
-							v = (float) ((ray.intersection.y - y) + ray.d.y * t1);
+							u = (ray.intersection.x - x) + ray.d.x * t1;
+							v = (ray.intersection.y - y) + ray.d.y * t1;
 
 							if (u >= 0 && u <= 1 && v > 0 && v <= 1) {
 								int rgb = texture.getFrontColor(u, 1-v);
@@ -900,8 +901,8 @@ public class Octree {
 					if (ray.d.z != 0) {
 						t1 =  (z - ray.intersection.z) / ray.d.z;
 						if (t1 >= 0 && t1 < tNear) {
-							u = (float) ((ray.intersection.x - x) + ray.d.x * t1);
-							v = (float) ((ray.intersection.y - y) + ray.d.y * t1);
+							u = (ray.intersection.x - x) + ray.d.x * t1;
+							v = (ray.intersection.y - y) + ray.d.y * t1;
 
 							if (u >= 0 && u <= 1 && v > 0 && v <= 1) {
 								int rgb = texture.getFrontColor(u, 1-v);
@@ -933,8 +934,8 @@ public class Octree {
 							t1 =  (x - ray.intersection.x) / ray.d.x;
 						}
 						if (t1 >= 0 && t1 < tNear) {
-							u = (float) ((ray.intersection.z - z) + ray.d.z * t1);
-							v = (float) ((ray.intersection.y - y) + ray.d.y * t1);
+							u = (ray.intersection.z - z) + ray.d.z * t1;
+							v = (ray.intersection.y - y) + ray.d.y * t1;
 
 							if (u >= 0 && u <= 1 && v > .2f && v <= .8f) {
 								int rgb = texture.getFrontColor(u, 1-v);
@@ -958,8 +959,8 @@ public class Octree {
 							t1 =  (z - ray.intersection.z) / ray.d.z;
 						}
 						if (t1 >= 0 && t1 < tNear) {
-							u = (float) ((ray.intersection.x - x) + ray.d.x * t1);
-							v = (float) ((ray.intersection.y - y) + ray.d.y * t1);
+							u = (ray.intersection.x - x) + ray.d.x * t1;
+							v = (ray.intersection.y - y) + ray.d.y * t1;
 
 							if (u >= 0 && u <= 1 && v > .2f && v <= .8f) {
 								int rgb = texture.getFrontColor(u, 1-v);
@@ -984,8 +985,8 @@ public class Octree {
 					t1 = (y - ray.intersection.y) / ray.d.y;
 					t2 =  (y + .5f - ray.intersection.y) / ray.d.y;
 					if (t1 >= 0) {
-						u = (float) ((ray.intersection.x - x) + ray.d.x * t1);
-						v = (float) ((ray.intersection.z - z) + ray.d.z * t1);
+						u = (ray.intersection.x - x) + ray.d.x * t1;
+						v = (ray.intersection.z - z) + ray.d.z * t1;
 
 						if (u >= 0 && u <= 1 && v >= 0 && v <= 1) {
 							int rgb = texture.getTopColor(u, 1-v);
@@ -1000,8 +1001,8 @@ public class Octree {
 						}
 					}
 					if (t2 >= 0 && t2 < tNear) {
-						u = (float) ((ray.intersection.x - x) + ray.d.x * t2);
-						v = (float) ((ray.intersection.z - z) + ray.d.z * t2);
+						u = (ray.intersection.x - x) + ray.d.x * t2;
+						v = (ray.intersection.z - z) + ray.d.z * t2;
 
 						if (u >= 0 && u <= 1 && v >= 0 && v <= 1) {
 							int rgb = texture.getTopColor(u, 1-v);
@@ -1021,8 +1022,8 @@ public class Octree {
 					t1 =  (x - ray.intersection.x) / ray.d.x;
 					t2 =  (x + 1 - ray.intersection.x) / ray.d.x;
 					if (t1 >= 0 && t1 < tNear) {
-						u = (float) ((ray.intersection.z - z) + ray.d.z * t1);
-						v = (float) ((ray.intersection.y - y) + ray.d.y * t1);
+						u = (ray.intersection.z - z) + ray.d.z * t1;
+						v = (ray.intersection.y - y) + ray.d.y * t1;
 
 						if (u >= 0 && u <= 1 && v >= 0 && v <= .5f) {
 							int rgb = texture.getFrontColor(u, 1-v);
@@ -1037,8 +1038,8 @@ public class Octree {
 						}
 					}
 					if (t2 >= 0 && t2 < tNear) {
-						u = (float) ((ray.intersection.z - z) + ray.d.z * t2);
-						v = (float) ((ray.intersection.y - y) + ray.d.y * t2);
+						u = (ray.intersection.z - z) + ray.d.z * t2;
+						v = (ray.intersection.y - y) + ray.d.y * t2;
 
 						if (u >= 0 && u <= 1 && v >= 0 && v <= .5f) {
 							int rgb = texture.getFrontColor(u, 1-v);
@@ -1058,8 +1059,8 @@ public class Octree {
 					t1 =  (z - ray.intersection.z) / ray.d.z;
 					t2 =  (z + 1 - ray.intersection.z) / ray.d.z;
 					if (t1 >= 0 && t1 < tNear) {
-						u = (float) ((ray.intersection.x - x) + ray.d.x * t1);
-						v = (float) ((ray.intersection.y - y) + ray.d.y * t1);
+						u = (ray.intersection.x - x) + ray.d.x * t1;
+						v = (ray.intersection.y - y) + ray.d.y * t1;
 
 						if (u >= 0 && u <= 1 && v >= 0 && v <= .5f) {
 							int rgb = texture.getFrontColor(u, 1-v);
@@ -1074,8 +1075,8 @@ public class Octree {
 						}
 					}
 					if (t2 >= 0 && t2 < tNear) {
-						u = (float) ((ray.intersection.x - x) + ray.d.x * t2);
-						v = (float) ((ray.intersection.y - y) + ray.d.y * t2);
+						u = (ray.intersection.x - x) + ray.d.x * t2;
+						v = (ray.intersection.y - y) + ray.d.y * t2;
 
 						if (u >= 0 && u <= 1 && v >= 0 && v <= .5f) {
 							int rgb = texture.getFrontColor(u, 1-v);
@@ -1100,8 +1101,8 @@ public class Octree {
 					t1 = (y - ray.intersection.y) / ray.d.y;
 					t2 =  (y + 1 - ray.intersection.y) / ray.d.y;
 					if (t1 >= 0) {
-						u = (float) ((ray.intersection.x - x) + ray.d.x * t1);
-						v = (float) ((ray.intersection.z - z) + ray.d.z * t1);
+						u = (ray.intersection.x - x) + ray.d.x * t1;
+						v = (ray.intersection.z - z) + ray.d.z * t1;
 
 						if (u >= .4f && u <= .6f && v >= .4f && v <= .6f) {
 							int rgb = texture.getFrontColor(u, 1-v);
@@ -1116,8 +1117,8 @@ public class Octree {
 						}
 					}
 					if (t2 >= 0 && t2 < tNear) {
-						u = (float) ((ray.intersection.x - x) + ray.d.x * t2);
-						v = (float) ((ray.intersection.z - z) + ray.d.z * t2);
+						u = (ray.intersection.x - x) + ray.d.x * t2;
+						v = (ray.intersection.z - z) + ray.d.z * t2;
 
 						if (u >= .4f && u <= .6f && v >= .4f && v <= .6f) {
 							int rgb = texture.getFrontColor(u, 1-v);
@@ -1137,8 +1138,8 @@ public class Octree {
 					t1 =  (x + .4f - ray.intersection.x) / ray.d.x;
 					t2 =  (x + .6f - ray.intersection.x) / ray.d.x;
 					if (t1 >= 0 && t1 < tNear) {
-						u = (float) ((ray.intersection.z - z) + ray.d.z * t1);
-						v = (float) ((ray.intersection.y - y) + ray.d.y * t1);
+						u = (ray.intersection.z - z) + ray.d.z * t1;
+						v = (ray.intersection.y - y) + ray.d.y * t1;
 
 						if (u >= .4f && u <= .6f && v > 0 && v <= 1) {
 							int rgb = texture.getFrontColor(u, 1-v);
@@ -1153,8 +1154,8 @@ public class Octree {
 						}
 					}
 					if (t2 >= 0 && t2 < tNear) {
-						u = (float) ((ray.intersection.z - z) + ray.d.z * t2);
-						v = (float) ((ray.intersection.y - y) + ray.d.y * t2);
+						u = (ray.intersection.z - z) + ray.d.z * t2;
+						v = (ray.intersection.y - y) + ray.d.y * t2;
 
 						if (u >= .4f && u <= .6f && v > 0 && v <= 1) {
 							int rgb = texture.getFrontColor(u, 1-v);
@@ -1174,8 +1175,8 @@ public class Octree {
 					t1 =  (z + .4f - ray.intersection.z) / ray.d.z;
 					t2 =  (z + .6f - ray.intersection.z) / ray.d.z;
 					if (t1 >= 0 && t1 < tNear) {
-						u = (float) ((ray.intersection.x - x) + ray.d.x * t1);
-						v = (float) ((ray.intersection.y - y) + ray.d.y * t1);
+						u = (ray.intersection.x - x) + ray.d.x * t1;
+						v = (ray.intersection.y - y) + ray.d.y * t1;
 
 						if (u >= .4f && u <= .6f && v >= 0 && v <= 1) {
 							int rgb = texture.getFrontColor(u, 1-v);
@@ -1190,8 +1191,8 @@ public class Octree {
 						}
 					}
 					if (t2 >= 0 && t2 < tNear) {
-						u = (float) ((ray.intersection.x - x) + ray.d.x * t2);
-						v = (float) ((ray.intersection.y - y) + ray.d.y * t2);
+						u = (ray.intersection.x - x) + ray.d.x * t2;
+						v = (ray.intersection.y - y) + ray.d.y * t2;
 
 						if (u >= .4f && u <= .6f && v >= 0 && v <= 1) {
 							int rgb = texture.getFrontColor(u, 1-v);
@@ -1221,8 +1222,8 @@ public class Octree {
 					t1 = (z - ray.intersection.z) / ray.d.z;
 					t2 =  (z + 1 - ray.intersection.z) / ray.d.z;
 					if (t1 >= 0) {
-						u = (float) ((ray.intersection.x - x) + ray.d.x * t1);
-						v = (float) ((ray.intersection.y - y) + ray.d.y * t1);
+						u = (ray.intersection.x - x) + ray.d.x * t1;
+						v = (ray.intersection.y - y) + ray.d.y * t1;
 
 						if (u >= 0 && v >= 0.f &&
 								((u <= .33f && v <= 1.f) || (u <= .66f && v <= .66f) || (u <= 1.f && v <= .33f))) {
@@ -1238,8 +1239,8 @@ public class Octree {
 								}
 					}
 					if (t2 >= 0 && t2 < tNear) {
-						u = (float) ((ray.intersection.x - x) + ray.d.x * t2);
-						v = (float) ((ray.intersection.y - y) + ray.d.y * t2);
+						u = (ray.intersection.x - x) + ray.d.x * t2;
+						v = (ray.intersection.y - y) + ray.d.y * t2;
 
 						if (u >= 0 && v >= 0.f &&
 								((u <= .33f && v <= 1.f) || (u <= .66f && v <= .66f) || (u <= 1.f && v <= .33f))) {
@@ -1262,8 +1263,8 @@ public class Octree {
 					t3 = (y + .33f - ray.intersection.y) / ray.d.y;
 					t4 = (y - ray.intersection.y) / ray.d.y;
 					if (t1 >= 0 && t1 < tNear) {
-						u = (float) ((ray.intersection.x - x) + ray.d.x * t1);
-						v = (float) ((ray.intersection.z - z) + ray.d.z * t1);
+						u = (ray.intersection.x - x) + ray.d.x * t1;
+						v = (ray.intersection.z - z) + ray.d.z * t1;
 
 						if (u >= 0 && u <= .33f && v >= 0 && v <= 1) {
 							int rgb = texture.getFrontColor(u, 1-v);
@@ -1278,8 +1279,8 @@ public class Octree {
 						}
 					}
 					if (t2 >= 0 && t2 < tNear) {
-						u = (float) ((ray.intersection.x - x) + ray.d.x * t2);
-						v = (float) ((ray.intersection.z - z) + ray.d.z * t2);
+						u = (ray.intersection.x - x) + ray.d.x * t2;
+						v = (ray.intersection.z - z) + ray.d.z * t2;
 
 						if (u >= .33f && u <= .66f && v >= 0 && v <= 1) {
 							int rgb = texture.getFrontColor(u, 1-v);
@@ -1294,8 +1295,8 @@ public class Octree {
 						}
 					}
 					if (t3 >= 0 && t3 < tNear) {
-						u = (float) ((ray.intersection.x - x) + ray.d.x * t3);
-						v = (float) ((ray.intersection.z - z) + ray.d.z * t3);
+						u = (ray.intersection.x - x) + ray.d.x * t3;
+						v = (ray.intersection.z - z) + ray.d.z * t3;
 
 						if (u >= .66f && u <= 1 && v >= 0 && v <= 1) {
 							int rgb = texture.getFrontColor(u, 1-v);
@@ -1310,8 +1311,8 @@ public class Octree {
 						}
 					}
 					if (t4 >= 0 && t4 < tNear) {
-						u = (float) ((ray.intersection.x - x) + ray.d.x * t4);
-						v = (float) ((ray.intersection.z - z) + ray.d.z * t4);
+						u = (ray.intersection.x - x) + ray.d.x * t4;
+						v = (ray.intersection.z - z) + ray.d.z * t4;
 
 						if (u >= 0 && u <= 1 && v >= 0 && v <= 1) {
 							int rgb = texture.getFrontColor(u, 1-v);
@@ -1333,8 +1334,8 @@ public class Octree {
 					t3 = (x + .33f - ray.intersection.x) / ray.d.x;
 					t4 = (x - ray.intersection.x) / ray.d.x;
 					if (t1 >= 0 && t1 < tNear) {
-						u = (float) ((ray.intersection.y - y) + ray.d.y * t1);
-						v = (float) ((ray.intersection.z - z) + ray.d.z * t1);
+						u = (ray.intersection.y - y) + ray.d.y * t1;
+						v = (ray.intersection.z - z) + ray.d.z * t1;
 
 						if (u >= 0 && u <= .33f && v >= 0 && v <= 1) {
 							int rgb = texture.getFrontColor(u, 1-v);
@@ -1349,8 +1350,8 @@ public class Octree {
 						}
 					}
 					if (t2 >= 0 && t2 < tNear) {
-						u = (float) ((ray.intersection.y - y) + ray.d.y * t2);
-						v = (float) ((ray.intersection.z - z) + ray.d.z * t2);
+						u = (ray.intersection.y - y) + ray.d.y * t2;
+						v = (ray.intersection.z - z) + ray.d.z * t2;
 
 						if (u >= .33f && u <= .66f && v >= 0 && v <= 1) {
 							int rgb = texture.getFrontColor(u, 1-v);
@@ -1365,8 +1366,8 @@ public class Octree {
 						}
 					}
 					if (t3 >= 0 && t3 < tNear) {
-						u = (float) ((ray.intersection.y - y) + ray.d.y * t3);
-						v = (float) ((ray.intersection.z - z) + ray.d.z * t3);
+						u = (ray.intersection.y - y) + ray.d.y * t3;
+						v = (ray.intersection.z - z) + ray.d.z * t3;
 
 						if (u >= .66f && u <= 1 && v >= 0 && v <= 1) {
 							int rgb = texture.getFrontColor(u, 1-v);
@@ -1381,8 +1382,8 @@ public class Octree {
 						}
 					}
 					if (t4 >= 0 && t4 < tNear) {
-						u = (float) ((ray.intersection.y - y) + ray.d.y * t4);
-						v = (float) ((ray.intersection.z - z) + ray.d.z * t4);
+						u = (ray.intersection.y - y) + ray.d.y * t4;
+						v = (ray.intersection.z - z) + ray.d.z * t4;
 
 						if (u >= 0 && u <= 1 && v >= 0 && v <= 1) {
 							int rgb = texture.getFrontColor(u, 1-v);
@@ -1417,8 +1418,8 @@ public class Octree {
 				if (ray.d.x != 0) {
 					t1 =  (x + .5f - ray.intersection.x) / ray.d.x;
 					if (t1 >= 0) {
-						u = (float) ((ray.intersection.z - z) + ray.d.z * t1);
-						v = (float) ((ray.intersection.y - y) + ray.d.y * t1);
+						u = (ray.intersection.z - z) + ray.d.z * t1;
+						v = (ray.intersection.y - y) + ray.d.y * t1;
 
 						if (u >= 0 && u <= 1 && v >= 0 && v <= 1) {
 							int rgb = texture.getFrontColor(u, 1-v);
@@ -1437,8 +1438,8 @@ public class Octree {
 				if (ray.d.z != 0) {
 					t1 =  (z + .5f - ray.intersection.z) / ray.d.z;
 					if (t1 >= 0 && t1 < tNear) {
-						u = (float) ((ray.intersection.x - x) + ray.d.x * t1);
-						v = (float) ((ray.intersection.y - y) + ray.d.y * t1);
+						u = (ray.intersection.x - x) + ray.d.x * t1;
+						v = (ray.intersection.y - y) + ray.d.y * t1;
 
 						if (u >= 0 && u <= 1 && v >= 0 && v <= 1) {
 							int rgb = texture.getFrontColor(u, 1-v);
@@ -1479,7 +1480,9 @@ public class Octree {
 	private static BufferedImage right = ImageLoader.get("right"+SKYBOX+".jpg");
 	private static BufferedImage front = ImageLoader.get("front"+SKYBOX+".jpg");
 	private static BufferedImage back = ImageLoader.get("back"+SKYBOX+".jpg");
-	private void getSkyboxColor(Ray ray) {
+	
+	@SuppressWarnings("unused")
+    private void getSkyboxColor(Ray ray) {
 		int face = 0;
 		double tNear = Float.POSITIVE_INFINITY;
 		double t1;
@@ -1523,33 +1526,33 @@ public class Octree {
 		double y = ray.d.y * tNear;
 		double z = ray.d.z * tNear;
 
-		float u = 0, v = 0;
+		double u = 0, v = 0;
 		BufferedImage texture = left;
 		switch (face) {
 			case 0:
 				texture = right;
-				v = (float) (1 - (y / 2 + .5f));
-				u = (float) (1 - (z / 2 + .5f));
+				v = 1 - (y / 2 + .5f);
+				u = 1 - (z / 2 + .5f);
 				break;
 			case 1:
 				texture = left;
-				v = (float) (1 - (y / 2 + .5f));
-				u = (float) (z / 2 + .5f);
+				v = 1 - (y / 2 + .5f);
+				u = z / 2 + .5f;
 				break;
 			case 2:
 				texture = top;
-				u = (float) (x / 2 + .5f);
-				v = (float) (z / 2 + .5f);
+				u = x / 2 + .5f;
+				v = z / 2 + .5f;
 				break;
 			case 3:
 				texture = front;
-				u = (float) (x / 2 + .5f);
-				v = (float) (1 - (y / 2 + .5f));
+				u = x / 2 + .5f;
+				v = 1 - (y / 2 + .5f);
 				break;
 			case 4:
 				texture = back;
-				u = (float) (1 - (x / 2 + .5f));
-				v = (float) (1 - (y / 2 + .5f));
+				u = 1 - (x / 2 + .5f);
+				v = 1 - (y / 2 + .5f);
 				break;
 		}
 		int rgb = texture.getRGB((int) (u * (texture.getWidth() - 1) + .5f),

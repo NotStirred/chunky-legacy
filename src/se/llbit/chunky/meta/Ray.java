@@ -12,7 +12,7 @@ public class Ray {
 	public Vector3d intersection = new Vector3d();
 	public Vector3d intersectionNormal = new Vector3d();
 	
-	public float[] color = new float[4];
+	public double[] color = new double[4];
 	
 	public int prevMaterial;
 	public int currentMaterial;
