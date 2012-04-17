@@ -438,13 +438,11 @@ public class RenderController extends Thread {
         int canvasWidth = canvas.getWidth();
         int canvasHeight= canvas.getHeight();
         
-        Vector3d light = vectorPool[workerId].get(4000, 10000, 4000);
         Vector3d o = vectorPool[workerId].get(this.bufferedCameraPos);
-        Vector3d oo = vectorPool[workerId].get();
         Vector3d d = vectorPool[workerId].get();
         double aspect = canvasWidth / (double) canvasHeight;
         
-        double[] color = new double[3];
+        Ray ray = rayPool[workerId].get();
         
         if (bufferedMonteCarlo) {
             
@@ -468,18 +466,17 @@ public class RenderController extends Thread {
                 d.normalize();
                 bufferedTransform.transform(d);
                 
-                oo.set(o);
-                octree.pathTrace(d, oo,
-                        light, 0.8f, 0.4f, color,
+                ray.set(o, d);
+                octree.pathTrace(ray,
                         rayPool[workerId], vectorPool[workerId],
                         random[workerId]);
                         
                 int ns = numsamples[jobId][x][y]++;
                 double sinv = 1.0 / numsamples[jobId][x][y];
                 
-                samples[jobId][x][y][0] = (samples[jobId][x][y][0] * ns + color[0]) * sinv;
-                samples[jobId][x][y][1] = (samples[jobId][x][y][1] * ns + color[1]) * sinv;
-                samples[jobId][x][y][2] = (samples[jobId][x][y][2] * ns + color[2]) * sinv;
+                samples[jobId][x][y][0] = (samples[jobId][x][y][0] * ns + ray.color[0]) * sinv;
+                samples[jobId][x][y][1] = (samples[jobId][x][y][1] * ns + ray.color[1]) * sinv;
+                samples[jobId][x][y][2] = (samples[jobId][x][y][2] * ns + ray.color[2]) * sinv;
             }
                 
         } else {
@@ -493,21 +490,20 @@ public class RenderController extends Thread {
                     d.normalize();
                     bufferedTransform.transform(d);
                     
-                    oo.set(o);
-                    octree.quickTrace(d, oo,
-                            color, rayPool[workerId]);
+                    ray.set(o, d);
+                    octree.quickTrace(ray);
                         
-                    samples[jobId][x][y][0] = color[0];
-                    samples[jobId][x][y][1] = color[1];
-                    samples[jobId][x][y][2] = color[2];
+                    samples[jobId][x][y][0] = ray.color[0];
+                    samples[jobId][x][y][1] = ray.color[1];
+                    samples[jobId][x][y][2] = ray.color[2];
                 }
             }
 
         }
         
+        rayPool[workerId].dispose(ray);
         vectorPool[workerId].dispose(o);
-        vectorPool[workerId].dispose(oo);
-        vectorPool[workerId].dispose(light);
+        vectorPool[workerId].dispose(d);
     }
 
     static Matrix3d tmpTransform = new Matrix3d();

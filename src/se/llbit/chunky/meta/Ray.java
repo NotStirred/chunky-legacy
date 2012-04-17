@@ -113,4 +113,11 @@ public class Ray {
 		return 0xF & (currentMaterial >> 8);
 	}
 
+    public void set(Vector3d o, Vector3d d) {
+        setDefault();
+        this.o.set(o);
+        this.intersection.set(o);
+        this.d.set(d);
+    }
+
 }

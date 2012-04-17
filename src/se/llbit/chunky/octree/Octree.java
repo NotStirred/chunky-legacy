@@ -186,8 +186,8 @@ public class Octree {
 		cz = 0;
 	}
 
-	private static final float EPSILON = 0.000005f;
-	private static final float RAY_OFFSET = 0.0001f;
+	private static final double EPSILON = 0.000005;
+	private static final double RAY_OFFSET = 0.0001;
     private static final boolean directLighting = false;
 
 	/**
@@ -234,7 +234,7 @@ public class Octree {
 				if (getInternalIntersection(ray)) {
 					return true;
 				} else {
-					double tNear = Float.POSITIVE_INFINITY;
+					double tNear = Double.POSITIVE_INFINITY;
 					double t1;
                     double t2;
 					if (d.x != 0) {
@@ -308,7 +308,7 @@ public class Octree {
 			int ny = y >>> level;
 			int nz = z >>> level;
 
-			double tNear = Float.POSITIVE_INFINITY;
+			double tNear = Double.POSITIVE_INFINITY;
 			double t1;
             double t2;
 			if (d.x != 0) {
@@ -373,17 +373,9 @@ public class Octree {
 	}
 
 	/**
-	 * @param d
-	 * @param o
-	 * @return color
+	 * @param ray
 	 */
-	public void quickTrace(Vector3d d, Vector3d o, double[] color,
-			RayPool queue) {
-
-		Ray ray = queue.get();
-		ray.d.set(d);
-		ray.o.set(o);
-		ray.intersection.set(o);
+	public void quickTrace(Ray ray) {
 
 		while (intersect(ray)) {
 			if (ray.currentMaterial != 0)
@@ -391,38 +383,18 @@ public class Octree {
 		}
 
 		if (ray.currentMaterial == 0) {
-
 			getSkyColor4(ray);
-
 		}
-
-		color[0] = ray.color[0];
-		color[1] = ray.color[1];
-		color[2] = ray.color[2];
-
-		queue.dispose(ray);
 	}
 
-	public void pathTrace(Vector3d d, Vector3d o,
-			Vector3d light, float lightIntensity, float ambientIntensity,
-			double[] color, RayPool pool,
+	public void pathTrace(Ray ray, RayPool pool,
 			VectorPool vectorPool, Random random) {
-
-		Ray ray = pool.get();
-		ray.d.set(d);
-		ray.o.set(o);
-		ray.intersection.set(o);
 
 		pathTrace(ray, pool, vectorPool, random, 1);
 
-		if (ray.hit) {
-			color[0] = ray.color[0];
-			color[1] = ray.color[1];
-			color[2] = ray.color[2];
-		} else {
-			color[0] = color[1] = color[2] = 0;
+		if (!ray.hit) {
+			ray.color[0] = ray.color[1] = ray.color[2] = 0;
 		}
-		pool.dispose(ray);
 	}
 
 	private void getIntersectionColor(Ray ray) {
@@ -494,7 +466,7 @@ public class Octree {
 			Ray transmitted = pool.get();
 			Ray refracted = pool.get();
 
-			float pSpecular = 0;
+			double pSpecular = 0;
 
 			if (BlockType.shiny.contains(ray.getCurrentBlockType()))
 				pSpecular = 0.31f;
@@ -738,7 +710,7 @@ public class Octree {
         double t4;
 		double u;
         double v;
-		double tNear = Float.POSITIVE_INFINITY;
+		double tNear = Double.POSITIVE_INFINITY;
 
 		int x = (int) Math.floor(ray.o.x);
 		int y = (int) Math.floor(ray.o.y);
@@ -1484,7 +1456,7 @@ public class Octree {
 	@SuppressWarnings("unused")
     private void getSkyboxColor(Ray ray) {
 		int face = 0;
-		double tNear = Float.POSITIVE_INFINITY;
+		double tNear = Double.POSITIVE_INFINITY;
 		double t1;
         double t2;
 		if (ray.d.x != 0) {
@@ -1589,8 +1561,8 @@ public class Octree {
 	static {
 		//float phi = 3.76f;
 		//float theta = 0.13f;
-		float phi = 3.4f;
-		float theta = 0.4f;
+		double phi = 3.4;
+		double theta = 0.4;
 		sw.x = Math.cos(phi);
 		sw.z = Math.sin(phi);
 		double r = Math.sqrt(sw.x*sw.x + sw.z*sw.z);
@@ -1606,10 +1578,10 @@ public class Octree {
 		sv.cross(sw, su);
 	}
 
-	private static final float sun_radius = 0.009f;
-	private static final float sun_radius_large = 0.03f;
-	private static final float sun_emittance = 12000;
-	private static final float sun_emittance_large = sun_emittance *
+	private static final double sun_radius = 0.009;
+	private static final double sun_radius_large = 0.03;
+	private static final double sun_emittance = 12000;
+	private static final double sun_emittance_large = sun_emittance *
 	        sun_radius*sun_radius / (sun_radius_large*sun_radius_large);
 	private static final double sun_angle_cos = Math.cos(sun_radius);
 	private static final double sun_angle_large_cos = Math.cos(sun_radius_large);
