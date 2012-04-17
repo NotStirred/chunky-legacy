@@ -160,9 +160,9 @@ public class Chunky extends Canvas {
             Block.STONE.setTexture(getTexture(texture, 0x01));
             Block.DIRT.setTexture(getTexture(texture, 0x02));
             Block.WOODENPLANKS.setTexture(getTexture(texture, 0x04));
-            Block.STONESLAB.setTexture(getTexture(texture, 0x06));
-            Block.STONESLAB.setSideTexture(getTexture(texture, 0x05));
-            Block.STONESLAB.setFrontTexture(getTexture(texture, 0x05));
+            Block.SLAB.setTexture(getTexture(texture, 0x06));
+            Block.SLAB.setSideTexture(getTexture(texture, 0x05));
+            Block.SLAB.setFrontTexture(getTexture(texture, 0x05));
             Block.DOUBLESTONESLAB.setTexture(getTexture(texture, 0x06));
             Block.DOUBLESTONESLAB.setSideTexture(getTexture(texture, 0x05));
             Block.DOUBLESTONESLAB.setFrontTexture(getTexture(texture, 0x05));

@@ -605,10 +605,11 @@ public class RenderController extends Thread {
     }
     
     public synchronized void strafeLeft(float v) {
-        Vector3f d = vectorPool[NUM_THREADS].get(0, -1, 0);
-        cameraTransform.transform(d);
+        Vector3f d = vectorPool[NUM_THREADS].get(1, 0, 0);
+        tmpTransform.rotY(yaw);
+        tmpTransform.transform(d);
         Vector3f right = vectorPool[NUM_THREADS].get();
-        right.cross(d, up);
+        right.cross(up, d);
         cameraPos.scaleAdd(-v, right, cameraPos);
         vectorPool[NUM_THREADS].dispose(right);
         vectorPool[NUM_THREADS].dispose(d);
@@ -617,10 +618,11 @@ public class RenderController extends Thread {
     }
     
     public synchronized void strafeRight(float v) {
-        Vector3f d = vectorPool[NUM_THREADS].get(0, -1, 0);
-        cameraTransform.transform(d);
+        Vector3f d = vectorPool[NUM_THREADS].get(1, 0, 0);
+        tmpTransform.rotY(yaw);
+        tmpTransform.transform(d);
         Vector3f right = vectorPool[NUM_THREADS].get();
-        right.cross(d, up);
+        right.cross(up, d);
         cameraPos.scaleAdd(v, right, cameraPos);
         vectorPool[NUM_THREADS].dispose(right);
         vectorPool[NUM_THREADS].dispose(d);

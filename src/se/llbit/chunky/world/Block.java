@@ -70,7 +70,7 @@ public enum Block {
 	GOLDBLOCK		(0x29, "Gold Block", "gold-block", true),
 	IRONBLOCK		(0x2A, "Iron Block", "iron-block", true),
 	DOUBLESTONESLAB	(0x2B, "Double Stone Slab", "double-stone-slab", true),
-	STONESLAB		(0x2C, "Stone Slab", "stone-slab", false),
+	SLAB		(0x2C, "Stone Slab", "stone-slab", false),
 	BRICKS			(0x2D, "Bricks", "bricks", true),
 	TNT				(0x2E, "TNT", "tnt", true),
 	BOOKSHELF		(0x2F, "Bookshelf", "bookshelf", true),

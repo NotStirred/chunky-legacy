@@ -97,7 +97,7 @@ public abstract class BlockType {
 			set.add(Block.SANDSTONE.id);
 			set.add(Block.WOOL.id);
 			set.add(Block.DOUBLESTONESLAB.id);
-			set.add(Block.STONESLAB.id);
+			set.add(Block.SLAB.id);
 			set.add(Block.BRICKS.id);
 			set.add(Block.BOOKSHELF.id);
 			set.add(Block.GRASS.id);
@@ -150,7 +150,7 @@ public abstract class BlockType {
 			set.add(Block.COALORE.id);
 			set.add(Block.WOOL.id);
 			set.add(Block.DOUBLESTONESLAB.id);
-			set.add(Block.STONESLAB.id);
+			set.add(Block.SLAB.id);
 			set.add(Block.BRICKS.id);
 			set.add(Block.TNT.id);
 			set.add(Block.BOOKSHELF.id);
@@ -248,6 +248,7 @@ public abstract class BlockType {
             set.add(Block.COBWEB.id);
             set.add(Block.SUGARCANE.id);
             set.add(Block.VINES.id);
+            set.add(Block.SLAB.id);
         }
         @Override
         public boolean contains(int id) {
