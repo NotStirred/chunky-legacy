@@ -210,12 +210,8 @@ public abstract class BlockType {
 	public static final BlockType shiny = new BlockType() {
 		Set<Integer> set = new HashSet<Integer>();
 		{
-			set.add(Block.WATER.id);
 			set.add(Block.IRONBLOCK.id);
 			set.add(Block.GOLDBLOCK.id);
-			set.add(Block.GLASS.id);
-			set.add(Block.GLASSPANE.id);
-			set.add(Block.ICE.id);
 		}
 		@Override
 		public boolean contains(int id) {
