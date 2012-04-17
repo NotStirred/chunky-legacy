@@ -288,6 +288,8 @@ public class RenderController extends Thread {
                     		hours, minutes, seconds, frameCounter));
                     System.out.println(String.format("%d samples per second",
                             (int) (totalSamples / (frameMillis / 1000.f))));
+    		    System.out.println(String.format("%dk total samples",
+				totalSamples / 1000));
                     System.out.println(String.format("%.2f samples per pixel",
                     		(totalSamples / (float) (canvasWidth * canvasHeight))));
                     
@@ -661,6 +663,7 @@ public class RenderController extends Thread {
         });
         fileChooser.setSelectedFile(new File(world.getWorldDirectory().getName()+".cvf"));
         fileChooser.setDialogTitle("Save View");
+	fileChooser.setCurrentDirectory(new File(System.getProperty("user.dir")));
         fileChooser.setFileSelectionMode(JFileChooser.FILES_ONLY);
         int result = fileChooser.showSaveDialog(null);
         if (result == JFileChooser.APPROVE_OPTION) {
@@ -715,6 +718,7 @@ public class RenderController extends Thread {
         });
         fileChooser.setDialogTitle("Open View");
         fileChooser.setFileSelectionMode(JFileChooser.FILES_ONLY);
+	fileChooser.setCurrentDirectory(new File(System.getProperty("user.dir")));
         int result = fileChooser.showOpenDialog(null);
         if (result == JFileChooser.APPROVE_OPTION) {
             File targetFile = fileChooser.getSelectedFile();
