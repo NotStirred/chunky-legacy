@@ -28,17 +28,15 @@ import java.io.FileOutputStream;
 import java.io.IOException;
 import java.io.PrintStream;
 import java.util.Collection;
-import java.util.HashSet;
 import java.util.LinkedList;
 import java.util.Random;
-import java.util.Set;
 
 import javax.imageio.ImageIO;
 import javax.swing.JFileChooser;
 import javax.swing.JOptionPane;
 import javax.swing.filechooser.FileFilter;
-import javax.vecmath.Matrix3f;
-import javax.vecmath.Vector3f;
+import javax.vecmath.Matrix3d;
+import javax.vecmath.Vector3d;
 
 import org.jocl.Pointer;
 import org.jocl.Sizeof;
@@ -50,9 +48,6 @@ import se.llbit.chunky.meta.Ray;
 import se.llbit.chunky.meta.Ray.RayPool;
 import se.llbit.chunky.meta.VectorPool;
 import se.llbit.chunky.octree.Octree;
-import se.llbit.chunky.world.Block;
-import se.llbit.chunky.world.BlockType;
-import se.llbit.chunky.world.Chunk;
 import se.llbit.chunky.world.ChunkPosition;
 import se.llbit.chunky.world.World;
 
@@ -63,7 +58,7 @@ public class RenderController extends Thread {
 	private static final int SEG_X = 5;
 	private static final int SEG_Y = 5;
 	private static final int NUM_JOBS = SEG_X * SEG_Y;
-	private static final int SAMPLES_PER_JOB = 10000;
+	private static final int SAMPLES_PER_JOB = 5000;
 	private static final int RAYS_PER_SAMPLE = 1;
     private static final int NUM_THREADS = 8;
     private Canvas3D canvas;
@@ -93,16 +88,16 @@ public class RenderController extends Thread {
     public static final int CHUNKS_X = 5;
     public static final int CHUNKS_Z = CHUNKS_X;
     
-    private Vector3f cameraPos = new Vector3f(0.5f, 80.5f, 0.5f);
-    private Vector3f up = new Vector3f(0, 1, 0);
+    private Vector3d cameraPos = new Vector3d(0.5f, 80.5f, 0.5f);
+    private Vector3d up = new Vector3d(0, 1, 0);
     
     private boolean monteCarlo = false;
     
-    private Matrix3f bufferedTransform = new Matrix3f();
-    private Vector3f bufferedCameraPos = new Vector3f();
+    private Matrix3d bufferedTransform = new Matrix3d();
+    private Vector3d bufferedCameraPos = new Vector3d();
     private boolean bufferedMonteCarlo;
     
-    private Matrix3f cameraTransform = new Matrix3f();
+    private Matrix3d cameraTransform = new Matrix3d();
     
     private boolean refresh = true;
     private float yaw = 0;
@@ -112,7 +107,6 @@ public class RenderController extends Thread {
     private Random[] random;
 	private World world;
 	
-	private Set<ChunkPosition> loadedChunks = new HashSet<ChunkPosition>();
     private Chunk3DView view;
     
     public RenderController(World world, Chunk3DView view,
@@ -153,6 +147,7 @@ public class RenderController extends Thread {
         //setupOpenCL();
     }
     
+    @SuppressWarnings("unused")
     private void setupOpenCL() {
     	// don't want to do error checks
     	setExceptionsEnabled(true);
@@ -295,8 +290,9 @@ public class RenderController extends Thread {
                     
                     if (frameCounter % 1000 == 0) {
                     	try {
-    						ImageIO.write(buffer, "png", new File("frame" + frameCounter + ".png"));
-    						PrintStream out = new PrintStream(new FileOutputStream("frame" + frameCounter + ".txt"));
+                    	    String frameName = "frame" + (frameCounter / 1000);
+    						ImageIO.write(buffer, "png", new File(frameName + ".png"));
+    						PrintStream out = new PrintStream(new FileOutputStream(frameName + ".txt"));
     						out.println(String.format("baked for %d hours, %d minutes, %02d seconds (frame %d)",
     	                    		hours, minutes, seconds, frameCounter));
     						out.println(String.format("%dk total samples", totalSamples / 1000));
@@ -342,37 +338,9 @@ public class RenderController extends Thread {
     	loadChunks(chunksToLoad);
 	}
 
-    private static byte[] blocks = new byte[Chunk.X_MAX * Chunk.Y_MAX * Chunk.Z_MAX];
-    private static byte[] data = new byte[(Chunk.X_MAX * Chunk.Y_MAX * Chunk.Z_MAX) / 2];
 	private void loadChunks(Collection<ChunkPosition> chunksToLoad) {
 	    canvas.setCursor(Cursor.getPredefinedCursor(Cursor.WAIT_CURSOR));
-	    for (ChunkPosition cp : chunksToLoad) {
-	        
-	        if (loadedChunks.contains(cp))
-                continue;
-
-            loadedChunks.add(cp);
-
-    	    world.getChunk(cp).getBlockData(world.getDataDirectory(), blocks, data);
-            
-            for (int cy = 0; cy < 256; ++cy) {
-                for (int cz = 0; cz < 16; ++cz) {
-                    for (int cx = 0; cx < 16; ++cx) {
-                        int index = Chunk.chunkIndex(cx, cy, cz);
-                        int block = 0xFF & blocks[index];
-                        int dataValue = 0xFF & data[index/2];
-                        if (cx % 2 == 1)
-                            dataValue >>= 4;
-                        else
-                            dataValue &= 0xF;
-                        int type = block | (dataValue << 8);
-                        if (BlockType.water.contains(block))
-                            type = Block.WATER.id;
-                        octree.set(type, cx + cp.x*16, cy, cz + cp.z*16);
-                    }
-                }
-            }
-	    }
+	    octree.loadChunks(world, chunksToLoad);
 	    canvas.setCursor(Cursor.getDefaultCursor());
     }
 
@@ -471,10 +439,10 @@ public class RenderController extends Thread {
         int canvasWidth = canvas.getWidth();
         int canvasHeight= canvas.getHeight();
         
-        Vector3f light = vectorPool[workerId].get(4000, 10000, 4000);
-        Vector3f o = vectorPool[workerId].get(this.bufferedCameraPos);
-        Vector3f oo = vectorPool[workerId].get();
-        Vector3f d = vectorPool[workerId].get();
+        Vector3d light = vectorPool[workerId].get(4000, 10000, 4000);
+        Vector3d o = vectorPool[workerId].get(this.bufferedCameraPos);
+        Vector3d oo = vectorPool[workerId].get();
+        Vector3d d = vectorPool[workerId].get();
         float aspect = canvasWidth / (float) canvasHeight;
         
         if (bufferedMonteCarlo) {
@@ -485,12 +453,21 @@ public class RenderController extends Thread {
                         
                 float[] buf3 = new float[3];
                 for (int i = 0; i < RAYS_PER_SAMPLE; ++i) {
-                    d.set(-1 + (2.f * (y + yoffset[jobId] + random[workerId].nextFloat() - .5f)) / canvasHeight,
-                            -1, 1 - (2.f * (x + xoffset[jobId] + random[workerId].nextFloat() - .5f)) / canvasWidth);
+                    float oy = 2 * random[workerId].nextFloat();
+                    float ox = 2 * random[workerId].nextFloat();
+                    if (oy < 1)
+                        oy = (float) (Math.sqrt(oy) - 1);
+                    else
+                        oy = (float) (1 - Math.sqrt(2 - oy));
+                    if (ox < 1)
+                        ox = (float) (Math.sqrt(ox) - 1);
+                    else
+                        ox = (float) (1 - Math.sqrt(2 - ox));
+                    d.set(-1 + (2.f * (y + yoffset[jobId] + oy)) / canvasHeight,
+                            -1, 1 - (2.f * (x + xoffset[jobId] + ox)) / canvasWidth);
                     d.z *= aspect;
                     d.normalize();
                     bufferedTransform.transform(d);
-                    
                     
                     oo.set(o);
                     octree.pathTrace(d, oo,
@@ -524,10 +501,6 @@ public class RenderController extends Thread {
                     oo.set(o);
                     octree.quickTrace(d, oo,
                             buf0, rayPool[workerId]);
-//                    octree.trace2(d, oo,
-//                            light, 0.8f, 0.4f, buf0, buf1, buf2,
-//                            rayPool[workerId], vectorPool[workerId],
-//                            random[workerId]);
                         
                     samples[jobId][x][y][0] = buf0[0];
                     samples[jobId][x][y][1] = buf0[1];
@@ -542,7 +515,7 @@ public class RenderController extends Thread {
         vectorPool[workerId].dispose(light);
     }
 
-    static Matrix3f tmpTransform = new Matrix3f();
+    static Matrix3d tmpTransform = new Matrix3d();
     
     /**
      * Update the camera and world transformation matrices.
@@ -577,7 +550,7 @@ public class RenderController extends Thread {
     }
     
     public synchronized void moveForward(float v) {
-        Vector3f d = vectorPool[NUM_THREADS].get(0, -1, 0);
+        Vector3d d = vectorPool[NUM_THREADS].get(0, -1, 0);
         cameraTransform.transform(d);
         cameraPos.scaleAdd(v, d, cameraPos);
         vectorPool[NUM_THREADS].dispose(d);
@@ -586,7 +559,7 @@ public class RenderController extends Thread {
     }
     
     public synchronized void moveBackward(float v) {
-        Vector3f d = vectorPool[NUM_THREADS].get(0, -1, 0);
+        Vector3d d = vectorPool[NUM_THREADS].get(0, -1, 0);
         cameraTransform.transform(d);
         cameraPos.scaleAdd(-v, d, cameraPos);
         vectorPool[NUM_THREADS].dispose(d);
@@ -607,10 +580,10 @@ public class RenderController extends Thread {
     }
     
     public synchronized void strafeLeft(float v) {
-        Vector3f d = vectorPool[NUM_THREADS].get(1, 0, 0);
+        Vector3d d = vectorPool[NUM_THREADS].get(1, 0, 0);
         tmpTransform.rotY(yaw);
         tmpTransform.transform(d);
-        Vector3f right = vectorPool[NUM_THREADS].get();
+        Vector3d right = vectorPool[NUM_THREADS].get();
         right.cross(up, d);
         cameraPos.scaleAdd(-v, right, cameraPos);
         vectorPool[NUM_THREADS].dispose(right);
@@ -620,10 +593,10 @@ public class RenderController extends Thread {
     }
     
     public synchronized void strafeRight(float v) {
-        Vector3f d = vectorPool[NUM_THREADS].get(1, 0, 0);
+        Vector3d d = vectorPool[NUM_THREADS].get(1, 0, 0);
         tmpTransform.rotY(yaw);
         tmpTransform.transform(d);
-        Vector3f right = vectorPool[NUM_THREADS].get();
+        Vector3d right = vectorPool[NUM_THREADS].get();
         right.cross(up, d);
         cameraPos.scaleAdd(v, right, cameraPos);
         vectorPool[NUM_THREADS].dispose(right);
@@ -687,11 +660,12 @@ public class RenderController extends Thread {
                 DataOutputStream out = new DataOutputStream(new FileOutputStream(targetFile));
                 out.writeInt(canvasWidth);
                 out.writeInt(canvasHeight);
-                out.writeFloat(cameraPos.x);
-                out.writeFloat(cameraPos.y);
-                out.writeFloat(cameraPos.z);
+                out.writeFloat((float) cameraPos.x);
+                out.writeFloat((float) cameraPos.y);
+                out.writeFloat((float) cameraPos.z);
                 out.writeFloat(pitch);
                 out.writeFloat(yaw);
+                Collection<ChunkPosition> loadedChunks = octree.loadedChunks();
                 out.writeInt(loadedChunks.size());
                 for (ChunkPosition cp : loadedChunks) {
                     out.writeInt(cp.x);

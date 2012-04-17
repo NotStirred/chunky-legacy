@@ -1,16 +1,16 @@
 package se.llbit.chunky.meta;
 
-import javax.vecmath.Vector3f;
+import javax.vecmath.Vector3d;
 
 import se.llbit.chunky.world.Block;
 
 public class Ray {
 	
-	public Vector3f d = new Vector3f();
-	public Vector3f o = new Vector3f();
+	public Vector3d d = new Vector3d();
+	public Vector3d o = new Vector3d();
 	
-	public Vector3f intersection = new Vector3f();
-	public Vector3f intersectionNormal = new Vector3f();
+	public Vector3d intersection = new Vector3d();
+	public Vector3d intersectionNormal = new Vector3d();
 	
 	public float[] color = new float[4];
 	

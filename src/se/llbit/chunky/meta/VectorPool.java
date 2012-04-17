@@ -1,16 +1,16 @@
 package se.llbit.chunky.meta;
 
-import javax.vecmath.Vector3f;
+import javax.vecmath.Vector3d;
 
 public class VectorPool {
     private int limit = 10;
     private int size = 0;
-    private Vector3f[] pool = new Vector3f[limit];
+    private Vector3d[] pool = new Vector3d[limit];
     
-    public final Vector3f get(Vector3f other) {
-        Vector3f vec;
+    public final Vector3d get(Vector3d other) {
+        Vector3d vec;
         if (size == 0) {
-            vec = new Vector3f();
+            vec = new Vector3d();
         } else {
             vec = pool[--size];
         }
@@ -18,10 +18,10 @@ public class VectorPool {
         return vec;
     }
     
-    public final Vector3f get(float x, float y, float z) {
-        Vector3f vec;
+    public final Vector3d get(float x, float y, float z) {
+        Vector3d vec;
         if (size == 0) {
-            vec = new Vector3f();
+            vec = new Vector3d();
         } else {
             vec = pool[--size];
         }
@@ -29,19 +29,19 @@ public class VectorPool {
         return vec;
     }
     
-    public final Vector3f get() {
+    public final Vector3d get() {
         if (size == 0) {
-            Vector3f vec = new Vector3f();
+            Vector3d vec = new Vector3d();
             return vec;
         } else {
             return pool[--size];
         }
     }
     
-    public final void dispose(Vector3f vec) {
+    public final void dispose(Vector3d vec) {
         if (size == limit) {
             int newLimit = limit * 2;
-            Vector3f[] newPool = new Vector3f[newLimit];
+            Vector3d[] newPool = new Vector3d[newLimit];
             System.arraycopy(pool, 0, newPool, 0, limit);
             limit = newLimit;
             pool = newPool;
