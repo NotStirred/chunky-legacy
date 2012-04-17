@@ -2,6 +2,8 @@ package se.llbit.chunky.meta;
 
 import javax.vecmath.Vector3f;
 
+import se.llbit.chunky.world.Block;
+
 public class Ray {
 	
 	public Vector3f d = new Vector3f();
@@ -16,8 +18,8 @@ public class Ray {
 	public int currentMaterial;
 	
 	public int rayDepth;
-	
-	public float attenuation;
+
+	public boolean hit;
 	
 	private Ray() {
 	}
@@ -28,8 +30,8 @@ public class Ray {
 	public void setDefault() {
 	    prevMaterial = 0;
         currentMaterial = -1;
-        rayDepth = 4;
-        attenuation = 0;
+        rayDepth = 0;
+        hit = false;
         color[0] = 0;
         color[1] = 0;
         color[2] = 0;
@@ -39,8 +41,8 @@ public class Ray {
 	public void set(Ray other) {
 	    prevMaterial = other.prevMaterial;
 	    currentMaterial = other.currentMaterial;
-        rayDepth = other.rayDepth-1;
-        attenuation = other.attenuation;
+        rayDepth = other.rayDepth+1;
+        hit = false;
         o.set(other.o);
         intersection.set(other.intersection);
         d.set(other.d);
@@ -88,6 +90,27 @@ public class Ray {
             }
             pool[size++] = ray;
         }
+	}
+	
+
+	public final Block getPrevBlock() {
+		return Block.values[prevMaterial & 0xFF];
+	}
+
+	public final Block getCurrentBlock() {
+		return Block.values[currentMaterial & 0xFF];
+	}
+	
+	public final int getPrevBlockType() {
+		return prevMaterial & 0xFF;
+	}
+
+	public final int getCurrentBlockType() {
+		return currentMaterial & 0xFF;
+	}
+	
+	public final int getBlockMetadata() {
+		return 0xF & (currentMaterial >> 8);
 	}
 
 }
