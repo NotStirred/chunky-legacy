@@ -539,6 +539,10 @@ public class Octree {
                             double P = .25f +.5f*Re;
                             double RP = Re/P;
                             double TP = Tr/(1-P);
+                            
+                            ray.color[0] = ray.color[0] * pDiffuse + (1-pDiffuse);
+                            ray.color[1] = ray.color[1] * pDiffuse + (1-pDiffuse);
+                            ray.color[2] = ray.color[2] * pDiffuse + (1-pDiffuse);
     
                             if (ray.rayDepth < 3) {
                                 if (random.nextDouble() < P) {
@@ -680,6 +684,9 @@ public class Octree {
 
 					pathTrace(transmitted, pool, vectorPool, random, 1);
 					if (transmitted.hit) {
+					    ray.color[0] = ray.color[0] * pDiffuse + (1-pDiffuse);
+					    ray.color[1] = ray.color[1] * pDiffuse + (1-pDiffuse);
+					    ray.color[2] = ray.color[2] * pDiffuse + (1-pDiffuse);
 						ray.color[0] *= transmitted.color[0];
 						ray.color[1] *= transmitted.color[1];
 						ray.color[2] *= transmitted.color[2];
