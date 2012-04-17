@@ -10,14 +10,21 @@
    xmlns:xlink="http://www.w3.org/1999/xlink"
    xmlns:sodipodi="http://sodipodi.sourceforge.net/DTD/sodipodi-0.dtd"
    xmlns:inkscape="http://www.inkscape.org/namespaces/inkscape"
-   width="744.09448819"
-   height="1052.3622047"
+   width="208"
+   height="208"
    id="svg2"
    version="1.1"
-   inkscape:version="0.48.0 r9654"
+   inkscape:version="0.47 r22583"
    sodipodi:docname="chunky.svg">
   <defs
      id="defs4">
+    <inkscape:perspective
+       sodipodi:type="inkscape:persp3d"
+       inkscape:vp_x="0 : 526.18109 : 1"
+       inkscape:vp_y="0 : 1000 : 0"
+       inkscape:vp_z="744.09448 : 526.18109 : 1"
+       inkscape:persp3d-origin="372.04724 : 350.78739 : 1"
+       id="perspective2967" />
     <linearGradient
        id="linearGradient3765">
       <stop
@@ -98,15 +105,15 @@
      inkscape:pageopacity="0.0"
      inkscape:pageshadow="2"
      inkscape:zoom="1"
-     inkscape:cx="369.95969"
-     inkscape:cy="548.25983"
+     inkscape:cx="97.45969"
+     inkscape:cy="59.75983"
      inkscape:document-units="px"
      inkscape:current-layer="layer1"
      showgrid="false"
-     inkscape:window-width="1618"
-     inkscape:window-height="1028"
-     inkscape:window-x="-8"
-     inkscape:window-y="-8"
+     inkscape:window-width="1920"
+     inkscape:window-height="1123"
+     inkscape:window-x="1920"
+     inkscape:window-y="25"
      inkscape:window-maximized="1" />
   <metadata
      id="metadata7">
@@ -116,24 +123,15 @@
         <dc:format>image/svg+xml</dc:format>
         <dc:type
            rdf:resource="http://purl.org/dc/dcmitype/StillImage" />
-        <dc:title></dc:title>
+        <dc:title />
       </cc:Work>
     </rdf:RDF>
   </metadata>
   <g
      inkscape:label="Layer 1"
      inkscape:groupmode="layer"
-     id="layer1">
-    <rect
-       style="color:#000000;fill:none;fill-opacity:1;fill-rule:nonzero;stroke:#000000;stroke-width:1px;marker:none;visibility:visible;display:inline;overflow:visible;enable-background:accumulate;stroke-opacity:1"
-       id="rect3976"
-       width="207"
-       height="207"
-       x="273"
-       y="356.36218"
-       inkscape:export-filename="C:\Users\Jesper\workspace\Chunky\src\chunky.png"
-       inkscape:export-xdpi="27.83"
-       inkscape:export-ydpi="27.83" />
+     id="layer1"
+     transform="translate(-272.5,-355.86218)">
     <path
        style="color:#000000;fill:#222222;fill-opacity:1;fill-rule:nonzero;stroke:#000000;stroke-width:1px;stroke-linecap:butt;stroke-linejoin:miter;stroke-miterlimit:4;stroke-opacity:1;stroke-dasharray:none;stroke-dashoffset:0;marker:none;visibility:visible;display:inline;overflow:visible;enable-background:accumulate"
        d="m 531.7443,369.29703 -213.54625,14.84925 c -14.08038,3.17709 -26.58744,7.73084 -35.35534,15.55635 -4.66009,5.22592 -9.26197,10.49549 -11.31371,17.67767 -0.73698,7.7494 1.79134,10.05663 2.82843,14.84924 l 9.89949,-0.70711 c 4.65001,-5.70575 4.15286,-6.82102 14.14214,-16.97056 14.51001,-8.1223 17.08188,-13.03805 33.94112,-13.43503 22.891,0.46521 32.99834,3.77123 49.49748,5.65685 l 148.49242,-7.77817 z"
@@ -141,7 +139,7 @@
        inkscape:connector-curvature="0"
        sodipodi:nodetypes="ccccccccccc" />
     <path
-       style="fill:#666666;fill-opacity:1;stroke:#000000;stroke-width:0.89240461999999998px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1"
+       style="fill:#666666;fill-opacity:1;stroke:#000000;stroke-width:0.89240462px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1"
        d="m 293.69655,428.71573 -82.82414,-20 -34.24459,-9 c -12.25858,0.0627 -17.57678,4.34989 -22.29881,9 -4.18466,6.03438 -7.24081,12.63301 -8.76025,20 0.55066,7 -1.84223,14 3.18555,21 3.18303,2.80095 5.95135,1.61455 8.76024,1 2.73799,-1.78873 4.21095,-18.67834 9.55663,-22 2.43628,-2.71144 10.14076,-7.79958 17.5205,-3 l 35.04098,23 c 13.87795,7.18344 22.06138,13.68589 78.84221,26 z"
        id="path2987"
        inkscape:connector-curvature="0"
