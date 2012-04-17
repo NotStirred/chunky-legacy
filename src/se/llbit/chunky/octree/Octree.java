@@ -516,13 +516,13 @@ public class Octree {
 						float[] emittance = new float[3];
 						float[] e = new float[3];
 
-						if (BlockType.emitter.contains(
+						/*if (BlockType.emitter.contains(
 									ray.getCurrentBlockType())) {
 
 							emittance[0] = ray.color[0] * 14;
 							emittance[1] = ray.color[1] * 14;
 							emittance[2] = ray.color[2] * 14;
-						} else {
+						} else */{
 							color[0] = ray.color[0];
 							color[1] = ray.color[1];
 							color[2] = ray.color[2];
