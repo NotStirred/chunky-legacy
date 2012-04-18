@@ -6,7 +6,10 @@ import se.llbit.chunky.world.Block;
 
 public class Ray {
 	
-	public Vector3d d = new Vector3d();
+    public static final double EPSILON = 0.000005;
+	public static final double OFFSET = 0.0001;
+
+    public Vector3d d = new Vector3d();
 	
 	public Vector3d intersection = new Vector3d();
 	public Vector3d intersectionNormal = new Vector3d();

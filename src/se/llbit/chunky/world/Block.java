@@ -142,17 +142,34 @@ public enum Block {
 	FENCEGATE		(0x6B, "Fence Gate", "fence-gate", false),
 	BRICKSTAIRS		(0x6C, "Brick Stairs", "brick-stairs", false) {
         
-        List<Quad> quads = new LinkedList<Quad>();
-        {
-            quads.add(new Quad(new Vector3d(0, 0, 0), new Vector3d(1, 0, 0), new Vector3d(0, 1, 0)));
-        }
+        Quad[] quads = new Quad[] {
+            new Quad(new Vector3d(0, 0, 0), new Vector3d(0, 1/3.0, 0), new Vector3d(1, 0, 0)),
+            new Quad(new Vector3d(0, 1/3.0, 1/3.0), new Vector3d(0, 2/3.0, 1/3.0), new Vector3d(1, 1/3.0, 1/3.0)),
+            new Quad(new Vector3d(0, 2/3.0, 2/3.0), new Vector3d(0, 1, 2/3.0), new Vector3d(1, 2/3.0, 2/3.0)),
+            new Quad(new Vector3d(0, 1/3.0, 0), new Vector3d(0, 1/3.0, 1/3.0), new Vector3d(1, 1/3.0, 0)),
+            new Quad(new Vector3d(0, 2/3.0, 1/3.0), new Vector3d(0, 2/3.0, 2/3.0), new Vector3d(1, 2/3.0, 1/3.0)),
+            new Quad(new Vector3d(0, 1, 2/3.0), new Vector3d(0, 1, 1), new Vector3d(1, 1, 2/3.0)),
+            new Quad(new Vector3d(0, 0, 0), new Vector3d(0, 0, 1), new Vector3d(0, 1/3.0, 0)),
+            new Quad(new Vector3d(0, 1/3.0, 1/3.0), new Vector3d(0, 1/3.0, 1), new Vector3d(0, 2/3.0, 1/3.0)),
+            new Quad(new Vector3d(0, 2/3.0, 2/3.0), new Vector3d(0, 2/3.0, 1), new Vector3d(0, 1, 2/3.0)),
+            new Quad(new Vector3d(1, 0, 0), new Vector3d(1, 1/3.0, 0), new Vector3d(1, 0, 1)),
+            new Quad(new Vector3d(1, 1/3.0, 1/3.0), new Vector3d(1, 2/3.0, 1/3.0), new Vector3d(1, 1/3.0, 1)),
+            new Quad(new Vector3d(1, 2/3.0, 2/3.0), new Vector3d(1, 1, 2/3.0), new Vector3d(1, 2/3.0, 1)),
+            new Quad(new Vector3d(0, 0, 1), new Vector3d(1, 0, 1), new Vector3d(0, 1, 1)),
+            new Quad(new Vector3d(0, 0, 0), new Vector3d(1, 0, 0), new Vector3d(0, 0, 1)),
+        };
         
-        public boolean intersect(Ray ray) {
-            double tNear = Double.NEGATIVE_INFINITY;
+        @Override
+        public boolean intersect(Ray ray, int metadata) {
+            double tNear[] = new double[] { Double.POSITIVE_INFINITY };
+            boolean hit = false;
             for (Quad quad : quads) {
-                tNear = quad.getIntersection(ray, tNear, this);
+                hit = quad.intersect(ray, tNear, this) || hit;
             }
-            return tNear >= 0;
+            if (hit) {
+                ray.intersection.scaleAdd(tNear[0], ray.d, ray.intersection);
+            }
+            return hit;
         }
     },
 	STONEBRICKSTAIRS(0x6D, "Stone Brick Stairs", "stone-brick-stairs", false),
@@ -453,7 +470,7 @@ public enum Block {
 		this.avgTopColor = ImageTools.calcAvgColor(topTexture);
 	}
 	
-	public boolean intersect(Ray ray) {
+	public boolean intersect(Ray ray, int metadata) {
 	    return false;
 	}
 }

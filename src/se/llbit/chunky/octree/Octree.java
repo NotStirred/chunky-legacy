@@ -186,8 +186,6 @@ public class Octree {
 		cz = 0;
 	}
 
-	public static final double EPSILON = 0.000005;
-	private static final double RAY_OFFSET = 0.0001;
     private static final boolean directLighting = true;
 
 	/**
@@ -202,9 +200,9 @@ public class Octree {
 			
 			// add small offset past the intersection to avoid
             // recursion to the same octree node!
-			int x = (int) Math.floor(ray.intersection.x + ray.d.x * RAY_OFFSET);
-	        int y = (int) Math.floor(ray.intersection.y + ray.d.y * RAY_OFFSET);
-	        int z = (int) Math.floor(ray.intersection.z + ray.d.z * RAY_OFFSET);
+			int x = (int) Math.floor(ray.intersection.x + ray.d.x * Ray.OFFSET);
+	        int y = (int) Math.floor(ray.intersection.y + ray.d.y * Ray.OFFSET);
+	        int z = (int) Math.floor(ray.intersection.z + ray.d.z * Ray.OFFSET);
 
 			if (Math.abs(x) >= (1<<levels-1)
 					|| Math.abs(y) >= (1<<levels-1)
@@ -242,13 +240,13 @@ public class Octree {
 					if (d.x != 0) {
 						t1 = (x - ray.intersection.x) / d.x;
 						t2 = ((x+1) - ray.intersection.x) / d.x;
-						if (t1 > EPSILON && t1 < tNear) {
+						if (t1 > Ray.EPSILON && t1 < tNear) {
 							tNear = t1;
 							ray.intersectionNormal.x = 1;
 							ray.intersectionNormal.y = 0;
 							ray.intersectionNormal.z = 0;
 						}
-						if (t2 > EPSILON && t2 < tNear) {
+						if (t2 > Ray.EPSILON && t2 < tNear) {
 							tNear = t2;
 							ray.intersectionNormal.x = -1;
 							ray.intersectionNormal.y = 0;
@@ -258,13 +256,13 @@ public class Octree {
 					if (d.y != 0) {
 						t1 = (y - ray.intersection.y) / d.y;
 						t2 = ((y+1) - ray.intersection.y) / d.y;
-						if (t1 > EPSILON && t1 < tNear) {
+						if (t1 > Ray.EPSILON && t1 < tNear) {
 							tNear = t1;
 							ray.intersectionNormal.x = 0;
 							ray.intersectionNormal.y = 1;
 							ray.intersectionNormal.z = 0;
 						}
-						if (t2 > EPSILON && t2 < tNear) {
+						if (t2 > Ray.EPSILON && t2 < tNear) {
 							tNear = t2;
 							ray.intersectionNormal.x = 0;
 							ray.intersectionNormal.y = -1;
@@ -274,13 +272,13 @@ public class Octree {
 					if (d.z != 0) {
 						t1 = (z - ray.intersection.z) / d.z;
 						t2 = ((z+1) - ray.intersection.z) / d.z;
-						if (t1 > EPSILON && t1 < tNear) {
+						if (t1 > Ray.EPSILON && t1 < tNear) {
 							tNear = t1;
 							ray.intersectionNormal.x = 0;
 							ray.intersectionNormal.y = 0;
 							ray.intersectionNormal.z = 1;
 						}
-						if (t2 > EPSILON && t2 < tNear) {
+						if (t2 > Ray.EPSILON && t2 < tNear) {
 							tNear = t2;
 							ray.intersectionNormal.x = 0;
 							ray.intersectionNormal.y = 0;
@@ -310,13 +308,13 @@ public class Octree {
 			if (d.x != 0) {
 				t1 = ((nx<<level) - ray.intersection.x) / d.x;
 				t2 = (((nx+1)<<level) - ray.intersection.x) / d.x;
-				if (t1 > EPSILON && t1 < tNear) {
+				if (t1 > Ray.EPSILON && t1 < tNear) {
 					tNear = t1;
 					ray.intersectionNormal.x = 1;
 					ray.intersectionNormal.y = 0;
 					ray.intersectionNormal.z = 0;
 				}
-				if (t2 > EPSILON && t2 < tNear) {
+				if (t2 > Ray.EPSILON && t2 < tNear) {
 					tNear = t2;
 					ray.intersectionNormal.x = -1;
 					ray.intersectionNormal.y = 0;
@@ -326,13 +324,13 @@ public class Octree {
 			if (d.y != 0) {
 				t1 = ((ny<<level) - ray.intersection.y) / d.y;
 				t2 = (((ny+1)<<level) - ray.intersection.y) / d.y;
-				if (t1 > EPSILON && t1 < tNear) {
+				if (t1 > Ray.EPSILON && t1 < tNear) {
 					tNear = t1;
 					ray.intersectionNormal.x = 0;
 					ray.intersectionNormal.y = 1;
 					ray.intersectionNormal.z = 0;
 				}
-				if (t2 > EPSILON && t2 < tNear) {
+				if (t2 > Ray.EPSILON && t2 < tNear) {
 					tNear = t2;
 					ray.intersectionNormal.x = 0;
 					ray.intersectionNormal.y = -1;
@@ -342,13 +340,13 @@ public class Octree {
 			if (d.z != 0) {
 				t1 = ((nz<<level) - ray.intersection.z) / d.z;
 				t2 = (((nz+1)<<level) - ray.intersection.z) / d.z;
-				if (t1 > EPSILON && t1 < tNear) {
+				if (t1 > Ray.EPSILON && t1 < tNear) {
 					tNear = t1;
 					ray.intersectionNormal.x = 0;
 					ray.intersectionNormal.y = 0;
 					ray.intersectionNormal.z = 1;
 				}
-				if (t2 > EPSILON && t2 < tNear) {
+				if (t2 > Ray.EPSILON && t2 < tNear) {
 					tNear = t2;
 					ray.intersectionNormal.x = 0;
 					ray.intersectionNormal.y = 0;
@@ -480,12 +478,12 @@ public class Octree {
 
 			    float n1 = ray.getPrevBlock().refractionIndex;
                 float n2 = ray.getCurrentBlock().refractionIndex;
-			    if (pDiffuse <= 1-EPSILON && n1 != n2) {
+			    if (pDiffuse <= 1-Ray.EPSILON && n1 != n2) {
                     // refraction
                     float n1n2 = n1 / n2;
                     double t1 = - ray.intersectionNormal.dot(ray.d);
                     double radicand = 1 - n1n2*n1n2 * (1 - t1*t1);
-                    if (radicand < EPSILON) {
+                    if (radicand < Ray.EPSILON) {
                         // total internal reflection
                         getReflectedRay(ray, reflected);
                         if (!kill(reflected, random)) {
@@ -513,7 +511,7 @@ public class Octree {
                             
                             refracted.d.normalize();
                             
-                            refracted.intersection.scaleAdd(RAY_OFFSET,
+                            refracted.intersection.scaleAdd(Ray.OFFSET,
                                     refracted.d, refracted.intersection);
                             
                             float a = (n1n2 - 1);
@@ -604,7 +602,7 @@ public class Octree {
     						
     						if (reflected.d.dot(ray.intersectionNormal) > 0) {
     						
-    							reflected.intersection.scaleAdd(RAY_OFFSET,
+    							reflected.intersection.scaleAdd(Ray.OFFSET,
     							        reflected.d, reflected.intersection);
     						    reflected.currentMaterial = ray.prevMaterial;
     	
@@ -663,7 +661,7 @@ public class Octree {
 				} else {
 
 				    transmitted.set(ray);
-					transmitted.intersection.scaleAdd(RAY_OFFSET, transmitted.d, transmitted.intersection);
+					transmitted.intersection.scaleAdd(Ray.OFFSET, transmitted.d, transmitted.intersection);
 
 					pathTrace(transmitted, pool, vectorPool, random, 1);
 					if (transmitted.hit) {
@@ -693,18 +691,16 @@ public class Octree {
 	}
 
 	private boolean getInternalIntersection(Ray ray) {
-		boolean miss = true;
+		boolean hit = false;
 		double t1;
         double t2;
-        double t3;
-        double t4;
 		double u;
         double v;
 		double tNear = Double.POSITIVE_INFINITY;
 
-		int x = (int) Math.floor(ray.intersection.x + ray.d.x * RAY_OFFSET);
-		int y = (int) Math.floor(ray.intersection.y + ray.d.y * RAY_OFFSET);
-		int z = (int) Math.floor(ray.intersection.z + ray.d.z * RAY_OFFSET);
+		int x = (int) Math.floor(ray.intersection.x + ray.d.x * Ray.OFFSET);
+		int y = (int) Math.floor(ray.intersection.y + ray.d.y * Ray.OFFSET);
+		int z = (int) Math.floor(ray.intersection.z + ray.d.z * Ray.OFFSET);
 
 		int data;
 
@@ -728,7 +724,7 @@ public class Octree {
 								ray.intersectionNormal.x = 0;
 								ray.intersectionNormal.y = 1;
 								ray.intersectionNormal.z = 0;
-								miss = false;
+								hit = true;
 								tNear = t1;
 							}
 						}
@@ -758,7 +754,7 @@ public class Octree {
 									ray.intersectionNormal.x = -Math.signum(ray.d.x);
 									ray.intersectionNormal.y = 0;
 									ray.intersectionNormal.z = 0;
-									miss = false;
+									hit = true;
 									tNear = t1;
 								}
 							}
@@ -783,7 +779,7 @@ public class Octree {
 									ray.intersectionNormal.x = 0;
 									ray.intersectionNormal.y = 0;
 									ray.intersectionNormal.z = -Math.signum(ray.d.z);
-									miss = false;
+									hit = true;
 									tNear = t1;
 								}
 							}
@@ -810,7 +806,7 @@ public class Octree {
 									ray.intersectionNormal.x = -Math.signum(ray.d.x);
 									ray.intersectionNormal.y = 0;
 									ray.intersectionNormal.z = 0;
-									miss = false;
+									hit = true;
 									tNear = t1;
 								}
 							}
@@ -831,7 +827,7 @@ public class Octree {
 									ray.intersectionNormal.x = -Math.signum(ray.d.x);
 									ray.intersectionNormal.y = 0;
 									ray.intersectionNormal.z = 0;
-									miss = false;
+									hit = true;
 									tNear = t1;
 								}
 							}
@@ -852,7 +848,7 @@ public class Octree {
 									ray.intersectionNormal.x = 0;
 									ray.intersectionNormal.y = 0;
 									ray.intersectionNormal.z = -Math.signum(ray.d.z);
-									miss = false;
+									hit = true;
 									tNear = t1;
 								}
 							}
@@ -873,7 +869,7 @@ public class Octree {
 									ray.intersectionNormal.x = 0;
 									ray.intersectionNormal.y = 0;
 									ray.intersectionNormal.z = -Math.signum(ray.d.z);
-									miss = false;
+									hit = true;
 									tNear = t1;
 								}
 							}
@@ -906,7 +902,7 @@ public class Octree {
 									ray.intersectionNormal.x = -Math.signum(ray.d.x);
 									ray.intersectionNormal.y = 0;
 									ray.intersectionNormal.z = 0;
-									miss = false;
+									hit = true;
 									tNear = t1;
 								}
 							}
@@ -931,7 +927,7 @@ public class Octree {
 									ray.intersectionNormal.x = 0;
 									ray.intersectionNormal.y = 0;
 									ray.intersectionNormal.z = -Math.signum(ray.d.z);
-									miss = false;
+									hit = true;
 									tNear = t1;
 								}
 							}
@@ -957,7 +953,7 @@ public class Octree {
 								ray.intersectionNormal.x = 0;
 								ray.intersectionNormal.y = - Math.signum(ray.d.y);
 								ray.intersectionNormal.z = 0;
-								miss = false;
+								hit = true;
 								tNear = t1;
 							}
 						}
@@ -973,7 +969,7 @@ public class Octree {
 								ray.intersectionNormal.x = 0;
 								ray.intersectionNormal.y = - Math.signum(ray.d.y);
 								ray.intersectionNormal.z = 0;
-								miss = false;
+								hit = true;
 								tNear = t2;
 							}
 						}
@@ -994,7 +990,7 @@ public class Octree {
 								ray.intersectionNormal.x = -Math.signum(ray.d.x);
 								ray.intersectionNormal.y = 0;
 								ray.intersectionNormal.z = 0;
-								miss = false;
+								hit = true;
 								tNear = t1;
 							}
 						}
@@ -1010,7 +1006,7 @@ public class Octree {
 								ray.intersectionNormal.x = -Math.signum(ray.d.x);
 								ray.intersectionNormal.y = 0;
 								ray.intersectionNormal.z = 0;
-								miss = false;
+								hit = true;
 								tNear = t2;
 							}
 						}
@@ -1031,7 +1027,7 @@ public class Octree {
 								ray.intersectionNormal.x = 0;
 								ray.intersectionNormal.y = 0;
 								ray.intersectionNormal.z = -Math.signum(ray.d.z);
-								miss = false;
+								hit = true;
 								tNear = t1;
 							}
 						}
@@ -1047,7 +1043,7 @@ public class Octree {
 								ray.intersectionNormal.x = 0;
 								ray.intersectionNormal.y = 0;
 								ray.intersectionNormal.z = -Math.signum(ray.d.z);
-								miss = false;
+								hit = true;
 								tNear = t2;
 							}
 						}
@@ -1073,7 +1069,7 @@ public class Octree {
 								ray.intersectionNormal.x = 0;
 								ray.intersectionNormal.y = - Math.signum(ray.d.y);
 								ray.intersectionNormal.z = 0;
-								miss = false;
+								hit = true;
 								tNear = t1;
 							}
 						}
@@ -1089,7 +1085,7 @@ public class Octree {
 								ray.intersectionNormal.x = 0;
 								ray.intersectionNormal.y = - Math.signum(ray.d.y);
 								ray.intersectionNormal.z = 0;
-								miss = false;
+								hit = true;
 								tNear = t2;
 							}
 						}
@@ -1110,7 +1106,7 @@ public class Octree {
 								ray.intersectionNormal.x = -Math.signum(ray.d.x);
 								ray.intersectionNormal.y = 0;
 								ray.intersectionNormal.z = 0;
-								miss = false;
+								hit = true;
 								tNear = t1;
 							}
 						}
@@ -1126,7 +1122,7 @@ public class Octree {
 								ray.intersectionNormal.x = -Math.signum(ray.d.x);
 								ray.intersectionNormal.y = 0;
 								ray.intersectionNormal.z = 0;
-								miss = false;
+								hit = true;
 								tNear = t2;
 							}
 						}
@@ -1147,7 +1143,7 @@ public class Octree {
 								ray.intersectionNormal.x = 0;
 								ray.intersectionNormal.y = 0;
 								ray.intersectionNormal.z = -Math.signum(ray.d.z);
-								miss = false;
+								hit = true;
 								tNear = t1;
 							}
 						}
@@ -1163,7 +1159,7 @@ public class Octree {
 								ray.intersectionNormal.x = 0;
 								ray.intersectionNormal.y = 0;
 								ray.intersectionNormal.z = -Math.signum(ray.d.z);
-								miss = false;
+								hit = true;
 								tNear = t2;
 							}
 						}
@@ -1174,14 +1170,16 @@ public class Octree {
 
 			case WOODENSTAIRS:
 			case STONESTAIRS:
+			case BRICKSTAIRS:
 
 				if (texture == Block.WOODENSTAIRS)
 					texture = Block.WOODENPLANKS;
-				else
+				else if (texture == Block.BRICKSTAIRS)
 					texture = Block.STONE;
+				else
+				    texture = Block.BRICKS;
 
-				miss = !Block.BRICKSTAIRS.intersect(ray);
-				break;
+				return Block.BRICKSTAIRS.intersect(ray);
 
 			case REDROSE:
 			case YELLOWFLOWER:
@@ -1210,7 +1208,7 @@ public class Octree {
 								ray.intersectionNormal.x = -Math.signum(ray.d.x);
 								ray.intersectionNormal.y = 0;
 								ray.intersectionNormal.z = 0;
-								miss = false;
+								hit = true;
 								tNear = t1;
 							}
 						}
@@ -1225,12 +1223,12 @@ public class Octree {
 
 						if (u >= 0 && u <= 1 && v >= 0 && v <= 1) {
 							int rgb = texture.getFrontColor(u, 1-v);
-							if ((rgb >>> 24) / 255.f > 0) {
+							if ((rgb >>> 24) / 255.0 > 0) {
 								Color.getRGBAComponents(rgb, ray.color);
 								ray.intersectionNormal.x = 0;
 								ray.intersectionNormal.y = 0;
 								ray.intersectionNormal.z = -Math.signum(ray.d.z);
-								miss = false;
+								hit = true;
 								tNear = t1;
 							}
 						}
@@ -1241,13 +1239,13 @@ public class Octree {
 
 			default:
 				getIntersectionColor(ray);
-				return ray.color[3] > EPSILON;
+				return ray.color[3] > Ray.EPSILON;
 		}
 
-		if (!miss)
+		if (hit)
 			ray.intersection.scaleAdd(tNear, ray.d, ray.intersection);
 
-		return !miss;
+		return hit;
 	}
 
 	private static final int SKYBOX = 1;
@@ -1342,7 +1340,7 @@ public class Octree {
 	private void getSkyPanoramaColor(Ray ray) {
 		double r = ray.d.z * ray.d.z + ray.d.x * ray.d.x;
 		double theta = 0;
-		if (r > EPSILON)
+		if (r > Ray.EPSILON)
 			theta = Math.asin(ray.d.z / Math.sqrt(r));
 		if (ray.d.x < 0)
 			theta = Math.PI - theta;
@@ -1449,7 +1447,7 @@ public class Octree {
             double x = 2 * random.nextDouble() - 1;
             double y = 2 * random.nextDouble() - 1;
             double s = x*x + y*y;
-            if (s < 1 - EPSILON) {
+            if (s < 1 - Ray.EPSILON) {
                 d.x = 2 * x * Math.sqrt(1 - s);
                 d.y = 2 * y * Math.sqrt(1 - s);
                 d.z = 1 - 2 * s;
@@ -1462,7 +1460,7 @@ public class Octree {
             }
         }*/
 
-		reflected.intersection.scaleAdd(RAY_OFFSET, reflected.d, reflected.intersection);
+		reflected.intersection.scaleAdd(Ray.OFFSET, reflected.d, reflected.intersection);
 		reflected.currentMaterial = reflected.prevMaterial;
 	}
 
@@ -1471,7 +1469,7 @@ public class Octree {
 		reflected.d.scaleAdd(
 				- 2 * ray.d.dot(ray.intersectionNormal),
 				ray.intersectionNormal, ray.d);
-		reflected.intersection.scaleAdd(RAY_OFFSET, reflected.d, reflected.intersection);
+		reflected.intersection.scaleAdd(Ray.OFFSET, reflected.d, reflected.intersection);
 		reflected.currentMaterial = reflected.prevMaterial;
 	}
 	
