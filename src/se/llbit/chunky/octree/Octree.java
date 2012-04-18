@@ -188,7 +188,7 @@ public class Octree {
 
 	private static final double EPSILON = 0.000005;
 	private static final double RAY_OFFSET = 0.0001;
-    private static final boolean directLighting = false;
+    private static final boolean directLighting = true;
 
 	/**
 	 * Test whether the ray intersects any voxel before exiting the Octree.
@@ -1578,7 +1578,7 @@ public class Octree {
 		sw.z *= r;
 		sw.y = Math.sin(theta);
 
-		if (Math.abs(sw.x) > 0)
+		if (Math.abs(sw.x) > .1)
 			su.set(0, 1, 0);
 		else
 			su.set(1, 0, 0);
@@ -1606,28 +1606,68 @@ public class Octree {
 	private void getDiffuseReflectedRay(Ray ray, Ray reflected, Random random) {
 		reflected.set(ray);
 
-		Vector3d rd = reflected.d;
-		while (true) {
-			double x = 2 * random.nextDouble() - 1;
-			double y = 2 * random.nextDouble() - 1;
-			double s = x*x + y*y;
-			if (s < 1 - EPSILON) {
-				rd.x = 2 * x * Math.sqrt(1 - s);
-				rd.y = 2 * y * Math.sqrt(1 - s);
-				rd.z = 1 - 2 * s;
-				if (rd.dot(ray.intersectionNormal) < 0) {
-					rd.x = -rd.x;
-					rd.y = -rd.y;
-					rd.z = -rd.z;
-				}
-				break;
-			}
+		Vector3d d = reflected.d;
+		Vector3d n = reflected.intersectionNormal;
+		double r1 = 2 * Math.PI * random.nextDouble();
+		double r2 = random.nextDouble();
+		double r2s = Math.sqrt(r2);
+		double uw = Math.cos(r1) * r2s;
+		double vw = Math.sin(r1) * r2s;
+		double ww = Math.sqrt(1 - r2);
+		
+		double tx, ty, tz;
+		double ux, uy, uz;
+		double vx, vy, vz;
+		
+		if (Math.abs(n.x) > .1) {
+		    tx = 0;
+		    ty = 1;
+		    tz = 0;
+		} else {
+		    tx = 1;
+            ty = 0;
+            tz = 0;
 		}
+		
+		ux = ty * n.z - tz * n.y;
+		uy = tz * n.x - tx * n.z;
+		uz = tx * n.y - ty * n.x;
+		
+		double r = Math.sqrt(ux*ux + uy*uy + uz*uz);
+		
+		ux /= r;
+		uy /= r;
+		uz /= r;
+		
+		vx = uy * n.z - uz * n.y;
+        vy = uz * n.x - ux * n.z;
+        vz = ux * n.y - uy * n.x;
+		
+		d.x = ux * uw + vx * vw + n.x * ww;
+		d.y = uy * uw + vy * vw + n.y * ww;
+		d.z = uz * uw + vz * vw + n.z * ww;
+		d.normalize();
+		
+		/*while (true) {
+            double x = 2 * random.nextDouble() - 1;
+            double y = 2 * random.nextDouble() - 1;
+            double s = x*x + y*y;
+            if (s < 1 - EPSILON) {
+                d.x = 2 * x * Math.sqrt(1 - s);
+                d.y = 2 * y * Math.sqrt(1 - s);
+                d.z = 1 - 2 * s;
+                if (d.dot(n) < 0) {
+                    d.x = -d.x;
+                    d.y = -d.y;
+                    d.z = -d.z;
+                }
+                break;
+            }
+        }*/
 
-		reflected.o.scaleAdd(RAY_OFFSET, rd, ray.intersection);
+		reflected.o.scaleAdd(RAY_OFFSET, reflected.d, reflected.intersection);
 		reflected.intersection.set(reflected.o);
-		reflected.prevMaterial = ray.prevMaterial;
-		reflected.currentMaterial = ray.prevMaterial;
+		reflected.currentMaterial = reflected.prevMaterial;
 	}
 
 	private void getReflectedRay(Ray ray, Ray reflected) {
@@ -1635,10 +1675,9 @@ public class Octree {
 		reflected.d.scaleAdd(
 				- 2 * ray.d.dot(ray.intersectionNormal),
 				ray.intersectionNormal, ray.d);
-		reflected.o.scaleAdd(RAY_OFFSET, reflected.d, ray.intersection);
+		reflected.o.scaleAdd(RAY_OFFSET, reflected.d, reflected.intersection);
 		reflected.intersection.set(reflected.o);
-		reflected.prevMaterial = ray.prevMaterial;
-		reflected.currentMaterial = ray.prevMaterial;
+		reflected.currentMaterial = reflected.prevMaterial;
 	}
 	
 	private final boolean kill(Ray ray, Random random) {

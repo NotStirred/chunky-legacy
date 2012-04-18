@@ -59,6 +59,7 @@ public class RenderController extends Thread {
 	private static final int SEG_Y = 5;
 	private static final int NUM_JOBS = SEG_X * SEG_Y;
     private static final int NUM_THREADS = 8;
+    private static final int FRAME_SAVE_INTERVAL = 50;
     private Canvas3D canvas;
     private Thread[] workers = new Thread[NUM_THREADS];
     private BufferedImage buffer;
@@ -280,14 +281,14 @@ public class RenderController extends Thread {
                     		hours, minutes, seconds, frameCounter));
                     System.out.println(String.format("%d samples per second",
                             (int) (totalSamples / (frameMillis / 1000.0))));
-    		    System.out.println(String.format("%dk total samples",
-				totalSamples / 1000));
+                    System.out.println(String.format("%dk total samples",
+                            totalSamples / 1000));
                     System.out.println(String.format("%.2f samples per pixel",
                     		(totalSamples / (double) (canvasWidth * canvasHeight))));
                     
-                    if (frameCounter % 1000 == 0) {
+                    if (frameCounter % FRAME_SAVE_INTERVAL == 0) {
                     	try {
-                    	    String frameName = "frame" + (frameCounter / 1000);
+                    	    String frameName = "frame" + (frameCounter / FRAME_SAVE_INTERVAL);
     						ImageIO.write(buffer, "png", new File(frameName + ".png"));
     						PrintStream out = new PrintStream(new FileOutputStream(frameName + ".txt"));
     						out.println(String.format("baked for %d hours, %d minutes, %02d seconds (frame %d)",
