@@ -704,7 +704,7 @@ public class Octree {
 
 		// sky color
 		if (directLighting)
-		    getSkyColorPanoramic(ray);
+		    getSkyPanoramaColor(ray);
 		else
 		    getSkyColor4(ray);
 	}
@@ -1542,7 +1542,7 @@ public class Octree {
 
 	private static BufferedImage sky = ImageLoader.get("sky.jpg");
 
-	private void getSkyColorPanoramic(Ray ray) {
+	private void getSkyPanoramaColor(Ray ray) {
 		double r = ray.d.z * ray.d.z + ray.d.x * ray.d.x;
 		double theta = 0;
 		if (r > EPSILON)
@@ -1587,7 +1587,7 @@ public class Octree {
 
 	private static final double sun_radius = 0.009;
 	private static final double sun_radius_large = 0.03;
-	private static final double sun_emittance = 12000;
+	private static final double sun_emittance = 9000;
 	private static final double sun_emittance_large = sun_emittance *
 	        sun_radius*sun_radius / (sun_radius_large*sun_radius_large);
 	private static final double sun_angle_cos = Math.cos(sun_radius);
@@ -1599,7 +1599,7 @@ public class Octree {
 			ray.color[0] = ray.color[1] = ray.color[2] = sun_emittance_large;
 			ray.hit = true;
 		} else {
-			getSkyColorPanoramic(ray);
+			getSkyPanoramaColor(ray);
 		}
 	}
 

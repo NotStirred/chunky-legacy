@@ -58,7 +58,6 @@ public class RenderController extends Thread {
 	private static final int SEG_X = 5;
 	private static final int SEG_Y = 5;
 	private static final int NUM_JOBS = SEG_X * SEG_Y;
-	private static final int SAMPLES_PER_JOB = 5000;
     private static final int NUM_THREADS = 8;
     private Canvas3D canvas;
     private Thread[] workers = new Thread[NUM_THREADS];
@@ -253,12 +252,11 @@ public class RenderController extends Thread {
                 
                 updateBuffers();
                 
+                frameSamples = canvasWidth * canvasHeight;
+                
                 if (!bufferedMonteCarlo) {
                 	frameCounter = 0;
                 	totalSamples = 0;
-                	frameSamples = canvasWidth * canvasHeight;
-                } else {
-                	frameSamples = SAMPLES_PER_JOB * NUM_JOBS;
                 }
                 if (frameCounter == 0) {
                 	frameStart = System.currentTimeMillis();
@@ -388,11 +386,19 @@ public class RenderController extends Thread {
         for (int i = 0; i < NUM_JOBS; ++i) {
             for (int x = 0; x < width[i]; ++x) {
                 for (int y = 0; y < height[i]; ++y) {
-                    samples[i][x][y][0] = Math.min(1.f, samples[i][x][y][0]);
-                    samples[i][x][y][1] = Math.min(1.f, samples[i][x][y][1]);
-                    samples[i][x][y][2] = Math.min(1.f, samples[i][x][y][2]);
-                    buffer.setRGB(xoffset[i] + x, yoffset[i] + y,
-                            Color.getRGB(samples[i][x][y]));
+                    if (!bufferedMonteCarlo) {
+                        samples[i][x][y][0] = Math.min(1.f, samples[i][x][y][0]);
+                        samples[i][x][y][1] = Math.min(1.f, samples[i][x][y][1]);
+                        samples[i][x][y][2] = Math.min(1.f, samples[i][x][y][2]);
+                        buffer.setRGB(xoffset[i] + x, yoffset[i] + y,
+                                Color.getRGB(samples[i][x][y]));
+                    } else {
+                        double rv = Math.pow(Math.min(1, samples[i][x][y][0]), 1/2.2);
+                        double gv = Math.pow(Math.min(1, samples[i][x][y][1]), 1/2.2);
+                        double bv = Math.pow(Math.min(1, samples[i][x][y][2]), 1/2.2);
+                        buffer.setRGB(xoffset[i] + x, yoffset[i] + y,
+                                Color.getRGB(rv, gv, bv));
+                    }
                 }
             }
         }
@@ -446,37 +452,36 @@ public class RenderController extends Thread {
         
         if (bufferedMonteCarlo) {
             
-            for (int k = 0; k < SAMPLES_PER_JOB; ++k) {
-                int x = random[workerId].nextInt(width[jobId]);
-                int y = random[workerId].nextInt(height[jobId]);
-                        
-                double oy = 2 * random[workerId].nextDouble();
-                double ox = 2 * random[workerId].nextDouble();
-                if (oy < 1)
-                    oy = Math.sqrt(oy) - 1;
-                else
-                    oy = 1 - Math.sqrt(2 - oy);
-                if (ox < 1)
-                    ox = Math.sqrt(ox) - 1;
-                else
-                    ox = 1 - Math.sqrt(2 - ox);
-                d.set(-1 + (2.f * (y + yoffset[jobId] + oy)) / canvasHeight,
-                        -1, 1 - (2.f * (x + xoffset[jobId] + ox)) / canvasWidth);
-                d.z *= aspect;
-                d.normalize();
-                bufferedTransform.transform(d);
-                
-                ray.set(o, d);
-                octree.pathTrace(ray,
-                        rayPool[workerId], vectorPool[workerId],
-                        random[workerId]);
-                        
-                int ns = numsamples[jobId][x][y]++;
-                double sinv = 1.0 / numsamples[jobId][x][y];
-                
-                samples[jobId][x][y][0] = (samples[jobId][x][y][0] * ns + ray.color[0]) * sinv;
-                samples[jobId][x][y][1] = (samples[jobId][x][y][1] * ns + ray.color[1]) * sinv;
-                samples[jobId][x][y][2] = (samples[jobId][x][y][2] * ns + ray.color[2]) * sinv;
+            for (int x = 0; x < width[jobId]; ++x) {
+                for (int y = 0; y < height[jobId]; ++y) {
+                    double oy = 2 * random[workerId].nextDouble();
+                    double ox = 2 * random[workerId].nextDouble();
+                    if (oy < 1)
+                        oy = Math.sqrt(oy) - 1;
+                    else
+                        oy = 1 - Math.sqrt(2 - oy);
+                    if (ox < 1)
+                        ox = Math.sqrt(ox) - 1;
+                    else
+                        ox = 1 - Math.sqrt(2 - ox);
+                    d.set(-1 + (2.f * (y + yoffset[jobId] + oy)) / canvasHeight,
+                            -1, 1 - (2.f * (x + xoffset[jobId] + ox)) / canvasWidth);
+                    d.z *= aspect;
+                    d.normalize();
+                    bufferedTransform.transform(d);
+                    
+                    ray.set(o, d);
+                    octree.pathTrace(ray,
+                            rayPool[workerId], vectorPool[workerId],
+                            random[workerId]);
+                            
+                    int ns = numsamples[jobId][x][y]++;
+                    double sinv = 1.0 / numsamples[jobId][x][y];
+                    
+                    samples[jobId][x][y][0] = (samples[jobId][x][y][0] * ns + ray.color[0]) * sinv;
+                    samples[jobId][x][y][1] = (samples[jobId][x][y][1] * ns + ray.color[1]) * sinv;
+                    samples[jobId][x][y][2] = (samples[jobId][x][y][2] * ns + ray.color[2]) * sinv;
+                }
             }
                 
         } else {
@@ -626,7 +631,7 @@ public class RenderController extends Thread {
         });
         fileChooser.setSelectedFile(new File(world.getWorldDirectory().getName()+".cvf"));
         fileChooser.setDialogTitle("Save View");
-	fileChooser.setCurrentDirectory(new File(System.getProperty("user.dir")));
+        fileChooser.setCurrentDirectory(new File(System.getProperty("user.dir")));
         fileChooser.setFileSelectionMode(JFileChooser.FILES_ONLY);
         int result = fileChooser.showSaveDialog(null);
         if (result == JFileChooser.APPROVE_OPTION) {
