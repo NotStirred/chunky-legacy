@@ -20,6 +20,7 @@ import java.awt.image.BufferedImage;
 import java.util.LinkedList;
 import java.util.List;
 
+import javax.vecmath.Matrix3d;
 import javax.vecmath.Vector3d;
 
 import se.llbit.chunky.math.Quad;
@@ -143,27 +144,51 @@ public enum Block {
 	BRICKSTAIRS		(0x6C, "Brick Stairs", "brick-stairs", false) {
         
         Quad[] quads = new Quad[] {
-            new Quad(new Vector3d(0, 0, 0), new Vector3d(0, 1/3.0, 0), new Vector3d(1, 0, 0)),
-            new Quad(new Vector3d(0, 1/3.0, 1/3.0), new Vector3d(0, 2/3.0, 1/3.0), new Vector3d(1, 1/3.0, 1/3.0)),
-            new Quad(new Vector3d(0, 2/3.0, 2/3.0), new Vector3d(0, 1, 2/3.0), new Vector3d(1, 2/3.0, 2/3.0)),
-            new Quad(new Vector3d(0, 1/3.0, 0), new Vector3d(0, 1/3.0, 1/3.0), new Vector3d(1, 1/3.0, 0)),
-            new Quad(new Vector3d(0, 2/3.0, 1/3.0), new Vector3d(0, 2/3.0, 2/3.0), new Vector3d(1, 2/3.0, 1/3.0)),
-            new Quad(new Vector3d(0, 1, 2/3.0), new Vector3d(0, 1, 1), new Vector3d(1, 1, 2/3.0)),
-            new Quad(new Vector3d(0, 0, 0), new Vector3d(0, 0, 1), new Vector3d(0, 1/3.0, 0)),
-            new Quad(new Vector3d(0, 1/3.0, 1/3.0), new Vector3d(0, 1/3.0, 1), new Vector3d(0, 2/3.0, 1/3.0)),
-            new Quad(new Vector3d(0, 2/3.0, 2/3.0), new Vector3d(0, 2/3.0, 1), new Vector3d(0, 1, 2/3.0)),
-            new Quad(new Vector3d(1, 0, 0), new Vector3d(1, 1/3.0, 0), new Vector3d(1, 0, 1)),
-            new Quad(new Vector3d(1, 1/3.0, 1/3.0), new Vector3d(1, 2/3.0, 1/3.0), new Vector3d(1, 1/3.0, 1)),
-            new Quad(new Vector3d(1, 2/3.0, 2/3.0), new Vector3d(1, 1, 2/3.0), new Vector3d(1, 2/3.0, 1)),
+            new Quad(new Vector3d(0, 0, 0), new Vector3d(0, .5, 0), new Vector3d(1, 0, 0)),
+            new Quad(new Vector3d(0, .5, .5), new Vector3d(0, 1, .5), new Vector3d(1, .5, .5)),
+            new Quad(new Vector3d(0, .5, 0), new Vector3d(0, .5, .5), new Vector3d(1, .5, 0)),
+            new Quad(new Vector3d(0, 1, .5), new Vector3d(0, 1, 1), new Vector3d(1, 1, .5)),
+            new Quad(new Vector3d(0, 0, 0), new Vector3d(0, 0, 1), new Vector3d(0, .5, 0)),
+            new Quad(new Vector3d(0, .5, .5), new Vector3d(0, .5, 1), new Vector3d(0, 2/3.0, .5)),
+            new Quad(new Vector3d(1, 0, 0), new Vector3d(1, .5, 0), new Vector3d(1, 0, 1)),
+            new Quad(new Vector3d(1, .5, .5), new Vector3d(1, 1, .5), new Vector3d(1, .5, 1)),
             new Quad(new Vector3d(0, 0, 1), new Vector3d(1, 0, 1), new Vector3d(0, 1, 1)),
             new Quad(new Vector3d(0, 0, 0), new Vector3d(1, 0, 0), new Vector3d(0, 0, 1)),
         };
+        
+        Quad[][] rot = new Quad[4][];
+        
+        {
+            rot[0] = quads;
+            for (int angle = 1; angle < 4; ++angle) {
+                Quad[] rotated = new Quad[quads.length];
+                for (int i = 0; i < quads.length; ++i) {
+                    rotated[i] = quads[i].getYRotated(angle * Math.PI / 2);
+                }
+                rot[angle] = rotated;
+            }
+        }
         
         @Override
         public boolean intersect(Ray ray, int metadata) {
             double tNear[] = new double[] { Double.POSITIVE_INFINITY };
             boolean hit = false;
-            for (Quad quad : quads) {
+            Quad[] rotated = null;
+            switch (metadata % 4) {
+            case 0:
+                rotated = rot[1];
+                break;
+            case 1:
+                rotated = rot[3];
+                break;
+            case 2:
+                rotated = rot[0];
+                break;
+            case 3:
+                rotated = rot[2];
+                break;
+            }
+            for (Quad quad : rotated) {
                 hit = quad.intersect(ray, tNear, this) || hit;
             }
             if (hit) {

@@ -1179,7 +1179,7 @@ public class Octree {
 				else
 				    texture = Block.BRICKS;
 
-				return Block.BRICKSTAIRS.intersect(ray);
+				return Block.BRICKSTAIRS.intersect(ray, ray.getBlockMetadata());
 
 			case REDROSE:
 			case YELLOWFLOWER:
