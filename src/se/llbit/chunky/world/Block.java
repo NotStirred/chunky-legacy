@@ -17,10 +17,13 @@
 package se.llbit.chunky.world;
 
 import java.awt.image.BufferedImage;
-import java.util.List;
 import java.util.LinkedList;
+import java.util.List;
+
+import javax.vecmath.Vector3d;
 
 import se.llbit.chunky.math.Quad;
+import se.llbit.chunky.meta.Ray;
 import se.llbit.resources.ImageLoader;
 import se.llbit.util.ImageTools;
 
@@ -137,7 +140,21 @@ public enum Block {
 	MELONSTEM		(0x69, "Melon Stem", "melon-stem", false),
 	VINES			(0x6A, "Vines", "vines", false),
 	FENCEGATE		(0x6B, "Fence Gate", "fence-gate", false),
-	BRICKSTAIRS		(0x6C, "Brick Stairs", "brick-stairs", false),
+	BRICKSTAIRS		(0x6C, "Brick Stairs", "brick-stairs", false) {
+        
+        List<Quad> quads = new LinkedList<Quad>();
+        {
+            quads.add(new Quad(new Vector3d(0, 0, 0), new Vector3d(1, 0, 0), new Vector3d(0, 1, 0)));
+        }
+        
+        public boolean intersect(Ray ray) {
+            double tNear = Double.NEGATIVE_INFINITY;
+            for (Quad quad : quads) {
+                tNear = quad.getIntersection(ray, tNear, this);
+            }
+            return tNear >= 0;
+        }
+    },
 	STONEBRICKSTAIRS(0x6D, "Stone Brick Stairs", "stone-brick-stairs", false),
 	MYCELIUM		(0x6E, "Mycelium", "mycelium", true),
 	LILYPAD			(0x6F, "Lily Pad", "lily-pad", false),
@@ -434,5 +451,9 @@ public enum Block {
 	public void setTopTexture(BufferedImage newTexture) {
 		topTexture = newTexture;
 		this.avgTopColor = ImageTools.calcAvgColor(topTexture);
+	}
+	
+	public boolean intersect(Ray ray) {
+	    return false;
 	}
 }

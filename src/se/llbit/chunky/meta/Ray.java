@@ -7,7 +7,6 @@ import se.llbit.chunky.world.Block;
 public class Ray {
 	
 	public Vector3d d = new Vector3d();
-	public Vector3d o = new Vector3d();
 	
 	public Vector3d intersection = new Vector3d();
 	public Vector3d intersectionNormal = new Vector3d();
@@ -43,7 +42,6 @@ public class Ray {
 	    currentMaterial = other.currentMaterial;
         rayDepth = other.rayDepth+1;
         hit = false;
-        o.set(other.o);
         intersection.set(other.intersection);
         d.set(other.d);
         intersectionNormal.set(other.intersectionNormal);
@@ -115,7 +113,6 @@ public class Ray {
 
     public void set(Vector3d o, Vector3d d) {
         setDefault();
-        this.o.set(o);
         this.intersection.set(o);
         this.d.set(d);
     }
