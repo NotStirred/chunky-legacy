@@ -16,24 +16,30 @@ public class Quad {
     private Vector3d n = new Vector3d();
     private double d, xvl, yvl;
     
-    public Quad(Quad other, Matrix3d transform) {
+    public Quad(Quad other) {
         o.set(other.o);
         o.x -= .5;
         o.y -= .5;
         o.z -= .5;
-        transform.transform(o);
+        transform(o);
         o.x += .5;
         o.y += .5;
         o.z += .5;
         xv.set(other.xv);
         yv.set(other.yv);
         n.set(other.n);
-        transform.transform(xv);
-        transform.transform(yv);
-        transform.transform(n);
+        transform(xv);
+        transform(yv);
+        transform(n);
         xvl = other.xvl;
         yvl = other.yvl;
         d = - n.dot(o);
+    }
+
+    private void transform(Vector3d o2) {
+        double tmp = o2.x;
+        o2.x = -o2.z;
+        o2.z = tmp;
     }
 
     public Quad(Vector3d p1, Vector3d p2, Vector3d p3) {
@@ -84,10 +90,8 @@ public class Quad {
         return false;
     }
 
-    public Quad getYRotated(double angle) {
-        Matrix3d rot = new Matrix3d();
-        rot.rotY(angle);
-        return new Quad(this, rot);
+    public Quad getYRotated() {
+        return new Quad(this);
     }
 
 }

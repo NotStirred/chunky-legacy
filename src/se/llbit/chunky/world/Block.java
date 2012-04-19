@@ -149,7 +149,7 @@ public enum Block {
             new Quad(new Vector3d(0, .5, 0), new Vector3d(0, .5, .5), new Vector3d(1, .5, 0)),
             new Quad(new Vector3d(0, 1, .5), new Vector3d(0, 1, 1), new Vector3d(1, 1, .5)),
             new Quad(new Vector3d(0, 0, 0), new Vector3d(0, 0, 1), new Vector3d(0, .5, 0)),
-            new Quad(new Vector3d(0, .5, .5), new Vector3d(0, .5, 1), new Vector3d(0, 2/3.0, .5)),
+            new Quad(new Vector3d(0, .5, .5), new Vector3d(0, .5, 1), new Vector3d(0, 1, .5)),
             new Quad(new Vector3d(1, 0, 0), new Vector3d(1, .5, 0), new Vector3d(1, 0, 1)),
             new Quad(new Vector3d(1, .5, .5), new Vector3d(1, 1, .5), new Vector3d(1, .5, 1)),
             new Quad(new Vector3d(0, 0, 1), new Vector3d(1, 0, 1), new Vector3d(0, 1, 1)),
@@ -163,7 +163,7 @@ public enum Block {
             for (int angle = 1; angle < 4; ++angle) {
                 Quad[] rotated = new Quad[quads.length];
                 for (int i = 0; i < quads.length; ++i) {
-                    rotated[i] = quads[i].getYRotated(angle * Math.PI / 2);
+                    rotated[i] = rot[angle-1][i].getYRotated();
                 }
                 rot[angle] = rotated;
             }
