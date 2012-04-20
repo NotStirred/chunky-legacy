@@ -28,7 +28,12 @@ import se.llbit.util.ImageTools;
 public enum Block {
 	AIR				(0x00, "Air", "air", 1.000293f),
 	STONE			(0x01, "Stone", "stone", true),
-	GRASS			(0x02, "Grass", "grass", true),
+	GRASS			(0x02, "Grass", "grass", true) {
+		@Override
+        public boolean intersect(Ray ray) {
+            return GrassModel.intersect(ray, this);
+        }
+	},
 	DIRT			(0x03, "Dirt", "dirt", true),
 	COBBLESTONE		(0x04, "Cobblestone", "cobblestone", true),
 	WOODENPLANKS	(0x05, "Wooden Planks", "wooden-planks", true),
@@ -49,7 +54,12 @@ public enum Block {
 	IRONORE			(0x0F, "Iron Ore", "iron-ore", true),
 	COALORE			(0x10, "Coal Ore", "coal-ore", true),
 	WOOD			(0x11, "Wood Log", "wood", true),
-	LEAVES			(0x12, "Leaves", "leaves", false),
+	LEAVES			(0x12, "Leaves", "leaves", false) {
+		@Override
+        public boolean intersect(Ray ray) {
+            return LeafModel.intersect(ray, this);
+        }
+	},
 	SPONGE			(0x13, "Sponge", "sponge", true),
 	GLASS			(0x14, "Glass", "glass", 1.520f),
 	LAPISLAZULIORE	(0x15, "Lapis Lazuli Ore", "lapis-lazuli-ore", true),
@@ -70,7 +80,7 @@ public enum Block {
 	TALLGRASS		(0x1F, "Tall Grass", "tall-grass", false) {
 	    @Override
         public boolean intersect(Ray ray) {
-            return SpriteModel.intersect(ray, this);
+            return TallGrassModel.intersect(ray, this);
         }
 	},
 	DEADBUSH		(0x20, "Dead Bush", "dead-bush", false) {
@@ -205,7 +215,7 @@ public enum Block {
 	},
 	STONEBUTTON		(0x4D, "Stone Button", "stone-button", false),
 	SNOW			(0x4E, "Snow", "snow", false),
-	ICE				(0x4F, "Ice", "ice", false),
+	ICE				(0x4F, "Ice", "ice", 1.31f),
 	SNOWBLOCK		(0x50, "Snow Block", "snow", true),
 	CACTUS			(0x51, "Cactus", "cactus", false),
 	CLAY			(0x52, "Clay", "clay", true),

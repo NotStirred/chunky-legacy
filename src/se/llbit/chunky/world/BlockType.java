@@ -219,7 +219,7 @@ public abstract class BlockType {
 		}
 	};
 	
-	public static final BlockType internalIntersect = new BlockType() {
+	public static final BlockType specialIntersect = new BlockType() {
         Set<Integer> set = new HashSet<Integer>();
         {
         	set.add(Block.REDROSE.id);
@@ -249,6 +249,7 @@ public abstract class BlockType {
             set.add(Block.VINES.id);
             set.add(Block.SLAB.id);
             set.add(Block.REDSTONEWIRE.id);
+            set.add(Block.GRASS.id);
         }
         @Override
         public boolean contains(int id) {

@@ -18,7 +18,7 @@ package se.llbit.chunky.world;
 
 public interface Wool {
 
-    int[] woolColor = new int[] {
+    int[] woolColor = {
             0xFBFBFB,
             0xea7f36,
             0xbf4ac9,

@@ -226,12 +226,12 @@ public class Octree {
 				ray.currentMaterial = node.type;
 			}
 
-			if (BlockType.internalIntersect.contains(node.type & 0xFF)) {
+			if (BlockType.specialIntersect.contains(node.type & 0xFF)) {
 
 				ray.prevMaterial = ray.currentMaterial;
 				ray.currentMaterial = node.type;
 
-				if (getInternalIntersection(ray)) {
+				if (getSpecialIntersection(ray)) {
 					return true;
 				} else {
 					double tNear = Double.POSITIVE_INFINITY;
@@ -478,8 +478,115 @@ public class Octree {
 
 			    float n1 = ray.getPrevBlock().refractionIndex;
                 float n2 = ray.getCurrentBlock().refractionIndex;
-			    if (pDiffuse <= 1-Ray.EPSILON && n1 != n2) {
-                    // refraction
+                if (random.nextDouble() < pDiffuse) {
+
+					reflected.set(ray);
+					if (!kill(reflected, random)) {
+
+						double[] color = new double[3];
+						double[] emittance = new double[3];
+						double[] directLight = new double[3];
+
+						if (BlockType.emitter.contains(
+									ray.getCurrentBlockType())) {
+
+							emittance[0] = ray.color[0];
+							emittance[1] = ray.color[1];
+							emittance[2] = ray.color[2];
+							ray.emittance[0] = ray.color[0] * ray.color[0] * 13;
+							ray.emittance[1] = ray.color[1] * ray.color[1] * 13;
+							ray.emittance[2] = ray.color[2] * ray.color[2] * 13;
+							ray.hit = true;
+							
+						} else {
+							color[0] = ray.color[0];
+							color[1] = ray.color[1];
+							color[2] = ray.color[2];
+						}
+
+						if (directLighting) {
+    						double eps1 = random.nextDouble();
+    						double eps2 = random.nextDouble();
+    						double cos_a = 1-eps1 + eps1*sun_angle_cos;
+    						double sin_a = Math.sqrt(1 - sun_angle_cos*sun_angle_cos);
+    						double phi = 2 * Math.PI * eps2;
+    
+    						Vector3d u = vectorPool.get(su);
+    						Vector3d v = vectorPool.get(sv);
+    						Vector3d w = vectorPool.get(sw);
+    
+    						u.scale(Math.cos(phi)*sin_a);
+    						v.scale(Math.sin(phi)*sin_a);
+    						w.scale(cos_a);
+    
+    						reflected.d.add(u, v);
+    						reflected.d.add(w);
+    						reflected.d.normalize();
+    						
+    						if (reflected.d.dot(ray.intersectionNormal) > 0) {
+    						
+    							reflected.intersection.scaleAdd(Ray.OFFSET,
+    							        reflected.d, reflected.intersection);
+    						    reflected.currentMaterial = ray.prevMaterial;
+    	
+    							boolean intersected = true;
+    							while (BlockType.specialIntersect.contains(reflected.getCurrentBlockType())) {
+    								if (!intersect(reflected))
+    									intersected = false;
+    								if (reflected.getCurrentBlockType() == reflected.getCurrentBlockType())
+    									break;
+    							}
+    							while (reflected.currentMaterial == 0) {
+    								if (!intersect(reflected)) {
+    									intersected = false;
+    									break;
+    								}
+    							}
+    							
+    							if (!intersected) {
+    								double weight = 2 * (1-sun_angle_cos) * sun_emittance
+    										* reflected.d.dot(ray.intersectionNormal);
+    								directLight[0] = color[0] * weight;
+    								directLight[1] = color[1] * weight;
+    								directLight[2] = color[2] * weight;
+    								ray.hit = true;
+    							}
+    						}
+    
+    						getDiffuseReflectedRay(ray, reflected, random);
+    						
+    						double weight = reflected.d.dot(ray.intersectionNormal);
+    
+    						pathTrace(reflected, pool, vectorPool, random, 0);
+    						if (reflected.hit) {
+    							ray.color[0] = emittance[0] * addEmitted + directLight[0]
+    								+ weight * color[0] * (reflected.color[0] + reflected.emittance[0]);
+    							ray.color[1] = emittance[1] * addEmitted + directLight[1]
+    								+ weight * color[1] * (reflected.color[1] + reflected.emittance[1]);
+    							ray.color[2] = emittance[2] * addEmitted + directLight[2]
+    								+ weight * color[2] * (reflected.color[2] + reflected.emittance[2]);
+    							ray.hit = true;
+    						}
+						} else {
+						    getDiffuseReflectedRay(ray, reflected, random);
+						    
+						    double weight = reflected.d.dot(ray.intersectionNormal);
+						    
+                            pathTrace(reflected, pool, vectorPool, random, 0);
+                            if (reflected.hit)
+                                ray.hit = true;
+                            
+                            ray.color[0] = emittance[0]
+                                + weight * color[0] * (reflected.color[0] + reflected.emittance[0]);
+                            ray.color[1] = emittance[1]
+                                + weight * color[1] * (reflected.color[1] + reflected.emittance[1]);
+                            ray.color[2] = emittance[2]
+                                + weight * color[2] * (reflected.color[2] + reflected.emittance[2]);
+						}
+					}
+                } else if (n1 != n2) {
+                	
+                	// refraction
                     float n1n2 = n1 / n2;
                     double t1 = - ray.intersectionNormal.dot(ray.d);
                     double radicand = 1 - n1n2*n1n2 * (1 - t1*t1);
@@ -558,112 +665,6 @@ public class Octree {
                             }
                         }
                     }
-                } else if (random.nextDouble() < pDiffuse) {
-
-					reflected.set(ray);
-					if (!kill(reflected, random)) {
-
-						double[] color = new double[3];
-						double[] emittance = new double[3];
-						double[] directLight = new double[3];
-
-						if (BlockType.emitter.contains(
-									ray.getCurrentBlockType())) {
-
-							emittance[0] = ray.color[0];
-							emittance[1] = ray.color[1];
-							emittance[2] = ray.color[2];
-							ray.emittance[0] = ray.color[0] * ray.color[0] * 13;
-							ray.emittance[1] = ray.color[1] * ray.color[1] * 13;
-							ray.emittance[2] = ray.color[2] * ray.color[2] * 13;
-							ray.hit = true;
-							
-						} else {
-							color[0] = ray.color[0];
-							color[1] = ray.color[1];
-							color[2] = ray.color[2];
-						}
-
-						if (directLighting) {
-    						double eps1 = random.nextDouble();
-    						double eps2 = random.nextDouble();
-    						double cos_a = 1-eps1 + eps1*sun_angle_cos;
-    						double sin_a = Math.sqrt(1 - sun_angle_cos*sun_angle_cos);
-    						double phi = 2 * Math.PI * eps2;
-    
-    						Vector3d u = vectorPool.get(su);
-    						Vector3d v = vectorPool.get(sv);
-    						Vector3d w = vectorPool.get(sw);
-    
-    						u.scale(Math.cos(phi)*sin_a);
-    						v.scale(Math.sin(phi)*sin_a);
-    						w.scale(cos_a);
-    
-    						reflected.d.add(u, v);
-    						reflected.d.add(w);
-    						reflected.d.normalize();
-    						
-    						if (reflected.d.dot(ray.intersectionNormal) > 0) {
-    						
-    							reflected.intersection.scaleAdd(Ray.OFFSET,
-    							        reflected.d, reflected.intersection);
-    						    reflected.currentMaterial = ray.prevMaterial;
-    	
-    							boolean intersected = true;
-    							while (BlockType.internalIntersect.contains(reflected.getCurrentBlockType())) {
-    								if (!intersect(reflected))
-    									intersected = false;
-    								if (reflected.getCurrentBlockType() == reflected.getCurrentBlockType())
-    									break;
-    							}
-    							while (reflected.currentMaterial == 0) {
-    								if (!intersect(reflected)) {
-    									intersected = false;
-    									break;
-    								}
-    							}
-    							
-    							if (!intersected) {
-    								double weight = 2 * (1-sun_angle_cos) * sun_emittance
-    										* reflected.d.dot(ray.intersectionNormal);
-    								directLight[0] = color[0] * weight;
-    								directLight[1] = color[1] * weight;
-    								directLight[2] = color[2] * weight;
-    								ray.hit = true;
-    							}
-    						}
-    
-    						getDiffuseReflectedRay(ray, reflected, random);
-    						
-    						double weight = reflected.d.dot(ray.intersectionNormal);
-    
-    						pathTrace(reflected, pool, vectorPool, random, 0);
-    						if (reflected.hit) {
-    							ray.color[0] = emittance[0] * addEmitted + directLight[0]
-    								+ weight * color[0] * (reflected.color[0] + reflected.emittance[0]);
-    							ray.color[1] = emittance[1] * addEmitted + directLight[1]
-    								+ weight * color[1] * (reflected.color[1] + reflected.emittance[1]);
-    							ray.color[2] = emittance[2] * addEmitted + directLight[2]
-    								+ weight * color[2] * (reflected.color[2] + reflected.emittance[2]);
-    							ray.hit = true;
-    						}
-						} else {
-						    getDiffuseReflectedRay(ray, reflected, random);
-						    
-						    double weight = reflected.d.dot(ray.intersectionNormal);
-						    
-                            pathTrace(reflected, pool, vectorPool, random, 0);
-                            if (reflected.hit)
-                                ray.hit = true;
-                            
-                            ray.color[0] = emittance[0]
-                                + weight * color[0] * (reflected.color[0] + reflected.emittance[0]);
-                            ray.color[1] = emittance[1]
-                                + weight * color[1] * (reflected.color[1] + reflected.emittance[1]);
-                            ray.color[2] = emittance[2]
-                                + weight * color[2] * (reflected.color[2] + reflected.emittance[2]);
-						}
-					}
 
 				} else {
 
@@ -697,7 +698,7 @@ public class Octree {
 		    getSkyColor4(ray);
 	}
 
-	private boolean getInternalIntersection(Ray ray) {
+	private boolean getSpecialIntersection(Ray ray) {
 		boolean hit = false;
 		double t1;
 		double u;

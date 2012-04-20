@@ -8,7 +8,7 @@ import se.llbit.chunky.math.Quad;
 import se.llbit.chunky.math.Ray;
 
 public class BlockModel {
-	private static Quad[] quads = {
+	protected static Quad[] quads = {
 		// front
 		new DoubleSidedQuad(new Vector3d(1, 0, 0), new Vector3d(0, 0, 0),
 				new Vector3d(1, 1, 0), new Vector4d(1, 0, 0, 1)),
@@ -33,7 +33,7 @@ public class BlockModel {
 		new DoubleSidedQuad(new Vector3d(0, 0, 0), new Vector3d(1, 0, 0),
 				new Vector3d(0, 0, 1), new Vector4d(0, 1, 0, 1)),
 				
-		};
+	};
 
 	public static boolean intersect(Ray ray, Block material) {
 		double tNear[] = new double[] { Double.POSITIVE_INFINITY, Double.POSITIVE_INFINITY };
@@ -43,10 +43,7 @@ public class BlockModel {
 			if (quad.intersect(ray, tNear, uv)) {
 				if (tNear[0] < tNear[1]) {
 					int rgb;
-					if (quad.n.y != 0)
-						rgb = material.getTopColor(uv[0], uv[1]);
-					else
-						rgb = material.getFrontColor(uv[0], 1-uv[1]);
+					rgb = material.getFrontColor(uv[0], 1-uv[1]);
 					int alpha = rgb >>> 24; 
 	                if (alpha != 0) {
 	                    ray.color[3] = alpha / 255.0;
