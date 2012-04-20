@@ -139,7 +139,7 @@ public enum Block {
 	TORCH			(0x32, "Torch", "torch", false) {
 	    @Override
         public boolean intersect(Ray ray) {
-            return SpriteModel.intersect(ray, this);
+            return TorchModel.intersect(ray, this);
         }
 	},
 	FIRE			(0x33, "Fire", "fire", false) {
@@ -194,13 +194,13 @@ public enum Block {
 	REDSTONETORCHOFF(0x4B, "Redstone Torch (off)", "redstone-torch-off", false) {
 	    @Override
         public boolean intersect(Ray ray) {
-            return SpriteModel.intersect(ray, this);
+            return TorchModel.intersect(ray, this);
         }
 	},
 	REDSTONETORCHON	(0x4C, "Redstone Torch (on)", "redstone-torch-on", false) {
 	    @Override
         public boolean intersect(Ray ray) {
-            return SpriteModel.intersect(ray, this);
+            return TorchModel.intersect(ray, this);
         }
 	},
 	STONEBUTTON		(0x4D, "Stone Button", "stone-button", false),

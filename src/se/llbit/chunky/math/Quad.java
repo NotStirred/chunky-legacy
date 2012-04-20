@@ -66,7 +66,7 @@ public class Quad {
         double u, v;
         if (denom < -Ray.EPSILON) {
             double t = - (ix*n.x + iy*n.y + iz*n.z + d) / denom;
-            if (t > -Ray.EPSILON && t < tNear[0]) {
+            if (t > -Ray.EPSILON && t < tNear[1]) {
                 ix = ix + ray.d.x * t - o.x;
                 iy = iy + ray.d.y * t - o.y;
                 iz = iz + ray.d.z * t - o.z;
