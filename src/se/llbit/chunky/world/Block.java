@@ -20,8 +20,8 @@ import java.awt.image.BufferedImage;
 import java.util.LinkedList;
 import java.util.List;
 
-import javax.vecmath.Matrix3d;
 import javax.vecmath.Vector3d;
+import javax.vecmath.Vector4d;
 
 import se.llbit.chunky.math.Quad;
 import se.llbit.chunky.meta.Ray;
@@ -142,61 +142,80 @@ public enum Block {
 	VINES			(0x6A, "Vines", "vines", false),
 	FENCEGATE		(0x6B, "Fence Gate", "fence-gate", false),
 	BRICKSTAIRS		(0x6C, "Brick Stairs", "brick-stairs", false) {
-        
-        Quad[] quads = new Quad[] {
-            new Quad(new Vector3d(0, 0, 0), new Vector3d(0, .5, 0), new Vector3d(1, 0, 0)),
-            new Quad(new Vector3d(0, .5, .5), new Vector3d(0, 1, .5), new Vector3d(1, .5, .5)),
-            new Quad(new Vector3d(0, .5, 0), new Vector3d(0, .5, .5), new Vector3d(1, .5, 0)),
-            new Quad(new Vector3d(0, 1, .5), new Vector3d(0, 1, 1), new Vector3d(1, 1, .5)),
-            new Quad(new Vector3d(0, 0, 0), new Vector3d(0, 0, 1), new Vector3d(0, .5, 0)),
-            new Quad(new Vector3d(0, .5, .5), new Vector3d(0, .5, 1), new Vector3d(0, 1, .5)),
-            new Quad(new Vector3d(1, 0, 0), new Vector3d(1, .5, 0), new Vector3d(1, 0, 1)),
-            new Quad(new Vector3d(1, .5, .5), new Vector3d(1, 1, .5), new Vector3d(1, .5, 1)),
-            new Quad(new Vector3d(0, 0, 1), new Vector3d(1, 0, 1), new Vector3d(0, 1, 1)),
-            new Quad(new Vector3d(0, 0, 0), new Vector3d(1, 0, 0), new Vector3d(0, 0, 1)),
-        };
-        
-        Quad[][] rot = new Quad[4][];
-        
-        {
-            rot[0] = quads;
-            for (int angle = 1; angle < 4; ++angle) {
-                Quad[] rotated = new Quad[quads.length];
-                for (int i = 0; i < quads.length; ++i) {
-                    rotated[i] = rot[angle-1][i].getYRotated();
-                }
-                rot[angle] = rotated;
-            }
-        }
-        
-        @Override
-        public boolean intersect(Ray ray, int metadata) {
-            double tNear[] = new double[] { Double.POSITIVE_INFINITY };
-            boolean hit = false;
-            Quad[] rotated = null;
-            switch (metadata % 4) {
-            case 0:
-                rotated = rot[1];
-                break;
-            case 1:
-                rotated = rot[3];
-                break;
-            case 2:
-                rotated = rot[0];
-                break;
-            case 3:
-                rotated = rot[2];
-                break;
-            }
-            for (Quad quad : rotated) {
-                hit = quad.intersect(ray, tNear, this) || hit;
-            }
-            if (hit) {
-                ray.intersection.scaleAdd(tNear[0], ray.d, ray.intersection);
-            }
-            return hit;
-        }
-    },
+		
+		Quad[] quads = new Quad[] {
+			new Quad(new Vector3d(0, 0, 0), new Vector3d(0, .5, 0),
+						new Vector3d(1, 0, 0), new Vector4d(0, .5, 0, 1)),
+
+			new Quad(new Vector3d(0, .5, .5), new Vector3d(0, 1, .5),
+					new Vector3d(1, .5, .5), new Vector4d(.5, 1, 0, 1)),
+
+			new Quad(new Vector3d(0, .5, 0), new Vector3d(0, .5, .5),
+					new Vector3d(1, .5, 0), new Vector4d(0, .5, 0, 1)),
+
+			new Quad(new Vector3d(0, 1, .5), new Vector3d(0, 1, 1),
+					new Vector3d(1, 1, .5), new Vector4d(.5, 1, 0, 1)),
+
+			new Quad(new Vector3d(0, 0, 0), new Vector3d(0, 0, 1),
+					new Vector3d(0, .5, 0), new Vector4d(0, 1, 0, .5)),
+
+			new Quad(new Vector3d(0, .5, .5), new Vector3d(0, .5, 1),
+					new Vector3d(0, 1, .5), new Vector4d(.5, 1, .5, 1)),
+
+			new Quad(new Vector3d(1, .5, 0), new Vector3d(1, .5, 1),
+					new Vector3d(1, 0, 0), new Vector4d(1, 0, 0, .5)),
+
+			new Quad(new Vector3d(1, 1, .5), new Vector3d(1, 1, 1),
+					new Vector3d(1, .5, .5), new Vector4d(.5, 1, .5, 1)),
+
+			new Quad(new Vector3d(0, 0, 1), new Vector3d(1, 0, 1),
+					new Vector3d(0, 1, 1), new Vector4d(0, 1, 0, 1)),
+
+			new Quad(new Vector3d(0, 0, 0), new Vector3d(1, 0, 0),
+					new Vector3d(0, 0, 1), new Vector4d(0, 1, 0, 1)),
+		};
+		
+		Quad[][] rot = new Quad[4][];
+		
+		{
+			rot[0] = quads;
+			for (int angle = 1; angle < 4; ++angle) {
+				Quad[] rotated = new Quad[quads.length];
+				for (int i = 0; i < quads.length; ++i) {
+					rotated[i] = rot[angle-1][i].getYRotated();
+				}
+				rot[angle] = rotated;
+			}
+		}
+		
+		@Override
+		public boolean intersect(Ray ray, int metadata) {
+			double tNear[] = new double[] { Double.POSITIVE_INFINITY };
+			boolean hit = false;
+			Quad[] rotated = null;
+			switch (metadata % 4) {
+			case 0:
+				rotated = rot[3];
+				break;
+			case 1:
+				rotated = rot[1];
+				break;
+			case 2:
+				rotated = rot[0];
+				break;
+			case 3:
+				rotated = rot[2];
+				break;
+			}
+			for (Quad quad : rotated) {
+				hit = quad.intersect(ray, tNear, WOODENPLANKS) || hit;
+			}
+			if (hit) {
+				ray.intersection.scaleAdd(tNear[0], ray.d, ray.intersection);
+			}
+			return hit;
+		}
+	},
 	STONEBRICKSTAIRS(0x6D, "Stone Brick Stairs", "stone-brick-stairs", false),
 	MYCELIUM		(0x6E, "Mycelium", "mycelium", true),
 	LILYPAD			(0x6F, "Lily Pad", "lily-pad", false),
@@ -496,6 +515,6 @@ public enum Block {
 	}
 	
 	public boolean intersect(Ray ray, int metadata) {
-	    return false;
+		return false;
 	}
 }

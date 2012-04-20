@@ -1,7 +1,7 @@
 package se.llbit.chunky.math;
 
-import javax.vecmath.Matrix3d;
 import javax.vecmath.Vector3d;
+import javax.vecmath.Vector4d;
 
 import se.llbit.chunky.meta.Ray;
 import se.llbit.chunky.world.Block;
@@ -12,6 +12,7 @@ public class Quad {
     private Vector3d o = new Vector3d();
     private Vector3d xv = new Vector3d();
     private Vector3d yv = new Vector3d();
+    private Vector4d uv = new Vector4d();
     
     private Vector3d n = new Vector3d();
     private double d, xvl, yvl;
@@ -34,6 +35,7 @@ public class Quad {
         xvl = other.xvl;
         yvl = other.yvl;
         d = - n.dot(o);
+        uv.set(other.uv);
     }
 
     private void transform(Vector3d o2) {
@@ -42,7 +44,7 @@ public class Quad {
         o2.z = tmp;
     }
 
-    public Quad(Vector3d p1, Vector3d p2, Vector3d p3) {
+    public Quad(Vector3d p1, Vector3d p2, Vector3d p3, Vector4d uv) {
         o.set(p1);
         xv.sub(p2, p1);
         xvl = xv.lengthSquared();
@@ -51,6 +53,9 @@ public class Quad {
         n.cross(xv, yv);
         n.normalize();
         d = - n.dot(o);
+        this.uv.set(uv);
+        this.uv.y -= uv.x;
+        this.uv.w -= uv.z;
     }
     
     public boolean intersect(Ray ray, double[] tNear, Block block) {
@@ -64,7 +69,7 @@ public class Quad {
         double u, v;
         if (denom < Ray.EPSILON) {
             double t = - (ix*n.x + iy*n.y + iz*n.z + d) / denom;
-            if (t >= 0 && t < tNear[0]) {
+            if (t >= -Ray.EPSILON && t < tNear[0]) {
                 ix = ix + ray.d.x * t - o.x;
                 iy = iy + ray.d.y * t - o.y;
                 iz = iz + ray.d.z * t - o.z;
@@ -73,7 +78,9 @@ public class Quad {
                 v = ix*yv.x + iy*yv.y + iz*yv.z;
                 v /= yvl;
                 if (u >= 0 && u <= 1 && v >= 0 && v <= 1) {
-                    int rgb = Block.WOOD.getFrontColor(u, v);
+                    u = uv.x + u*uv.y;
+                    v = uv.z + v*uv.w;
+                    int rgb = block.getFrontColor(u, v);
                     double alpha = (rgb >>> 24) / 255.0;
                     if (alpha > 0) {
                         ray.color[3] = alpha;
