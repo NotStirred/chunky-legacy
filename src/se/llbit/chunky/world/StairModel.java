@@ -1,0 +1,94 @@
+package se.llbit.chunky.world;
+
+import javax.vecmath.Vector3d;
+import javax.vecmath.Vector4d;
+
+import se.llbit.chunky.math.Quad;
+import se.llbit.chunky.math.Ray;
+
+public class StairModel {
+    private static Quad[] quads = {
+        new Quad(new Vector3d(0, .5, 0), new Vector3d(1, .5, 0),
+                    new Vector3d(0, 0, 0), new Vector4d(0, 1, .5, 0)),
+
+        new Quad(new Vector3d(0, 1, .5), new Vector3d(1, 1, .5),
+                new Vector3d(0, .5, .5), new Vector4d(0, 1, 1, .5)),
+
+        new Quad(new Vector3d(0, .5, .5), new Vector3d(1, .5, .5),
+                new Vector3d(0, .5, 0), new Vector4d(0, 1, .5, 0)),
+
+        new Quad(new Vector3d(0, 1, 1), new Vector3d(1, 1, 1),
+                new Vector3d(0, 1, .5), new Vector4d(0, 1, 1, .5)),
+
+        new Quad(new Vector3d(0, 0, 0), new Vector3d(0, 0, 1),
+                new Vector3d(0, .5, 0), new Vector4d(0, 1, 0, .5)),
+
+        new Quad(new Vector3d(0, .5, .5), new Vector3d(0, .5, 1),
+                new Vector3d(0, 1, .5), new Vector4d(.5, 1, .5, 1)),
+
+        new Quad(new Vector3d(1, .5, 0), new Vector3d(1, .5, 1),
+                new Vector3d(1, 0, 0), new Vector4d(1, 0, 0, .5)),
+
+        new Quad(new Vector3d(1, 1, .5), new Vector3d(1, 1, 1),
+                new Vector3d(1, .5, .5), new Vector4d(.5, 1, .5, 1)),
+
+        new Quad(new Vector3d(0, 0, 1), new Vector3d(1, 0, 1),
+                new Vector3d(0, 1, 1), new Vector4d(0, 1, 0, 1)),
+
+        new Quad(new Vector3d(0, 0, 0), new Vector3d(1, 0, 0),
+                new Vector3d(0, 0, 1), new Vector4d(0, 1, 0, 1)),
+    };
+        
+    private static Quad[][] rot = new Quad[4][];
+    
+    static {
+        rot[0] = quads;
+        for (int angle = 1; angle < 4; ++angle) {
+            Quad[] rotated = new Quad[quads.length];
+            for (int i = 0; i < quads.length; ++i) {
+                rotated[i] = rot[angle-1][i].getYRotated();
+            }
+            rot[angle] = rotated;
+        }
+    }
+    
+    public static boolean intersect(Ray ray, Block material) {
+        double tNear[] = new double[] { Double.POSITIVE_INFINITY, Double.POSITIVE_INFINITY };
+        double uv[] = new double[2];
+        boolean hit = false;
+        Quad[] rotated = null;
+        switch (ray.getBlockMetadata() & 7) {
+        case 0:
+            rotated = rot[3];
+            break;
+        case 1:
+            rotated = rot[1];
+            break;
+        case 2:
+            rotated = rot[0];
+            break;
+        case 3:
+            rotated = rot[2];
+            break;
+        }
+        for (Quad quad : rotated) {
+        	if (quad.intersect(ray, tNear, uv)) {
+				int rgb = material.getFrontColor(uv[0], 1-uv[1]);
+                double alpha = (rgb >>> 24) / 255.0;
+                if (alpha > 0) {
+                    ray.color[3] = alpha;
+                    ray.color[0] = (0xFF & (rgb >>> 16)) / 255.0;
+                    ray.color[1] = (0xFF & (rgb >>> 8)) / 255.0;
+                    ray.color[2] = (0xFF & rgb) / 255.0;
+                    ray.intersectionNormal.set(quad.n);
+                    tNear[1] = tNear[0];
+                    hit = true;
+                }
+			}
+        }
+        if (hit) {
+            ray.intersection.scaleAdd(tNear[0], ray.d, ray.intersection);
+        }
+        return hit;
+    }
+}

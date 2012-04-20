@@ -3,17 +3,15 @@ package se.llbit.chunky.math;
 import javax.vecmath.Vector3d;
 import javax.vecmath.Vector4d;
 
-import se.llbit.chunky.world.Block;
-
 public class Quad {
     
 
     private Vector3d o = new Vector3d();
     private Vector3d xv = new Vector3d();
     private Vector3d yv = new Vector3d();
-    private Vector4d uv = new Vector4d();
+    private Vector4d uv0 = new Vector4d();
     
-    private Vector3d n = new Vector3d();
+    public Vector3d n = new Vector3d();
     private double d, xvl, yvl;
     
     public Quad(Quad other) {
@@ -34,7 +32,7 @@ public class Quad {
         xvl = other.xvl;
         yvl = other.yvl;
         d = - n.dot(o);
-        uv.set(other.uv);
+        uv0.set(other.uv0);
     }
 
     private void transform(Vector3d o2) {
@@ -52,12 +50,12 @@ public class Quad {
         n.cross(xv, yv);
         n.normalize();
         d = - n.dot(o);
-        this.uv.set(uv);
-        this.uv.y -= uv.x;
-        this.uv.w -= uv.z;
+        this.uv0.set(uv);
+        this.uv0.y -= uv.x;
+        this.uv0.w -= uv.z;
     }
     
-    public boolean intersect(Ray ray, double[] tNear, Block block) {
+    public boolean intersect(Ray ray, double[] tNear, double[] uv) {
         int x = (int) Math.floor(ray.intersection.x + ray.d.x * Ray.OFFSET);
         int y = (int) Math.floor(ray.intersection.y + ray.d.y * Ray.OFFSET);
         int z = (int) Math.floor(ray.intersection.z + ray.d.z * Ray.OFFSET);
@@ -77,19 +75,10 @@ public class Quad {
                 v = ix*yv.x + iy*yv.y + iz*yv.z;
                 v /= yvl;
                 if (u >= 0 && u <= 1 && v >= 0 && v <= 1) {
-                    u = uv.x + u*uv.y;
-                    v = uv.z + v*uv.w;
-                    int rgb = block.getFrontColor(u, v);
-                    double alpha = (rgb >>> 24) / 255.0;
-                    if (alpha > 0) {
-                        ray.color[3] = alpha;
-                        ray.color[0] = (0xFF & (rgb >>> 16)) / 255.0;
-                        ray.color[1] = (0xFF & (rgb >>> 8)) / 255.0;
-                        ray.color[2] = (0xFF & rgb) / 255.0;
-                        ray.intersectionNormal.set(n);
-                        tNear[0] = t;
-                        return true;
-                    }
+                    uv[0] = uv0.x + u*uv0.y;
+                    uv[1] = uv0.z + v*uv0.w;
+                    tNear[0] = t;
+                    return true;
                 }
             }
         }

@@ -249,6 +249,9 @@ public class Chunky extends Canvas {
             Block.SOULSAND.setTexture(getTexture(texture, 0x68));
             Block.GLOWSTONE.setTexture(getTexture(texture, 0x69));
             Block.REDSTONETORCHOFF.setTexture(getTexture(texture, 0x73));
+            Block.SANDSTONE.setTexture(getTexture(texture, 0xC0));
+            Block.SANDSTONE.setTopTexture(getTexture(texture, 0xB0));
+            Block.SANDSTONE.setBottomTexture(getTexture(texture, 0xD0));
             
         } catch (IOException e) {
             // TODO Auto-generated catch block
