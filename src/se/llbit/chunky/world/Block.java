@@ -564,6 +564,6 @@ public enum Block {
 	}
 	
 	public boolean intersect(Ray ray) {
-		return false;
+		return BlockModel.intersect(ray, this);
 	}
 }
