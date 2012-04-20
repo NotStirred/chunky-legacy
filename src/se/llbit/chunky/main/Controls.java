@@ -254,7 +254,8 @@ public class Controls extends JPanel {
 		JSeparator jSeparator1 = new JSeparator();
 		JLabel scaleLabel = new JLabel();
 		scaleField = new JFormattedTextField(NumberFormat.getInstance());
-		scaleSlider = new JSlider(1, 16);
+		scaleSlider = new JSlider(1, 32);
+		scaleSlider.setValue(chunky.getScale());
 		JLabel layerLabel = new JLabel();
 		layerField = new JFormattedTextField(NumberFormat.getInstance());
 		layerSlider = new JSlider(0, Chunk.Y_MAX);

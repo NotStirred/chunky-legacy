@@ -612,7 +612,7 @@ public class Chunky extends Canvas {
 	}
 
 	public synchronized void setScale(int value) {
-		int scaleNew = Math.max(1, Math.min(16, value));
+		int scaleNew = Math.max(1, Math.min(32, value));
 		if (scaleNew != blockScale) {
 			blockScale = scaleNew;
 			updateView();
