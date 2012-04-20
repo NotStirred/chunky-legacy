@@ -634,30 +634,34 @@ public class Octree {
     						}
     
     						getDiffuseReflectedRay(ray, reflected, random);
+    						
+    						double weight = reflected.d.dot(ray.intersectionNormal);
     
     						pathTrace(reflected, pool, vectorPool, random, 0);
     						if (reflected.hit) {
     							ray.color[0] = emittance[0] * addEmitted + directLight[0]
-    								+ color[0] * (reflected.color[0] + reflected.emittance[0]);
+    								+ weight * color[0] * (reflected.color[0] + reflected.emittance[0]);
     							ray.color[1] = emittance[1] * addEmitted + directLight[1]
-    								+ color[1] * (reflected.color[1] + reflected.emittance[1]);
+    								+ weight * color[1] * (reflected.color[1] + reflected.emittance[1]);
     							ray.color[2] = emittance[2] * addEmitted + directLight[2]
-    								+ color[2] * (reflected.color[2] + reflected.emittance[2]);
+    								+ weight * color[2] * (reflected.color[2] + reflected.emittance[2]);
     							ray.hit = true;
     						}
 						} else {
 						    getDiffuseReflectedRay(ray, reflected, random);
+						    
+						    double weight = reflected.d.dot(ray.intersectionNormal);
 						    
                             pathTrace(reflected, pool, vectorPool, random, 0);
                             if (reflected.hit)
                                 ray.hit = true;
                             
                             ray.color[0] = emittance[0]
-                                + color[0] * (reflected.color[0] + reflected.emittance[0]);
+                                + weight * color[0] * (reflected.color[0] + reflected.emittance[0]);
                             ray.color[1] = emittance[1]
-                                + color[1] * (reflected.color[1] + reflected.emittance[1]);
+                                + weight * color[1] * (reflected.color[1] + reflected.emittance[1]);
                             ray.color[2] = emittance[2]
-                                + color[2] * (reflected.color[2] + reflected.emittance[2]);
+                                + weight * color[2] * (reflected.color[2] + reflected.emittance[2]);
 						}
 					}
 
