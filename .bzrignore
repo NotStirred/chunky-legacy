@@ -8,3 +8,6 @@ NBTDump.jar
 Chunky.zip
 level.dat.out
 Chunky-*.tar.gz
+src/*.jpg
+*.cvf
+terrain.png

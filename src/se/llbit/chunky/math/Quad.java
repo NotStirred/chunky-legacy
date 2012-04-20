@@ -6,13 +6,13 @@ import javax.vecmath.Vector4d;
 public class Quad {
     
 
-    private Vector3d o = new Vector3d();
-    private Vector3d xv = new Vector3d();
-    private Vector3d yv = new Vector3d();
-    private Vector4d uv0 = new Vector4d();
+	protected Vector3d o = new Vector3d();
+    protected Vector3d xv = new Vector3d();
+    protected Vector3d yv = new Vector3d();
+    protected Vector4d uv0 = new Vector4d();
     
     public Vector3d n = new Vector3d();
-    private double d, xvl, yvl;
+    protected double d, xvl, yvl;
     
     public Quad(Quad other) {
         o.set(other.o);

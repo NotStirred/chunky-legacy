@@ -3,22 +3,17 @@ package se.llbit.chunky.world;
 import javax.vecmath.Vector3d;
 import javax.vecmath.Vector4d;
 
+import se.llbit.chunky.math.DoubleSidedQuad;
 import se.llbit.chunky.math.Quad;
 import se.llbit.chunky.math.Ray;
 
 public class SpriteModel {
     private static Quad[] quads = {
-        new Quad(new Vector3d(0, 0, 0), new Vector3d(1, 0, 1),
+        new DoubleSidedQuad(new Vector3d(0, 0, 0), new Vector3d(1, 0, 1),
                     new Vector3d(0, 1, 0), new Vector4d(0, 1, 0, 1)),
                     
-        new Quad(new Vector3d(1, 0, 1), new Vector3d(0, 0, 0),
-                new Vector3d(1, 1, 1), new Vector4d(1, 0, 0, 1)),
-                
-        new Quad(new Vector3d(1, 0, 0), new Vector3d(0, 0, 1),
+        new DoubleSidedQuad(new Vector3d(1, 0, 0), new Vector3d(0, 0, 1),
                 new Vector3d(1, 1, 0), new Vector4d(0, 1, 0, 1)),
-                
-        new Quad(new Vector3d(0, 0, 1), new Vector3d(1, 0, 0),
-                new Vector3d(0, 1, 1), new Vector4d(1, 0, 0, 1)),
     };
         
     public static boolean intersect(Ray ray, Block material) {
