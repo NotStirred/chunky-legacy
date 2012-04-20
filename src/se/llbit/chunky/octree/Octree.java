@@ -573,6 +573,9 @@ public class Octree {
 							emittance[0] = ray.color[0];
 							emittance[1] = ray.color[1];
 							emittance[2] = ray.color[2];
+							ray.emittance[0] = ray.color[0] * ray.color[0] * ray.color[0] * 30;
+							ray.emittance[1] = ray.color[0] * ray.color[1] * ray.color[1] * 30;
+							ray.emittance[2] = ray.color[0] * ray.color[2] * ray.color[2] * 30;
 							ray.hit = true;
 							
 						} else {
@@ -649,12 +652,12 @@ public class Octree {
                             if (reflected.hit)
                                 ray.hit = true;
                             
-                            ray.color[0] = emittance[0] * addEmitted
-                                + color[0] * reflected.color[0];
-                            ray.color[1] = emittance[1] * addEmitted
-                                + color[1] * reflected.color[1];
-                            ray.color[2] = emittance[2] * addEmitted
-                                + color[2] * reflected.color[2];
+                            ray.color[0] = emittance[0]
+                                + color[0] * reflected.color[0] + reflected.emittance[0];
+                            ray.color[1] = emittance[1]
+                                + color[1] * reflected.color[1] + reflected.emittance[1];
+                            ray.color[2] = emittance[2]
+                                + color[2] * reflected.color[2] + reflected.emittance[2];
 						}
 					}
 

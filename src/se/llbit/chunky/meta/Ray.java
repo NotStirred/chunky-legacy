@@ -15,6 +15,7 @@ public class Ray {
 	public Vector3d intersectionNormal = new Vector3d();
 	
 	public double[] color = new double[4];
+	public double[] emittance = new double[4];
 	
 	public int prevMaterial;
 	public int currentMaterial;
@@ -38,6 +39,10 @@ public class Ray {
         color[1] = 0;
         color[2] = 0;
         color[3] = 0;
+        emittance[0] = 0;
+        emittance[1] = 0;
+        emittance[2] = 0;
+        emittance[3] = 0;
     }
 	
 	public void set(Ray other) {
@@ -52,6 +57,10 @@ public class Ray {
         color[1] = 0;
         color[2] = 0;
         color[3] = 0;
+        emittance[0] = 0;
+        emittance[1] = 0;
+        emittance[2] = 0;
+        emittance[3] = 0;
 	}
 	
 	public static class RayPool {
