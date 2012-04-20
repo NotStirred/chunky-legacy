@@ -58,8 +58,9 @@ public class RenderController extends Thread {
 	private static final int SEG_X = 5;
 	private static final int SEG_Y = 5;
 	private static final int NUM_JOBS = SEG_X * SEG_Y;
+	private static final int SPP = 50;
     private static final int NUM_THREADS = 8;
-    private static final int FRAME_SAVE_INTERVAL = 50;
+    private static final int FRAME_SAVE_INTERVAL = 1000;
     private Canvas3D canvas;
     private Thread[] workers = new Thread[NUM_THREADS];
     private BufferedImage buffer;
@@ -258,15 +259,18 @@ public class RenderController extends Thread {
                 if (!bufferedMonteCarlo) {
                 	frameCounter = 0;
                 	totalSamples = 0;
-                }
+                } else {
+					frameSamples *= SPP;
+				}
+
                 if (frameCounter == 0) {
                 	frameStart = System.currentTimeMillis();
                 }
                 
                 giveTickets();
                 waitOnWorkers();
+
                 updateCanvas();
-                
                 
                 totalSamples += frameSamples;
                 frameCounter += 1;
@@ -450,38 +454,46 @@ public class RenderController extends Thread {
         double aspect = canvasWidth / (double) canvasHeight;
         
         Ray ray = rayPool[workerId].get();
+
+		double[] sample = new double[3];
         
         if (bufferedMonteCarlo) {
             
             for (int x = 0; x < width[jobId]; ++x) {
                 for (int y = 0; y < height[jobId]; ++y) {
-                    double oy = 2 * random[workerId].nextDouble();
-                    double ox = 2 * random[workerId].nextDouble();
-                    if (oy < 1)
-                        oy = Math.sqrt(oy) - 1;
-                    else
-                        oy = 1 - Math.sqrt(2 - oy);
-                    if (ox < 1)
-                        ox = Math.sqrt(ox) - 1;
-                    else
-                        ox = 1 - Math.sqrt(2 - ox);
-                    d.set(-1 + (2.f * (y + yoffset[jobId] + oy)) / canvasHeight,
-                            -1, 1 - (2.f * (x + xoffset[jobId] + ox)) / canvasWidth);
-                    d.z *= aspect;
-                    d.normalize();
-                    bufferedTransform.transform(d);
-                    
-                    ray.set(o, d);
-                    octree.pathTrace(ray,
-                            rayPool[workerId], vectorPool[workerId],
-                            random[workerId]);
-                            
+					sample[0] = sample[1] = sample[2] = 0;
+					for (int i = 0; i < SPP; ++i) {
+                    	double oy = 2 * random[workerId].nextDouble();
+                    	double ox = 2 * random[workerId].nextDouble();
+                    	if (oy < 1)
+                        	oy = Math.sqrt(oy) - 1;
+                    	else
+                        	oy = 1 - Math.sqrt(2 - oy);
+                    	if (ox < 1)
+                        	ox = Math.sqrt(ox) - 1;
+                    	else
+                        	ox = 1 - Math.sqrt(2 - ox);
+                    	d.set(-1 + (2.f * (y + yoffset[jobId] + oy)) / canvasHeight,
+                            	-1, 1 - (2.f * (x + xoffset[jobId] + ox)) / canvasWidth);
+                    	d.z *= aspect;
+                    	d.normalize();
+                    	bufferedTransform.transform(d);
+                    	
+                    	ray.set(o, d);
+                    	octree.pathTrace(ray,
+                            	rayPool[workerId], vectorPool[workerId],
+                            	random[workerId]);
+
+						sample[0] += ray.color[0] / (double) SPP;
+						sample[1] += ray.color[1] / (double) SPP;
+						sample[2] += ray.color[2] / (double) SPP;
+                            	
+					}
                     int ns = numsamples[jobId][x][y]++;
                     double sinv = 1.0 / numsamples[jobId][x][y];
-                    
-                    samples[jobId][x][y][0] = (samples[jobId][x][y][0] * ns + ray.color[0]) * sinv;
-                    samples[jobId][x][y][1] = (samples[jobId][x][y][1] * ns + ray.color[1]) * sinv;
-                    samples[jobId][x][y][2] = (samples[jobId][x][y][2] * ns + ray.color[2]) * sinv;
+                    samples[jobId][x][y][0] = (samples[jobId][x][y][0] * ns + sample[0]) * sinv;
+                    samples[jobId][x][y][1] = (samples[jobId][x][y][1] * ns + sample[1]) * sinv;
+                    samples[jobId][x][y][2] = (samples[jobId][x][y][2] * ns + sample[2]) * sinv;
                 }
             }
                 
