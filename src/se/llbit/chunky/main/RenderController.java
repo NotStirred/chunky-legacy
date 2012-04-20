@@ -55,12 +55,12 @@ import static org.jocl.CL.*;
 
 public class RenderController extends Thread {
 
-	private static final int SEG_X = 4;
-	private static final int SEG_Y = 2;
+	private static final int SEG_X = 6;
+	private static final int SEG_Y = 6;
 	private static final int NUM_JOBS = SEG_X * SEG_Y;
-	private static final int SPP = 10;
+	private static final int SPP = 30;
 	private static final int NUM_THREADS = 8;
-	private static final int FRAME_SAVE_INTERVAL = 75;
+	private static final int FRAME_SAVE_INTERVAL = 10;
 	private Canvas3D canvas;
 	private Thread[] workers = new Thread[NUM_THREADS];
 	private BufferedImage buffer;
@@ -247,12 +247,14 @@ public class RenderController extends Thread {
 		long frameStart = System.currentTimeMillis();
 		int frameSamples;
 		try {
+			updateBuffers();
+			giveTickets();
+
 			while (!isInterrupted()) {
 
 				//loadChunks();
-				waitOnRefreshRequest();
+				//waitOnRefreshRequest();
 				
-				updateBuffers();
 				
 				frameSamples = canvasWidth * canvasHeight;
 				
@@ -267,45 +269,45 @@ public class RenderController extends Thread {
 					frameStart = System.currentTimeMillis();
 				}
 				
-				giveTickets();
 				waitOnWorkers();
+
+				updateBuffers();
+				giveTickets();
 
 				updateCanvas();
 				
 				totalSamples += frameSamples;
 				frameCounter += 1;
 				
-				if (frameCounter % 10 == 0) {
-					long frameMillis = System.currentTimeMillis() - frameStart;
-					int seconds = (int) ((frameMillis / 1000) % 60);
-					int minutes = (int) ((frameMillis / 60000) % 60);
-					int hours = (int) (frameMillis / 3600000);
-					
-					System.out.println(String.format("baked for %d hours, %d minutes, %d seconds (frame %d)",
-							hours, minutes, seconds, frameCounter));
-					System.out.println(String.format("%d samples per second",
-							(int) (totalSamples / (frameMillis / 1000.0))));
-					System.out.println(String.format("%dk total samples",
-							totalSamples / 1000));
-					System.out.println(String.format("%.2f samples per pixel",
-							(totalSamples / (double) (canvasWidth * canvasHeight))));
-					
-					if (frameCounter % FRAME_SAVE_INTERVAL == 0) {
-						try {
-							String frameName = "frame" + (frameCounter / FRAME_SAVE_INTERVAL);
-							ImageIO.write(buffer, "png", new File(frameName + ".png"));
-							PrintStream out = new PrintStream(new FileOutputStream(frameName + ".txt"));
-							out.println(String.format("baked for %d hours, %d minutes, %02d seconds (frame %d)",
-									hours, minutes, seconds, frameCounter));
-							out.println(String.format("%dk total samples", totalSamples / 1000));
-							out.println(String.format("%d samples per second",
-									(int) (totalSamples / (frameMillis / 1000.f))));
-							out.println(String.format("%.2f samples per pixel",
-									(totalSamples / (double) (canvasWidth * canvasHeight))));
-						} catch (IOException e) {
-							// TODO Auto-generated catch block
-							e.printStackTrace();
-						}
+				long frameMillis = System.currentTimeMillis() - frameStart;
+				int seconds = (int) ((frameMillis / 1000) % 60);
+				int minutes = (int) ((frameMillis / 60000) % 60);
+				int hours = (int) (frameMillis / 3600000);
+				
+				System.out.println(String.format("baked for %d hours, %d minutes, %d seconds (frame %d)",
+						hours, minutes, seconds, frameCounter));
+				System.out.println(String.format("%d samples per second",
+						(int) (totalSamples / (frameMillis / 1000.0))));
+				System.out.println(String.format("%dk total samples",
+						totalSamples / 1000));
+				System.out.println(String.format("%.2f samples per pixel",
+						(totalSamples / (double) (canvasWidth * canvasHeight))));
+				
+				if (frameCounter % FRAME_SAVE_INTERVAL == 0) {
+					try {
+						String frameName = "frame" + (frameCounter / FRAME_SAVE_INTERVAL);
+						ImageIO.write(buffer, "png", new File(frameName + ".png"));
+						PrintStream out = new PrintStream(new FileOutputStream(frameName + ".txt"));
+						out.println(String.format("baked for %d hours, %d minutes, %02d seconds (frame %d)",
+								hours, minutes, seconds, frameCounter));
+						out.println(String.format("%dk total samples", totalSamples / 1000));
+						out.println(String.format("%d samples per second",
+								(int) (totalSamples / (frameMillis / 1000.f))));
+						out.println(String.format("%.2f samples per pixel",
+								(totalSamples / (double) (canvasWidth * canvasHeight))));
+					} catch (IOException e) {
+						// TODO Auto-generated catch block
+						e.printStackTrace();
 					}
 				}
 			}
@@ -433,7 +435,7 @@ public class RenderController extends Thread {
 	}
 	
 	private synchronized void giveTickets() {
-		tickets = (1<<NUM_JOBS) - 1;
+		tickets = (1L<<NUM_JOBS) - 1;
 		notifyAll();
 	}
 
