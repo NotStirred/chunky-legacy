@@ -55,12 +55,12 @@ import static org.jocl.CL.*;
 
 public class RenderController extends Thread {
 
-	private static final int SEG_X = 5;
-	private static final int SEG_Y = 5;
+	private static final int SEG_X = 4;
+	private static final int SEG_Y = 2;
 	private static final int NUM_JOBS = SEG_X * SEG_Y;
-	private static final int SPP = 50;
+	private static final int SPP = 10;
     private static final int NUM_THREADS = 8;
-    private static final int FRAME_SAVE_INTERVAL = 1000;
+    private static final int FRAME_SAVE_INTERVAL = 75;
     private Canvas3D canvas;
     private Thread[] workers = new Thread[NUM_THREADS];
     private BufferedImage buffer;

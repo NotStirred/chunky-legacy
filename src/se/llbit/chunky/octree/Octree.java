@@ -186,7 +186,7 @@ public class Octree {
 		cz = 0;
 	}
 
-    private static final boolean directLighting = true;
+    private static final boolean directLighting = false;
 
 	/**
 	 * Test whether the ray intersects any voxel before exiting the Octree.
