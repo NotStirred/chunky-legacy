@@ -1,4 +1,4 @@
-package se.llbit.chunky.meta;
+package se.llbit.chunky.math;
 
 import javax.vecmath.Vector3d;
 

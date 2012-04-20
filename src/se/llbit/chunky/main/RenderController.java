@@ -43,9 +43,9 @@ import org.jocl.Sizeof;
 import org.jocl.cl_device_id;
 import org.jocl.cl_platform_id;
 
-import se.llbit.chunky.meta.Color;
-import se.llbit.chunky.meta.Ray;
-import se.llbit.chunky.meta.Ray.RayPool;
+import se.llbit.chunky.math.Color;
+import se.llbit.chunky.math.Ray;
+import se.llbit.chunky.math.Ray.RayPool;
 import se.llbit.chunky.meta.VectorPool;
 import se.llbit.chunky.octree.Octree;
 import se.llbit.chunky.world.ChunkPosition;

@@ -24,7 +24,7 @@ import javax.vecmath.Vector3d;
 import javax.vecmath.Vector4d;
 
 import se.llbit.chunky.math.Quad;
-import se.llbit.chunky.meta.Ray;
+import se.llbit.chunky.math.Ray;
 import se.llbit.resources.ImageLoader;
 import se.llbit.util.ImageTools;
 

@@ -25,9 +25,9 @@ import java.util.Stack;
 
 import javax.vecmath.Vector3d;
 
-import se.llbit.chunky.meta.Color;
-import se.llbit.chunky.meta.Ray;
-import se.llbit.chunky.meta.Ray.RayPool;
+import se.llbit.chunky.math.Color;
+import se.llbit.chunky.math.Ray;
+import se.llbit.chunky.math.Ray.RayPool;
 import se.llbit.chunky.meta.VectorPool;
 import se.llbit.chunky.world.Block;
 import se.llbit.chunky.world.BlockType;

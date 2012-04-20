@@ -21,7 +21,7 @@ import java.io.IOException;
 import java.io.OutputStream;
 
 import se.llbit.chunky.main.RenderBuffer;
-import se.llbit.chunky.meta.Color;
+import se.llbit.chunky.math.Color;
 import se.llbit.chunky.resources.MiscImages;
 import se.llbit.util.ImageTools;
 

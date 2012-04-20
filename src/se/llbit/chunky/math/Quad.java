@@ -3,7 +3,6 @@ package se.llbit.chunky.math;
 import javax.vecmath.Vector3d;
 import javax.vecmath.Vector4d;
 
-import se.llbit.chunky.meta.Ray;
 import se.llbit.chunky.world.Block;
 
 public class Quad {

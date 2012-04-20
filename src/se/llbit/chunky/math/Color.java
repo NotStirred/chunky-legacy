@@ -1,4 +1,4 @@
-package se.llbit.chunky.meta;
+package se.llbit.chunky.math;
 
 public final class Color {
     
