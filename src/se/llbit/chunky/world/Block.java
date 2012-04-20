@@ -196,9 +196,19 @@ public enum Block {
 	},
 	WALLSIGN		(0x44, "Wall Sign", "wall-sign", false),
 	LEVER			(0x45, "Lever", "lever", false),
-	STONEPRESSUREPLATE(0x46, "Stone Pressure Plate", "stone-pressure-plate", false),
+	STONEPRESSUREPLATE(0x46, "Stone Pressure Plate", "stone-pressure-plate", false) {
+		@Override
+        public boolean intersect(Ray ray) {
+            return PressurePlateModel.intersect(ray, STONE);
+        }
+	},
 	IRONDOOR		(0x47, "Iron Door", "iron-door", false),
-	WOODENPRESSUREPLATE(0x48, "Wooden Pressure Plate", "wooden-pressure-plate", false),
+	WOODENPRESSUREPLATE(0x48, "Wooden Pressure Plate", "wooden-pressure-plate", false) {
+		@Override
+        public boolean intersect(Ray ray) {
+            return PressurePlateModel.intersect(ray, WOODENPLANKS);
+        }
+	},
 	REDSTONEORE		(0x49, "Redstone Ore", "redstone-ore", true),
 	GLOWINGREDSTONEORE(0x4A, "Glowing Redstone Ore", "redstone-ore", true),
 	REDSTONETORCHOFF(0x4B, "Redstone Torch (off)", "redstone-torch-off", false) {
