@@ -573,9 +573,9 @@ public class Octree {
 							emittance[0] = ray.color[0];
 							emittance[1] = ray.color[1];
 							emittance[2] = ray.color[2];
-							ray.emittance[0] = ray.color[0] * ray.color[0] * ray.color[0] * 30;
-							ray.emittance[1] = ray.color[0] * ray.color[1] * ray.color[1] * 30;
-							ray.emittance[2] = ray.color[0] * ray.color[2] * ray.color[2] * 30;
+							ray.emittance[0] = ray.color[0] * ray.color[0] * 13;
+							ray.emittance[1] = ray.color[1] * ray.color[1] * 13;
+							ray.emittance[2] = ray.color[2] * ray.color[2] * 13;
 							ray.hit = true;
 							
 						} else {
@@ -1472,7 +1472,7 @@ public class Octree {
 	}
 	
 	private final boolean kill(Ray ray, Random random) {
-		return ray.rayDepth >= 5 && random.nextDouble() < .5f;
+		return ray.rayDepth >= 6 && random.nextDouble() < .5f;
 	}
 
 	private byte[] blocks = new byte[Chunk.X_MAX * Chunk.Y_MAX * Chunk.Z_MAX];
