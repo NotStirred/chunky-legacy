@@ -1171,15 +1171,10 @@ public class Octree {
 			case WOODENSTAIRS:
 			case STONESTAIRS:
 			case BRICKSTAIRS:
+			case STONEBRICKSTAIRS:
+			case NETHERBRICKSTAIRS:
 
-				if (texture == Block.WOODENSTAIRS)
-					texture = Block.WOODENPLANKS;
-				else if (texture == Block.BRICKSTAIRS)
-					texture = Block.STONE;
-				else
-				    texture = Block.BRICKS;
-
-				return Block.BRICKSTAIRS.intersect(ray, ray.getBlockMetadata());
+				return texture.intersect(ray, ray.getBlockMetadata());
 
 			case REDROSE:
 			case YELLOWFLOWER:

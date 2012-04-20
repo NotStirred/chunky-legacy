@@ -238,6 +238,8 @@ public abstract class BlockType {
             set.add(Block.STONESTAIRS.id);
             set.add(Block.WOODENSTAIRS.id);
             set.add(Block.BRICKSTAIRS.id);
+            set.add(Block.STONEBRICKSTAIRS.id);
+            set.add(Block.NETHERBRICKSTAIRS.id);
             set.add(Block.MINECARTTRACKS.id);
             set.add(Block.WALLSIGN.id);
             set.add(Block.LADDER.id);

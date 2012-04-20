@@ -86,75 +86,20 @@ public enum Block {
 	TORCH			(0x32, "Torch", "torch", false),
 	FIRE			(0x33, "Fire", "fire", false),
 	MONSTERSPAWNER	(0x34, "Monster Spawner", "spawner", false),
-	WOODENSTAIRS	(0x35, "Wooden Stairs", "wooden-stairs", "wooden-planks", false),
-	CHEST			(0x36, "Chest", "chest", true),
-	REDSTONEWIRE	(0x37, "Redstone Wire", "redstone-wire-off-intersect", false),
-	DIAMONDORE		(0x38, "Diamond Ore", "diamond-ore", true),
-	DIAMONDBLOCK	(0x39, "Diamond Block", "diamond-block", true),
-	WORKBENCH		(0x3A, "Workbench", "workbench", true),
-	CROPS			(0x3B, "Crops", "wheat", false),
-	SOIL			(0x3C, "Soil", "soil", true),
-	FURNACEUNLIT	(0x3D, "Furnace", "furnace", true),
-	FURNACELIT		(0x3E, "Burning Furnace", "furnace-lit", true),
-	SIGNPOST		(0x3F, "Sign Post", "sign-post", false),
-	WOODENDOOR		(0x40, "Wooden Door", "wooden-door", false),
-	LADDER			(0x41, "Ladder", "ladder", false),
-	MINECARTTRACKS	(0x42, "Minecart Tracks", "minecart-track", false),
-	STONESTAIRS		(0x43, "Stone Stairs", "stone-stairs", "stone", false),
-	WALLSIGN		(0x44, "Wall Sign", "wall-sign", false),
-	LEVER			(0x45, "Lever", "lever", false),
-	STONEPRESSUREPLATE(0x46, "Stone Pressure Plate", "stone-pressure-plate", false),
-	IRONDOOR		(0x47, "Iron Door", "iron-door", false),
-	WOODENPRESSUREPLATE(0x48, "Wooden Pressure Plate", "wooden-pressure-plate", false),
-	REDSTONEORE		(0x49, "Redstone Ore", "redstone-ore", true),
-	GLOWINGREDSTONEORE(0x4A, "Glowing Redstone Ore", "redstone-ore", true),
-	REDSTONETORCHOFF(0x4B, "Redstone Torch (off)", "redstone-torch-off", false),
-	REDSTONETORCHON	(0x4C, "Redstone Torch (on)", "redstone-torch-on", false),
-	STONEBUTTON		(0x4D, "Stone Button", "stone-button", false),
-	SNOW			(0x4E, "Snow", "snow", false),
-	ICE				(0x4F, "Ice", "ice", false),
-	SNOWBLOCK		(0x50, "Snow Block", "snow", true),
-	CACTUS			(0x51, "Cactus", "cactus", false),
-	CLAY			(0x52, "Clay", "clay", true),
-	SUGARCANE		(0x53, "Sugar Cane", "sugar-canes", false),
-	JUKEBOX			(0x54, "Jukebox", "jukebox", true),
-	FENCE			(0x55, "Fence", "fence", false),
-	PUMPKIN			(0x56, "Pumpkin", "pumpkin", true),
-	NETHERRACK		(0x57, "Netherrack", "netherrack", true),
-	SOULSAND		(0x58, "Soul Sand", "soul-sand", true),
-	GLOWSTONE		(0x59, "Glowstone", "glowstone", true),
-	PORTAL			(0x5A, "Portal", "nether-portal", true),
-	JACKOLANTERN	(0x5B, "Jack-O-Lantern", "jack-o-lantern", true),
-	CAKE			(0x5C, "Cake Block", "cake", false),
-	REDSTONEREPEATEROFF(0x5D, "Redstone Repeater (off)", "redstone-repeater-off", false),
-	REDSTONEREPEATERON(0x5E, "Redstone Repeater (on)", "redstone-repeater-on", false),
-	LOCKEDCHEST		(0x5F, "Locked Chest", "locked-chest", true),
-	TRAPDOOR		(0x60, "Trapdoor", "trapdoor", false),
-	HIDDENSILVERFISH(0x61, "Hidden Silverfish", "stone", true),
-	STONEBRICKS		(0x62, "Stone Bricks", "stone-bricks", true),
-	HUGEBROWNMUSHROOM(0x63, "Huge Brown Mushroom", "huge-brown-mushroom", true),
-	HUGEREDMUSHROOM	(0x64, "Huge Red Mushroom", "huge-red-mushroom", true),
-	IRONBARS		(0x65, "Iron Bars", "iron-bars", false),
-	GLASSPANE		(0x66, "Glass Pane", "glass", 1.520f),
-	MELON			(0x67, "Melon", "melon", true),
-	PUMPKINSTEM		(0x68, "Pumpkin Stem", "pumpkin-stem", false),
-	MELONSTEM		(0x69, "Melon Stem", "melon-stem", false),
-	VINES			(0x6A, "Vines", "vines", false),
-	FENCEGATE		(0x6B, "Fence Gate", "fence-gate", false),
-	BRICKSTAIRS		(0x6C, "Brick Stairs", "brick-stairs", false) {
+	WOODENSTAIRS	(0x35, "Wooden Stairs", "wooden-stairs", "wooden-planks", false) {
 		
-		Quad[] quads = new Quad[] {
-			new Quad(new Vector3d(0, 0, 0), new Vector3d(0, .5, 0),
-						new Vector3d(1, 0, 0), new Vector4d(0, .5, 0, 1)),
+		Quad[] quads = {
+			new Quad(new Vector3d(0, .5, 0), new Vector3d(1, .5, 0),
+						new Vector3d(0, 0, 0), new Vector4d(0, 1, .5, 0)),
 
-			new Quad(new Vector3d(0, .5, .5), new Vector3d(0, 1, .5),
-					new Vector3d(1, .5, .5), new Vector4d(.5, 1, 0, 1)),
+			new Quad(new Vector3d(0, 1, .5), new Vector3d(1, 1, .5),
+					new Vector3d(0, .5, .5), new Vector4d(0, 1, 1, .5)),
 
-			new Quad(new Vector3d(0, .5, 0), new Vector3d(0, .5, .5),
-					new Vector3d(1, .5, 0), new Vector4d(0, .5, 0, 1)),
+			new Quad(new Vector3d(0, .5, .5), new Vector3d(1, .5, .5),
+					new Vector3d(0, .5, 0), new Vector4d(0, 1, .5, 0)),
 
-			new Quad(new Vector3d(0, 1, .5), new Vector3d(0, 1, 1),
-					new Vector3d(1, 1, .5), new Vector4d(.5, 1, 0, 1)),
+			new Quad(new Vector3d(0, 1, 1), new Vector3d(1, 1, 1),
+					new Vector3d(0, 1, .5), new Vector4d(0, 1, 1, .5)),
 
 			new Quad(new Vector3d(0, 0, 0), new Vector3d(0, 0, 1),
 					new Vector3d(0, .5, 0), new Vector4d(0, 1, 0, .5)),
@@ -216,12 +161,363 @@ public enum Block {
 			return hit;
 		}
 	},
-	STONEBRICKSTAIRS(0x6D, "Stone Brick Stairs", "stone-brick-stairs", false),
+	CHEST			(0x36, "Chest", "chest", true),
+	REDSTONEWIRE	(0x37, "Redstone Wire", "redstone-wire-off-intersect", false),
+	DIAMONDORE		(0x38, "Diamond Ore", "diamond-ore", true),
+	DIAMONDBLOCK	(0x39, "Diamond Block", "diamond-block", true),
+	WORKBENCH		(0x3A, "Workbench", "workbench", true),
+	CROPS			(0x3B, "Crops", "wheat", false),
+	SOIL			(0x3C, "Soil", "soil", true),
+	FURNACEUNLIT	(0x3D, "Furnace", "furnace", true),
+	FURNACELIT		(0x3E, "Burning Furnace", "furnace-lit", true),
+	SIGNPOST		(0x3F, "Sign Post", "sign-post", false),
+	WOODENDOOR		(0x40, "Wooden Door", "wooden-door", false),
+	LADDER			(0x41, "Ladder", "ladder", false),
+	MINECARTTRACKS	(0x42, "Minecart Tracks", "minecart-track", false),
+	STONESTAIRS		(0x43, "Stone Stairs", "stone-stairs", "stone", false) {
+		
+		Quad[] quads = {
+			new Quad(new Vector3d(0, .5, 0), new Vector3d(1, .5, 0),
+						new Vector3d(0, 0, 0), new Vector4d(0, 1, .5, 0)),
+
+			new Quad(new Vector3d(0, 1, .5), new Vector3d(1, 1, .5),
+					new Vector3d(0, .5, .5), new Vector4d(0, 1, 1, .5)),
+
+			new Quad(new Vector3d(0, .5, .5), new Vector3d(1, .5, .5),
+					new Vector3d(0, .5, 0), new Vector4d(0, 1, .5, 0)),
+
+			new Quad(new Vector3d(0, 1, 1), new Vector3d(1, 1, 1),
+					new Vector3d(0, 1, .5), new Vector4d(0, 1, 1, .5)),
+
+			new Quad(new Vector3d(0, 0, 0), new Vector3d(0, 0, 1),
+					new Vector3d(0, .5, 0), new Vector4d(0, 1, 0, .5)),
+
+			new Quad(new Vector3d(0, .5, .5), new Vector3d(0, .5, 1),
+					new Vector3d(0, 1, .5), new Vector4d(.5, 1, .5, 1)),
+
+			new Quad(new Vector3d(1, .5, 0), new Vector3d(1, .5, 1),
+					new Vector3d(1, 0, 0), new Vector4d(1, 0, 0, .5)),
+
+			new Quad(new Vector3d(1, 1, .5), new Vector3d(1, 1, 1),
+					new Vector3d(1, .5, .5), new Vector4d(.5, 1, .5, 1)),
+
+			new Quad(new Vector3d(0, 0, 1), new Vector3d(1, 0, 1),
+					new Vector3d(0, 1, 1), new Vector4d(0, 1, 0, 1)),
+
+			new Quad(new Vector3d(0, 0, 0), new Vector3d(1, 0, 0),
+					new Vector3d(0, 0, 1), new Vector4d(0, 1, 0, 1)),
+		};
+		
+		Quad[][] rot = new Quad[4][];
+		
+		{
+			rot[0] = quads;
+			for (int angle = 1; angle < 4; ++angle) {
+				Quad[] rotated = new Quad[quads.length];
+				for (int i = 0; i < quads.length; ++i) {
+					rotated[i] = rot[angle-1][i].getYRotated();
+				}
+				rot[angle] = rotated;
+			}
+		}
+		
+		@Override
+		public boolean intersect(Ray ray, int metadata) {
+			double tNear[] = new double[] { Double.POSITIVE_INFINITY };
+			boolean hit = false;
+			Quad[] rotated = null;
+			switch (metadata % 4) {
+			case 0:
+				rotated = rot[3];
+				break;
+			case 1:
+				rotated = rot[1];
+				break;
+			case 2:
+				rotated = rot[0];
+				break;
+			case 3:
+				rotated = rot[2];
+				break;
+			}
+			for (Quad quad : rotated) {
+				hit = quad.intersect(ray, tNear, STONE) || hit;
+			}
+			if (hit) {
+				ray.intersection.scaleAdd(tNear[0], ray.d, ray.intersection);
+			}
+			return hit;
+		}
+	},
+	WALLSIGN		(0x44, "Wall Sign", "wall-sign", false),
+	LEVER			(0x45, "Lever", "lever", false),
+	STONEPRESSUREPLATE(0x46, "Stone Pressure Plate", "stone-pressure-plate", false),
+	IRONDOOR		(0x47, "Iron Door", "iron-door", false),
+	WOODENPRESSUREPLATE(0x48, "Wooden Pressure Plate", "wooden-pressure-plate", false),
+	REDSTONEORE		(0x49, "Redstone Ore", "redstone-ore", true),
+	GLOWINGREDSTONEORE(0x4A, "Glowing Redstone Ore", "redstone-ore", true),
+	REDSTONETORCHOFF(0x4B, "Redstone Torch (off)", "redstone-torch-off", false),
+	REDSTONETORCHON	(0x4C, "Redstone Torch (on)", "redstone-torch-on", false),
+	STONEBUTTON		(0x4D, "Stone Button", "stone-button", false),
+	SNOW			(0x4E, "Snow", "snow", false),
+	ICE				(0x4F, "Ice", "ice", false),
+	SNOWBLOCK		(0x50, "Snow Block", "snow", true),
+	CACTUS			(0x51, "Cactus", "cactus", false),
+	CLAY			(0x52, "Clay", "clay", true),
+	SUGARCANE		(0x53, "Sugar Cane", "sugar-canes", false),
+	JUKEBOX			(0x54, "Jukebox", "jukebox", true),
+	FENCE			(0x55, "Fence", "fence", false),
+	PUMPKIN			(0x56, "Pumpkin", "pumpkin", true),
+	NETHERRACK		(0x57, "Netherrack", "netherrack", true),
+	SOULSAND		(0x58, "Soul Sand", "soul-sand", true),
+	GLOWSTONE		(0x59, "Glowstone", "glowstone", true),
+	PORTAL			(0x5A, "Portal", "nether-portal", true),
+	JACKOLANTERN	(0x5B, "Jack-O-Lantern", "jack-o-lantern", true),
+	CAKE			(0x5C, "Cake Block", "cake", false),
+	REDSTONEREPEATEROFF(0x5D, "Redstone Repeater (off)", "redstone-repeater-off", false),
+	REDSTONEREPEATERON(0x5E, "Redstone Repeater (on)", "redstone-repeater-on", false),
+	LOCKEDCHEST		(0x5F, "Locked Chest", "locked-chest", true),
+	TRAPDOOR		(0x60, "Trapdoor", "trapdoor", false),
+	HIDDENSILVERFISH(0x61, "Hidden Silverfish", "stone", true),
+	STONEBRICKS		(0x62, "Stone Bricks", "stone-bricks", true),
+	HUGEBROWNMUSHROOM(0x63, "Huge Brown Mushroom", "huge-brown-mushroom", true),
+	HUGEREDMUSHROOM	(0x64, "Huge Red Mushroom", "huge-red-mushroom", true),
+	IRONBARS		(0x65, "Iron Bars", "iron-bars", false),
+	GLASSPANE		(0x66, "Glass Pane", "glass", 1.520f),
+	MELON			(0x67, "Melon", "melon", true),
+	PUMPKINSTEM		(0x68, "Pumpkin Stem", "pumpkin-stem", false),
+	MELONSTEM		(0x69, "Melon Stem", "melon-stem", false),
+	VINES			(0x6A, "Vines", "vines", false),
+	FENCEGATE		(0x6B, "Fence Gate", "fence-gate", false),
+	BRICKSTAIRS		(0x6C, "Brick Stairs", "brick-stairs", false) {
+		
+		Quad[] quads = {
+			new Quad(new Vector3d(0, .5, 0), new Vector3d(1, .5, 0),
+						new Vector3d(0, 0, 0), new Vector4d(0, 1, .5, 0)),
+
+			new Quad(new Vector3d(0, 1, .5), new Vector3d(1, 1, .5),
+					new Vector3d(0, .5, .5), new Vector4d(0, 1, 1, .5)),
+
+			new Quad(new Vector3d(0, .5, .5), new Vector3d(1, .5, .5),
+					new Vector3d(0, .5, 0), new Vector4d(0, 1, .5, 0)),
+
+			new Quad(new Vector3d(0, 1, 1), new Vector3d(1, 1, 1),
+					new Vector3d(0, 1, .5), new Vector4d(0, 1, 1, .5)),
+
+			new Quad(new Vector3d(0, 0, 0), new Vector3d(0, 0, 1),
+					new Vector3d(0, .5, 0), new Vector4d(0, 1, 0, .5)),
+
+			new Quad(new Vector3d(0, .5, .5), new Vector3d(0, .5, 1),
+					new Vector3d(0, 1, .5), new Vector4d(.5, 1, .5, 1)),
+
+			new Quad(new Vector3d(1, .5, 0), new Vector3d(1, .5, 1),
+					new Vector3d(1, 0, 0), new Vector4d(1, 0, 0, .5)),
+
+			new Quad(new Vector3d(1, 1, .5), new Vector3d(1, 1, 1),
+					new Vector3d(1, .5, .5), new Vector4d(.5, 1, .5, 1)),
+
+			new Quad(new Vector3d(0, 0, 1), new Vector3d(1, 0, 1),
+					new Vector3d(0, 1, 1), new Vector4d(0, 1, 0, 1)),
+
+			new Quad(new Vector3d(0, 0, 0), new Vector3d(1, 0, 0),
+					new Vector3d(0, 0, 1), new Vector4d(0, 1, 0, 1)),
+		};
+		
+		Quad[][] rot = new Quad[4][];
+		
+		{
+			rot[0] = quads;
+			for (int angle = 1; angle < 4; ++angle) {
+				Quad[] rotated = new Quad[quads.length];
+				for (int i = 0; i < quads.length; ++i) {
+					rotated[i] = rot[angle-1][i].getYRotated();
+				}
+				rot[angle] = rotated;
+			}
+		}
+		
+		@Override
+		public boolean intersect(Ray ray, int metadata) {
+			double tNear[] = new double[] { Double.POSITIVE_INFINITY };
+			boolean hit = false;
+			Quad[] rotated = null;
+			switch (metadata % 4) {
+			case 0:
+				rotated = rot[3];
+				break;
+			case 1:
+				rotated = rot[1];
+				break;
+			case 2:
+				rotated = rot[0];
+				break;
+			case 3:
+				rotated = rot[2];
+				break;
+			}
+			for (Quad quad : rotated) {
+				hit = quad.intersect(ray, tNear, BRICKS) || hit;
+			}
+			if (hit) {
+				ray.intersection.scaleAdd(tNear[0], ray.d, ray.intersection);
+			}
+			return hit;
+		}
+	},
+	STONEBRICKSTAIRS(0x6D, "Stone Brick Stairs", "stone-brick-stairs", false) {
+		
+		Quad[] quads = {
+			new Quad(new Vector3d(0, .5, 0), new Vector3d(1, .5, 0),
+						new Vector3d(0, 0, 0), new Vector4d(0, 1, .5, 0)),
+
+			new Quad(new Vector3d(0, 1, .5), new Vector3d(1, 1, .5),
+					new Vector3d(0, .5, .5), new Vector4d(0, 1, 1, .5)),
+
+			new Quad(new Vector3d(0, .5, .5), new Vector3d(1, .5, .5),
+					new Vector3d(0, .5, 0), new Vector4d(0, 1, .5, 0)),
+
+			new Quad(new Vector3d(0, 1, 1), new Vector3d(1, 1, 1),
+					new Vector3d(0, 1, .5), new Vector4d(0, 1, 1, .5)),
+
+			new Quad(new Vector3d(0, 0, 0), new Vector3d(0, 0, 1),
+					new Vector3d(0, .5, 0), new Vector4d(0, 1, 0, .5)),
+
+			new Quad(new Vector3d(0, .5, .5), new Vector3d(0, .5, 1),
+					new Vector3d(0, 1, .5), new Vector4d(.5, 1, .5, 1)),
+
+			new Quad(new Vector3d(1, .5, 0), new Vector3d(1, .5, 1),
+					new Vector3d(1, 0, 0), new Vector4d(1, 0, 0, .5)),
+
+			new Quad(new Vector3d(1, 1, .5), new Vector3d(1, 1, 1),
+					new Vector3d(1, .5, .5), new Vector4d(.5, 1, .5, 1)),
+
+			new Quad(new Vector3d(0, 0, 1), new Vector3d(1, 0, 1),
+					new Vector3d(0, 1, 1), new Vector4d(0, 1, 0, 1)),
+
+			new Quad(new Vector3d(0, 0, 0), new Vector3d(1, 0, 0),
+					new Vector3d(0, 0, 1), new Vector4d(0, 1, 0, 1)),
+		};
+		
+		Quad[][] rot = new Quad[4][];
+		
+		{
+			rot[0] = quads;
+			for (int angle = 1; angle < 4; ++angle) {
+				Quad[] rotated = new Quad[quads.length];
+				for (int i = 0; i < quads.length; ++i) {
+					rotated[i] = rot[angle-1][i].getYRotated();
+				}
+				rot[angle] = rotated;
+			}
+		}
+		
+		@Override
+		public boolean intersect(Ray ray, int metadata) {
+			double tNear[] = new double[] { Double.POSITIVE_INFINITY };
+			boolean hit = false;
+			Quad[] rotated = null;
+			switch (metadata % 4) {
+			case 0:
+				rotated = rot[3];
+				break;
+			case 1:
+				rotated = rot[1];
+				break;
+			case 2:
+				rotated = rot[0];
+				break;
+			case 3:
+				rotated = rot[2];
+				break;
+			}
+			for (Quad quad : rotated) {
+				hit = quad.intersect(ray, tNear, STONEBRICKS) || hit;
+			}
+			if (hit) {
+				ray.intersection.scaleAdd(tNear[0], ray.d, ray.intersection);
+			}
+			return hit;
+		}
+	},
 	MYCELIUM		(0x6E, "Mycelium", "mycelium", true),
 	LILYPAD			(0x6F, "Lily Pad", "lily-pad", false),
 	NETHERBRICK		(0x70, "Nether Brick", "nether-brick", true),
 	NETHERBRICKFENCE(0x71, "Nether Brick Fence", "nether-brick-fence", false),
-	NETHERBRICKSTAIRS(0x72, "Nether Brick Stairs", "nether-brick-stairs", false),
+	NETHERBRICKSTAIRS(0x72, "Nether Brick Stairs", "nether-brick-stairs", false) {
+		
+		Quad[] quads = {
+			new Quad(new Vector3d(0, .5, 0), new Vector3d(1, .5, 0),
+						new Vector3d(0, 0, 0), new Vector4d(0, 1, .5, 0)),
+
+			new Quad(new Vector3d(0, 1, .5), new Vector3d(1, 1, .5),
+					new Vector3d(0, .5, .5), new Vector4d(0, 1, 1, .5)),
+
+			new Quad(new Vector3d(0, .5, .5), new Vector3d(1, .5, .5),
+					new Vector3d(0, .5, 0), new Vector4d(0, 1, .5, 0)),
+
+			new Quad(new Vector3d(0, 1, 1), new Vector3d(1, 1, 1),
+					new Vector3d(0, 1, .5), new Vector4d(0, 1, 1, .5)),
+
+			new Quad(new Vector3d(0, 0, 0), new Vector3d(0, 0, 1),
+					new Vector3d(0, .5, 0), new Vector4d(0, 1, 0, .5)),
+
+			new Quad(new Vector3d(0, .5, .5), new Vector3d(0, .5, 1),
+					new Vector3d(0, 1, .5), new Vector4d(.5, 1, .5, 1)),
+
+			new Quad(new Vector3d(1, .5, 0), new Vector3d(1, .5, 1),
+					new Vector3d(1, 0, 0), new Vector4d(1, 0, 0, .5)),
+
+			new Quad(new Vector3d(1, 1, .5), new Vector3d(1, 1, 1),
+					new Vector3d(1, .5, .5), new Vector4d(.5, 1, .5, 1)),
+
+			new Quad(new Vector3d(0, 0, 1), new Vector3d(1, 0, 1),
+					new Vector3d(0, 1, 1), new Vector4d(0, 1, 0, 1)),
+
+			new Quad(new Vector3d(0, 0, 0), new Vector3d(1, 0, 0),
+					new Vector3d(0, 0, 1), new Vector4d(0, 1, 0, 1)),
+		};
+		
+		Quad[][] rot = new Quad[4][];
+		
+		{
+			rot[0] = quads;
+			for (int angle = 1; angle < 4; ++angle) {
+				Quad[] rotated = new Quad[quads.length];
+				for (int i = 0; i < quads.length; ++i) {
+					rotated[i] = rot[angle-1][i].getYRotated();
+				}
+				rot[angle] = rotated;
+			}
+		}
+		
+		@Override
+		public boolean intersect(Ray ray, int metadata) {
+			double tNear[] = new double[] { Double.POSITIVE_INFINITY };
+			boolean hit = false;
+			Quad[] rotated = null;
+			switch (metadata % 4) {
+			case 0:
+				rotated = rot[3];
+				break;
+			case 1:
+				rotated = rot[1];
+				break;
+			case 2:
+				rotated = rot[0];
+				break;
+			case 3:
+				rotated = rot[2];
+				break;
+			}
+			for (Quad quad : rotated) {
+				hit = quad.intersect(ray, tNear, NETHERBRICK) || hit;
+			}
+			if (hit) {
+				ray.intersection.scaleAdd(tNear[0], ray.d, ray.intersection);
+			}
+			return hit;
+		}
+	},
 	NETHERWART		(0x73, "Nether Wart", "nether-wart", false),
 	ENCHNATMENTTABLE(0x74, "Enchantment Table", "enchantment-table", false),
 	BREWINGSTAND	(0x75, "Brewing Stand", "brewing-stand", false),

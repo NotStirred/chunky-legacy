@@ -67,9 +67,9 @@ public class Quad {
         double iz = ray.intersection.z - z;
         double denom = ray.d.dot(n);
         double u, v;
-        if (denom < Ray.EPSILON) {
+        if (denom < -Ray.EPSILON) {
             double t = - (ix*n.x + iy*n.y + iz*n.z + d) / denom;
-            if (t >= -Ray.EPSILON && t < tNear[0]) {
+            if (t > -Ray.EPSILON && t < tNear[0]) {
                 ix = ix + ray.d.x * t - o.x;
                 iy = iy + ray.d.y * t - o.y;
                 iz = iz + ray.d.z * t - o.z;
