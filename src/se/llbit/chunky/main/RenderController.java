@@ -271,12 +271,14 @@ public class RenderController extends Thread {
 
 				updateBuffers();
 				
-				if (!bufferedMonteCarlo)
+				if (bufferedMonteCarlo) {
+					giveTickets();
+					updateCanvas();
+				} else {
+					updateCanvas();
 					waitOnRefreshRequest();
-				
-				giveTickets();
-
-				updateCanvas();
+					giveTickets();
+				}
 				
 				totalSamples += frameSamples;
 				frameCounter += 1;
