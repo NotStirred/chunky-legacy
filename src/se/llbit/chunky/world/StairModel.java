@@ -57,7 +57,7 @@ public class StairModel {
         double uv[] = new double[2];
         boolean hit = false;
         Quad[] rotated = null;
-        switch (ray.getBlockMetadata() & 7) {
+        switch (ray.getBlockMetadata() % 4) {
         case 0:
             rotated = rot[3];
             break;

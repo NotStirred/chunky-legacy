@@ -696,6 +696,8 @@ public class Octree {
 		    getSkyPanoramaColor(ray);
 		else
 		    getSkyColor4(ray);
+		/*ray.color[0] = ray.color[1] = ray.color[2] = 1.5;
+		ray.hit = true;*/
 	}
 
 	private boolean getSpecialIntersection(Ray ray) {
