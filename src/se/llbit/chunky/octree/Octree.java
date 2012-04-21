@@ -1065,7 +1065,7 @@ public class Octree {
 	}
 
 	private static final double sun_radius = 0.03;
-	private static final double sun_emittance = 1320;
+	private static final double sun_emittance = 1820;
 	private static final double sun_angle_cos = Math.cos(sun_radius);
 
 	private void getSkyColor4(Ray ray) {

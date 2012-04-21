@@ -725,7 +725,7 @@ public class RenderController extends Thread {
 		});
 		fileChooser.setDialogTitle("Open View");
 		fileChooser.setFileSelectionMode(JFileChooser.FILES_ONLY);
-	fileChooser.setCurrentDirectory(new File(System.getProperty("user.dir")));
+		fileChooser.setCurrentDirectory(new File(System.getProperty("user.dir")));
 		int result = fileChooser.showOpenDialog(null);
 		if (result == JFileChooser.APPROVE_OPTION) {
 			File targetFile = fileChooser.getSelectedFile();
@@ -752,7 +752,7 @@ public class RenderController extends Thread {
 				in.close();
 				
 				loadChunks(chunksToLoad);
-				monteCarlo = false;
+				monteCarlo = true;
 				updateTransforms();
 				return true;
 			} catch (IOException e) {
