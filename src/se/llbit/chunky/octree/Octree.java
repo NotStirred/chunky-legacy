@@ -1034,6 +1034,9 @@ public class Octree {
 		int y = (int) (phi * (sky.getHeight() - 1) + .5f);
 		int rgb = sky.getRGB(x, y);
 		Color.getRGBComponents(rgb, ray.color);
+		ray.color[0] *= 1.8;
+		ray.color[1] *= 1.8;
+		ray.color[2] *= 1.8;
 		ray.hit = true;
 	}
 
@@ -1062,7 +1065,7 @@ public class Octree {
 	}
 
 	private static final double sun_radius = 0.03;
-	private static final double sun_emittance = 920;
+	private static final double sun_emittance = 1320;
 	private static final double sun_angle_cos = Math.cos(sun_radius);
 
 	private void getSkyColor4(Ray ray) {
@@ -1159,6 +1162,7 @@ public class Octree {
     //private Collection<Tuple3i> emitters = new LinkedList<Tuple3i>();
     public void loadChunks(World world, Collection<ChunkPosition> chunksToLoad) {
         int emitters = 0;
+        int fence = 0;
         int chunks = 0;
         for (ChunkPosition cp : chunksToLoad) {
             
@@ -1191,7 +1195,35 @@ public class Octree {
             }
         }
         
-        System.out.println(String.format("Loaded %d chunks and %d emitters", chunks, emitters));
+        for (ChunkPosition cp : chunksToLoad) {
+            
+            for (int cy = 0; cy < 256; ++cy) {
+                for (int cz = 0; cz < 16; ++cz) {
+                    for (int cx = 0; cx < 16; ++cx) {
+                    	int block = get(cx + cp.x*16, cy, cz + cp.z*16);
+                    	if ((block & 0xFF) == Block.FENCE.id) {
+                    		if ((get(cx + cp.x*16, cy, cz + cp.z*16 - 1) & 0xFF) == Block.FENCE.id) {
+                    			block |= 1 << 8;
+                    		}
+                    		if ((get(cx + cp.x*16, cy, cz + cp.z*16 + 1) & 0xFF) == Block.FENCE.id) {
+                    			block |= 2 << 8;
+                    		}
+                    		if ((get(cx + cp.x*16 + 1, cy, cz + cp.z*16) & 0xFF) == Block.FENCE.id) {
+                    			block |= 4 << 8;
+                    		}
+                    		if ((get(cx + cp.x*16 - 1, cy, cz + cp.z*16) & 0xFF) == Block.FENCE.id) {
+                    			block |= 8 << 8;
+                    		}
+                    		set(block, cx + cp.x*16, cy, cz + cp.z*16);
+                    		fence++;
+                    	}
+                    }
+                }
+            }
+        }
+        
+        System.out.println(String.format("Loaded %d chunks, %d emitters, %d fence posts",
+        		chunks, emitters, fence));
     }
 
     public Collection<ChunkPosition> loadedChunks() {
