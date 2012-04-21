@@ -253,8 +253,6 @@ public class RenderController extends Thread {
 			while (!isInterrupted()) {
 
 				//loadChunks();
-				//waitOnRefreshRequest();
-				
 				
 				frameSamples = canvasWidth * canvasHeight;
 				
@@ -272,6 +270,10 @@ public class RenderController extends Thread {
 				waitOnWorkers();
 
 				updateBuffers();
+				
+				if (!bufferedMonteCarlo)
+					waitOnRefreshRequest();
+				
 				giveTickets();
 
 				updateCanvas();
