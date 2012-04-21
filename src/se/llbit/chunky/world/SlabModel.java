@@ -39,19 +39,19 @@ public class SlabModel {
 		{
 			// front
 			new Quad(new Vector3d(1, .5, 0), new Vector3d(0, .5, 0),
-					new Vector3d(1, 1, 0), new Vector4d(1, 0, .5, 0)),
+					new Vector3d(1, 1, 0), new Vector4d(1, 0, .5, 1)),
 
 			// back
 			new Quad(new Vector3d(0, .5, 1), new Vector3d(1, .5, 1),
-					new Vector3d(0, 1, 1), new Vector4d(0, 1, .5, 0)),
+					new Vector3d(0, 1, 1), new Vector4d(0, 1, .5, 1)),
 			
 			// right
 			new Quad(new Vector3d(0, .5, 0), new Vector3d(0, .5, 1),
-					new Vector3d(0, 1, 0), new Vector4d(0, 1, .5, 0)),
+					new Vector3d(0, 1, 0), new Vector4d(0, 1, .5, 1)),
 
 			// left
 			new Quad(new Vector3d(1, .5, 1), new Vector3d(1, .5, 0),
-					new Vector3d(1, 1, 1), new Vector4d(1, 0, .5, 0)),
+					new Vector3d(1, 1, 1), new Vector4d(1, 0, .5, 1)),
 
 			// top
 			new Quad(new Vector3d(1, 1, 0), new Vector3d(0, 1, 0),

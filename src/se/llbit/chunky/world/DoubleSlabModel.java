@@ -7,67 +7,37 @@ import se.llbit.chunky.math.Quad;
 import se.llbit.chunky.math.Ray;
 
 public class DoubleSlabModel {
-	private static Quad[][] quads = {
-		// right side up
-		{
-			// front
-			new Quad(new Vector3d(1, 0, 0), new Vector3d(0, 0, 0),
-					new Vector3d(1, 1, 0), new Vector4d(1, 0, 0, 1)),
+	private static Quad[] quads = {
+		// front
+		new Quad(new Vector3d(1, 0, 0), new Vector3d(0, 0, 0),
+				new Vector3d(1, 1, 0), new Vector4d(1, 0, 0, 1)),
+	
+		// back
+		new Quad(new Vector3d(0, 0, 1), new Vector3d(1, 0, 1),
+				new Vector3d(0, 1, 1), new Vector4d(0, 1, 0, 1)),
 		
-			// back
-			new Quad(new Vector3d(0, 0, 1), new Vector3d(1, 0, 1),
-					new Vector3d(0, 1, 1), new Vector4d(0, 1, 0, 1)),
-			
-			// right
-			new Quad(new Vector3d(0, 0, 0), new Vector3d(0, 0, 1),
-					new Vector3d(0, 1, 0), new Vector4d(0, 1, 0, 1)),
+		// right
+		new Quad(new Vector3d(0, 0, 0), new Vector3d(0, 0, 1),
+				new Vector3d(0, 1, 0), new Vector4d(0, 1, 0, 1)),
+	
+		// left
+		new Quad(new Vector3d(1, 0, 1), new Vector3d(1, 0, 0),
+				new Vector3d(1, 1, 1), new Vector4d(1, 0, 0, 1)),
+	
+		// top
+		new Quad(new Vector3d(1, 1, 0), new Vector3d(0, 1, 0),
+				new Vector3d(1, 1, 1), new Vector4d(1, 0, 0, 1)),
 		
-			// left
-			new Quad(new Vector3d(1, 0, 1), new Vector3d(1, 0, 0),
-					new Vector3d(1, 1, 1), new Vector4d(1, 0, 0, 1)),
-		
-			// top
-			new Quad(new Vector3d(1, 1, 0), new Vector3d(0, 1, 0),
-					new Vector3d(1, 1, 1), new Vector4d(1, 0, 0, 1)),
-			
-			// bottom
-			new Quad(new Vector3d(0, 0, 0), new Vector3d(1, 0, 0),
-					new Vector3d(0, 0, 1), new Vector4d(0, 1, 0, 1)),
-		},
-		
-		// upside down
-		{
-			// front
-			new Quad(new Vector3d(1, 0, 0), new Vector3d(0, 0, 0),
-					new Vector3d(1, 1, 0), new Vector4d(1, 0, 1, 0)),
-
-			// back
-			new Quad(new Vector3d(0, 0, 1), new Vector3d(1, 0, 1),
-					new Vector3d(0, 1, 1), new Vector4d(0, 1, 1, 0)),
-			
-			// right
-			new Quad(new Vector3d(0, 0, 0), new Vector3d(0, 0, 1),
-					new Vector3d(0, 1, 0), new Vector4d(0, 1, 1, 0)),
-
-			// left
-			new Quad(new Vector3d(1, 0, 1), new Vector3d(1, 0, 0),
-					new Vector3d(1, 1, 1), new Vector4d(1, 0, 1, 0)),
-
-			// top
-			new Quad(new Vector3d(1, 1, 0), new Vector3d(0, 1, 0),
-					new Vector3d(1, 1, 1), new Vector4d(1, 0, 0, 1)),
-			
-			// bottom
-			new Quad(new Vector3d(0, 0, 0), new Vector3d(1, 0, 0),
-					new Vector3d(0, 0, 1), new Vector4d(0, 1, 0, 1)),
-			},
-		};
+		// bottom
+		new Quad(new Vector3d(0, 0, 0), new Vector3d(1, 0, 0),
+				new Vector3d(0, 0, 1), new Vector4d(0, 1, 0, 1)),
+	};
 
 	public static boolean intersect(Ray ray, Block material) {
 		double tNear[] = new double[] { Double.POSITIVE_INFINITY, Double.POSITIVE_INFINITY };
 		double uv[] = new double[2];
 		boolean hit = false;
-		for (Quad quad : quads[(ray.getBlockMetadata() & 0x8) >> 3]) {
+		for (Quad quad : quads) {
 			if (quad.intersect(ray, tNear, uv)) {
 				if (tNear[0] < tNear[1]) {
 					int rgb;
