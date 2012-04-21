@@ -406,9 +406,12 @@ public class RenderController extends Thread {
 					buffer.setRGB(xoffset[jobId] + x, yoffset[jobId] + y,
 							Color.getRGB(samples[jobId][x][y]));
 				} else {
-					double rv = Math.pow(Math.min(1, samples[jobId][x][y][0]), 1/2.2);
-					double gv = Math.pow(Math.min(1, samples[jobId][x][y][1]), 1/2.2);
-					double bv = Math.pow(Math.min(1, samples[jobId][x][y][2]), 1/2.2);
+					double s = (samples[jobId][x][y][0] + samples[jobId][x][y][1]
+							+ samples[jobId][x][y][2]) / 3;
+					s = Math.pow(s/3, 1/2.2) / s;
+					double rv = Math.min(1, s * samples[jobId][x][y][0]);
+					double gv = Math.min(1, s * samples[jobId][x][y][1]);;
+					double bv = Math.min(1, s * samples[jobId][x][y][2]);;
 					buffer.setRGB(xoffset[jobId] + x, yoffset[jobId] + y,
 							Color.getRGB(rv, gv, bv));
 				}

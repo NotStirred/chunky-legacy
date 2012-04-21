@@ -96,7 +96,7 @@ public abstract class BlockType {
 			set.add(Block.COALORE.id);
 			set.add(Block.SANDSTONE.id);
 			set.add(Block.WOOL.id);
-			set.add(Block.DOUBLESTONESLAB.id);
+			set.add(Block.DOUBLESLAB.id);
 			set.add(Block.SLAB.id);
 			set.add(Block.BRICKS.id);
 			set.add(Block.BOOKSHELF.id);
@@ -149,7 +149,7 @@ public abstract class BlockType {
 			set.add(Block.IRONBLOCK.id);
 			set.add(Block.COALORE.id);
 			set.add(Block.WOOL.id);
-			set.add(Block.DOUBLESTONESLAB.id);
+			set.add(Block.DOUBLESLAB.id);
 			set.add(Block.SLAB.id);
 			set.add(Block.BRICKS.id);
 			set.add(Block.TNT.id);
@@ -248,6 +248,7 @@ public abstract class BlockType {
             set.add(Block.SUGARCANE.id);
             set.add(Block.VINES.id);
             set.add(Block.SLAB.id);
+            set.add(Block.DOUBLESLAB.id);
             set.add(Block.REDSTONEWIRE.id);
             set.add(Block.GRASS.id);
             set.add(Block.WOODENPRESSUREPLATE.id);

@@ -119,7 +119,27 @@ public enum Block {
 	},
 	GOLDBLOCK		(0x29, "Gold Block", "gold-block", true),
 	IRONBLOCK		(0x2A, "Iron Block", "iron-block", true),
-	DOUBLESTONESLAB	(0x2B, "Double Stone Slab", "double-stone-slab", true),
+	DOUBLESLAB		(0x2B, "Double Stone Slab", "double-stone-slab", true) {
+		@Override
+        public boolean intersect(Ray ray) {
+			switch (ray.getBlockMetadata() & 7) {
+			case 0:
+				return DoubleSlabModel.intersect(ray, this);
+			case 1:
+				return DoubleSlabModel.intersect(ray, SANDSTONE);
+			case 2:
+				return DoubleSlabModel.intersect(ray, WOODENPLANKS);
+			case 3:
+				return DoubleSlabModel.intersect(ray, COBBLESTONE);
+			case 4:
+				return DoubleSlabModel.intersect(ray, BRICKS);
+			case 5:
+				return DoubleSlabModel.intersect(ray, STONEBRICKS);
+			default:
+				return DoubleSlabModel.intersect(ray, this);
+			}
+        }
+	},
 	SLAB			(0x2C, "Stone Slab", "stone-slab", false) {
 		@Override
         public boolean intersect(Ray ray) {
