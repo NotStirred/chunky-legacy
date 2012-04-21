@@ -49,11 +49,11 @@ public class StairModel {
         }
         for (int flipped = 0; flipped <= 1; ++flipped) {
 	        for (int angle = 1; angle < 4; ++angle) {
-	            Quad[] rotated = new Quad[quads.length];
+	            rot[flipped][angle] = new Quad[quads.length];
 	            for (int i = 0; i < quads.length; ++i) {
-	                rotated[i] = rot[flipped][angle-1][i].getYRotated();
+	                rot[flipped][angle][i] =
+	                		rot[flipped][angle-1][i].getYRotated();
 	            }
-	            rot[flipped][angle] = rotated;
 	        }
         }
     }

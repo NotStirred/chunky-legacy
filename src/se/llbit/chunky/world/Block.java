@@ -243,7 +243,12 @@ public enum Block {
             return TorchModel.intersect(ray, this);
         }
 	},
-	STONEBUTTON		(0x4D, "Stone Button", "stone-button", false),
+	STONEBUTTON		(0x4D, "Stone Button", "stone-button", false) {
+		@Override
+        public boolean intersect(Ray ray) {
+            return ButtonModel.intersect(ray, STONE);
+        }
+	},
 	SNOW			(0x4E, "Snow", "snow", false),
 	ICE				(0x4F, "Ice", "ice", 1.31f),
 	SNOWBLOCK		(0x50, "Snow Block", "snow", true),
