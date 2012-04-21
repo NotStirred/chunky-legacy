@@ -305,6 +305,7 @@ public class RenderController extends Thread {
 								(int) (totalSamples / (frameMillis / 1000.f))));
 						out.println(String.format("%.2f samples per pixel",
 								(totalSamples / (double) (canvasWidth * canvasHeight))));
+						out.close();
 					} catch (IOException e) {
 						// TODO Auto-generated catch block
 						e.printStackTrace();
@@ -695,6 +696,7 @@ public class RenderController extends Thread {
 					out.writeInt(cp.x);
 					out.writeInt(cp.z);
 				}
+				out.close();
 			} catch (IOException e) {
 				e.printStackTrace();
 			}
@@ -740,6 +742,7 @@ public class RenderController extends Thread {
 					int z = in.readInt();
 					chunksToLoad.add(ChunkPosition.get(x, z));
 				}
+				in.close();
 				
 				loadChunks(chunksToLoad);
 				monteCarlo = true;
