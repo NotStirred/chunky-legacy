@@ -212,6 +212,9 @@ public abstract class BlockType {
 		{
 			set.add(Block.IRONBLOCK.id);
 			set.add(Block.GOLDBLOCK.id);
+			set.add(Block.DIAMONDBLOCK.id);
+			set.add(Block.WATER.id);
+			set.add(Block.STATIONARYWATER.id);
 		}
 		@Override
 		public boolean contains(int id) {
