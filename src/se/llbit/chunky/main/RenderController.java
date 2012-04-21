@@ -748,7 +748,7 @@ public class RenderController extends Thread {
 				in.close();
 				
 				loadChunks(chunksToLoad);
-				monteCarlo = true;
+				monteCarlo = false;
 				updateTransforms();
 				return true;
 			} catch (IOException e) {

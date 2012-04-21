@@ -39,16 +39,22 @@ public class StairModel {
                 new Vector3d(0, 0, 1), new Vector4d(0, 1, 0, 1)),
     };
         
-    private static Quad[][] rot = new Quad[4][];
+    private static Quad[][][] rot = new Quad[2][4][];
     
     static {
-        rot[0] = quads;
-        for (int angle = 1; angle < 4; ++angle) {
-            Quad[] rotated = new Quad[quads.length];
-            for (int i = 0; i < quads.length; ++i) {
-                rotated[i] = rot[angle-1][i].getYRotated();
-            }
-            rot[angle] = rotated;
+        rot[0][0] = quads;
+        rot[1][0] = new Quad[quads.length];
+        for (int i = 0; i < quads.length; ++i) {
+            rot[1][0][i] = rot[0][0][i].getFlipped();
+        }
+        for (int flipped = 0; flipped <= 1; ++flipped) {
+	        for (int angle = 1; angle < 4; ++angle) {
+	            Quad[] rotated = new Quad[quads.length];
+	            for (int i = 0; i < quads.length; ++i) {
+	                rotated[i] = rot[flipped][angle-1][i].getYRotated();
+	            }
+	            rot[flipped][angle] = rotated;
+	        }
         }
     }
     
@@ -57,18 +63,19 @@ public class StairModel {
         double uv[] = new double[2];
         boolean hit = false;
         Quad[] rotated = null;
-        switch (ray.getBlockMetadata() % 4) {
+        int flipped = (ray.getBlockMetadata() & 4) >> 2;
+        switch (ray.getBlockMetadata() & 3) {
         case 0:
-            rotated = rot[3];
+            rotated = rot[flipped][3];
             break;
         case 1:
-            rotated = rot[1];
+            rotated = rot[flipped][1];
             break;
         case 2:
-            rotated = rot[0];
+            rotated = rot[flipped][0];
             break;
         case 3:
-            rotated = rot[2];
+            rotated = rot[flipped][2];
             break;
         }
         for (Quad quad : rotated) {

@@ -5,8 +5,8 @@ import javax.vecmath.Vector4d;
 
 public class DoubleSidedQuad extends Quad {
 	
-	public DoubleSidedQuad(Quad other) {
-		super(other);
+	public DoubleSidedQuad(Quad other, Transform t) {
+		super(other, t);
 	}
 
 	public DoubleSidedQuad(Vector3d p1, Vector3d p2, Vector3d p3, Vector4d uv) {

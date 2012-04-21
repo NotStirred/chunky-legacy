@@ -213,6 +213,7 @@ public class Chunky extends Canvas {
             Block.DISPENSER.setFrontTexture(getTexture(texture, 0x2E));
             Block.SPONGE.setTexture(getTexture(texture, 0x30));
             Block.GLASS.setTexture(getTexture(texture, 0x31));
+            Block.GLASSPANE.setTexture(getTexture(texture, 0x31));
             Block.DIAMONDORE.setTexture(getTexture(texture, 0x32));
             Block.REDSTONEORE.setTexture(getTexture(texture, 0x33));
             Block.STONEBRICKS.setTexture(getTexture(texture, 0x36));

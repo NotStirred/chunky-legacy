@@ -11,3 +11,4 @@ Chunky-*.tar.gz
 src/*.jpg
 *.cvf
 terrain.png
+frame*

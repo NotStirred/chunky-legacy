@@ -4,8 +4,28 @@ import javax.vecmath.Vector3d;
 import javax.vecmath.Vector4d;
 
 public class Quad {
-    
 
+	interface Transform {
+		void transform(Vector3d o);
+	}
+	
+	static Transform rotateY = new Transform() {
+		@Override
+		public void transform(Vector3d o) {
+	        double tmp = o.x;
+	        o.x = -o.z;
+	        o.z = tmp;
+	    }
+	};
+	
+	static Transform flipY = new Transform() {
+		@Override
+		public void transform(Vector3d o) {
+	        o.x = -o.x;
+	        o.y = -o.y;
+	    }
+	};
+	
 	protected Vector3d o = new Vector3d();
     protected Vector3d xv = new Vector3d();
     protected Vector3d yv = new Vector3d();
@@ -14,31 +34,25 @@ public class Quad {
     public Vector3d n = new Vector3d();
     protected double d, xvl, yvl;
     
-    public Quad(Quad other) {
+    public Quad(Quad other, Transform t) {
         o.set(other.o);
         o.x -= .5;
         o.y -= .5;
         o.z -= .5;
-        transform(o);
+        t.transform(o);
         o.x += .5;
         o.y += .5;
         o.z += .5;
         xv.set(other.xv);
         yv.set(other.yv);
         n.set(other.n);
-        transform(xv);
-        transform(yv);
-        transform(n);
+        t.transform(xv);
+        t.transform(yv);
+        t.transform(n);
         xvl = other.xvl;
         yvl = other.yvl;
         d = - n.dot(o);
         uv0.set(other.uv0);
-    }
-
-    private void transform(Vector3d o2) {
-        double tmp = o2.x;
-        o2.x = -o2.z;
-        o2.z = tmp;
     }
 
     public Quad(Vector3d p1, Vector3d p2, Vector3d p3, Vector4d uv) {
@@ -86,7 +100,11 @@ public class Quad {
     }
 
     public Quad getYRotated() {
-        return new Quad(this);
+        return new Quad(this, rotateY);
+    }
+    
+    public Quad getFlipped() {
+        return new Quad(this, flipY);
     }
 
 }
