@@ -3,34 +3,33 @@ package se.llbit.chunky.world;
 import javax.vecmath.Vector3d;
 import javax.vecmath.Vector4d;
 
-import se.llbit.chunky.math.DoubleSidedQuad;
 import se.llbit.chunky.math.Quad;
 import se.llbit.chunky.math.Ray;
 
 public class BlockModel {
 	protected static Quad[] quads = {
 		// front
-		new DoubleSidedQuad(new Vector3d(1, 0, 0), new Vector3d(0, 0, 0),
+		new Quad(new Vector3d(1, 0, 0), new Vector3d(0, 0, 0),
 				new Vector3d(1, 1, 0), new Vector4d(1, 0, 0, 1)),
 
 		// back
-		new DoubleSidedQuad(new Vector3d(0, 0, 1), new Vector3d(1, 0, 1),
+		new Quad(new Vector3d(0, 0, 1), new Vector3d(1, 0, 1),
 				new Vector3d(0, 1, 1), new Vector4d(0, 1, 0, 1)),
 		
 		// right
-		new DoubleSidedQuad(new Vector3d(0, 0, 0), new Vector3d(0, 0, 1),
+		new Quad(new Vector3d(0, 0, 0), new Vector3d(0, 0, 1),
 				new Vector3d(0, 1, 0), new Vector4d(0, 1, 0, 1)),
 
 		// left
-		new DoubleSidedQuad(new Vector3d(1, 0, 1), new Vector3d(1, 0, 0),
+		new Quad(new Vector3d(1, 0, 1), new Vector3d(1, 0, 0),
 				new Vector3d(1, 1, 1), new Vector4d(1, 0, 0, 1)),
 
 		// top
-		new DoubleSidedQuad(new Vector3d(1, 1, 0), new Vector3d(0, 1, 0),
+		new Quad(new Vector3d(1, 1, 0), new Vector3d(0, 1, 0),
 				new Vector3d(1, 1, 1), new Vector4d(1, 0, 0, 1)),
 		
 		// bottom
-		new DoubleSidedQuad(new Vector3d(0, 0, 0), new Vector3d(1, 0, 0),
+		new Quad(new Vector3d(0, 0, 0), new Vector3d(1, 0, 0),
 				new Vector3d(0, 0, 1), new Vector4d(0, 1, 0, 1)),
 				
 	};
