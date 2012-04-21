@@ -81,7 +81,7 @@ public class Octree {
 	private int cz = 0;
 	private int cacheLevel;
 	
-	private static final boolean directLighting = false;
+	private static final boolean directLighting = true;
 	
 	private Set<ChunkPosition> loadedChunks = new HashSet<ChunkPosition>();
 

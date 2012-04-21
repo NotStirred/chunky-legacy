@@ -8,17 +8,17 @@ import se.llbit.chunky.math.Ray;
 
 public class TorchModel {
 	private static Quad[] quads = {
-		new Quad(new Vector3d(.75, 0, .45), new Vector3d(.25, 0, .45),
-				new Vector3d(.75, 1, .45), new Vector4d(.75, .25, 0, 1)),
+		new Quad(new Vector3d(.75, 0, .4375), new Vector3d(.25, 0, .4375),
+				new Vector3d(.75, 1, .4375), new Vector4d(.75, .25, 0, 1)),
 
-		new Quad(new Vector3d(.25, 0, .55), new Vector3d(.75, 0, .55),
-				new Vector3d(.25, 1, .55), new Vector4d(.25, .75, 0, 1)),
+		new Quad(new Vector3d(.25, 0, .5625), new Vector3d(.75, 0, .5625),
+				new Vector3d(.25, 1, .5625), new Vector4d(.25, .75, 0, 1)),
 				
-		new Quad(new Vector3d(.45, 0, .25), new Vector3d(.45, 0, .75),
-				new Vector3d(.45, 1, .25), new Vector4d(.25, .75, 0, 1)),
+		new Quad(new Vector3d(.4375, 0, .25), new Vector3d(.4375, 0, .75),
+				new Vector3d(.4375, 1, .25), new Vector4d(.25, .75, 0, 1)),
 
-		new Quad(new Vector3d(.55, 0, .75), new Vector3d(.55, 0, .25),
-				new Vector3d(.55, 1, .75), new Vector4d(.75, .25, 0, 1)),
+		new Quad(new Vector3d(.5625, 0, .75), new Vector3d(.5625, 0, .25),
+				new Vector3d(.5625, 1, .75), new Vector4d(.75, .25, 0, 1)),
 		};
 
 	public static boolean intersect(Ray ray, Block material) {
