@@ -8,21 +8,21 @@ import se.llbit.chunky.math.Ray;
 
 public class FenceModel {
 	private static Quad[] post = {
-		new Quad(new Vector3d(.6, 0, .4), new Vector3d(.4, 0, .4),
-				new Vector3d(.6, 1, .4), new Vector4d(.6, .4, 0, 1)),
+		new Quad(new Vector3d(.625, 0, .375), new Vector3d(.375, 0, .375),
+				new Vector3d(.625, 1, .375), new Vector4d(.625, .375, 0, 1)),
 
-		new Quad(new Vector3d(.4, 0, .6), new Vector3d(.6, 0, .6),
-				new Vector3d(.4, 1, .6), new Vector4d(.4, .6, 0, 1)),
+		new Quad(new Vector3d(.375, 0, .625), new Vector3d(.625, 0, .625),
+				new Vector3d(.375, 1, .625), new Vector4d(.375, .625, 0, 1)),
 				
-		new Quad(new Vector3d(.4, 0, .4), new Vector3d(.4, 0, .6),
-				new Vector3d(.4, 1, .4), new Vector4d(.4, .6, 0, 1)),
+		new Quad(new Vector3d(.375, 0, .375), new Vector3d(.375, 0, .625),
+				new Vector3d(.375, 1, .375), new Vector4d(.375, .625, 0, 1)),
 
-		new Quad(new Vector3d(.6, 0, .6), new Vector3d(.6, 0, .4),
-				new Vector3d(.6, 1, .6), new Vector4d(.6, .4, 0, 1)),
+		new Quad(new Vector3d(.625, 0, .625), new Vector3d(.625, 0, .375),
+				new Vector3d(.625, 1, .625), new Vector4d(.625, .375, 0, 1)),
 
 		// top
-		new Quad(new Vector3d(.6, 1, .4), new Vector3d(.4, 1, .4),
-				new Vector3d(.6, 1, .6), new Vector4d(.6, .4, .4, .6)),
+		new Quad(new Vector3d(.625, 1, .375), new Vector3d(.375, 1, .375),
+				new Vector3d(.625, 1, .625), new Vector4d(.625, .375, .375, .625)),
 				
 	};
 	
