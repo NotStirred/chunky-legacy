@@ -48,6 +48,7 @@ public final class ImageLoader {
 		g.setColor(Color.white);
 		g.drawRect(0, 0, 16, 16);
 		g.dispose();
+		map.put("missing-image", missingImage);
 	}
 	
 	/**

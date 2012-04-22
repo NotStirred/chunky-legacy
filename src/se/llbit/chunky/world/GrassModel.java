@@ -42,8 +42,20 @@ public class GrassModel {
 			if (quad.intersect(ray, tNear, uv)) {
 				if (tNear[0] < tNear[1]) {
 					int rgb;
-					if (quad.n.y < 0) {
+					if (quad.n.y < -Ray.EPSILON) {
 						rgb = Block.DIRT.getTopColor(uv[0], uv[1]);
+	                    ray.color[3] = 1;
+	                    ray.color[0] = (0xFF & (rgb >>> 16)) / 255.0;
+	                    ray.color[1] = (0xFF & (rgb >>> 8)) / 255.0;
+	                    ray.color[2] = (0xFF & rgb) / 255.0;
+	                    ray.intersectionNormal.set(quad.n);
+	                    tNear[1] = tNear[0];
+	                    hit = true;
+	                    continue;
+					} else if ((quad.n.y < Ray.EPSILON && quad.n.y > -Ray.EPSILON) &&
+							(ray.currentMaterial & (1<<16)) != 0) {
+						
+						rgb = Texture.SnowSide.getColor(uv[0], 1-uv[1]);
 	                    ray.color[3] = 1;
 	                    ray.color[0] = (0xFF & (rgb >>> 16)) / 255.0;
 	                    ray.color[1] = (0xFF & (rgb >>> 8)) / 255.0;

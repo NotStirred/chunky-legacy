@@ -53,6 +53,7 @@ import se.llbit.chunky.world.ChunkUpdateTracker;
 import se.llbit.chunky.world.ChunkView;
 import se.llbit.chunky.world.DeleteChunksJob;
 import se.llbit.chunky.world.NullWorld;
+import se.llbit.chunky.world.Texture;
 import se.llbit.chunky.world.World;
 import se.llbit.chunky.world.WorldRenderer;
 
@@ -265,6 +266,7 @@ public class Chunky extends Canvas {
             Block.CAULDRON.setTexture(getTexture(texture, 0x9A));
             Block.CAULDRON.setTopTexture(getTexture(texture, 0x8A));
             Block.CAULDRON.setBottomTexture(getTexture(texture, 0x9B));
+            Texture.SnowSide.setTexture(getTexture(texture, 0x44));
             
         } catch (IOException e) {
             // TODO Auto-generated catch block

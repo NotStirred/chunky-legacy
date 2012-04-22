@@ -1189,6 +1189,14 @@ public class Octree {
                             emitters += 1;
                         if (BlockType.water.contains(block))
                             type = Block.WATER.id;
+                        if (block == Block.GRASS.id && cy < 255) {
+                        	// is it snow covered?
+                        	index = Chunk.chunkIndex(cx, cy+1, cz);
+                        	int blockAbove = 0xFF & blocks[index];
+                        	if (blockAbove == Block.SNOW.id) {
+                        		type = type | (1 << 16);// 16th bit is the snow bit
+                        	}
+                        }
                         set(type, cx + cp.x*16, cy, cz + cp.z*16);
                     }
                 }
