@@ -24,6 +24,10 @@ public class FenceModel {
 		new Quad(new Vector3d(.625, 1, .375), new Vector3d(.375, 1, .375),
 				new Vector3d(.625, 1, .625), new Vector4d(.625, .375, .375, .625)),
 				
+		// bottom
+		new Quad(new Vector3d(.375, 0, .375), new Vector3d(.625, 0, .375),
+				new Vector3d(.375, 0, .625), new Vector4d(.375, .625, .375, .625)),
+				
 	};
 	
 	private static Quad[][] plank = {
@@ -63,7 +67,7 @@ public class FenceModel {
 					
 			// bottom
 			new Quad(new Vector3d(.5625, .75, 0), new Vector3d(.5625, .75, .4),
-					new Vector3d(.4375, .375, 0), new Vector4d(0, .4, .5625, .4375)),
+					new Vector3d(.4375, .75, 0), new Vector4d(0, .4, .5625, .4375)),
 		},
 		// back
 		{

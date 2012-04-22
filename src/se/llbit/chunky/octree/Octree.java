@@ -1210,16 +1210,20 @@ public class Octree {
                     for (int cx = 0; cx < 16; ++cx) {
                     	int block = get(cx + cp.x*16, cy, cz + cp.z*16);
                     	if ((block & 0xFF) == Block.FENCE.id) {
-                    		if ((get(cx + cp.x*16, cy, cz + cp.z*16 - 1) & 0xFF) == Block.FENCE.id) {
+                    		Block other = Block.values[0xFF & get(cx + cp.x*16, cy, cz + cp.z*16 - 1)];
+                    		if (other == Block.FENCE || other.isSolid()) {
                     			block |= 1 << 8;
                     		}
-                    		if ((get(cx + cp.x*16, cy, cz + cp.z*16 + 1) & 0xFF) == Block.FENCE.id) {
+                    		other = Block.values[0xFF & get(cx + cp.x*16, cy, cz + cp.z*16 + 1)];
+                    		if (other == Block.FENCE || other.isSolid()) {
                     			block |= 2 << 8;
                     		}
-                    		if ((get(cx + cp.x*16 + 1, cy, cz + cp.z*16) & 0xFF) == Block.FENCE.id) {
+                    		other = Block.values[0xFF & get(cx + cp.x*16 + 1, cy, cz + cp.z*16)];
+                    		if (other == Block.FENCE || other.isSolid()) {
                     			block |= 4 << 8;
                     		}
-                    		if ((get(cx + cp.x*16 - 1, cy, cz + cp.z*16) & 0xFF) == Block.FENCE.id) {
+                    		other = Block.values[0xFF & get(cx + cp.x*16 - 1, cy, cz + cp.z*16)];
+                    		if (other == Block.FENCE || other.isSolid()) {
                     			block |= 8 << 8;
                     		}
                     		set(block, cx + cp.x*16, cy, cz + cp.z*16);

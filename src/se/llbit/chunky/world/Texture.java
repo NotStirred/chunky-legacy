@@ -18,11 +18,18 @@ package se.llbit.chunky.world;
 
 import java.awt.image.BufferedImage;
 
+import se.llbit.chunky.math.Ray;
 import se.llbit.resources.ImageLoader;
 
 public class Texture {
 	
 	public static final Texture SnowSide = new Texture();
+	public static final Texture BedFootTop = new Texture();
+	public static final Texture BedHeadTop = new Texture();
+	public static final Texture BedFootEnd = new Texture();
+	public static final Texture BedFootSide = new Texture();
+	public static final Texture BedHeadSide = new Texture();
+	public static final Texture BedHeadEnd = new Texture();
 	
 	private BufferedImage buffer;
 	
@@ -40,8 +47,8 @@ public class Texture {
 
 	public int getColor(double u, double v) {
 		return buffer.getRGB(
-				(int) (u * (buffer.getWidth()-1)),
-				(int) (v * (buffer.getHeight()-1)));
+				(int) (u * buffer.getWidth() - Ray.EPSILON),
+				(int) (v * buffer.getHeight() - Ray.EPSILON));
 	}
 	
 }
