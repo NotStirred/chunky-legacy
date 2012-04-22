@@ -33,6 +33,7 @@ public class Texture {
 	public static final Texture deadBush = new Texture();
 	public static final Texture tallGrass = new Texture();
 	public static final Texture fern = new Texture();
+	public static final Texture vines = new Texture();
 	
 	private BufferedImage buffer;
 	

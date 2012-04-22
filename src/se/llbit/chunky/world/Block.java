@@ -302,7 +302,12 @@ public enum Block {
 	MELON			(0x67, "Melon", "melon", true),
 	PUMPKINSTEM		(0x68, "Pumpkin Stem", "pumpkin-stem", false),
 	MELONSTEM		(0x69, "Melon Stem", "melon-stem", false),
-	VINES			(0x6A, "Vines", "vines", false),
+	VINES			(0x6A, "Vines", "vines", false) {
+		@Override
+		public boolean intersect(Ray ray) {
+		    return VineModel.intersect(ray);
+		}
+	},
 	FENCEGATE		(0x6B, "Fence Gate", "fence-gate", false),
 	BRICKSTAIRS		(0x6C, "Brick Stairs", "brick-stairs", false) {
 		@Override
