@@ -567,26 +567,26 @@ public enum Block {
 
 	public int getFrontColor(double u, double v) {
 		return frontTexture.getRGB(
-				(int) (u * (frontTexture.getWidth()-1) + .5),
-				(int) (v * (frontTexture.getHeight()-1) + .5));
+				(int) (u * (frontTexture.getWidth()-1)),
+				(int) (v * (frontTexture.getHeight()-1)));
 	}
 	
 	public int getTopColor(double u, double v) {
 		return topTexture.getRGB(
-				(int) (u * (topTexture.getWidth()-1) + .5),
-				(int) (v * (topTexture.getHeight()-1) + .5));
+				(int) (u * (topTexture.getWidth()-1)),
+				(int) (v * (topTexture.getHeight()-1)));
 	}
 	
 	public int getSideColor(double u, double v) {
 		return sideTexture.getRGB(
-				(int) (u * (sideTexture.getWidth()-1) + .5),
-				(int) (v * (sideTexture.getHeight()-1) + .5));
+				(int) (u * (sideTexture.getWidth()-1)),
+				(int) (v * (sideTexture.getHeight()-1)));
 	}
 	
 	public int getBottomColor(double u, double v) {
 		return bottomTexture.getRGB(
-				(int) (u * (bottomTexture.getWidth()-1) + .5),
-				(int) (v * (bottomTexture.getHeight()-1) + .5));
+				(int) (u * (bottomTexture.getWidth()-1)),
+				(int) (v * (bottomTexture.getHeight()-1)));
 	}
 	
 	public static final Block[] values = values();
