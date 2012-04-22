@@ -12,3 +12,8 @@ src/*.jpg
 *.cvf
 terrain.png
 frame*
+DirectLight
+DirectLight2
+NoDirectLight
+crypt
+terrain-original.png

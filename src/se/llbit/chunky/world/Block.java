@@ -195,7 +195,12 @@ public enum Block {
 	DIAMONDORE		(0x38, "Diamond Ore", "diamond-ore", true),
 	DIAMONDBLOCK	(0x39, "Diamond Block", "diamond-block", true),
 	WORKBENCH		(0x3A, "Workbench", "workbench", true),
-	CROPS			(0x3B, "Crops", "wheat", false),
+	CROPS			(0x3B, "Crops", "wheat", false) {
+		@Override
+        public boolean intersect(Ray ray) {
+            return CropsModel.intersect(ray, this);
+        }
+	},
 	SOIL			(0x3C, "Soil", "soil", true),
 	FURNACEUNLIT	(0x3D, "Furnace", "furnace", true),
 	FURNACELIT		(0x3E, "Burning Furnace", "furnace-lit", true),
