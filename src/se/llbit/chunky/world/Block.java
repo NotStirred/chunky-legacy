@@ -203,7 +203,7 @@ public enum Block {
 	CROPS			(0x3B, "Crops", "wheat", false) {
 		@Override
         public boolean intersect(Ray ray) {
-            return CropsModel.intersect(ray, this);
+            return CropsModel.intersect(ray);
         }
 	},
 	SOIL			(0x3C, "Soil", "soil", true),

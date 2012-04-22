@@ -34,6 +34,14 @@ public class Texture {
 	public static final Texture tallGrass = new Texture();
 	public static final Texture fern = new Texture();
 	public static final Texture vines = new Texture();
+	public static final Texture wheat1 = new Texture();
+	public static final Texture wheat2 = new Texture();
+	public static final Texture wheat3 = new Texture();
+	public static final Texture wheat4 = new Texture();
+	public static final Texture wheat5 = new Texture();
+	public static final Texture wheat6 = new Texture();
+	public static final Texture wheat7 = new Texture();
+	public static final Texture wheat8 = new Texture();
 	
 	private BufferedImage buffer;
 	

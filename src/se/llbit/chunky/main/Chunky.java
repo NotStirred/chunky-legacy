@@ -277,6 +277,14 @@ public class Chunky extends Canvas {
             Texture.tallGrass.setTexture(getTexture(texture, 0x27));
             Texture.fern.setTexture(getTexture(texture, 0x38));
             Texture.vines.setTexture(getTexture(texture, 0x8F));
+            Texture.wheat1.setTexture(getTexture(texture, 0x58));
+            Texture.wheat2.setTexture(getTexture(texture, 0x59));
+            Texture.wheat3.setTexture(getTexture(texture, 0x5A));
+            Texture.wheat4.setTexture(getTexture(texture, 0x5B));
+            Texture.wheat5.setTexture(getTexture(texture, 0x5C));
+            Texture.wheat6.setTexture(getTexture(texture, 0x5D));
+            Texture.wheat7.setTexture(getTexture(texture, 0x5E));
+            Texture.wheat8.setTexture(getTexture(texture, 0x5F));
             
         } catch (IOException e) {
             // TODO Auto-generated catch block

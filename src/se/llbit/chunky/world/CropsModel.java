@@ -20,16 +20,21 @@ public class CropsModel {
 
 		new DoubleSidedQuad(new Vector3d(.75, 0, 1), new Vector3d(.75, 0, 0),
 				new Vector3d(.75, 1, 1), new Vector4d(1, 0, 0, 1)),
-		};
+	};
+	
+	private static final Texture[] tex = { Texture.wheat1, Texture.wheat2,
+		Texture.wheat3, Texture.wheat4, Texture.wheat5, Texture.wheat6,
+		Texture.wheat7, Texture.wheat8 };
 
-	public static boolean intersect(Ray ray, Block material) {
+	public static boolean intersect(Ray ray) {
 		double tNear[] = new double[] { Double.POSITIVE_INFINITY, Double.POSITIVE_INFINITY };
 		double uv[] = new double[2];
 		boolean hit = false;
 		for (Quad quad : quads) {
 			if (quad.intersect(ray, tNear, uv)) {
 				if (tNear[0] < tNear[1]) {
-					int rgb = material.getFrontColor(uv[0], uv[1]);
+					int rgb = tex[ray.getBlockMetadata() % 8]
+							.getColor(uv[0], uv[1]);
 					int alpha = rgb >>> 24; 
 	                if (alpha != 0) {
 	                    ray.color[3] = alpha / 255.0;
