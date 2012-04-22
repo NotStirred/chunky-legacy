@@ -57,7 +57,7 @@ public enum Block {
 	LEAVES			(0x12, "Leaves", "leaves", false) {
 		@Override
         public boolean intersect(Ray ray) {
-            return LeafModel.intersect(ray, this);
+            return LeafModel.intersect(ray);
         }
 	},
 	SPONGE			(0x13, "Sponge", "sponge", true),

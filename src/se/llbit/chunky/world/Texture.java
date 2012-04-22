@@ -42,6 +42,9 @@ public class Texture {
 	public static final Texture wheat6 = new Texture();
 	public static final Texture wheat7 = new Texture();
 	public static final Texture wheat8 = new Texture();
+	public static final Texture oakLeaves = new Texture();
+	public static final Texture pineLeaves = new Texture();
+	public static final Texture jungleLeaves = new Texture();
 	
 	private BufferedImage buffer;
 	

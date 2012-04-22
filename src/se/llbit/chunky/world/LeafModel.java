@@ -5,7 +5,7 @@ import se.llbit.chunky.math.Ray;
 
 public class LeafModel extends BlockModel {
 	
-	public static boolean intersect(Ray ray, Block material) {
+	public static boolean intersect(Ray ray) {
 		double tNear[] = new double[] { Double.POSITIVE_INFINITY, Double.POSITIVE_INFINITY };
 		double uv[] = new double[2];
 		boolean hit = false;
@@ -13,7 +13,16 @@ public class LeafModel extends BlockModel {
 			if (quad.intersect(ray, tNear, uv)) {
 				if (tNear[0] < tNear[1]) {
 					int rgb;
-					rgb = material.getFrontColor(uv[0], uv[1]);
+					switch (ray.getBlockMetadata() & 3) {
+					case 1:
+						rgb = Texture.pineLeaves.getColor(uv[0], uv[1]);
+						break;
+					case 3:
+						rgb = Texture.jungleLeaves.getColor(uv[0], uv[1]);
+						break;
+					default:
+						rgb = Texture.oakLeaves.getColor(uv[0], uv[1]);
+					}
 					int alpha = rgb >>> 24; 
 	                if (alpha != 0) {
 	                	int biomeColor = ray.getBiomeColor();
