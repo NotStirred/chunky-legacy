@@ -12,7 +12,7 @@ public class TallGrassModel extends SpriteModel {
 		for (Quad quad : quads) {
 			if (quad.intersect(ray, tNear, uv)) {
 				if (tNear[0] < tNear[1]) {
-					int rgb = material.getFrontColor(uv[0], 1-uv[1]);
+					int rgb = material.getFrontColor(uv[0], uv[1]);
 					int alpha = rgb >>> 24; 
 	                if (alpha != 0) {
 	                	int biomeColor = Biomes.grassColor[ray.getBlockMetadata()

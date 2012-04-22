@@ -23,13 +23,13 @@ import se.llbit.resources.ImageLoader;
 
 public class Texture {
 	
-	public static final Texture SnowSide = new Texture();
-	public static final Texture BedFootTop = new Texture();
-	public static final Texture BedHeadTop = new Texture();
-	public static final Texture BedFootEnd = new Texture();
-	public static final Texture BedFootSide = new Texture();
-	public static final Texture BedHeadSide = new Texture();
-	public static final Texture BedHeadEnd = new Texture();
+	public static final Texture snowSide = new Texture();
+	public static final Texture bedFootTop = new Texture();
+	public static final Texture bedHeadTop = new Texture();
+	public static final Texture bedFootEnd = new Texture();
+	public static final Texture bedFootSide = new Texture();
+	public static final Texture bedHeadSide = new Texture();
+	public static final Texture bedHeadEnd = new Texture();
 	
 	private BufferedImage buffer;
 	
@@ -48,7 +48,7 @@ public class Texture {
 	public int getColor(double u, double v) {
 		return buffer.getRGB(
 				(int) (u * buffer.getWidth() - Ray.EPSILON),
-				(int) (v * buffer.getHeight() - Ray.EPSILON));
+				(int) ((1-v) * buffer.getHeight() - Ray.EPSILON));
 	}
 	
 }

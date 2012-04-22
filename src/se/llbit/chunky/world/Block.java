@@ -67,7 +67,12 @@ public enum Block {
 	DISPENSER		(0x17, "Dispenser", "dispenser", true),
 	SANDSTONE		(0x18, "Sandstone", "sandstone", true),
 	NOTEBLOCK		(0x19, "Note Block", "note-block", true),
-	BED				(0x1A, "Bed", "bed", false),
+	BED				(0x1A, "Bed", "bed", false) {
+		@Override
+        public boolean intersect(Ray ray) {
+            return BedModel.intersect(ray);
+        }
+	},
 	POWEREDRAIL		(0x1B, "Powered Rail", "powered-rail", false),
 	DETECTORRAIL	(0x1C, "Detector Rail", "detector-rail", false),
 	STICKYPISTON	(0x1D, "Sticky Piston", "piston", true),
@@ -568,25 +573,25 @@ public enum Block {
 	public int getFrontColor(double u, double v) {
 		return frontTexture.getRGB(
 				(int) (u * sideTexture.getWidth() - Ray.EPSILON),
-				(int) (v * sideTexture.getHeight() - Ray.EPSILON));
+				(int) ((1-v) * sideTexture.getHeight() - Ray.EPSILON));
 	}
 	
 	public int getTopColor(double u, double v) {
 		return topTexture.getRGB(
 				(int) (u * sideTexture.getWidth() - Ray.EPSILON),
-				(int) (v * sideTexture.getHeight() - Ray.EPSILON));
+				(int) ((1-v) * sideTexture.getHeight() - Ray.EPSILON));
 	}
 	
 	public int getSideColor(double u, double v) {
 		return sideTexture.getRGB(
 				(int) (u * sideTexture.getWidth() - Ray.EPSILON),
-				(int) (v * sideTexture.getHeight() - Ray.EPSILON));
+				(int) ((1-v) * sideTexture.getHeight() - Ray.EPSILON));
 	}
 	
 	public int getBottomColor(double u, double v) {
 		return bottomTexture.getRGB(
 				(int) (u * sideTexture.getWidth() - Ray.EPSILON),
-				(int) (v * sideTexture.getHeight() - Ray.EPSILON));
+				(int) ((1-v) * sideTexture.getHeight() - Ray.EPSILON));
 	}
 	
 	public static final Block[] values = values();

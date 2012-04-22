@@ -266,7 +266,13 @@ public class Chunky extends Canvas {
             Block.CAULDRON.setTexture(getTexture(texture, 0x9A));
             Block.CAULDRON.setTopTexture(getTexture(texture, 0x8A));
             Block.CAULDRON.setBottomTexture(getTexture(texture, 0x9B));
-            Texture.SnowSide.setTexture(getTexture(texture, 0x44));
+            Texture.snowSide.setTexture(getTexture(texture, 0x44));
+            Texture.bedFootTop.setTexture(getTexture(texture, 0x86));
+            Texture.bedHeadTop.setTexture(getTexture(texture, 0x87));
+            Texture.bedFootEnd.setTexture(getTexture(texture, 0x95));
+            Texture.bedFootSide.setTexture(getTexture(texture, 0x96));
+            Texture.bedHeadSide.setTexture(getTexture(texture, 0x97));
+            Texture.bedHeadEnd.setTexture(getTexture(texture, 0x98));
             
         } catch (IOException e) {
             // TODO Auto-generated catch block
@@ -274,20 +280,19 @@ public class Chunky extends Canvas {
         }
     }
 
-    private BufferedImage getTexture(BufferedImage texture, int texindex) {
-        int texW = texture.getWidth() / 16;
-        BufferedImage wp = new BufferedImage(texW, texW, BufferedImage.TYPE_4BYTE_ABGR);
+    private BufferedImage getTexture(BufferedImage spritemap, int texindex) {
+        int texW = spritemap.getWidth() / 16;
+        BufferedImage texture = new BufferedImage(texW, texW, BufferedImage.TYPE_4BYTE_ABGR);
         
         int xo = texW * (texindex & 0xF);
         int yo = texW * (texindex >>> 4);
         for (int y = 0; y < texW; ++y) {
             for (int x = 0; x < texW; ++x) {
-                int rgb = texture.getRGB(x + xo, y + yo);
-                wp.setRGB(x, y, rgb);
+                int rgb = spritemap.getRGB(x + xo, y + yo);
+                texture.setRGB(x, y, rgb);
             }
         }
-        
-        return wp;
+        return texture;
     }
 
     /**

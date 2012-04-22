@@ -47,7 +47,7 @@ public class SnowModel {
 			if (quad.intersect(ray, tNear, uv)) {
 				if (tNear[0] < tNear[1]) {
 					int rgb;
-					rgb = material.getFrontColor(uv[0], 1-uv[1]);
+					rgb = material.getFrontColor(uv[0], uv[1]);
                     ray.color[3] = 1;
                     ray.color[0] = (0xFF & (rgb >>> 16)) / 255.0;
                     ray.color[1] = (0xFF & (rgb >>> 8)) / 255.0;
