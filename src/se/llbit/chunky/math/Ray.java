@@ -2,6 +2,7 @@ package se.llbit.chunky.math;
 
 import javax.vecmath.Vector3d;
 
+import se.llbit.chunky.world.Biomes;
 import se.llbit.chunky.world.Block;
 
 public class Ray {
@@ -128,5 +129,10 @@ public class Ray {
         this.intersection.set(o);
         this.d.set(d);
     }
+
+	public int getBiomeColor() {
+		int biomeId = 0xFF & (currentMaterial >> 24);
+		return Biomes.grassColor[biomeId % Biomes.grassColor.length];
+	}
 
 }

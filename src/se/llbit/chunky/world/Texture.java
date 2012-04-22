@@ -30,6 +30,9 @@ public class Texture {
 	public static final Texture bedFootSide = new Texture();
 	public static final Texture bedHeadSide = new Texture();
 	public static final Texture bedHeadEnd = new Texture();
+	public static final Texture deadBush = new Texture();
+	public static final Texture tallGrass = new Texture();
+	public static final Texture fern = new Texture();
 	
 	private BufferedImage buffer;
 	

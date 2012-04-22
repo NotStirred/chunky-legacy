@@ -408,12 +408,12 @@ public class Octree {
 			else
 				rgb = block.getBottomColor(u, v);
 		} else if (ray.intersectionNormal.x != 0) {
-			v = 1 - (ray.intersection.y - y);
 			u = ray.intersection.z - z;
+			v = ray.intersection.y - y;
 			rgb = block.getSideColor(u, v);
 		} else {
 			u = ray.intersection.x - x;
-			v = 1 - (ray.intersection.y - y);
+			v = ray.intersection.y - y;
 			if (ray.intersectionNormal.z > 0)
 				rgb = block.getFrontColor(u, v);
 			else
@@ -1158,6 +1158,7 @@ public class Octree {
 	}
 
 	private byte[] blocks = new byte[Chunk.X_MAX * Chunk.Y_MAX * Chunk.Z_MAX];
+	private byte[] biomes = new byte[Chunk.X_MAX * Chunk.Z_MAX];
     private byte[] data = new byte[(Chunk.X_MAX * Chunk.Y_MAX * Chunk.Z_MAX) / 2];
     //private Collection<Tuple3i> emitters = new LinkedList<Tuple3i>();
     public void loadChunks(World world, Collection<ChunkPosition> chunksToLoad) {
@@ -1171,7 +1172,7 @@ public class Octree {
 
             loadedChunks.add(cp);
 
-            world.getChunk(cp).getBlockData(world.getDataDirectory(), blocks, data);
+            world.getChunk(cp).getBlockData(world.getDataDirectory(), blocks, data, biomes);
             chunks += 1;
             
             for (int cy = 0; cy < 256; ++cy) {
@@ -1180,11 +1181,15 @@ public class Octree {
                         int index = Chunk.chunkIndex(cx, cy, cz);
                         int block = 0xFF & blocks[index];
                         int dataValue = 0xFF & data[index/2];
+                        int biomeId = 0xFF & biomes[Chunk.chunkXZIndex(cx, cz)];
                         if (cx % 2 == 1)
                             dataValue >>= 4;
                         else
                             dataValue &= 0xF;
                         int type = block | (dataValue << 8);
+                        if (block == Block.GRASS.id || block == Block.TALLGRASS.id
+                        		|| block == Block.LEAVES.id)
+                        	type |= biomeId << 24;
                         if (BlockType.emitter.contains(block))
                             emitters += 1;
                         if (BlockType.water.contains(block))

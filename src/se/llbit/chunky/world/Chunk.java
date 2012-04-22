@@ -231,10 +231,13 @@ public class Chunk {
 	}
 
     public synchronized void getBlockData(File dataDirectory,
-            byte[] blocks, byte[] data) {
+            byte[] blocks, byte[] data, byte[] biomes) {
         
         for (int i = 0; i < X_MAX * Y_MAX * Z_MAX; ++i)
             blocks[i] = 0;
+        
+        for (int i = 0; i < X_MAX * Z_MAX; ++i)
+            biomes[i] = 0;
         
         for (int i = 0; i < (X_MAX * Y_MAX * Z_MAX) / 2; ++i)
             data[i] = 0;
@@ -262,7 +265,11 @@ public class Chunk {
             }
             
             AnyTag sections = result.get(LEVEL_SECTIONS); 
-            if (sections.isList()) {
+            AnyTag biomesTag = result.get(LEVEL_BIOMES);
+            if (sections.isList() && biomesTag.isByteArray(X_MAX*Z_MAX)) {
+            	
+            	byte[] chunkBiomes = biomesTag.byteArray();
+            	System.arraycopy(chunkBiomes, 0, biomes, 0, chunkBiomes.length);
                 
                 for (SpecificTag section : ((ListTag) sections).getItemList()) {
                     AnyTag yTag = section.get("Y");

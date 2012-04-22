@@ -16,8 +16,7 @@ public class LeafModel extends BlockModel {
 					rgb = material.getFrontColor(uv[0], uv[1]);
 					int alpha = rgb >>> 24; 
 	                if (alpha != 0) {
-	                	int biomeColor = Biomes.grassColor[ray.getBlockMetadata()
-	                	                                   % Biomes.grassColor.length];
+	                	int biomeColor = ray.getBiomeColor();
 	                    ray.color[3] = alpha / 255.0;
 	                    ray.color[0] = ((0xFF & (rgb >>> 16)) / 255.0)
 	                    		* ((0xFF & (biomeColor >>> 16)) / 255.0);
