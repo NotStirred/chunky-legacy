@@ -254,7 +254,12 @@ public enum Block {
             return ButtonModel.intersect(ray, STONE);
         }
 	},
-	SNOW			(0x4E, "Snow", "snow", false),
+	SNOW			(0x4E, "Snow", "snow", false) {
+		@Override
+        public boolean intersect(Ray ray) {
+            return SnowModel.intersect(ray, this);
+        }
+	},
 	ICE				(0x4F, "Ice", "ice", 1.31f),
 	SNOWBLOCK		(0x50, "Snow Block", "snow", true),
 	CACTUS			(0x51, "Cactus", "cactus", false),

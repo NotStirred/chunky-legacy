@@ -262,6 +262,9 @@ public class Chunky extends Canvas {
             Block.TALLGRASS.setTexture(getTexture(texture, 0x27));
             Block.WATER.setTexture(getTexture(texture, 0xCD));
             Block.CROPS.setTexture(getTexture(texture, 0x5F));
+            Block.CAULDRON.setTexture(getTexture(texture, 0x9A));
+            Block.CAULDRON.setTopTexture(getTexture(texture, 0x8A));
+            Block.CAULDRON.setBottomTexture(getTexture(texture, 0x9B));
             
         } catch (IOException e) {
             // TODO Auto-generated catch block

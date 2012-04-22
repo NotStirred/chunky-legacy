@@ -258,6 +258,7 @@ public abstract class BlockType {
             set.add(Block.STONEPRESSUREPLATE.id);
             set.add(Block.STONEBUTTON.id);
             set.add(Block.CROPS.id);
+            set.add(Block.SNOW.id);
         }
         @Override
         public boolean contains(int id) {
