@@ -44,7 +44,11 @@ public class Texture {
 	public static final Texture wheat8 = new Texture();
 	public static final Texture oakLeaves = new Texture();
 	public static final Texture pineLeaves = new Texture();
-	public static final Texture jungleLeaves = new Texture();
+	public static final Texture jungleTreeLeaves = new Texture();
+	public static final Texture oakSapling = new Texture();
+	public static final Texture pineSapling = new Texture();
+	public static final Texture birchSapling = new Texture();
+	public static final Texture jungleTreeSapling = new Texture();
 	
 	private BufferedImage buffer;
 	

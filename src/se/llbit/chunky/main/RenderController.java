@@ -60,12 +60,12 @@ public class RenderController extends Thread {
 	private static final int NUM_JOBS = SEG_X * SEG_Y;
 	private static final int SPP = 1;
 	private static final int NUM_THREADS = 4;
-	private static final int FRAME_SAVE_INTERVAL = 10;
+	private static final int FRAME_SAVE_INTERVAL = 50;
 	private Canvas3D canvas;
 	private Thread[] workers = new Thread[NUM_THREADS];
 	private BufferedImage buffer;
 	private double[][][][] samples = new double[NUM_JOBS][][][];
-	private int[][][] numsamples = new int[NUM_JOBS][][];
+	private int numSamples = 0;
 	private int canvasWidth;
 	private int canvasHeight;
 	private int[] width = new int[NUM_JOBS];
@@ -100,14 +100,15 @@ public class RenderController extends Thread {
 	private Matrix3d cameraTransform = new Matrix3d();
 	
 	private boolean refresh = true;
-	private double yaw = 0;
-	private double pitch = 0;
+	private double yaw = - Math.PI / 2;
+	private double pitch = - Math.PI / 2;
 	private RayPool[] rayPool;
 	private VectorPool[] vectorPool;
 	private Random[] random;
 	private World world;
 	
 	private Chunk3DView view;
+	private String frameName = "default";
 	
 	public RenderController(World world, Chunk3DView view,
 			Canvas3D canvas, Collection<ChunkPosition> selectedChunks) {
@@ -236,6 +237,12 @@ public class RenderController extends Thread {
 		refresh = false;
 	}
 	
+	private synchronized boolean shouldRefresh() {
+		boolean value = refresh;
+		refresh = false;
+		return value;
+	}
+	
 	public synchronized void refresh() {
 		refresh = true;
 		notifyAll();
@@ -243,75 +250,89 @@ public class RenderController extends Thread {
 	
 	public void run() {
 		long totalSamples = 0;
-		int frameCounter = 0;
 		long frameStart = System.currentTimeMillis();
-		int frameSamples;
+		boolean reset = false;
 		try {
 			updateBuffers();
 			giveTickets();
 
 			while (!isInterrupted()) {
-
-				//loadChunks();
 				
-				frameSamples = canvasWidth * canvasHeight;
-				
-				if (!bufferedMonteCarlo) {
-					frameCounter = 0;
-					totalSamples = 0;
-				} else {
-					frameSamples *= SPP;
+				if (!bufferedMonteCarlo || reset) {
+					numSamples = 0;
+					reset = false;
 				}
-
-				if (frameCounter == 0) {
+				
+				if (numSamples == 0) {
 					frameStart = System.currentTimeMillis();
 				}
 				
 				waitOnWorkers();
+				numSamples += 1;
 
 				if (bufferedMonteCarlo) {
 					updateBuffers();
+					if (shouldRefresh())
+						reset = true;
 					giveTickets();
 					updateCanvas();
 				} else {
+					
 					updateCanvas();
 					waitOnRefreshRequest();
 					updateBuffers();
 					giveTickets();
 				}
 				
-				totalSamples += frameSamples;
-				frameCounter += 1;
+				totalSamples += numSamples * canvasWidth * canvasHeight;
 				
 				long frameMillis = System.currentTimeMillis() - frameStart;
 				int seconds = (int) ((frameMillis / 1000) % 60);
 				int minutes = (int) ((frameMillis / 60000) % 60);
 				int hours = (int) (frameMillis / 3600000);
 				
-				System.out.println(String.format("baked for %d hours, %d minutes, %d seconds (frame %d)",
-						hours, minutes, seconds, frameCounter));
+				System.out.println(String.format("baked for %d hours, %d minutes, %d seconds",
+						hours, minutes, seconds));
 				System.out.println(String.format("%d samples per second",
 						(int) (totalSamples / (frameMillis / 1000.0))));
 				System.out.println(String.format("%dk total samples",
 						totalSamples / 1000));
-				System.out.println(String.format("%.2f samples per pixel",
-						(totalSamples / (double) (canvasWidth * canvasHeight))));
+				System.out.println(String.format("%d samples per pixel", numSamples));
 				
-				if (frameCounter % FRAME_SAVE_INTERVAL == 0) {
+				if (numSamples % FRAME_SAVE_INTERVAL == 0) {
 					try {
-						String frameName = "frame" + (frameCounter / FRAME_SAVE_INTERVAL);
+						File pngFile = new File(frameName  + ".png");
+						if (pngFile.exists()) {
+							// try to create backup - it's not a biggie if we can't
+							pngFile.renameTo(new File(frameName + ".bak.png"));
+						}
+						File textFile = new File(frameName + ".txt");
+						if (textFile.exists()) {
+							// try to create backup - it's not a biggie if we can't
+							textFile.renameTo(new File(frameName + ".bak.txt"));
+						}
+						System.out.println("Saving frame");
 						ImageIO.write(buffer, "png", new File(frameName + ".png"));
 						PrintStream out = new PrintStream(new FileOutputStream(frameName + ".txt"));
-						out.println(String.format("baked for %d hours, %d minutes, %02d seconds (frame %d)",
-								hours, minutes, seconds, frameCounter));
+						out.println(String.format("baked for %d hours, %d minutes, %02d seconds",
+								hours, minutes, seconds));
 						out.println(String.format("%dk total samples", totalSamples / 1000));
 						out.println(String.format("%d samples per second",
 								(int) (totalSamples / (frameMillis / 1000.f))));
-						out.println(String.format("%.2f samples per pixel",
-								(totalSamples / (double) (canvasWidth * canvasHeight))));
+						out.println(String.format("%d samples per pixel", numSamples));
 						out.close();
+						File dumpFile = new File(frameName + ".dump");
+						if (dumpFile.exists()) {
+							// try to create backup - it's not a biggie if we can't
+							dumpFile.renameTo(new File(frameName + ".bak.dump"));
+						}
+						// create dump
+						File viewFile = new File(frameName + ".cvf");
+						if (!viewFile.exists())
+							saveView(viewFile);
+						else
+							saveDump(frameName + ".dump");
 					} catch (IOException e) {
-						// TODO Auto-generated catch block
 						e.printStackTrace();
 					}
 				}
@@ -324,6 +345,64 @@ public class RenderController extends Thread {
 		}
 	}
 	
+	private void saveDump(String fileName) throws IOException {
+		System.out.println("saving dump " + fileName);
+		DataOutputStream out = new DataOutputStream(new FileOutputStream(fileName));
+		out.writeInt(canvasWidth);
+		out.writeInt(canvasHeight);
+		out.writeInt(numSamples);
+		double[][][] sampleBuffer = new double[canvasWidth][canvasHeight][3];
+		for (int jobId = 0; jobId < NUM_JOBS; ++jobId) {
+			for (int x = 0; x < width[jobId]; ++x) {
+				for (int y = 0; y < height[jobId]; ++y) {
+					for (int i = 0; i < 3; ++i)
+						sampleBuffer[x + xoffset[jobId]][y + yoffset[jobId]][i] =
+							samples[jobId][x][y][i];
+				}
+			}
+		}
+		for (int x = 0; x < canvasWidth; ++x) {
+			for (int y = 0; y < canvasHeight; ++y) {
+				for (int i = 0; i < 3; ++i) {
+					out.writeDouble(sampleBuffer[x][y][i]);
+				}
+			}
+		}
+		out.close();
+	}
+	
+	private void loadDump(String fileName) throws IOException {
+		System.out.println("loading dump " + fileName);
+		DataInputStream in = new DataInputStream(new FileInputStream(fileName));
+		int dumpWidth = in.readInt();
+		int dumpHeight= in.readInt();
+		if (dumpWidth != canvasWidth || dumpHeight != canvasHeight) {
+			System.out.println("Dump discarded!");
+			in.close();
+			return;
+		}
+		numSamples = in.readInt();
+		double[][][] sampleBuffer = new double[canvasWidth][canvasHeight][3];
+		for (int x = 0; x < canvasWidth; ++x) {
+			for (int y = 0; y < canvasHeight; ++y) {
+				for (int i = 0; i < 3; ++i) {
+					sampleBuffer[x][y][i] = in.readDouble();;
+				}
+			}
+		}
+		for (int jobId = 0; jobId < NUM_JOBS; ++jobId) {
+			for (int x = 0; x < width[jobId]; ++x) {
+				for (int y = 0; y < height[jobId]; ++y) {
+					for (int i = 0; i < 3; ++i)
+						samples[jobId][x][y][i] =
+							sampleBuffer[x + xoffset[jobId]][y + yoffset[jobId]][i];
+				}
+			}
+		}
+		in.close();
+		updateCanvas();
+	}
+
 	private void loadChunks() {
 		int camx = (int) Math.floor(cameraPos.x);
 		int camz = (int) Math.floor(cameraPos.z);
@@ -381,7 +460,6 @@ public class RenderController extends Thread {
 
 			for (int i = 0; i < NUM_JOBS; ++i) {
 				samples[i] = new double[width[i]][height[i]][3];
-				numsamples[i] = new int[width[i]][height[i]];
 			}
 			
 			buffer = new BufferedImage(canvasWidth, canvasHeight,
@@ -400,6 +478,7 @@ public class RenderController extends Thread {
 		canvas.update();
 	}
 
+	private static final double gamma = 1.2;
 	private synchronized void finalizeJob(int jobId) {
 		for (int x = 0; x < width[jobId]; ++x) {
 			for (int y = 0; y < height[jobId]; ++y) {
@@ -410,12 +489,12 @@ public class RenderController extends Thread {
 					buffer.setRGB(xoffset[jobId] + x, yoffset[jobId] + y,
 							Color.getRGB(samples[jobId][x][y]));
 				} else {
-					double s = (samples[jobId][x][y][0] + samples[jobId][x][y][1]
-							+ samples[jobId][x][y][2]) / 3;
-					s = Math.pow(s/3, 1/2.2) / s;
-					double rv = Math.min(1, s * samples[jobId][x][y][0]);
-					double gv = Math.min(1, s * samples[jobId][x][y][1]);;
-					double bv = Math.min(1, s * samples[jobId][x][y][2]);;
+					double rv = Math.pow(Math.min(1, gamma * samples[jobId][x][y][0]), 1/1.8);
+					double gv = Math.pow(Math.min(1, gamma * samples[jobId][x][y][1]), 1/1.8);
+					double bv = Math.pow(Math.min(1, gamma * samples[jobId][x][y][2]), 1/1.8);
+//					double rv = Math.min(1, gamma * samples[jobId][x][y][0]);
+//					double gv = Math.min(1, gamma * samples[jobId][x][y][1]);
+//					double bv = Math.min(1, gamma * samples[jobId][x][y][2]);
 					buffer.setRGB(xoffset[jobId] + x, yoffset[jobId] + y,
 							Color.getRGB(rv, gv, bv));
 				}
@@ -444,6 +523,7 @@ public class RenderController extends Thread {
 	
 	private synchronized void giveTickets() {
 		tickets = (1L<<NUM_JOBS) - 1;
+		done = 0;
 		notifyAll();
 	}
 
@@ -508,16 +588,14 @@ public class RenderController extends Thread {
 								rayPool[workerId], vectorPool[workerId],
 								random[workerId]);
 
-						sample[0] += ray.color[0] / (double) SPP;
-						sample[1] += ray.color[1] / (double) SPP;
-						sample[2] += ray.color[2] / (double) SPP;
-								
+						sample[0] += ray.color[0];
+						sample[1] += ray.color[1];
+						sample[2] += ray.color[2];
 					}
-					int ns = numsamples[jobId][x][y]++;
-					double sinv = 1.0 / numsamples[jobId][x][y];
-					samples[jobId][x][y][0] = (samples[jobId][x][y][0] * ns + sample[0]) * sinv;
-					samples[jobId][x][y][1] = (samples[jobId][x][y][1] * ns + sample[1]) * sinv;
-					samples[jobId][x][y][2] = (samples[jobId][x][y][2] * ns + sample[2]) * sinv;
+					double sinv = 1.0 / (numSamples + SPP);
+					samples[jobId][x][y][0] = (samples[jobId][x][y][0] * numSamples + sample[0]) * sinv;
+					samples[jobId][x][y][1] = (samples[jobId][x][y][1] * numSamples + sample[1]) * sinv;
+					samples[jobId][x][y][2] = (samples[jobId][x][y][2] * numSamples + sample[2]) * sinv;
 				}
 			}
 				
@@ -558,28 +636,15 @@ public class RenderController extends Thread {
 		cameraTransform.rotY(yaw);
 		cameraTransform.mul(tmpTransform);
 		
-		refreshView();
+		refresh();
 	}
 	
-	private synchronized void refreshView() {
-		for (int i = 0; i < NUM_JOBS; ++i) {
-			for (int x = 0; x < width[i]; ++x) {
-				for (int y = 0; y < height[i]; ++y) {
-					numsamples[i][x][y] = 0;
-				}
-			}
-		}
-		
-		refresh = true;
-		notifyAll();
-	}
-
 	/**
 	 * Toggle Monte Carlo path tracing.
 	 */
 	public synchronized void toggleMonteCarlo() {
 		monteCarlo = !monteCarlo;
-		refreshView();
+		refresh();
 	}
 	
 	public synchronized void moveForward(float v) {
@@ -588,7 +653,7 @@ public class RenderController extends Thread {
 		cameraPos.scaleAdd(v, d, cameraPos);
 		vectorPool[NUM_THREADS].dispose(d);
 		
-		refreshView();
+		refresh();
 	}
 	
 	public synchronized void moveBackward(float v) {
@@ -597,19 +662,19 @@ public class RenderController extends Thread {
 		cameraPos.scaleAdd(-v, d, cameraPos);
 		vectorPool[NUM_THREADS].dispose(d);
 		
-		refreshView();
+		refresh();
 	}
 	
 	public synchronized void moveUp(float v) {
 		cameraPos.scaleAdd(v, up, cameraPos);
 		
-		refreshView();
+		refresh();
 	}
 	
 	public synchronized void moveDown(float v) {
 		cameraPos.scaleAdd(-v, up, cameraPos);
 		
-		refreshView();
+		refresh();
 	}
 	
 	public synchronized void strafeLeft(float v) {
@@ -622,7 +687,7 @@ public class RenderController extends Thread {
 		vectorPool[NUM_THREADS].dispose(right);
 		vectorPool[NUM_THREADS].dispose(d);
 		
-		refreshView();
+		refresh();
 	}
 	
 	public synchronized void strafeRight(float v) {
@@ -635,7 +700,7 @@ public class RenderController extends Thread {
 		vectorPool[NUM_THREADS].dispose(right);
 		vectorPool[NUM_THREADS].dispose(d);
 		
-		refreshView();
+		refresh();
 	}
 	
 	public synchronized void rotateView(float yaw, float pitch) {
@@ -689,25 +754,35 @@ public class RenderController extends Thread {
 					return;
 			}
 			try {
-				DataOutputStream out = new DataOutputStream(new FileOutputStream(targetFile));
-				out.writeInt(canvasWidth);
-				out.writeInt(canvasHeight);
-				out.writeFloat((float) cameraPos.x);
-				out.writeFloat((float) cameraPos.y);
-				out.writeFloat((float) cameraPos.z);
-				out.writeFloat((float) pitch);
-				out.writeFloat((float) yaw);
-				Collection<ChunkPosition> loadedChunks = octree.loadedChunks();
-				out.writeInt(loadedChunks.size());
-				for (ChunkPosition cp : loadedChunks) {
-					out.writeInt(cp.x);
-					out.writeInt(cp.z);
-				}
-				out.close();
+				saveView(targetFile);
 			} catch (IOException e) {
 				e.printStackTrace();
 			}
 		}
+	}
+	
+	private void saveView(File targetFile) throws IOException {
+		frameName = targetFile.getName();
+		if (frameName.endsWith(".cvf"))
+			frameName = frameName.substring(0, frameName.length()-4);
+		DataOutputStream out = new DataOutputStream(new FileOutputStream(targetFile));
+		out.writeInt(canvasWidth);
+		out.writeInt(canvasHeight);
+		out.writeFloat((float) cameraPos.x);
+		out.writeFloat((float) cameraPos.y);
+		out.writeFloat((float) cameraPos.z);
+		out.writeFloat((float) pitch);
+		out.writeFloat((float) yaw);
+		Collection<ChunkPosition> loadedChunks = octree.loadedChunks();
+		out.writeInt(loadedChunks.size());
+		for (ChunkPosition cp : loadedChunks) {
+			out.writeInt(cp.x);
+			out.writeInt(cp.z);
+		}
+		out.writeFloat((float) octree.getSunPitch());
+		out.writeFloat((float) octree.getSunYaw());
+		out.close();
+		saveDump(frameName + ".dump");
 	}
 	
 	public synchronized boolean loadView() {
@@ -730,6 +805,9 @@ public class RenderController extends Thread {
 		if (result == JFileChooser.APPROVE_OPTION) {
 			File targetFile = fileChooser.getSelectedFile();
 			try {
+				frameName = targetFile.getName();
+				if (frameName.endsWith(".cvf"))
+					frameName = frameName.substring(0, frameName.length()-4);
 				DataInputStream in = new DataInputStream(new FileInputStream(targetFile));
 				int width = in.readInt();
 				int height = in.readInt();
@@ -749,11 +827,18 @@ public class RenderController extends Thread {
 					int z = in.readInt();
 					chunksToLoad.add(ChunkPosition.get(x, z));
 				}
+				try {
+					octree.setSunPitch(in.readFloat());
+					octree.setSunYaw(in.readFloat());
+				} catch (IOException e) { }
 				in.close();
 				
+				updateBuffers();
+				updateTransforms();
+				loadDump(frameName + ".dump");
 				loadChunks(chunksToLoad);
 				monteCarlo = true;
-				updateTransforms();
+				refresh = false;
 				return true;
 			} catch (IOException e) {
 				e.printStackTrace();
@@ -802,6 +887,16 @@ public class RenderController extends Thread {
 				e.printStackTrace();
 			}
 		}
+	}
+
+	public synchronized void setSunYaw(double value) {
+		octree.setSunYaw(value);
+		refresh();
+	}
+
+	public synchronized void setSunPitch(double value) {
+		octree.setSunPitch(value);
+		refresh();
 	}
 
 }

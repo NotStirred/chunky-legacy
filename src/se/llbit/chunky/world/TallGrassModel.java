@@ -31,6 +31,7 @@ public class TallGrassModel extends SpriteModel {
 							ray.color[2] *= (0xFF & biomeColor) / 255.0;
 						}
 						ray.intersectionNormal.set(quad.n);
+	                    ray.intersectionNormal.scale(-Math.signum(ray.d.dot(quad.n)));
 						tNear[1] = tNear[0];
 						hit = true;
 					}

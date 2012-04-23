@@ -40,7 +40,7 @@ public enum Block {
 	SAPLING			(0x06, "Sapling", "sapling", false) {
 	    @Override
         public boolean intersect(Ray ray) {
-            return SpriteModel.intersect(ray, this);
+            return SaplingModel.intersect(ray);
         }
 	},
 	BEDROCK			(0x07, "Bedrock", "bedrock", true),

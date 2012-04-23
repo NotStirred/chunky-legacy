@@ -30,6 +30,10 @@ import java.awt.event.WindowListener;
 import java.util.Collection;
 
 import javax.swing.JDialog;
+import javax.swing.JPanel;
+import javax.swing.JSlider;
+import javax.swing.event.ChangeEvent;
+import javax.swing.event.ChangeListener;
 
 import se.llbit.chunky.world.ChunkPosition;
 
@@ -41,12 +45,29 @@ public class Chunk3DView extends JDialog {
     int x0, y0;
 
     protected boolean viewLock = false;
-    
+
     public Chunk3DView(Chunky chunky, Collection<ChunkPosition> collection) {
         super(chunky.frame);
         
+        JPanel panel = new JPanel(new BorderLayout());
+        getContentPane().add(panel);
+        
         canvas = new Canvas3D();
-        getContentPane().add(canvas, BorderLayout.CENTER);
+        panel.add(canvas, BorderLayout.CENTER);
+        
+        JPanel controls = new JPanel(new BorderLayout());
+        
+        JPanel sliders = new JPanel(new BorderLayout());
+        JSlider yawSlider = new JSlider(0, 100);
+        yawSlider.setValue(0);
+        sliders.add(yawSlider, BorderLayout.NORTH);
+        
+        JSlider pitchSlider = new JSlider(0, 100);
+        pitchSlider.setValue(0);
+        sliders.add(pitchSlider, BorderLayout.CENTER);
+        
+        controls.add(sliders, BorderLayout.CENTER);
+        panel.add(controls, BorderLayout.SOUTH);
         
         setDefaultCloseOperation(javax.swing.WindowConstants.DISPOSE_ON_CLOSE);
         setModalityType(Dialog.ModalityType.MODELESS);
@@ -62,6 +83,22 @@ public class Chunk3DView extends JDialog {
         final RenderController renderController = new RenderController(
                 chunky.getWorld(), this, canvas, collection);
         renderController.start();
+        
+        yawSlider.addChangeListener(new ChangeListener() {
+			@Override
+			public void stateChanged(ChangeEvent e) {
+				JSlider source = (JSlider) e.getSource();
+				renderController.setSunYaw(source.getValue() * 2 * Math.PI / 100);
+			}
+		});
+        
+        pitchSlider.addChangeListener(new ChangeListener() {
+            @Override
+            public void stateChanged(ChangeEvent e) {
+                JSlider source = (JSlider) e.getSource();
+                renderController.setSunPitch(source.getValue() * Math.PI / 200);
+            }
+        });
         
         addWindowListener(new WindowListener() {
             @Override
@@ -141,6 +178,14 @@ public class Chunk3DView extends JDialog {
                 case KeyEvent.VK_DOWN:
                     if (!viewLock)
                         renderController.moveBackward(1);
+                    break;
+                case KeyEvent.VK_K:
+                    if (!viewLock)
+                        renderController.moveForward(100);
+                    break;
+                case KeyEvent.VK_J:
+                    if (!viewLock)
+                        renderController.moveBackward(100);
                     break;
                 case KeyEvent.VK_R:
                     renderController.moveUp(0.1f);

@@ -260,7 +260,7 @@ public class Chunky extends Canvas {
             Block.LEAVES.setTexture(getTexture(texture, 0x34));
             Texture.oakLeaves.setTexture(getTexture(texture, 0x34));
             Texture.pineLeaves.setTexture(getTexture(texture, 0x84));
-            Texture.jungleLeaves.setTexture(getTexture(texture, 0xC4));
+            Texture.jungleTreeLeaves.setTexture(getTexture(texture, 0xC4));
             Block.GRASS.setTexture(getTexture(texture, 0x26));
             Block.GRASS.setTopTexture(getTexture(texture, 0x28));
             Block.TALLGRASS.setTexture(getTexture(texture, 0x27));
@@ -269,6 +269,8 @@ public class Chunky extends Canvas {
             Block.CAULDRON.setTexture(getTexture(texture, 0x9A));
             Block.CAULDRON.setTopTexture(getTexture(texture, 0x8A));
             Block.CAULDRON.setBottomTexture(getTexture(texture, 0x9B));
+            Block.LAVA.setTexture(getTexture(texture, 0xED));
+            Block.STATIONARYLAVA.setTexture(getTexture(texture, 0xED));
             Texture.snowSide.setTexture(getTexture(texture, 0x44));
             Texture.bedFootTop.setTexture(getTexture(texture, 0x86));
             Texture.bedHeadTop.setTexture(getTexture(texture, 0x87));
@@ -288,6 +290,10 @@ public class Chunky extends Canvas {
             Texture.wheat6.setTexture(getTexture(texture, 0x5D));
             Texture.wheat7.setTexture(getTexture(texture, 0x5E));
             Texture.wheat8.setTexture(getTexture(texture, 0x5F));
+            Texture.oakSapling.setTexture(getTexture(texture, 0x0F));
+            Texture.jungleTreeSapling.setTexture(getTexture(texture, 0x1E));
+            Texture.pineSapling.setTexture(getTexture(texture, 0x3F));
+            Texture.birchSapling.setTexture(getTexture(texture, 0x4F));
             
         } catch (IOException e) {
             // TODO Auto-generated catch block
