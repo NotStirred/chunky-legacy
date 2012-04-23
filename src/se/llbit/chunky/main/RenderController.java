@@ -255,6 +255,8 @@ public class RenderController extends Thread {
 		try {
 			updateBuffers();
 			giveTickets();
+			
+			refresh = false;
 
 			while (!isInterrupted()) {
 				
@@ -272,8 +274,9 @@ public class RenderController extends Thread {
 
 				if (bufferedMonteCarlo) {
 					updateBuffers();
-					if (shouldRefresh())
+					if (shouldRefresh()) {
 						reset = true;
+					}
 					giveTickets();
 					updateCanvas();
 				} else {
@@ -785,7 +788,7 @@ public class RenderController extends Thread {
 		saveDump(frameName + ".dump");
 	}
 	
-	public synchronized boolean loadView() {
+	public boolean loadView() {
 		
 		JFileChooser fileChooser = new JFileChooser();
 		fileChooser.setFileFilter(new FileFilter() {
@@ -839,6 +842,7 @@ public class RenderController extends Thread {
 				try {
 					loadDump(frameName + ".dump");
 					refresh = false;
+					System.out.println("dump loaded");
 				} catch (IOException e) {
 					System.out.println("Could not load dump");
 				}

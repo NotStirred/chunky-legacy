@@ -131,7 +131,7 @@ public class Chunk3DView extends JDialog {
             }
             @Override
             public void componentResized(ComponentEvent e) {
-                renderController.refresh();
+                //renderController.refresh();
             }
             @Override
             public void componentMoved(ComponentEvent e) {
