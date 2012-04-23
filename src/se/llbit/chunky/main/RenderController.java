@@ -431,6 +431,7 @@ public class RenderController extends Thread {
 
 	private void loadChunks(Collection<ChunkPosition> chunksToLoad) {
 		canvas.setCursor(Cursor.getPredefinedCursor(Cursor.WAIT_CURSOR));
+		System.out.println("Loading chunks...");
 		octree.loadChunks(world, chunksToLoad);
 		canvas.setCursor(Cursor.getDefaultCursor());
 	}
