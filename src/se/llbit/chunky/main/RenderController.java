@@ -832,13 +832,17 @@ public class RenderController extends Thread {
 					octree.setSunYaw(in.readFloat());
 				} catch (IOException e) { }
 				in.close();
-				
-				updateBuffers();
-				updateTransforms();
-				loadDump(frameName + ".dump");
-				loadChunks(chunksToLoad);
+
 				monteCarlo = true;
-				refresh = false;
+				updateTransforms();
+				updateBuffers();
+				try {
+					loadDump(frameName + ".dump");
+					refresh = false;
+				} catch (IOException e) {
+					System.out.println("Could not load dump");
+				}
+				loadChunks(chunksToLoad);
 				return true;
 			} catch (IOException e) {
 				e.printStackTrace();
