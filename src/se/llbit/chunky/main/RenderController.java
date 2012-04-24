@@ -58,7 +58,7 @@ public class RenderController extends Thread {
 	private static final int SEG_X = 6;
 	private static final int SEG_Y = 6;
 	private static final int NUM_JOBS = SEG_X * SEG_Y;
-	private static final int SPP = 1;
+	private static final int SPP = 5;
 	private static final int NUM_THREADS = 4;
 	private static final int FRAME_SAVE_INTERVAL = 50;
 	private Canvas3D canvas;
@@ -270,7 +270,7 @@ public class RenderController extends Thread {
 				}
 				
 				waitOnWorkers();
-				numSamples += 1;
+				numSamples += bufferedMonteCarlo ? SPP : 1;
 
 				if (bufferedMonteCarlo) {
 					updateBuffers();
