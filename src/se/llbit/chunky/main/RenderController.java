@@ -372,6 +372,7 @@ public class RenderController extends Thread {
 			}
 		}
 		out.close();
+		System.out.println("dump saved");
 	}
 	
 	private void loadDump(String fileName) throws IOException {
@@ -403,7 +404,12 @@ public class RenderController extends Thread {
 			}
 		}
 		in.close();
+		giveTickets();
+		for (int jobId = 0; jobId < NUM_JOBS; ++jobId) {
+			finalizeJob(jobId);
+		}
 		updateCanvas();
+		System.out.println("dump loaded");
 	}
 
 	private void loadChunks() {
@@ -789,7 +795,7 @@ public class RenderController extends Thread {
 		saveDump(frameName + ".dump");
 	}
 	
-	public boolean loadView() {
+	public synchronized boolean loadView() {
 		
 		JFileChooser fileChooser = new JFileChooser();
 		fileChooser.setFileFilter(new FileFilter() {
@@ -843,7 +849,6 @@ public class RenderController extends Thread {
 				try {
 					loadDump(frameName + ".dump");
 					refresh = false;
-					System.out.println("dump loaded");
 				} catch (IOException e) {
 					System.out.println("Could not load dump");
 				}
