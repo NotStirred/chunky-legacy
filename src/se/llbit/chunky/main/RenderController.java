@@ -287,7 +287,7 @@ public class RenderController extends Thread {
 					giveTickets();
 				}
 				
-				totalSamples += numSamples * canvasWidth * canvasHeight;
+				totalSamples = numSamples * canvasWidth * canvasHeight;
 				
 				long frameMillis = System.currentTimeMillis() - frameStart;
 				int seconds = (int) ((frameMillis / 1000) % 60);
