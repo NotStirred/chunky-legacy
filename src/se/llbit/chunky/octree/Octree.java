@@ -944,7 +944,7 @@ public class Octree {
 		ray.hit = true;
 	}
 
-	private static BufferedImage sky = ImageLoader.get("sky2.jpg");
+	private static BufferedImage sky = ImageLoader.get("sky2.png");
 
 	private void getSkyPanoramaColor(Ray ray) {
 		double r = ray.d.z * ray.d.z + ray.d.x * ray.d.x;
@@ -982,7 +982,7 @@ public class Octree {
 	private double sunPitch = 0;
 
 	private static final double sun_radius = 0.03;
-	private static final double[] sun_emittance = { 920, 920, 800 };
+	private static final double[] sun_emittance = { 620, 420, 250 };
 	private static final double sun_angle_cos = Math.cos(sun_radius);
 
 	private void getSkyColor4(Ray ray) {
