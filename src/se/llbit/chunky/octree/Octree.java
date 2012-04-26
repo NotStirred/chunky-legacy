@@ -514,13 +514,15 @@ public class Octree {
 						if (BlockType.emitter.contains(
 									ray.getCurrentBlockType())) {
 
-							emittance[0] = ray.color[0];
-							emittance[1] = ray.color[1];
-							emittance[2] = ray.color[2];
-							ray.emittance[0] = ray.color[0] * ray.color[0] * 13;
-							ray.emittance[1] = ray.color[1] * ray.color[1] * 13;
-							ray.emittance[2] = ray.color[2] * ray.color[2] * 13;
-							ray.hit = true;
+							if (addEmitted != 0) {
+								emittance[0] = ray.color[0];
+								emittance[1] = ray.color[1];
+								emittance[2] = ray.color[2];
+								ray.emittance[0] = ray.color[0] * ray.color[0] * 13;
+								ray.emittance[1] = ray.color[1] * ray.color[1] * 13;
+								ray.emittance[2] = ray.color[2] * ray.color[2] * 13;
+								ray.hit = true;
+							}
 							
 						} else {
 							color[0] = ray.color[0];
@@ -585,7 +587,11 @@ public class Octree {
     							ray.color[2] = emittance[2] * addEmitted + directLight[2]
     								+ weight * color[2] * (reflected.color[2] + reflected.emittance[2]);
     							ray.hit = true;
-    						}
+    						} else if (ray.hit) {
+    							ray.color[0] = emittance[0] * addEmitted + directLight[0];
+    							ray.color[1] = emittance[1] * addEmitted + directLight[1];
+    							ray.color[2] = emittance[2] * addEmitted + directLight[2];
+							}
 						} else {
 						    getDiffuseReflectedRay(ray, reflected, random);
 						    
