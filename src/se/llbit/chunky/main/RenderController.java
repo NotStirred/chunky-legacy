@@ -50,6 +50,7 @@ import se.llbit.chunky.meta.VectorPool;
 import se.llbit.chunky.octree.Octree;
 import se.llbit.chunky.world.ChunkPosition;
 import se.llbit.chunky.world.World;
+import se.llbit.resources.ImageLoader;
 
 import static org.jocl.CL.*;
 
@@ -58,9 +59,9 @@ public class RenderController extends Thread {
 	private static final int SEG_X = 6;
 	private static final int SEG_Y = 6;
 	private static final int NUM_JOBS = SEG_X * SEG_Y;
-	private static final int SPP = 5;
+	private static final int SPP = 1;
 	private static final int NUM_THREADS = 4;
-	private static final int FRAME_SAVE_INTERVAL = 50;
+	private static final int FRAME_SAVE_INTERVAL = 10;
 	private Canvas3D canvas;
 	private Thread[] workers = new Thread[NUM_THREADS];
 	private BufferedImage buffer;
@@ -72,6 +73,8 @@ public class RenderController extends Thread {
 	private int[] height = new int[NUM_JOBS];
 	private int[] xoffset = new int[NUM_JOBS];
 	private int[] yoffset = new int[NUM_JOBS];
+	
+	private static BufferedImage watermark = ImageLoader.get("watermark.png");
 	
 	private Octree octree;
 	
@@ -311,8 +314,7 @@ public class RenderController extends Thread {
 							// try to create backup - it's not a biggie if we can't
 							textFile.renameTo(new File(frameName + ".bak.txt"));
 						}
-						System.out.println("Saving frame");
-						ImageIO.write(buffer, "png", new File(frameName + ".png"));
+						saveFrame(frameName + ".png");
 						PrintStream out = new PrintStream(new FileOutputStream(frameName + ".txt"));
 						out.println(String.format("baked for %d hours, %d minutes, %02d seconds",
 								hours, minutes, seconds));
@@ -345,6 +347,16 @@ public class RenderController extends Thread {
 		}
 	}
 	
+	private void saveFrame(String fileName) throws IOException {
+		System.out.println("Saving frame");
+		Graphics g = buffer.getGraphics();
+		g.drawImage(watermark, buffer.getWidth() - watermark.getWidth(),
+				buffer.getHeight() - watermark.getHeight(), null);
+		g.dispose();
+		ImageIO.write(buffer, "png", new File(fileName));
+		System.out.println("Frame saved");
+	}
+
 	private void saveDump(String fileName) throws IOException {
 		System.out.println("saving dump " + fileName);
 		DataOutputStream out = new DataOutputStream(new FileOutputStream(fileName));
