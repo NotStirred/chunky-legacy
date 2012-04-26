@@ -509,10 +509,9 @@ public class Octree {
 
 						double emittance = 0;
 
-						if (BlockType.emitter.contains(ray.getCurrentBlockType())
-								&& addEmitted != 0) {
+						if (BlockType.emitter.contains(ray.getCurrentBlockType())) {
 
-							emittance = 1;
+							emittance = addEmitted;
 							ray.emittance[0] = ray.color[0] * ray.color[0] * 13;
 							ray.emittance[1] = ray.color[1] * ray.color[1] * 13;
 							ray.emittance[2] = ray.color[2] * ray.color[2] * 13;
