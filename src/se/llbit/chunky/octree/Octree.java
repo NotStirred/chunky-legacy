@@ -199,10 +199,10 @@ public class Octree {
 			Vector3d d = ray.d;
 			
 			// add small offset past the intersection to avoid
-            // recursion to the same octree node!
+			// recursion to the same octree node!
 			int x = (int) Math.floor(ray.intersection.x + ray.d.x * Ray.OFFSET);
-	        int y = (int) Math.floor(ray.intersection.y + ray.d.y * Ray.OFFSET);
-	        int z = (int) Math.floor(ray.intersection.z + ray.d.z * Ray.OFFSET);
+			int y = (int) Math.floor(ray.intersection.y + ray.d.y * Ray.OFFSET);
+			int z = (int) Math.floor(ray.intersection.z + ray.d.z * Ray.OFFSET);
 
 			if (Math.abs(x) >= (1<<levels-1)
 					|| Math.abs(y) >= (1<<levels-1)
@@ -236,7 +236,7 @@ public class Octree {
 				} else {
 					double tNear = Double.POSITIVE_INFINITY;
 					double t1;
-                    double t2;
+					double t2;
 					if (d.x != 0) {
 						t1 = (x - ray.intersection.x) / d.x;
 						t2 = ((x+1) - ray.intersection.x) / d.x;
@@ -300,15 +300,15 @@ public class Octree {
 				if (ray.getCurrentBlock() == Block.WATER
 						&& ray.intersectionNormal.y > Ray.EPSILON) {
 					
-			        double bx = ray.intersection.x + 2 * ray.intersection.z;
-			        double bz = 3 * ray.intersection.z;
-			        double scale = .02;
-			        double h = scale * Math.sin(bx);
-			        double dydx = scale * Math.cos(bx);
-			        double dydz = 0;
-			        double yv = 1 - h;
-			        ray.intersectionNormal.set(dydx, yv, dydz);
-			        ray.intersectionNormal.normalize();
+					double bx = ray.intersection.x + 2 * ray.intersection.z;
+					double bz = 3 * ray.intersection.z;
+					double scale = .02;
+					double h = scale * Math.sin(bx);
+					double dydx = scale * Math.cos(bx);
+					double dydz = 0;
+					double yv = 1 - h;
+					ray.intersectionNormal.set(dydx, yv, dydz);
+					ray.intersectionNormal.normalize();
 				}
 				return true;
 			}
@@ -319,7 +319,7 @@ public class Octree {
 
 			double tNear = Double.POSITIVE_INFINITY;
 			double t1;
-            double t2;
+			double t2;
 			if (d.x != 0) {
 				t1 = ((nx<<level) - ray.intersection.x) / d.x;
 				t2 = (((nx+1)<<level) - ray.intersection.x) / d.x;
@@ -480,7 +480,7 @@ public class Octree {
 			double pDiffuse = ray.color[3];
 			
 			float n1 = ray.getPrevBlock().refractionIndex;
-            float n2 = ray.getCurrentBlock().refractionIndex;
+			float n2 = ray.getCurrentBlock().refractionIndex;
 			
 			if (pDiffuse + pSpecular < Ray.EPSILON && n1 == n2)
 					continue;
@@ -502,204 +502,193 @@ public class Octree {
 
 			} else {
 
-                if (random.nextDouble() < pDiffuse) {
+				if (random.nextDouble() < pDiffuse) {
 
 					reflected.set(ray);
 					if (!kill(reflected, random)) {
 
-						double[] color = new double[3];
 						double[] emittance = new double[3];
-						double[] directLight = new double[3];
 
-						if (BlockType.emitter.contains(
-									ray.getCurrentBlockType())) {
+						if (BlockType.emitter.contains(ray.getCurrentBlockType())
+								&& addEmitted != 0) {
 
-							if (addEmitted != 0) {
-								emittance[0] = ray.color[0];
-								emittance[1] = ray.color[1];
-								emittance[2] = ray.color[2];
-								ray.emittance[0] = ray.color[0] * ray.color[0] * 13;
-								ray.emittance[1] = ray.color[1] * ray.color[1] * 13;
-								ray.emittance[2] = ray.color[2] * ray.color[2] * 13;
-								ray.hit = true;
-							}
-							
-						} else {
-							color[0] = ray.color[0];
-							color[1] = ray.color[1];
-							color[2] = ray.color[2];
+							emittance[0] = ray.color[0];
+							emittance[1] = ray.color[1];
+							emittance[2] = ray.color[2];
+							ray.emittance[0] = ray.color[0] * ray.color[0] * 13;
+							ray.emittance[1] = ray.color[1] * ray.color[1] * 13;
+							ray.emittance[2] = ray.color[2] * ray.color[2] * 13;
+							ray.hit = true;
 						}
 
 						if (directLighting) {
-    						double eps1 = random.nextDouble();
-    						double eps2 = random.nextDouble();
-    						double cos_a = 1-eps1 + eps1*sun_angle_cos;
-    						double sin_a = Math.sqrt(1 - sun_angle_cos*sun_angle_cos);
-    						double phi = 2 * Math.PI * eps2;
-    
-    						Vector3d u = vectorPool.get(su);
-    						Vector3d v = vectorPool.get(sv);
-    						Vector3d w = vectorPool.get(sw);
-    
-    						u.scale(Math.cos(phi)*sin_a);
-    						v.scale(Math.sin(phi)*sin_a);
-    						w.scale(cos_a);
-    
-    						reflected.d.add(u, v);
-    						reflected.d.add(w);
-    						reflected.d.normalize();
-    						
-    						if (reflected.d.dot(ray.intersectionNormal) > 0) {
-    						
-    						    reflected.currentMaterial = ray.prevMaterial;
-    	
-    							double attenuation = 1;
-    							while (attenuation > 0) {
-    								reflected.intersection.scaleAdd(Ray.OFFSET,
-        							        reflected.d, reflected.intersection);
-    								if (!intersect(reflected))
-    									break;
-    								if (reflected.currentMaterial != 0)
-    									attenuation *= 1 - reflected.color[3];
-    							}
-    							
-    							if (attenuation > 0) {
-    								double weight = attenuation * 2 * (1-sun_angle_cos)
-    										* reflected.d.dot(ray.intersectionNormal);
-    								directLight[0] = color[0] * weight * sun_emittance[0];
-    								directLight[1] = color[1] * weight * sun_emittance[1];
-    								directLight[2] = color[2] * weight * sun_emittance[2];
-    								ray.hit = true;
-    							}
-    						}
-    
-    						getDiffuseReflectedRay(ray, reflected, random);
-    						
-    						double weight = reflected.d.dot(ray.intersectionNormal);
-    
-    						pathTrace(reflected, pool, vectorPool, random, 0);
-    						if (reflected.hit) {
-    							ray.color[0] = emittance[0] * addEmitted + directLight[0]
-    								+ weight * color[0] * (reflected.color[0] + reflected.emittance[0]);
-    							ray.color[1] = emittance[1] * addEmitted + directLight[1]
-    								+ weight * color[1] * (reflected.color[1] + reflected.emittance[1]);
-    							ray.color[2] = emittance[2] * addEmitted + directLight[2]
-    								+ weight * color[2] * (reflected.color[2] + reflected.emittance[2]);
-    							ray.hit = true;
-    						} else if (ray.hit) {
-    							ray.color[0] = emittance[0] * addEmitted + directLight[0];
-    							ray.color[1] = emittance[1] * addEmitted + directLight[1];
-    							ray.color[2] = emittance[2] * addEmitted + directLight[2];
+							double eps1 = random.nextDouble();
+							double eps2 = random.nextDouble();
+							double cos_a = 1-eps1 + eps1*sun_angle_cos;
+							double sin_a = Math.sqrt(1 - sun_angle_cos*sun_angle_cos);
+							double phi = 2 * Math.PI * eps2;
+	
+							Vector3d u = vectorPool.get(su);
+							Vector3d v = vectorPool.get(sv);
+							Vector3d w = vectorPool.get(sw);
+	
+							u.scale(Math.cos(phi)*sin_a);
+							v.scale(Math.sin(phi)*sin_a);
+							w.scale(cos_a);
+	
+							reflected.d.add(u, v);
+							reflected.d.add(w);
+							reflected.d.normalize();
+
+							double directLight = 0;
+							
+							if (reflected.d.dot(ray.intersectionNormal) > 0) {
+							
+								reflected.currentMaterial = ray.prevMaterial;
+		
+								double attenuation = 1;
+								while (attenuation > 0) {
+									reflected.intersection.scaleAdd(Ray.OFFSET,
+											reflected.d, reflected.intersection);
+									if (!intersect(reflected))
+										break;
+									if (reflected.currentMaterial != 0)
+										attenuation *= 1 - reflected.color[3];
+								}
+								
+								if (attenuation > 0) {
+									directLight = attenuation * 2 * (1-sun_angle_cos)
+											* reflected.d.dot(ray.intersectionNormal);
+									ray.hit = true;
+								}
+							}
+	
+							getDiffuseReflectedRay(ray, reflected, random);
+							
+							double weight = reflected.d.dot(ray.intersectionNormal);
+	
+							pathTrace(reflected, pool, vectorPool, random, 0);
+							ray.hit = ray.hit || reflected.hit;
+							if (ray.hit) {
+								ray.color[0] = emittance[0] * addEmitted + ray.color[0]
+									* (directLight * sun_emittance[0]
+											+ weight * (reflected.color[0] + reflected.emittance[0]));
+								ray.color[1] = emittance[1] * addEmitted + ray.color[1]
+									* (directLight * sun_emittance[1]
+											+ weight * (reflected.color[1] + reflected.emittance[1]));
+								ray.color[2] = emittance[2] * addEmitted + ray.color[2]
+									* (directLight * sun_emittance[2]
+											+ weight * (reflected.color[2] + reflected.emittance[2]));
 							}
 						} else {
-						    getDiffuseReflectedRay(ray, reflected, random);
-						    
-						    double weight = reflected.d.dot(ray.intersectionNormal);
-						    
-                            pathTrace(reflected, pool, vectorPool, random, 0);
-                            if (reflected.hit)
-                                ray.hit = true;
-                            
-                            ray.color[0] = emittance[0]
-                                + weight * color[0] * (reflected.color[0] + reflected.emittance[0]);
-                            ray.color[1] = emittance[1]
-                                + weight * color[1] * (reflected.color[1] + reflected.emittance[1]);
-                            ray.color[2] = emittance[2]
-                                + weight * color[2] * (reflected.color[2] + reflected.emittance[2]);
+							getDiffuseReflectedRay(ray, reflected, random);
+							
+							double weight = reflected.d.dot(ray.intersectionNormal);
+							
+							pathTrace(reflected, pool, vectorPool, random, 0);
+							ray.hit = ray.hit || reflected.hit;
+							if (ray.hit) {
+								ray.color[0] = emittance[0] * addEmitted
+									+ weight * ray.color[0] * (reflected.color[0] + reflected.emittance[0]);
+								ray.color[1] = emittance[1] * addEmitted
+									+ weight * ray.color[1] * (reflected.color[1] + reflected.emittance[1]);
+								ray.color[2] = emittance[2] * addEmitted
+									+ weight * ray.color[2] * (reflected.color[2] + reflected.emittance[2]);
+							}
 						}
 					}
-                } else if (n1 != n2) {
-                	
-                	// refraction
-                    float n1n2 = n1 / n2;
-                    double t1 = - ray.intersectionNormal.dot(ray.d);
-                    double radicand = 1 - n1n2*n1n2 * (1 - t1*t1);
-                    if (radicand < Ray.EPSILON) {
-                        // total internal reflection
-                        getReflectedRay(ray, reflected);
-                        if (!kill(reflected, random)) {
-                            pathTrace(reflected, pool, vectorPool, random, 1);
-                            if (reflected.hit) {
-                                ray.color[0] = reflected.color[0];
-                                ray.color[1] = reflected.color[1];
-                                ray.color[2] = reflected.color[2];
-                                ray.hit = true;
-                            }
-                        }
-                    } else {
-                        refracted.set(ray);
-                        if (!kill(refracted, random)) {
-                            double t2 = Math.sqrt(radicand);
-                            if (t1 > 0) {
-                                refracted.d.x = n1n2*ray.d.x + (n1n2*t1 - t2)*ray.intersectionNormal.x;
-                                refracted.d.y = n1n2*ray.d.y + (n1n2*t1 - t2)*ray.intersectionNormal.y;
-                                refracted.d.z = n1n2*ray.d.z + (n1n2*t1 - t2)*ray.intersectionNormal.z;
-                            } else {
-                                refracted.d.x = n1n2*ray.d.x - (n1n2*t1 - t2)*ray.intersectionNormal.x;
-                                refracted.d.y = n1n2*ray.d.y - (n1n2*t1 - t2)*ray.intersectionNormal.y;
-                                refracted.d.z = n1n2*ray.d.z - (n1n2*t1 - t2)*ray.intersectionNormal.z;
-                            }
-                            
-                            refracted.d.normalize();
-                            
-                            refracted.intersection.scaleAdd(Ray.OFFSET,
-                                    refracted.d, refracted.intersection);
-                            
-                            float a = (n1n2 - 1);
-                            float b = (n1n2 + 1);
-                            float R0 = a*a/(b*b);
-                            double c = 1 + ray.d.dot(ray.intersectionNormal);
-                            double Re = R0 + (1-R0)*c*c*c*c*c;
-                            double Tr = 1-Re;
-                            double P = .25f +.5f*Re;
-                            double RP = Re/P;
-                            double TP = Tr/(1-P);
-                            
-                            ray.color[0] = ray.color[0] * pDiffuse + (1-pDiffuse);
-                            ray.color[1] = ray.color[1] * pDiffuse + (1-pDiffuse);
-                            ray.color[2] = ray.color[2] * pDiffuse + (1-pDiffuse);
-    
-                            if (ray.rayDepth < 3) {
-                                if (random.nextDouble() < P) {
-                                    getReflectedRay(ray, reflected);
-                                    pathTrace(reflected, pool, vectorPool, random, 1);
-                                    if (reflected.hit) {
-                                        ray.color[0] *= reflected.color[0] * RP;
-                                        ray.color[1] *= reflected.color[1] * RP;
-                                        ray.color[2] *= reflected.color[2] * RP;
-                                        ray.hit = true;
-                                    }
-                                } else {
-                                    pathTrace(refracted, pool, vectorPool, random, 1);
-                                    if (refracted.hit) {
-                                        ray.color[0] *= refracted.color[0] * TP;
-                                        ray.color[1] *= refracted.color[1] * TP;
-                                        ray.color[2] *= refracted.color[2] * TP;
-                                        ray.hit = true;
-                                    }
-                                }
-                            } else {
-                                getReflectedRay(ray, reflected);
-                                pathTrace(reflected, pool, vectorPool, random, 1);
-                                pathTrace(refracted, pool, vectorPool, random, 1);
-                                ray.color[0] *= reflected.color[0] * Re + refracted.color[0] * Tr;
-                                ray.color[1] *= reflected.color[1] * RP + refracted.color[1] * Tr;
-                                ray.color[2] *= reflected.color[2] * RP + refracted.color[2] * Tr;
-                                ray.hit = reflected.hit || refracted.hit;
-                            }
-                        }
-                    }
+				} else if (n1 != n2) {
+					
+					// refraction
+					float n1n2 = n1 / n2;
+					double t1 = - ray.intersectionNormal.dot(ray.d);
+					double radicand = 1 - n1n2*n1n2 * (1 - t1*t1);
+					if (radicand < Ray.EPSILON) {
+						// total internal reflection
+						getReflectedRay(ray, reflected);
+						if (!kill(reflected, random)) {
+							pathTrace(reflected, pool, vectorPool, random, 1);
+							if (reflected.hit) {
+								ray.color[0] = reflected.color[0];
+								ray.color[1] = reflected.color[1];
+								ray.color[2] = reflected.color[2];
+								ray.hit = true;
+							}
+						}
+					} else {
+						refracted.set(ray);
+						if (!kill(refracted, random)) {
+							double t2 = Math.sqrt(radicand);
+							if (t1 > 0) {
+								refracted.d.x = n1n2*ray.d.x + (n1n2*t1 - t2)*ray.intersectionNormal.x;
+								refracted.d.y = n1n2*ray.d.y + (n1n2*t1 - t2)*ray.intersectionNormal.y;
+								refracted.d.z = n1n2*ray.d.z + (n1n2*t1 - t2)*ray.intersectionNormal.z;
+							} else {
+								refracted.d.x = n1n2*ray.d.x - (n1n2*t1 - t2)*ray.intersectionNormal.x;
+								refracted.d.y = n1n2*ray.d.y - (n1n2*t1 - t2)*ray.intersectionNormal.y;
+								refracted.d.z = n1n2*ray.d.z - (n1n2*t1 - t2)*ray.intersectionNormal.z;
+							}
+							
+							refracted.d.normalize();
+							
+							refracted.intersection.scaleAdd(Ray.OFFSET,
+									refracted.d, refracted.intersection);
+							
+							float a = (n1n2 - 1);
+							float b = (n1n2 + 1);
+							float R0 = a*a/(b*b);
+							double c = 1 + ray.d.dot(ray.intersectionNormal);
+							double Re = R0 + (1-R0)*c*c*c*c*c;
+							double Tr = 1-Re;
+							double P = .25f +.5f*Re;
+							double RP = Re/P;
+							double TP = Tr/(1-P);
+							
+							ray.color[0] = ray.color[0] * pDiffuse + (1-pDiffuse);
+							ray.color[1] = ray.color[1] * pDiffuse + (1-pDiffuse);
+							ray.color[2] = ray.color[2] * pDiffuse + (1-pDiffuse);
+	
+							if (ray.rayDepth < 3) {
+								if (random.nextDouble() < P) {
+									getReflectedRay(ray, reflected);
+									pathTrace(reflected, pool, vectorPool, random, 1);
+									if (reflected.hit) {
+										ray.color[0] *= reflected.color[0] * RP;
+										ray.color[1] *= reflected.color[1] * RP;
+										ray.color[2] *= reflected.color[2] * RP;
+										ray.hit = true;
+									}
+								} else {
+									pathTrace(refracted, pool, vectorPool, random, 1);
+									if (refracted.hit) {
+										ray.color[0] *= refracted.color[0] * TP;
+										ray.color[1] *= refracted.color[1] * TP;
+										ray.color[2] *= refracted.color[2] * TP;
+										ray.hit = true;
+									}
+								}
+							} else {
+								getReflectedRay(ray, reflected);
+								pathTrace(reflected, pool, vectorPool, random, 1);
+								pathTrace(refracted, pool, vectorPool, random, 1);
+								ray.color[0] *= reflected.color[0] * Re + refracted.color[0] * Tr;
+								ray.color[1] *= reflected.color[1] * RP + refracted.color[1] * Tr;
+								ray.color[2] *= reflected.color[2] * RP + refracted.color[2] * Tr;
+								ray.hit = reflected.hit || refracted.hit;
+							}
+						}
+					}
 
 				} else {
 
-				    transmitted.set(ray);
+					transmitted.set(ray);
 					transmitted.intersection.scaleAdd(Ray.OFFSET, transmitted.d, transmitted.intersection);
 
 					pathTrace(transmitted, pool, vectorPool, random, 1);
 					if (transmitted.hit) {
-					    ray.color[0] = ray.color[0] * pDiffuse + (1-pDiffuse);
-					    ray.color[1] = ray.color[1] * pDiffuse + (1-pDiffuse);
-					    ray.color[2] = ray.color[2] * pDiffuse + (1-pDiffuse);
+						ray.color[0] = ray.color[0] * pDiffuse + (1-pDiffuse);
+						ray.color[1] = ray.color[1] * pDiffuse + (1-pDiffuse);
+						ray.color[2] = ray.color[2] * pDiffuse + (1-pDiffuse);
 						ray.color[0] *= transmitted.color[0];
 						ray.color[1] *= transmitted.color[1];
 						ray.color[2] *= transmitted.color[2];
@@ -717,9 +706,9 @@ public class Octree {
 
 		// sky color
 		if (directLighting)
-		    getSkyPanoramaColor(ray);
+			getSkyPanoramaColor(ray);
 		else
-		    getSkyColor4(ray);
+			getSkyColor4(ray);
 		/*ray.color[0] = ray.color[1] = ray.color[2] = 1.5;
 		ray.hit = true;*/
 	}
@@ -728,7 +717,7 @@ public class Octree {
 		boolean hit = false;
 		double t1;
 		double u;
-        double v;
+		double v;
 		double tNear = Double.POSITIVE_INFINITY;
 
 		int x = (int) Math.floor(ray.intersection.x + ray.d.x * Ray.OFFSET);
@@ -871,11 +860,11 @@ public class Octree {
 	private static BufferedImage back = ImageLoader.get("back"+SKYBOX+".jpg");
 	
 	@SuppressWarnings("unused")
-    private void getSkyboxColor(Ray ray) {
+	private void getSkyboxColor(Ray ray) {
 		int face = 0;
 		double tNear = Double.POSITIVE_INFINITY;
 		double t1;
-        double t2;
+		double t2;
 		if (ray.d.x != 0) {
 			t1 = 1 / ray.d.x;
 			t2 = Math.abs(t1);
@@ -1038,13 +1027,13 @@ public class Octree {
 		double vx, vy, vz;
 		
 		if (Math.abs(n.x) > .1) {
-		    tx = 0;
-		    ty = 1;
-		    tz = 0;
+			tx = 0;
+			ty = 1;
+			tz = 0;
 		} else {
-		    tx = 1;
-            ty = 0;
-            tz = 0;
+			tx = 1;
+			ty = 0;
+			tz = 0;
 		}
 		
 		ux = ty * n.z - tz * n.y;
@@ -1058,8 +1047,8 @@ public class Octree {
 		uz /= r;
 		
 		vx = uy * n.z - uz * n.y;
-        vy = uz * n.x - ux * n.z;
-        vz = ux * n.y - uy * n.x;
+		vy = uz * n.x - ux * n.z;
+		vz = ux * n.y - uy * n.x;
 		
 		d.x = ux * uw + vx * vw + n.x * ww;
 		d.y = uy * uw + vy * vw + n.y * ww;
@@ -1085,95 +1074,95 @@ public class Octree {
 
 	private byte[] blocks = new byte[Chunk.X_MAX * Chunk.Y_MAX * Chunk.Z_MAX];
 	private byte[] biomes = new byte[Chunk.X_MAX * Chunk.Z_MAX];
-    private byte[] data = new byte[(Chunk.X_MAX * Chunk.Y_MAX * Chunk.Z_MAX) / 2];
-    //private Collection<Tuple3i> emitters = new LinkedList<Tuple3i>();
-    public void loadChunks(World world, Collection<ChunkPosition> chunksToLoad) {
-        int emitters = 0;
-        int fence = 0;
-        int chunks = 0;
-        for (ChunkPosition cp : chunksToLoad) {
-            
-            if (loadedChunks.contains(cp))
-                continue;
+	private byte[] data = new byte[(Chunk.X_MAX * Chunk.Y_MAX * Chunk.Z_MAX) / 2];
+	//private Collection<Tuple3i> emitters = new LinkedList<Tuple3i>();
+	public void loadChunks(World world, Collection<ChunkPosition> chunksToLoad) {
+		int emitters = 0;
+		int fence = 0;
+		int chunks = 0;
+		for (ChunkPosition cp : chunksToLoad) {
+			
+			if (loadedChunks.contains(cp))
+				continue;
 
-            loadedChunks.add(cp);
+			loadedChunks.add(cp);
 
-            world.getChunk(cp).getBlockData(world.getDataDirectory(), blocks, data, biomes);
-            chunks += 1;
-            
-            for (int cy = 0; cy < 256; ++cy) {
-                for (int cz = 0; cz < 16; ++cz) {
-                    for (int cx = 0; cx < 16; ++cx) {
-                        int index = Chunk.chunkIndex(cx, cy, cz);
-                        int block = 0xFF & blocks[index];
-                        int dataValue = 0xFF & data[index/2];
-                        int biomeId = 0xFF & biomes[Chunk.chunkXZIndex(cx, cz)];
-                        if (cx % 2 == 1)
-                            dataValue >>= 4;
-                        else
-                            dataValue &= 0xF;
-                        int type = block | (dataValue << 8);
-                        if (block == Block.GRASS.id || block == Block.TALLGRASS.id
-                        		|| block == Block.LEAVES.id)
-                        	type |= biomeId << 24;
-                        if (BlockType.emitter.contains(block))
-                            emitters += 1;
-                        if (BlockType.water.contains(block))
-                            type = Block.WATER.id;
-                        if (block == Block.GRASS.id && cy < 255) {
-                        	// is it snow covered?
-                        	index = Chunk.chunkIndex(cx, cy+1, cz);
-                        	int blockAbove = 0xFF & blocks[index];
-                        	if (blockAbove == Block.SNOW.id) {
-                        		type = type | (1 << 16);// 16th bit is the snow bit
-                        	}
-                        }
-                        if (block == Block.AIR.id)
-                        	type = 0;// air should always have type 0
-                        set(type, cx + cp.x*16, cy, cz + cp.z*16);
-                    }
-                }
-            }
-        }
-        
-        for (ChunkPosition cp : chunksToLoad) {
-            
-            for (int cy = 0; cy < 256; ++cy) {
-                for (int cz = 0; cz < 16; ++cz) {
-                    for (int cx = 0; cx < 16; ++cx) {
-                    	int block = get(cx + cp.x*16, cy, cz + cp.z*16);
-                    	if ((block & 0xFF) == Block.FENCE.id) {
-                    		Block other = Block.values[0xFF & get(cx + cp.x*16, cy, cz + cp.z*16 - 1)];
-                    		if (other == Block.FENCE || other.isSolid()) {
-                    			block |= 1 << 8;
-                    		}
-                    		other = Block.values[0xFF & get(cx + cp.x*16, cy, cz + cp.z*16 + 1)];
-                    		if (other == Block.FENCE || other.isSolid()) {
-                    			block |= 2 << 8;
-                    		}
-                    		other = Block.values[0xFF & get(cx + cp.x*16 + 1, cy, cz + cp.z*16)];
-                    		if (other == Block.FENCE || other.isSolid()) {
-                    			block |= 4 << 8;
-                    		}
-                    		other = Block.values[0xFF & get(cx + cp.x*16 - 1, cy, cz + cp.z*16)];
-                    		if (other == Block.FENCE || other.isSolid()) {
-                    			block |= 8 << 8;
-                    		}
-                    		set(block, cx + cp.x*16, cy, cz + cp.z*16);
-                    		fence++;
-                    	}
-                    }
-                }
-            }
-        }
-        
-        System.out.println(String.format("Loaded %d chunks, %d emitters, %d fence posts",
-        		chunks, emitters, fence));
-    }
+			world.getChunk(cp).getBlockData(world.getDataDirectory(), blocks, data, biomes);
+			chunks += 1;
+			
+			for (int cy = 0; cy < 256; ++cy) {
+				for (int cz = 0; cz < 16; ++cz) {
+					for (int cx = 0; cx < 16; ++cx) {
+						int index = Chunk.chunkIndex(cx, cy, cz);
+						int block = 0xFF & blocks[index];
+						int dataValue = 0xFF & data[index/2];
+						int biomeId = 0xFF & biomes[Chunk.chunkXZIndex(cx, cz)];
+						if (cx % 2 == 1)
+							dataValue >>= 4;
+						else
+							dataValue &= 0xF;
+						int type = block | (dataValue << 8);
+						if (block == Block.GRASS.id || block == Block.TALLGRASS.id
+								|| block == Block.LEAVES.id)
+							type |= biomeId << 24;
+						if (BlockType.emitter.contains(block))
+							emitters += 1;
+						if (BlockType.water.contains(block))
+							type = Block.WATER.id;
+						if (block == Block.GRASS.id && cy < 255) {
+							// is it snow covered?
+							index = Chunk.chunkIndex(cx, cy+1, cz);
+							int blockAbove = 0xFF & blocks[index];
+							if (blockAbove == Block.SNOW.id) {
+								type = type | (1 << 16);// 16th bit is the snow bit
+							}
+						}
+						if (block == Block.AIR.id)
+							type = 0;// air should always have type 0
+						set(type, cx + cp.x*16, cy, cz + cp.z*16);
+					}
+				}
+			}
+		}
+		
+		for (ChunkPosition cp : chunksToLoad) {
+			
+			for (int cy = 0; cy < 256; ++cy) {
+				for (int cz = 0; cz < 16; ++cz) {
+					for (int cx = 0; cx < 16; ++cx) {
+						int block = get(cx + cp.x*16, cy, cz + cp.z*16);
+						if ((block & 0xFF) == Block.FENCE.id) {
+							Block other = Block.values[0xFF & get(cx + cp.x*16, cy, cz + cp.z*16 - 1)];
+							if (other == Block.FENCE || other.isSolid()) {
+								block |= 1 << 8;
+							}
+							other = Block.values[0xFF & get(cx + cp.x*16, cy, cz + cp.z*16 + 1)];
+							if (other == Block.FENCE || other.isSolid()) {
+								block |= 2 << 8;
+							}
+							other = Block.values[0xFF & get(cx + cp.x*16 + 1, cy, cz + cp.z*16)];
+							if (other == Block.FENCE || other.isSolid()) {
+								block |= 4 << 8;
+							}
+							other = Block.values[0xFF & get(cx + cp.x*16 - 1, cy, cz + cp.z*16)];
+							if (other == Block.FENCE || other.isSolid()) {
+								block |= 8 << 8;
+							}
+							set(block, cx + cp.x*16, cy, cz + cp.z*16);
+							fence++;
+						}
+					}
+				}
+			}
+		}
+		
+		System.out.println(String.format("Loaded %d chunks, %d emitters, %d fence posts",
+				chunks, emitters, fence));
+	}
 
-    public Collection<ChunkPosition> loadedChunks() {
-        return loadedChunks;
-    }
+	public Collection<ChunkPosition> loadedChunks() {
+		return loadedChunks;
+	}
 
 	public void setSunYaw(double value) {
 		sunYaw = value;
