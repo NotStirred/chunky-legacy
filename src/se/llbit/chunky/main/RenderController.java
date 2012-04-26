@@ -251,19 +251,13 @@ public class RenderController extends Thread {
 	public void run() {
 		long totalSamples = 0;
 		long frameStart = System.currentTimeMillis();
-		boolean reset = false;
+		int prevNumSamples;
 		try {
 			updateBuffers();
 			giveTickets();
 			
-			refresh = false;
 
 			while (!isInterrupted()) {
-				
-				if (!bufferedMonteCarlo || reset) {
-					numSamples = 0;
-					reset = false;
-				}
 				
 				if (numSamples == 0) {
 					frameStart = System.currentTimeMillis();
@@ -271,23 +265,25 @@ public class RenderController extends Thread {
 				
 				waitOnWorkers();
 				numSamples += bufferedMonteCarlo ? SPP : 1;
+				prevNumSamples = numSamples;
 
 				if (bufferedMonteCarlo) {
 					updateBuffers();
 					if (shouldRefresh()) {
-						reset = true;
+						numSamples = 0;
 					}
 					giveTickets();
 					updateCanvas();
 				} else {
 					
+					numSamples = 0;
 					updateCanvas();
 					waitOnRefreshRequest();
 					updateBuffers();
 					giveTickets();
 				}
 				
-				totalSamples = numSamples
+				totalSamples = prevNumSamples
 					* ((long) (canvasWidth * canvasHeight));
 				
 				long frameMillis = System.currentTimeMillis() - frameStart;
@@ -301,9 +297,9 @@ public class RenderController extends Thread {
 						(int) (totalSamples / (frameMillis / 1000.0))));
 				System.out.println(String.format("%dk total samples",
 						totalSamples / 1000));
-				System.out.println(String.format("%d samples per pixel", numSamples));
+				System.out.println(String.format("%d samples per pixel", prevNumSamples));
 				
-				if (numSamples % FRAME_SAVE_INTERVAL == 0) {
+				if (prevNumSamples % FRAME_SAVE_INTERVAL == 0) {
 					try {
 						File pngFile = new File(frameName  + ".png");
 						if (pngFile.exists()) {
@@ -323,7 +319,7 @@ public class RenderController extends Thread {
 						out.println(String.format("%dk total samples", totalSamples / 1000));
 						out.println(String.format("%d samples per second",
 								(int) (totalSamples / (frameMillis / 1000.f))));
-						out.println(String.format("%d samples per pixel", numSamples));
+						out.println(String.format("%d samples per pixel", prevNumSamples));
 						out.close();
 						File dumpFile = new File(frameName + ".dump");
 						if (dumpFile.exists()) {
@@ -773,6 +769,7 @@ public class RenderController extends Thread {
 	}
 	
 	private void saveView(File targetFile) throws IOException {
+		System.out.println("Saving view " + targetFile.getName());
 		frameName = targetFile.getName();
 		if (frameName.endsWith(".cvf"))
 			frameName = frameName.substring(0, frameName.length()-4);
@@ -793,6 +790,7 @@ public class RenderController extends Thread {
 		out.writeFloat((float) octree.getSunPitch());
 		out.writeFloat((float) octree.getSunYaw());
 		out.close();
+		System.out.println("View saved");
 		saveDump(frameName + ".dump");
 	}
 	

@@ -564,12 +564,11 @@ public class Octree {
     							}
     							
     							if (attenuation > 0) {
-    								double weight = attenuation * 2
-    										* (1-sun_angle_cos) * sun_emittance
+    								double weight = attenuation * 2 * (1-sun_angle_cos)
     										* reflected.d.dot(ray.intersectionNormal);
-    								directLight[0] = color[0] * weight;
-    								directLight[1] = color[1] * weight;
-    								directLight[2] = color[2] * weight;
+    								directLight[0] = color[0] * weight * sun_emittance[0];
+    								directLight[1] = color[1] * weight * sun_emittance[1];
+    								directLight[2] = color[2] * weight * sun_emittance[2];
     								ray.hit = true;
     							}
     						}
@@ -989,13 +988,15 @@ public class Octree {
 	private double sunPitch = 0;
 
 	private static final double sun_radius = 0.03;
-	private static final double sun_emittance = 920;
+	private static final double[] sun_emittance = { 920, 920, 920 };
 	private static final double sun_angle_cos = Math.cos(sun_radius);
 
 	private void getSkyColor4(Ray ray) {
 		double dot = ray.d.x * sw.x + ray.d.y * sw.y + ray.d.z * sw.z;
 		if (dot >= sun_angle_cos) {
-			ray.color[0] = ray.color[1] = ray.color[2] = sun_emittance;
+			ray.color[0] = sun_emittance[0];
+			ray.color[1] = sun_emittance[1];
+			ray.color[2] = sun_emittance[2];
 			ray.hit = true;
 		} else {
 			getSkyPanoramaColor(ray);
