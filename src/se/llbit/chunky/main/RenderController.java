@@ -112,6 +112,7 @@ public class RenderController extends Thread {
 	
 	private Chunk3DView view;
 	private String frameName = "default";
+	private boolean isReady = false;
 	
 	public RenderController(World world, Chunk3DView view,
 			Canvas3D canvas, Collection<ChunkPosition> selectedChunks) {
@@ -259,6 +260,10 @@ public class RenderController extends Thread {
 			updateBuffers();
 			giveTickets();
 			
+			synchronized (this) {
+				isReady = true;
+				notifyAll();
+			}
 
 			while (!isInterrupted()) {
 				
@@ -922,6 +927,15 @@ public class RenderController extends Thread {
 	public synchronized void setSunPitch(double value) {
 		octree.setSunPitch(value);
 		refresh();
+	}
+
+	/**
+	 * Wait until the render controller is ready to start rendering.
+	 * @throws InterruptedException 
+	 */
+	public synchronized void waitReady() throws InterruptedException {
+		while (!isReady)
+			wait();
 	}
 
 }

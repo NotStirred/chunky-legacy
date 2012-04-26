@@ -84,6 +84,12 @@ public class Chunk3DView extends JDialog {
                 chunky.getWorld(), this, canvas, collection);
         renderController.start();
         
+        try {
+			renderController.waitReady();
+		} catch (InterruptedException e1) {
+			e1.printStackTrace();
+		}
+        
         yawSlider.addChangeListener(new ChangeListener() {
 			@Override
 			public void stateChanged(ChangeEvent e) {
@@ -131,7 +137,7 @@ public class Chunk3DView extends JDialog {
             }
             @Override
             public void componentResized(ComponentEvent e) {
-                //renderController.refresh();
+                renderController.refresh();
             }
             @Override
             public void componentMoved(ComponentEvent e) {

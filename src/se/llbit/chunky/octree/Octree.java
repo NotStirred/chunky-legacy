@@ -507,14 +507,12 @@ public class Octree {
 					reflected.set(ray);
 					if (!kill(reflected, random)) {
 
-						double[] emittance = new double[3];
+						double emittance = 0;
 
 						if (BlockType.emitter.contains(ray.getCurrentBlockType())
 								&& addEmitted != 0) {
 
-							emittance[0] = ray.color[0];
-							emittance[1] = ray.color[1];
-							emittance[2] = ray.color[2];
+							emittance = 1;
 							ray.emittance[0] = ray.color[0] * ray.color[0] * 13;
 							ray.emittance[1] = ray.color[1] * ray.color[1] * 13;
 							ray.emittance[2] = ray.color[2] * ray.color[2] * 13;
@@ -525,7 +523,7 @@ public class Octree {
 							double eps1 = random.nextDouble();
 							double eps2 = random.nextDouble();
 							double cos_a = 1-eps1 + eps1*sun_angle_cos;
-							double sin_a = Math.sqrt(1 - sun_angle_cos*sun_angle_cos);
+							double sin_a = Math.sqrt(1 - sun_cos_sq);
 							double phi = 2 * Math.PI * eps2;
 	
 							Vector3d u = vectorPool.get(su);
@@ -557,7 +555,9 @@ public class Octree {
 								}
 								
 								if (attenuation > 0) {
-									directLight = attenuation * 2 * (1-sun_angle_cos)
+									directLight =
+											sun_weight
+											* attenuation
 											* reflected.d.dot(ray.intersectionNormal);
 									ray.hit = true;
 								}
@@ -570,15 +570,15 @@ public class Octree {
 							pathTrace(reflected, pool, vectorPool, random, 0);
 							ray.hit = ray.hit || reflected.hit;
 							if (ray.hit) {
-								ray.color[0] = emittance[0] * addEmitted + ray.color[0]
-									* (directLight * sun_emittance[0]
-											+ weight * (reflected.color[0] + reflected.emittance[0]));
-								ray.color[1] = emittance[1] * addEmitted + ray.color[1]
-									* (directLight * sun_emittance[1]
-											+ weight * (reflected.color[1] + reflected.emittance[1]));
-								ray.color[2] = emittance[2] * addEmitted + ray.color[2]
-									* (directLight * sun_emittance[2]
-											+ weight * (reflected.color[2] + reflected.emittance[2]));
+								ray.color[0] = ray.color[0]
+									* (emittance + directLight * sun_emittance[0]
+										+ weight * (reflected.color[0] + reflected.emittance[0]));
+								ray.color[1] = ray.color[1]
+									* (emittance + directLight * sun_emittance[1]
+										+ weight * (reflected.color[1] + reflected.emittance[1]));
+								ray.color[2] = ray.color[2]
+									* (emittance + directLight * sun_emittance[2]
+										+ weight * (reflected.color[2] + reflected.emittance[2]));
 							}
 						} else {
 							getDiffuseReflectedRay(ray, reflected, random);
@@ -588,12 +588,12 @@ public class Octree {
 							pathTrace(reflected, pool, vectorPool, random, 0);
 							ray.hit = ray.hit || reflected.hit;
 							if (ray.hit) {
-								ray.color[0] = emittance[0] * addEmitted
-									+ weight * ray.color[0] * (reflected.color[0] + reflected.emittance[0]);
-								ray.color[1] = emittance[1] * addEmitted
-									+ weight * ray.color[1] * (reflected.color[1] + reflected.emittance[1]);
-								ray.color[2] = emittance[2] * addEmitted
-									+ weight * ray.color[2] * (reflected.color[2] + reflected.emittance[2]);
+								ray.color[0] = ray.color[0]
+									* (emittance + weight * (reflected.color[0] + reflected.emittance[0]));
+								ray.color[1] = ray.color[1]
+									* (emittance + weight * (reflected.color[1] + reflected.emittance[1]));
+								ray.color[2] = ray.color[2]
+									* (emittance + weight * (reflected.color[2] + reflected.emittance[2]));
 							}
 						}
 					}
@@ -979,6 +979,9 @@ public class Octree {
 	private static final double sun_radius = 0.03;
 	private static final double[] sun_emittance = { 920, 920, 920 };
 	private static final double sun_angle_cos = Math.cos(sun_radius);
+	private static final double sun_angle_sin = Math.sin(sun_radius);
+	private static final double sun_cos_sq = sun_angle_cos * sun_angle_cos;
+	private static final double sun_weight = 1 - Math.sqrt(1 - sun_angle_sin*sun_angle_sin);
 
 	private void getSkyColor4(Ray ray) {
 		double dot = ray.d.x * sw.x + ray.d.y * sw.y + ray.d.z * sw.z;
