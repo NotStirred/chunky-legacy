@@ -23,7 +23,7 @@ import se.llbit.chunky.math.Quad;
 import se.llbit.chunky.math.Ray;
 
 public class TorchModel {
-	private static Quad[] quads = {
+	private static Quad[] faces = {
 		new Quad(new Vector3d(.75, 0, .4375), new Vector3d(.25, 0, .4375),
 				new Vector3d(.75, 1, .4375), new Vector4d(.75, .25, 0, 1)),
 
@@ -35,13 +35,17 @@ public class TorchModel {
 
 		new Quad(new Vector3d(.5625, 0, .75), new Vector3d(.5625, 0, .25),
 				new Vector3d(.5625, 1, .75), new Vector4d(.75, .25, 0, 1)),
-		};
+				
+		// top
+		new Quad(new Vector3d(.4375, .625, .5625), new Vector3d(.5625, .625, .5625),
+				new Vector3d(.4375, .625, .4375), new Vector4d(.4375, .5625, .5, .625)),
+	};
 
 	public static boolean intersect(Ray ray, Block material) {
 		double tNear[] = new double[] { Double.POSITIVE_INFINITY, Double.POSITIVE_INFINITY };
 		double uv[] = new double[2];
 		boolean hit = false;
-		for (Quad quad : quads) {
+		for (Quad quad : faces) {
 			if (quad.intersect(ray, tNear, uv)) {
 				if (tNear[0] < tNear[1]) {
 					int rgb = material.getFrontColor(uv[0], uv[1]);
