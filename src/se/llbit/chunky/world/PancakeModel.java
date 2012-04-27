@@ -32,7 +32,7 @@ public class PancakeModel {
 	private static Quad[] quads = {
 		new DoubleSidedQuad(new Vector3d(1, 0, 0), new Vector3d(0, 0, 0),
 				new Vector3d(1, 0, 1), new Vector4d(1, 0, 0, 1)),
-		};
+	};
 
 	public static boolean intersect(Ray ray, Block material) {
 		double tNear[] = new double[] { Double.POSITIVE_INFINITY, Double.POSITIVE_INFINITY };

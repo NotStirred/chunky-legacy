@@ -76,13 +76,16 @@ public enum Block {
 	POWEREDRAIL		(0x1B, "Powered Rail", "powered-rail", false) {
 		@Override
 		public boolean intersect(Ray ray) {
-			return PancakeModel.intersect(ray, this);
+			return RailModel.intersect(ray,
+					Texture.poweredRails[ray.getBlockMetadata() >>> 3],
+					(ray.getBlockMetadata() & 7) % 6);
 		}
 	},
 	DETECTORRAIL	(0x1C, "Detector Rail", "detector-rail", false) {
 		@Override
 		public boolean intersect(Ray ray) {
-			return PancakeModel.intersect(ray, this);
+			return RailModel.intersect(ray, Texture.detectorRails,
+					ray.getBlockMetadata() % 6);
 		}
 	},
 	STICKYPISTON	(0x1D, "Sticky Piston", "piston", true),
@@ -225,7 +228,8 @@ public enum Block {
 	MINECARTTRACKS	(0x42, "Minecart Tracks", "minecart-track", false) {
 		@Override
 		public boolean intersect(Ray ray) {
-			return PancakeModel.intersect(ray, this);
+			int type = ray.getBlockMetadata() % 10;
+			return RailModel.intersect(ray, Texture.railsType[type], type);
 		}
 	},
 	STONESTAIRS		(0x43, "Stone Stairs", "stone-stairs", "stone", false) {

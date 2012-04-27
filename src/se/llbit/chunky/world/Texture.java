@@ -49,6 +49,17 @@ public class Texture {
 	public static final Texture pineSapling = new Texture();
 	public static final Texture birchSapling = new Texture();
 	public static final Texture jungleTreeSapling = new Texture();
+	public static final Texture rails = new Texture();
+	public static final Texture railsCurved = new Texture();
+	public static final Texture poweredRailsOn = new Texture();
+	public static final Texture poweredRailsOff = new Texture();
+	public static final Texture detectorRails = new Texture();
+	
+	public static final Texture[] poweredRails =
+		{ poweredRailsOff, poweredRailsOn };
+	public static final Texture[] railsType =
+		{ rails, rails, rails, rails, rails, rails,
+		railsCurved, railsCurved, railsCurved, railsCurved };
 	
 	private BufferedImage buffer;
 	
