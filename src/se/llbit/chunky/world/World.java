@@ -74,6 +74,8 @@ public class World {
 	private double playerX;
 	private double playerY;
 	private double playerZ;
+	private double playerYaw;
+	private double playerPitch;
 	private int playerDimension = 0;
 	private int dimension;
 	private WorldScanner worldScanner;
@@ -158,6 +160,8 @@ public class World {
 			request.add(".Data.Player.Pos.0");
 			request.add(".Data.Player.Pos.1");
 			request.add(".Data.Player.Pos.2");
+			request.add(".Data.Player.Rotation.0");
+			request.add(".Data.Player.Rotation.1");
 			request.add(".Data.Player.SpawnX");
             request.add(".Data.Player.SpawnY");
             request.add(".Data.Player.SpawnZ");
@@ -170,6 +174,8 @@ public class World {
 			AnyTag posX = result.get(".Data.Player.Pos.0");
 			AnyTag posY = result.get(".Data.Player.Pos.1");
 			AnyTag posZ = result.get(".Data.Player.Pos.2");
+			AnyTag yaw = result.get(".Data.Player.Rotation.0");
+			AnyTag pitch = result.get(".Data.Player.Rotation.1");
 			AnyTag spawnX = result.get(".Data.Player.SpawnX");
             AnyTag spawnY = result.get(".Data.Player.SpawnY");
             AnyTag spawnZ = result.get(".Data.Player.SpawnZ");
@@ -177,6 +183,8 @@ public class World {
 			playerX = posX.doubleValue();
 			playerY = posY.doubleValue();
 			playerZ = posZ.doubleValue();
+			playerYaw = yaw.floatValue();
+			playerPitch = pitch.floatValue();
 			this.spawnX = spawnX.intValue();
             this.spawnY = spawnY.intValue();
             this.spawnZ = spawnZ.intValue();
@@ -282,10 +290,22 @@ public class World {
 		return playerX;
 	}
 	
+	public synchronized double playerPosY() {
+		return playerY;
+	}
+	
 	public synchronized double playerPosZ() {
 		return playerZ;
 	}
 
+	public synchronized double playerYaw() {
+		return playerYaw;
+	}
+	
+	public synchronized double playerPitch() {
+		return playerPitch;
+	}
+	
 	public synchronized int playerLocY() {
 		if (havePlayerPos())
 			return (int) (playerY - 0.5);

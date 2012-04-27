@@ -121,8 +121,6 @@ public class RenderController extends Thread {
 		this.view = view;
 		this.world = world;
 		
-		updateTransforms();
-		
 		octree = new Octree(13);
 		
 		this.canvas = canvas;
@@ -134,9 +132,19 @@ public class RenderController extends Thread {
 		if (!selectedChunks.isEmpty()) {
 			loadChunks(selectedChunks);
 		} else {
+			if (world.havePlayerPos()) {
+				pitch = (Math.PI / 2) * ( (world.playerPitch() / 90) - 1);
+				yaw = (Math.PI / 2) * ( -(world.playerYaw() / 90) + 1);
+				cameraPos.x = world.playerPosX();
+				cameraPos.y = world.playerPosY();
+				cameraPos.z = world.playerPosZ();
+			}
+			
 			if (!loadView())
 				loadChunks();
 		}
+		
+		updateTransforms();
 		
 		// start worker threads
 		long seed = System.currentTimeMillis();
