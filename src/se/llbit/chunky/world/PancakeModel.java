@@ -19,6 +19,7 @@ package se.llbit.chunky.world;
 import javax.vecmath.Vector3d;
 import javax.vecmath.Vector4d;
 
+import se.llbit.chunky.math.DoubleSidedQuad;
 import se.llbit.chunky.math.Quad;
 import se.llbit.chunky.math.Ray;
 
@@ -29,14 +30,8 @@ import se.llbit.chunky.math.Ray;
  */
 public class PancakeModel {
 	private static Quad[] quads = {
-		// top
-		new Quad(new Vector3d(1, 0, 0), new Vector3d(0, 0, 0),
+		new DoubleSidedQuad(new Vector3d(1, 0, 0), new Vector3d(0, 0, 0),
 				new Vector3d(1, 0, 1), new Vector4d(1, 0, 0, 1)),
-		
-		// bottom
-		new Quad(new Vector3d(0, 0, 0), new Vector3d(1, 0, 0),
-				new Vector3d(0, 0, 1), new Vector4d(0, 1, 0, 1)),
-				
 		};
 
 	public static boolean intersect(Ray ray, Block material) {
@@ -53,8 +48,9 @@ public class PancakeModel {
 	                    ray.color[0] = (0xFF & (rgb >>> 16)) / 255.0;
 	                    ray.color[1] = (0xFF & (rgb >>> 8)) / 255.0;
 	                    ray.color[2] = (0xFF & rgb) / 255.0;
-	                    ray.intersectionNormal.set(quad.n);
 	                    tNear[1] = tNear[0];
+	                    ray.intersectionNormal.set(quad.n);
+	                    ray.intersectionNormal.scale(-Math.signum(ray.d.dot(quad.n)));
 	                    hit = true;
 	                }
 				}
