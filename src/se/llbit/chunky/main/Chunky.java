@@ -258,6 +258,9 @@ public class Chunky extends Canvas {
             Block.SANDSTONE.setTopTexture(getTexture(texture, 0xB0));
             Block.SANDSTONE.setBottomTexture(getTexture(texture, 0xD0));
             Block.LEAVES.setTexture(getTexture(texture, 0x34));
+            Block.MINECARTTRACKS.setTexture(getTexture(texture, 0x80));
+            Block.POWEREDRAIL.setTexture(getTexture(texture, 0xA3));
+            Block.DETECTORRAIL.setTexture(getTexture(texture, 0xC3));
             Texture.oakLeaves.setTexture(getTexture(texture, 0x34));
             Texture.pineLeaves.setTexture(getTexture(texture, 0x84));
             Texture.jungleTreeLeaves.setTexture(getTexture(texture, 0xC4));
