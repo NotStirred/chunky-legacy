@@ -271,6 +271,8 @@ public class Chunky extends Canvas {
             Block.CAULDRON.setBottomTexture(getTexture(texture, 0x9B));
             Block.LAVA.setTexture(getTexture(texture, 0xED));
             Block.STATIONARYLAVA.setTexture(getTexture(texture, 0xED));
+            Block.LAPISLAZULIORE.setTexture(getTexture(texture, 0xA0));
+            Block.LAPISLAZULIBLOCK.setTexture(getTexture(texture, 0x90));
             Texture.snowSide.setTexture(getTexture(texture, 0x44));
             Texture.bedFootTop.setTexture(getTexture(texture, 0x86));
             Texture.bedHeadTop.setTexture(getTexture(texture, 0x87));
