@@ -223,7 +223,13 @@ public enum Block {
 	FURNACEUNLIT	(0x3D, "Furnace", "furnace", true),
 	FURNACELIT		(0x3E, "Burning Furnace", "furnace-lit", true),
 	SIGNPOST		(0x3F, "Sign Post", "sign-post", false),
-	WOODENDOOR		(0x40, "Wooden Door", "wooden-door", false),
+	WOODENDOOR		(0x40, "Wooden Door", "wooden-door", false) {
+		@Override
+		public boolean intersect(Ray ray) {
+			return DoorModel.intersect(ray,
+					Texture.woodenDoor[ray.getBlockMetadata() >>> 3]);
+		}
+	},
 	LADDER			(0x41, "Ladder", "ladder", false),
 	MINECARTTRACKS	(0x42, "Minecart Tracks", "minecart-track", false) {
 		@Override
@@ -246,7 +252,13 @@ public enum Block {
 			return PressurePlateModel.intersect(ray, STONE);
 		}
 	},
-	IRONDOOR		(0x47, "Iron Door", "iron-door", false),
+	IRONDOOR		(0x47, "Iron Door", "iron-door", false) {
+		@Override
+		public boolean intersect(Ray ray) {
+			return DoorModel.intersect(ray,
+					Texture.ironDoor[ray.getBlockMetadata() >>> 3]);
+		}
+	},
 	WOODENPRESSUREPLATE(0x48, "Wooden Pressure Plate", "wooden-pressure-plate", false) {
 		@Override
 		public boolean intersect(Ray ray) {

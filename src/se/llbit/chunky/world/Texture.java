@@ -55,6 +55,11 @@ public class Texture {
 	public static final Texture poweredRailsOff = new Texture();
 	public static final Texture detectorRails = new Texture();
 	
+	public static final Texture[] woodenDoor =
+		{ new Texture(), new Texture() };
+	public static final Texture[] ironDoor =
+		{ new Texture(), new Texture() };
+	
 	public static final Texture[] poweredRails =
 		{ poweredRailsOff, poweredRailsOn };
 	public static final Texture[] railsType =

@@ -27,6 +27,14 @@ public class Quad {
 	    }
 	};
 	
+	static Transform mirrorX = new Transform() {
+		@Override
+		public void transform(Vector3d o) {
+	        o.x = -o.x;
+	        o.z = -o.z;
+	    }
+	};
+	
 	protected Vector3d o = new Vector3d();
     protected Vector3d xv = new Vector3d();
     protected Vector3d yv = new Vector3d();
@@ -140,5 +148,8 @@ public class Quad {
     public Quad getFlipped() {
         return new Quad(this, flipY);
     }
-
+    
+    public Quad getMirrored() {
+        return new Quad(this, mirrorX);
+    }
 }

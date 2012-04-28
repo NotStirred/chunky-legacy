@@ -235,9 +235,11 @@ public class Chunky extends Canvas {
             Block.MYCELIUM.setTexture(getTexture(texture, 0x4E));
             Block.TORCH.setTexture(getTexture(texture, 0x50));
             Block.WOODENDOOR.setTexture(getTexture(texture, 0x51));
-            Block.WOODENDOOR.setBottomTexture(getTexture(texture, 0x61));
+            Texture.woodenDoor[1].setTexture(getTexture(texture, 0x51));
+            Texture.woodenDoor[0].setTexture(getTexture(texture, 0x61));
             Block.IRONDOOR.setTexture(getTexture(texture, 0x52));
-            Block.IRONDOOR.setBottomTexture(getTexture(texture, 0x62));
+            Texture.ironDoor[1].setTexture(getTexture(texture, 0x52));
+            Texture.ironDoor[0].setTexture(getTexture(texture, 0x62));
             Block.LADDER.setTexture(getTexture(texture, 0x53));
             Block.TRAPDOOR.setTexture(getTexture(texture, 0x54));
             Block.IRONBARS.setTexture(getTexture(texture, 0x55));

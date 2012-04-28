@@ -301,7 +301,7 @@ public class Octree {
 						&& ray.intersectionNormal.y > Ray.EPSILON) {
 					
 					double bx = ray.intersection.x + 2 * ray.intersection.z;
-					double bz = 3 * ray.intersection.z;
+					//double bz = 3 * ray.intersection.z;
 					double scale = .02;
 					double h = scale * Math.sin(bx);
 					double dydx = scale * Math.cos(bx);
@@ -447,14 +447,6 @@ public class Octree {
 				ray.color[0] *= (0xFF & (woolColor >> 16)) / 255.0;
 				ray.color[1] *= (0xFF & (woolColor >> 8)) / 255.0;
 				ray.color[2] *= (0xFF & woolColor) / 255.0;
-				break;
-			case WOODENDOOR:
-			case IRONDOOR:
-				int data = ray.getBlockMetadata();
-				if ((data & 8) == 0) {
-					rgb = block.getBottomColor(u, v);
-				}
-				Color.getRGBAComponents(rgb, ray.color);
 				break;
 			default:
 				Color.getRGBAComponents(rgb, ray.color);
@@ -1097,28 +1089,65 @@ public class Octree {
 					for (int cx = 0; cx < 16; ++cx) {
 						int index = Chunk.chunkIndex(cx, cy, cz);
 						int block = 0xFF & blocks[index];
-						int dataValue = 0xFF & data[index/2];
-						int biomeId = 0xFF & biomes[Chunk.chunkXZIndex(cx, cz)];
-						if (cx % 2 == 1)
-							dataValue >>= 4;
-						else
-							dataValue &= 0xF;
-						int type = block | (dataValue << 8);
-						if (block == Block.GRASS.id || block == Block.TALLGRASS.id
-								|| block == Block.LEAVES.id)
+						int metadata = 0xFF & data[index/2];
+						metadata >>= (cx % 2) * 4;
+						metadata &= 0xF;
+						
+						if (BlockType.water.contains(block))
+							block = Block.WATER.id;
+						
+						int type = block;
+						// store metadata
+						switch (Block.values[block]) {
+						case GRASS:
+							if (cy < 255) {
+								// is it snow covered?
+								index = Chunk.chunkIndex(cx, cy+1, cz);
+								int blockAbove = 0xFF & blocks[index];
+								if (blockAbove == Block.SNOW.id) {
+									type = type | (1 << 8);// 9th bit is the snow bit
+								}
+							}
+							// fallthrough!
+						case TALLGRASS:
+						case LEAVES:
+							// save biome ID
+							int biomeId = 0xFF & biomes[Chunk.chunkXZIndex(cx, cz)];
 							type |= biomeId << 24;
+							break;
+							
+						case WOODENDOOR:
+						case IRONDOOR:
+							if ((metadata & 8) != 0) {
+								// top
+								int bottom = 0;
+								if (cy > 0) {
+									bottom = 0xFF & data[Chunk.chunkIndex(cx, cy-1, cz)/2];
+									bottom >>= (cx % 2) * 4;
+									bottom &= 7;// clear top-flag
+								}
+								// store bottom door info in biomeId field
+								type |= metadata << 8;
+								type |= bottom << 24;
+							} else {
+								// bottom
+								int top = 0;
+								if (cy < 255) {
+									top = 0xFF & data[Chunk.chunkIndex(cx, cy+1, cz)/2];
+									top >>= (cx % 2) * 4;
+									top &= 7;// clear top-flag
+								}
+								// store bottom door info in biomeId field
+								type |= top << 8;
+								type |= metadata << 24;
+							}
+							break;
+							
+						default:
+							 type |= metadata << 8;
+						}
 						if (BlockType.emitter.contains(block))
 							emitters += 1;
-						if (BlockType.water.contains(block))
-							type = Block.WATER.id;
-						if (block == Block.GRASS.id && cy < 255) {
-							// is it snow covered?
-							index = Chunk.chunkIndex(cx, cy+1, cz);
-							int blockAbove = 0xFF & blocks[index];
-							if (blockAbove == Block.SNOW.id) {
-								type = type | (1 << 16);// 16th bit is the snow bit
-							}
-						}
 						if (block == Block.AIR.id)
 							type = 0;// air should always have type 0
 						set(type, cx + cp.x*16, cy, cz + cp.z*16);
@@ -1132,26 +1161,30 @@ public class Octree {
 			for (int cy = 0; cy < 256; ++cy) {
 				for (int cz = 0; cz < 16; ++cz) {
 					for (int cx = 0; cx < 16; ++cx) {
-						int block = get(cx + cp.x*16, cy, cz + cp.z*16);
-						if ((block & 0xFF) == Block.FENCE.id) {
-							Block other = Block.values[0xFF & get(cx + cp.x*16, cy, cz + cp.z*16 - 1)];
+						int type = get(cx + cp.x*16, cy, cz + cp.z*16);
+						Block block = Block.values[type & 0xFF];
+						Block other;
+						switch (block) {
+						case FENCE:
+							other = Block.values[0xFF & get(cx + cp.x*16, cy, cz + cp.z*16 - 1)];
 							if (other == Block.FENCE || other.isSolid()) {
-								block |= 1 << 8;
+								type |= 1 << 8;
 							}
 							other = Block.values[0xFF & get(cx + cp.x*16, cy, cz + cp.z*16 + 1)];
 							if (other == Block.FENCE || other.isSolid()) {
-								block |= 2 << 8;
+								type |= 2 << 8;
 							}
 							other = Block.values[0xFF & get(cx + cp.x*16 + 1, cy, cz + cp.z*16)];
 							if (other == Block.FENCE || other.isSolid()) {
-								block |= 4 << 8;
+								type |= 4 << 8;
 							}
 							other = Block.values[0xFF & get(cx + cp.x*16 - 1, cy, cz + cp.z*16)];
 							if (other == Block.FENCE || other.isSolid()) {
-								block |= 8 << 8;
+								type |= 8 << 8;
 							}
-							set(block, cx + cp.x*16, cy, cz + cp.z*16);
+							set(type, cx + cp.x*16, cy, cz + cp.z*16);
 							fence++;
+							break;
 						}
 					}
 				}
