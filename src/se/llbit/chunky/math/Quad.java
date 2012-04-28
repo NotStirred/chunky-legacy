@@ -1,5 +1,6 @@
 package se.llbit.chunky.math;
 
+import javax.vecmath.Matrix3d;
 import javax.vecmath.Vector3d;
 import javax.vecmath.Vector4d;
 
@@ -35,6 +36,27 @@ public class Quad {
     protected double d, xvl, yvl;
     
     public Quad(Quad other, Transform t) {
+        o.set(other.o);
+        o.x -= .5;
+        o.y -= .5;
+        o.z -= .5;
+        t.transform(o);
+        o.x += .5;
+        o.y += .5;
+        o.z += .5;
+        xv.set(other.xv);
+        yv.set(other.yv);
+        n.set(other.n);
+        t.transform(xv);
+        t.transform(yv);
+        t.transform(n);
+        xvl = other.xvl;
+        yvl = other.yvl;
+        d = - n.dot(o);
+        uv0.set(other.uv0);
+    }
+    
+    public Quad(Quad other, Matrix3d t) {
         o.set(other.o);
         o.x -= .5;
         o.y -= .5;
@@ -101,6 +123,18 @@ public class Quad {
 
     public Quad getYRotated() {
         return new Quad(this, rotateY);
+    }
+    
+    public Quad getXRotated(double angle) {
+    	Matrix3d transform = new Matrix3d();
+    	transform.rotX(angle);
+        return new Quad(this, transform);
+    }
+    
+    public Quad getZRotated(double angle) {
+    	Matrix3d transform = new Matrix3d();
+    	transform.rotZ(angle);
+        return new Quad(this, transform);
     }
     
     public Quad getFlipped() {
