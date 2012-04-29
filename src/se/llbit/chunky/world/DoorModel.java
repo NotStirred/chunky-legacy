@@ -23,58 +23,83 @@ import se.llbit.chunky.math.Quad;
 import se.llbit.chunky.math.Ray;
 
 public class DoorModel {
-	protected static Quad[] faces = {
-		// front
-		new Quad(new Vector3d(1, 0, 0), new Vector3d(0, 0, 0),
-				new Vector3d(1, 1, 0), new Vector4d(0, 1, 0, 1)),
-
-		// back
-		new Quad(new Vector3d(0, 0, .1875), new Vector3d(1, 0, .1875),
-				new Vector3d(0, 1, .1875), new Vector4d(1, 0, 0, 1)),
+	protected static Quad[][] faces = {
+		{
+			// front
+			new Quad(new Vector3d(1, 0, 0), new Vector3d(0, 0, 0),
+					new Vector3d(1, 1, 0), new Vector4d(0, 1, 0, 1)),
+	
+			// back
+			new Quad(new Vector3d(0, 0, .1875), new Vector3d(1, 0, .1875),
+					new Vector3d(0, 1, .1875), new Vector4d(1, 0, 0, 1)),
+			
+			// right
+			new Quad(new Vector3d(0, 0, 0), new Vector3d(0, 0, .1875),
+					new Vector3d(0, 1, 0), new Vector4d(0, .1875, 0, 1)),
+	
+			// left
+			new Quad(new Vector3d(1, 0, .1875), new Vector3d(1, 0, 0),
+					new Vector3d(1, 1, .1875), new Vector4d(0, .1875, 0, 1)),
+	
+			// top
+			new Quad(new Vector3d(0, 1, 0), new Vector3d(0, 1, .1875),
+					new Vector3d(1, 1, 0), new Vector4d(0, .1875, 0, 1)),
+			
+			// bottom
+			new Quad(new Vector3d(0, 0, 0), new Vector3d(1, 0, 0),
+					new Vector3d(0, 0, .1875), new Vector4d(0, 1, 0, .1875)),
+		},
 		
-		// right
-		new Quad(new Vector3d(0, 0, 0), new Vector3d(0, 0, .1875),
-				new Vector3d(0, 1, 0), new Vector4d(.8125, 1, 0, 1)),
-
-		// left
-		new Quad(new Vector3d(1, 0, .1875), new Vector3d(1, 0, 0),
-				new Vector3d(1, 1, .1875), new Vector4d(.8125, 1, 0, 1)),
-
-		// top
-		new Quad(new Vector3d(0, 1, 0), new Vector3d(0, 1, .1875),
-				new Vector3d(1, 1, 0), new Vector4d(0, .1875, 0, 1)),
-		
-		// bottom
-		new Quad(new Vector3d(0, 0, 0), new Vector3d(1, 0, 0),
-				new Vector3d(0, 0, .1875), new Vector4d(0, 1, 0, .1875)),
+		{
+			// front
+			new Quad(new Vector3d(1, 0, 0), new Vector3d(0, 0, 0),
+					new Vector3d(1, 1, 0), new Vector4d(1, 0, 0, 1)),
+	
+			// back
+			new Quad(new Vector3d(0, 0, .1875), new Vector3d(1, 0, .1875),
+					new Vector3d(0, 1, .1875), new Vector4d(0, 1, 0, 1)),
+			
+			// right
+			new Quad(new Vector3d(0, 0, 0), new Vector3d(0, 0, .1875),
+					new Vector3d(0, 1, 0), new Vector4d(0, .1875, 0, 1)),
+	
+			// left
+			new Quad(new Vector3d(1, 0, .1875), new Vector3d(1, 0, 0),
+					new Vector3d(1, 1, .1875), new Vector4d(0, .1875, 0, 1)),
+	
+			// top
+			new Quad(new Vector3d(0, 1, 0), new Vector3d(0, 1, .1875),
+					new Vector3d(1, 1, 0), new Vector4d(0, .1875, 0, 1)),
+			
+			// bottom
+			new Quad(new Vector3d(0, 0, 0), new Vector3d(1, 0, 0),
+					new Vector3d(0, 0, .1875), new Vector4d(0, 1, 0, .1875)),
+		},
 	};
 	
 	private static Quad[][][] rot = new Quad[2][4][];
 	
 	static {
-		rot[0][1] = faces;
-		rot[1][1] = new Quad[faces.length];
-		for (int i = 0; i < faces.length; ++i) {
-			rot[1][1][i] = rot[0][1][i].getMirrored();
-		}
+		rot[0][1] = faces[0];
+		rot[1][1] = faces[1];
 		
 		for (int mirror = 0; mirror < 2; ++mirror) {
-			rot[mirror][2] = new Quad[faces.length];
-			for (int i = 0; i < faces.length; ++i) {
+			rot[mirror][2] = new Quad[faces[0].length];
+			for (int i = 0; i < faces[0].length; ++i) {
 				rot[mirror][2][i] = rot[mirror][1][i].getYRotated();
 			}
 		}
 		
 		for (int mirror = 0; mirror < 2; ++mirror) {
-			rot[mirror][3] = new Quad[faces.length];
-			for (int i = 0; i < faces.length; ++i) {
+			rot[mirror][3] = new Quad[faces[0].length];
+			for (int i = 0; i < faces[0].length; ++i) {
 				rot[mirror][3][i] = rot[mirror][2][i].getYRotated();
 			}
 		}
 		
 		for (int mirror = 0; mirror < 2; ++mirror) {
-			rot[mirror][0] = new Quad[faces.length];
-			for (int i = 0; i < faces.length; ++i) {
+			rot[mirror][0] = new Quad[faces[0].length];
+			for (int i = 0; i < faces[0].length; ++i) {
 				rot[mirror][0][i] = rot[mirror][3][i].getYRotated();
 			}
 		}
@@ -87,10 +112,10 @@ public class DoorModel {
 		int bottom = ray.getBiomeId();
 		int rotation = ((bottom & 3) + (bottom >> 2)) % 4;
 		int mirror = ((ray.getBlockMetadata() & 1) + ((bottom >> 2) & 1)) % 2;
-		for (Quad quad : rot[0][rotation]) {
+		for (Quad quad : rot[mirror][rotation]) {
 			if (quad.intersect(ray, tNear, uv)) {
 				if (tNear[0] < tNear[1]) {
-					int rgb = mirror == 1 ? texture.getColor(1 - uv[0], uv[1]) : texture.getColor(uv[0], uv[1]);
+					int rgb = texture.getColor(uv[0], uv[1]);
 					int alpha = rgb >>> 24;
 	                if (alpha != 0) {
 	                    ray.color[3] = alpha / 255.0;
