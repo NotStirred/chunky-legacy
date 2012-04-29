@@ -437,10 +437,11 @@ public class Layer {
 					
 					switch (block) {
 					
+					case LEAVES:
 					case GRASS:
 	                    int biomeId = 0xFF & biomes[Chunk.chunkXZIndex(x, z)];
 	                    if (biomeId < Biomes.grassColor.length) {
-	                        Color.getRGBAComponents(Biomes.grassColor[biomeId], blockColor);
+	                        Color.getRGBComponents(Biomes.grassColor[biomeId], blockColor);
 	                    } else if (biomeId == 0xFF) {
 	                        Biomes.unknown.getColorComponents(blockColor);
 	                    }

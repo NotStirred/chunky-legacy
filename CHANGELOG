@@ -1,0 +1,5 @@
+0.9.6
+  * Partial support for texture packs
+  * Fixed selection color bug making the selections opaque
+  * Fixed selection off-by one error that showed some unselected chunks
+    as being selected
