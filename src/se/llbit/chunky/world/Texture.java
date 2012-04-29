@@ -20,6 +20,7 @@ import java.awt.image.BufferedImage;
 
 import se.llbit.chunky.math.Ray;
 import se.llbit.resources.ImageLoader;
+import se.llbit.util.ImageTools;
 
 public class Texture {
 	
@@ -54,6 +55,22 @@ public class Texture {
 	public static final Texture poweredRailsOn = new Texture();
 	public static final Texture poweredRailsOff = new Texture();
 	public static final Texture detectorRails = new Texture();
+	public static final Texture whiteWool = new Texture();
+	public static final Texture orangeWool = new Texture();
+	public static final Texture magentaWool = new Texture();
+	public static final Texture lightBlueWool = new Texture();
+	public static final Texture yellowWool = new Texture();
+	public static final Texture limeWool = new Texture();
+	public static final Texture pinkWool = new Texture();
+	public static final Texture grayWool = new Texture();
+	public static final Texture lightGrayWool = new Texture();
+	public static final Texture cyanWool = new Texture();
+	public static final Texture purpleWool = new Texture();
+	public static final Texture blueWool = new Texture();
+	public static final Texture brownWool = new Texture();
+	public static final Texture greenWool = new Texture();
+	public static final Texture redWool = new Texture();
+	public static final Texture blackWool = new Texture();
 	
 	public static final Texture[] woodenDoor =
 		{ new Texture(), new Texture() };
@@ -62,22 +79,31 @@ public class Texture {
 	
 	public static final Texture[] poweredRails =
 		{ poweredRailsOff, poweredRailsOn };
+	
 	public static final Texture[] railsType =
 		{ rails, rails, rails, rails, rails, rails,
 		railsCurved, railsCurved, railsCurved, railsCurved };
 	
+	public static Texture[] wool =
+		{ whiteWool, orangeWool, magentaWool, lightBlueWool,
+		yellowWool, limeWool, pinkWool, grayWool, lightGrayWool,
+		cyanWool, purpleWool, blueWool, brownWool, greenWool,
+		redWool, blackWool };
+	
 	private BufferedImage buffer;
+	private int avgColor;
 	
 	public Texture() {
-		buffer = ImageLoader.get("missing-image");
+		this(ImageLoader.get("missing-image"));
 	}
 	
 	public Texture(BufferedImage img) {
-		buffer = img;
+		setTexture(img);
 	}
 	
 	public void setTexture(BufferedImage newImg) {
 		buffer = newImg;
+		avgColor = ImageTools.calcAvgColor(buffer);
 	}
 
 	public int getColor(double u, double v) {
@@ -86,4 +112,10 @@ public class Texture {
 				(int) ((1-v) * buffer.getHeight() - Ray.EPSILON));
 	}
 	
+	/**
+	 * @return The average color of this texture
+	 */
+	public int getColor() {
+		return avgColor;
+	}
 }

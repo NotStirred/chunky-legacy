@@ -33,7 +33,7 @@ import se.llbit.chunky.world.Block;
 import se.llbit.chunky.world.BlockType;
 import se.llbit.chunky.world.Chunk;
 import se.llbit.chunky.world.ChunkPosition;
-import se.llbit.chunky.world.Wool;
+import se.llbit.chunky.world.Texture;
 import se.llbit.chunky.world.World;
 import se.llbit.resources.ImageLoader;
 
@@ -443,10 +443,9 @@ public class Octree {
 		switch (block) {
 			case WOOL:
 				Color.getRGBAComponents(rgb, ray.color);
-				int woolColor = Wool.woolColor[ray.getBlockMetadata()];
-				ray.color[0] *= (0xFF & (woolColor >> 16)) / 255.0;
-				ray.color[1] *= (0xFF & (woolColor >> 8)) / 255.0;
-				ray.color[2] *= (0xFF & woolColor) / 255.0;
+				int woolColor = Texture.wool[ray.getBlockMetadata()].getColor(u, v);
+				Color.getRGBComponents(woolColor, ray.color);
+				ray.color[3] = 1;
 				break;
 			default:
 				Color.getRGBAComponents(rgb, ray.color);

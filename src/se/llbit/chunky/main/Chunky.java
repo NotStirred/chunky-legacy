@@ -140,7 +140,7 @@ public class Chunky extends Canvas {
 		for (int i = 0; i < args.length; ++i) {
 		    if (args[i].equals("-texture") && args.length > i+1) {
 		        i += 1;
-		        loadTexturePack(args[i]);
+		        loadTexturePack(new File(args[i]));
 		    } else if (!selectedWorld) {
 		        File worldDir = new File(args[i]);
 	            if (worldDir.exists() && worldDir.isDirectory()) {
@@ -154,9 +154,9 @@ public class Chunky extends Canvas {
 		    new WorldSelector(this);
 	}
 	
-	private void loadTexturePack(String textureFileName) {
+	public void loadTexturePack(File textureFile) {
 	    try {
-            BufferedImage texture = ImageIO.read(new File(textureFileName));
+            BufferedImage texture = ImageIO.read(textureFile);
             
             Block.STONE.setTexture(getTexture(texture, 0x01));
             Block.DIRT.setTexture(getTexture(texture, 0x02));
@@ -306,6 +306,22 @@ public class Chunky extends Canvas {
             Texture.jungleTreeSapling.setTexture(getTexture(texture, 0x1E));
             Texture.pineSapling.setTexture(getTexture(texture, 0x3F));
             Texture.birchSapling.setTexture(getTexture(texture, 0x4F));
+            Texture.whiteWool.setTexture(getTexture(texture, 0x40));
+            Texture.blackWool.setTexture(getTexture(texture, 0x71));
+            Texture.grayWool.setTexture(getTexture(texture, 0x72));
+            Texture.redWool.setTexture(getTexture(texture, 0x81));
+            Texture.pinkWool.setTexture(getTexture(texture, 0x82));
+            Texture.greenWool.setTexture(getTexture(texture, 0x91));
+            Texture.limeWool.setTexture(getTexture(texture, 0x92));
+            Texture.brownWool.setTexture(getTexture(texture, 0xA1));
+            Texture.yellowWool.setTexture(getTexture(texture, 0xA2));
+            Texture.blueWool.setTexture(getTexture(texture, 0xB1));
+            Texture.lightBlueWool.setTexture(getTexture(texture, 0xB2));
+            Texture.purpleWool.setTexture(getTexture(texture, 0xC1));
+            Texture.magentaWool.setTexture(getTexture(texture, 0xC2));
+            Texture.cyanWool.setTexture(getTexture(texture, 0xD1));
+            Texture.orangeWool.setTexture(getTexture(texture, 0xD2));
+            Texture.lightGrayWool.setTexture(getTexture(texture, 0xE1));
             
         } catch (IOException e) {
             // TODO Auto-generated catch block

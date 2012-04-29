@@ -451,12 +451,10 @@ public class Layer {
 	                    
 					case WOOL:
 	                    int woolType = 0xFF & blockData[Chunk.chunkIndex(x, y, z)/2];
-	                    if (x % 2 == 1)
-	                        woolType >>= 4;
-	                    else
-	                        woolType &= 0xF;
+                        woolType >>= (x % 2) * 4;
+                        woolType &= 0xF;
 	                    
-	                    Color.getRGBAComponents(Wool.woolColor[woolType], blockColor);
+	                    Color.getRGBComponents(Texture.wool[woolType].getColor(), blockColor);
 	                    blockColor[3] = 1.f;// wool colors don't include alpha
 	                    
 	                    y -= 1;

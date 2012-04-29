@@ -98,6 +98,7 @@ public class Controls extends JPanel {
 		tabbedPane.addTab("View", buildViewPanel());
 		tabbedPane.addTab("Edit", buildEditPanel());
 		tabbedPane.addTab("Highlight", buildHighlightPanel());
+		tabbedPane.addTab("Options", buildOptionsPanel());
 		
 		JButton loaderingBtn = new JButton();
 		loaderingBtn.setText(Messages.getString("Controls.SelectWorld_lbl")); //$NON-NLS-1$
@@ -236,6 +237,57 @@ public class Controls extends JPanel {
 		);
 		
 		return highlightPanel;
+	}
+	
+	private JComponent buildOptionsPanel() {
+		
+		JComponent optionsPanel = new JPanel();
+		
+		JButton loadTexturePackBtn = new JButton();
+		loadTexturePackBtn.setText("Load Texture Pack");
+		loadTexturePackBtn.addActionListener(new ActionListener() {
+			@Override
+			public void actionPerformed(ActionEvent e) {
+				JFileChooser fileChooser = new JFileChooser();
+				fileChooser.setFileFilter(new FileFilter() {
+					@Override
+					public String getDescription() {
+						return "PNG files";
+					}
+					@Override
+					public boolean accept(File file) {
+						return file.isDirectory() || file.getName().endsWith(".png");
+					}
+				});
+				fileChooser.setDialogTitle("Load Texture Pack");
+				fileChooser.setCurrentDirectory(new File(System.getProperty("user.dir")));
+				fileChooser.setFileSelectionMode(JFileChooser.FILES_ONLY);
+				int result = fileChooser.showOpenDialog(null);
+				if (result == JFileChooser.APPROVE_OPTION) {
+					chunky.loadTexturePack(fileChooser.getSelectedFile());
+				}
+			}
+		});
+		
+		GroupLayout layout = new GroupLayout(optionsPanel);
+		optionsPanel.setLayout(layout);
+		layout.setHorizontalGroup(
+				layout.createParallelGroup(GroupLayout.Alignment.LEADING)
+				.addGroup(layout.createSequentialGroup()
+					.addContainerGap()
+					.addGroup(layout.createParallelGroup(GroupLayout.Alignment.LEADING)
+						.addComponent(loadTexturePackBtn, GroupLayout.DEFAULT_SIZE, 237, Short.MAX_VALUE))
+					.addContainerGap())
+			);
+		layout.setVerticalGroup(
+			layout.createParallelGroup(GroupLayout.Alignment.LEADING)
+			.addGroup(layout.createSequentialGroup()
+				.addContainerGap()
+				.addComponent(loadTexturePackBtn, GroupLayout.PREFERRED_SIZE, GroupLayout.PREFERRED_SIZE, GroupLayout.PREFERRED_SIZE)
+				.addContainerGap(10, 10))
+		);
+		
+		return optionsPanel;
 	}
 
 	/**
