@@ -23,8 +23,101 @@ import se.llbit.resources.ImageLoader;
 import se.llbit.util.ImageTools;
 
 public class Texture {
-	
+
+	public static final Texture air = new Texture("air");
+	public static final Texture stone = new Texture("stone");
+	public static final Texture dirt = new Texture("dirt");
+	public static final Texture grassTop = new Texture("grass");
+	public static final Texture grassSide = new Texture("grass");
+	public static final Texture water = new Texture("water");
+	public static final Texture cauldronSide = new Texture();
+	public static final Texture cauldronInside = new Texture();
+	public static final Texture cauldronTop = new Texture();
+	public static final Texture cauldronBottom = new Texture();
+	public static final Texture woodenPlanks = new Texture("wooden-planks.png");
+	public static final Texture slabTop = new Texture();
+	public static final Texture slabSide = new Texture();
+	public static final Texture brick = new Texture();
+	public static final Texture tntTop = new Texture();
+	public static final Texture tntSide = new Texture();
+	public static final Texture tntBottom = new Texture();
+	public static final Texture cobweb = new Texture();
+	public static final Texture redRose = new Texture();
+	public static final Texture yellowFlower = new Texture();
+	public static final Texture portal = new Texture();
+	public static final Texture cobblestone = new Texture("cobblestone.png");
+	public static final Texture bedrock = new Texture();
+	public static final Texture sand = new Texture();
+	public static final Texture gravel = new Texture();
+	public static final Texture woodTop = new Texture();
+	public static final Texture woodSide = new Texture();
+	public static final Texture ironBlock = new Texture();
+	public static final Texture goldBlock = new Texture();
+	public static final Texture diamondBlock = new Texture();
+	public static final Texture chestTop = new Texture();
+	public static final Texture chestSide = new Texture();
+	public static final Texture chestFront = new Texture();
+	public static final Texture redMushroom = new Texture();
+	public static final Texture brownMushroom = new Texture();
+	public static final Texture goldOre = new Texture();
+	public static final Texture ironOre = new Texture();
+	public static final Texture coalOre = new Texture();
+	public static final Texture bookshelf = new Texture();
+	public static final Texture mossStone = new Texture();
+	public static final Texture obsidian = new Texture();
+	public static final Texture workbenchTop = new Texture();
+	public static final Texture workbenchSide = new Texture();
+	public static final Texture workbenchFront = new Texture();
+	public static final Texture furnaceTop = new Texture();
+	public static final Texture furnaceSide = new Texture();
+	public static final Texture furnaceUnlitFront = new Texture();
+	public static final Texture furnaceLitFront = new Texture();
+	public static final Texture dispenserFront = new Texture();
+	public static final Texture sponge = new Texture();
+	public static final Texture glass = new Texture("glass");
+	public static final Texture glassPaneSide = new Texture();
+	public static final Texture diamondOre = new Texture();
+	public static final Texture redstoneOre = new Texture();
+	public static final Texture stoneBrick = new Texture();
+	public static final Texture mossyStoneBrick = new Texture();
+	public static final Texture crackedStoneBrick = new Texture();
+	public static final Texture circleStoneBrick = new Texture();
+	public static final Texture monsterSpawner = new Texture("spawner");
+	public static final Texture snowBlock = new Texture();
 	public static final Texture snowSide = new Texture();
+	public static final Texture ice = new Texture();
+	public static final Texture cactusTop = new Texture();
+	public static final Texture cactusSide = new Texture();
+	public static final Texture cactusBottom = new Texture();
+	public static final Texture clay = new Texture();
+	public static final Texture sugarCane = new Texture();
+	public static final Texture jukeboxSide = new Texture();
+	public static final Texture jukeboxTop = new Texture();
+	public static final Texture torch = new Texture();
+	public static final Texture woodenDoorTop = new Texture();
+	public static final Texture woodenDoorBottom = new Texture();
+	public static final Texture ironDoorTop = new Texture();
+	public static final Texture ironDoorBottom = new Texture();
+	public static final Texture ladder = new Texture();
+	public static final Texture trapdoor = new Texture();
+	public static final Texture ironBars = new Texture();
+	public static final Texture farmlandWet = new Texture();
+	public static final Texture farmlandDry = new Texture();
+	public static final Texture lever = new Texture();
+	public static final Texture redstoneTorchOn = new Texture();
+	public static final Texture redstoneTorchOff = new Texture();
+	public static final Texture redstoneWireCross = new Texture("redstone-wire-off-intersect");
+	public static final Texture redstoneWire = new Texture();
+	public static final Texture pumpkinTop = new Texture();
+	public static final Texture pumpkinSide = new Texture();
+	public static final Texture jackolanternUnlit = new Texture();
+	public static final Texture jackolanternLit = new Texture();
+	public static final Texture netherrack = new Texture();
+	public static final Texture soulsand = new Texture();
+	public static final Texture glowstone = new Texture();
+	public static final Texture sandstoneSide = new Texture();
+	public static final Texture sandstoneTop = new Texture();
+	public static final Texture sandstoneBottom = new Texture();
 	public static final Texture bedFootTop = new Texture();
 	public static final Texture bedHeadTop = new Texture();
 	public static final Texture bedFootEnd = new Texture();
@@ -45,10 +138,12 @@ public class Texture {
 	public static final Texture wheat8 = new Texture();
 	public static final Texture oakLeaves = new Texture();
 	public static final Texture pineLeaves = new Texture();
+	public static final Texture pineWood = new Texture();
 	public static final Texture jungleTreeLeaves = new Texture();
 	public static final Texture oakSapling = new Texture();
 	public static final Texture pineSapling = new Texture();
 	public static final Texture birchSapling = new Texture();
+	public static final Texture birchWood = new Texture();
 	public static final Texture jungleTreeSapling = new Texture();
 	public static final Texture rails = new Texture();
 	public static final Texture railsCurved = new Texture();
@@ -71,11 +166,62 @@ public class Texture {
 	public static final Texture greenWool = new Texture();
 	public static final Texture redWool = new Texture();
 	public static final Texture blackWool = new Texture();
+	public static final Texture lava = new Texture();
+	public static final Texture lapislazuliOre = new Texture();
+	public static final Texture lapislazuliBlock = new Texture();
+	public static final Texture pistonSide = new Texture();
+	public static final Texture pistonFront = new Texture();
+	public static final Texture pistonBack = new Texture();
+	public static final Texture pistonArm = new Texture();
+	public static final Texture stickyPistonArm = new Texture();
+	public static final Texture fire = new Texture("fire");
+	public static final Texture redstoneRepeaterOn = new Texture("redstone-repeater-off");
+	public static final Texture redstoneRepeaterOff = new Texture("redstone-repeater-on");
+	public static final Texture redstoneLampOn = new Texture("redstone-lamp-off");
+	public static final Texture redstoneLampOff = new Texture("redstone-lamp-on");
+	public static final Texture endPortalFrameTop = new Texture("end-portal-frame");
+	public static final Texture endPortalFrameSide = new Texture("end-portal-frame");
+	public static final Texture endPortal = new Texture("end-portal");
+	public static final Texture endStone = new Texture("end-stone");
+	public static final Texture brewingStandSide = new Texture("brewing-stand");
+	public static final Texture cakeTop = new Texture();
+	public static final Texture cakeSide = new Texture();
+	public static final Texture cakeInside = new Texture();
+	public static final Texture cakeBottom = new Texture();
+	public static final Texture cakeIcon = new Texture("cake");
+	public static final Texture hugeBrownMushroom = new Texture();
+	public static final Texture hugeRedMushroom = new Texture();
+	public static final Texture mushroomStem = new Texture();
+	public static final Texture mushroomInside = new Texture();
+	public static final Texture melonSide = new Texture();
+	public static final Texture melonTop = new Texture();
+	public static final Texture pumpkinStem = new Texture();
+	public static final Texture melonStem = new Texture();
+	public static final Texture myceliumTop = new Texture();
+	public static final Texture myceliumSide = new Texture();
+	public static final Texture lilyPad = new Texture();
+	public static final Texture netherBrick = new Texture();
+	public static final Texture netherWart1 = new Texture();
+	public static final Texture netherWart2 = new Texture();
+	public static final Texture netherWart3 = new Texture();
+	public static final Texture doubleChestFrontLeft = new Texture();
+	public static final Texture doubleChestFrontRight = new Texture();
+	public static final Texture doubleChestBackLeft = new Texture();
+	public static final Texture doubleChestBackRight = new Texture();
+	public static final Texture enchantmentTableSide = new Texture("enchantment-table");
+	public static final Texture enchantmentTableTop = new Texture("enchantment-table");
+	public static final Texture enchantmentTableBottom = new Texture("enchantment-table");
+	public static final Texture dragonEgg = new Texture("dragon-egg");
+	public static final Texture unknown = new Texture("unknown");
+	
+	public static final Texture[] wheat =
+		{ wheat1, wheat2, wheat3, wheat4, wheat5, wheat6, wheat7, wheat8 };
 	
 	public static final Texture[] woodenDoor =
-		{ new Texture(), new Texture() };
+		{ woodenDoorTop, woodenDoorBottom };
+	
 	public static final Texture[] ironDoor =
-		{ new Texture(), new Texture() };
+		{ ironDoorTop, ironDoorBottom };
 	
 	public static final Texture[] poweredRails =
 		{ poweredRailsOff, poweredRailsOn };
@@ -84,17 +230,21 @@ public class Texture {
 		{ rails, rails, rails, rails, rails, rails,
 		railsCurved, railsCurved, railsCurved, railsCurved };
 	
-	public static Texture[] wool =
+	public static final Texture[] wool =
 		{ whiteWool, orangeWool, magentaWool, lightBlueWool,
 		yellowWool, limeWool, pinkWool, grayWool, lightGrayWool,
 		cyanWool, purpleWool, blueWool, brownWool, greenWool,
 		redWool, blackWool };
 	
-	private BufferedImage buffer;
+	private BufferedImage image;
 	private int avgColor;
 	
 	public Texture() {
 		this(ImageLoader.get("missing-image"));
+	}
+	
+	public Texture(String resourceName) {
+		setTexture(ImageLoader.get(resourceName + ".png"));
 	}
 	
 	public Texture(BufferedImage img) {
@@ -102,14 +252,14 @@ public class Texture {
 	}
 	
 	public void setTexture(BufferedImage newImg) {
-		buffer = newImg;
-		avgColor = ImageTools.calcAvgColor(buffer);
+		image = newImg;
+		avgColor = ImageTools.calcAvgColor(image);
 	}
 
 	public int getColor(double u, double v) {
-		return buffer.getRGB(
-				(int) (u * buffer.getWidth() - Ray.EPSILON),
-				(int) ((1-v) * buffer.getHeight() - Ray.EPSILON));
+		return image.getRGB(
+				(int) (u * image.getWidth() - Ray.EPSILON),
+				(int) ((1-v) * image.getHeight() - Ray.EPSILON));
 	}
 	
 	/**
@@ -117,5 +267,9 @@ public class Texture {
 	 */
 	public int getColor() {
 		return avgColor;
+	}
+
+	public BufferedImage getImage() {
+		return image;
 	}
 }

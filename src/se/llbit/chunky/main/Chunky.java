@@ -156,172 +156,205 @@ public class Chunky extends Canvas {
 	
 	public void loadTexturePack(File textureFile) {
 	    try {
-            BufferedImage texture = ImageIO.read(textureFile);
+            BufferedImage spritemap = ImageIO.read(textureFile);
+            if (spritemap.getWidth() != spritemap.getHeight() || spritemap.getWidth() % 16 != 0) {
+            	System.err.println("Error: texture file must have equal width and height, divisible by 16");
+            }
             
-            Block.STONE.setTexture(getTexture(texture, 0x01));
-            Block.DIRT.setTexture(getTexture(texture, 0x02));
-            Block.WOODENPLANKS.setTexture(getTexture(texture, 0x04));
-            Block.SLAB.setTexture(getTexture(texture, 0x06));
-            Block.SLAB.setSideTexture(getTexture(texture, 0x05));
-            Block.SLAB.setFrontTexture(getTexture(texture, 0x05));
-            Block.DOUBLESLAB.setTexture(getTexture(texture, 0x06));
-            Block.DOUBLESLAB.setSideTexture(getTexture(texture, 0x05));
-            Block.DOUBLESLAB.setFrontTexture(getTexture(texture, 0x05));
-            Block.BRICKS.setTexture(getTexture(texture, 0x07));
-            Block.TNT.setTexture(getTexture(texture, 0x08));
-            Block.TNT.setTopTexture(getTexture(texture, 0x09));
-            Block.TNT.setBottomTexture(getTexture(texture, 0x0A));
-            Block.COBWEB.setTexture(getTexture(texture, 0x0B));
-            Block.REDROSE.setTexture(getTexture(texture, 0x0C));
-            Block.YELLOWFLOWER.setTexture(getTexture(texture, 0x0D));
-            Block.PORTAL.setTexture(getTexture(texture, 0x0E));
-            Block.SAPLING.setTexture(getTexture(texture, 0x0F));
-            Block.COBBLESTONE.setTexture(getTexture(texture, 0x10));
-            Block.BEDROCK.setTexture(getTexture(texture, 0x11));
-            Block.SAND.setTexture(getTexture(texture, 0x12));
-            Block.GRAVEL.setTexture(getTexture(texture, 0x13));
-            Block.WOOD.setTexture(getTexture(texture, 0x14));
-            Block.WOOD.setTopTexture(getTexture(texture, 0x15));
-            Block.WOOD.setBottomTexture(getTexture(texture, 0x15));
-            Block.IRONBLOCK.setTexture(getTexture(texture, 0x16));
-            Block.GOLDBLOCK.setTexture(getTexture(texture, 0x17));
-            Block.DIAMONDBLOCK.setTexture(getTexture(texture, 0x18));
-            Block.CHEST.setTopTexture(getTexture(texture, 0x19));
-            Block.CHEST.setBottomTexture(getTexture(texture, 0x19));
-            Block.CHEST.setSideTexture(getTexture(texture, 0x1A));
-            Block.CHEST.setFrontTexture(getTexture(texture, 0x1B));
-            Block.REDMUSHROOM.setTexture(getTexture(texture, 0x1C));
-            Block.BROWNMUSHROOM.setTexture(getTexture(texture, 0x1D));
-            Block.GOLDORE.setTexture(getTexture(texture, 0x20));
-            Block.IRONORE.setTexture(getTexture(texture, 0x21));
-            Block.COALORE.setTexture(getTexture(texture, 0x22));
-            Block.BOOKSHELF.setTexture(getTexture(texture, 0x23));
-            Block.MOSSSTONE.setTexture(getTexture(texture, 0x24));
-            Block.OBSIDIAN.setTexture(getTexture(texture, 0x25));
-            Block.WORKBENCH.setTexture(getTexture(texture, 0x2B));
-            Block.WORKBENCH.setSideTexture(getTexture(texture, 0x3B));
-            Block.WORKBENCH.setFrontTexture(getTexture(texture, 0x3C));
-            Block.FURNACEUNLIT.setTexture(getTexture(texture, 0x2C));
-            Block.FURNACEUNLIT.setSideTexture(getTexture(texture, 0x2D));
-            Block.FURNACEUNLIT.setTopTexture(getTexture(texture, 0x3E));
-            Block.FURNACEUNLIT.setBottomTexture(getTexture(texture, 0x3E));
-            Block.FURNACELIT.setTexture(getTexture(texture, 0x3D));
-            Block.FURNACELIT.setSideTexture(getTexture(texture, 0x2D));
-            Block.FURNACELIT.setTopTexture(getTexture(texture, 0x3E));
-            Block.FURNACELIT.setBottomTexture(getTexture(texture, 0x3E));
-            Block.DISPENSER.setTexture(getTexture(texture, 0x3E));
-            Block.DISPENSER.setSideTexture(getTexture(texture, 0x2D));
-            Block.DISPENSER.setFrontTexture(getTexture(texture, 0x2E));
-            Block.SPONGE.setTexture(getTexture(texture, 0x30));
-            Block.GLASS.setTexture(getTexture(texture, 0x31));
-            Block.GLASSPANE.setTexture(getTexture(texture, 0x31));
-            Block.DIAMONDORE.setTexture(getTexture(texture, 0x32));
-            Block.REDSTONEORE.setTexture(getTexture(texture, 0x33));
-            Block.STONEBRICKS.setTexture(getTexture(texture, 0x36));
-            Block.DEADBUSH.setTexture(getTexture(texture, 0x37));
-            Block.WOOL.setTexture(getTexture(texture, 0x40));
-            Block.MONSTERSPAWNER.setTexture(getTexture(texture, 0x41));
-            Block.SNOW.setTexture(getTexture(texture, 0x42));
-            Block.SNOWBLOCK.setTexture(getTexture(texture, 0x42));
-            Block.ICE.setTexture(getTexture(texture, 0x43));
-            Block.CACTUS.setTexture(getTexture(texture, 0x46));
-            Block.CACTUS.setTopTexture(getTexture(texture, 0x45));
-            Block.CACTUS.setBottomTexture(getTexture(texture, 0x47));
-            Block.CLAY.setTexture(getTexture(texture, 0x48));
-            Block.SUGARCANE.setTexture(getTexture(texture, 0x49));
-            Block.JUKEBOX.setTexture(getTexture(texture, 0x4B));
-            Block.JUKEBOX.setTopTexture(getTexture(texture, 0x4B));
-            Block.JUKEBOX.setBottomTexture(getTexture(texture, 0x4B));
-            Block.MYCELIUM.setTexture(getTexture(texture, 0x4E));
-            Block.TORCH.setTexture(getTexture(texture, 0x50));
-            Block.WOODENDOOR.setTexture(getTexture(texture, 0x51));
-            Texture.woodenDoor[1].setTexture(getTexture(texture, 0x51));
-            Texture.woodenDoor[0].setTexture(getTexture(texture, 0x61));
-            Block.IRONDOOR.setTexture(getTexture(texture, 0x52));
-            Texture.ironDoor[1].setTexture(getTexture(texture, 0x52));
-            Texture.ironDoor[0].setTexture(getTexture(texture, 0x62));
-            Block.LADDER.setTexture(getTexture(texture, 0x53));
-            Block.TRAPDOOR.setTexture(getTexture(texture, 0x54));
-            Block.IRONBARS.setTexture(getTexture(texture, 0x55));
-            Block.SOIL.setTexture(getTexture(texture, 0x56));
-            Block.LEVER.setTexture(getTexture(texture, 0x60));
-            Block.REDSTONETORCHON.setTexture(getTexture(texture, 0x63));
-            Block.PUMPKIN.setTexture(getTexture(texture, 0x66));
-            Block.PUMPKIN.setSideTexture(getTexture(texture, 0x76));
-            Block.PUMPKIN.setFrontTexture(getTexture(texture, 0x77));
-            Block.JACKOLANTERN.setTexture(getTexture(texture, 0x66));
-            Block.JACKOLANTERN.setSideTexture(getTexture(texture, 0x76));
-            Block.JACKOLANTERN.setFrontTexture(getTexture(texture, 0x78));
-            Block.NETHERRACK.setTexture(getTexture(texture, 0x67));
-            Block.SOULSAND.setTexture(getTexture(texture, 0x68));
-            Block.GLOWSTONE.setTexture(getTexture(texture, 0x69));
-            Block.REDSTONETORCHOFF.setTexture(getTexture(texture, 0x73));
-            Block.SANDSTONE.setTexture(getTexture(texture, 0xC0));
-            Block.SANDSTONE.setTopTexture(getTexture(texture, 0xB0));
-            Block.SANDSTONE.setBottomTexture(getTexture(texture, 0xD0));
-            Block.LEAVES.setTexture(getTexture(texture, 0x34));
-            Texture.railsCurved.setTexture(getTexture(texture, 0x70));
-            Texture.rails.setTexture(getTexture(texture, 0x80));
-            Texture.poweredRailsOn.setTexture(getTexture(texture, 0xB3));
-            Texture.poweredRailsOff.setTexture(getTexture(texture, 0xA3));
-            Texture.detectorRails.setTexture(getTexture(texture, 0xC3));
-            Block.MINECARTTRACKS.setTexture(getTexture(texture, 0x80));
-            Block.POWEREDRAIL.setTexture(getTexture(texture, 0xB3));
-            Block.DETECTORRAIL.setTexture(getTexture(texture, 0xC3));
-            Texture.oakLeaves.setTexture(getTexture(texture, 0x34));
-            Texture.pineLeaves.setTexture(getTexture(texture, 0x84));
-            Texture.jungleTreeLeaves.setTexture(getTexture(texture, 0xC4));
-            Block.GRASS.setTexture(getTexture(texture, 0x26));
-            Block.GRASS.setTopTexture(getTexture(texture, 0x28));
-            Block.TALLGRASS.setTexture(getTexture(texture, 0x27));
-            Block.WATER.setTexture(getTexture(texture, 0xCD));
-            Block.CROPS.setTexture(getTexture(texture, 0x5F));
-            Block.CAULDRON.setTexture(getTexture(texture, 0x9A));
-            Block.CAULDRON.setTopTexture(getTexture(texture, 0x8A));
-            Block.CAULDRON.setBottomTexture(getTexture(texture, 0x9B));
-            Block.LAVA.setTexture(getTexture(texture, 0xED));
-            Block.STATIONARYLAVA.setTexture(getTexture(texture, 0xED));
-            Block.LAPISLAZULIORE.setTexture(getTexture(texture, 0xA0));
-            Block.LAPISLAZULIBLOCK.setTexture(getTexture(texture, 0x90));
-            Texture.snowSide.setTexture(getTexture(texture, 0x44));
-            Texture.bedFootTop.setTexture(getTexture(texture, 0x86));
-            Texture.bedHeadTop.setTexture(getTexture(texture, 0x87));
-            Texture.bedFootEnd.setTexture(getTexture(texture, 0x95));
-            Texture.bedFootSide.setTexture(getTexture(texture, 0x96));
-            Texture.bedHeadSide.setTexture(getTexture(texture, 0x97));
-            Texture.bedHeadEnd.setTexture(getTexture(texture, 0x98));
-            Texture.deadBush.setTexture(getTexture(texture, 0x37));
-            Texture.tallGrass.setTexture(getTexture(texture, 0x27));
-            Texture.fern.setTexture(getTexture(texture, 0x38));
-            Texture.vines.setTexture(getTexture(texture, 0x8F));
-            Texture.wheat1.setTexture(getTexture(texture, 0x58));
-            Texture.wheat2.setTexture(getTexture(texture, 0x59));
-            Texture.wheat3.setTexture(getTexture(texture, 0x5A));
-            Texture.wheat4.setTexture(getTexture(texture, 0x5B));
-            Texture.wheat5.setTexture(getTexture(texture, 0x5C));
-            Texture.wheat6.setTexture(getTexture(texture, 0x5D));
-            Texture.wheat7.setTexture(getTexture(texture, 0x5E));
-            Texture.wheat8.setTexture(getTexture(texture, 0x5F));
-            Texture.oakSapling.setTexture(getTexture(texture, 0x0F));
-            Texture.jungleTreeSapling.setTexture(getTexture(texture, 0x1E));
-            Texture.pineSapling.setTexture(getTexture(texture, 0x3F));
-            Texture.birchSapling.setTexture(getTexture(texture, 0x4F));
-            Texture.whiteWool.setTexture(getTexture(texture, 0x40));
-            Texture.blackWool.setTexture(getTexture(texture, 0x71));
-            Texture.grayWool.setTexture(getTexture(texture, 0x72));
-            Texture.redWool.setTexture(getTexture(texture, 0x81));
-            Texture.pinkWool.setTexture(getTexture(texture, 0x82));
-            Texture.greenWool.setTexture(getTexture(texture, 0x91));
-            Texture.limeWool.setTexture(getTexture(texture, 0x92));
-            Texture.brownWool.setTexture(getTexture(texture, 0xA1));
-            Texture.yellowWool.setTexture(getTexture(texture, 0xA2));
-            Texture.blueWool.setTexture(getTexture(texture, 0xB1));
-            Texture.lightBlueWool.setTexture(getTexture(texture, 0xB2));
-            Texture.purpleWool.setTexture(getTexture(texture, 0xC1));
-            Texture.magentaWool.setTexture(getTexture(texture, 0xC2));
-            Texture.cyanWool.setTexture(getTexture(texture, 0xD1));
-            Texture.orangeWool.setTexture(getTexture(texture, 0xD2));
-            Texture.lightGrayWool.setTexture(getTexture(texture, 0xE1));
+            BufferedImage[] texture = getTexture(spritemap);
+            
+            // skip 00
+            Texture.stone.setTexture(texture[0x01]);
+            Texture.dirt.setTexture(texture[0x02]);
+            // skip 03
+            Texture.woodenPlanks.setTexture(texture[0x04]);
+            Texture.slabSide.setTexture(texture[0x05]);
+            Texture.slabTop.setTexture(texture[0x06]);
+            Texture.brick.setTexture(texture[0x07]);
+            Texture.tntSide.setTexture(texture[0x08]);
+            Texture.tntTop.setTexture(texture[0x09]);
+            Texture.tntBottom.setTexture(texture[0x0A]);
+            Texture.cobweb.setTexture(texture[0x0B]);
+            Texture.redRose.setTexture(texture[0x0C]);
+            Texture.yellowFlower.setTexture(texture[0x0D]);
+            Texture.portal.setTexture(texture[0x0E]);
+            Texture.oakSapling.setTexture(texture[0x0F]);
+            
+            Texture.cobblestone.setTexture(texture[0x10]);
+            Texture.bedrock.setTexture(texture[0x11]);
+            Texture.sand.setTexture(texture[0x12]);
+            Texture.gravel.setTexture(texture[0x13]);
+            Texture.woodSide.setTexture(texture[0x14]);
+            Texture.woodTop.setTexture(texture[0x15]);
+            Texture.ironBlock.setTexture(texture[0x16]);
+            Texture.goldBlock.setTexture(texture[0x17]);
+            Texture.diamondBlock.setTexture(texture[0x18]);
+            Texture.chestTop.setTexture(texture[0x19]);
+            Texture.chestSide.setTexture(texture[0x1A]);
+            Texture.chestFront.setTexture(texture[0x1B]);
+            Texture.redMushroom.setTexture(texture[0x1C]);
+            Texture.brownMushroom.setTexture(texture[0x1D]);
+            Texture.jungleTreeSapling.setTexture(texture[0x1E]);
+            // skip 1F
+            
+            Texture.goldOre.setTexture(texture[0x20]);
+            Texture.ironOre.setTexture(texture[0x21]);
+            Texture.coalOre.setTexture(texture[0x22]);
+            Texture.bookshelf.setTexture(texture[0x23]);
+            Texture.mossStone.setTexture(texture[0x24]);
+            Texture.obsidian.setTexture(texture[0x25]);
+            Texture.grassSide.setTexture(texture[0x26]);
+            Texture.tallGrass.setTexture(texture[0x27]);
+            Texture.grassTop.setTexture(texture[0x28]);
+            Texture.doubleChestFrontLeft.setTexture(texture[0x29]);
+            Texture.doubleChestFrontRight.setTexture(texture[0x2A]);
+            Texture.workbenchTop.setTexture(texture[0x2B]);
+            Texture.furnaceUnlitFront.setTexture(texture[0x2C]);
+            Texture.furnaceSide.setTexture(texture[0x2D]);
+            Texture.dispenserFront.setTexture(texture[0x2E]);
+            // skip 2F
+            
+            Texture.sponge.setTexture(texture[0x30]);
+            Texture.glass.setTexture(texture[0x31]);
+            Texture.diamondOre.setTexture(texture[0x32]);
+            Texture.redstoneOre.setTexture(texture[0x33]);
+            Texture.oakLeaves.setTexture(texture[0x34]);
+            // skip 35
+            Texture.stoneBrick.setTexture(texture[0x36]);
+            Texture.deadBush.setTexture(texture[0x37]);
+            Texture.fern.setTexture(texture[0x38]);
+            Texture.doubleChestBackLeft.setTexture(texture[0x39]);
+            Texture.doubleChestBackRight.setTexture(texture[0x3A]);
+            Texture.workbenchSide.setTexture(texture[0x3B]);
+            Texture.workbenchFront.setTexture(texture[0x3C]);
+            Texture.furnaceLitFront.setTexture(texture[0x3D]);
+            Texture.furnaceTop.setTexture(texture[0x3E]);
+            Texture.pineSapling.setTexture(texture[0x3F]);
+            
+            Texture.whiteWool.setTexture(texture[0x40]);
+            Texture.monsterSpawner.setTexture(texture[0x41]);
+            Texture.snowBlock.setTexture(texture[0x42]);
+            Texture.ice.setTexture(texture[0x43]);
+            Texture.snowSide.setTexture(texture[0x44]);
+            Texture.cactusTop.setTexture(texture[0x45]);
+            Texture.cactusSide.setTexture(texture[0x46]);
+            Texture.cactusBottom.setTexture(texture[0x47]);
+            Texture.clay.setTexture(texture[0x48]);
+            Texture.sugarCane.setTexture(texture[0x49]);
+            Texture.jukeboxSide.setTexture(texture[0x4A]);
+            Texture.jukeboxTop.setTexture(texture[0x4B]);
+            Texture.lilyPad.setTexture(texture[0x4C]);
+            Texture.myceliumSide.setTexture(texture[0x4D]);
+            Texture.myceliumTop.setTexture(texture[0x4E]);
+            Texture.birchSapling.setTexture(texture[0x4F]);
+            
+            Texture.torch.setTexture(texture[0x50]);
+            Texture.woodenDoorTop.setTexture(texture[0x51]);
+            Texture.ironDoorTop.setTexture(texture[0x52]);
+            Texture.ladder.setTexture(texture[0x53]);
+            Texture.trapdoor.setTexture(texture[0x54]);
+            Texture.ironBars.setTexture(texture[0x55]);
+            Texture.farmlandWet.setTexture(texture[0x56]);
+            Texture.farmlandDry.setTexture(texture[0x57]);
+            Texture.wheat1.setTexture(texture[0x58]);
+            Texture.wheat2.setTexture(texture[0x59]);
+            Texture.wheat3.setTexture(texture[0x5A]);
+            Texture.wheat4.setTexture(texture[0x5B]);
+            Texture.wheat5.setTexture(texture[0x5C]);
+            Texture.wheat6.setTexture(texture[0x5D]);
+            Texture.wheat7.setTexture(texture[0x5E]);
+            Texture.wheat8.setTexture(texture[0x5F]);
+
+            Texture.lever.setTexture(texture[0x60]);
+            Texture.woodenDoorBottom.setTexture(texture[0x61]);
+            Texture.ironDoorBottom.setTexture(texture[0x62]);
+            Texture.redstoneTorchOn.setTexture(texture[0x63]);
+            Texture.mossyStoneBrick.setTexture(texture[0x64]);
+            Texture.crackedStoneBrick.setTexture(texture[0x66]);
+            Texture.pumpkinTop.setTexture(texture[0x66]);
+            Texture.netherrack.setTexture(texture[0x67]);
+            Texture.soulsand.setTexture(texture[0x68]);
+            Texture.glowstone.setTexture(texture[0x69]);
+            Texture.stickyPistonArm.setTexture(texture[0x6A]);
+            Texture.pistonArm.setTexture(texture[0x6B]);
+            Texture.pistonSide.setTexture(texture[0x6C]);
+            Texture.pistonBack.setTexture(texture[0x6D]);
+            Texture.pistonFront.setTexture(texture[0x6E]);
+            Texture.melonStem.setTexture(texture[0x6F]);
+            
+            Texture.railsCurved.setTexture(texture[0x70]);
+            Texture.blackWool.setTexture(texture[0x71]);
+            Texture.grayWool.setTexture(texture[0x72]);
+            Texture.redstoneTorchOff.setTexture(texture[0x73]);
+            Texture.pineWood.setTexture(texture[0x74]);
+            Texture.birchWood.setTexture(texture[0x75]);
+            Texture.pumpkinSide.setTexture(texture[0x76]);
+            Texture.jackolanternUnlit.setTexture(texture[0x77]);
+            Texture.jackolanternLit.setTexture(texture[0x78]);
+            Texture.cakeTop.setTexture(texture[0x79]);
+            Texture.cakeSide.setTexture(texture[0x7A]);
+            Texture.cakeInside.setTexture(texture[0x7B]);
+            Texture.cakeBottom.setTexture(texture[0x7C]);
+            Texture.hugeRedMushroom.setTexture(texture[0x7D]);
+            Texture.hugeBrownMushroom.setTexture(texture[0x7E]);
+            Texture.melonStem.setTexture(texture[0x7F]);
+            
+            Texture.rails.setTexture(texture[0x80]);
+            Texture.redWool.setTexture(texture[0x81]);
+            Texture.pinkWool.setTexture(texture[0x82]);
+            Texture.redstoneRepeaterOff.setTexture(texture[0x83]);
+            Texture.pineLeaves.setTexture(texture[0x84]);
+            // skip 85
+            Texture.bedFootTop.setTexture(texture[0x86]);
+            Texture.bedHeadTop.setTexture(texture[0x87]);
+            Texture.melonSide.setTexture(texture[0x88]);
+            Texture.melonTop.setTexture(texture[0x89]);
+            Texture.cauldronTop.setTexture(texture[0x8A]);
+            Texture.cauldronInside.setTexture(texture[0x8B]);
+            Texture.cakeIcon.setTexture(texture[0x8C]);
+            Texture.mushroomStem.setTexture(texture[0x8D]);
+            Texture.mushroomInside.setTexture(texture[0x8E]);
+            Texture.vines.setTexture(texture[0x8F]);
+
+            Texture.lapislazuliBlock.setTexture(texture[0x90]);
+            Texture.greenWool.setTexture(texture[0x91]);
+            Texture.limeWool.setTexture(texture[0x92]);
+            Texture.redstoneRepeaterOn.setTexture(texture[0x93]);
+            Texture.glassPaneSide.setTexture(texture[0x94]);
+            Texture.bedFootEnd.setTexture(texture[0x95]);
+            Texture.bedFootSide.setTexture(texture[0x96]);
+            Texture.bedHeadSide.setTexture(texture[0x97]);
+            Texture.bedHeadEnd.setTexture(texture[0x98]);
+            Texture.cauldronSide.setTexture(texture[0x9A]);
+            Texture.cauldronBottom.setTexture(texture[0x9B]);
+
+            Texture.lapislazuliOre.setTexture(texture[0xA0]);
+            Texture.brownWool.setTexture(texture[0xA1]);
+            Texture.yellowWool.setTexture(texture[0xA2]);
+            Texture.poweredRailsOff.setTexture(texture[0xA3]);
+            Texture.redstoneWireCross.setTexture(texture[0xA4]);
+            Texture.redstoneWire.setTexture(texture[0xA5]);
+            
+            Texture.sandstoneTop.setTexture(texture[0xB0]);
+            Texture.blueWool.setTexture(texture[0xB1]);
+            Texture.lightBlueWool.setTexture(texture[0xB2]);
+            Texture.poweredRailsOn.setTexture(texture[0xB3]);
+            
+            Texture.sandstoneSide.setTexture(texture[0xC0]);
+            Texture.purpleWool.setTexture(texture[0xC1]);
+            Texture.magentaWool.setTexture(texture[0xC2]);
+            Texture.detectorRails.setTexture(texture[0xC3]);
+            Texture.jungleTreeLeaves.setTexture(texture[0xC4]);
+            Texture.water.setTexture(texture[0xCD]);
+            
+            Texture.sandstoneBottom.setTexture(texture[0xD0]);
+            Texture.cyanWool.setTexture(texture[0xD1]);
+            Texture.orangeWool.setTexture(texture[0xD2]);
+            Texture.redstoneLampOff.setTexture(texture[0xD3]);
+            Texture.redstoneLampOn.setTexture(texture[0xD4]);
+            
+            Texture.lightGrayWool.setTexture(texture[0xE1]);
+            Texture.lava.setTexture(texture[0xED]);
             
         } catch (IOException e) {
             // TODO Auto-generated catch block
@@ -329,19 +362,23 @@ public class Chunky extends Canvas {
         }
     }
 
-    private BufferedImage getTexture(BufferedImage spritemap, int texindex) {
-        int texW = spritemap.getWidth() / 16;
-        BufferedImage texture = new BufferedImage(texW, texW, BufferedImage.TYPE_4BYTE_ABGR);
+    private BufferedImage[] getTexture(BufferedImage spritemap) {
+        int spriteW = spritemap.getWidth() / 16;
+        int imgW = spritemap.getWidth();
+        BufferedImage[] tex = new BufferedImage[256];
         
-        int xo = texW * (texindex & 0xF);
-        int yo = texW * (texindex >>> 4);
-        for (int y = 0; y < texW; ++y) {
-            for (int x = 0; x < texW; ++x) {
-                int rgb = spritemap.getRGB(x + xo, y + yo);
-                texture.setRGB(x, y, rgb);
-            }
+        for (int i = 0; i < 256; ++i)
+        	tex[i] = new BufferedImage(spriteW, spriteW, BufferedImage.TYPE_4BYTE_ABGR);
+
+        for (int y = 0; y < imgW; ++y) {
+        	int sy = y / spriteW;
+	        for (int x = 0; x < imgW; ++x) {
+	        	int sx = x / spriteW;
+	        	BufferedImage texture = tex[sx + sy * 16];
+	        	texture.setRGB(x % spriteW, sy % spriteW, spritemap.getRGB(x, y));
+	        }
         }
-        return texture;
+        return tex;
     }
 
     /**

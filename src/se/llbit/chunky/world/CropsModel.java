@@ -38,10 +38,6 @@ public class CropsModel {
 				new Vector3d(.75, 1, 1), new Vector4d(1, 0, 0, 1)),
 	};
 	
-	private static final Texture[] tex = { Texture.wheat1, Texture.wheat2,
-		Texture.wheat3, Texture.wheat4, Texture.wheat5, Texture.wheat6,
-		Texture.wheat7, Texture.wheat8 };
-
 	public static boolean intersect(Ray ray) {
 		double tNear[] = new double[] { Double.POSITIVE_INFINITY, Double.POSITIVE_INFINITY };
 		double uv[] = new double[2];
@@ -49,7 +45,7 @@ public class CropsModel {
 		for (Quad quad : quads) {
 			if (quad.intersect(ray, tNear, uv)) {
 				if (tNear[0] < tNear[1]) {
-					int rgb = tex[ray.getBlockMetadata() % 8]
+					int rgb = Texture.wheat[ray.getBlockMetadata() % 8]
 							.getColor(uv[0], uv[1]);
 					int alpha = rgb >>> 24; 
 	                if (alpha != 0) {

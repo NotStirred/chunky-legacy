@@ -50,14 +50,14 @@ public class PressurePlateModel {
 				
 		};
 
-	public static boolean intersect(Ray ray, Block material) {
+	public static boolean intersect(Ray ray, Texture texture) {
 		double tNear[] = new double[] { Double.POSITIVE_INFINITY, Double.POSITIVE_INFINITY };
 		double uv[] = new double[2];
 		boolean hit = false;
 		for (Quad quad : quads) {
 			if (quad.intersect(ray, tNear, uv)) {
 				if (tNear[0] < tNear[1]) {
-					int rgb = material.getFrontColor(uv[0], uv[1]);
+					int rgb = texture.getColor(uv[0], uv[1]);
 					int alpha = rgb >>> 24;
 	                if (alpha != 0) {
 	                    ray.color[3] = alpha / 255.0;

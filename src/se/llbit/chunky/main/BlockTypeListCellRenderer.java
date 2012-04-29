@@ -58,7 +58,7 @@ public class BlockTypeListCellRenderer extends JLabel implements ListCellRendere
 			setForeground(list.getForeground());
 		}
 		
-		ImageIcon icon = new ImageIcon(selected.getTexture());
+		ImageIcon icon = new ImageIcon(selected.getTexture().getImage());
 		setIcon(icon);
 		setText(selected.toString());
 		setFont(list.getFont());
