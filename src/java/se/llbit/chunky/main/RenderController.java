@@ -416,7 +416,7 @@ public class RenderController extends Thread {
 		for (int x = 0; x < bufferWidth; ++x) {
 			for (int y = 0; y < bufferHeight; ++y) {
 				for (int i = 0; i < 3; ++i) {
-					sampleBuffer[x][y][i] = in.readDouble();;
+					sampleBuffer[x][y][i] = in.readDouble();
 				}
 			}
 		}
@@ -553,7 +553,6 @@ public class RenderController extends Thread {
 			else
 				break;
 		}
-		done = 0;
 	}
 	
 	private synchronized void giveTickets() {
@@ -846,6 +845,8 @@ public class RenderController extends Thread {
 				int width = in.readInt();
 				int height = in.readInt();
 				canvas.setPreferredSize(new Dimension(width, height));
+				bufferWidth = width;
+				bufferHeight = height;
 				view.pack();
 				
 				cameraPos.x = in.readFloat();
@@ -869,7 +870,7 @@ public class RenderController extends Thread {
 
 				monteCarlo = true;
 				updateTransforms();
-				updateBuffers();
+				initBuffers();
 				try {
 					loadDump(frameName + ".dump");
 					refresh = false;
@@ -944,5 +945,23 @@ public class RenderController extends Thread {
 	public synchronized void waitReady() throws InterruptedException {
 		while (!isReady)
 			wait();
+	}
+
+	public double getYaw() {
+		return yaw;
+	}
+	
+	public double getPitch() {
+		return pitch;
+	}
+
+	public synchronized void setCanvasSize(int width, int height) throws InterruptedException {
+		waitOnWorkers();
+		bufferWidth = width;
+		bufferHeight = height;
+		initBuffers();
+		canvas.setPreferredSize(new Dimension(width, height));
+		view.pack();
+		refresh();
 	}
 }

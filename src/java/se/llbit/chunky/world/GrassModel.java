@@ -50,7 +50,7 @@ public class GrassModel {
 				
 	};
 
-	public static boolean intersect(Ray ray, Block material) {
+	public static boolean intersect(Ray ray) {
 		double tNear[] = new double[] { Double.POSITIVE_INFINITY, Double.POSITIVE_INFINITY };
 		double uv[] = new double[2];
 		boolean hit = false;
@@ -59,7 +59,7 @@ public class GrassModel {
 				if (tNear[0] < tNear[1]) {
 					int rgb;
 					if (quad.n.y < -Ray.EPSILON) {
-						rgb = Block.DIRT.getTopColor(uv[0], uv[1]);
+						rgb = Texture.dirt.getColor(uv[0], uv[1]);
 	                    ray.color[3] = 1;
 	                    ray.color[0] = (0xFF & (rgb >>> 16)) / 255.0;
 	                    ray.color[1] = (0xFF & (rgb >>> 8)) / 255.0;
@@ -82,9 +82,9 @@ public class GrassModel {
 	                    continue;
 					}
 					if (quad.n.y > 0)
-						rgb = material.getTopColor(uv[0], uv[1]);
+						rgb = Texture.grassTop.getColor(uv[0], uv[1]);
 					else
-						rgb = material.getFrontColor(uv[0], uv[1]);
+						rgb = Texture.grassSide.getColor(uv[0], uv[1]);
 					int alpha = rgb >>> 24; 
 	                if (alpha != 0) {
 	                	int biomeColor = ray.getBiomeColor();
@@ -100,7 +100,7 @@ public class GrassModel {
 	                    hit = true;
 	                    
 	                } else {
-		                rgb = Block.DIRT.getTopColor(uv[0], uv[1]);
+		                rgb = Texture.dirt.getColor(uv[0], uv[1]);
 	                    ray.color[3] = 1;
 	                    ray.color[0] = (0xFF & (rgb >>> 16)) / 255.0;
 	                    ray.color[1] = (0xFF & (rgb >>> 8)) / 255.0;

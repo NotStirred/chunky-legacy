@@ -18,22 +18,15 @@ package se.llbit.chunky.main;
 
 import java.awt.BorderLayout;
 import java.awt.Dialog;
-import java.awt.event.ComponentEvent;
-import java.awt.event.ComponentListener;
 import java.awt.event.KeyEvent;
 import java.awt.event.KeyListener;
 import java.awt.event.MouseEvent;
 import java.awt.event.MouseListener;
 import java.awt.event.MouseMotionListener;
-import java.awt.event.WindowEvent;
-import java.awt.event.WindowListener;
 import java.util.Collection;
 
 import javax.swing.JDialog;
 import javax.swing.JPanel;
-import javax.swing.JSlider;
-import javax.swing.event.ChangeEvent;
-import javax.swing.event.ChangeListener;
 
 import se.llbit.chunky.world.ChunkPosition;
 
@@ -54,20 +47,6 @@ public class Chunk3DView extends JDialog {
         
         canvas = new Canvas3D();
         panel.add(canvas, BorderLayout.CENTER);
-        
-        JPanel controls = new JPanel(new BorderLayout());
-        
-        JPanel sliders = new JPanel(new BorderLayout());
-        JSlider yawSlider = new JSlider(0, 100);
-        yawSlider.setValue(0);
-        sliders.add(yawSlider, BorderLayout.NORTH);
-        
-        JSlider pitchSlider = new JSlider(0, 100);
-        pitchSlider.setValue(0);
-        sliders.add(pitchSlider, BorderLayout.CENTER);
-        
-        controls.add(sliders, BorderLayout.CENTER);
-        panel.add(controls, BorderLayout.SOUTH);
         
         setDefaultCloseOperation(javax.swing.WindowConstants.DISPOSE_ON_CLOSE);
         setModalityType(Dialog.ModalityType.MODELESS);
@@ -90,62 +69,8 @@ public class Chunk3DView extends JDialog {
 			e1.printStackTrace();
 		}
         
-        yawSlider.addChangeListener(new ChangeListener() {
-			@Override
-			public void stateChanged(ChangeEvent e) {
-				JSlider source = (JSlider) e.getSource();
-				renderController.setSunYaw(source.getValue() * 2 * Math.PI / 100);
-			}
-		});
-        
-        pitchSlider.addChangeListener(new ChangeListener() {
-            @Override
-            public void stateChanged(ChangeEvent e) {
-                JSlider source = (JSlider) e.getSource();
-                renderController.setSunPitch(source.getValue() * Math.PI / 200);
-            }
-        });
-        
-        addWindowListener(new WindowListener() {
-            @Override
-            public void windowOpened(WindowEvent e) {
-            }
-            @Override
-            public void windowIconified(WindowEvent e) {
-            }
-            @Override
-            public void windowDeiconified(WindowEvent e) {
-            }
-            @Override
-            public void windowDeactivated(WindowEvent e) {
-            }
-            @Override
-            public void windowClosing(WindowEvent e) {
-                renderController.interrupt();
-            }
-            @Override
-            public void windowClosed(WindowEvent e) {
-            }
-            @Override
-            public void windowActivated(WindowEvent e) {
-            }
-        });
-        
-        addComponentListener(new ComponentListener() {
-            @Override
-            public void componentShown(ComponentEvent e) {
-            }
-            @Override
-            public void componentResized(ComponentEvent e) {
-                renderController.updateCanvas();
-            }
-            @Override
-            public void componentMoved(ComponentEvent e) {
-            }
-            @Override
-            public void componentHidden(ComponentEvent e) {
-            }
-        });
+        RenderControls renderTools = new RenderControls(this, renderController);
+        renderTools.setVisible(true);
         
         canvas.addKeyListener(new KeyListener() {
             @Override

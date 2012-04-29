@@ -1,0 +1,181 @@
+package se.llbit.chunky.main;
+
+import java.awt.BorderLayout;
+import java.awt.event.ActionEvent;
+import java.awt.event.ActionListener;
+import java.awt.event.ComponentEvent;
+import java.awt.event.ComponentListener;
+import java.awt.event.WindowEvent;
+import java.awt.event.WindowListener;
+import java.io.File;
+import java.io.IOException;
+
+import javax.imageio.ImageIO;
+import javax.swing.GroupLayout;
+import javax.swing.JButton;
+import javax.swing.JDialog;
+import javax.swing.JFileChooser;
+import javax.swing.JPanel;
+import javax.swing.JSlider;
+import javax.swing.JTextField;
+import javax.swing.LayoutStyle;
+import javax.swing.event.ChangeEvent;
+import javax.swing.event.ChangeListener;
+import javax.swing.filechooser.FileFilter;
+
+import se.llbit.chunky.octree.Octree;
+
+@SuppressWarnings("serial")
+public class RenderControls extends JDialog {
+
+	public RenderControls(Chunk3DView parent, final RenderController renderController) {
+		JPanel panel = new JPanel(new BorderLayout());
+		getContentPane().add(panel);
+		
+		final JTextField width = new JTextField(20);
+		final JTextField height = new JTextField(20);
+		JButton setCanvasSizeBtn = new JButton("Set Canvas Size");
+		JButton loadSkymapBtn = new JButton("Load Skymap");
+		
+		JSlider yawSlider = new JSlider(0, 100);
+        yawSlider.setValue((int) (renderController.getYaw() * 50 / Math.PI));
+        
+        JSlider pitchSlider = new JSlider(0, 100);
+        pitchSlider.setValue((int) (renderController.getPitch() * 200 / Math.PI));
+		
+		GroupLayout layout = new GroupLayout(panel);
+		panel.setLayout(layout);
+		layout.setHorizontalGroup(
+				layout.createSequentialGroup()
+					.addContainerGap()
+					.addGroup(layout.createParallelGroup()
+						.addComponent(loadSkymapBtn)
+						.addComponent(width)
+						.addComponent(height)
+						.addComponent(setCanvasSizeBtn)
+						.addComponent(yawSlider)
+						.addComponent(pitchSlider))
+					.addContainerGap()
+		);
+		layout.setVerticalGroup(
+			layout.createSequentialGroup()
+				.addContainerGap()
+				.addComponent(loadSkymapBtn)
+				.addPreferredGap(LayoutStyle.ComponentPlacement.UNRELATED)
+				.addComponent(width)
+				.addComponent(height)
+				.addComponent(setCanvasSizeBtn)
+				.addPreferredGap(LayoutStyle.ComponentPlacement.UNRELATED)
+				.addComponent(yawSlider)
+				.addComponent(pitchSlider)
+				.addContainerGap()
+		);
+		
+        setTitle("Render controls");
+        pack();
+        setLocationRelativeTo(parent);
+        
+        loadSkymapBtn.addActionListener(new ActionListener() {
+			@Override
+			public void actionPerformed(ActionEvent e) {
+				JFileChooser fileChooser = new JFileChooser();
+				fileChooser.setFileFilter(new FileFilter() {
+					@Override
+					public String getDescription() {
+						return "Skymap images (*.png, *.jpg)";
+					}
+					@Override
+					public boolean accept(File file) {
+						return file.isDirectory()
+								|| file.getName().endsWith(".png")
+								|| file.getName().endsWith(".jpg");
+					}
+				});
+				fileChooser.setDialogTitle("Open Skymap");
+				fileChooser.setFileSelectionMode(JFileChooser.FILES_ONLY);
+				fileChooser.setCurrentDirectory(new File(System.getProperty("user.dir")));
+				int result = fileChooser.showOpenDialog(null);
+				if (result == JFileChooser.APPROVE_OPTION) {
+					try {
+						Octree.sky = ImageIO.read(fileChooser.getSelectedFile());
+						renderController.refresh();
+					} catch (IOException e1) {
+						e1.printStackTrace();
+					}
+				}
+			}
+        });
+        
+        setCanvasSizeBtn.addActionListener(new ActionListener() {
+			@Override
+			public void actionPerformed(ActionEvent e) {
+				try {
+					renderController.setCanvasSize(
+							Integer.parseInt(width.getText()),
+							Integer.parseInt(height.getText()));
+				} catch (NumberFormatException e1) {
+					System.err.println("Failed to set canvas size: invalid dimensions!");
+				} catch (InterruptedException e1) {
+				}
+			}
+		});
+        
+        yawSlider.addChangeListener(new ChangeListener() {
+			@Override
+			public void stateChanged(ChangeEvent e) {
+				JSlider source = (JSlider) e.getSource();
+				renderController.setSunYaw(source.getValue() * Math.PI / 50);
+			}
+		});
+        
+        pitchSlider.addChangeListener(new ChangeListener() {
+            @Override
+            public void stateChanged(ChangeEvent e) {
+                JSlider source = (JSlider) e.getSource();
+                renderController.setSunPitch(source.getValue() * Math.PI / 200);
+            }
+        });
+        
+        
+        addWindowListener(new WindowListener() {
+            @Override
+            public void windowOpened(WindowEvent e) {
+            }
+            @Override
+            public void windowIconified(WindowEvent e) {
+            }
+            @Override
+            public void windowDeiconified(WindowEvent e) {
+            }
+            @Override
+            public void windowDeactivated(WindowEvent e) {
+            }
+            @Override
+            public void windowClosing(WindowEvent e) {
+                renderController.interrupt();
+            }
+            @Override
+            public void windowClosed(WindowEvent e) {
+            }
+            @Override
+            public void windowActivated(WindowEvent e) {
+            }
+        });
+        
+        addComponentListener(new ComponentListener() {
+            @Override
+            public void componentShown(ComponentEvent e) {
+            }
+            @Override
+            public void componentResized(ComponentEvent e) {
+                renderController.updateCanvas();
+            }
+            @Override
+            public void componentMoved(ComponentEvent e) {
+            }
+            @Override
+            public void componentHidden(ComponentEvent e) {
+            }
+        });
+	}
+}

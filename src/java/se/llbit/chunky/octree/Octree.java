@@ -929,7 +929,7 @@ public class Octree {
 		ray.hit = true;
 	}
 
-	private static BufferedImage sky = ImageLoader.get("sky.jpg");
+	public static BufferedImage sky = ImageLoader.get("sky.jpg");
 
 	private void getSkyPanoramaColor(Ray ray) {
 		double r = ray.d.z * ray.d.z + ray.d.x * ray.d.x;

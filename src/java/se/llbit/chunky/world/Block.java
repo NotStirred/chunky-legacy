@@ -28,7 +28,7 @@ public enum Block {
 	GRASS			(0x02, "Grass", Texture.grassSide, true) {
 		@Override
 		public boolean intersect(Ray ray) {
-			return GrassModel.intersect(ray, this);
+			return GrassModel.intersect(ray);
 		}
 	},
 	DIRT			(0x03, "Dirt", Texture.dirt, true),
