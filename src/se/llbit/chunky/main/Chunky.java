@@ -325,8 +325,13 @@ public class Chunky extends Canvas {
             Texture.bedFootSide.setTexture(texture[0x96]);
             Texture.bedHeadSide.setTexture(texture[0x97]);
             Texture.bedHeadEnd.setTexture(texture[0x98]);
+            Texture.jungleTreeWood.setTexture(texture[0x99]);
             Texture.cauldronSide.setTexture(texture[0x9A]);
             Texture.cauldronBottom.setTexture(texture[0x9B]);
+            Texture.brewingStandBase.setTexture(texture[0x9C]);
+            Texture.brewingStandSide.setTexture(texture[0x9D]);
+            Texture.endPortalFrameTop.setTexture(texture[0x9E]);
+            Texture.endPortalFrameSide.setTexture(texture[0x9F]);
 
             Texture.lapislazuliOre.setTexture(texture[0xA0]);
             Texture.brownWool.setTexture(texture[0xA1]);
@@ -334,17 +339,29 @@ public class Chunky extends Canvas {
             Texture.poweredRailsOff.setTexture(texture[0xA3]);
             Texture.redstoneWireCross.setTexture(texture[0xA4]);
             Texture.redstoneWire.setTexture(texture[0xA5]);
+            Texture.enchantmentTableTop.setTexture(texture[0xA6]);
+            Texture.dragonEgg.setTexture(texture[0xA7]);
+            // skip A8-AD
+            Texture.eyeOfTheEnder.setTexture(texture[0xAE]);
+            Texture.endStone.setTexture(texture[0xAF]);
             
             Texture.sandstoneTop.setTexture(texture[0xB0]);
             Texture.blueWool.setTexture(texture[0xB1]);
             Texture.lightBlueWool.setTexture(texture[0xB2]);
             Texture.poweredRailsOn.setTexture(texture[0xB3]);
+            //skip B4, B5
+            Texture.enchantmentTableSide.setTexture(texture[0xB6]);
+            Texture.enchantmentTableBottom.setTexture(texture[0xB7]);
             
             Texture.sandstoneSide.setTexture(texture[0xC0]);
             Texture.purpleWool.setTexture(texture[0xC1]);
             Texture.magentaWool.setTexture(texture[0xC2]);
             Texture.detectorRails.setTexture(texture[0xC3]);
             Texture.jungleTreeLeaves.setTexture(texture[0xC4]);
+            // skip C5
+            Texture.woodPlankPine.setTexture(texture[0xC6]);
+            Texture.woodPlankJungle.setTexture(texture[0xC7]);
+            // skip C8-CC
             Texture.water.setTexture(texture[0xCD]);
             
             Texture.sandstoneBottom.setTexture(texture[0xD0]);
@@ -352,9 +369,22 @@ public class Chunky extends Canvas {
             Texture.orangeWool.setTexture(texture[0xD2]);
             Texture.redstoneLampOff.setTexture(texture[0xD3]);
             Texture.redstoneLampOn.setTexture(texture[0xD4]);
+            Texture.circleStoneBrick.setTexture(texture[0xD5]);
+            Texture.woodPlankBirch.setTexture(texture[0xD6]);
+            // skip D7-DF
             
+            Texture.netherBrick.setTexture(texture[0xE0]);
             Texture.lightGrayWool.setTexture(texture[0xE1]);
+            Texture.netherWart1.setTexture(texture[0xE2]);
+            Texture.netherWart2.setTexture(texture[0xE3]);
+            Texture.netherWart3.setTexture(texture[0xE4]);
+            Texture.sandstoneDecorated.setTexture(texture[0xE5]);
+            Texture.sandstoneSmooth.setTexture(texture[0xE6]);
+            // skip E7-EC
             Texture.lava.setTexture(texture[0xED]);
+            // skip EE, EF
+            
+            // skip F0-FF
             
         } catch (IOException e) {
             // TODO Auto-generated catch block

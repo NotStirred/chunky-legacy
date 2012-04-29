@@ -118,6 +118,8 @@ public class Texture {
 	public static final Texture sandstoneSide = new Texture();
 	public static final Texture sandstoneTop = new Texture();
 	public static final Texture sandstoneBottom = new Texture();
+	public static final Texture sandstoneDecorated = new Texture();
+	public static final Texture sandstoneSmooth = new Texture();
 	public static final Texture bedFootTop = new Texture();
 	public static final Texture bedHeadTop = new Texture();
 	public static final Texture bedFootEnd = new Texture();
@@ -144,6 +146,7 @@ public class Texture {
 	public static final Texture pineSapling = new Texture();
 	public static final Texture birchSapling = new Texture();
 	public static final Texture birchWood = new Texture();
+	public static final Texture jungleTreeWood = new Texture();
 	public static final Texture jungleTreeSapling = new Texture();
 	public static final Texture rails = new Texture();
 	public static final Texture railsCurved = new Texture();
@@ -184,6 +187,7 @@ public class Texture {
 	public static final Texture endPortal = new Texture("end-portal");
 	public static final Texture endStone = new Texture("end-stone");
 	public static final Texture brewingStandSide = new Texture("brewing-stand");
+	public static final Texture brewingStandBase = new Texture();
 	public static final Texture cakeTop = new Texture();
 	public static final Texture cakeSide = new Texture();
 	public static final Texture cakeInside = new Texture();
@@ -209,8 +213,12 @@ public class Texture {
 	public static final Texture doubleChestBackLeft = new Texture();
 	public static final Texture doubleChestBackRight = new Texture();
 	public static final Texture enchantmentTableSide = new Texture("enchantment-table");
-	public static final Texture enchantmentTableTop = new Texture("enchantment-table");
-	public static final Texture enchantmentTableBottom = new Texture("enchantment-table");
+	public static final Texture enchantmentTableTop = new Texture();
+	public static final Texture enchantmentTableBottom = new Texture();
+	public static final Texture eyeOfTheEnder = new Texture();
+	public static final Texture woodPlankPine = new Texture();
+	public static final Texture woodPlankJungle = new Texture();
+	public static final Texture woodPlankBirch = new Texture();
 	public static final Texture dragonEgg = new Texture("dragon-egg");
 	public static final Texture unknown = new Texture("unknown");
 	
