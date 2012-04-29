@@ -61,14 +61,14 @@ public class RenderController extends Thread {
 	private static final int NUM_JOBS = SEG_X * SEG_Y;
 	private static final int SPP = 1;
 	private static final int NUM_THREADS = 4;
-	private static final int FRAME_SAVE_INTERVAL = 10;
+	private static final int FRAME_SAVE_INTERVAL = 50;
 	private Canvas3D canvas;
 	private Thread[] workers = new Thread[NUM_THREADS];
 	private BufferedImage buffer;
 	private double[][][][] samples = new double[NUM_JOBS][][][];
 	private int numSamples = 0;
-	private int canvasWidth;
-	private int canvasHeight;
+	private int bufferWidth;
+	private int bufferHeight;
 	private int[] width = new int[NUM_JOBS];
 	private int[] height = new int[NUM_JOBS];
 	private int[] xoffset = new int[NUM_JOBS];
@@ -145,6 +145,10 @@ public class RenderController extends Thread {
 		}
 		
 		updateTransforms();
+		
+		bufferWidth = canvas.getWidth();
+		bufferHeight = canvas.getHeight();
+		initBuffers();
 		
 		// start worker threads
 		long seed = System.currentTimeMillis();
@@ -300,7 +304,7 @@ public class RenderController extends Thread {
 				}
 				
 				totalSamples = prevNumSamples
-					* ((long) (canvasWidth * canvasHeight));
+					* ((long) (bufferWidth * bufferHeight));
 				
 				long frameMillis = System.currentTimeMillis() - frameStart;
 				int seconds = (int) ((frameMillis / 1000) % 60);
@@ -373,10 +377,10 @@ public class RenderController extends Thread {
 	private void saveDump(String fileName) throws IOException {
 		System.out.println("saving dump " + fileName);
 		DataOutputStream out = new DataOutputStream(new FileOutputStream(fileName));
-		out.writeInt(canvasWidth);
-		out.writeInt(canvasHeight);
+		out.writeInt(bufferWidth);
+		out.writeInt(bufferHeight);
 		out.writeInt(numSamples);
-		double[][][] sampleBuffer = new double[canvasWidth][canvasHeight][3];
+		double[][][] sampleBuffer = new double[bufferWidth][bufferHeight][3];
 		for (int jobId = 0; jobId < NUM_JOBS; ++jobId) {
 			for (int x = 0; x < width[jobId]; ++x) {
 				for (int y = 0; y < height[jobId]; ++y) {
@@ -386,8 +390,8 @@ public class RenderController extends Thread {
 				}
 			}
 		}
-		for (int x = 0; x < canvasWidth; ++x) {
-			for (int y = 0; y < canvasHeight; ++y) {
+		for (int x = 0; x < bufferWidth; ++x) {
+			for (int y = 0; y < bufferHeight; ++y) {
 				for (int i = 0; i < 3; ++i) {
 					out.writeDouble(sampleBuffer[x][y][i]);
 				}
@@ -402,15 +406,15 @@ public class RenderController extends Thread {
 		DataInputStream in = new DataInputStream(new FileInputStream(fileName));
 		int dumpWidth = in.readInt();
 		int dumpHeight= in.readInt();
-		if (dumpWidth != canvasWidth || dumpHeight != canvasHeight) {
+		if (dumpWidth != bufferWidth || dumpHeight != bufferHeight) {
 			System.out.println("Dump discarded!");
 			in.close();
 			return;
 		}
 		numSamples = in.readInt();
-		double[][][] sampleBuffer = new double[canvasWidth][canvasHeight][3];
-		for (int x = 0; x < canvasWidth; ++x) {
-			for (int y = 0; y < canvasHeight; ++y) {
+		double[][][] sampleBuffer = new double[bufferWidth][bufferHeight][3];
+		for (int x = 0; x < bufferWidth; ++x) {
+			for (int y = 0; y < bufferHeight; ++y) {
 				for (int i = 0; i < 3; ++i) {
 					sampleBuffer[x][y][i] = in.readDouble();;
 				}
@@ -464,48 +468,47 @@ public class RenderController extends Thread {
 		canvas.setCursor(Cursor.getDefaultCursor());
 	}
 
-	private void updateBuffers() {
-		if (canvasWidth != canvas.getWidth() || canvasHeight != canvas.getHeight()) {
-			canvasWidth = canvas.getWidth();
-			canvasHeight = canvas.getHeight();
-			
-			int h = canvasHeight/SEG_Y;
-			int w = canvasWidth/SEG_X;
-			
-			for (int y = 0; y < SEG_Y; ++y) {
-				for (int x = 0; x < SEG_X; ++x) {
-					int i = x + y * SEG_X;
-					xoffset[i] = x * w;
-					yoffset[i] = y * h;
-					
-					if (x < SEG_X-1)
-						width[i] = w;
-					else
-						width[i] = canvasWidth - xoffset[i];
-					
-					if (y < SEG_Y-1)
-						height[i] = h;
-					else
-						height[i] = canvasHeight - yoffset[i];
-				}
+	private void initBuffers() {
+		int h = bufferHeight/SEG_Y;
+		int w = bufferWidth/SEG_X;
+		
+		for (int y = 0; y < SEG_Y; ++y) {
+			for (int x = 0; x < SEG_X; ++x) {
+				int i = x + y * SEG_X;
+				xoffset[i] = x * w;
+				yoffset[i] = y * h;
+				
+				if (x < SEG_X-1)
+					width[i] = w;
+				else
+					width[i] = bufferWidth - xoffset[i];
+				
+				if (y < SEG_Y-1)
+					height[i] = h;
+				else
+					height[i] = bufferHeight - yoffset[i];
 			}
+		}
 
-			for (int i = 0; i < NUM_JOBS; ++i) {
-				samples[i] = new double[width[i]][height[i]][3];
-			}
-			
-			buffer = new BufferedImage(canvasWidth, canvasHeight,
-					BufferedImage.TYPE_4BYTE_ABGR);
+		for (int i = 0; i < NUM_JOBS; ++i) {
+			samples[i] = new double[width[i]][height[i]][3];
 		}
 		
+		buffer = new BufferedImage(bufferWidth, bufferHeight,
+				BufferedImage.TYPE_4BYTE_ABGR);
+	}
+	
+	private void updateBuffers() {
 		bufferedTransform.set(cameraTransform);
 		bufferedCameraPos.set(cameraPos);
 		bufferedMonteCarlo = monteCarlo;
 	}
 	
-	private synchronized void updateCanvas() {
+	public synchronized void updateCanvas() {
 		Graphics g = canvas.getGraphics();
-		g.drawImage(buffer, 0, 0, null);
+		g.drawImage(buffer,
+				0, 0, canvas.getWidth(), canvas.getHeight(),
+				0, 0, bufferWidth, bufferHeight, null);
 		g.dispose();
 		canvas.update();
 	}
@@ -582,12 +585,9 @@ public class RenderController extends Thread {
 	
 	public final void work(int workerId, int jobId) {
 
-		int canvasWidth = canvas.getWidth();
-		int canvasHeight= canvas.getHeight();
-		
 		Vector3d o = vectorPool[workerId].get(this.bufferedCameraPos);
 		Vector3d d = vectorPool[workerId].get();
-		double aspect = canvasWidth / (double) canvasHeight;
+		double aspect = bufferWidth / (double) bufferHeight;
 		
 		Ray ray = rayPool[workerId].get();
 
@@ -609,8 +609,8 @@ public class RenderController extends Thread {
 							ox = Math.sqrt(ox) - 1;
 						else
 							ox = 1 - Math.sqrt(2 - ox);
-						d.set(-1 + (2.f * (y + yoffset[jobId] + oy)) / canvasHeight,
-								-1, 1 - (2.f * (x + xoffset[jobId] + ox)) / canvasWidth);
+						d.set(-1 + (2.f * (y + yoffset[jobId] + oy)) / bufferHeight,
+								-1, 1 - (2.f * (x + xoffset[jobId] + ox)) / bufferWidth);
 						d.z *= aspect;
 						d.normalize();
 						bufferedTransform.transform(d);
@@ -636,8 +636,8 @@ public class RenderController extends Thread {
 
 			for (int x = 0; x < width[jobId]; ++x) {
 				for (int y = 0; y < height[jobId]; ++y) {
-					d.set(-1 + (2.f * (y + yoffset[jobId])) / canvasHeight,
-							-1, 1 - (2.f * (x + xoffset[jobId])) / canvasWidth);
+					d.set(-1 + (2.f * (y + yoffset[jobId])) / bufferHeight,
+							-1, 1 - (2.f * (x + xoffset[jobId])) / bufferWidth);
 					d.z *= aspect;
 					d.normalize();
 					bufferedTransform.transform(d);
@@ -799,8 +799,8 @@ public class RenderController extends Thread {
 		if (frameName.endsWith(".cvf"))
 			frameName = frameName.substring(0, frameName.length()-4);
 		DataOutputStream out = new DataOutputStream(new FileOutputStream(targetFile));
-		out.writeInt(canvasWidth);
-		out.writeInt(canvasHeight);
+		out.writeInt(bufferWidth);
+		out.writeInt(bufferHeight);
 		out.writeFloat((float) cameraPos.x);
 		out.writeFloat((float) cameraPos.y);
 		out.writeFloat((float) cameraPos.z);
@@ -945,5 +945,4 @@ public class RenderController extends Thread {
 		while (!isReady)
 			wait();
 	}
-
 }
