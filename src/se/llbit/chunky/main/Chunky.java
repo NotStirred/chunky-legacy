@@ -161,7 +161,7 @@ public class Chunky extends Canvas {
             	System.err.println("Error: texture file must have equal width and height, divisible by 16");
             }
             
-            BufferedImage[] texture = getTexture(spritemap);
+            BufferedImage[] texture = getTextures(spritemap);
             
             // skip 00
             Texture.stone.setTexture(texture[0x01]);
@@ -392,7 +392,7 @@ public class Chunky extends Canvas {
         }
     }
 
-    private BufferedImage[] getTexture(BufferedImage spritemap) {
+    private BufferedImage[] getTextures(BufferedImage spritemap) {
         int spriteW = spritemap.getWidth() / 16;
         int imgW = spritemap.getWidth();
         BufferedImage[] tex = new BufferedImage[256];
@@ -405,7 +405,7 @@ public class Chunky extends Canvas {
 	        for (int x = 0; x < imgW; ++x) {
 	        	int sx = x / spriteW;
 	        	BufferedImage texture = tex[sx + sy * 16];
-	        	texture.setRGB(x % spriteW, sy % spriteW, spritemap.getRGB(x, y));
+	        	texture.setRGB(x % spriteW, y % spriteW, spritemap.getRGB(x, y));
 	        }
         }
         return tex;

@@ -252,7 +252,7 @@ public class Texture {
 	}
 	
 	public Texture(String resourceName) {
-		setTexture(ImageLoader.get(resourceName + ".png"));
+		setTexture(ImageLoader.get("tiles/" + resourceName + ".png"));
 	}
 	
 	public Texture(BufferedImage img) {

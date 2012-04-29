@@ -510,8 +510,6 @@ public enum Block {
 	private Texture bottomTexture;
 	private Texture topTexture;
 	private Texture icon;
-	private int avgColor;
-	private int avgTopColor;
 
 	Block(int id, String name, Texture icon, float refractionIndex) {
 		this(id, name, icon, icon, false, refractionIndex);
@@ -561,7 +559,7 @@ public enum Block {
 	 * @return average color (RGB)
 	 */
 	public int getAvgRGB() {
-		return avgColor;
+		return frontTexture.getColor();
 	}
 	
 	/**
@@ -571,7 +569,7 @@ public enum Block {
 	 * @return average color (RGB)
 	 */
 	public int getAvgTopRGB() {
-		return avgTopColor;
+		return topTexture.getColor();
 	}
 	
 	@Override
@@ -602,13 +600,10 @@ public enum Block {
 		sideTexture = newTexture;
 		bottomTexture = newTexture;
 		topTexture = newTexture;
-		this.avgColor = frontTexture.getColor();
-		this.avgTopColor = topTexture.getColor();
 	}
 	
 	public void setFrontTexture(Texture newTexture) {
 		frontTexture = newTexture;
-		this.avgColor = frontTexture.getColor();
 	}
 	
 	public void setSideTexture(Texture newTexture) {
@@ -621,7 +616,6 @@ public enum Block {
 	
 	public void setTopTexture(Texture newTexture) {
 		topTexture = newTexture;
-		this.avgTopColor = topTexture.getColor();
 	}
 	
 	public boolean intersect(Ray ray) {
