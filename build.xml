@@ -3,7 +3,7 @@
 	<property name="src.dir"		value="src"/>
 	<property name="bin.dir"		value="bin"/>
 	<property name="tools.dir"		value="tools"/>
-	<property name="spec.dir"		value="spec"/>
+	<property name="spec.dir"		value="${src.dir}/jastadd"/>
 	<property name="nbt.dir"		value="${src.dir}/se/llbit/nbt"/>
 	<property name="nbt.package"	value="se.llbit.nbt"/>
 
@@ -20,7 +20,7 @@
 
 	<target name="gen">
 		<jastadd
-			outdir="${src.dir}"
+			outdir="${src.dir}/java"
 			package="${nbt.package}"
 			rewrite="false"
 			novisitcheck="false"
@@ -33,7 +33,7 @@
 		</jastadd>
 		<mkdir dir="${bin.dir}"/>
 		<copy todir="${bin.dir}">
-			<fileset dir="${src.dir}">
+			<fileset dir="${src.dir}/java">
 				<exclude name="**/*.java"/>
 			</fileset>
 		</copy>
@@ -44,7 +44,7 @@
 		<javac
 			debug="false"
 			nowarn="true"
-			srcdir="${src.dir}"
+			srcdir="${src.dir}/java"
 			destdir="${bin.dir}"
 			includes="**/*.java"
 			includeantruntime="false"
