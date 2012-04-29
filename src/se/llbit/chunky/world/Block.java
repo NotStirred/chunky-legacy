@@ -331,8 +331,8 @@ public enum Block {
 			return VineModel.intersect(ray);
 		}
 	},
-	FENCEGATE		(0x6B, "Fence Gate", new Texture("fence-gate"), false),
-	BRICKSTAIRS		(0x6C, "Brick Stairs", new Texture("brick-stairs"), false) {
+	FENCEGATE		(0x6B, "Fence Gate", Texture.unknown, false),
+	BRICKSTAIRS		(0x6C, "Brick Stairs", Texture.unknown, false) {
 		@Override
 		public boolean intersect(Ray ray) {
 			return StairModel.intersect(ray, Texture.brick);
@@ -352,8 +352,8 @@ public enum Block {
 		}
 	},
 	NETHERBRICK		(0x70, "Nether Brick", Texture.netherBrick, true),
-	NETHERBRICKFENCE(0x71, "Nether Brick Fence", new Texture("nether-brick-fence"), false),
-	NETHERBRICKSTAIRS(0x72, "Nether Brick Stairs", new Texture("nether-brick-stairs"), false) {
+	NETHERBRICKFENCE(0x71, "Nether Brick Fence", Texture.unknown, false),
+	NETHERBRICKSTAIRS(0x72, "Nether Brick Stairs", Texture.unknown, false) {
 		@Override
 		public boolean intersect(Ray ray) {
 			return StairModel.intersect(ray, Texture.netherBrick);
