@@ -694,11 +694,17 @@ public class Octree {
 
 		}
 
-		// sky color
-		if (directLighting)
-			getSkyPanoramaColor(ray);
-		else
-			getSkyColor4(ray);
+		if (ray.rayDepth == 0) {
+			// direct sky hit
+			getSkyPanoramaColorInterpolated(ray);
+			
+		} else {
+			// sky color
+			if (directLighting)
+				getSkyPanoramaColor(ray);
+			else
+				getSkyColor4(ray);
+		}
 		/*ray.color[0] = ray.color[1] = ray.color[2] = 1.5;
 		ray.hit = true;*/
 	}
@@ -952,6 +958,55 @@ public class Octree {
 		int y = (int) (phi * (sky.getHeight() - 1) + .5f);
 		int rgb = sky.getRGB(x, y);
 		Color.getRGBComponents(rgb, ray.color);
+		ray.hit = true;
+	}
+	
+	private void getSkyPanoramaColorInterpolated(Ray ray) {
+		double r = ray.d.z * ray.d.z + ray.d.x * ray.d.x;
+		double theta = 0;
+		if (r > Ray.EPSILON)
+			theta = Math.asin(ray.d.z / Math.sqrt(r));
+		if (ray.d.x < 0)
+			theta = Math.PI - theta;
+		theta += (Math.PI / 2) - sunYaw;
+		if (theta > 2 * Math.PI || theta < 0) {
+			theta = theta % (2 * Math.PI);
+			if (theta < 0)
+				theta += 2 * Math.PI;
+		}
+		double phi = Math.abs(Math.asin(ray.d.y));
+		theta /= 2 * Math.PI;
+		phi /= Math.PI / 2;
+		phi = 1 - phi;
+		double x = theta * (sky.getWidth() - 1);
+		double y = phi * (sky.getHeight() - 1);
+		double weight;
+		int rgb;
+		int fx = (int) Math.floor(x);
+		int cx = (int) Math.ceil(x);
+		int fy = (int) Math.floor(y);
+		int cy = (int) Math.ceil(y);
+		
+		rgb = sky.getRGB(fx, fy);
+		weight = (1 - (y-fy)) * (1 - (x-fx));
+		ray.color[0] = weight * (0xFF & (rgb >> 16)) / 255.0;
+        ray.color[1] = weight * (0xFF & (rgb >> 8)) / 255.0;
+        ray.color[2] = weight * (0xFF & rgb) / 255.0;
+        rgb = sky.getRGB(cx, fy);
+        weight = (1 - (y-fy)) * (1 - (cx-x));
+		ray.color[0] += weight * (0xFF & (rgb >> 16)) / 255.0;
+        ray.color[1] += weight * (0xFF & (rgb >> 8)) / 255.0;
+        ray.color[2] += weight * (0xFF & rgb) / 255.0;
+        rgb = sky.getRGB(fx, cy);
+        weight = (1 - (cy-y)) * (1 - (x-fx));
+		ray.color[0] += weight * (0xFF & (rgb >> 16)) / 255.0;
+        ray.color[1] += weight * (0xFF & (rgb >> 8)) / 255.0;
+        ray.color[2] += weight * (0xFF & rgb) / 255.0;
+        rgb = sky.getRGB(cx, cy);
+        weight = (1 - (cy-y)) * (1 - (cx-x));
+		ray.color[0] += weight * (0xFF & (rgb >> 16)) / 255.0;
+        ray.color[1] += weight * (0xFF & (rgb >> 8)) / 255.0;
+        ray.color[2] += weight * (0xFF & rgb) / 255.0;
 		ray.hit = true;
 	}
 
