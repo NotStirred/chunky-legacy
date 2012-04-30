@@ -138,20 +138,19 @@ public enum Block {
 		@Override
 		public boolean intersect(Ray ray) {
 			switch (ray.getBlockMetadata() & 7) {
-			case 0:
-				return DoubleSlabModel.intersect(ray, this);
 			case 1:
-				return DoubleSlabModel.intersect(ray, SANDSTONE);
+				return DoubleSlabModel.intersect(ray, Texture.sandstoneSide, Texture.sandstoneTop);
 			case 2:
-				return DoubleSlabModel.intersect(ray, WOODENPLANKS);
+				return DoubleSlabModel.intersect(ray, Texture.woodenPlanks, Texture.woodenPlanks);
 			case 3:
-				return DoubleSlabModel.intersect(ray, COBBLESTONE);
+				return DoubleSlabModel.intersect(ray, Texture.cobblestone, Texture.cobblestone);
 			case 4:
-				return DoubleSlabModel.intersect(ray, BRICKS);
+				return DoubleSlabModel.intersect(ray, Texture.brick, Texture.brick);
 			case 5:
-				return DoubleSlabModel.intersect(ray, STONEBRICKS);
+				return DoubleSlabModel.intersect(ray, Texture.stoneBrick, Texture.stoneBrick);
+			case 0:
 			default:
-				return DoubleSlabModel.intersect(ray, this);
+				return DoubleSlabModel.intersect(ray, Texture.slabSide, Texture.slabTop);
 			}
 		}
 	},
@@ -159,20 +158,19 @@ public enum Block {
 		@Override
 		public boolean intersect(Ray ray) {
 			switch (ray.getBlockMetadata() & 7) {
-			case 0:
-				return SlabModel.intersect(ray, this);
 			case 1:
-				return SlabModel.intersect(ray, SANDSTONE);
+				return SlabModel.intersect(ray, Texture.sandstoneSide, Texture.sandstoneTop);
 			case 2:
-				return SlabModel.intersect(ray, WOODENPLANKS);
+				return SlabModel.intersect(ray, Texture.woodenPlanks, Texture.woodenPlanks);
 			case 3:
-				return SlabModel.intersect(ray, COBBLESTONE);
+				return SlabModel.intersect(ray, Texture.cobblestone, Texture.cobblestone);
 			case 4:
-				return SlabModel.intersect(ray, BRICKS);
+				return SlabModel.intersect(ray, Texture.brick, Texture.brick);
 			case 5:
-				return SlabModel.intersect(ray, STONEBRICKS);
+				return SlabModel.intersect(ray, Texture.stoneBrick, Texture.stoneBrick);
+			case 0:
 			default:
-				return SlabModel.intersect(ray, this);
+				return SlabModel.intersect(ray, Texture.slabSide, Texture.slabTop);
 			}
 		}
 	},
