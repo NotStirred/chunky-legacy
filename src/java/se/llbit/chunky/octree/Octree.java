@@ -989,17 +989,17 @@ public class Octree {
 		int fy = (int) Math.floor(y);
 		int cy = (int) Math.ceil(y);
 		
-		rgb = sky.getRGB(fx, fy);
+		rgb = sky.getRGB(fx % w, fy % h);
 		weight = (1 - (y-fy)) * (1 - (x-fx));
 		ray.color[0] = weight * (0xFF & (rgb >> 16)) / 255.0;
         ray.color[1] = weight * (0xFF & (rgb >> 8)) / 255.0;
         ray.color[2] = weight * (0xFF & rgb) / 255.0;
-        rgb = sky.getRGB(cx % w, fy);
+        rgb = sky.getRGB(cx % w, fy % h);
         weight = (1 - (y-fy)) * (1 - (cx-x));
 		ray.color[0] += weight * (0xFF & (rgb >> 16)) / 255.0;
         ray.color[1] += weight * (0xFF & (rgb >> 8)) / 255.0;
         ray.color[2] += weight * (0xFF & rgb) / 255.0;
-        rgb = sky.getRGB(fx, cy % h);
+        rgb = sky.getRGB(fx % w, cy % h);
         weight = (1 - (cy-y)) * (1 - (x-fx));
 		ray.color[0] += weight * (0xFF & (rgb >> 16)) / 255.0;
         ray.color[1] += weight * (0xFF & (rgb >> 8)) / 255.0;
