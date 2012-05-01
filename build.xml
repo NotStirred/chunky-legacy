@@ -33,9 +33,7 @@
 		</jastadd>
 		<mkdir dir="${bin.dir}"/>
 		<copy todir="${bin.dir}">
-			<fileset dir="${src.dir}/java">
-				<exclude name="**/*.java"/>
-			</fileset>
+			<fileset dir="${src.dir}/res" />
 		</copy>
 	</target>
 
