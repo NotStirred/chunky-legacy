@@ -1,3 +1,19 @@
+/* Copyright (c) 2012 Jesper Öqvist <jesper@llbit.se>
+ *
+ * This file is part of Chunky.
+ *
+ * Chunky is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation, either version 3 of the License, or
+ * (at your option) any later version.
+ *
+ * Chunky is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ * GNU General Public License for more details.
+ * You should have received a copy of the GNU General Public License
+ * along with Chunky.  If not, see <http://www.gnu.org/licenses/>.
+ */
 package se.llbit.chunky.main;
 
 import java.awt.BorderLayout;
@@ -38,10 +54,10 @@ public class RenderControls extends JDialog {
 		JButton loadSkymapBtn = new JButton("Load Skymap");
 		
 		JSlider yawSlider = new JSlider(0, 100);
-        yawSlider.setValue((int) (renderController.getYaw() * 50 / Math.PI));
-        
-        JSlider pitchSlider = new JSlider(0, 100);
-        pitchSlider.setValue((int) (renderController.getPitch() * 200 / Math.PI));
+		yawSlider.setValue((int) (renderController.getYaw() * 50 / Math.PI));
+		
+		JSlider pitchSlider = new JSlider(0, 100);
+		pitchSlider.setValue((int) (renderController.getPitch() * 200 / Math.PI));
 		
 		GroupLayout layout = new GroupLayout(panel);
 		panel.setLayout(layout);
@@ -71,11 +87,11 @@ public class RenderControls extends JDialog {
 				.addContainerGap()
 		);
 		
-        setTitle("Render controls");
-        pack();
-        setLocationRelativeTo(parent);
-        
-        loadSkymapBtn.addActionListener(new ActionListener() {
+		setTitle("Render controls");
+		pack();
+		setLocationRelativeTo(parent);
+		
+		loadSkymapBtn.addActionListener(new ActionListener() {
 			@Override
 			public void actionPerformed(ActionEvent e) {
 				JFileChooser fileChooser = new JFileChooser();
@@ -104,9 +120,9 @@ public class RenderControls extends JDialog {
 					}
 				}
 			}
-        });
-        
-        setCanvasSizeBtn.addActionListener(new ActionListener() {
+		});
+		
+		setCanvasSizeBtn.addActionListener(new ActionListener() {
 			@Override
 			public void actionPerformed(ActionEvent e) {
 				try {
@@ -119,63 +135,63 @@ public class RenderControls extends JDialog {
 				}
 			}
 		});
-        
-        yawSlider.addChangeListener(new ChangeListener() {
+		
+		yawSlider.addChangeListener(new ChangeListener() {
 			@Override
 			public void stateChanged(ChangeEvent e) {
 				JSlider source = (JSlider) e.getSource();
 				renderController.setSunYaw(source.getValue() * Math.PI / 50);
 			}
 		});
-        
-        pitchSlider.addChangeListener(new ChangeListener() {
-            @Override
-            public void stateChanged(ChangeEvent e) {
-                JSlider source = (JSlider) e.getSource();
-                renderController.setSunPitch(source.getValue() * Math.PI / 200);
-            }
-        });
-        
-        
-        addWindowListener(new WindowListener() {
-            @Override
-            public void windowOpened(WindowEvent e) {
-            }
-            @Override
-            public void windowIconified(WindowEvent e) {
-            }
-            @Override
-            public void windowDeiconified(WindowEvent e) {
-            }
-            @Override
-            public void windowDeactivated(WindowEvent e) {
-            }
-            @Override
-            public void windowClosing(WindowEvent e) {
-                renderController.interrupt();
-            }
-            @Override
-            public void windowClosed(WindowEvent e) {
-            }
-            @Override
-            public void windowActivated(WindowEvent e) {
-            }
-        });
-        
-        addComponentListener(new ComponentListener() {
-            @Override
-            public void componentShown(ComponentEvent e) {
-            }
-            @Override
-            public void componentResized(ComponentEvent e) {
-                renderController.updateCanvas();
-            }
-            @Override
-            public void componentMoved(ComponentEvent e) {
-            }
-            @Override
-            public void componentHidden(ComponentEvent e) {
-            }
-        });
+		
+		pitchSlider.addChangeListener(new ChangeListener() {
+			@Override
+			public void stateChanged(ChangeEvent e) {
+				JSlider source = (JSlider) e.getSource();
+				renderController.setSunPitch(source.getValue() * Math.PI / 200);
+			}
+		});
+		
+		
+		addWindowListener(new WindowListener() {
+			@Override
+			public void windowOpened(WindowEvent e) {
+			}
+			@Override
+			public void windowIconified(WindowEvent e) {
+			}
+			@Override
+			public void windowDeiconified(WindowEvent e) {
+			}
+			@Override
+			public void windowDeactivated(WindowEvent e) {
+			}
+			@Override
+			public void windowClosing(WindowEvent e) {
+				renderController.interrupt();
+			}
+			@Override
+			public void windowClosed(WindowEvent e) {
+			}
+			@Override
+			public void windowActivated(WindowEvent e) {
+			}
+		});
+		
+		addComponentListener(new ComponentListener() {
+			@Override
+			public void componentShown(ComponentEvent e) {
+			}
+			@Override
+			public void componentResized(ComponentEvent e) {
+				renderController.updateCanvas();
+			}
+			@Override
+			public void componentMoved(ComponentEvent e) {
+			}
+			@Override
+			public void componentHidden(ComponentEvent e) {
+			}
+		});
 	}
 }
