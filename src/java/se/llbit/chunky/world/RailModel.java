@@ -44,14 +44,14 @@ public class RailModel {
 		
 		// ascending east
 		{
-			new DoubleSidedQuad(new Vector3d(0, 0, 0), new Vector3d(1, 1, 0),
-					new Vector3d(0, 0, 1), new Vector4d(0, 1, 0, 1)),
+			new DoubleSidedQuad(new Vector3d(0, 0, 0), new Vector3d(0, 0, 1),
+					new Vector3d(1, 1, 0), new Vector4d(0, 1, 0, 1)),
 		},
 		
 		// ascending west
 		{
-			new DoubleSidedQuad(new Vector3d(0, 1, 0), new Vector3d(1, 0, 0),
-					new Vector3d(0, 1, 1), new Vector4d(0, 1, 0, 1)),
+			new DoubleSidedQuad(new Vector3d(0, 1, 0), new Vector3d(0, 1, 1),
+					new Vector3d(1, 0, 0), new Vector4d(0, 1, 0, 1)),
 		},
 				
 		// ascending north
