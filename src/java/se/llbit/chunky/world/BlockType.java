@@ -247,6 +247,7 @@ public abstract class BlockType {
             set.add(Block.POWEREDRAIL.id);
             set.add(Block.DETECTORRAIL.id);
             set.add(Block.WALLSIGN.id);
+            set.add(Block.SIGNPOST.id);
             set.add(Block.LADDER.id);
             set.add(Block.LEAVES.id);
             set.add(Block.COBWEB.id);

@@ -24,7 +24,7 @@ import se.llbit.chunky.math.Quad;
 import se.llbit.chunky.math.Ray;
 
 /**
- * A flat object, lying on the ground
+ * Minecart rails.
  * @author Jesper Öqvist <jesper@llbit.se>
  *
  */

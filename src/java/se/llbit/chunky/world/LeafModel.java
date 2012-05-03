@@ -29,8 +29,8 @@ public class LeafModel extends BlockModel {
 		double tNear[] = new double[] { Double.POSITIVE_INFINITY, Double.POSITIVE_INFINITY };
 		double uv[] = new double[2];
 		boolean hit = false;
-		for (Quad quad : quads) {
-			if (quad.intersect(ray, tNear, uv)) {
+		for (Quad side : sides) {
+			if (side.intersect(ray, tNear, uv)) {
 				if (tNear[0] < tNear[1]) {
 					int rgb = tex[ray.getBlockMetadata() & 3].getColor(uv[0], uv[1]);
 					int alpha = rgb >>> 24; 
@@ -43,7 +43,7 @@ public class LeafModel extends BlockModel {
 	                    		* ((0xFF & (biomeColor >>> 8)) / 255.0);
 	                    ray.color[2] = ((0xFF & rgb) / 255.0)
 	                    		* ((0xFF & biomeColor) / 255.0);
-	                    ray.intersectionNormal.set(quad.n);
+	                    ray.intersectionNormal.set(side.n);
 	                    tNear[1] = tNear[0];
 	                    hit = true;
 	                }

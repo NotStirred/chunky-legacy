@@ -217,7 +217,12 @@ public enum Block {
 	SOIL			(0x3C, "Soil", Texture.farmlandWet, true),
 	FURNACEUNLIT	(0x3D, "Furnace", Texture.furnaceUnlitFront, true),
 	FURNACELIT		(0x3E, "Burning Furnace", Texture.furnaceLitFront, true),
-	SIGNPOST		(0x3F, "Sign Post", new Texture("sign-post"), false),
+	SIGNPOST		(0x3F, "Sign Post", new Texture("sign-post"), false) {
+		@Override
+		public boolean intersect(Ray ray) {
+			return SignPostModel.intersect(ray);
+		}
+	},
 	WOODENDOOR		(0x40, "Wooden Door", new Texture("wooden-door"), false) {
 		@Override
 		public boolean intersect(Ray ray) {

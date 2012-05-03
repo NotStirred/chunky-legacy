@@ -24,7 +24,7 @@ import se.llbit.chunky.math.Quad;
 import se.llbit.chunky.math.Ray;
 
 /**
- * A flat object, lying on the ground
+ * A flat object, laying on the ground
  * @author Jesper Öqvist <jesper@llbit.se>
  *
  */

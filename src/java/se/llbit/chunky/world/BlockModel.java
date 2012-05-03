@@ -22,8 +22,12 @@ import javax.vecmath.Vector4d;
 import se.llbit.chunky.math.Quad;
 import se.llbit.chunky.math.Ray;
 
+/**
+ * A generic block.
+ * @author Jesper Öqvist <jesper@llbit.se>
+ */
 public class BlockModel {
-	protected static Quad[] quads = {
+	protected static Quad[] sides = {
 		// front
 		new Quad(new Vector3d(1, 0, 0), new Vector3d(0, 0, 0),
 				new Vector3d(1, 1, 0), new Vector4d(1, 0, 0, 1)),
@@ -54,8 +58,8 @@ public class BlockModel {
 		double tNear[] = new double[] { Double.POSITIVE_INFINITY, Double.POSITIVE_INFINITY };
 		double uv[] = new double[2];
 		boolean hit = false;
-		for (Quad quad : quads) {
-			if (quad.intersect(ray, tNear, uv)) {
+		for (Quad side : sides) {
+			if (side.intersect(ray, tNear, uv)) {
 				if (tNear[0] < tNear[1]) {
 					int rgb = material.getFrontColor(uv[0], uv[1]);
 					int alpha = rgb >>> 24;
@@ -64,7 +68,7 @@ public class BlockModel {
 	                    ray.color[0] = (0xFF & (rgb >>> 16)) / 255.0;
 	                    ray.color[1] = (0xFF & (rgb >>> 8)) / 255.0;
 	                    ray.color[2] = (0xFF & rgb) / 255.0;
-	                    ray.intersectionNormal.set(quad.n);
+	                    ray.intersectionNormal.set(side.n);
 	                    tNear[1] = tNear[0];
 	                    hit = true;
 	                }
