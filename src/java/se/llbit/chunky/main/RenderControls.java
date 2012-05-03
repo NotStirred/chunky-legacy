@@ -29,6 +29,7 @@ import java.io.IOException;
 import javax.imageio.ImageIO;
 import javax.swing.GroupLayout;
 import javax.swing.JButton;
+import javax.swing.JCheckBox;
 import javax.swing.JLabel;
 import javax.swing.JDialog;
 import javax.swing.JFileChooser;
@@ -50,17 +51,19 @@ public class RenderControls extends JDialog {
 		getContentPane().add(panel);
 		
 		JLabel widthLbl = new JLabel("width: ");
-		JLabel heightLbl = new JLabel("width: ");
+		JLabel heightLbl = new JLabel("height: ");
 		final JTextField width = new JTextField(20);
 		final JTextField height = new JTextField(20);
 		JButton setCanvasSizeBtn = new JButton("Set Canvas Size");
 		JButton loadSkymapBtn = new JButton("Load Skymap");
+
+		JCheckBox bakeBtn = new JCheckBox("bake");
 		
 		JSlider yawSlider = new JSlider(0, 100);
-		yawSlider.setValue((int) (renderController.getYaw() * 50 / Math.PI));
+		yawSlider.setValue((int) (renderController.getSunYaw() * 50 / Math.PI));
 		
 		JSlider pitchSlider = new JSlider(0, 100);
-		pitchSlider.setValue((int) (renderController.getPitch() * 200 / Math.PI));
+		pitchSlider.setValue((int) (renderController.getSunPitch() * 200 / Math.PI));
 		
 		GroupLayout layout = new GroupLayout(panel);
 		panel.setLayout(layout);
@@ -77,7 +80,8 @@ public class RenderControls extends JDialog {
 							.addComponent(height))
 						.addComponent(setCanvasSizeBtn)
 						.addComponent(yawSlider)
-						.addComponent(pitchSlider))
+						.addComponent(pitchSlider)
+						.addComponent(bakeBtn))
 					.addContainerGap()
 		);
 		layout.setVerticalGroup(
@@ -95,6 +99,7 @@ public class RenderControls extends JDialog {
 				.addPreferredGap(LayoutStyle.ComponentPlacement.UNRELATED)
 				.addComponent(yawSlider)
 				.addComponent(pitchSlider)
+				.addComponent(bakeBtn)
 				.addContainerGap()
 		);
 		

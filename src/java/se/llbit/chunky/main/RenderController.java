@@ -947,12 +947,12 @@ public class RenderController extends Thread {
 			wait();
 	}
 
-	public double getYaw() {
-		return yaw;
+	public double getSunYaw() {
+		return octree.getSunYaw();
 	}
 	
-	public double getPitch() {
-		return pitch;
+	public double getSunPitch() {
+		return octree.getSunPitch();
 	}
 
 	public synchronized void setCanvasSize(int width, int height) throws InterruptedException {
