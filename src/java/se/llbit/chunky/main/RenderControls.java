@@ -29,6 +29,7 @@ import java.io.IOException;
 import javax.imageio.ImageIO;
 import javax.swing.GroupLayout;
 import javax.swing.JButton;
+import javax.swing.JLabel;
 import javax.swing.JDialog;
 import javax.swing.JFileChooser;
 import javax.swing.JPanel;
@@ -48,6 +49,8 @@ public class RenderControls extends JDialog {
 		JPanel panel = new JPanel(new BorderLayout());
 		getContentPane().add(panel);
 		
+		JLabel widthLbl = new JLabel("width: ");
+		JLabel heightLbl = new JLabel("width: ");
 		final JTextField width = new JTextField(20);
 		final JTextField height = new JTextField(20);
 		JButton setCanvasSizeBtn = new JButton("Set Canvas Size");
@@ -66,8 +69,12 @@ public class RenderControls extends JDialog {
 					.addContainerGap()
 					.addGroup(layout.createParallelGroup()
 						.addComponent(loadSkymapBtn)
-						.addComponent(width)
-						.addComponent(height)
+						.addGroup(layout.createSequentialGroup()
+							.addComponent(widthLbl)
+							.addComponent(width))
+						.addGroup(layout.createSequentialGroup()
+							.addComponent(heightLbl)
+							.addComponent(height))
 						.addComponent(setCanvasSizeBtn)
 						.addComponent(yawSlider)
 						.addComponent(pitchSlider))
@@ -78,8 +85,12 @@ public class RenderControls extends JDialog {
 				.addContainerGap()
 				.addComponent(loadSkymapBtn)
 				.addPreferredGap(LayoutStyle.ComponentPlacement.UNRELATED)
-				.addComponent(width)
-				.addComponent(height)
+				.addGroup(layout.createParallelGroup()
+					.addComponent(widthLbl)
+					.addComponent(width))
+				.addGroup(layout.createParallelGroup()
+					.addComponent(heightLbl)
+					.addComponent(height))
 				.addComponent(setCanvasSizeBtn)
 				.addPreferredGap(LayoutStyle.ComponentPlacement.UNRELATED)
 				.addComponent(yawSlider)
