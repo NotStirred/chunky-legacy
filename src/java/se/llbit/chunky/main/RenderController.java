@@ -582,11 +582,13 @@ public class RenderController extends Thread {
 		notifyAll();
 	}
 	
+	private boolean dof = true;
 	public final void work(int workerId, int jobId) {
 
 		Vector3d o = vectorPool[workerId].get(this.bufferedCameraPos);
 		Vector3d d = vectorPool[workerId].get();
 		double aspect = bufferWidth / (double) bufferHeight;
+		double diagonal = Math.sqrt(1 + aspect*aspect);
 		
 		Ray ray = rayPool[workerId].get();
 
@@ -608,10 +610,17 @@ public class RenderController extends Thread {
 							ox = Math.sqrt(ox) - 1;
 						else
 							ox = 1 - Math.sqrt(2 - ox);
-						d.set(-1 + (2.f * (y + yoffset[jobId] + oy)) / bufferHeight,
-								-1, 1 - (2.f * (x + xoffset[jobId] + ox)) / bufferWidth);
-						d.z *= aspect;
-						d.normalize();
+						
+						if (dof) {
+							doLens(workerId, d, diagonal,
+									-1 + (2.f * (y + yoffset[jobId] + oy)) / bufferHeight,
+									1 - (2.f * (x + xoffset[jobId] + ox)) / bufferWidth);
+						} else {
+							d.set(-1 + (2.f * (y + yoffset[jobId] + oy)) / bufferHeight,
+									-1, 1 - (2.f * (x + xoffset[jobId] + ox)) / bufferWidth);
+							d.z *= aspect;
+							d.normalize();
+						}
 						bufferedTransform.transform(d);
 						
 						ray.set(o, d);
@@ -655,6 +664,119 @@ public class RenderController extends Thread {
 		rayPool[workerId].dispose(ray);
 		vectorPool[workerId].dispose(o);
 		vectorPool[workerId].dispose(d);
+	}
+
+	/**
+	 * Calculate the ray through a lens
+	 * 
+	 * @param d
+	 * @param diagonal
+	 * @param x x-coordinate of ray origin
+	 * @param z z-coordinate of ray origin
+	 */
+	private void doLens(int workerId, Vector3d d, double diagonal, double x, double z) {
+		// pinhole
+		double rx;
+		double rz;
+		while (true) {
+			rx = random[workerId].nextDouble();
+			rz = random[workerId].nextDouble();
+			double s = rx*rx + rz*rz;
+			if (s > Ray.EPSILON && s <= 1) {
+				s = Math.sqrt(s);
+				rx /= s;
+				rz /= s;
+				rx *= 0.01;
+				rz *= 0.01;
+				break;
+			}
+		}
+
+		d.set(rx - x, -1, rz - z);
+		d.normalize();
+		
+		// find sphere intersection
+//		double A = d.dot(d);
+//		double B = 0; 
+//		
+//		double n1n2 = 1 / 1.5;
+//		double t1 = - normal.dot(ray.d);
+//		double radicand = 1 - n1n2*n1n2 * (1 - t1*t1);
+//		if (radicand < Ray.EPSILON) {
+//			// total internal reflection
+//			getReflectedRay(ray, reflected);
+//			if (!kill(reflected, random)) {
+//				pathTrace(reflected, pool, vectorPool, random, 1);
+//				if (reflected.hit) {
+//					ray.color[0] = reflected.color[0];
+//					ray.color[1] = reflected.color[1];
+//					ray.color[2] = reflected.color[2];
+//					ray.hit = true;
+//				}
+//			}
+//		} else {
+//			refracted.set(ray);
+//			if (!kill(refracted, random)) {
+//				double t2 = Math.sqrt(radicand);
+//				if (t1 > 0) {
+//					refracted.d.x = n1n2*ray.d.x + (n1n2*t1 - t2)*ray.intersectionNormal.x;
+//					refracted.d.y = n1n2*ray.d.y + (n1n2*t1 - t2)*ray.intersectionNormal.y;
+//					refracted.d.z = n1n2*ray.d.z + (n1n2*t1 - t2)*ray.intersectionNormal.z;
+//				} else {
+//					refracted.d.x = n1n2*ray.d.x - (n1n2*t1 - t2)*ray.intersectionNormal.x;
+//					refracted.d.y = n1n2*ray.d.y - (n1n2*t1 - t2)*ray.intersectionNormal.y;
+//					refracted.d.z = n1n2*ray.d.z - (n1n2*t1 - t2)*ray.intersectionNormal.z;
+//				}
+//				
+//				refracted.d.normalize();
+//				
+//				refracted.intersection.scaleAdd(Ray.OFFSET,
+//						refracted.d, refracted.intersection);
+//				
+//				float a = (n1n2 - 1);
+//				float b = (n1n2 + 1);
+//				float R0 = a*a/(b*b);
+//				double c = 1 + ray.d.dot(ray.intersectionNormal);
+//				double Re = R0 + (1-R0)*c*c*c*c*c;
+//				double Tr = 1-Re;
+//				double P = .25f +.5f*Re;
+//				double RP = Re/P;
+//				double TP = Tr/(1-P);
+//				
+//				ray.color[0] = ray.color[0] * pDiffuse + (1-pDiffuse);
+//				ray.color[1] = ray.color[1] * pDiffuse + (1-pDiffuse);
+//				ray.color[2] = ray.color[2] * pDiffuse + (1-pDiffuse);
+//
+//				if (ray.rayDepth < 3) {
+//					if (random.nextDouble() < P) {
+//						getReflectedRay(ray, reflected);
+//						pathTrace(reflected, pool, vectorPool, random, 1);
+//						if (reflected.hit) {
+//							ray.color[0] *= reflected.color[0] * RP;
+//							ray.color[1] *= reflected.color[1] * RP;
+//							ray.color[2] *= reflected.color[2] * RP;
+//							ray.hit = true;
+//						}
+//					} else {
+//						pathTrace(refracted, pool, vectorPool, random, 1);
+//						if (refracted.hit) {
+//							ray.color[0] *= refracted.color[0] * TP;
+//							ray.color[1] *= refracted.color[1] * TP;
+//							ray.color[2] *= refracted.color[2] * TP;
+//							ray.hit = true;
+//						}
+//					}
+//				} else {
+//					getReflectedRay(ray, reflected);
+//					pathTrace(reflected, pool, vectorPool, random, 1);
+//					pathTrace(refracted, pool, vectorPool, random, 1);
+//					ray.color[0] *= reflected.color[0] * Re + refracted.color[0] * Tr;
+//					ray.color[1] *= reflected.color[1] * RP + refracted.color[1] * Tr;
+//					ray.color[2] *= reflected.color[2] * RP + refracted.color[2] * Tr;
+//					ray.hit = reflected.hit || refracted.hit;
+//				}
+//			}
+//		}
 	}
 
 	static Matrix3d tmpTransform = new Matrix3d();
