@@ -612,9 +612,10 @@ public class RenderController extends Thread {
 							ox = 1 - Math.sqrt(2 - ox);
 						
 						if (dof) {
+							// image plane coordinates flipped to account for the flipped image
 							doLens(workerId, d, diagonal,
-									-1 + (2.f * (y + yoffset[jobId] + oy)) / bufferHeight,
-									1 - (2.f * (x + xoffset[jobId] + ox)) / bufferWidth);
+									1 - (2.f * (y + yoffset[jobId] + oy)) / bufferHeight,
+									-1 + (2.f * (x + xoffset[jobId] + ox)) / bufferWidth);
 						} else {
 							d.set(-1 + (2.f * (y + yoffset[jobId] + oy)) / bufferHeight,
 									-1, 1 - (2.f * (x + xoffset[jobId] + ox)) / bufferWidth);
@@ -675,9 +676,10 @@ public class RenderController extends Thread {
 	 * @param z z-coordinate of ray origin
 	 */
 	private void doLens(int workerId, Vector3d d, double diagonal, double x, double z) {
-		// pinhole
+		// aperture
 		double rx;
 		double rz;
+		double aperture_w = 0.1;
 		while (true) {
 			rx = random[workerId].nextDouble();
 			rz = random[workerId].nextDouble();
@@ -686,8 +688,8 @@ public class RenderController extends Thread {
 				s = Math.sqrt(s);
 				rx /= s;
 				rz /= s;
-				rx *= 0.01;
-				rz *= 0.01;
+				rx *= aperture_w;
+				rz *= aperture_w;
 				break;
 			}
 		}
