@@ -328,7 +328,12 @@ public enum Block {
 		}
 	},
 	LOCKEDCHEST		(0x5F, "Locked Chest", Texture.chestFront, true),
-	TRAPDOOR		(0x60, "Trapdoor", Texture.trapdoor, false),
+	TRAPDOOR		(0x60, "Trapdoor", Texture.trapdoor, false) {
+		@Override
+		public boolean intersect(Ray ray) {
+			return TrapdoorModel.intersect(ray);
+		}
+	},
 	HIDDENSILVERFISH(0x61, "Hidden Silverfish", Texture.stone, true),
 	STONEBRICKS		(0x62, "Stone Bricks", Texture.stoneBrick, true),
 	HUGEBROWNMUSHROOM(0x63, "Huge Brown Mushroom", Texture.hugeBrownMushroom, true),
