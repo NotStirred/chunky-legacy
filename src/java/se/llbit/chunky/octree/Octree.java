@@ -979,7 +979,7 @@ public class Octree {
 		phi /= Math.PI / 2;
 		phi = 1 - phi;
 		int w = sky.getWidth();
-		int h = sky.getHeight();
+		int h = sky.getHeight()-1;
 		double x = theta * w;
 		double y = phi * h;
 		double weight;
@@ -989,22 +989,22 @@ public class Octree {
 		int fy = (int) Math.floor(y);
 		int cy = (int) Math.ceil(y);
 		
-		rgb = sky.getRGB(fx % w, fy % h);
+		rgb = sky.getRGB(fx % w, fy);
 		weight = (1 - (y-fy)) * (1 - (x-fx));
 		ray.color[0] = weight * (0xFF & (rgb >> 16)) / 255.0;
         ray.color[1] = weight * (0xFF & (rgb >> 8)) / 255.0;
         ray.color[2] = weight * (0xFF & rgb) / 255.0;
-        rgb = sky.getRGB(cx % w, fy % h);
+        rgb = sky.getRGB(cx % w, fy);
         weight = (1 - (y-fy)) * (1 - (cx-x));
 		ray.color[0] += weight * (0xFF & (rgb >> 16)) / 255.0;
         ray.color[1] += weight * (0xFF & (rgb >> 8)) / 255.0;
         ray.color[2] += weight * (0xFF & rgb) / 255.0;
-        rgb = sky.getRGB(fx % w, cy % h);
+        rgb = sky.getRGB(fx % w, cy);
         weight = (1 - (cy-y)) * (1 - (x-fx));
 		ray.color[0] += weight * (0xFF & (rgb >> 16)) / 255.0;
         ray.color[1] += weight * (0xFF & (rgb >> 8)) / 255.0;
         ray.color[2] += weight * (0xFF & rgb) / 255.0;
-        rgb = sky.getRGB(cx % w, cy % h);
+        rgb = sky.getRGB(cx % w, cy);
         weight = (1 - (cy-y)) * (1 - (cx-x));
 		ray.color[0] += weight * (0xFF & (rgb >> 16)) / 255.0;
         ray.color[1] += weight * (0xFF & (rgb >> 8)) / 255.0;
