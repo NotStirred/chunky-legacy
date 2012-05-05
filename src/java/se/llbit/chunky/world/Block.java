@@ -315,8 +315,18 @@ public enum Block {
 	PORTAL			(0x5A, "Portal", Texture.portal, true),
 	JACKOLANTERN	(0x5B, "Jack-O-Lantern", Texture.jackolanternLit, true),
 	CAKE			(0x5C, "Cake Block", Texture.cakeIcon, false),
-	REDSTONEREPEATEROFF(0x5D, "Redstone Repeater (off)", Texture.redstoneRepeaterOff, false),
-	REDSTONEREPEATERON(0x5E, "Redstone Repeater (on)", Texture.redstoneRepeaterOn, false),
+	REDSTONEREPEATEROFF(0x5D, "Redstone Repeater (off)", Texture.redstoneRepeaterOff, false) {
+		@Override
+		public boolean intersect(Ray ray) {
+			return RedstoneRepeaterModel.intersect(ray, Texture.redstoneRepeaterOff);
+		}
+	},
+	REDSTONEREPEATERON(0x5E, "Redstone Repeater (on)", Texture.redstoneRepeaterOn, false) {
+		@Override
+		public boolean intersect(Ray ray) {
+			return RedstoneRepeaterModel.intersect(ray, Texture.redstoneRepeaterOn);
+		}
+	},
 	LOCKEDCHEST		(0x5F, "Locked Chest", Texture.chestFront, true),
 	TRAPDOOR		(0x60, "Trapdoor", Texture.trapdoor, false),
 	HIDDENSILVERFISH(0x61, "Hidden Silverfish", Texture.stone, true),
