@@ -386,9 +386,10 @@ public class Chunky extends Canvas {
             
             // skip F0-FF
             
-	    // update block textures
-	    Block.BOOKSHELF.setTopTexture(Texture.woodenPlanks);
-	    Block.BOOKSHELF.setBottomTexture(Texture.woodenPlanks);
+		    // update block textures
+		    Block.BOOKSHELF.setTopTexture(Texture.woodenPlanks);
+		    Block.BOOKSHELF.setBottomTexture(Texture.woodenPlanks);
+		    Block.WOOD.setTopTexture(Texture.woodTop);
             
         } catch (IOException e) {
             // TODO Auto-generated catch block

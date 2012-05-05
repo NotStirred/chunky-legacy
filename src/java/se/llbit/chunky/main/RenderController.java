@@ -161,6 +161,15 @@ public class RenderController extends Thread {
 		}
 		vectorPool[NUM_THREADS] = new VectorPool();
 		
+		File sky = new File("sky.jpg");
+		if (sky.exists()) {
+			try {
+				Octree.sky = ImageIO.read(sky);
+			} catch (IOException e) {
+				// TODO Auto-generated catch block
+				e.printStackTrace();
+			}
+		}
 		//setupOpenCL();
 	}
 	
@@ -505,12 +514,26 @@ public class RenderController extends Thread {
 	}
 	
 	public synchronized void updateCanvas() {
-		Graphics g = canvas.getGraphics();
-		g.drawImage(buffer,
-				0, 0, canvas.getWidth(), canvas.getHeight(),
-				0, 0, bufferWidth, bufferHeight, null);
-		g.dispose();
-		canvas.update();
+		if (canvas.isDisplayable()) {
+			try {
+				Graphics g = canvas.getGraphics();
+				g.drawImage(buffer,
+						0, 0, canvas.getWidth(), canvas.getHeight(),
+						0, 0, bufferWidth, bufferHeight, null);
+//				doLensTest(g, .5, 0);
+//				doLensTest(g, .3, 0);
+//				doLensTest(g, .2, 0);
+//				doLensTest(g, .1, 0);
+//				doLensTest(g, -.1, 0);
+//				doLensTest(g, -.2, 0);
+//				doLensTest(g, -.3, 0);
+//				doLensTest(g, -.5, 0);
+				g.dispose();
+				canvas.update();
+			} catch (IllegalStateException e) {
+				
+			}
+		}
 	}
 
 	private static final double gamma = 1.2;
@@ -587,8 +610,8 @@ public class RenderController extends Thread {
 
 		Vector3d o = vectorPool[workerId].get(this.bufferedCameraPos);
 		Vector3d d = vectorPool[workerId].get();
+		Vector3d ro = vectorPool[workerId].get();
 		double aspect = bufferWidth / (double) bufferHeight;
-		double diagonal = Math.sqrt(1 + aspect*aspect);
 		
 		Ray ray = rayPool[workerId].get();
 
@@ -613,18 +636,22 @@ public class RenderController extends Thread {
 						
 						if (dof) {
 							// image plane coordinates flipped to account for the flipped image
-							doLens(workerId, d, diagonal,
-									1 - (2.f * (y + yoffset[jobId] + oy)) / bufferHeight,
-									-1 + (2.f * (x + xoffset[jobId] + ox)) / bufferWidth);
+							doLens(workerId, d, ro, aspect,
+									.5 - (y + yoffset[jobId] + oy) / bufferHeight,
+									-.5 + (x + xoffset[jobId] + ox) / bufferWidth);
+							bufferedTransform.transform(d);
+							bufferedTransform.transform(ro);
+							ro.add(o);
+							ray.set(ro, d);
 						} else {
 							d.set(-1 + (2.f * (y + yoffset[jobId] + oy)) / bufferHeight,
 									-1, 1 - (2.f * (x + xoffset[jobId] + ox)) / bufferWidth);
 							d.z *= aspect;
 							d.normalize();
+							bufferedTransform.transform(d);
+							ray.set(o, d);
 						}
-						bufferedTransform.transform(d);
 						
-						ray.set(o, d);
 						octree.pathTrace(ray,
 								rayPool[workerId], vectorPool[workerId],
 								random[workerId]);
@@ -665,120 +692,209 @@ public class RenderController extends Thread {
 		rayPool[workerId].dispose(ray);
 		vectorPool[workerId].dispose(o);
 		vectorPool[workerId].dispose(d);
+		vectorPool[workerId].dispose(ro);
 	}
 
 	/**
 	 * Calculate the ray through a lens
 	 * 
 	 * @param d
-	 * @param diagonal
+	 * @param aspect
 	 * @param x x-coordinate of ray origin
 	 * @param z z-coordinate of ray origin
 	 */
-	private void doLens(int workerId, Vector3d d, double diagonal, double x, double z) {
-		// aperture
+	private void doLens(int workerId, Vector3d d, Vector3d i, double aspect, double x, double z) {
+		double aperture = 8;
+		double f = .08;
+		double h = 1 / f;
+		double filmWidth = 1.5;
+		
+		d.set(-filmWidth*x, -1, -filmWidth*z);
+		d.z *= aspect;
+		d.scale(h);
+		
+		double rx, rz;
+		while (true) {
+			rx = 2 * random[0].nextDouble() - 1;
+			rz = 2 * random[0].nextDouble() - 1;
+			double s = rx*rx + rz*rz;
+			if (s > Ray.EPSILON && s <= 1) {
+				rx *= filmWidth / aperture;
+				rz *= filmWidth / aperture;
+				break;
+			}
+		}
+
+		i.set(rx, 0, rz);
+		d.sub(i);
+		d.normalize();
+	}
+	
+	private void doLensTest(Graphics g, double x, double z) {
+		double radius = .05;
+		double lensOffset = .02;
+		double lensD = radius;
+		double apertureOffset = .04;
+		double offset2 = lensOffset + lensD;
+		double filmWidth = .035;
+		double c1 = -lensOffset - radius;
+		double c2 = -offset2 + radius;
+		double n1 = 1.5;
+		double aperture_w = 0.03;
 		double rx;
 		double rz;
-		double aperture_w = 0.1;
+		double B, C, discSqrt;
+		double t0, t1, t2;
+		double n1n2, radicand;
+		
+		int w = canvas.getWidth()-1;
+		int h = canvas.getHeight()-1;
+		double scale = 2;
+		
+		Vector3d o = vectorPool[0].get();
+		Vector3d n = vectorPool[0].get();
+		Vector3d i = vectorPool[0].get();
+		Vector3d i0 = vectorPool[0].get();
+		Vector3d d = vectorPool[0].get();
+		Vector3d d2 = vectorPool[0].get();
+		
 		while (true) {
-			rx = random[workerId].nextDouble();
-			rz = random[workerId].nextDouble();
+			rx = 2 * random[0].nextDouble() - 1;
+			rz = 2 * random[0].nextDouble() - 1;
 			double s = rx*rx + rz*rz;
 			if (s > Ray.EPSILON && s <= 1) {
 				s = Math.sqrt(s);
-				rx /= s;
-				rz /= s;
 				rx *= aperture_w;
 				rz *= aperture_w;
 				break;
 			}
 		}
 
-		d.set(rx - x, -1, rz - z);
+		i0.set(filmWidth*x, 0, filmWidth*z);
+		d.set(rx - i0.x, -lensOffset, - i0.z);
 		d.normalize();
 		
-		// find sphere intersection
-//		double A = d.dot(d);
-//		double B = 0; 
-//		
-//		double n1n2 = 1 / 1.5;
-//		double t1 = - normal.dot(ray.d);
-//		double radicand = 1 - n1n2*n1n2 * (1 - t1*t1);
-//		if (radicand < Ray.EPSILON) {
-//			// total internal reflection
-//			getReflectedRay(ray, reflected);
-//			if (!kill(reflected, random)) {
-//				pathTrace(reflected, pool, vectorPool, random, 1);
-//				if (reflected.hit) {
-//					ray.color[0] = reflected.color[0];
-//					ray.color[1] = reflected.color[1];
-//					ray.color[2] = reflected.color[2];
-//					ray.hit = true;
-//				}
-//			}
-//		} else {
-//			refracted.set(ray);
-//			if (!kill(refracted, random)) {
-//				double t2 = Math.sqrt(radicand);
-//				if (t1 > 0) {
-//					refracted.d.x = n1n2*ray.d.x + (n1n2*t1 - t2)*ray.intersectionNormal.x;
-//					refracted.d.y = n1n2*ray.d.y + (n1n2*t1 - t2)*ray.intersectionNormal.y;
-//					refracted.d.z = n1n2*ray.d.z + (n1n2*t1 - t2)*ray.intersectionNormal.z;
-//				} else {
-//					refracted.d.x = n1n2*ray.d.x - (n1n2*t1 - t2)*ray.intersectionNormal.x;
-//					refracted.d.y = n1n2*ray.d.y - (n1n2*t1 - t2)*ray.intersectionNormal.y;
-//					refracted.d.z = n1n2*ray.d.z - (n1n2*t1 - t2)*ray.intersectionNormal.z;
-//				}
-//				
-//				refracted.d.normalize();
-//				
-//				refracted.intersection.scaleAdd(Ray.OFFSET,
-//						refracted.d, refracted.intersection);
-//				
-//				float a = (n1n2 - 1);
-//				float b = (n1n2 + 1);
-//				float R0 = a*a/(b*b);
-//				double c = 1 + ray.d.dot(ray.intersectionNormal);
-//				double Re = R0 + (1-R0)*c*c*c*c*c;
-//				double Tr = 1-Re;
-//				double P = .25f +.5f*Re;
-//				double RP = Re/P;
-//				double TP = Tr/(1-P);
-//				
-//				ray.color[0] = ray.color[0] * pDiffuse + (1-pDiffuse);
-//				ray.color[1] = ray.color[1] * pDiffuse + (1-pDiffuse);
-//				ray.color[2] = ray.color[2] * pDiffuse + (1-pDiffuse);
-//
-//				if (ray.rayDepth < 3) {
-//					if (random.nextDouble() < P) {
-//						getReflectedRay(ray, reflected);
-//						pathTrace(reflected, pool, vectorPool, random, 1);
-//						if (reflected.hit) {
-//							ray.color[0] *= reflected.color[0] * RP;
-//							ray.color[1] *= reflected.color[1] * RP;
-//							ray.color[2] *= reflected.color[2] * RP;
-//							ray.hit = true;
-//						}
-//					} else {
-//						pathTrace(refracted, pool, vectorPool, random, 1);
-//						if (refracted.hit) {
-//							ray.color[0] *= refracted.color[0] * TP;
-//							ray.color[1] *= refracted.color[1] * TP;
-//							ray.color[2] *= refracted.color[2] * TP;
-//							ray.hit = true;
-//						}
-//					}
-//				} else {
-//					getReflectedRay(ray, reflected);
-//					pathTrace(reflected, pool, vectorPool, random, 1);
-//					pathTrace(refracted, pool, vectorPool, random, 1);
-//					ray.color[0] *= reflected.color[0] * Re + refracted.color[0] * Tr;
-//					ray.color[1] *= reflected.color[1] * RP + refracted.color[1] * Tr;
-//					ray.color[2] *= reflected.color[2] * RP + refracted.color[2] * Tr;
-//					ray.hit = reflected.hit || refracted.hit;
-//				}
-//			}
-//		}
+		g.setColor(java.awt.Color.green);
+		g.drawArc((int) Math.round(lensOffset * scale * w), h/2 - (int) Math.round(radius * scale * h),
+				(int) Math.round(2*radius * scale * w), (int) Math.round(2*radius * scale * h), 90, 180);
+		g.drawArc((int) Math.round((offset2 - 2*radius) * scale * w), h/2 - (int) Math.round(radius * scale * h),
+				(int) Math.round(2*radius * scale * w), (int) Math.round(2*radius * scale * h), 270, 180);
+		
+		// BACK surface
+		o.set(i0.x, i0.y - c1, i0.z);
+		
+		B = 2 * d.dot(o);
+		C = o.dot(o) - radius*radius;
+		radicand = B*B - 4*C;
+		if (radicand < Ray.EPSILON)
+			return;
+		discSqrt = Math.sqrt(radicand);
+		if (B < 0)
+			t0 = (-B - discSqrt) / 2;
+		else
+			t0 = (-B + discSqrt) / 2;
+		
+		if (t0 <= 0 || t0 == Double.POSITIVE_INFINITY) {
+			return;
+		}
+		
+		i.x = i0.x + d.x*t0;
+		i.y = i0.y + d.y*t0;
+		i.z = i0.z + d.z*t0;
+		
+		g.setColor(java.awt.Color.red);
+		g.drawLine((int) Math.round(-i0.y * scale * w), h/2 + (int) Math.round(i0.x * scale * h),
+				(int) Math.round(-i.y * scale * w), h/2 + (int) Math.round(i.x * scale * h));
+		
+		n.set(i.x, i.y - c1, i.z);
+		n.normalize();
+		
+		n1n2 = 1 / n1;
+		t1 = -n.dot(d);
+		radicand = 1 - n1n2*n1n2 * (1 - t1*t1);
+		if (radicand < Ray.EPSILON) {
+			return;
+		}
+		t2 = Math.sqrt(radicand);
+		if (t1 > 0) {
+			d2.x = n1n2*d.x + (n1n2*t1 - t2)*n.x;
+			d2.y = n1n2*d.y + (n1n2*t1 - t2)*n.y;
+			d2.z = n1n2*d.z + (n1n2*t1 - t2)*n.z;
+		} else {
+			d2.x = n1n2*d.x - (n1n2*t1 - t2)*n.x;
+			d2.y = n1n2*d.y - (n1n2*t1 - t2)*n.y;
+			d2.z = n1n2*d.z - (n1n2*t1 - t2)*n.z;
+		}
+		
+		d2.normalize();
+		d.set(d2);
+		
+		// FRONT surface
+		i0.set(i);
+		o.set(i0.x, i0.y - c2, i0.z);
+		
+		B = 2 * d.dot(o);
+		C = o.dot(o) - radius*radius;
+		radicand = B*B - 4*C;
+		if (radicand < Ray.EPSILON)
+			return;
+		discSqrt = Math.sqrt(radicand);
+		if (B < 0)
+			t0 = (-B - discSqrt) / 2;
+		else
+			t0 = (-B + discSqrt) / 2;
+		
+		if (t0 <= 0 || t0 == Double.POSITIVE_INFINITY) {
+			return;
+		}
+		
+		i.x = i0.x + d.x*t0;
+		i.y = i0.y + d.y*t0;
+		i.z = i0.z + d.z*t0;
+		
+		g.setColor(java.awt.Color.red);
+		g.drawLine((int) Math.round(-i0.y * scale * w), h/2 + (int) Math.round(i0.x * scale * h),
+				(int) Math.round(-i.y * scale * w), h/2 + (int) Math.round(i.x * scale * h));
+		
+		n.set(-i.x, c2 - i.y, -i.z);
+		n.normalize();
+		
+		n1n2 = 1.5;
+		t1 = -n.dot(d);
+		radicand = 1 - n1n2*n1n2 * (1 - t1*t1);
+		if (radicand < Ray.EPSILON) {
+			return;
+		}
+		t2 = Math.sqrt(radicand);
+		if (t1 > 0) {
+			d2.x = n1n2*d.x + (n1n2*t1 - t2)*n.x;
+			d2.y = n1n2*d.y + (n1n2*t1 - t2)*n.y;
+			d2.z = n1n2*d.z + (n1n2*t1 - t2)*n.z;
+		} else {
+			d2.x = n1n2*d.x - (n1n2*t1 - t2)*n.x;
+			d2.y = n1n2*d.y - (n1n2*t1 - t2)*n.y;
+			d2.z = n1n2*d.z - (n1n2*t1 - t2)*n.z;
+		}
+		
+		d2.normalize();
+		d.set(d2);
+		
+		t0 = 2;
+		i0.set(i);
+		i.x = i0.x + d.x*t0;
+		i.y = i0.y + d.y*t0;
+		i.z = i0.z + d.z*t0;
+		
+		g.setColor(java.awt.Color.red);
+		g.drawLine((int) Math.round(-i0.y * scale * w), h/2 + (int) Math.round(i0.x * scale * h),
+				(int) Math.round(-i.y * scale * w), h/2 + (int) Math.round(i.x * scale * h));
+		
+		vectorPool[0].dispose(o);
+		vectorPool[0].dispose(n);
+		vectorPool[0].dispose(i0);
+		vectorPool[0].dispose(i);
+		vectorPool[0].dispose(d);
+		vectorPool[0].dispose(d2);
 	}
 
 	static Matrix3d tmpTransform = new Matrix3d();
