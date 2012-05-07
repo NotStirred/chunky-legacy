@@ -133,18 +133,18 @@ public class RenderController extends Thread {
 		rayPool = new RayPool[NUM_THREADS];
 		vectorPool = new VectorPool[NUM_THREADS+1];
 		random = new Random[NUM_THREADS+1];
+
+		if (world.havePlayerPos()) {
+			pitch = (Math.PI / 2) * ( (world.playerPitch() / 90) - 1);
+			yaw = (Math.PI / 2) * ( -(world.playerYaw() / 90) + 1);
+			cameraPos.x = world.playerPosX();
+			cameraPos.y = world.playerPosY();
+			cameraPos.z = world.playerPosZ();
+		}
 		
 		if (!selectedChunks.isEmpty()) {
 			loadChunks(selectedChunks);
 		} else {
-			if (world.havePlayerPos()) {
-				pitch = (Math.PI / 2) * ( (world.playerPitch() / 90) - 1);
-				yaw = (Math.PI / 2) * ( -(world.playerYaw() / 90) + 1);
-				cameraPos.x = world.playerPosX();
-				cameraPos.y = world.playerPosY();
-				cameraPos.z = world.playerPosZ();
-			}
-			
 			if (!loadView())
 				loadChunks();
 		}
@@ -1224,7 +1224,7 @@ public class RenderController extends Thread {
 	}
 	
 	public synchronized void setFocalOffset(int value) {
-		focalOffset = value;
+		focalOffset = value*value;
 		refresh();
 	}
 }
