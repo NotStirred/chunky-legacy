@@ -18,7 +18,7 @@ public class VectorPool {
         return vec;
     }
     
-    public final Vector3d get(float x, float y, float z) {
+    public final Vector3d get(double x, double y, double z) {
         Vector3d vec;
         if (size == 0) {
             vec = new Vector3d();

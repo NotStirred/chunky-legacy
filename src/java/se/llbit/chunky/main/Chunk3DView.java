@@ -65,12 +65,12 @@ public class Chunk3DView extends JDialog {
         
         try {
 			renderController.waitReady();
+			RenderControls renderTools = new RenderControls(this, renderController);
+	        renderTools.setVisible(true);
+	        renderTools.addListeners();
 		} catch (InterruptedException e1) {
 			e1.printStackTrace();
 		}
-        
-        RenderControls renderTools = new RenderControls(this, renderController);
-        renderTools.setVisible(true);
         
         canvas.addKeyListener(new KeyListener() {
             @Override
@@ -138,7 +138,7 @@ public class Chunk3DView extends JDialog {
                     renderController.saveView();
                     break;
                 case KeyEvent.VK_2:
-                    renderController.loadView();
+                    renderController.loadChunkView();
                     break;
                 }
             }

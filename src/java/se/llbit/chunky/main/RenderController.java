@@ -81,7 +81,7 @@ public class RenderController extends Thread {
 	/**
 	 * Bitmask for worker threads.
 	 */
-	private long tickets;
+	private long tickets = 0;
 	
 	/**
 	 * Bitmask for done tiles.
@@ -133,39 +133,19 @@ public class RenderController extends Thread {
 		rayPool = new RayPool[NUM_THREADS];
 		vectorPool = new VectorPool[NUM_THREADS+1];
 		random = new Random[NUM_THREADS+1];
-
-		if (world.havePlayerPos()) {
-			pitch = (Math.PI / 2) * ( (world.playerPitch() / 90) - 1);
-			yaw = (Math.PI / 2) * ( -(world.playerYaw() / 90) + 1);
-			cameraPos.x = world.playerPosX();
-			cameraPos.y = world.playerPosY();
-			cameraPos.z = world.playerPosZ();
-		}
 		
-		if (!selectedChunks.isEmpty()) {
-			loadChunks(selectedChunks);
-		} else {
-			if (!loadView())
-				loadChunks();
-		}
-		
-		updateTransforms();
-		
-		bufferWidth = canvas.getWidth();
-		bufferHeight = canvas.getHeight();
-		initBuffers();
-		
-		// start worker threads
+		// init worker data pools
 		long seed = System.currentTimeMillis();
 		for (int i = 0; i < NUM_THREADS; ++i) {
 			rayPool[i] = new Ray.RayPool();
 			vectorPool[i] = new VectorPool();
 			random[i] = new Random(seed + i);
-			workers[i] = new Render3DWorker(this, i);
-			workers[i].start();
 		}
 		vectorPool[NUM_THREADS] = new VectorPool();
 		random[NUM_THREADS] = new Random(seed + NUM_THREADS);
+		
+		bufferedTransform.setIdentity();
+		cameraTransform.setIdentity();
 		
 		File sky = new File("sky.jpg");
 		if (sky.exists()) {
@@ -176,6 +156,38 @@ public class RenderController extends Thread {
 				e.printStackTrace();
 			}
 		}
+
+		if (world.havePlayerPos()) {
+			pitch = (Math.PI / 2) * ( (world.playerPitch() / 90) - 1);
+			yaw = (Math.PI / 2) * ( -(world.playerYaw() / 90) + 1);
+			cameraPos.x = world.playerPosX();
+			cameraPos.y = world.playerPosY();
+			cameraPos.z = world.playerPosZ();
+		}
+		
+		boolean init = true;
+		if (!selectedChunks.isEmpty()) {
+			loadChunks(selectedChunks);
+		} else {
+			init = !loadView();
+			if (init)
+				loadChunks();
+		}
+		
+		if (init) {
+			updateTransforms();
+			
+			bufferWidth = canvas.getWidth();
+			bufferHeight = canvas.getHeight();
+			initBuffers();
+		}
+		
+		// start worker threads
+		for (int i = 0; i < NUM_THREADS; ++i) {
+			workers[i] = new Render3DWorker(this, i);
+			workers[i].start();
+		}
+		
 		//setupOpenCL();
 	}
 	
@@ -614,7 +626,6 @@ public class RenderController extends Thread {
 	private boolean dof = true;
 	public final void work(int workerId, int jobId) {
 
-		Vector3d o = vectorPool[workerId].get(this.bufferedCameraPos);
 		Vector3d d = vectorPool[workerId].get();
 		Vector3d ro = vectorPool[workerId].get();
 		double aspect = bufferWidth / (double) bufferHeight;
@@ -648,14 +659,14 @@ public class RenderController extends Thread {
 									aspect * fov * (-.5 + (x + xoffset[jobId] + ox) / bufferWidth));
 							bufferedTransform.transform(d);
 							bufferedTransform.transform(ro);
-							ro.add(o);
+							ro.add(bufferedCameraPos);
 							ray.set(ro, d);
 						} else {
 							d.set(fov * (-.5 + (y + yoffset[jobId] + oy) / bufferHeight),
 									-1, aspect * fov * (.5 - (x + xoffset[jobId] + ox) / bufferWidth));
 							d.normalize();
 							bufferedTransform.transform(d);
-							ray.set(o, d);
+							ray.set(bufferedCameraPos, d);
 						}
 						
 						octree.pathTrace(ray,
@@ -681,9 +692,16 @@ public class RenderController extends Thread {
 					d.set(fov * (-.5 + (1.f * (y + yoffset[jobId])) / bufferHeight),
 							-1, fov * aspect * (.5 - (double) (x + xoffset[jobId]) / bufferWidth));
 					d.normalize();
-					bufferedTransform.transform(d);
+					Matrix3d matrix3d = new Matrix3d(bufferedTransform);
+					double dx0 = d.x;
+					double dy0 = d.y;
+					double dz0 = d.z;
+					matrix3d.transform(d);
+					double dx = d.x;
+					double dy = d.y;
+					double dz = d.z;
 					
-					ray.set(o, d);
+					ray.set(bufferedCameraPos, d);
 					octree.quickTrace(ray);
 						
 					samples[jobId][x][y][0] = ray.color[0];
@@ -695,7 +713,6 @@ public class RenderController extends Thread {
 		}
 		
 		rayPool[workerId].dispose(ray);
-		vectorPool[workerId].dispose(o);
 		vectorPool[workerId].dispose(d);
 		vectorPool[workerId].dispose(ro);
 	}
@@ -1058,7 +1075,17 @@ public class RenderController extends Thread {
 		saveDump(frameName + ".dump");
 	}
 	
-	public synchronized boolean loadView() {
+	public synchronized void loadChunkView() {
+		try {
+			waitOnWorkers();
+			loadView();
+		} catch (InterruptedException e) {
+			// TODO Auto-generated catch block
+			e.printStackTrace();
+		}
+	}
+	
+	private synchronized boolean loadView() {
 		
 		JFileChooser fileChooser = new JFileChooser();
 		fileChooser.setFileFilter(new FileFilter() {
@@ -1111,6 +1138,7 @@ public class RenderController extends Thread {
 				monteCarlo = true;
 				updateTransforms();
 				initBuffers();
+				updateBuffers();
 				try {
 					loadDump(frameName + ".dump");
 					refresh = false;

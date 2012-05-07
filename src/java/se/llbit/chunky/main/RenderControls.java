@@ -46,29 +46,42 @@ import se.llbit.chunky.octree.Octree;
 @SuppressWarnings("serial")
 public class RenderControls extends JDialog {
 
+	private RenderController renderController;
+	private JSlider yawSlider;
+	private JSlider pitchSlider;
+	private JSlider focalOffsetSlider;
+	private JSlider focalLengthSlider;
+	private JButton loadSkymapBtn;
+	private JButton setCanvasSizeBtn;
+	private JTextField widthField;
+	private JTextField heightField;
+	private JSlider apertureSlider;
+
 	public RenderControls(Chunk3DView parent, final RenderController renderController) {
+		this.renderController = renderController;
+		
 		JPanel panel = new JPanel(new BorderLayout());
 		getContentPane().add(panel);
 		
 		JLabel widthLbl = new JLabel("width: ");
 		JLabel heightLbl = new JLabel("height: ");
-		final JTextField width = new JTextField(20);
-		final JTextField height = new JTextField(20);
-		JButton setCanvasSizeBtn = new JButton("Set Canvas Size");
-		JButton loadSkymapBtn = new JButton("Load Skymap");
-		JSlider apertureSlider = new JSlider(0, 10);
+		widthField = new JTextField(20);
+		heightField = new JTextField(20);
+		setCanvasSizeBtn = new JButton("Set Canvas Size");
+		loadSkymapBtn = new JButton("Load Skymap");
+		apertureSlider = new JSlider(0, 10);
 		apertureSlider.setValue(3);
-		JSlider focalLengthSlider = new JSlider(1, 100);
+		focalLengthSlider = new JSlider(1, 100);
 		focalLengthSlider.setValue(1);
-		JSlider focalOffsetSlider = new JSlider(1, 100);
+		focalOffsetSlider = new JSlider(1, 100);
 		focalOffsetSlider.setValue(2);
 		
 		JCheckBox bakeBtn = new JCheckBox("bake");
 		
-		JSlider yawSlider = new JSlider(0, 100);
+		yawSlider = new JSlider(0, 100);
 		yawSlider.setValue((int) (renderController.getSunYaw() * 50 / Math.PI));
 		
-		JSlider pitchSlider = new JSlider(0, 100);
+		pitchSlider = new JSlider(0, 100);
 		pitchSlider.setValue((int) (renderController.getSunPitch() * 200 / Math.PI));
 		
 		GroupLayout layout = new GroupLayout(panel);
@@ -80,10 +93,10 @@ public class RenderControls extends JDialog {
 						.addComponent(loadSkymapBtn)
 						.addGroup(layout.createSequentialGroup()
 							.addComponent(widthLbl)
-							.addComponent(width))
+							.addComponent(widthField))
 						.addGroup(layout.createSequentialGroup()
 							.addComponent(heightLbl)
-							.addComponent(height))
+							.addComponent(heightField))
 						.addComponent(setCanvasSizeBtn)
 						.addComponent(yawSlider)
 						.addComponent(pitchSlider)
@@ -100,10 +113,10 @@ public class RenderControls extends JDialog {
 				.addPreferredGap(LayoutStyle.ComponentPlacement.UNRELATED)
 				.addGroup(layout.createParallelGroup()
 					.addComponent(widthLbl)
-					.addComponent(width))
+					.addComponent(widthField))
 				.addGroup(layout.createParallelGroup()
 					.addComponent(heightLbl)
-					.addComponent(height))
+					.addComponent(heightField))
 				.addComponent(setCanvasSizeBtn)
 				.addPreferredGap(LayoutStyle.ComponentPlacement.UNRELATED)
 				.addComponent(yawSlider)
@@ -118,7 +131,9 @@ public class RenderControls extends JDialog {
 		setTitle("Render controls");
 		pack();
 		setLocationRelativeTo(parent);
-		
+	}
+	
+	public void addListeners() {
 		loadSkymapBtn.addActionListener(new ActionListener() {
 			@Override
 			public void actionPerformed(ActionEvent e) {
@@ -155,8 +170,8 @@ public class RenderControls extends JDialog {
 			public void actionPerformed(ActionEvent e) {
 				try {
 					renderController.setCanvasSize(
-							Integer.parseInt(width.getText()),
-							Integer.parseInt(height.getText()));
+							Integer.parseInt(widthField.getText()),
+							Integer.parseInt(heightField.getText()));
 				} catch (NumberFormatException e1) {
 					System.err.println("Failed to set canvas size: invalid dimensions!");
 				} catch (InterruptedException e1) {

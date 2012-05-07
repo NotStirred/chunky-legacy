@@ -527,6 +527,10 @@ public class Octree {
 							reflected.d.add(u, v);
 							reflected.d.add(w);
 							reflected.d.normalize();
+							
+							vectorPool.dispose(u);
+							vectorPool.dispose(v);
+							vectorPool.dispose(w);
 
 							double directLight = 0;
 							
