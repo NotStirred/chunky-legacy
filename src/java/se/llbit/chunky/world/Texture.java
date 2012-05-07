@@ -226,10 +226,10 @@ public class Texture {
 		{ wheat1, wheat2, wheat3, wheat4, wheat5, wheat6, wheat7, wheat8 };
 	
 	public static final Texture[] woodenDoor =
-		{ woodenDoorTop, woodenDoorBottom };
+		{ woodenDoorBottom, woodenDoorTop };
 	
 	public static final Texture[] ironDoor =
-		{ ironDoorTop, ironDoorBottom };
+		{ ironDoorBottom, ironDoorTop };
 	
 	public static final Texture[] poweredRails =
 		{ poweredRailsOff, poweredRailsOn };

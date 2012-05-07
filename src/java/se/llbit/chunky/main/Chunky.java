@@ -270,7 +270,7 @@ public class Chunky extends Canvas {
             Texture.ironDoorBottom.setTexture(texture[0x62]);
             Texture.redstoneTorchOn.setTexture(texture[0x63]);
             Texture.mossyStoneBrick.setTexture(texture[0x64]);
-            Texture.crackedStoneBrick.setTexture(texture[0x66]);
+            Texture.crackedStoneBrick.setTexture(texture[0x65]);
             Texture.pumpkinTop.setTexture(texture[0x66]);
             Texture.netherrack.setTexture(texture[0x67]);
             Texture.soulsand.setTexture(texture[0x68]);
@@ -390,6 +390,10 @@ public class Chunky extends Canvas {
 		    Block.BOOKSHELF.setTopTexture(Texture.woodenPlanks);
 		    Block.BOOKSHELF.setBottomTexture(Texture.woodenPlanks);
 		    Block.WOOD.setTopTexture(Texture.woodTop);
+		    Block.JACKOLANTERN.setFrontTexture(Texture.jackolanternLit);
+		    Block.JACKOLANTERN.setSideTexture(Texture.pumpkinSide);
+		    Block.PUMPKIN.setFrontTexture(Texture.jackolanternUnlit);
+		    Block.PUMPKIN.setSideTexture(Texture.pumpkinSide);
             
         } catch (IOException e) {
             // TODO Auto-generated catch block
