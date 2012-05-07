@@ -247,6 +247,9 @@ public class Texture {
 	public static final Texture[] wood =
 		{ woodSide, pineWood, birchWood, jungleTreeWood };
 	
+	public static final Texture[] stoneBrickType =
+		{ stoneBrick, mossyStoneBrick, crackedStoneBrick, circleStoneBrick };
+	
 	private BufferedImage image;
 	private int avgColor;
 	

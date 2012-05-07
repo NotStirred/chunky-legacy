@@ -1170,6 +1170,7 @@ public class Octree {
 							// save biome ID
 							int biomeId = 0xFF & biomes[Chunk.chunkXZIndex(cx, cz)];
 							type |= biomeId << 24;
+							type |= metadata << 8;
 							break;
 							
 						case WOODENDOOR:

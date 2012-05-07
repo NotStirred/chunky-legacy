@@ -340,7 +340,12 @@ public enum Block {
 		}
 	},
 	HIDDENSILVERFISH(0x61, "Hidden Silverfish", Texture.stone, true),
-	STONEBRICKS		(0x62, "Stone Bricks", Texture.stoneBrick, true),
+	STONEBRICKS		(0x62, "Stone Bricks", Texture.stoneBrick, true) {
+		@Override
+		public boolean intersect(Ray ray) {
+			return StoneBrickModel.intersect(ray);
+		}
+	},
 	HUGEBROWNMUSHROOM(0x63, "Huge Brown Mushroom", Texture.hugeBrownMushroom, true),
 	HUGEREDMUSHROOM	(0x64, "Huge Red Mushroom", Texture.hugeBrownMushroom, true),
 	IRONBARS		(0x65, "Iron Bars", Texture.ironBars, false),
