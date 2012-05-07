@@ -244,6 +244,9 @@ public class Texture {
 		cyanWool, purpleWool, blueWool, brownWool, greenWool,
 		redWool, blackWool };
 	
+	public static final Texture[] wood =
+		{ woodSide, pineWood, birchWood, jungleTreeWood };
+	
 	private BufferedImage image;
 	private int avgColor;
 	

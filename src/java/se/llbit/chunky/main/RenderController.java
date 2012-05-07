@@ -114,6 +114,11 @@ public class RenderController extends Thread {
 	private String frameName = "default";
 	private boolean isReady = false;
 	
+	private int aperture = 8;
+	private double filmWidth = .035;
+	private double focalLength = 0.01;
+	private int focalOffset = 2;
+	
 	public RenderController(World world, Chunk3DView view,
 			Canvas3D canvas, Collection<ChunkPosition> selectedChunks) {
 		super("Render Controller");
@@ -127,7 +132,7 @@ public class RenderController extends Thread {
 		
 		rayPool = new RayPool[NUM_THREADS];
 		vectorPool = new VectorPool[NUM_THREADS+1];
-		random = new Random[NUM_THREADS];
+		random = new Random[NUM_THREADS+1];
 		
 		if (!selectedChunks.isEmpty()) {
 			loadChunks(selectedChunks);
@@ -160,6 +165,7 @@ public class RenderController extends Thread {
 			workers[i].start();
 		}
 		vectorPool[NUM_THREADS] = new VectorPool();
+		random[NUM_THREADS] = new Random(seed + NUM_THREADS);
 		
 		File sky = new File("sky.jpg");
 		if (sky.exists()) {
@@ -612,6 +618,7 @@ public class RenderController extends Thread {
 		Vector3d d = vectorPool[workerId].get();
 		Vector3d ro = vectorPool[workerId].get();
 		double aspect = bufferWidth / (double) bufferHeight;
+		double fov = filmWidth / ( 2 * focalLength );
 		
 		Ray ray = rayPool[workerId].get();
 
@@ -637,16 +644,15 @@ public class RenderController extends Thread {
 						if (dof) {
 							// image plane coordinates flipped to account for the flipped image
 							doLens(workerId, d, ro, aspect,
-									.5 - (y + yoffset[jobId] + oy) / bufferHeight,
-									-.5 + (x + xoffset[jobId] + ox) / bufferWidth);
+									fov * (.5 - (y + yoffset[jobId] + oy) / bufferHeight),
+									aspect * fov * (-.5 + (x + xoffset[jobId] + ox) / bufferWidth));
 							bufferedTransform.transform(d);
 							bufferedTransform.transform(ro);
 							ro.add(o);
 							ray.set(ro, d);
 						} else {
-							d.set(-1 + (2.f * (y + yoffset[jobId] + oy)) / bufferHeight,
-									-1, 1 - (2.f * (x + xoffset[jobId] + ox)) / bufferWidth);
-							d.z *= aspect;
+							d.set(fov * (-.5 + (y + yoffset[jobId] + oy) / bufferHeight),
+									-1, aspect * fov * (.5 - (x + xoffset[jobId] + ox) / bufferWidth));
 							d.normalize();
 							bufferedTransform.transform(d);
 							ray.set(o, d);
@@ -672,9 +678,8 @@ public class RenderController extends Thread {
 
 			for (int x = 0; x < width[jobId]; ++x) {
 				for (int y = 0; y < height[jobId]; ++y) {
-					d.set(-1 + (2.f * (y + yoffset[jobId])) / bufferHeight,
-							-1, 1 - (2.f * (x + xoffset[jobId])) / bufferWidth);
-					d.z *= aspect;
+					d.set(fov * (-.5 + (1.f * (y + yoffset[jobId])) / bufferHeight),
+							-1, fov * aspect * (.5 - (double) (x + xoffset[jobId]) / bufferWidth));
 					d.normalize();
 					bufferedTransform.transform(d);
 					
@@ -704,19 +709,14 @@ public class RenderController extends Thread {
 	 * @param z z-coordinate of ray origin
 	 */
 	private void doLens(int workerId, Vector3d d, Vector3d i, double aspect, double x, double z) {
-		double aperture = 8;
-		double f = .08;
-		double h = 1 / f;
-		double filmWidth = 1.5;
-		
-		d.set(-filmWidth*x, -1, -filmWidth*z);
-		d.z *= aspect;
-		d.scale(h);
+		d.set(-x, -1, -z);
+		double h = focalLength / .01;
+		d.scale(h*h*h + focalOffset);
 		
 		double rx, rz;
 		while (true) {
-			rx = 2 * random[0].nextDouble() - 1;
-			rz = 2 * random[0].nextDouble() - 1;
+			rx = 2 * random[NUM_THREADS].nextDouble() - 1;
+			rz = 2 * random[NUM_THREADS].nextDouble() - 1;
 			double s = rx*rx + rz*rz;
 			if (s > Ray.EPSILON && s <= 1) {
 				rx *= filmWidth / aperture;
@@ -734,7 +734,6 @@ public class RenderController extends Thread {
 		double radius = .05;
 		double lensOffset = .02;
 		double lensD = radius;
-		double apertureOffset = .04;
 		double offset2 = lensOffset + lensD;
 		double filmWidth = .035;
 		double c1 = -lensOffset - radius;
@@ -759,8 +758,8 @@ public class RenderController extends Thread {
 		Vector3d d2 = vectorPool[0].get();
 		
 		while (true) {
-			rx = 2 * random[0].nextDouble() - 1;
-			rz = 2 * random[0].nextDouble() - 1;
+			rx = 2 * random[NUM_THREADS].nextDouble() - 1;
+			rz = 2 * random[NUM_THREADS].nextDouble() - 1;
 			double s = rx*rx + rz*rz;
 			if (s > Ray.EPSILON && s <= 1) {
 				s = Math.sqrt(s);
@@ -974,9 +973,10 @@ public class RenderController extends Thread {
 		refresh();
 	}
 	
-	public synchronized void rotateView(float yaw, float pitch) {
-		this.yaw += yaw;
-		this.pitch += pitch;
+	public synchronized void rotateView(double yaw, double pitch) {
+		double fov = Math.atan(filmWidth / ( 2 * focalLength )); 
+		this.yaw += yaw * fov;
+		this.pitch += pitch * fov;
 		
 		this.pitch = Math.min(0, this.pitch);
 		this.pitch = Math.max(-Math.PI, this.pitch);
@@ -1202,6 +1202,29 @@ public class RenderController extends Thread {
 		initBuffers();
 		canvas.setPreferredSize(new Dimension(width, height));
 		view.pack();
+		refresh();
+	}
+	
+	public synchronized void setAperture(int apertureNumber) {
+		aperture = apertureNumber;
+		refresh();
+	}
+	
+	public int getAperture() {
+		return aperture;
+	}
+
+	public synchronized void setFocalLength(double value) {
+		focalLength = value;
+		refresh();
+	}
+	
+	public double getFocalLength() {
+		return focalLength;
+	}
+	
+	public synchronized void setFocalOffset(int value) {
+		focalOffset = value;
 		refresh();
 	}
 }

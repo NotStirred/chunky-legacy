@@ -56,7 +56,13 @@ public class RenderControls extends JDialog {
 		final JTextField height = new JTextField(20);
 		JButton setCanvasSizeBtn = new JButton("Set Canvas Size");
 		JButton loadSkymapBtn = new JButton("Load Skymap");
-
+		JSlider apertureSlider = new JSlider(0, 10);
+		apertureSlider.setValue(3);
+		JSlider focalLengthSlider = new JSlider(1, 100);
+		focalLengthSlider.setValue(1);
+		JSlider focalOffsetSlider = new JSlider(1, 100);
+		focalOffsetSlider.setValue(2);
+		
 		JCheckBox bakeBtn = new JCheckBox("bake");
 		
 		JSlider yawSlider = new JSlider(0, 100);
@@ -81,6 +87,9 @@ public class RenderControls extends JDialog {
 						.addComponent(setCanvasSizeBtn)
 						.addComponent(yawSlider)
 						.addComponent(pitchSlider)
+						.addComponent(focalLengthSlider)
+						.addComponent(focalOffsetSlider)
+						.addComponent(apertureSlider)
 						.addComponent(bakeBtn))
 					.addContainerGap()
 		);
@@ -99,6 +108,9 @@ public class RenderControls extends JDialog {
 				.addPreferredGap(LayoutStyle.ComponentPlacement.UNRELATED)
 				.addComponent(yawSlider)
 				.addComponent(pitchSlider)
+				.addComponent(focalLengthSlider)
+				.addComponent(focalOffsetSlider)
+				.addComponent(apertureSlider)
 				.addComponent(bakeBtn)
 				.addContainerGap()
 		);
@@ -168,6 +180,29 @@ public class RenderControls extends JDialog {
 			}
 		});
 		
+		apertureSlider.addChangeListener(new ChangeListener() {
+			@Override
+			public void stateChanged(ChangeEvent e) {
+				JSlider source = (JSlider) e.getSource();
+				renderController.setAperture(1 << source.getValue());
+			}
+		});
+		
+		focalLengthSlider.addChangeListener(new ChangeListener() {
+			@Override
+			public void stateChanged(ChangeEvent e) {
+				JSlider source = (JSlider) e.getSource();
+				renderController.setFocalLength(source.getValue() * 0.01);
+			}
+		});
+		
+		focalOffsetSlider.addChangeListener(new ChangeListener() {
+			@Override
+			public void stateChanged(ChangeEvent e) {
+				JSlider source = (JSlider) e.getSource();
+				renderController.setFocalOffset(source.getValue());
+			}
+		});
 		
 		addWindowListener(new WindowListener() {
 			@Override

@@ -50,7 +50,12 @@ public enum Block {
 	GOLDORE			(0x0E, "Gold Ore", Texture.goldOre, true),
 	IRONORE			(0x0F, "Iron Ore", Texture.ironOre, true),
 	COALORE			(0x10, "Coal Ore", Texture.coalOre, true),
-	WOOD			(0x11, "Wood Log", Texture.woodSide, true),
+	WOOD			(0x11, "Wood Log", Texture.woodSide, true) {
+		@Override
+		public boolean intersect(Ray ray) {
+			return WoodModel.intersect(ray);
+		}
+	},
 	LEAVES			(0x12, "Leaves", Texture.oakLeaves, false) {
 		@Override
 		public boolean intersect(Ray ray) {

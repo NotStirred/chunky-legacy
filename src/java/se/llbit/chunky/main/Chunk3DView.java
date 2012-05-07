@@ -156,8 +156,8 @@ public class Chunk3DView extends JDialog {
                     int dx = e.getX() - x0;
                     int dy = e.getY() - y0;
                     renderController.rotateView(
-                            - (float) (Math.PI / 200) * dx,
-                            (float) (Math.PI / 200) * dy);
+                            - (Math.PI / 250) * dx,
+                            (Math.PI / 250) * dy);
                 }
                 x0 = e.getX();
                 y0 = e.getY();
