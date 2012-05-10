@@ -101,7 +101,7 @@ public class Minimap extends Canvas {
 				(int) (mainView.height / (float) mainView.scale));
 		g.setFont(dirFont);
 		g.setColor(Color.red);
-		g.drawString("N", mapView.width / 2, 10);
+		g.drawString("N", mapView.width - 10, mapView.height / 2);
 		
 		g.setColor(Color.black);
 		g.drawString(world.levelName(), 10, mapView.height-10);
