@@ -114,10 +114,9 @@ public class RenderController extends Thread {
 	private String frameName = "default";
 	private boolean isReady = false;
 	
-	private int aperture = 8;
-	private double filmWidth = .035;
-	private double focalLength = 0.01;
-	private int focalOffset = 2;
+	private double dof = 8;
+	private double fov = 70;
+	private double focalOffset = 2;
 	
 	public RenderController(World world, Chunk3DView view,
 			Canvas3D canvas, Collection<ChunkPosition> selectedChunks) {
@@ -623,13 +622,13 @@ public class RenderController extends Thread {
 		notifyAll();
 	}
 	
-	private boolean dof = true;
+	private boolean simDof = true;
 	public final void work(int workerId, int jobId) {
 
 		Vector3d d = vectorPool[workerId].get();
 		Vector3d ro = vectorPool[workerId].get();
 		double aspect = bufferWidth / (double) bufferHeight;
-		double fov = filmWidth / ( 2 * focalLength );
+		double fovTan = Math.tan((fov / 360) * (2 * Math.PI));
 		
 		Ray ray = rayPool[workerId].get();
 
@@ -652,18 +651,18 @@ public class RenderController extends Thread {
 						else
 							ox = 1 - Math.sqrt(2 - ox);
 						
-						if (dof) {
+						if (simDof) {
 							// image plane coordinates flipped to account for the flipped image
 							doLens(workerId, d, ro, aspect,
-									fov * (.5 - (y + yoffset[jobId] + oy) / bufferHeight),
-									aspect * fov * (-.5 + (x + xoffset[jobId] + ox) / bufferWidth));
+									fovTan * (.5 - (y + yoffset[jobId] + oy) / bufferHeight),
+									aspect * fovTan * (-.5 + (x + xoffset[jobId] + ox) / bufferWidth));
 							bufferedTransform.transform(d);
 							bufferedTransform.transform(ro);
 							ro.add(bufferedCameraPos);
 							ray.set(ro, d);
 						} else {
-							d.set(fov * (-.5 + (y + yoffset[jobId] + oy) / bufferHeight),
-									-1, aspect * fov * (.5 - (x + xoffset[jobId] + ox) / bufferWidth));
+							d.set(fovTan * (-.5 + (y + yoffset[jobId] + oy) / bufferHeight),
+									-1, aspect * fovTan * (.5 - (x + xoffset[jobId] + ox) / bufferWidth));
 							d.normalize();
 							bufferedTransform.transform(d);
 							ray.set(bufferedCameraPos, d);
@@ -689,17 +688,10 @@ public class RenderController extends Thread {
 
 			for (int x = 0; x < width[jobId]; ++x) {
 				for (int y = 0; y < height[jobId]; ++y) {
-					d.set(fov * (-.5 + (1.f * (y + yoffset[jobId])) / bufferHeight),
-							-1, fov * aspect * (.5 - (double) (x + xoffset[jobId]) / bufferWidth));
+					d.set(fovTan * (-.5 + (1.f * (y + yoffset[jobId])) / bufferHeight),
+							-1, fovTan * aspect * (.5 - (double) (x + xoffset[jobId]) / bufferWidth));
 					d.normalize();
-					Matrix3d matrix3d = new Matrix3d(bufferedTransform);
-					double dx0 = d.x;
-					double dy0 = d.y;
-					double dz0 = d.z;
-					matrix3d.transform(d);
-					double dx = d.x;
-					double dy = d.y;
-					double dz = d.z;
+					bufferedTransform.transform(d);
 					
 					ray.set(bufferedCameraPos, d);
 					octree.quickTrace(ray);
@@ -727,8 +719,11 @@ public class RenderController extends Thread {
 	 */
 	private void doLens(int workerId, Vector3d d, Vector3d i, double aspect, double x, double z) {
 		d.set(-x, -1, -z);
-		double h = focalLength / .01;
-		d.scale(h*h*h + focalOffset);
+		d.scale(focalOffset);
+		
+		// at the focal offset we want the distance to a CoC of X to be equal to dof
+		double X = .01;
+		double aperture = (X / dof) * focalOffset;
 		
 		double rx, rz;
 		while (true) {
@@ -736,8 +731,8 @@ public class RenderController extends Thread {
 			rz = 2 * random[NUM_THREADS].nextDouble() - 1;
 			double s = rx*rx + rz*rz;
 			if (s > Ray.EPSILON && s <= 1) {
-				rx *= filmWidth / aperture;
-				rz *= filmWidth / aperture;
+				rx *= aperture;
+				rz *= aperture;
 				break;
 			}
 		}
@@ -747,6 +742,7 @@ public class RenderController extends Thread {
 		d.normalize();
 	}
 	
+	@SuppressWarnings("unused")
 	private void doLensTest(Graphics g, double x, double z) {
 		double radius = .05;
 		double lensOffset = .02;
@@ -934,6 +930,13 @@ public class RenderController extends Thread {
 		refresh();
 	}
 	
+	public synchronized void setMonteCarlo(boolean value) {
+		if (value != monteCarlo) {
+			monteCarlo = value;
+			refresh();
+		}
+	}
+	
 	public synchronized void moveForward(float v) {
 		Vector3d d = vectorPool[NUM_THREADS].get(0, -1, 0);
 		cameraTransform.transform(d);
@@ -991,9 +994,9 @@ public class RenderController extends Thread {
 	}
 	
 	public synchronized void rotateView(double yaw, double pitch) {
-		double fov = Math.atan(filmWidth / ( 2 * focalLength )); 
-		this.yaw += yaw * fov;
-		this.pitch += pitch * fov;
+		double fovRad = (fov / 360) * (2 * Math.PI);
+		this.yaw += yaw * fovRad;
+		this.pitch += pitch * fovRad;
 		
 		this.pitch = Math.min(0, this.pitch);
 		this.pitch = Math.max(-Math.PI, this.pitch);
@@ -1233,26 +1236,40 @@ public class RenderController extends Thread {
 		refresh();
 	}
 	
-	public synchronized void setAperture(int apertureNumber) {
-		aperture = apertureNumber;
+	/**
+	 * Set depth of field.
+	 * 
+	 * @param value
+	 */
+	public synchronized void setDof(double value) {
+		dof = value;
 		refresh();
 	}
 	
-	public int getAperture() {
-		return aperture;
+	public double getDof() {
+		return dof;
 	}
-
-	public synchronized void setFocalLength(double value) {
-		focalLength = value;
+	
+	/**
+	 * Set field of view in degrees.
+	 * 
+	 * @param value
+	 */
+	public synchronized void setFov(double value) {
+		fov = value;
 		refresh();
 	}
 	
-	public double getFocalLength() {
-		return focalLength;
+	public double getFov() {
+		return fov;
 	}
 	
-	public synchronized void setFocalOffset(int value) {
+	public synchronized void setFocalOffset(double value) {
 		focalOffset = value*value;
 		refresh();
+	}
+	
+	public double getFocalOffset() {
+		return focalOffset;
 	}
 }

@@ -50,12 +50,16 @@ public class RenderControls extends JDialog {
 	private JSlider yawSlider;
 	private JSlider pitchSlider;
 	private JSlider focalOffsetSlider;
-	private JSlider focalLengthSlider;
+	private JSlider fovSlider;
 	private JButton loadSkymapBtn;
 	private JButton setCanvasSizeBtn;
 	private JTextField widthField;
 	private JTextField heightField;
-	private JSlider apertureSlider;
+	private JSlider dofSlider;
+	private JTextField fovField;
+	private JTextField dofField;
+	private JTextField focalOffsetField;
+	private JCheckBox bakeCheckBox;
 
 	public RenderControls(Chunk3DView parent, final RenderController renderController) {
 		this.renderController = renderController;
@@ -63,20 +67,35 @@ public class RenderControls extends JDialog {
 		JPanel panel = new JPanel(new BorderLayout());
 		getContentPane().add(panel);
 		
-		JLabel widthLbl = new JLabel("width: ");
-		JLabel heightLbl = new JLabel("height: ");
+		JLabel widthLbl = new JLabel("width:");
+		JLabel heightLbl = new JLabel("height:");
+		JLabel fovLbl = new JLabel("fov:");
+		JLabel dofLbl = new JLabel("dof:");
+		JLabel focalOffsetLbl = new JLabel("focal offset:");
+		JLabel sunYawLbl = new JLabel("sun yaw:");
+		JLabel sunPitchLbl = new JLabel("sun pitch:");
+		
 		widthField = new JTextField(20);
 		heightField = new JTextField(20);
+		
+		fovField = new JTextField(5);
+		dofField = new JTextField(5);
+		focalOffsetField = new JTextField(5);
+		
+		fovField.setText("" + renderController.getFov());
+		dofField.setText("" + renderController.getDof());
+		focalOffsetField.setText("" + renderController.getFocalOffset());
+		
 		setCanvasSizeBtn = new JButton("Set Canvas Size");
 		loadSkymapBtn = new JButton("Load Skymap");
-		apertureSlider = new JSlider(0, 10);
-		apertureSlider.setValue(3);
-		focalLengthSlider = new JSlider(1, 100);
-		focalLengthSlider.setValue(1);
+		dofSlider = new JSlider(1, 100);
+		dofSlider.setValue(3);
+		fovSlider = new JSlider(1, 700);
+		fovSlider.setValue(700);
 		focalOffsetSlider = new JSlider(1, 100);
-		focalOffsetSlider.setValue(2);
+		focalOffsetSlider.setValue(1);
 		
-		JCheckBox bakeBtn = new JCheckBox("bake");
+		bakeCheckBox = new JCheckBox("bake");
 		
 		yawSlider = new JSlider(0, 100);
 		yawSlider.setValue((int) (renderController.getSunYaw() * 50 / Math.PI));
@@ -98,12 +117,22 @@ public class RenderControls extends JDialog {
 							.addComponent(heightLbl)
 							.addComponent(heightField))
 						.addComponent(setCanvasSizeBtn)
-						.addComponent(yawSlider)
-						.addComponent(pitchSlider)
-						.addComponent(focalLengthSlider)
-						.addComponent(focalOffsetSlider)
-						.addComponent(apertureSlider)
-						.addComponent(bakeBtn))
+						.addGroup(layout.createSequentialGroup()
+							.addComponent(sunYawLbl)
+							.addComponent(yawSlider))
+						.addGroup(layout.createSequentialGroup()
+							.addComponent(sunPitchLbl)
+							.addComponent(pitchSlider))
+						.addGroup(layout.createSequentialGroup()
+							.addComponent(fovLbl)
+							.addComponent(fovSlider))
+						.addGroup(layout.createSequentialGroup()
+							.addComponent(dofLbl)
+							.addComponent(dofSlider))
+						.addGroup(layout.createSequentialGroup()
+							.addComponent(focalOffsetLbl)
+							.addComponent(focalOffsetSlider))
+						.addComponent(bakeCheckBox))
 					.addContainerGap()
 		);
 		layout.setVerticalGroup(
@@ -119,12 +148,22 @@ public class RenderControls extends JDialog {
 					.addComponent(heightField))
 				.addComponent(setCanvasSizeBtn)
 				.addPreferredGap(LayoutStyle.ComponentPlacement.UNRELATED)
-				.addComponent(yawSlider)
-				.addComponent(pitchSlider)
-				.addComponent(focalLengthSlider)
-				.addComponent(focalOffsetSlider)
-				.addComponent(apertureSlider)
-				.addComponent(bakeBtn)
+				.addGroup(layout.createParallelGroup()
+					.addComponent(sunYawLbl)
+					.addComponent(yawSlider))
+				.addGroup(layout.createParallelGroup()
+					.addComponent(sunPitchLbl)
+					.addComponent(pitchSlider))
+				.addGroup(layout.createParallelGroup()
+					.addComponent(fovLbl)
+					.addComponent(fovSlider))
+				.addGroup(layout.createParallelGroup()
+					.addComponent(dofLbl)
+					.addComponent(dofSlider))
+				.addGroup(layout.createParallelGroup()
+					.addComponent(focalOffsetLbl)
+					.addComponent(focalOffsetSlider))
+				.addComponent(bakeCheckBox)
 				.addContainerGap()
 		);
 		
@@ -195,19 +234,19 @@ public class RenderControls extends JDialog {
 			}
 		});
 		
-		apertureSlider.addChangeListener(new ChangeListener() {
+		dofSlider.addChangeListener(new ChangeListener() {
 			@Override
 			public void stateChanged(ChangeEvent e) {
 				JSlider source = (JSlider) e.getSource();
-				renderController.setAperture(1 << source.getValue());
+				renderController.setDof(source.getValue());
 			}
 		});
 		
-		focalLengthSlider.addChangeListener(new ChangeListener() {
+		fovSlider.addChangeListener(new ChangeListener() {
 			@Override
 			public void stateChanged(ChangeEvent e) {
 				JSlider source = (JSlider) e.getSource();
-				renderController.setFocalLength(source.getValue() * 0.01);
+				renderController.setFov(source.getValue() * .1);
 			}
 		});
 		
@@ -234,7 +273,7 @@ public class RenderControls extends JDialog {
 			}
 			@Override
 			public void windowClosing(WindowEvent e) {
-				renderController.interrupt();
+				//renderController.interrupt();
 			}
 			@Override
 			public void windowClosed(WindowEvent e) {
@@ -257,6 +296,13 @@ public class RenderControls extends JDialog {
 			}
 			@Override
 			public void componentHidden(ComponentEvent e) {
+			}
+		});
+		
+		bakeCheckBox.addActionListener(new ActionListener() {
+			@Override
+			public void actionPerformed(ActionEvent e) {
+				renderController.setMonteCarlo(bakeCheckBox.isSelected());
 			}
 		});
 	}
