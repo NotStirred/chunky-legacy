@@ -235,7 +235,12 @@ public enum Block {
 					Texture.woodenDoor[ray.getBlockMetadata() >>> 3]);
 		}
 	},
-	LADDER			(0x41, "Ladder", Texture.ladder, false),
+	LADDER			(0x41, "Ladder", Texture.ladder, false) {
+		@Override
+		public boolean intersect(Ray ray) {
+			return LadderModel.intersect(ray);
+		}
+	},
 	MINECARTTRACKS	(0x42, "Minecart Tracks", Texture.rails, false) {
 		@Override
 		public boolean intersect(Ray ray) {
