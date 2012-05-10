@@ -246,7 +246,7 @@ public enum Block {
 	STONESTAIRS		(0x43, "Stone Stairs", new Texture("stone-stairs"), Texture.stone, false) {
 		@Override
 		public boolean intersect(Ray ray) {
-			return StairModel.intersect(ray, Texture.woodenPlanks);
+			return StairModel.intersect(ray, Texture.stone);
 		}
 	},
 	WALLSIGN		(0x44, "Wall Sign", new Texture("wall-sign"), false),

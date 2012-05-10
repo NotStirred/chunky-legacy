@@ -74,7 +74,7 @@ public class StairModel {
         }
     }
     
-    public static boolean intersect(Ray ray, Texture material) {
+    public static boolean intersect(Ray ray, Texture texture) {
         double tNear[] = new double[] { Double.POSITIVE_INFINITY, Double.POSITIVE_INFINITY };
         double uv[] = new double[2];
         boolean hit = false;
@@ -96,7 +96,7 @@ public class StairModel {
         }
         for (Quad quad : rotated) {
         	if (quad.intersect(ray, tNear, uv)) {
-				int rgb = material.getColor(uv[0], uv[1]);
+				int rgb = texture.getColor(uv[0], uv[1]);
                 ray.color[3] = 1;// stair textures are assumed to be opaque
                 ray.color[0] = (0xFF & (rgb >>> 16)) / 255.0;
                 ray.color[1] = (0xFF & (rgb >>> 8)) / 255.0;
