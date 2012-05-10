@@ -4,4 +4,5 @@
   * Fixed selection off-by one error that showed some unselected chunks
     as being selected
   * Fixed player and spawn position display off-by one error
-  * Removed the app global hotkey for chunk deletion
+  * Removed the application global hotkey for chunk deletion
+  * Draw North indicator at the correct side of the minimap
