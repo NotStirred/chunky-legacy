@@ -249,7 +249,12 @@ public enum Block {
 			return StairModel.intersect(ray, Texture.stone);
 		}
 	},
-	WALLSIGN		(0x44, "Wall Sign", new Texture("wall-sign"), false),
+	WALLSIGN		(0x44, "Wall Sign", new Texture("wall-sign"), false) {
+		@Override
+		public boolean intersect(Ray ray) {
+			return WallSignModel.intersect(ray);
+		}
+	},
 	LEVER			(0x45, "Lever", Texture.lever, false),
 	STONEPRESSUREPLATE(0x46, "Stone Pressure Plate", new Texture("stone-pressure-plate"), false) {
 		@Override
