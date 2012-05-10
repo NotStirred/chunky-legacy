@@ -663,9 +663,6 @@ public class Chunky extends Canvas {
 			case KeyEvent.VK_SHIFT:
 				shiftModifier = true;
 				break;
-			case KeyEvent.VK_DELETE:
-				deleteSelectedChunks();
-				break;
 			}
 		}
 		@Override
