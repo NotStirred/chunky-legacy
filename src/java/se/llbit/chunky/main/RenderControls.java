@@ -58,9 +58,13 @@ public class RenderControls extends JDialog {
 	private JTextField dofField;
 	private JTextField focalOffsetField;
 	private JCheckBox bakeCheckBox;
+	private JCheckBox enableEmitters;
+	private JCheckBox directLight;
 
 	public RenderControls(Chunk3DView parent, final RenderController renderController) {
 		this.renderController = renderController;
+		
+		setDefaultCloseOperation(JDialog.DO_NOTHING_ON_CLOSE);
 		
 		JPanel panel = new JPanel(new BorderLayout());
 		getContentPane().add(panel);
@@ -94,6 +98,10 @@ public class RenderControls extends JDialog {
 		focalOffsetSlider.setValue(1);
 		
 		bakeCheckBox = new JCheckBox("bake");
+		enableEmitters = new JCheckBox("emitters");
+		enableEmitters.setSelected(true);
+		directLight = new JCheckBox("direct light");
+		directLight.setSelected(true);
 		
 		yawSlider = new JSlider(0, 100);
 		yawSlider.setValue((int) (renderController.getSunYaw() * 50 / Math.PI));
@@ -130,7 +138,9 @@ public class RenderControls extends JDialog {
 						.addGroup(layout.createSequentialGroup()
 							.addComponent(focalOffsetLbl)
 							.addComponent(focalOffsetSlider))
-						.addComponent(bakeCheckBox))
+						.addComponent(bakeCheckBox)
+						.addComponent(enableEmitters)
+						.addComponent(directLight))
 					.addContainerGap()
 		);
 		layout.setVerticalGroup(
@@ -162,6 +172,8 @@ public class RenderControls extends JDialog {
 					.addComponent(focalOffsetLbl)
 					.addComponent(focalOffsetSlider))
 				.addComponent(bakeCheckBox)
+				.addComponent(enableEmitters)
+				.addComponent(directLight)
 				.addContainerGap()
 		);
 		
@@ -276,6 +288,20 @@ public class RenderControls extends JDialog {
 			@Override
 			public void actionPerformed(ActionEvent e) {
 				renderController.setMonteCarlo(bakeCheckBox.isSelected());
+			}
+		});
+		
+		enableEmitters.addActionListener(new ActionListener() {
+			@Override
+			public void actionPerformed(ActionEvent e) {
+				renderController.setEmitters(enableEmitters.isSelected());
+			}
+		});
+		
+		directLight.addActionListener(new ActionListener() {
+			@Override
+			public void actionPerformed(ActionEvent e) {
+				renderController.setDirectLight(directLight.isSelected());
 			}
 		});
 	}

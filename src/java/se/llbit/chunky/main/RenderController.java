@@ -723,7 +723,7 @@ public class RenderController extends Thread {
 		
 		// at the focal offset we want the distance to a CoC of X to be equal to dof
 		double X = .01;
-		double aperture = (X / dof) * focalOffset;
+		double aperture = Math.sqrt((X / dof) * focalOffset);
 		
 		double rx, rz;
 		while (true) {
@@ -1271,5 +1271,19 @@ public class RenderController extends Thread {
 	
 	public double getFocalOffset() {
 		return focalOffset;
+	}
+
+	public void setEmitters(boolean value) {
+		if (value != octree.emittersEnabled) {
+			octree.emittersEnabled = value;
+			refresh();
+		}
+	}
+
+	public void setDirectLight(boolean value) {
+		if (value != octree.directLightEnabled) {
+			octree.directLightEnabled = value;
+			refresh();
+		}
 	}
 }

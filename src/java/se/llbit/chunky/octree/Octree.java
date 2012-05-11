@@ -81,8 +81,6 @@ public class Octree {
 	private int cz = 0;
 	private int cacheLevel;
 	
-	private static final boolean directLighting = true;
-	
 	private Set<ChunkPosition> loadedChunks = new HashSet<ChunkPosition>();
 
 	/**
@@ -500,7 +498,7 @@ public class Octree {
 
 						double emittance = 0;
 
-						if (BlockType.emitter.contains(ray.getCurrentBlockType())) {
+						if (emittersEnabled && BlockType.emitter.contains(ray.getCurrentBlockType())) {
 
 							emittance = addEmitted;
 							ray.emittance[0] = ray.color[0] * ray.color[0] * 13;
@@ -509,7 +507,7 @@ public class Octree {
 							ray.hit = true;
 						}
 
-						if (directLighting) {
+						if (directLightEnabled) {
 							double eps1 = random.nextDouble();
 							double eps2 = random.nextDouble();
 							double cos_a = 1-eps1 + eps1*sun_angle_cos;
@@ -704,7 +702,7 @@ public class Octree {
 			
 		} else {
 			// sky color
-			if (directLighting)
+			if (directLightEnabled)
 				getSkyPanoramaColor(ray);
 			else
 				getSkyColor4(ray);
@@ -990,6 +988,9 @@ public class Octree {
 	private byte[] blocks = new byte[Chunk.X_MAX * Chunk.Y_MAX * Chunk.Z_MAX];
 	private byte[] biomes = new byte[Chunk.X_MAX * Chunk.Z_MAX];
 	private byte[] data = new byte[(Chunk.X_MAX * Chunk.Y_MAX * Chunk.Z_MAX) / 2];
+	public boolean emittersEnabled = true;
+	public boolean directLightEnabled = true;
+	
 	//private Collection<Tuple3i> emitters = new LinkedList<Tuple3i>();
 	public void loadChunks(World world, Collection<ChunkPosition> chunksToLoad) {
 		int emitters = 0;
