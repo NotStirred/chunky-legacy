@@ -1273,4 +1273,16 @@ public class RenderController extends Thread {
 		octree.sky = ImageIO.read(selectedFile);
 		refresh();
 	}
+
+	public boolean getSimDof() {
+		return simDof;
+	}
+
+	public boolean getEmittersEnabled() {
+		return octree.emittersEnabled;
+	}
+
+	public boolean getDirectLight() {
+		return octree.directLightEnabled;
+	}
 }

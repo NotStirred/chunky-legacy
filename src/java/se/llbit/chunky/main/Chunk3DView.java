@@ -39,8 +39,6 @@ public class Chunk3DView extends JDialog {
     
     int x0, y0;
 
-    protected boolean viewLock = false;
-
 	private RenderControls renderTools;
 
     public Chunk3DView(Chunky chunky, Collection<ChunkPosition> collection) {
@@ -90,59 +88,33 @@ public class Chunk3DView extends JDialog {
             }
             private void onKeyDown(KeyEvent e) {
                 switch (e.getKeyCode()) {
-                case KeyEvent.VK_G:
-                    if (!viewLock)
-                        renderController.toggleMonteCarlo();
-                    break;
                 case KeyEvent.VK_A:
                 case KeyEvent.VK_LEFT:
-                    if (!viewLock)
-                        renderController.strafeLeft(1);
+                    renderController.strafeLeft(1);
                     break;
                 case KeyEvent.VK_D:
                 case KeyEvent.VK_RIGHT:
-                    if (!viewLock)
-                        renderController.strafeRight(1);
+                    renderController.strafeRight(1);
                     break;
                 case KeyEvent.VK_W:
                 case KeyEvent.VK_UP:
-                    if (!viewLock)
-                        renderController.moveForward(1);
+                    renderController.moveForward(1);
                     break;
                 case KeyEvent.VK_S:
                 case KeyEvent.VK_DOWN:
-                    if (!viewLock)
-                        renderController.moveBackward(1);
+                    renderController.moveBackward(1);
                     break;
                 case KeyEvent.VK_K:
-                    if (!viewLock)
-                        renderController.moveForward(100);
+                    renderController.moveForward(100);
                     break;
                 case KeyEvent.VK_J:
-                    if (!viewLock)
-                        renderController.moveBackward(100);
+                    renderController.moveBackward(100);
                     break;
                 case KeyEvent.VK_R:
                     renderController.moveUp(0.1f);
                     break;
                 case KeyEvent.VK_F:
                     renderController.moveDown(0.1f);
-                    break;
-                case KeyEvent.VK_SPACE:
-                    viewLock = !viewLock ;
-                    if (viewLock)
-                        System.out.println("View locked!");
-                    else
-                        System.out.println("View unlocked!");
-                    break;
-                case KeyEvent.VK_ENTER:
-                    renderController.savePNG();
-                    break;
-                case KeyEvent.VK_1:
-                    renderController.saveChunkView();
-                    break;
-                case KeyEvent.VK_2:
-                    renderController.loadChunkView();
                     break;
                 }
             }
@@ -156,13 +128,11 @@ public class Chunk3DView extends JDialog {
             }
             @Override
             public void mouseDragged(MouseEvent e) {
-                if (!viewLock) {
-                    int dx = e.getX() - x0;
-                    int dy = e.getY() - y0;
-                    renderController.rotateView(
-                            - (Math.PI / 250) * dx,
-                            (Math.PI / 250) * dy);
-                }
+                int dx = e.getX() - x0;
+                int dy = e.getY() - y0;
+                renderController.rotateView(
+                        - (Math.PI / 250) * dx,
+                        (Math.PI / 250) * dy);
                 x0 = e.getX();
                 y0 = e.getY();
             }

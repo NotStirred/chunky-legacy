@@ -25,8 +25,6 @@ import java.awt.event.ComponentListener;
 import java.io.File;
 import java.io.IOException;
 
-import javax.imageio.ImageIO;
-import javax.swing.AbstractButton;
 import javax.swing.GroupLayout;
 import javax.swing.JButton;
 import javax.swing.JCheckBox;
@@ -40,8 +38,6 @@ import javax.swing.LayoutStyle;
 import javax.swing.event.ChangeEvent;
 import javax.swing.event.ChangeListener;
 import javax.swing.filechooser.FileFilter;
-
-import se.llbit.chunky.octree.Octree;
 
 @SuppressWarnings("serial")
 public class RenderControls extends JDialog {
@@ -62,7 +58,6 @@ public class RenderControls extends JDialog {
 	private JCheckBox bakeCheckBox;
 	private JCheckBox enableEmitters;
 	private JCheckBox directLight;
-	private AbstractButton simDof;
 	private JButton saveViewBtn;
 	private JButton loadViewBtn;
 
@@ -85,16 +80,16 @@ public class RenderControls extends JDialog {
 		JLabel sunYawLbl = new JLabel("sun yaw: ");
 		JLabel sunPitchLbl = new JLabel("sun pitch: ");
 		
-		widthField = new JTextField(20);
-		heightField = new JTextField(20);
+		widthField = new JTextField(10);
+		heightField = new JTextField(10);
 		
 		fovField = new JTextField(5);
 		dofField = new JTextField(5);
 		focalOffsetField = new JTextField(5);
-		
-		fovField.setText("" + renderController.getFov());
-		dofField.setText("" + renderController.getDof());
-		focalOffsetField.setText("" + renderController.getFocalOffset());
+
+		updateDofField();
+		updateFovField();
+		updateFocalOffsetField();
 		
 		saveViewBtn = new JButton("Save View");
 		loadViewBtn = new JButton("Load View");
@@ -109,11 +104,9 @@ public class RenderControls extends JDialog {
 		
 		bakeCheckBox = new JCheckBox("bake");
 		enableEmitters = new JCheckBox("emitters");
-		enableEmitters.setSelected(true);
+		enableEmitters.setSelected(renderController.getEmittersEnabled());
 		directLight = new JCheckBox("direct light");
-		directLight.setSelected(true);
-		simDof = new JCheckBox("simulate dof");
-		simDof.setSelected(true);
+		directLight.setSelected(renderController.getDirectLight());
 		
 		yawSlider = new JSlider(0, 100);
 		yawSlider.setValue((int) (renderController.getSunYaw() * 50 / Math.PI));
@@ -131,31 +124,33 @@ public class RenderControls extends JDialog {
 						.addComponent(loadViewBtn)
 						.addComponent(loadSkymapBtn)
 						.addGroup(layout.createSequentialGroup()
-							.addComponent(widthLbl)
-							.addComponent(widthField))
-						.addGroup(layout.createSequentialGroup()
-							.addComponent(heightLbl)
-							.addComponent(heightField))
+							.addGroup(layout.createParallelGroup()
+								.addComponent(widthLbl)
+								.addComponent(heightLbl))
+							.addGroup(layout.createParallelGroup()
+								.addComponent(widthField)
+								.addComponent(heightField)))
 						.addComponent(setCanvasSizeBtn)
 						.addGroup(layout.createSequentialGroup()
-							.addComponent(sunYawLbl)
-							.addComponent(yawSlider))
-						.addGroup(layout.createSequentialGroup()
-							.addComponent(sunPitchLbl)
-							.addComponent(pitchSlider))
-						.addGroup(layout.createSequentialGroup()
-							.addComponent(fovLbl)
-							.addComponent(fovSlider))
-						.addGroup(layout.createSequentialGroup()
-							.addComponent(dofLbl)
-							.addComponent(dofSlider))
-						.addGroup(layout.createSequentialGroup()
-							.addComponent(focalOffsetLbl)
-							.addComponent(focalOffsetSlider))
+							.addGroup(layout.createParallelGroup()
+								.addComponent(sunYawLbl)
+								.addComponent(sunPitchLbl)
+								.addComponent(fovLbl)
+								.addComponent(dofLbl)
+								.addComponent(focalOffsetLbl))
+							.addGroup(layout.createParallelGroup()
+								.addComponent(yawSlider)
+								.addComponent(pitchSlider)
+								.addComponent(fovSlider)
+								.addComponent(dofSlider)
+								.addComponent(focalOffsetSlider))
+							.addGroup(layout.createParallelGroup()
+								.addComponent(fovField)
+								.addComponent(dofField)
+								.addComponent(focalOffsetField)))
 						.addComponent(bakeCheckBox)
 						.addComponent(enableEmitters)
-						.addComponent(directLight)
-						.addComponent(simDof))
+						.addComponent(directLight))
 					.addContainerGap()
 		);
 		layout.setVerticalGroup(
@@ -181,17 +176,19 @@ public class RenderControls extends JDialog {
 					.addComponent(pitchSlider))
 				.addGroup(layout.createParallelGroup()
 					.addComponent(fovLbl)
-					.addComponent(fovSlider))
+					.addComponent(fovSlider)
+					.addComponent(fovField))
 				.addGroup(layout.createParallelGroup()
 					.addComponent(dofLbl)
-					.addComponent(dofSlider))
+					.addComponent(dofSlider)
+					.addComponent(dofField))
 				.addGroup(layout.createParallelGroup()
 					.addComponent(focalOffsetLbl)
-					.addComponent(focalOffsetSlider))
+					.addComponent(focalOffsetSlider)
+					.addComponent(focalOffsetField))
 				.addComponent(bakeCheckBox)
 				.addComponent(enableEmitters)
 				.addComponent(directLight)
-				.addComponent(simDof)
 				.addContainerGap()
 		);
 		
@@ -199,7 +196,7 @@ public class RenderControls extends JDialog {
 		pack();
 		setLocationRelativeTo(parent);
 	}
-	
+
 	public void addListeners() {
 		saveViewBtn.addActionListener(new ActionListener() {
 			@Override
@@ -212,6 +209,11 @@ public class RenderControls extends JDialog {
 			@Override
 			public void actionPerformed(ActionEvent e) {
 				renderController.loadChunkView();
+				updateDofField();
+				updateFovField();
+				updateFocalOffsetField();
+				enableEmitters.setSelected(renderController.getEmittersEnabled());
+				directLight.setSelected(renderController.getDirectLight());
 			}
 		});
 		
@@ -280,7 +282,13 @@ public class RenderControls extends JDialog {
 			@Override
 			public void stateChanged(ChangeEvent e) {
 				JSlider source = (JSlider) e.getSource();
-				renderController.setDof(source.getValue());
+				if (source.getValue() == source.getMaximum()) {
+					renderController.setSimDof(false);
+				} else {
+					renderController.setSimDof(true);
+					renderController.setDof(source.getValue());
+				}
+				updateDofField();
 			}
 		});
 		
@@ -289,6 +297,7 @@ public class RenderControls extends JDialog {
 			public void stateChanged(ChangeEvent e) {
 				JSlider source = (JSlider) e.getSource();
 				renderController.setFov(source.getValue() * .1);
+				updateFovField();
 			}
 		});
 		
@@ -297,6 +306,7 @@ public class RenderControls extends JDialog {
 			public void stateChanged(ChangeEvent e) {
 				JSlider source = (JSlider) e.getSource();
 				renderController.setFocalOffset(source.getValue());
+				updateFocalOffsetField();
 			}
 		});
 		
@@ -336,12 +346,21 @@ public class RenderControls extends JDialog {
 				renderController.setDirectLight(directLight.isSelected());
 			}
 		});
-		
-		simDof.addActionListener(new ActionListener() {
-			@Override
-			public void actionPerformed(ActionEvent e) {
-				renderController.setSimDof(simDof.isSelected());
-			}
-		});
+	}
+	
+	protected void updateDofField() {
+		if (renderController.getSimDof())
+			dofField.setText("inf");
+		else
+			dofField.setText("" + renderController.getDof());
+	}
+	
+	
+	protected void updateFocalOffsetField() {
+		focalOffsetField.setText("" + renderController.getFocalOffset());
+	}
+
+	protected void updateFovField() {
+		fovField.setText("" + renderController.getFov());
 	}
 }
