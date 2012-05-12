@@ -147,6 +147,7 @@ public class RenderController extends Thread {
 	private double dof = 8;
 	private double fov = 70;
 	private double focalOffset = 2;
+	private boolean simDof = true;
 	
 	private String skymapFileName;
 	private long frameTime;
@@ -583,7 +584,6 @@ public class RenderController extends Thread {
 		notifyAll();
 	}
 	
-	private boolean simDof = true;
 	public final void work(int workerId, int jobId) {
 
 		Vector3d d = vectorPool[workerId].get();
@@ -1247,16 +1247,23 @@ public class RenderController extends Thread {
 		return focalOffset;
 	}
 
-	public void setEmitters(boolean value) {
+	public synchronized void setEmitters(boolean value) {
 		if (value != octree.emittersEnabled) {
 			octree.emittersEnabled = value;
 			refresh();
 		}
 	}
 
-	public void setDirectLight(boolean value) {
+	public synchronized void setDirectLight(boolean value) {
 		if (value != octree.directLightEnabled) {
 			octree.directLightEnabled = value;
+			refresh();
+		}
+	}
+	
+	public synchronized void setSimDof(boolean value) {
+		if (value != simDof) {
+			simDof = value;
 			refresh();
 		}
 	}

@@ -26,6 +26,7 @@ import java.io.File;
 import java.io.IOException;
 
 import javax.imageio.ImageIO;
+import javax.swing.AbstractButton;
 import javax.swing.GroupLayout;
 import javax.swing.JButton;
 import javax.swing.JCheckBox;
@@ -61,6 +62,7 @@ public class RenderControls extends JDialog {
 	private JCheckBox bakeCheckBox;
 	private JCheckBox enableEmitters;
 	private JCheckBox directLight;
+	private AbstractButton simDof;
 
 	public RenderControls(Chunky parent, final RenderController renderController) {
 		super(parent.frame);
@@ -106,6 +108,8 @@ public class RenderControls extends JDialog {
 		enableEmitters.setSelected(true);
 		directLight = new JCheckBox("direct light");
 		directLight.setSelected(true);
+		simDof = new JCheckBox("simulate dof");
+		simDof.setSelected(true);
 		
 		yawSlider = new JSlider(0, 100);
 		yawSlider.setValue((int) (renderController.getSunYaw() * 50 / Math.PI));
@@ -144,7 +148,8 @@ public class RenderControls extends JDialog {
 							.addComponent(focalOffsetSlider))
 						.addComponent(bakeCheckBox)
 						.addComponent(enableEmitters)
-						.addComponent(directLight))
+						.addComponent(directLight)
+						.addComponent(simDof))
 					.addContainerGap()
 		);
 		layout.setVerticalGroup(
@@ -178,6 +183,7 @@ public class RenderControls extends JDialog {
 				.addComponent(bakeCheckBox)
 				.addComponent(enableEmitters)
 				.addComponent(directLight)
+				.addComponent(simDof)
 				.addContainerGap()
 		);
 		
@@ -306,6 +312,13 @@ public class RenderControls extends JDialog {
 			@Override
 			public void actionPerformed(ActionEvent e) {
 				renderController.setDirectLight(directLight.isSelected());
+			}
+		});
+		
+		simDof.addActionListener(new ActionListener() {
+			@Override
+			public void actionPerformed(ActionEvent e) {
+				renderController.setSimDof(simDof.isSelected());
 			}
 		});
 	}
