@@ -61,7 +61,6 @@ import se.llbit.chunky.world.Chunk;
 public class Controls extends JPanel {
 	
 	private static final int WIDTH_BIG = 300;
-	private static final int WIDTH_SMALL = 270;
 	
 	private Chunky chunky;
 	private JTextField scaleField;

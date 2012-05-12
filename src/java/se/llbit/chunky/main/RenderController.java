@@ -114,13 +114,15 @@ public class RenderController extends Thread {
 	
 	public static final double MIN_DOF = .5;
 	public static final double MAX_DOF = 500;
-	public static final double MIN_FOV = .1;
+	public static final double MIN_FOV = .5;
 	public static final double MAX_FOV = 70;
 	public static final double MIN_FOCAL_OFFSET = 1;
 	public static final double MAX_FOCAL_OFFSET = 1000;
 	
 	private String skymapFileName;
 	private long frameTime;
+	private boolean statusTextUpdated;
+	private String statusText;
 	
 	public RenderController(World world, Chunk3DView view,
 			Canvas3D canvas, Collection<ChunkPosition> selectedChunks) {
@@ -249,13 +251,19 @@ public class RenderController extends Thread {
 				int minutes = (int) ((frameTime / 60000) % 60);
 				int hours = (int) (frameTime / 3600000);
 				
-				System.out.println(String.format("baked for %d hours, %d minutes, %d seconds",
+				StringBuffer buf = new StringBuffer();
+				buf.append(String.format("baked for %d hours, %d minutes, %d seconds\n",
 						hours, minutes, seconds));
-				System.out.println(String.format("%d samples per second",
+				buf.append(String.format("%d samples per second\n",
 						(int) (totalSamples / (frameTime / 1000.0))));
-				System.out.println(String.format("%dk total samples",
+				buf.append(String.format("%dk total samples\n",
 						totalSamples / 1000));
-				System.out.println(String.format("%d samples per pixel", prevNumSamples));
+				buf.append(String.format("%d samples per pixel\n", prevNumSamples));
+				synchronized (this) {
+					statusText = buf.toString();
+					statusTextUpdated = true;
+					notifyAll();
+				}
 				
 				if (prevNumSamples % FRAME_SAVE_INTERVAL == 0) {
 					try {
@@ -277,12 +285,7 @@ public class RenderController extends Thread {
 						}
 						saveFrame(frameName + ".png");
 						PrintStream out = new PrintStream(new FileOutputStream(frameName + ".txt"));
-						out.println(String.format("baked for %d hours, %d minutes, %02d seconds",
-								hours, minutes, seconds));
-						out.println(String.format("%dk total samples", totalSamples / 1000));
-						out.println(String.format("%d samples per second",
-								(int) (totalSamples / (frameTime / 1000.f))));
-						out.println(String.format("%d samples per pixel", prevNumSamples));
+						out.print(statusText);
 						out.close();
 						File dumpFile = new File(frameName + ".dump");
 						if (dumpFile.exists()) {
@@ -1250,5 +1253,12 @@ public class RenderController extends Thread {
 
 	public boolean getDirectLight() {
 		return octree.directLightEnabled;
+	}
+
+	public synchronized String getStatusText() throws InterruptedException {
+		while (!statusTextUpdated)
+			wait();
+		statusTextUpdated = false;
+		return statusText;
 	}
 }

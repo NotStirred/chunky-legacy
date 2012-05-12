@@ -17,6 +17,7 @@
 package se.llbit.chunky.main;
 
 import java.awt.BorderLayout;
+import java.awt.Color;
 import java.awt.Dialog;
 import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
@@ -33,8 +34,10 @@ import javax.swing.JDialog;
 import javax.swing.JFileChooser;
 import javax.swing.JPanel;
 import javax.swing.JSlider;
+import javax.swing.JTextArea;
 import javax.swing.JTextField;
 import javax.swing.LayoutStyle;
+import javax.swing.SwingUtilities;
 import javax.swing.event.ChangeEvent;
 import javax.swing.event.ChangeListener;
 import javax.swing.filechooser.FileFilter;
@@ -62,6 +65,7 @@ public class RenderControls extends JDialog {
 	private JCheckBox directLight;
 	private JButton saveViewBtn;
 	private JButton loadViewBtn;
+	private JTextArea statusText;
 
 	public RenderControls(Chunky parent, final RenderController renderController) {
 		super(parent.frame);
@@ -106,11 +110,14 @@ public class RenderControls extends JDialog {
 		updateFovSlider();
 		updateFocalOffsetSlider();
 		
-		bakeCheckBox = new JCheckBox("bake");
+		bakeCheckBox = new JCheckBox("BAKE");
+		bakeCheckBox.setForeground(Color.red);
 		enableEmitters = new JCheckBox("emitters");
 		enableEmitters.setSelected(renderController.getEmittersEnabled());
 		directLight = new JCheckBox("direct light");
 		directLight.setSelected(renderController.getDirectLight());
+		
+		statusText = new JTextArea(4, 30);
 		
 		yawSlider = new JSlider(0, 100);
 		yawSlider.setValue((int) (renderController.getSunYaw() * 50 / Math.PI));
@@ -155,7 +162,8 @@ public class RenderControls extends JDialog {
 								.addComponent(focalOffsetField)))
 						.addComponent(bakeCheckBox)
 						.addComponent(enableEmitters)
-						.addComponent(directLight))
+						.addComponent(directLight)
+						.addComponent(statusText))
 					.addContainerGap()
 		);
 		layout.setVerticalGroup(
@@ -193,9 +201,10 @@ public class RenderControls extends JDialog {
 					.addComponent(focalOffsetLbl)
 					.addComponent(focalOffsetSlider)
 					.addComponent(focalOffsetField))
-				.addComponent(bakeCheckBox)
 				.addComponent(enableEmitters)
 				.addComponent(directLight)
+				.addComponent(bakeCheckBox)
+				.addComponent(statusText)
 				.addContainerGap()
 		);
 		
@@ -450,5 +459,14 @@ public class RenderControls extends JDialog {
 				/ (RenderController.MAX_FOV - RenderController.MIN_FOV);
 		double scale = fovSlider.getMaximum() - fovSlider.getMinimum();
 		fovSlider.setValue((int) (value * scale + fovSlider.getMinimum()));
+	}
+
+	public void setStatusText(final String text) {
+		SwingUtilities.invokeLater(new Runnable() {
+			@Override
+			public void run() {
+				statusText.setText(text);
+			}
+		});
 	}
 }
