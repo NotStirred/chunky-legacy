@@ -182,7 +182,5 @@ public class Chunk3DView extends JDialog {
 			public void windowActivated(WindowEvent e) {
 			}
 		});
-        
-        canvas.requestFocusInWindow();
     }
 }
