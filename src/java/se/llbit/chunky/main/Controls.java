@@ -60,6 +60,9 @@ import se.llbit.chunky.world.Chunk;
 @SuppressWarnings("serial")
 public class Controls extends JPanel {
 	
+	private static final int WIDTH_BIG = 300;
+	private static final int WIDTH_SMALL = 270;
+	
 	private Chunky chunky;
 	private JTextField scaleField;
 	private JSlider scaleSlider;
@@ -99,6 +102,7 @@ public class Controls extends JPanel {
 		tabbedPane.addTab("Edit", buildEditPanel());
 		tabbedPane.addTab("Highlight", buildHighlightPanel());
 		tabbedPane.addTab("Options", buildOptionsPanel());
+		tabbedPane.addTab("Render", buildRenderPanel());
 		
 		JButton loaderingBtn = new JButton();
 		loaderingBtn.setText(Messages.getString("Controls.SelectWorld_lbl")); //$NON-NLS-1$
@@ -120,10 +124,10 @@ public class Controls extends JPanel {
 				.addGroup(layout.createSequentialGroup()
 					.addContainerGap()
 					.addGroup(layout.createParallelGroup(GroupLayout.Alignment.LEADING)
-						.addComponent(minimap, GroupLayout.DEFAULT_SIZE, 237, Short.MAX_VALUE)
-						.addComponent(loaderingBtn, GroupLayout.DEFAULT_SIZE, 237, Short.MAX_VALUE)
-						.addComponent(tabbedPane, GroupLayout.DEFAULT_SIZE, 237, Short.MAX_VALUE)
-						.addComponent(aboutLabel, GroupLayout.DEFAULT_SIZE, 237, Short.MAX_VALUE))
+						.addComponent(minimap, GroupLayout.DEFAULT_SIZE, WIDTH_BIG, Short.MAX_VALUE)
+						.addComponent(loaderingBtn, GroupLayout.DEFAULT_SIZE, WIDTH_BIG, Short.MAX_VALUE)
+						.addComponent(tabbedPane, GroupLayout.DEFAULT_SIZE, WIDTH_BIG, Short.MAX_VALUE)
+						.addComponent(aboutLabel, GroupLayout.DEFAULT_SIZE, WIDTH_BIG, Short.MAX_VALUE))
 					.addContainerGap())
 			);
 			layout.setVerticalGroup(
@@ -221,8 +225,8 @@ public class Controls extends JPanel {
 				.addGroup(layout.createSequentialGroup()
 					.addContainerGap()
 					.addGroup(layout.createParallelGroup(GroupLayout.Alignment.LEADING)
-						.addComponent(enableHighlight, GroupLayout.DEFAULT_SIZE, 237, Short.MAX_VALUE)
-						.addComponent(blockTypeBox, GroupLayout.DEFAULT_SIZE, 237, Short.MAX_VALUE)
+						.addComponent(enableHighlight, GroupLayout.DEFAULT_SIZE, WIDTH_BIG, Short.MAX_VALUE)
+						.addComponent(blockTypeBox, GroupLayout.DEFAULT_SIZE, WIDTH_BIG, Short.MAX_VALUE)
 						.addComponent(colorChooserBtn))
 					.addContainerGap())
 			);
@@ -276,7 +280,7 @@ public class Controls extends JPanel {
 				.addGroup(layout.createSequentialGroup()
 					.addContainerGap()
 					.addGroup(layout.createParallelGroup(GroupLayout.Alignment.LEADING)
-						.addComponent(loadTexturePackBtn, GroupLayout.DEFAULT_SIZE, 237, Short.MAX_VALUE))
+						.addComponent(loadTexturePackBtn, GroupLayout.DEFAULT_SIZE, WIDTH_BIG, Short.MAX_VALUE))
 					.addContainerGap())
 			);
 		layout.setVerticalGroup(
@@ -288,6 +292,40 @@ public class Controls extends JPanel {
 		);
 		
 		return optionsPanel;
+	}
+	
+	private JComponent buildRenderPanel() {
+		
+		JComponent renderPanel = new JPanel();
+		
+		JButton loadTexturePackBtn = new JButton();
+		loadTexturePackBtn.setText("RenderChunks");
+		loadTexturePackBtn.addActionListener(new ActionListener() {
+			@Override
+			public void actionPerformed(ActionEvent e) {
+				new Chunk3DView(chunky, chunky.getSelectedChunks());
+			}
+		});
+		
+		GroupLayout layout = new GroupLayout(renderPanel);
+		renderPanel.setLayout(layout);
+		layout.setHorizontalGroup(
+				layout.createParallelGroup(GroupLayout.Alignment.LEADING)
+				.addGroup(layout.createSequentialGroup()
+					.addContainerGap()
+					.addGroup(layout.createParallelGroup(GroupLayout.Alignment.LEADING)
+						.addComponent(loadTexturePackBtn, GroupLayout.DEFAULT_SIZE, WIDTH_BIG, Short.MAX_VALUE))
+					.addContainerGap())
+			);
+		layout.setVerticalGroup(
+			layout.createParallelGroup(GroupLayout.Alignment.LEADING)
+			.addGroup(layout.createSequentialGroup()
+				.addContainerGap()
+				.addComponent(loadTexturePackBtn, GroupLayout.PREFERRED_SIZE, GroupLayout.PREFERRED_SIZE, GroupLayout.PREFERRED_SIZE)
+				.addContainerGap(10, 10))
+		);
+		
+		return renderPanel;
 	}
 
 	/**
@@ -431,7 +469,7 @@ public class Controls extends JPanel {
 			.addGroup(layout.createSequentialGroup()
 				.addContainerGap()
 				.addGroup(layout.createParallelGroup(GroupLayout.Alignment.LEADING)
-					.addComponent(jSeparator1, GroupLayout.DEFAULT_SIZE, 237, Short.MAX_VALUE)
+					.addComponent(jSeparator1, GroupLayout.DEFAULT_SIZE, WIDTH_BIG, Short.MAX_VALUE)
 					.addGroup(layout.createSequentialGroup()
 							.addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
 									.addComponent(viewLabel)
@@ -639,11 +677,11 @@ public class Controls extends JPanel {
 								.addComponent(selectAllBtn)
 								.addComponent(selectionInvertBtn)
 								.addComponent(selectNoneBtn))
-						.addComponent(deleteChunksBtn, GroupLayout.DEFAULT_SIZE, 237, Short.MAX_VALUE)
-						.addComponent(progressPanel, GroupLayout.DEFAULT_SIZE, 237, Short.MAX_VALUE)
-						.addComponent(exportZipBtn, GroupLayout.DEFAULT_SIZE, 237, Short.MAX_VALUE)
-						.addComponent(renderViewBtn, GroupLayout.DEFAULT_SIZE, 237, Short.MAX_VALUE)
-						.addComponent(renderDimensionBtn, GroupLayout.DEFAULT_SIZE, 237, Short.MAX_VALUE))
+						.addComponent(deleteChunksBtn, GroupLayout.DEFAULT_SIZE, WIDTH_BIG, Short.MAX_VALUE)
+						.addComponent(progressPanel, GroupLayout.DEFAULT_SIZE, WIDTH_BIG, Short.MAX_VALUE)
+						.addComponent(exportZipBtn, GroupLayout.DEFAULT_SIZE, WIDTH_BIG, Short.MAX_VALUE)
+						.addComponent(renderViewBtn, GroupLayout.DEFAULT_SIZE, WIDTH_BIG, Short.MAX_VALUE)
+						.addComponent(renderDimensionBtn, GroupLayout.DEFAULT_SIZE, WIDTH_BIG, Short.MAX_VALUE))
 					.addContainerGap())
 			);
 		layout.setVerticalGroup(

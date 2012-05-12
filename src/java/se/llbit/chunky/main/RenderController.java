@@ -169,22 +169,13 @@ public class RenderController extends Thread {
 			cameraPos.z = world.playerPosZ();
 		}
 		
-		boolean init = true;
-		if (!selectedChunks.isEmpty()) {
-			loadChunks(selectedChunks);
-		} else {
-			init = !loadView();
-			if (init)
-				loadChunks();
-		}
+		loadChunks(selectedChunks);
 		
-		if (init) {
-			updateTransforms();
-			
-			bufferWidth = canvas.getWidth();
-			bufferHeight = canvas.getHeight();
-			initBuffers();
-		}
+		updateTransforms();
+		
+		bufferWidth = canvas.getWidth();
+		bufferHeight = canvas.getHeight();
+		initBuffers();
 		
 		// start worker threads
 		for (int i = 0; i < NUM_THREADS; ++i) {
@@ -396,6 +387,10 @@ public class RenderController extends Thread {
 		System.out.println("dump loaded");
 	}
 
+	/**
+	 * Load chunks near the camera
+	 */
+	@SuppressWarnings("unused")
 	private void loadChunks() {
 		int camx = (int) Math.floor(cameraPos.x);
 		int camz = (int) Math.floor(cameraPos.z);

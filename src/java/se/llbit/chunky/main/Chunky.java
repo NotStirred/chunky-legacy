@@ -963,4 +963,8 @@ public class Chunky extends Canvas {
 		return world;
 	}
 
+	public Collection<ChunkPosition> getSelectedChunks() {
+		return chunkSelection.getSelection();
+	}
+
 }
