@@ -119,6 +119,7 @@ public class RenderController extends Thread {
 	private double focalOffset = 2;
 	
 	private String skymapFileName;
+	private long frameTime;
 	
 	public RenderController(World world, Chunk3DView view,
 			Canvas3D canvas, Collection<ChunkPosition> selectedChunks) {
@@ -295,7 +296,6 @@ public class RenderController extends Thread {
 	
 	public void run() {
 		long totalSamples = 0;
-		long frameStart = System.currentTimeMillis();
 		int prevNumSamples;
 		try {
 			updateBuffers();
@@ -309,8 +309,10 @@ public class RenderController extends Thread {
 			while (!isInterrupted()) {
 				
 				if (numSamples == 0) {
-					frameStart = System.currentTimeMillis();
+					frameTime = 0;
 				}
+				
+				long frameStart = System.currentTimeMillis();
 				
 				waitOnWorkers();
 				numSamples += bufferedMonteCarlo ? SPP : 1;
@@ -335,15 +337,15 @@ public class RenderController extends Thread {
 				totalSamples = prevNumSamples
 					* ((long) (bufferWidth * bufferHeight));
 				
-				long frameMillis = System.currentTimeMillis() - frameStart;
-				int seconds = (int) ((frameMillis / 1000) % 60);
-				int minutes = (int) ((frameMillis / 60000) % 60);
-				int hours = (int) (frameMillis / 3600000);
+				frameTime += System.currentTimeMillis() - frameStart;
+				int seconds = (int) ((frameTime / 1000) % 60);
+				int minutes = (int) ((frameTime / 60000) % 60);
+				int hours = (int) (frameTime / 3600000);
 				
 				System.out.println(String.format("baked for %d hours, %d minutes, %d seconds",
 						hours, minutes, seconds));
 				System.out.println(String.format("%d samples per second",
-						(int) (totalSamples / (frameMillis / 1000.0))));
+						(int) (totalSamples / (frameTime / 1000.0))));
 				System.out.println(String.format("%dk total samples",
 						totalSamples / 1000));
 				System.out.println(String.format("%d samples per pixel", prevNumSamples));
@@ -372,7 +374,7 @@ public class RenderController extends Thread {
 								hours, minutes, seconds));
 						out.println(String.format("%dk total samples", totalSamples / 1000));
 						out.println(String.format("%d samples per second",
-								(int) (totalSamples / (frameMillis / 1000.f))));
+								(int) (totalSamples / (frameTime / 1000.f))));
 						out.println(String.format("%d samples per pixel", prevNumSamples));
 						out.close();
 						File dumpFile = new File(frameName + ".dump");
@@ -418,6 +420,7 @@ public class RenderController extends Thread {
 		out.writeInt(bufferWidth);
 		out.writeInt(bufferHeight);
 		out.writeInt(numSamples);
+		out.writeLong(frameTime);
 		double[][][] sampleBuffer = new double[bufferWidth][bufferHeight][3];
 		for (int jobId = 0; jobId < NUM_JOBS; ++jobId) {
 			for (int x = 0; x < width[jobId]; ++x) {
@@ -450,6 +453,7 @@ public class RenderController extends Thread {
 			return;
 		}
 		numSamples = in.readInt();
+		frameTime = in.readLong();
 		double[][][] sampleBuffer = new double[bufferWidth][bufferHeight][3];
 		for (int x = 0; x < bufferWidth; ++x) {
 			for (int y = 0; y < bufferHeight; ++y) {
