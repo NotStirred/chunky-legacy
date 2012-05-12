@@ -39,6 +39,8 @@ import javax.swing.event.ChangeEvent;
 import javax.swing.event.ChangeListener;
 import javax.swing.filechooser.FileFilter;
 
+import se.llbit.chunky.math.Ray;
+
 @SuppressWarnings("serial")
 public class RenderControls extends JDialog {
 
@@ -63,6 +65,7 @@ public class RenderControls extends JDialog {
 
 	public RenderControls(Chunky parent, final RenderController renderController) {
 		super(parent.frame);
+		setTitle("Render Controls");
 		
 		this.renderController = renderController;
 		
@@ -95,12 +98,13 @@ public class RenderControls extends JDialog {
 		loadViewBtn = new JButton("Load View");
 		setCanvasSizeBtn = new JButton("Set Canvas Size");
 		loadSkymapBtn = new JButton("Load Skymap");
-		dofSlider = new JSlider(1, 100);
-		dofSlider.setValue(3);
-		fovSlider = new JSlider(1, 700);
-		fovSlider.setValue(700);
-		focalOffsetSlider = new JSlider(1, 100);
-		focalOffsetSlider.setValue(1);
+		dofSlider = new JSlider(1, 1000);
+		fovSlider = new JSlider(1, 1000);
+		focalOffsetSlider = new JSlider(1, 1000);
+		
+		updateDofSlider();
+		updateFovSlider();
+		updateFocalOffsetSlider();
 		
 		bakeCheckBox = new JCheckBox("bake");
 		enableEmitters = new JCheckBox("emitters");
@@ -192,7 +196,6 @@ public class RenderControls extends JDialog {
 				.addContainerGap()
 		);
 		
-		setTitle("Render controls");
 		pack();
 		setLocationRelativeTo(parent);
 	}
@@ -212,6 +215,9 @@ public class RenderControls extends JDialog {
 				updateDofField();
 				updateFovField();
 				updateFocalOffsetField();
+				updateDofSlider();
+				updateFovSlider();
+				updateFocalOffsetSlider();
 				enableEmitters.setSelected(renderController.getEmittersEnabled());
 				directLight.setSelected(renderController.getDirectLight());
 			}
@@ -286,7 +292,10 @@ public class RenderControls extends JDialog {
 					renderController.setSimDof(false);
 				} else {
 					renderController.setSimDof(true);
-					renderController.setDof(source.getValue());
+					double value = (double) (source.getValue() - source.getMinimum())
+							/ (source.getMaximum() - source.getMinimum());
+					double scale = RenderController.MAX_DOF - RenderController.MIN_DOF;
+					renderController.setDof(value * scale + RenderController.MIN_DOF);
 				}
 				updateDofField();
 			}
@@ -296,7 +305,10 @@ public class RenderControls extends JDialog {
 			@Override
 			public void stateChanged(ChangeEvent e) {
 				JSlider source = (JSlider) e.getSource();
-				renderController.setFov(source.getValue() * .1);
+				double value = (double) (source.getValue() - source.getMinimum())
+						/ (source.getMaximum() - source.getMinimum());
+				double scale = RenderController.MAX_FOV - RenderController.MIN_FOV;
+				renderController.setFov(value * scale + RenderController.MIN_FOV);
 				updateFovField();
 			}
 		});
@@ -305,7 +317,10 @@ public class RenderControls extends JDialog {
 			@Override
 			public void stateChanged(ChangeEvent e) {
 				JSlider source = (JSlider) e.getSource();
-				renderController.setFocalOffset(source.getValue());
+				double value = (double) (source.getValue() - source.getMinimum())
+						/ (source.getMaximum() - source.getMinimum());
+				double scale = RenderController.MAX_FOCAL_OFFSET - RenderController.MIN_FOCAL_OFFSET;
+				renderController.setFocalOffset(value * scale + RenderController.MIN_FOCAL_OFFSET);
 				updateFocalOffsetField();
 			}
 		});
@@ -346,21 +361,91 @@ public class RenderControls extends JDialog {
 				renderController.setDirectLight(directLight.isSelected());
 			}
 		});
+		
+		fovField.addActionListener(new ActionListener() {
+			@Override
+			public void actionPerformed(ActionEvent e) {
+				JTextField source = (JTextField) e.getSource();
+				try {
+					double value = Double.parseDouble(source.getText());
+					value = Math.max(value, RenderController.MIN_FOV);
+					value = Math.min(value, RenderController.MAX_FOV);
+					renderController.setFov(value);
+					updateFovSlider();
+				} catch (NumberFormatException ex) {
+				}
+			}
+		});
+		
+		dofField.addActionListener(new ActionListener() {
+			@Override
+			public void actionPerformed(ActionEvent e) {
+				JTextField source = (JTextField) e.getSource();
+				try {
+					double value = Double.parseDouble(source.getText());
+					value = Math.max(value, RenderController.MIN_DOF);
+					value = Math.min(value, RenderController.MAX_DOF);
+					renderController.setSimDof(value < (RenderController.MAX_DOF - Ray.OFFSET));
+					renderController.setDof(value);
+					updateDofSlider();
+				} catch (NumberFormatException ex) {
+				}
+			}
+		});
+		
+		focalOffsetField.addActionListener(new ActionListener() {
+			@Override
+			public void actionPerformed(ActionEvent e) {
+				JTextField source = (JTextField) e.getSource();
+				try {
+					double value = Double.parseDouble(source.getText());
+					value = Math.max(value, RenderController.MIN_FOCAL_OFFSET);
+					value = Math.min(value, RenderController.MAX_FOCAL_OFFSET);
+					renderController.setFocalOffset(value);
+					updateFocalOffsetSlider();
+				} catch (NumberFormatException ex) {
+				}
+			}
+		});
 	}
 	
 	protected void updateDofField() {
-		if (renderController.getSimDof())
+		if (!renderController.getSimDof())
 			dofField.setText("inf");
 		else
-			dofField.setText("" + renderController.getDof());
+			dofField.setText(String.format("%.2f", renderController.getDof()));
 	}
 	
-	
 	protected void updateFocalOffsetField() {
-		focalOffsetField.setText("" + renderController.getFocalOffset());
+		focalOffsetField.setText(String.format("%.2f", renderController.getFocalOffset()));
 	}
 
 	protected void updateFovField() {
-		fovField.setText("" + renderController.getFov());
+		fovField.setText(String.format("%.2f", renderController.getFov()));
+	}
+	
+	protected void updateDofSlider() {
+		if (!renderController.getSimDof()) {
+			dofSlider.setValue(dofSlider.getMaximum());
+		} else {
+			double value = (renderController.getDof() - RenderController.MIN_DOF)
+					/ (RenderController.MAX_DOF - RenderController.MIN_DOF);
+			double scale = dofSlider.getMaximum() - dofSlider.getMinimum();
+			dofSlider.setValue((int) (value * scale + dofSlider.getMinimum()));
+		}
+	}
+	
+	protected void updateFocalOffsetSlider() {
+		double value = (renderController.getFocalOffset() - RenderController.MIN_FOCAL_OFFSET)
+				/ (RenderController.MAX_FOCAL_OFFSET - RenderController.MIN_FOCAL_OFFSET);
+		double scale = focalOffsetSlider.getMaximum() - focalOffsetSlider.getMinimum();
+		focalOffsetSlider.setValue((int) (value * scale + focalOffsetSlider.getMinimum()));
+	}
+
+	protected void updateFovSlider() {
+		double value = (renderController.getFov() - RenderController.MIN_FOV)
+				/ (RenderController.MAX_FOV - RenderController.MIN_FOV);
+		double scale = fovSlider.getMaximum() - fovSlider.getMinimum();
+		fovSlider.setValue((int) (value * scale + fovSlider.getMinimum()));
 	}
 }

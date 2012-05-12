@@ -711,12 +711,13 @@ public class Octree {
 		ray.hit = true;*/
 	}
 
+	@SuppressWarnings("unused")
 	private static final int SKYBOX = 1;
-	private static BufferedImage top = ImageLoader.get("top"+SKYBOX+".jpg");
-	private static BufferedImage left = ImageLoader.get("left"+SKYBOX+".jpg");
-	private static BufferedImage right = ImageLoader.get("right"+SKYBOX+".jpg");
-	private static BufferedImage front = ImageLoader.get("front"+SKYBOX+".jpg");
-	private static BufferedImage back = ImageLoader.get("back"+SKYBOX+".jpg");
+	private static BufferedImage top = null;//ImageLoader.get("top"+SKYBOX+".jpg");
+	private static BufferedImage left = null;//ImageLoader.get("left"+SKYBOX+".jpg");
+	private static BufferedImage right = null;//ImageLoader.get("right"+SKYBOX+".jpg");
+	private static BufferedImage front = null;//ImageLoader.get("front"+SKYBOX+".jpg");
+	private static BufferedImage back = null;//ImageLoader.get("back"+SKYBOX+".jpg");
 	
 	@SuppressWarnings("unused")
 	private void getSkyboxColor(Ray ray) {
@@ -798,7 +799,7 @@ public class Octree {
 		ray.hit = true;
 	}
 
-	public static BufferedImage sky = ImageLoader.get("sky.jpg");
+	public BufferedImage sky = ImageLoader.get("sky.jpg");
 
 	private void getSkyPanoramaColor(Ray ray) {
 		double r = ray.d.z * ray.d.z + ray.d.x * ray.d.x;

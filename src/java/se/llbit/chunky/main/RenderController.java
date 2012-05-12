@@ -20,18 +20,13 @@ import java.awt.Cursor;
 import java.awt.Dimension;
 import java.awt.Graphics;
 import java.awt.image.BufferedImage;
-import java.awt.image.DataBufferInt;
-import java.io.ByteArrayOutputStream;
 import java.io.DataInputStream;
 import java.io.DataOutputStream;
 import java.io.File;
 import java.io.FileInputStream;
 import java.io.FileOutputStream;
 import java.io.IOException;
-import java.io.InputStream;
 import java.io.PrintStream;
-import java.io.Reader;
-import java.util.ArrayList;
 import java.util.Collection;
 import java.util.LinkedList;
 import java.util.Random;
@@ -43,17 +38,6 @@ import javax.swing.filechooser.FileFilter;
 import javax.vecmath.Matrix3d;
 import javax.vecmath.Vector3d;
 
-import org.jocl.Pointer;
-import org.jocl.Sizeof;
-import org.jocl.cl_command_queue;
-import org.jocl.cl_context;
-import org.jocl.cl_context_properties;
-import org.jocl.cl_device_id;
-import org.jocl.cl_kernel;
-import org.jocl.cl_mem;
-import org.jocl.cl_platform_id;
-import org.jocl.cl_program;
-
 import se.llbit.chunky.math.Color;
 import se.llbit.chunky.math.Ray;
 import se.llbit.chunky.math.Ray.RayPool;
@@ -61,28 +45,7 @@ import se.llbit.chunky.meta.VectorPool;
 import se.llbit.chunky.octree.Octree;
 import se.llbit.chunky.world.ChunkPosition;
 import se.llbit.chunky.world.World;
-import se.llbit.j99.castor.Symbol;
-import se.llbit.j99.fragment.CommentFragmenter;
-import se.llbit.j99.fragment.CompositeFragment;
-import se.llbit.j99.fragment.FragmentReader;
-import se.llbit.j99.fragment.IFragment;
-import se.llbit.j99.fragment.IFragmenter;
-import se.llbit.j99.fragment.LineFragment;
-import se.llbit.j99.fragment.LineFragmenter;
-import se.llbit.j99.fragment.LineSplicer;
-import se.llbit.j99.fragment.TrigraphReplacer;
-import se.llbit.j99.pp.Identifier;
-import se.llbit.j99.pp.Macro;
-import se.llbit.j99.pp.ObjMacro;
-import se.llbit.j99.pp.PPState;
-import se.llbit.j99.pp.PPVisitor;
-import se.llbit.j99.pp.SourceFile;
-import se.llbit.j99.pp.StringLit;
-import se.llbit.j99.problem.CompileProblem;
-import se.llbit.j99.util.DirectiveParser;
 import se.llbit.resources.ImageLoader;
-
-import static org.jocl.CL.*;
 
 public class RenderController extends Thread {
 
@@ -149,6 +112,13 @@ public class RenderController extends Thread {
 	private double focalOffset = 2;
 	private boolean simDof = true;
 	
+	public static final double MIN_DOF = .5;
+	public static final double MAX_DOF = 500;
+	public static final double MIN_FOV = .1;
+	public static final double MAX_FOV = 70;
+	public static final double MIN_FOCAL_OFFSET = 1;
+	public static final double MAX_FOCAL_OFFSET = 1000;
+	
 	private String skymapFileName;
 	private long frameTime;
 	
@@ -184,7 +154,7 @@ public class RenderController extends Thread {
 		File sky = new File(skymapFileName);
 		if (sky.exists()) {
 			try {
-				Octree.sky = ImageIO.read(sky);
+				octree.sky = ImageIO.read(sky);
 			} catch (IOException e) {
 				// TODO Auto-generated catch block
 				e.printStackTrace();
@@ -1081,6 +1051,7 @@ public class RenderController extends Thread {
 				if (frameName.endsWith(".cvf"))
 					frameName = frameName.substring(0, frameName.length()-4);
 				DataInputStream in = new DataInputStream(new FileInputStream(targetFile));
+				@SuppressWarnings("unused")
 				int version = in.readInt();
 				int width = in.readInt();
 				int height = in.readInt();
@@ -1239,7 +1210,7 @@ public class RenderController extends Thread {
 	}
 	
 	public synchronized void setFocalOffset(double value) {
-		focalOffset = value*value;
+		focalOffset = value;
 		refresh();
 	}
 	
