@@ -59,7 +59,7 @@
 			</manifest>
 		</jar>
 		<jar destfile="Chunky.jar">
-			<zipgroupfileset dir="lib" includes="vecmath.jar"/>
+			<zipgroupfileset dir="lib" includes="vecmath-nosig.jar"/>
 			<fileset dir="${bin.dir}"/>
 			<manifest>
 				<attribute name="Main-Class" value="se.llbit.chunky.main.Chunky" />
