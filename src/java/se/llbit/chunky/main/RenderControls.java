@@ -17,6 +17,7 @@
 package se.llbit.chunky.main;
 
 import java.awt.BorderLayout;
+import java.awt.Dialog;
 import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
 import java.awt.event.ComponentEvent;
@@ -61,21 +62,24 @@ public class RenderControls extends JDialog {
 	private JCheckBox enableEmitters;
 	private JCheckBox directLight;
 
-	public RenderControls(Chunk3DView parent, final RenderController renderController) {
+	public RenderControls(Chunky parent, final RenderController renderController) {
+		super(parent.frame);
+		
 		this.renderController = renderController;
 		
 		setDefaultCloseOperation(JDialog.DO_NOTHING_ON_CLOSE);
+		setModalityType(Dialog.ModalityType.MODELESS);
 		
 		JPanel panel = new JPanel(new BorderLayout());
 		getContentPane().add(panel);
 		
-		JLabel widthLbl = new JLabel("width:");
-		JLabel heightLbl = new JLabel("height:");
-		JLabel fovLbl = new JLabel("fov:");
-		JLabel dofLbl = new JLabel("dof:");
-		JLabel focalOffsetLbl = new JLabel("focal offset:");
-		JLabel sunYawLbl = new JLabel("sun yaw:");
-		JLabel sunPitchLbl = new JLabel("sun pitch:");
+		JLabel widthLbl = new JLabel("width: ");
+		JLabel heightLbl = new JLabel("height: ");
+		JLabel fovLbl = new JLabel("fov: ");
+		JLabel dofLbl = new JLabel("dof: ");
+		JLabel focalOffsetLbl = new JLabel("focal offset: ");
+		JLabel sunYawLbl = new JLabel("sun yaw: ");
+		JLabel sunPitchLbl = new JLabel("sun pitch: ");
 		
 		widthField = new JTextField(20);
 		heightField = new JTextField(20);
@@ -205,9 +209,9 @@ public class RenderControls extends JDialog {
 				int result = fileChooser.showOpenDialog(null);
 				if (result == JFileChooser.APPROVE_OPTION) {
 					try {
-						Octree.sky = ImageIO.read(fileChooser.getSelectedFile());
-						renderController.refresh();
+						renderController.setSkyMap(fileChooser.getSelectedFile());
 					} catch (IOException e1) {
+						// TODO Auto-generated catch block
 						e1.printStackTrace();
 					}
 				}

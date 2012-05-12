@@ -118,6 +118,8 @@ public class RenderController extends Thread {
 	private double fov = 70;
 	private double focalOffset = 2;
 	
+	private String skymapFileName;
+	
 	public RenderController(World world, Chunk3DView view,
 			Canvas3D canvas, Collection<ChunkPosition> selectedChunks) {
 		super("Render Controller");
@@ -146,7 +148,8 @@ public class RenderController extends Thread {
 		bufferedTransform.setIdentity();
 		cameraTransform.setIdentity();
 		
-		File sky = new File("sky.jpg");
+		skymapFileName = "sky.jpg";
+		File sky = new File(skymapFileName);
 		if (sky.exists()) {
 			try {
 				Octree.sky = ImageIO.read(sky);
@@ -350,11 +353,17 @@ public class RenderController extends Thread {
 						File pngFile = new File(frameName  + ".png");
 						if (pngFile.exists()) {
 							// try to create backup - it's not a biggie if we can't
+							File bakFile = new File(frameName  + ".bak.png");
+							if (bakFile.exists())
+								bakFile.delete();
 							pngFile.renameTo(new File(frameName + ".bak.png"));
 						}
 						File textFile = new File(frameName + ".txt");
 						if (textFile.exists()) {
 							// try to create backup - it's not a biggie if we can't
+							File bakFile = new File(frameName  + ".bak.txt");
+							if (bakFile.exists())
+								bakFile.delete();
 							textFile.renameTo(new File(frameName + ".bak.txt"));
 						}
 						saveFrame(frameName + ".png");
@@ -369,6 +378,9 @@ public class RenderController extends Thread {
 						File dumpFile = new File(frameName + ".dump");
 						if (dumpFile.exists()) {
 							// try to create backup - it's not a biggie if we can't
+							File bakFile = new File(frameName  + ".bak.dump");
+							if (bakFile.exists())
+								bakFile.delete();
 							dumpFile.renameTo(new File(frameName + ".bak.dump"));
 						}
 						// create dump
@@ -1058,21 +1070,29 @@ public class RenderController extends Thread {
 		if (frameName.endsWith(".cvf"))
 			frameName = frameName.substring(0, frameName.length()-4);
 		DataOutputStream out = new DataOutputStream(new FileOutputStream(targetFile));
+		out.writeInt(0);// version
 		out.writeInt(bufferWidth);
 		out.writeInt(bufferHeight);
-		out.writeFloat((float) cameraPos.x);
-		out.writeFloat((float) cameraPos.y);
-		out.writeFloat((float) cameraPos.z);
-		out.writeFloat((float) pitch);
-		out.writeFloat((float) yaw);
+		out.writeDouble(cameraPos.x);
+		out.writeDouble(cameraPos.y);
+		out.writeDouble(cameraPos.z);
+		out.writeDouble(pitch);
+		out.writeDouble(yaw);
+		out.writeDouble(octree.getSunPitch());
+		out.writeDouble(octree.getSunYaw());
+		out.writeDouble(fov);
+		out.writeDouble(dof);
+		out.writeDouble(focalOffset);
+		out.writeBoolean(octree.emittersEnabled);
+		out.writeBoolean(octree.directLightEnabled);
+		out.writeUTF(skymapFileName);
+		
 		Collection<ChunkPosition> loadedChunks = octree.loadedChunks();
 		out.writeInt(loadedChunks.size());
 		for (ChunkPosition cp : loadedChunks) {
 			out.writeInt(cp.x);
 			out.writeInt(cp.z);
 		}
-		out.writeFloat((float) octree.getSunPitch());
-		out.writeFloat((float) octree.getSunYaw());
 		out.close();
 		System.out.println("View saved");
 		saveDump(frameName + ".dump");
@@ -1112,6 +1132,7 @@ public class RenderController extends Thread {
 				if (frameName.endsWith(".cvf"))
 					frameName = frameName.substring(0, frameName.length()-4);
 				DataInputStream in = new DataInputStream(new FileInputStream(targetFile));
+				int version = in.readInt();
 				int width = in.readInt();
 				int height = in.readInt();
 				canvas.setPreferredSize(new Dimension(width, height));
@@ -1119,11 +1140,19 @@ public class RenderController extends Thread {
 				bufferHeight = height;
 				view.pack();
 				
-				cameraPos.x = in.readFloat();
-				cameraPos.y = in.readFloat();
-				cameraPos.z = in.readFloat();
-				pitch = in.readFloat();
-				yaw = in.readFloat();
+				cameraPos.x = in.readDouble();
+				cameraPos.y = in.readDouble();
+				cameraPos.z = in.readDouble();
+				pitch = in.readDouble();
+				yaw = in.readDouble();
+				octree.setSunPitch(in.readDouble());
+				octree.setSunYaw(in.readDouble());
+				fov = in.readDouble();
+				dof = in.readDouble();
+				focalOffset = in.readDouble();
+				octree.emittersEnabled = in.readBoolean();
+				octree.directLightEnabled = in.readBoolean();
+				octree.sky = ImageIO.read(new File(in.readUTF()));
 				
 				Collection<ChunkPosition> chunksToLoad = new LinkedList<ChunkPosition>();
 				int nChunks = in.readInt();
@@ -1132,10 +1161,6 @@ public class RenderController extends Thread {
 					int z = in.readInt();
 					chunksToLoad.add(ChunkPosition.get(x, z));
 				}
-				try {
-					octree.setSunPitch(in.readFloat());
-					octree.setSunYaw(in.readFloat());
-				} catch (IOException e) { }
 				in.close();
 
 				monteCarlo = true;
@@ -1285,5 +1310,11 @@ public class RenderController extends Thread {
 			octree.directLightEnabled = value;
 			refresh();
 		}
+	}
+
+	public synchronized void setSkyMap(File selectedFile) throws IOException {
+		skymapFileName = selectedFile.getPath();
+		octree.sky = ImageIO.read(selectedFile);
+		refresh();
 	}
 }

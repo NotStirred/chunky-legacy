@@ -41,6 +41,8 @@ public class Chunk3DView extends JDialog {
 
     protected boolean viewLock = false;
 
+	private RenderControls renderTools;
+
     public Chunk3DView(Chunky chunky, Collection<ChunkPosition> collection) {
         super(chunky.frame);
         
@@ -67,7 +69,7 @@ public class Chunk3DView extends JDialog {
         
         try {
 			renderController.waitReady();
-			RenderControls renderTools = new RenderControls(this, renderController);
+			renderTools = new RenderControls(chunky, renderController);
 	        renderTools.setVisible(true);
 	        renderTools.addListeners();
 		} catch (InterruptedException e1) {
@@ -201,6 +203,7 @@ public class Chunk3DView extends JDialog {
 			@Override
 			public void windowClosing(WindowEvent e) {
 				renderController.interrupt();
+				renderTools.dispose();
 			}
 			@Override
 			public void windowClosed(WindowEvent e) {
