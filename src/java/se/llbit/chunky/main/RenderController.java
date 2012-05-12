@@ -970,7 +970,7 @@ public class RenderController extends Thread {
 		updateTransforms();
 	}
 	
-	public synchronized void saveView() {
+	public synchronized void saveChunkView() {
 		
 		JFileChooser fileChooser = new JFileChooser();
 		fileChooser.setFileFilter(new FileFilter() {

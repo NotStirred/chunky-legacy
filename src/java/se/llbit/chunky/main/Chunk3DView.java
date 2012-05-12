@@ -139,7 +139,7 @@ public class Chunk3DView extends JDialog {
                     renderController.savePNG();
                     break;
                 case KeyEvent.VK_1:
-                    renderController.saveView();
+                    renderController.saveChunkView();
                     break;
                 case KeyEvent.VK_2:
                     renderController.loadChunkView();

@@ -63,6 +63,8 @@ public class RenderControls extends JDialog {
 	private JCheckBox enableEmitters;
 	private JCheckBox directLight;
 	private AbstractButton simDof;
+	private JButton saveViewBtn;
+	private JButton loadViewBtn;
 
 	public RenderControls(Chunky parent, final RenderController renderController) {
 		super(parent.frame);
@@ -94,6 +96,8 @@ public class RenderControls extends JDialog {
 		dofField.setText("" + renderController.getDof());
 		focalOffsetField.setText("" + renderController.getFocalOffset());
 		
+		saveViewBtn = new JButton("Save View");
+		loadViewBtn = new JButton("Load View");
 		setCanvasSizeBtn = new JButton("Set Canvas Size");
 		loadSkymapBtn = new JButton("Load Skymap");
 		dofSlider = new JSlider(1, 100);
@@ -123,6 +127,8 @@ public class RenderControls extends JDialog {
 				layout.createSequentialGroup()
 					.addContainerGap()
 					.addGroup(layout.createParallelGroup()
+						.addComponent(saveViewBtn)
+						.addComponent(loadViewBtn)
 						.addComponent(loadSkymapBtn)
 						.addGroup(layout.createSequentialGroup()
 							.addComponent(widthLbl)
@@ -155,6 +161,8 @@ public class RenderControls extends JDialog {
 		layout.setVerticalGroup(
 			layout.createSequentialGroup()
 				.addContainerGap()
+				.addComponent(saveViewBtn)
+				.addComponent(loadViewBtn)
 				.addComponent(loadSkymapBtn)
 				.addPreferredGap(LayoutStyle.ComponentPlacement.UNRELATED)
 				.addGroup(layout.createParallelGroup()
@@ -193,6 +201,20 @@ public class RenderControls extends JDialog {
 	}
 	
 	public void addListeners() {
+		saveViewBtn.addActionListener(new ActionListener() {
+			@Override
+			public void actionPerformed(ActionEvent e) {
+				renderController.saveChunkView();
+			}
+		});
+		
+		loadViewBtn.addActionListener(new ActionListener() {
+			@Override
+			public void actionPerformed(ActionEvent e) {
+				renderController.loadChunkView();
+			}
+		});
+		
 		loadSkymapBtn.addActionListener(new ActionListener() {
 			@Override
 			public void actionPerformed(ActionEvent e) {
