@@ -20,13 +20,18 @@ import java.awt.Cursor;
 import java.awt.Dimension;
 import java.awt.Graphics;
 import java.awt.image.BufferedImage;
+import java.awt.image.DataBufferInt;
+import java.io.ByteArrayOutputStream;
 import java.io.DataInputStream;
 import java.io.DataOutputStream;
 import java.io.File;
 import java.io.FileInputStream;
 import java.io.FileOutputStream;
 import java.io.IOException;
+import java.io.InputStream;
 import java.io.PrintStream;
+import java.io.Reader;
+import java.util.ArrayList;
 import java.util.Collection;
 import java.util.LinkedList;
 import java.util.Random;
@@ -40,8 +45,14 @@ import javax.vecmath.Vector3d;
 
 import org.jocl.Pointer;
 import org.jocl.Sizeof;
+import org.jocl.cl_command_queue;
+import org.jocl.cl_context;
+import org.jocl.cl_context_properties;
 import org.jocl.cl_device_id;
+import org.jocl.cl_kernel;
+import org.jocl.cl_mem;
 import org.jocl.cl_platform_id;
+import org.jocl.cl_program;
 
 import se.llbit.chunky.math.Color;
 import se.llbit.chunky.math.Ray;
@@ -50,14 +61,33 @@ import se.llbit.chunky.meta.VectorPool;
 import se.llbit.chunky.octree.Octree;
 import se.llbit.chunky.world.ChunkPosition;
 import se.llbit.chunky.world.World;
+import se.llbit.j99.castor.Symbol;
+import se.llbit.j99.fragment.CommentFragmenter;
+import se.llbit.j99.fragment.CompositeFragment;
+import se.llbit.j99.fragment.FragmentReader;
+import se.llbit.j99.fragment.IFragment;
+import se.llbit.j99.fragment.IFragmenter;
+import se.llbit.j99.fragment.LineFragment;
+import se.llbit.j99.fragment.LineFragmenter;
+import se.llbit.j99.fragment.LineSplicer;
+import se.llbit.j99.fragment.TrigraphReplacer;
+import se.llbit.j99.pp.Identifier;
+import se.llbit.j99.pp.Macro;
+import se.llbit.j99.pp.ObjMacro;
+import se.llbit.j99.pp.PPState;
+import se.llbit.j99.pp.PPVisitor;
+import se.llbit.j99.pp.SourceFile;
+import se.llbit.j99.pp.StringLit;
+import se.llbit.j99.problem.CompileProblem;
+import se.llbit.j99.util.DirectiveParser;
 import se.llbit.resources.ImageLoader;
 
 import static org.jocl.CL.*;
 
 public class RenderController extends Thread {
 
-	private static final int SEG_X = 6;
-	private static final int SEG_Y = 6;
+	public static final int SEG_X = 6;
+	public static final int SEG_Y = 6;
 	private static final int NUM_JOBS = SEG_X * SEG_Y;
 	private static final int SPP = 1;
 	private static final int NUM_THREADS = 4;
@@ -189,91 +219,6 @@ public class RenderController extends Thread {
 		for (int i = 0; i < NUM_THREADS; ++i) {
 			workers[i] = new Render3DWorker(this, i);
 			workers[i].start();
-		}
-		
-		//setupOpenCL();
-	}
-	
-	@SuppressWarnings("unused")
-	private void setupOpenCL() {
-		// don't want to do error checks
-		setExceptionsEnabled(true);
-		
-		int[] num_platforms = new int[1];
-		clGetPlatformIDs(0, null, num_platforms);
-		
-		if (num_platforms[0] == 0) {
-			System.err.println("No OpenCL platforms available!");
-			return;
-		}
-		
-		cl_platform_id[] platforms = new cl_platform_id[num_platforms[0]];
-		clGetPlatformIDs(platforms.length, platforms, null);
-		
-		for (int i = 0; i < platforms.length; ++i) {
-			byte[] data = new byte[500];
-			Pointer dataPtr = Pointer.to(data);
-			long[] dataSize = new long[1];
-			
-			clGetPlatformInfo(platforms[i], CL_PLATFORM_NAME, 500, dataPtr, dataSize);
-			String name = new String(data, 0, (int) dataSize[0] - 1);
-			
-			clGetPlatformInfo(platforms[i], CL_PLATFORM_VERSION, 500, dataPtr, dataSize);
-			String version = new String(data, 0, (int) dataSize[0] - 1);
-			
-			System.out.println(String.format("Platform %d: %s (%s)", i, name, version));
-		}
-		
-		int[] num_devices = new int[1];
-		clGetDeviceIDs(platforms[0], CL_DEVICE_TYPE_ALL, 0, null, num_devices);
-		
-		if (num_devices[0] == 0) {
-			System.err.println("No devices available for the platform!");
-			return;
-		}
-		
-		cl_device_id[] devices = new cl_device_id[num_devices[0]];
-		clGetDeviceIDs(platforms[0], CL_DEVICE_TYPE_ALL, num_devices[0], devices, null);
-		
-		for (int i = 0; i < devices.length; ++i) {
-			long[] cl_long = new long[1];
-			int[] cl_uint = new int[1];
-			byte[] data = new byte[500];
-			Pointer dataPtr = Pointer.to(data);
-			long[] dataSize = new long[1];
-			clGetDeviceInfo(devices[i], CL_DEVICE_TYPE, Sizeof.cl_long, Pointer.to(cl_long), null);
-			
-			String deviceType = "Unknown";
-			switch ((int) cl_long[0]) {
-			case (int) CL_DEVICE_TYPE_CPU:
-				deviceType = "CPU";
-				break;
-			case (int) CL_DEVICE_TYPE_GPU:
-				deviceType = "GPU";
-				break;
-			case (int) CL_DEVICE_TYPE_ACCELERATOR:
-				deviceType = "ACCELERATOR";
-				break;
-			case (int) CL_DEVICE_TYPE_DEFAULT:
-				deviceType = "DEFAULT";
-				break;
-			}
-			
-			clGetDeviceInfo(devices[i], CL_DEVICE_NAME, 500, dataPtr, dataSize);
-			String name = new String(data, 0, (int) dataSize[0] - 1);
-			
-			clGetDeviceInfo(devices[i], CL_DEVICE_MAX_COMPUTE_UNITS, Sizeof.cl_uint, Pointer.to(cl_uint), null);
-			
-			int computeUnits = cl_uint[0];
-			
-			clGetDeviceInfo(devices[i], CL_DEVICE_MAX_WORK_GROUP_SIZE, Sizeof.size_t, Pointer.to(cl_uint), null);
-			
-			int workGroupSize = cl_uint[0];
-
-			System.out.println(String.format("Device %d: Type = %s", i, deviceType));
-			System.out.println(String.format("Device %d: Name = %s", i, name));
-			System.out.println(String.format("Device %d: Max compute units = %d", i, computeUnits));
-			System.out.println(String.format("Device %d: Max work group size = %d", i, workGroupSize));
 		}
 	}
 
@@ -704,7 +649,7 @@ public class RenderController extends Thread {
 
 			for (int x = 0; x < width[jobId]; ++x) {
 				for (int y = 0; y < height[jobId]; ++y) {
-					d.set(fovTan * (-.5 + (1.f * (y + yoffset[jobId])) / bufferHeight),
+					d.set(fovTan * (-.5 + (double) (y + yoffset[jobId]) / bufferHeight),
 							-1, fovTan * aspect * (.5 - (double) (x + xoffset[jobId]) / bufferWidth));
 					d.normalize();
 					bufferedTransform.transform(d);
