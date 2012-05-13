@@ -439,14 +439,18 @@ public class Octree {
 		}
 
 		switch (block) {
-			case WOOL:
-				Color.getRGBAComponents(rgb, ray.color);
-				int woolColor = Texture.wool[ray.getBlockMetadata()].getColor(u, v);
-				Color.getRGBComponents(woolColor, ray.color);
-				ray.color[3] = 1;
-				break;
-			default:
-				Color.getRGBAComponents(rgb, ray.color);
+		case WOODENPLANKS:
+			int woodColor = Texture.woodPlank[ray.getBlockMetadata() % 4].getColor(u, v);
+			Color.getRGBComponents(woodColor, ray.color);
+			ray.color[3] = 1;
+			break;
+		case WOOL:
+			int woolColor = Texture.wool[ray.getBlockMetadata()].getColor(u, v);
+			Color.getRGBComponents(woolColor, ray.color);
+			ray.color[3] = 1;
+			break;
+		default:
+			Color.getRGBAComponents(rgb, ray.color);
 		}
 	}
 	

@@ -33,7 +33,7 @@ public enum Block {
 	},
 	DIRT			(0x03, "Dirt", Texture.dirt, true),
 	COBBLESTONE		(0x04, "Cobblestone", Texture.cobblestone, true),
-	WOODENPLANKS	(0x05, "Wooden Planks", Texture.woodenPlanks, true),
+	WOODENPLANKS	(0x05, "Wooden Planks", Texture.woodPlankOak, true),
 	SAPLING			(0x06, "Sapling", Texture.oakSapling, false) {
 		@Override
 		public boolean intersect(Ray ray) {
@@ -146,7 +146,7 @@ public enum Block {
 			case 1:
 				return DoubleSlabModel.intersect(ray, Texture.sandstoneSide, Texture.sandstoneTop);
 			case 2:
-				return DoubleSlabModel.intersect(ray, Texture.woodenPlanks, Texture.woodenPlanks);
+				return DoubleSlabModel.intersect(ray, Texture.woodPlankOak, Texture.woodPlankOak);
 			case 3:
 				return DoubleSlabModel.intersect(ray, Texture.cobblestone, Texture.cobblestone);
 			case 4:
@@ -166,7 +166,7 @@ public enum Block {
 			case 1:
 				return SlabModel.intersect(ray, Texture.sandstoneSide, Texture.sandstoneTop);
 			case 2:
-				return SlabModel.intersect(ray, Texture.woodenPlanks, Texture.woodenPlanks);
+				return SlabModel.intersect(ray, Texture.woodPlankOak, Texture.woodPlankOak);
 			case 3:
 				return SlabModel.intersect(ray, Texture.cobblestone, Texture.cobblestone);
 			case 4:
@@ -197,10 +197,10 @@ public enum Block {
 		}
 	},
 	MONSTERSPAWNER	(0x34, "Monster Spawner", Texture.monsterSpawner, false),
-	WOODENSTAIRS	(0x35, "Wooden Stairs", new Texture("wooden-stairs"), Texture.woodenPlanks, false) {
+	WOODENSTAIRS	(0x35, "Wooden Stairs", new Texture("wooden-stairs"), Texture.woodPlankOak, false) {
 		@Override
 		public boolean intersect(Ray ray) {
-			return StairModel.intersect(ray, Texture.woodenPlanks);
+			return StairModel.intersect(ray, Texture.woodPlankOak);
 		}
 	},
 	CHEST			(0x36, "Chest", Texture.chestFront, true),
@@ -277,7 +277,7 @@ public enum Block {
 	WOODENPRESSUREPLATE(0x48, "Wooden Pressure Plate", new Texture("wooden-pressure-plate"), false) {
 		@Override
 		public boolean intersect(Ray ray) {
-			return PressurePlateModel.intersect(ray, Texture.woodenPlanks);
+			return PressurePlateModel.intersect(ray, Texture.woodPlankOak);
 		}
 	},
 	REDSTONEORE		(0x49, "Redstone Ore", Texture.redstoneOre, true),

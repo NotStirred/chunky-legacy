@@ -169,7 +169,7 @@ public class Chunky extends Canvas {
             Texture.stone.setTexture(texture[0x01]);
             Texture.dirt.setTexture(texture[0x02]);
             // skip 03
-            Texture.woodenPlanks.setTexture(texture[0x04]);
+            Texture.woodPlankOak.setTexture(texture[0x04]);
             Texture.slabSide.setTexture(texture[0x05]);
             Texture.slabTop.setTexture(texture[0x06]);
             Texture.brick.setTexture(texture[0x07]);
@@ -389,8 +389,8 @@ public class Chunky extends Canvas {
             // skip F0-FF
             
 		    // update block textures
-		    Block.BOOKSHELF.setTopTexture(Texture.woodenPlanks);
-		    Block.BOOKSHELF.setBottomTexture(Texture.woodenPlanks);
+		    Block.BOOKSHELF.setTopTexture(Texture.woodPlankOak);
+		    Block.BOOKSHELF.setBottomTexture(Texture.woodPlankOak);
 		    Block.WOOD.setTopTexture(Texture.woodTop);
 		    Block.JACKOLANTERN.setFrontTexture(Texture.jackolanternLit);
 		    Block.JACKOLANTERN.setSideTexture(Texture.pumpkinSide);
@@ -403,10 +403,13 @@ public class Chunky extends Canvas {
 		    Block.WORKBENCH.setTopTexture(Texture.workbenchTop);
 		    Block.WORKBENCH.setBottomTexture(Texture.workbenchTop);
 		    Block.FURNACELIT.setTopTexture(Texture.furnaceTop);
+		    Block.FURNACELIT.setSideTexture(Texture.furnaceSide);
 		    Block.FURNACELIT.setBottomTexture(Texture.furnaceTop);
 		    Block.FURNACEUNLIT.setTopTexture(Texture.furnaceTop);
+		    Block.FURNACEUNLIT.setSideTexture(Texture.furnaceSide);
 		    Block.FURNACEUNLIT.setBottomTexture(Texture.furnaceTop);
 		    Block.DISPENSER.setTopTexture(Texture.furnaceTop);
+		    Block.DISPENSER.setSideTexture(Texture.furnaceSide);
 		    Block.DISPENSER.setBottomTexture(Texture.furnaceTop);
 		    Block.CHEST.setTopTexture(Texture.chestTop);
 		    Block.CHEST.setBottomTexture(Texture.chestTop);

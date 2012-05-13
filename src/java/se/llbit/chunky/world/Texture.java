@@ -34,7 +34,7 @@ public class Texture {
 	public static final Texture cauldronInside = new Texture();
 	public static final Texture cauldronTop = new Texture();
 	public static final Texture cauldronBottom = new Texture();
-	public static final Texture woodenPlanks = new Texture("wooden-planks");
+	public static final Texture woodPlankOak = new Texture("wooden-planks");
 	public static final Texture slabTop = new Texture();
 	public static final Texture slabSide = new Texture("double-stone-slab");
 	public static final Texture brick = new Texture();
@@ -246,6 +246,9 @@ public class Texture {
 	
 	public static final Texture[] wood =
 		{ woodSide, pineWood, birchWood, jungleTreeWood };
+	
+	public static final Texture[] woodPlank =
+		{ woodPlankOak, woodPlankPine, woodPlankBirch, woodPlankJungle };
 	
 	public static final Texture[] stoneBrickType =
 		{ stoneBrick, mossyStoneBrick, crackedStoneBrick, circleStoneBrick };
