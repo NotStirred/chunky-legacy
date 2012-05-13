@@ -995,11 +995,13 @@ public class RenderController extends Thread {
 		}
 	}
 	
+	private String getFrameName(String fileName) {
+		return frameName.split("\\.")[0];
+	}
+	
 	private void saveView(File targetFile) throws IOException {
 		System.out.println("Saving view " + targetFile.getName());
-		frameName = targetFile.getName();
-		if (frameName.endsWith(".cvf"))
-			frameName = frameName.substring(0, frameName.length()-4);
+		frameName = getFrameName(targetFile.getName());
 		DataOutputStream out = new DataOutputStream(new FileOutputStream(targetFile));
 		out.writeInt(0);// version
 		out.writeInt(bufferWidth);
@@ -1059,9 +1061,7 @@ public class RenderController extends Thread {
 		if (result == JFileChooser.APPROVE_OPTION) {
 			File targetFile = fileChooser.getSelectedFile();
 			try {
-				frameName = targetFile.getName();
-				if (frameName.endsWith(".cvf"))
-					frameName = frameName.substring(0, frameName.length()-4);
+				frameName = getFrameName(targetFile.getName());
 				DataInputStream in = new DataInputStream(new FileInputStream(targetFile));
 				@SuppressWarnings("unused")
 				int version = in.readInt();
