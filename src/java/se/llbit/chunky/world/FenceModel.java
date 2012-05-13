@@ -145,7 +145,7 @@ public class FenceModel {
 		for (Quad quad : post) {
 			if (quad.intersect(ray, tNear, uv)) {
 				if (tNear[0] < tNear[1]) {
-					int rgb = material.getFrontColor(uv[0], uv[1]);
+					int rgb = material.getColor(uv[0], uv[1]);
 					int alpha = rgb >>> 24; 
 	                if (alpha != 0) {
 	                    ray.color[3] = alpha / 255.0;
@@ -164,7 +164,7 @@ public class FenceModel {
 				for (Quad quad : rotPlank[i]) {
 					if (quad.intersect(ray, tNear, uv)) {
 						if (tNear[0] < tNear[1]) {
-							int rgb = material.getFrontColor(uv[0], uv[1]);
+							int rgb = material.getColor(uv[0], uv[1]);
 							int alpha = rgb >>> 24; 
 			                if (alpha != 0) {
 			                    ray.color[3] = alpha / 255.0;

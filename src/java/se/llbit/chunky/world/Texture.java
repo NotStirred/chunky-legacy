@@ -110,8 +110,8 @@ public class Texture {
 	public static final Texture redstoneWire = new Texture();
 	public static final Texture pumpkinTop = new Texture();
 	public static final Texture pumpkinSide = new Texture();
-	public static final Texture jackolanternUnlit = new Texture();
-	public static final Texture jackolanternLit = new Texture();
+	public static final Texture pumpkinFront = new Texture();
+	public static final Texture jackolanternFront = new Texture();
 	public static final Texture netherrack = new Texture();
 	public static final Texture soulsand = new Texture();
 	public static final Texture glowstone = new Texture();

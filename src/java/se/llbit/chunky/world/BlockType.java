@@ -270,6 +270,14 @@ public abstract class BlockType {
             set.add(Block.TRAPDOOR.id);
             set.add(Block.WOOD.id);
             set.add(Block.STONEBRICKS.id);
+            set.add(Block.WORKBENCH.id);
+            set.add(Block.TNT.id);
+            set.add(Block.FURNACELIT.id);
+            set.add(Block.FURNACEUNLIT.id);
+            set.add(Block.DISPENSER.id);
+            set.add(Block.CHEST.id);
+            set.add(Block.JACKOLANTERN.id);
+            set.add(Block.PUMPKIN.id);
         }
         @Override
         public boolean contains(int id) {

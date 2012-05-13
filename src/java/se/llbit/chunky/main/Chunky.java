@@ -291,8 +291,8 @@ public class Chunky extends Canvas {
             Texture.pineWood.setTexture(texture[0x74]);
             Texture.birchWood.setTexture(texture[0x75]);
             Texture.pumpkinSide.setTexture(texture[0x76]);
-            Texture.jackolanternUnlit.setTexture(texture[0x77]);
-            Texture.jackolanternLit.setTexture(texture[0x78]);
+            Texture.pumpkinFront.setTexture(texture[0x77]);
+            Texture.jackolanternFront.setTexture(texture[0x78]);
             Texture.cakeTop.setTexture(texture[0x79]);
             Texture.cakeSide.setTexture(texture[0x7A]);
             Texture.cakeInside.setTexture(texture[0x7B]);
@@ -387,36 +387,6 @@ public class Chunky extends Canvas {
             // skip EE, EF
             
             // skip F0-FF
-            
-		    // update block textures
-		    Block.BOOKSHELF.setTopTexture(Texture.woodPlankOak);
-		    Block.BOOKSHELF.setBottomTexture(Texture.woodPlankOak);
-		    Block.WOOD.setTopTexture(Texture.woodTop);
-		    Block.JACKOLANTERN.setFrontTexture(Texture.jackolanternLit);
-		    Block.JACKOLANTERN.setSideTexture(Texture.pumpkinSide);
-		    Block.JACKOLANTERN.setTopTexture(Texture.pumpkinTop);
-		    Block.JACKOLANTERN.setBottomTexture(Texture.pumpkinTop);
-		    Block.PUMPKIN.setFrontTexture(Texture.jackolanternUnlit);
-		    Block.PUMPKIN.setSideTexture(Texture.pumpkinSide);
-		    Block.PUMPKIN.setTopTexture(Texture.pumpkinTop);
-		    Block.PUMPKIN.setBottomTexture(Texture.pumpkinTop);
-		    Block.WORKBENCH.setTopTexture(Texture.workbenchTop);
-		    Block.WORKBENCH.setBottomTexture(Texture.workbenchTop);
-		    Block.FURNACELIT.setTopTexture(Texture.furnaceTop);
-		    Block.FURNACELIT.setSideTexture(Texture.furnaceSide);
-		    Block.FURNACELIT.setBottomTexture(Texture.furnaceTop);
-		    Block.FURNACEUNLIT.setTopTexture(Texture.furnaceTop);
-		    Block.FURNACEUNLIT.setSideTexture(Texture.furnaceSide);
-		    Block.FURNACEUNLIT.setBottomTexture(Texture.furnaceTop);
-		    Block.DISPENSER.setTopTexture(Texture.furnaceTop);
-		    Block.DISPENSER.setSideTexture(Texture.furnaceSide);
-		    Block.DISPENSER.setBottomTexture(Texture.furnaceTop);
-		    Block.CHEST.setTopTexture(Texture.chestTop);
-		    Block.CHEST.setBottomTexture(Texture.chestTop);
-		    Block.CHEST.setSideTexture(Texture.chestSide);
-		    Block.TNT.setTopTexture(Texture.tntTop);
-		    Block.TNT.setBottomTexture(Texture.tntBottom);
-		    Block.JUKEBOX.setTopTexture(Texture.jukeboxTop);
             
         } catch (IOException e) {
             // TODO Auto-generated catch block

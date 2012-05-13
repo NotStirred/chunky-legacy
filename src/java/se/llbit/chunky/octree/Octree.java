@@ -417,25 +417,15 @@ public class Octree {
 
 		double u, v;
 		Block block = ray.getCurrentBlock();
-		int rgb;
 		if (ray.intersectionNormal.y != 0) {
 			u = ray.intersection.x - x;
 			v = ray.intersection.z - z;
-			if (ray.intersectionNormal.y > 0)
-				rgb = block.getTopColor(u, v);
-			else
-				rgb = block.getBottomColor(u, v);
 		} else if (ray.intersectionNormal.x != 0) {
 			u = ray.intersection.z - z;
 			v = ray.intersection.y - y;
-			rgb = block.getSideColor(u, v);
 		} else {
 			u = ray.intersection.x - x;
 			v = ray.intersection.y - y;
-			if (ray.intersectionNormal.z > 0)
-				rgb = block.getFrontColor(u, v);
-			else
-				rgb = block.getSideColor(u, v);
 		}
 
 		switch (block) {
@@ -450,6 +440,7 @@ public class Octree {
 			ray.color[3] = 1;
 			break;
 		default:
+			int rgb = block.getColor(u, v);
 			Color.getRGBAComponents(rgb, ray.color);
 		}
 	}
