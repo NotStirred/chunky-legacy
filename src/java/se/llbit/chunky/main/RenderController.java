@@ -110,7 +110,7 @@ public class RenderController extends Thread {
 	private double dof = 8;
 	private double fov = 70;
 	private double focalOffset = 2;
-	private boolean simDof = true;
+	private boolean simDof = false;
 	
 	public static final double MIN_DOF = .5;
 	public static final double MAX_DOF = 500;
