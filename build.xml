@@ -45,9 +45,14 @@
 			srcdir="${src.dir}/java"
 			destdir="${bin.dir}"
 			includes="**/*.java"
-			includeantruntime="false"
-			classpath="lib/vecmath.jar:lib/JOCL-0.1.7.jar"
-			/>
+			includeantruntime="false">
+			<classpath>
+				<pathelement path="lib/vecmath.jar"/>
+				<pathelement path="lib/beaver-rt.jar"/>
+				<pathelement path="lib/j99.jar"/>
+				<pathelement path="lib/JOCL-0.1.7.jar"/>
+			</classpath>
+		</javac>
 	</target>
 
 	<target name="jar" depends="build">
