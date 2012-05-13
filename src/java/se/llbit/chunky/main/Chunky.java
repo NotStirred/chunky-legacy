@@ -141,6 +141,8 @@ public class Chunky extends Canvas {
 		    if (args[i].equals("-texture") && args.length > i+1) {
 		        i += 1;
 		        loadTexturePack(new File(args[i]));
+		    } else if (args[i].equals("-watermark")) {
+		    	RenderController.useWatermark = true;
 		    } else if (!selectedWorld) {
 		        File worldDir = new File(args[i]);
 	            if (worldDir.exists() && worldDir.isDirectory()) {

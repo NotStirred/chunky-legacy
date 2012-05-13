@@ -66,6 +66,8 @@ public class RenderControls extends JDialog {
 	private JButton saveViewBtn;
 	private JButton loadViewBtn;
 	private JTextArea statusText;
+	private JButton saveFrameBtn;
+	private JCheckBox stillWater;
 
 	public RenderControls(Chunky parent, final RenderController renderController) {
 		super(parent.frame);
@@ -90,6 +92,9 @@ public class RenderControls extends JDialog {
 		widthField = new JTextField(10);
 		heightField = new JTextField(10);
 		
+		updateWidthField();
+		updateHeightField();
+		
 		fovField = new JTextField(5);
 		dofField = new JTextField(5);
 		focalOffsetField = new JTextField(5);
@@ -100,6 +105,7 @@ public class RenderControls extends JDialog {
 		
 		saveViewBtn = new JButton("Save View");
 		loadViewBtn = new JButton("Load View");
+		saveFrameBtn = new JButton("SaveFrame");
 		setCanvasSizeBtn = new JButton("Set Canvas Size");
 		loadSkymapBtn = new JButton("Load Skymap");
 		dofSlider = new JSlider(1, 1000);
@@ -116,6 +122,7 @@ public class RenderControls extends JDialog {
 		enableEmitters.setSelected(renderController.getEmittersEnabled());
 		directLight = new JCheckBox("direct light");
 		directLight.setSelected(renderController.getDirectLight());
+		stillWater = new JCheckBox("still water");
 		
 		statusText = new JTextArea(4, 30);
 		
@@ -160,9 +167,12 @@ public class RenderControls extends JDialog {
 								.addComponent(fovField)
 								.addComponent(dofField)
 								.addComponent(focalOffsetField)))
-						.addComponent(bakeCheckBox)
 						.addComponent(enableEmitters)
 						.addComponent(directLight)
+						.addComponent(stillWater)
+						.addGroup(layout.createSequentialGroup()
+							.addComponent(bakeCheckBox)
+							.addComponent(saveFrameBtn))
 						.addComponent(statusText))
 					.addContainerGap()
 		);
@@ -203,139 +213,16 @@ public class RenderControls extends JDialog {
 					.addComponent(focalOffsetField))
 				.addComponent(enableEmitters)
 				.addComponent(directLight)
-				.addComponent(bakeCheckBox)
+				.addComponent(stillWater)
+				.addGroup(layout.createParallelGroup()
+					.addComponent(bakeCheckBox)
+					.addComponent(saveFrameBtn))
 				.addComponent(statusText)
 				.addContainerGap()
 		);
 		
 		pack();
 		setLocationRelativeTo(parent);
-	}
-
-	public void addListeners() {
-		saveViewBtn.addActionListener(new ActionListener() {
-			@Override
-			public void actionPerformed(ActionEvent e) {
-				renderController.saveChunkView();
-			}
-		});
-		
-		loadViewBtn.addActionListener(new ActionListener() {
-			@Override
-			public void actionPerformed(ActionEvent e) {
-				renderController.loadChunkView();
-				updateDofField();
-				updateFovField();
-				updateFocalOffsetField();
-				updateDofSlider();
-				updateFovSlider();
-				updateFocalOffsetSlider();
-				enableEmitters.setSelected(renderController.getEmittersEnabled());
-				directLight.setSelected(renderController.getDirectLight());
-			}
-		});
-		
-		loadSkymapBtn.addActionListener(new ActionListener() {
-			@Override
-			public void actionPerformed(ActionEvent e) {
-				JFileChooser fileChooser = new JFileChooser();
-				fileChooser.setFileFilter(new FileFilter() {
-					@Override
-					public String getDescription() {
-						return "Skymap images (*.png, *.jpg)";
-					}
-					@Override
-					public boolean accept(File file) {
-						return file.isDirectory()
-								|| file.getName().endsWith(".png")
-								|| file.getName().endsWith(".jpg");
-					}
-				});
-				fileChooser.setDialogTitle("Open Skymap");
-				fileChooser.setFileSelectionMode(JFileChooser.FILES_ONLY);
-				fileChooser.setCurrentDirectory(new File(System.getProperty("user.dir")));
-				int result = fileChooser.showOpenDialog(null);
-				if (result == JFileChooser.APPROVE_OPTION) {
-					try {
-						renderController.setSkyMap(fileChooser.getSelectedFile());
-					} catch (IOException e1) {
-						// TODO Auto-generated catch block
-						e1.printStackTrace();
-					}
-				}
-			}
-		});
-		
-		setCanvasSizeBtn.addActionListener(new ActionListener() {
-			@Override
-			public void actionPerformed(ActionEvent e) {
-				try {
-					renderController.setCanvasSize(
-							Integer.parseInt(widthField.getText()),
-							Integer.parseInt(heightField.getText()));
-				} catch (NumberFormatException e1) {
-					System.err.println("Failed to set canvas size: invalid dimensions!");
-				} catch (InterruptedException e1) {
-				}
-			}
-		});
-		
-		yawSlider.addChangeListener(new ChangeListener() {
-			@Override
-			public void stateChanged(ChangeEvent e) {
-				JSlider source = (JSlider) e.getSource();
-				renderController.setSunYaw(source.getValue() * Math.PI / 50);
-			}
-		});
-		
-		pitchSlider.addChangeListener(new ChangeListener() {
-			@Override
-			public void stateChanged(ChangeEvent e) {
-				JSlider source = (JSlider) e.getSource();
-				renderController.setSunPitch(source.getValue() * Math.PI / 200);
-			}
-		});
-		
-		dofSlider.addChangeListener(new ChangeListener() {
-			@Override
-			public void stateChanged(ChangeEvent e) {
-				JSlider source = (JSlider) e.getSource();
-				if (source.getValue() == source.getMaximum()) {
-					renderController.setSimDof(false);
-				} else {
-					renderController.setSimDof(true);
-					double value = (double) (source.getValue() - source.getMinimum())
-							/ (source.getMaximum() - source.getMinimum());
-					double scale = RenderController.MAX_DOF - RenderController.MIN_DOF;
-					renderController.setDof(value * scale + RenderController.MIN_DOF);
-				}
-				updateDofField();
-			}
-		});
-		
-		fovSlider.addChangeListener(new ChangeListener() {
-			@Override
-			public void stateChanged(ChangeEvent e) {
-				JSlider source = (JSlider) e.getSource();
-				double value = (double) (source.getValue() - source.getMinimum())
-						/ (source.getMaximum() - source.getMinimum());
-				double scale = RenderController.MAX_FOV - RenderController.MIN_FOV;
-				renderController.setFov(value * scale + RenderController.MIN_FOV);
-				updateFovField();
-			}
-		});
-		
-		focalOffsetSlider.addChangeListener(new ChangeListener() {
-			@Override
-			public void stateChanged(ChangeEvent e) {
-				JSlider source = (JSlider) e.getSource();
-				double value = (double) (source.getValue() - source.getMinimum())
-						/ (source.getMaximum() - source.getMinimum());
-				double scale = RenderController.MAX_FOCAL_OFFSET - RenderController.MIN_FOCAL_OFFSET;
-				renderController.setFocalOffset(value * scale + RenderController.MIN_FOCAL_OFFSET);
-				updateFocalOffsetField();
-			}
-		});
 		
 		addComponentListener(new ComponentListener() {
 			@Override
@@ -352,73 +239,231 @@ public class RenderControls extends JDialog {
 			public void componentHidden(ComponentEvent e) {
 			}
 		});
-		
-		bakeCheckBox.addActionListener(new ActionListener() {
-			@Override
-			public void actionPerformed(ActionEvent e) {
-				renderController.setMonteCarlo(bakeCheckBox.isSelected());
-			}
-		});
-		
-		enableEmitters.addActionListener(new ActionListener() {
-			@Override
-			public void actionPerformed(ActionEvent e) {
-				renderController.setEmitters(enableEmitters.isSelected());
-			}
-		});
-		
-		directLight.addActionListener(new ActionListener() {
-			@Override
-			public void actionPerformed(ActionEvent e) {
-				renderController.setDirectLight(directLight.isSelected());
-			}
-		});
-		
-		fovField.addActionListener(new ActionListener() {
-			@Override
-			public void actionPerformed(ActionEvent e) {
-				JTextField source = (JTextField) e.getSource();
+	}
+
+	ActionListener saveViewListener = new ActionListener() {
+		@Override
+		public void actionPerformed(ActionEvent e) {
+			renderController.saveChunkView();
+		}
+	};
+	ActionListener saveFrameListener = new ActionListener() {
+		@Override
+		public void actionPerformed(ActionEvent e) {
+			renderController.saveFramePNG();
+		}
+	};
+	ActionListener loadViewListener = new ActionListener() {
+		@Override
+		public void actionPerformed(ActionEvent e) {
+			renderController.loadChunkView();
+			removeListeners();
+			updateDofField();
+			updateFovField();
+			updateFocalOffsetField();
+			updateDofSlider();
+			updateFovSlider();
+			updateFocalOffsetSlider();
+			updateWidthField();
+			updateHeightField();
+			enableEmitters.setSelected(renderController.getEmittersEnabled());
+			directLight.setSelected(renderController.getDirectLight());
+			addListeners();
+		}
+	};
+	ActionListener loadSkymapListener = new ActionListener() {
+		@Override
+		public void actionPerformed(ActionEvent e) {
+			JFileChooser fileChooser = new JFileChooser();
+			fileChooser.setFileFilter(new FileFilter() {
+				@Override
+				public String getDescription() {
+					return "Skymap images (*.png, *.jpg)";
+				}
+				@Override
+				public boolean accept(File file) {
+					return file.isDirectory()
+							|| file.getName().endsWith(".png")
+							|| file.getName().endsWith(".jpg");
+				}
+			});
+			fileChooser.setDialogTitle("Open Skymap");
+			fileChooser.setFileSelectionMode(JFileChooser.FILES_ONLY);
+			fileChooser.setCurrentDirectory(new File(System.getProperty("user.dir")));
+			int result = fileChooser.showOpenDialog(null);
+			if (result == JFileChooser.APPROVE_OPTION) {
 				try {
-					double value = Double.parseDouble(source.getText());
-					value = Math.max(value, RenderController.MIN_FOV);
-					value = Math.min(value, RenderController.MAX_FOV);
-					renderController.setFov(value);
-					updateFovSlider();
-				} catch (NumberFormatException ex) {
+					renderController.setSkyMap(fileChooser.getSelectedFile());
+				} catch (IOException e1) {
+					// TODO Auto-generated catch block
+					e1.printStackTrace();
 				}
 			}
-		});
-		
-		dofField.addActionListener(new ActionListener() {
-			@Override
-			public void actionPerformed(ActionEvent e) {
-				JTextField source = (JTextField) e.getSource();
-				try {
-					double value = Double.parseDouble(source.getText());
-					value = Math.max(value, RenderController.MIN_DOF);
-					value = Math.min(value, RenderController.MAX_DOF);
-					renderController.setSimDof(value < (RenderController.MAX_DOF - Ray.OFFSET));
-					renderController.setDof(value);
-					updateDofSlider();
-				} catch (NumberFormatException ex) {
-				}
+		}
+	};
+	ActionListener setCanvasSizeListener = new ActionListener() {
+		@Override
+		public void actionPerformed(ActionEvent e) {
+			try {
+				renderController.setCanvasSize(
+						Integer.parseInt(widthField.getText()),
+						Integer.parseInt(heightField.getText()));
+			} catch (NumberFormatException e1) {
+				System.err.println("Failed to set canvas size: invalid dimensions!");
+			} catch (InterruptedException e1) {
 			}
-		});
-		
-		focalOffsetField.addActionListener(new ActionListener() {
-			@Override
-			public void actionPerformed(ActionEvent e) {
-				JTextField source = (JTextField) e.getSource();
-				try {
-					double value = Double.parseDouble(source.getText());
-					value = Math.max(value, RenderController.MIN_FOCAL_OFFSET);
-					value = Math.min(value, RenderController.MAX_FOCAL_OFFSET);
-					renderController.setFocalOffset(value);
-					updateFocalOffsetSlider();
-				} catch (NumberFormatException ex) {
-				}
+		}
+	};
+	ChangeListener yawListener = new ChangeListener() {
+		@Override
+		public void stateChanged(ChangeEvent e) {
+			JSlider source = (JSlider) e.getSource();
+			renderController.setSunYaw(source.getValue() * Math.PI / 50);
+		}
+	};
+	ChangeListener pitchListener = new ChangeListener() {
+		@Override
+		public void stateChanged(ChangeEvent e) {
+			JSlider source = (JSlider) e.getSource();
+			renderController.setSunPitch(source.getValue() * Math.PI / 200);
+		}
+	};
+	ChangeListener dofListener = new ChangeListener() {
+		@Override
+		public void stateChanged(ChangeEvent e) {
+			JSlider source = (JSlider) e.getSource();
+			if (source.getValue() == source.getMaximum()) {
+				renderController.setSimDof(false);
+			} else {
+				renderController.setSimDof(true);
+				double value = (double) (source.getValue() - source.getMinimum())
+						/ (source.getMaximum() - source.getMinimum());
+				double scale = RenderController.MAX_DOF - RenderController.MIN_DOF;
+				renderController.setDof(value * scale + RenderController.MIN_DOF);
 			}
-		});
+			updateDofField();
+		}
+	};
+	ChangeListener fovListener = new ChangeListener() {
+		@Override
+		public void stateChanged(ChangeEvent e) {
+			JSlider source = (JSlider) e.getSource();
+			double value = (double) (source.getValue() - source.getMinimum())
+					/ (source.getMaximum() - source.getMinimum());
+			double scale = RenderController.MAX_FOV - RenderController.MIN_FOV;
+			renderController.setFov(value * scale + RenderController.MIN_FOV);
+			updateFovField();
+		}
+	};
+	ChangeListener focalOffsetListener = new ChangeListener() {
+		@Override
+		public void stateChanged(ChangeEvent e) {
+			JSlider source = (JSlider) e.getSource();
+			double value = (double) (source.getValue() - source.getMinimum())
+					/ (source.getMaximum() - source.getMinimum());
+			double scale = RenderController.MAX_FOCAL_OFFSET - RenderController.MIN_FOCAL_OFFSET;
+			renderController.setFocalOffset(value * scale + RenderController.MIN_FOCAL_OFFSET);
+			updateFocalOffsetField();
+		}
+	};
+	ActionListener bakeListener = new ActionListener() {
+		@Override
+		public void actionPerformed(ActionEvent e) {
+			renderController.setMonteCarlo(bakeCheckBox.isSelected());
+		}
+	};
+	ActionListener emittersListener = new ActionListener() {
+		@Override
+		public void actionPerformed(ActionEvent e) {
+			renderController.setEmitters(enableEmitters.isSelected());
+		}
+	};
+	ActionListener directLightListener = new ActionListener() {
+		@Override
+		public void actionPerformed(ActionEvent e) {
+			renderController.setDirectLight(directLight.isSelected());
+		}
+	};
+	ActionListener fovFieldListener = new ActionListener() {
+		@Override
+		public void actionPerformed(ActionEvent e) {
+			JTextField source = (JTextField) e.getSource();
+			try {
+				double value = Double.parseDouble(source.getText());
+				value = Math.max(value, RenderController.MIN_FOV);
+				value = Math.min(value, RenderController.MAX_FOV);
+				renderController.setFov(value);
+				updateFovSlider();
+			} catch (NumberFormatException ex) {
+			}
+		}
+	};
+	ActionListener dofFieldListener = new ActionListener() {
+		@Override
+		public void actionPerformed(ActionEvent e) {
+			JTextField source = (JTextField) e.getSource();
+			try {
+				double value = Double.parseDouble(source.getText());
+				value = Math.max(value, RenderController.MIN_DOF);
+				value = Math.min(value, RenderController.MAX_DOF);
+				renderController.setSimDof(value < (RenderController.MAX_DOF - Ray.OFFSET));
+				renderController.setDof(value);
+				updateDofSlider();
+			} catch (NumberFormatException ex) {
+			}
+		}
+	};
+	ActionListener focalOffsetFieldListener = new ActionListener() {
+		@Override
+		public void actionPerformed(ActionEvent e) {
+			JTextField source = (JTextField) e.getSource();
+			try {
+				double value = Double.parseDouble(source.getText());
+				value = Math.max(value, RenderController.MIN_FOCAL_OFFSET);
+				value = Math.min(value, RenderController.MAX_FOCAL_OFFSET);
+				renderController.setFocalOffset(value);
+				updateFocalOffsetSlider();
+			} catch (NumberFormatException ex) {
+			}
+		}
+	};
+	
+	public void removeListeners() {
+		saveViewBtn.removeActionListener(saveViewListener);
+		saveFrameBtn.removeActionListener(saveFrameListener);
+		loadViewBtn.removeActionListener(loadViewListener);
+		loadSkymapBtn.removeActionListener(loadSkymapListener);
+		setCanvasSizeBtn.removeActionListener(setCanvasSizeListener);
+		yawSlider.removeChangeListener(yawListener);
+		pitchSlider.removeChangeListener(pitchListener);
+		dofSlider.removeChangeListener(dofListener);
+		fovSlider.removeChangeListener(fovListener);
+		focalOffsetSlider.removeChangeListener(focalOffsetListener);
+		bakeCheckBox.removeActionListener(bakeListener);
+		enableEmitters.removeActionListener(emittersListener);
+		directLight.removeActionListener(directLightListener);
+		fovField.removeActionListener(fovFieldListener);
+		dofField.removeActionListener(dofFieldListener);
+		focalOffsetField.removeActionListener(focalOffsetFieldListener);
+	}
+	
+	public void addListeners() {
+		saveViewBtn.addActionListener(saveViewListener);
+		saveFrameBtn.addActionListener(saveFrameListener);
+		loadViewBtn.addActionListener(loadViewListener);
+		loadSkymapBtn.addActionListener(loadSkymapListener);
+		setCanvasSizeBtn.addActionListener(setCanvasSizeListener);
+		yawSlider.addChangeListener(yawListener);
+		pitchSlider.addChangeListener(pitchListener);
+		dofSlider.addChangeListener(dofListener);
+		fovSlider.addChangeListener(fovListener);
+		focalOffsetSlider.addChangeListener(focalOffsetListener);
+		bakeCheckBox.addActionListener(bakeListener);
+		enableEmitters.addActionListener(emittersListener);
+		directLight.addActionListener(directLightListener);
+		fovField.addActionListener(fovFieldListener);
+		dofField.addActionListener(dofFieldListener);
+		focalOffsetField.addActionListener(focalOffsetFieldListener);
 	}
 	
 	protected void updateDofField() {
@@ -468,5 +513,13 @@ public class RenderControls extends JDialog {
 				statusText.setText(text);
 			}
 		});
+	}
+	
+	protected void updateWidthField() {
+		widthField.setText("" + renderController.getBufferWidth());
+	}
+	
+	protected void updateHeightField() {
+		heightField.setText("" + renderController.getBufferHeight());
 	}
 }

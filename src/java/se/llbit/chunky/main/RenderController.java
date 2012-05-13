@@ -316,12 +316,21 @@ public class RenderController extends Thread {
 	
 	private void saveFrame(String fileName) throws IOException {
 		System.out.println("Saving frame");
-		Graphics g = buffer.getGraphics();
-		g.drawImage(watermark, buffer.getWidth() - watermark.getWidth(),
-				buffer.getHeight() - watermark.getHeight(), null);
-		g.dispose();
+		addWatermark();
 		ImageIO.write(buffer, "png", new File(fileName));
 		System.out.println("Frame saved");
+	}
+
+	/**
+	 * Add a watermark to the image buffer.
+	 */
+	private void addWatermark() {
+		if (useWatermark) {
+			Graphics g = buffer.getGraphics();
+			g.drawImage(watermark, buffer.getWidth() - watermark.getWidth(),
+					buffer.getHeight() - watermark.getHeight(), null);
+			g.dispose();
+		}
 	}
 
 	private void saveDump(String fileName) throws IOException {
@@ -839,6 +848,7 @@ public class RenderController extends Thread {
 	}
 
 	static Matrix3d tmpTransform = new Matrix3d();
+	public static boolean useWatermark = false;
 	
 	/**
 	 * Update the camera and world transformation matrices.
@@ -1100,7 +1110,7 @@ public class RenderController extends Thread {
 		return false;
 	}
 
-	public synchronized void savePNG() {
+	public synchronized void saveFramePNG() {
 		
 		JFileChooser fileChooser = new JFileChooser();
 		fileChooser.setFileFilter(new FileFilter() {
@@ -1135,6 +1145,7 @@ public class RenderController extends Thread {
 					return;
 			}
 			try {
+				addWatermark();
 				ImageIO.write(buffer, "png", targetFile);
 			} catch (IOException e) {
 				e.printStackTrace();
@@ -1260,5 +1271,13 @@ public class RenderController extends Thread {
 			wait();
 		statusTextUpdated = false;
 		return statusText;
+	}
+
+	public int getBufferWidth() {
+		return bufferWidth;
+	}
+
+	public int getBufferHeight() {
+		return bufferHeight;
 	}
 }
