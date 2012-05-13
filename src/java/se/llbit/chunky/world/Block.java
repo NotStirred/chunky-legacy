@@ -199,7 +199,12 @@ public enum Block {
 			return TntModel.intersect(ray);
 		}
 	},
-	BOOKSHELF		(0x2F, "Bookshelf", Texture.bookshelf, true),
+	BOOKSHELF		(0x2F, "Bookshelf", Texture.bookshelf, true) {
+		@Override
+		public boolean intersect(Ray ray) {
+			return BookshelfModel.intersect(ray);
+		}
+	},
 	MOSSSTONE		(0x30, "Moss Stone", Texture.mossStone, true),
 	OBSIDIAN		(0x31, "Obsidian", Texture.obsidian, true),
 	TORCH			(0x32, "Torch", Texture.torch, false) {
@@ -378,7 +383,12 @@ public enum Block {
 			return SpriteModel.intersect(ray, this);
 		}
 	},
-	JUKEBOX			(0x54, "Jukebox", Texture.jukeboxSide, true),
+	JUKEBOX			(0x54, "Jukebox", Texture.jukeboxSide, true) {
+		@Override
+		public boolean intersect(Ray ray) {
+			return JukeboxModel.intersect(ray);
+		}
+	},
 	FENCE			(0x55, "Fence", new Texture("fence"), false) {
 		@Override
 		public boolean intersect(Ray ray) {

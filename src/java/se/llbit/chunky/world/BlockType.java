@@ -278,6 +278,8 @@ public abstract class BlockType {
             set.add(Block.CHEST.id);
             set.add(Block.JACKOLANTERN.id);
             set.add(Block.PUMPKIN.id);
+            set.add(Block.BOOKSHELF.id);
+            set.add(Block.JUKEBOX.id);
         }
         @Override
         public boolean contains(int id) {
