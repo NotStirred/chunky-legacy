@@ -1104,6 +1104,26 @@ public class Octree {
 							set(type, cx + cp.x*16, cy, cz + cp.z*16);
 							fence++;
 							break;
+						case NETHERBRICKFENCE:
+							other = Block.values[0xFF & get(cx + cp.x*16, cy, cz + cp.z*16 - 1)];
+							if (other == Block.NETHERBRICKFENCE || other.isSolid()) {
+								type |= 1 << 8;
+							}
+							other = Block.values[0xFF & get(cx + cp.x*16, cy, cz + cp.z*16 + 1)];
+							if (other == Block.NETHERBRICKFENCE || other.isSolid()) {
+								type |= 2 << 8;
+							}
+							other = Block.values[0xFF & get(cx + cp.x*16 + 1, cy, cz + cp.z*16)];
+							if (other == Block.NETHERBRICKFENCE || other.isSolid()) {
+								type |= 4 << 8;
+							}
+							other = Block.values[0xFF & get(cx + cp.x*16 - 1, cy, cz + cp.z*16)];
+							if (other == Block.NETHERBRICKFENCE || other.isSolid()) {
+								type |= 8 << 8;
+							}
+							set(type, cx + cp.x*16, cy, cz + cp.z*16);
+							fence++;
+							break;
 						}
 					}
 				}

@@ -392,7 +392,7 @@ public enum Block {
 	FENCE			(0x55, "Fence", new Texture("fence"), false) {
 		@Override
 		public boolean intersect(Ray ray) {
-			return FenceModel.intersect(ray, WOODENPLANKS);
+			return FenceModel.intersect(ray, Texture.woodPlankOak);
 		}
 	},
 	PUMPKIN			(0x56, "Pumpkin", Texture.pumpkinSide, true) {
@@ -488,7 +488,12 @@ public enum Block {
 		}
 	},
 	NETHERBRICK		(0x70, "Nether Brick", Texture.netherBrick, true),
-	NETHERBRICKFENCE(0x71, "Nether Brick Fence", Texture.unknown, false),
+	NETHERBRICKFENCE(0x71, "Nether Brick Fence", Texture.unknown, false) {
+		@Override
+		public boolean intersect(Ray ray) {
+			return FenceModel.intersect(ray, Texture.netherBrick);
+		}
+	},
 	NETHERBRICKSTAIRS(0x72, "Nether Brick Stairs", Texture.unknown, false) {
 		@Override
 		public boolean intersect(Ray ray) {

@@ -230,6 +230,7 @@ public abstract class BlockType {
             set.add(Block.TORCH.id);
             set.add(Block.LILYPAD.id);
             set.add(Block.FENCE.id);
+            set.add(Block.NETHERBRICKFENCE.id);
             set.add(Block.TALLGRASS.id);
             set.add(Block.REDSTONETORCHOFF.id);
             set.add(Block.REDSTONETORCHON.id);
