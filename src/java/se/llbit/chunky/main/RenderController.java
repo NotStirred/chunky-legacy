@@ -297,10 +297,14 @@ public class RenderController extends Thread {
 						}
 						// create dump
 						File viewFile = new File(frameName + ".cvf");
-						if (!viewFile.exists())
-							saveView(viewFile);
-						else
-							saveDump(frameName + ".dump");
+						if (viewFile.exists()) {
+							// try to create backup - it's not a biggie if we can't
+							File bakFile = new File(frameName  + ".bak.cvf");
+							if (bakFile.exists())
+								bakFile.delete();
+							viewFile.renameTo(new File(frameName + ".bak.cvf"));
+						}
+						saveView(new File(frameName + ".cvf"));
 					} catch (IOException e) {
 						e.printStackTrace();
 					}

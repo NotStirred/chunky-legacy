@@ -127,10 +127,9 @@ public class RenderControls extends JDialog {
 		statusText = new JTextArea(4, 30);
 		
 		yawSlider = new JSlider(0, 100);
-		yawSlider.setValue((int) (renderController.getSunYaw() * 50 / Math.PI));
-		
 		pitchSlider = new JSlider(0, 100);
-		pitchSlider.setValue((int) (renderController.getSunPitch() * 200 / Math.PI));
+		updateYawSlider();
+		updatePitchSlider();
 		
 		GroupLayout layout = new GroupLayout(panel);
 		panel.setLayout(layout);
@@ -266,8 +265,11 @@ public class RenderControls extends JDialog {
 			updateFocalOffsetSlider();
 			updateWidthField();
 			updateHeightField();
+			updateYawSlider();
+			updatePitchSlider();
 			enableEmitters.setSelected(renderController.getEmittersEnabled());
 			directLight.setSelected(renderController.getDirectLight());
+			bakeCheckBox.setSelected(true);
 			addListeners();
 		}
 	};
@@ -479,6 +481,14 @@ public class RenderControls extends JDialog {
 
 	protected void updateFovField() {
 		fovField.setText(String.format("%.2f", renderController.getFov()));
+	}
+	
+	protected void updatePitchSlider() {
+		pitchSlider.setValue((int) (renderController.getSunPitch() * 200 / Math.PI));
+	}
+	
+	protected void updateYawSlider() {
+		yawSlider.setValue((int) (renderController.getSunYaw() * 50 / Math.PI));
 	}
 	
 	protected void updateDofSlider() {

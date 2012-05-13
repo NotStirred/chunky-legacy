@@ -396,6 +396,15 @@ public class Chunky extends Canvas {
 		    Block.JACKOLANTERN.setSideTexture(Texture.pumpkinSide);
 		    Block.PUMPKIN.setFrontTexture(Texture.jackolanternUnlit);
 		    Block.PUMPKIN.setSideTexture(Texture.pumpkinSide);
+		    Block.WORKBENCH.setTopTexture(Texture.workbenchTop);
+		    Block.WORKBENCH.setBottomTexture(Texture.workbenchTop);
+		    Block.FURNACELIT.setTopTexture(Texture.furnaceTop);
+		    Block.FURNACELIT.setBottomTexture(Texture.furnaceTop);
+		    Block.FURNACEUNLIT.setTopTexture(Texture.furnaceTop);
+		    Block.FURNACEUNLIT.setBottomTexture(Texture.furnaceTop);
+		    Block.CHEST.setTopTexture(Texture.chestTop);
+		    Block.CHEST.setBottomTexture(Texture.chestTop);
+		    Block.CHEST.setSideTexture(Texture.chestSide);
             
         } catch (IOException e) {
             // TODO Auto-generated catch block
