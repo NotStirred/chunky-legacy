@@ -274,6 +274,8 @@ public abstract class BlockType {
 			set.add(Block.PUMPKIN);
 			set.add(Block.BOOKSHELF);
 			set.add(Block.JUKEBOX);
+			set.add(Block.IRONBARS);
+			set.add(Block.GLASSPANE);
 		}
 		@Override
 		public boolean contains(Block block) {
@@ -292,8 +294,34 @@ public abstract class BlockType {
 	public static final BlockType fenceConnector = new BlockType() {
 		@Override
 		public boolean contains(Block block) {
-			return block == Block.FENCE
+			return block.isSolid()
+				|| block == Block.FENCE
 				|| block == Block.FENCEGATE;
+		}
+	};
+	
+	public static final BlockType netherBrickFenceConnector = new BlockType() {
+		@Override
+		public boolean contains(Block block) {
+			return block.isSolid()
+				|| block == Block.NETHERBRICKFENCE
+				|| block == Block.FENCEGATE;
+		}
+	};
+	
+	public static final BlockType ironBarConnector = new BlockType() {
+		@Override
+		public boolean contains(Block block) {
+			return block.isSolid()
+				|| block == Block.IRONBARS;
+		}
+	};
+	
+	public static final BlockType glassPaneConnector = new BlockType() {
+		@Override
+		public boolean contains(Block block) {
+			return block.isSolid()
+				|| block == Block.GLASSPANE;
 		}
 	};
 }

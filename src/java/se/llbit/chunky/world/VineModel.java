@@ -68,8 +68,9 @@ public class VineModel {
 		                    		* ((0xFF & (biomeColor >>> 8)) / 255.0);
 		                    ray.color[2] = ((0xFF & rgb) / 255.0)
 		                    		* ((0xFF & biomeColor) / 255.0);
-		                    ray.intersectionNormal.set(quad.n);
 		                    tNear[1] = tNear[0];
+		                    ray.intersectionNormal.set(quad.n);
+		                    ray.intersectionNormal.scale(Math.signum(-ray.d.dot(quad.n)));
 		                    hit = true;
 		                }
 					}

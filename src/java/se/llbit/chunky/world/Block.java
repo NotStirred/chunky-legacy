@@ -456,8 +456,18 @@ public enum Block {
 	},
 	HUGEBROWNMUSHROOM(0x63, "Huge Brown Mushroom", Texture.hugeBrownMushroom, true),
 	HUGEREDMUSHROOM	(0x64, "Huge Red Mushroom", Texture.hugeBrownMushroom, true),
-	IRONBARS		(0x65, "Iron Bars", Texture.ironBars, false),
-	GLASSPANE		(0x66, "Glass Pane", Texture.glass, 1.520f),
+	IRONBARS		(0x65, "Iron Bars", Texture.ironBars, false) {
+		@Override
+		public boolean intersect(Ray ray) {
+			return GlassPaneModel.intersect(ray, Texture.ironBars, Texture.ironBars);
+		}
+	},
+	GLASSPANE		(0x66, "Glass Pane", Texture.glass, 1.520f) {
+		@Override
+		public boolean intersect(Ray ray) {
+			return GlassPaneModel.intersect(ray, Texture.glass, Texture.glassPaneSide);
+		}
+	},
 	MELON			(0x67, "Melon", Texture.melonSide, true),
 	PUMPKINSTEM		(0x68, "Pumpkin Stem", Texture.pumpkinStem, false),
 	MELONSTEM		(0x69, "Melon Stem", Texture.melonStem, false),
