@@ -224,12 +224,13 @@ public class Octree {
 				ray.currentMaterial = node.type;
 			}
 
-			if (BlockType.specialIntersect.contains(node.type & 0xFF)) {
+			Block currentBlock = Block.values[node.type & 0xFF];
+			if (BlockType.specialIntersect.contains(currentBlock)) {
 
 				ray.prevMaterial = ray.currentMaterial;
 				ray.currentMaterial = node.type;
 
-				if (ray.getCurrentBlock().intersect(ray)) {
+				if (currentBlock.intersect(ray)) {
 					return true;
 				} else {
 					double tNear = Double.POSITIVE_INFINITY;
@@ -458,7 +459,8 @@ public class Octree {
 
 			double pSpecular = 0;
 
-			if (BlockType.shiny.contains(ray.getCurrentBlockType()))
+			Block currentBlock = ray.getCurrentBlock();
+			if (BlockType.shiny.contains(currentBlock))
 				pSpecular = 0.31f;
 
 			double pDiffuse = ray.color[3];
@@ -469,7 +471,7 @@ public class Octree {
 			if (pDiffuse + pSpecular < Ray.EPSILON && n1 == n2)
 					continue;
 
-			if (BlockType.shiny.contains(ray.getCurrentBlockType()) &&
+			if (BlockType.shiny.contains(currentBlock) &&
 					random.nextDouble() < pSpecular) {
 
 				getReflectedRay(ray, reflected);
@@ -493,7 +495,7 @@ public class Octree {
 
 						double emittance = 0;
 
-						if (emittersEnabled && BlockType.emitter.contains(ray.getCurrentBlockType())) {
+						if (emittersEnabled && BlockType.emitter.contains(currentBlock)) {
 
 							emittance = addEmitted;
 							ray.emittance[0] = ray.color[0] * ray.color[0] * 13;
@@ -1006,17 +1008,17 @@ public class Octree {
 				for (int cz = 0; cz < 16; ++cz) {
 					for (int cx = 0; cx < 16; ++cx) {
 						int index = Chunk.chunkIndex(cx, cy, cz);
-						int block = 0xFF & blocks[index];
+						Block block = Block.values[0xFF & blocks[index]];
 						int metadata = 0xFF & data[index/2];
 						metadata >>= (cx % 2) * 4;
 						metadata &= 0xF;
 						
-						if (BlockType.water.contains(block))
-							block = Block.WATER.id;
+						if (block == Block.STATIONARYWATER)
+							block = Block.WATER;
 						
-						int type = block;
+						int type = block.id;
 						// store metadata
-						switch (Block.values[block]) {
+						switch (block) {
 						case GRASS:
 							if (cy < 255) {
 								// is it snow covered?
@@ -1067,7 +1069,7 @@ public class Octree {
 						}
 						if (BlockType.emitter.contains(block))
 							emitters += 1;
-						if (block == Block.AIR.id)
+						if (block == Block.AIR)
 							type = 0;// air should always have type 0
 						set(type, cx + cp.x*16, cy, cz + cp.z*16);
 					}

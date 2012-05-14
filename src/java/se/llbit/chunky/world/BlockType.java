@@ -26,50 +26,43 @@ import java.util.Set;
  */
 public abstract class BlockType {
 
-	public abstract boolean contains(int id);
+	public abstract boolean contains(Block block);
 	
 	/**
 	 * Any block a mob can spawn on. 
 	 */
 	public static final BlockType unoccupiedBlock = new BlockType() {
-		Set<Integer> set = new HashSet<Integer>();
+		Set<Block> set = new HashSet<Block>();
 		{
-			set.add(Block.AIR.id);
-			set.add(Block.SAPLING.id);
-			set.add(Block.YELLOWFLOWER.id);
-			set.add(Block.REDROSE.id);
-			set.add(Block.BROWNMUSHROOM.id);
-			set.add(Block.REDMUSHROOM.id);
-			set.add(Block.TORCH.id);
-			set.add(Block.FIRE.id);
-			set.add(Block.REDSTONEWIRE.id);
-			set.add(Block.CROPS.id);
-			set.add(Block.SIGNPOST.id);
-			set.add(Block.WOODENDOOR.id);
-			set.add(Block.LADDER.id);
-			set.add(Block.MINECARTTRACKS.id);
-			set.add(Block.WALLSIGN.id);
-			set.add(Block.STONEBUTTON.id);
-			set.add(Block.LEVER.id);
-			set.add(Block.STONEPRESSUREPLATE.id);
-			set.add(Block.IRONDOOR.id);
-			set.add(Block.WOODENPRESSUREPLATE.id);
-			set.add(Block.WOODENDOOR.id);
-			set.add(Block.REDSTONETORCHOFF.id);
-			set.add(Block.REDSTONETORCHON.id);
-			set.add(Block.SNOW.id);
-			set.add(Block.SUGARCANE.id);
+			set.add(Block.AIR);
+			set.add(Block.SAPLING);
+			set.add(Block.YELLOWFLOWER);
+			set.add(Block.REDROSE);
+			set.add(Block.BROWNMUSHROOM);
+			set.add(Block.REDMUSHROOM);
+			set.add(Block.TORCH);
+			set.add(Block.FIRE);
+			set.add(Block.REDSTONEWIRE);
+			set.add(Block.CROPS);
+			set.add(Block.SIGNPOST);
+			set.add(Block.WOODENDOOR);
+			set.add(Block.LADDER);
+			set.add(Block.MINECARTTRACKS);
+			set.add(Block.WALLSIGN);
+			set.add(Block.STONEBUTTON);
+			set.add(Block.LEVER);
+			set.add(Block.STONEPRESSUREPLATE);
+			set.add(Block.IRONDOOR);
+			set.add(Block.WOODENPRESSUREPLATE);
+			set.add(Block.WOODENDOOR);
+			set.add(Block.REDSTONETORCHOFF);
+			set.add(Block.REDSTONETORCHON);
+			set.add(Block.SNOW);
+			set.add(Block.SUGARCANE);
 		}
 		@Override
-		public boolean contains(int id) {
-			return set.contains(id);
-		}
-	};
-	
-	public static final BlockType surfaceBlock = new BlockType() {
-		@Override
-		public boolean contains(int id) {
-			return id != Block.AIR.id;
+		public boolean contains(Block block) {
+			return set.contains(block);
 		}
 	};
 	
@@ -79,220 +72,228 @@ public abstract class BlockType {
 	 * pumpkins among other decorational blocks.
 	 */
 	public static final BlockType terrainBlock = new BlockType() {
-		Set<Integer> set = new HashSet<Integer>();
+		Set<Block> set = new HashSet<Block>();
 		{
-			set.add(Block.STONE.id);
-			set.add(Block.GRASS.id);
-			set.add(Block.DIRT.id);
-			set.add(Block.COBBLESTONE.id);
-			set.add(Block.WOODENPLANKS.id);
-			set.add(Block.BEDROCK.id);
-			set.add(Block.SAND.id);
-			set.add(Block.GRAVEL.id);
-			set.add(Block.GOLDORE.id);
-			set.add(Block.GOLDBLOCK.id);
-			set.add(Block.IRONORE.id);
-			set.add(Block.IRONBLOCK.id);
-			set.add(Block.COALORE.id);
-			set.add(Block.SANDSTONE.id);
-			set.add(Block.WOOL.id);
-			set.add(Block.DOUBLESLAB.id);
-			set.add(Block.SLAB.id);
-			set.add(Block.BRICKS.id);
-			set.add(Block.BOOKSHELF.id);
-			set.add(Block.GRASS.id);
-			set.add(Block.MOSSSTONE.id);
-			set.add(Block.OBSIDIAN.id);
-			set.add(Block.WOODENSTAIRS.id);
-			set.add(Block.CHEST.id);
-			set.add(Block.DIAMONDORE.id);
-			set.add(Block.DIAMONDBLOCK.id);
-			set.add(Block.WORKBENCH.id);
-			set.add(Block.SOIL.id);
-			set.add(Block.FURNACEUNLIT.id);
-			set.add(Block.FURNACELIT.id);
-			set.add(Block.STONESTAIRS.id);
-			set.add(Block.REDSTONEORE.id);
-			set.add(Block.GLOWINGREDSTONEORE.id);
-			set.add(Block.CLAY.id);
-			set.add(Block.JUKEBOX.id);
-			set.add(Block.NETHERRACK.id);
-			set.add(Block.SOULSAND.id);
-			set.add(Block.GLOWSTONE.id);
+			set.add(Block.STONE);
+			set.add(Block.GRASS);
+			set.add(Block.DIRT);
+			set.add(Block.COBBLESTONE);
+			set.add(Block.WOODENPLANKS);
+			set.add(Block.BEDROCK);
+			set.add(Block.SAND);
+			set.add(Block.GRAVEL);
+			set.add(Block.GOLDORE);
+			set.add(Block.GOLDBLOCK);
+			set.add(Block.IRONORE);
+			set.add(Block.IRONBLOCK);
+			set.add(Block.COALORE);
+			set.add(Block.SANDSTONE);
+			set.add(Block.WOOL);
+			set.add(Block.DOUBLESLAB);
+			set.add(Block.SLAB);
+			set.add(Block.BRICKS);
+			set.add(Block.BOOKSHELF);
+			set.add(Block.GRASS);
+			set.add(Block.MOSSSTONE);
+			set.add(Block.OBSIDIAN);
+			set.add(Block.WOODENSTAIRS);
+			set.add(Block.CHEST);
+			set.add(Block.DIAMONDORE);
+			set.add(Block.DIAMONDBLOCK);
+			set.add(Block.WORKBENCH);
+			set.add(Block.SOIL);
+			set.add(Block.FURNACEUNLIT);
+			set.add(Block.FURNACELIT);
+			set.add(Block.STONESTAIRS);
+			set.add(Block.REDSTONEORE);
+			set.add(Block.GLOWINGREDSTONEORE);
+			set.add(Block.CLAY);
+			set.add(Block.JUKEBOX);
+			set.add(Block.NETHERRACK);
+			set.add(Block.SOULSAND);
+			set.add(Block.GLOWSTONE);
 		}
 		@Override
-		public boolean contains(int id) {
-			return set.contains(id);
+		public boolean contains(Block block) {
+			return set.contains(block);
 		}
 	};
 	
 	/**
- 	 * Solid blocks are blocks which do not let any light pass through
- 	 * (top-to-bottom).
- 	 */
+	 * Solid blocks are blocks which do not let any light pass through
+	 * (top-to-bottom).
+	 */
 	public static final BlockType solidBlock = new BlockType() {
-		Set<Integer> set = new HashSet<Integer>();
+		Set<Block> set = new HashSet<Block>();
 		{
-			set.add(Block.STONE.id);
-			set.add(Block.GRASS.id);
-			set.add(Block.DIRT.id);
-			set.add(Block.COBBLESTONE.id);
-			set.add(Block.WOODENPLANKS.id);
-			set.add(Block.WOOD.id);
-			set.add(Block.BEDROCK.id);
-			set.add(Block.SAND.id);
-			set.add(Block.SANDSTONE.id);
-			set.add(Block.GRAVEL.id);
-			set.add(Block.GOLDORE.id);
-			set.add(Block.GOLDBLOCK.id);
-			set.add(Block.IRONORE.id);
-			set.add(Block.IRONBLOCK.id);
-			set.add(Block.COALORE.id);
-			set.add(Block.WOOL.id);
-			set.add(Block.DOUBLESLAB.id);
-			set.add(Block.SLAB.id);
-			set.add(Block.BRICKS.id);
-			set.add(Block.TNT.id);
-			set.add(Block.BOOKSHELF.id);
-			set.add(Block.MOSSSTONE.id);
-			set.add(Block.OBSIDIAN.id);
-			set.add(Block.WOODENSTAIRS.id);
-			set.add(Block.CHEST.id);
-			set.add(Block.DIAMONDORE.id);
-			set.add(Block.DIAMONDBLOCK.id);
-			set.add(Block.WORKBENCH.id);
-			set.add(Block.SOIL.id);
-			set.add(Block.FURNACEUNLIT.id);
-			set.add(Block.FURNACELIT.id);
-			set.add(Block.STONESTAIRS.id);
-			set.add(Block.REDSTONEORE.id);
-			set.add(Block.GLOWINGREDSTONEORE.id);
-			set.add(Block.SNOW.id);
-			set.add(Block.SNOWBLOCK.id);
-			set.add(Block.CACTUS.id);
-			set.add(Block.CLAY.id);
-			set.add(Block.JUKEBOX.id);
-			set.add(Block.PUMPKIN.id);
-			set.add(Block.NETHERRACK.id);
-			set.add(Block.SOULSAND.id);
-			set.add(Block.GLOWSTONE.id);
-			set.add(Block.JACKOLANTERN.id);
+			set.add(Block.STONE);
+			set.add(Block.GRASS);
+			set.add(Block.DIRT);
+			set.add(Block.COBBLESTONE);
+			set.add(Block.WOODENPLANKS);
+			set.add(Block.WOOD);
+			set.add(Block.BEDROCK);
+			set.add(Block.SAND);
+			set.add(Block.SANDSTONE);
+			set.add(Block.GRAVEL);
+			set.add(Block.GOLDORE);
+			set.add(Block.GOLDBLOCK);
+			set.add(Block.IRONORE);
+			set.add(Block.IRONBLOCK);
+			set.add(Block.COALORE);
+			set.add(Block.WOOL);
+			set.add(Block.DOUBLESLAB);
+			set.add(Block.SLAB);
+			set.add(Block.BRICKS);
+			set.add(Block.TNT);
+			set.add(Block.BOOKSHELF);
+			set.add(Block.MOSSSTONE);
+			set.add(Block.OBSIDIAN);
+			set.add(Block.WOODENSTAIRS);
+			set.add(Block.CHEST);
+			set.add(Block.DIAMONDORE);
+			set.add(Block.DIAMONDBLOCK);
+			set.add(Block.WORKBENCH);
+			set.add(Block.SOIL);
+			set.add(Block.FURNACEUNLIT);
+			set.add(Block.FURNACELIT);
+			set.add(Block.STONESTAIRS);
+			set.add(Block.REDSTONEORE);
+			set.add(Block.GLOWINGREDSTONEORE);
+			set.add(Block.SNOW);
+			set.add(Block.SNOWBLOCK);
+			set.add(Block.CACTUS);
+			set.add(Block.CLAY);
+			set.add(Block.JUKEBOX);
+			set.add(Block.PUMPKIN);
+			set.add(Block.NETHERRACK);
+			set.add(Block.SOULSAND);
+			set.add(Block.GLOWSTONE);
+			set.add(Block.JACKOLANTERN);
 		}
 		@Override
-		public boolean contains(int id) {
-			return set.contains(id);
+		public boolean contains(Block block) {
+			return set.contains(block);
 		}
 	};
 	
 	/**
- 	 * Blocks that emit light.
- 	 */
+	 * Blocks that emit light.
+	 */
 	public static final BlockType emitter = new BlockType() {
-		Set<Integer> set = new HashSet<Integer>();
+		Set<Block> set = new HashSet<Block>();
 		{
-			set.add(Block.TORCH.id);
-			set.add(Block.REDSTONELAMPON.id);
-			set.add(Block.GLOWSTONE.id);
-			set.add(Block.REDSTONETORCHON.id);
-			set.add(Block.LAVA.id);
-			set.add(Block.STATIONARYLAVA.id);
-			set.add(Block.FIRE.id);
+			set.add(Block.TORCH);
+			set.add(Block.REDSTONELAMPON);
+			set.add(Block.GLOWSTONE);
+			set.add(Block.REDSTONETORCHON);
+			set.add(Block.LAVA);
+			set.add(Block.STATIONARYLAVA);
+			set.add(Block.FIRE);
 		}
 		@Override
-		public boolean contains(int id) {
-			return set.contains(id);
+		public boolean contains(Block block) {
+			return set.contains(block);
 		}
 	};
 	
 	/**
- 	 * Blocks that can shiny.
- 	 */
+	 * Blocks that can shiny.
+	 */
 	public static final BlockType shiny = new BlockType() {
-		Set<Integer> set = new HashSet<Integer>();
+		Set<Block> set = new HashSet<Block>();
 		{
-			set.add(Block.IRONBLOCK.id);
-			set.add(Block.GOLDBLOCK.id);
-			set.add(Block.DIAMONDBLOCK.id);
-			set.add(Block.WATER.id);
-			set.add(Block.STATIONARYWATER.id);
+			set.add(Block.IRONBLOCK);
+			set.add(Block.GOLDBLOCK);
+			set.add(Block.DIAMONDBLOCK);
+			set.add(Block.WATER);
+			set.add(Block.STATIONARYWATER);
 		}
 		@Override
-		public boolean contains(int id) {
-			return set.contains(id);
+		public boolean contains(Block block) {
+			return set.contains(block);
 		}
 	};
 	
 	public static final BlockType specialIntersect = new BlockType() {
-        Set<Integer> set = new HashSet<Integer>();
-        {
-        	set.add(Block.REDROSE.id);
-        	set.add(Block.YELLOWFLOWER.id);
-            set.add(Block.TORCH.id);
-            set.add(Block.LILYPAD.id);
-            set.add(Block.FENCE.id);
-            set.add(Block.NETHERBRICKFENCE.id);
-            set.add(Block.TALLGRASS.id);
-            set.add(Block.REDSTONETORCHOFF.id);
-            set.add(Block.REDSTONETORCHON.id);
-            set.add(Block.REDMUSHROOM.id);
-            set.add(Block.BROWNMUSHROOM.id);
-            set.add(Block.SAPLING.id);
-            set.add(Block.FIRE.id);
-            set.add(Block.DEADBUSH.id);
-            set.add(Block.STONESTAIRS.id);
-            set.add(Block.WOODENSTAIRS.id);
-            set.add(Block.BRICKSTAIRS.id);
-            set.add(Block.STONEBRICKSTAIRS.id);
-            set.add(Block.NETHERBRICKSTAIRS.id);
-            set.add(Block.MINECARTTRACKS.id);
-            set.add(Block.POWEREDRAIL.id);
-            set.add(Block.DETECTORRAIL.id);
-            set.add(Block.WALLSIGN.id);
-            set.add(Block.SIGNPOST.id);
-            set.add(Block.LADDER.id);
-            set.add(Block.LEAVES.id);
-            set.add(Block.COBWEB.id);
-            set.add(Block.SUGARCANE.id);
-            set.add(Block.VINES.id);
-            set.add(Block.SLAB.id);
-            set.add(Block.DOUBLESLAB.id);
-            set.add(Block.REDSTONEWIRE.id);
-            set.add(Block.GRASS.id);
-            set.add(Block.WOODENPRESSUREPLATE.id);
-            set.add(Block.STONEPRESSUREPLATE.id);
-            set.add(Block.STONEBUTTON.id);
-            set.add(Block.CROPS.id);
-            set.add(Block.SNOW.id);
-            set.add(Block.BED.id);
-            set.add(Block.WOODENDOOR.id);
-            set.add(Block.IRONDOOR.id);
-            set.add(Block.REDSTONEREPEATERON.id);
-            set.add(Block.REDSTONEREPEATEROFF.id);
-            set.add(Block.TRAPDOOR.id);
-            set.add(Block.WOOD.id);
-            set.add(Block.STONEBRICKS.id);
-            set.add(Block.WORKBENCH.id);
-            set.add(Block.TNT.id);
-            set.add(Block.FURNACELIT.id);
-            set.add(Block.FURNACEUNLIT.id);
-            set.add(Block.DISPENSER.id);
-            set.add(Block.CHEST.id);
-            set.add(Block.JACKOLANTERN.id);
-            set.add(Block.PUMPKIN.id);
-            set.add(Block.BOOKSHELF.id);
-            set.add(Block.JUKEBOX.id);
-        }
-        @Override
-        public boolean contains(int id) {
-            return set.contains(id);
-        }
-    };
+		Set<Block> set = new HashSet<Block>();
+		{
+			set.add(Block.REDROSE);
+			set.add(Block.YELLOWFLOWER);
+			set.add(Block.TORCH);
+			set.add(Block.LILYPAD);
+			set.add(Block.FENCE);
+			set.add(Block.NETHERBRICKFENCE);
+			set.add(Block.TALLGRASS);
+			set.add(Block.REDSTONETORCHOFF);
+			set.add(Block.REDSTONETORCHON);
+			set.add(Block.REDMUSHROOM);
+			set.add(Block.BROWNMUSHROOM);
+			set.add(Block.SAPLING);
+			set.add(Block.FIRE);
+			set.add(Block.DEADBUSH);
+			set.add(Block.STONESTAIRS);
+			set.add(Block.WOODENSTAIRS);
+			set.add(Block.BRICKSTAIRS);
+			set.add(Block.STONEBRICKSTAIRS);
+			set.add(Block.NETHERBRICKSTAIRS);
+			set.add(Block.MINECARTTRACKS);
+			set.add(Block.POWEREDRAIL);
+			set.add(Block.DETECTORRAIL);
+			set.add(Block.WALLSIGN);
+			set.add(Block.SIGNPOST);
+			set.add(Block.LADDER);
+			set.add(Block.LEAVES);
+			set.add(Block.COBWEB);
+			set.add(Block.SUGARCANE);
+			set.add(Block.VINES);
+			set.add(Block.SLAB);
+			set.add(Block.DOUBLESLAB);
+			set.add(Block.REDSTONEWIRE);
+			set.add(Block.GRASS);
+			set.add(Block.WOODENPRESSUREPLATE);
+			set.add(Block.STONEPRESSUREPLATE);
+			set.add(Block.STONEBUTTON);
+			set.add(Block.CROPS);
+			set.add(Block.SNOW);
+			set.add(Block.BED);
+			set.add(Block.WOODENDOOR);
+			set.add(Block.IRONDOOR);
+			set.add(Block.REDSTONEREPEATERON);
+			set.add(Block.REDSTONEREPEATEROFF);
+			set.add(Block.TRAPDOOR);
+			set.add(Block.WOOD);
+			set.add(Block.STONEBRICKS);
+			set.add(Block.WORKBENCH);
+			set.add(Block.TNT);
+			set.add(Block.FURNACELIT);
+			set.add(Block.FURNACEUNLIT);
+			set.add(Block.DISPENSER);
+			set.add(Block.CHEST);
+			set.add(Block.JACKOLANTERN);
+			set.add(Block.PUMPKIN);
+			set.add(Block.BOOKSHELF);
+			set.add(Block.JUKEBOX);
+		}
+		@Override
+		public boolean contains(Block block) {
+			return set.contains(block);
+		}
+	};
 	
 	public static final BlockType water = new BlockType() {
 		@Override
-		public boolean contains(int id) {
-			return id == Block.WATER.id
-				|| id == Block.STATIONARYWATER.id;
+		public boolean contains(Block block) {
+			return block == Block.WATER
+				|| block == Block.STATIONARYWATER;
+		}
+	};
+	
+	public static final BlockType fenceConnector = new BlockType() {
+		@Override
+		public boolean contains(Block block) {
+			return block == Block.FENCE
+				|| block == Block.FENCEGATE;
 		}
 	};
 }

@@ -479,7 +479,8 @@ public class Layer {
 						int depth = 1;
 						y -= 1;
 						for (; y >= 0; --y) {
-							if (!BlockType.water.contains(blocksArray[Chunk.chunkIndex(x, y, z)]))
+							Block block1 = Block.values[blocksArray[Chunk.chunkIndex(x, y, z)]];
+							if (!BlockType.water.contains(block1))
 								break;
 							depth += 1;
 						}
@@ -622,10 +623,10 @@ public class Layer {
 				// find caves
 				int luftspalt = 0; 
 				for (; y > 1; --y) {
-					int block = blocksArray[Chunk.chunkIndex(x, y, z)] & 0xFF;
+					Block block = Block.values[blocksArray[Chunk.chunkIndex(x, y, z)] & 0xFF];
 					if (BlockType.unoccupiedBlock.contains(block)) {
 						y -= 1;
-						int block1 = blocksArray[Chunk.chunkIndex(x, y, z)] & 0xFF;
+						Block block1 = Block.values[blocksArray[Chunk.chunkIndex(x, y, z)] & 0xFF];
 						if (BlockType.unoccupiedBlock.contains(block1)) {
 							luftspalt++;
 							y -= 1;
@@ -661,8 +662,8 @@ public class Layer {
 				int y = chunkHeightmap[z*16+x];
 				y = Math.max(1, y-1);
 				for (; y > 1; --y) {
-					byte block = blocksArray[Chunk.chunkIndex(x, y, z)];
-					if (block != Block.AIR.id && !BlockType.water.contains(block))
+					Block block = Block.values[blocksArray[Chunk.chunkIndex(x, y, z)]];
+					if (block != Block.AIR && !BlockType.water.contains(block))
 						break;
 				}
 				heightmap.set(y, pos.x*16+x, pos.z*16+z);
