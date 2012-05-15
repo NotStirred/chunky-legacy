@@ -5,8 +5,7 @@ Chunky is Copyright 2010-2012 Jesper Öqvist
 Permission to modify and redistribute is granted under the terms of
 the GPLv3 license (see the file LICENSE.txt).
 
-Chunky uses the libraries vecmath and JOCL.
-vecmath is covered by the GPLv2 license with CLASSPATH exception (vecmath.txt)
+Chunky uses the library JOCL.
 JOCL is covered by the MIT/X11 license (see the file JOCL.txt)
 
 BUILDING:

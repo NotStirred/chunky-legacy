@@ -16,12 +16,11 @@
  */
 package se.llbit.chunky.world;
 
-import javax.vecmath.Vector3d;
-import javax.vecmath.Vector4d;
-
 import se.llbit.chunky.math.DoubleSidedQuad;
 import se.llbit.chunky.math.Quad;
 import se.llbit.chunky.math.Ray;
+import se.llbit.chunky.math.Vector3d;
+import se.llbit.chunky.math.Vector4d;
 
 /**
  * Minecart rails.

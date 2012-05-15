@@ -35,8 +35,8 @@ import javax.imageio.ImageIO;
 import javax.swing.JFileChooser;
 import javax.swing.JOptionPane;
 import javax.swing.filechooser.FileFilter;
-import javax.vecmath.Matrix3d;
-import javax.vecmath.Vector3d;
+import se.llbit.chunky.math.Vector3d;
+import se.llbit.chunky.math.Matrix3d;
 
 import se.llbit.chunky.math.Color;
 import se.llbit.chunky.math.Ray;

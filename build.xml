@@ -47,7 +47,6 @@
 			includes="**/*.java"
 			includeantruntime="false">
 			<classpath>
-				<pathelement path="lib/vecmath.jar"/>
 				<pathelement path="lib/beaver-rt.jar"/>
 				<pathelement path="lib/j99.jar"/>
 				<pathelement path="lib/JOCL-0.1.7.jar"/>
@@ -64,7 +63,6 @@
 			</manifest>
 		</jar>
 		<jar destfile="Chunky.jar">
-			<zipgroupfileset dir="lib" includes="vecmath-nosig.jar"/>
 			<fileset dir="${bin.dir}"/>
 			<manifest>
 				<attribute name="Main-Class" value="se.llbit.chunky.main.Chunky" />
@@ -84,7 +82,6 @@
 				<include name="CHANGELOG"/>
 				<include name="LICENSE.txt"/>
 				<include name="JOCL.txt"/>
-				<include name="vecmath.txt"/>
 				<include name="Chunky.bat"/>
 				<include name="Chunky.jar"/>
 			</zipfileset>

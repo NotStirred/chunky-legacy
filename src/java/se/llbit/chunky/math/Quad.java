@@ -1,9 +1,5 @@
 package se.llbit.chunky.math;
 
-import javax.vecmath.Matrix3d;
-import javax.vecmath.Vector3d;
-import javax.vecmath.Vector4d;
-
 public class Quad {
 
 	interface Transform {

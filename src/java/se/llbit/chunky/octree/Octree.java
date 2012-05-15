@@ -23,11 +23,10 @@ import java.util.Random;
 import java.util.Set;
 import java.util.Stack;
 
-import javax.vecmath.Vector3d;
-
 import se.llbit.chunky.math.Color;
 import se.llbit.chunky.math.Ray;
 import se.llbit.chunky.math.Ray.RayPool;
+import se.llbit.chunky.math.Vector3d;
 import se.llbit.chunky.meta.VectorPool;
 import se.llbit.chunky.world.Block;
 import se.llbit.chunky.world.BlockType;

@@ -1,8 +1,5 @@
 package se.llbit.chunky.math;
 
-import javax.vecmath.Vector3d;
-import javax.vecmath.Vector4d;
-
 public class DoubleSidedQuad extends Quad {
 	
 	public DoubleSidedQuad(Quad other, Transform t) {

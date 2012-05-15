@@ -16,12 +16,11 @@
  */
 package se.llbit.chunky.world;
 
-import javax.vecmath.Vector3d;
-import javax.vecmath.Vector4d;
-
 import se.llbit.chunky.math.DoubleSidedQuad;
 import se.llbit.chunky.math.Quad;
 import se.llbit.chunky.math.Ray;
+import se.llbit.chunky.math.Vector3d;
+import se.llbit.chunky.math.Vector4d;
 
 public class VineModel {
 	protected static Quad[] quads = {
@@ -43,8 +42,8 @@ public class VineModel {
 
 //		TODO
 //		// top
-//		new Quad(new Vector3d(0, 1, 0), new Vector3d(1, 1, 0),
-//				new Vector3d(0, 1, 1), new Vector4d(0, 1, 0, 1)),
+//		new Quad(new Vector(0, 1, 0), new Vector(1, 1, 0),
+//				new Vector(0, 1, 1), new Vector4(0, 1, 0, 1)),
 				
 	};
 
