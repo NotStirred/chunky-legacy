@@ -468,6 +468,9 @@ public class Octree {
 			float n1 = ray.getPrevBlock().refractionIndex;
 			float n2 = ray.getCurrentBlock().refractionIndex;
 			
+			if (n1 > n2 && ray.getPrevBlock() != Block.WATER)
+				n1 = n2;
+			
 			if (pDiffuse + pSpecular < Ray.EPSILON && n1 == n2)
 					continue;
 
