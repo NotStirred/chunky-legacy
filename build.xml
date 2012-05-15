@@ -15,7 +15,7 @@
 			<exclude name="**/test/*"/>
 		</delete>
 		<delete file="Chunky.jar" />
-		<delete file="NBTDump.jar" />
+		<!--delete file="NBTDump.jar" /-->
 	</target>
 
 	<target name="gen">
@@ -55,14 +55,15 @@
 	</target>
 
 	<target name="jar" depends="build">
-		<jar destfile="NBTDump.jar">
+		<mkdir dir="build"/>
+		<!--jar destfile="build/NBTDump.jar">
 			<fileset dir="${bin.dir}" includes="se/llbit/nbt/*.class" />
 			<fileset dir="${bin.dir}" includes="se/llbit/nbt/test/NBTDump.class" />
 			<manifest>
 				<attribute name="Main-Class" value="se.llbit.nbt.test.NBTDump" />
 			</manifest>
-		</jar>
-		<jar destfile="Chunky.jar">
+		</jar-->
+		<jar destfile="build/Chunky.jar">
 			<fileset dir="${bin.dir}"/>
 			<manifest>
 				<attribute name="Main-Class" value="se.llbit.chunky.main.Chunky" />
@@ -76,7 +77,7 @@
 		<tstamp>
 			<format property="build.date" pattern="yyyyMMdd"/>
 		</tstamp>
-		<zip destfile="Chunky-R${build.date}.zip">
+		<zip destfile="build/Chunky-R${build.date}.zip">
 			<zipfileset dir="." prefix="Chunky">
 				<include name="README.txt"/>
 				<include name="CHANGELOG"/>
