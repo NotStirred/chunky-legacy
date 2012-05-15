@@ -23,7 +23,6 @@ import java.util.Random;
 import java.util.Set;
 import java.util.Stack;
 
-import se.llbit.chunky.meta.VectorPool;
 import se.llbit.chunky.world.Block;
 import se.llbit.chunky.world.BlockType;
 import se.llbit.chunky.world.Chunk;
@@ -35,6 +34,7 @@ import se.llbit.math.Ray;
 import se.llbit.math.Vector3d;
 import se.llbit.math.Ray.RayPool;
 import se.llbit.resources.ImageLoader;
+import se.llbit.util.VectorPool;
 
 /**
  * Octree. Only thread safe if you finish twiddling with it before

@@ -1,4 +1,4 @@
-package se.llbit.chunky.meta;
+package se.llbit.util;
 
 import se.llbit.math.Vector3d;
 
