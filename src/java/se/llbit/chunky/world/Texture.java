@@ -18,7 +18,7 @@ package se.llbit.chunky.world;
 
 import java.awt.image.BufferedImage;
 
-import se.llbit.chunky.math.Ray;
+import se.llbit.math.Ray;
 import se.llbit.resources.ImageLoader;
 import se.llbit.util.ImageTools;
 

@@ -16,11 +16,11 @@
  */
 package se.llbit.chunky.model;
 
-import se.llbit.chunky.math.Quad;
-import se.llbit.chunky.math.Ray;
-import se.llbit.chunky.math.Vector3d;
-import se.llbit.chunky.math.Vector4d;
 import se.llbit.chunky.world.Block;
+import se.llbit.math.Quad;
+import se.llbit.math.Ray;
+import se.llbit.math.Vector3d;
+import se.llbit.math.Vector4d;
 
 public class ButtonModel {
 	protected static Quad[] quads = {

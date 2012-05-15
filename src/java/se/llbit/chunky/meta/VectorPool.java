@@ -1,6 +1,6 @@
 package se.llbit.chunky.meta;
 
-import se.llbit.chunky.math.Vector3d;
+import se.llbit.math.Vector3d;
 
 public class VectorPool {
     private int limit = 10;

@@ -35,16 +35,16 @@ import javax.imageio.ImageIO;
 import javax.swing.JFileChooser;
 import javax.swing.JOptionPane;
 import javax.swing.filechooser.FileFilter;
-import se.llbit.chunky.math.Vector3d;
-import se.llbit.chunky.math.Matrix3d;
 
-import se.llbit.chunky.math.Color;
-import se.llbit.chunky.math.Ray;
-import se.llbit.chunky.math.Ray.RayPool;
 import se.llbit.chunky.meta.VectorPool;
 import se.llbit.chunky.octree.Octree;
 import se.llbit.chunky.world.ChunkPosition;
 import se.llbit.chunky.world.World;
+import se.llbit.math.Color;
+import se.llbit.math.Matrix3d;
+import se.llbit.math.Ray;
+import se.llbit.math.Vector3d;
+import se.llbit.math.Ray.RayPool;
 import se.llbit.resources.ImageLoader;
 
 public class RenderController extends Thread {

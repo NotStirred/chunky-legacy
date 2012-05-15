@@ -16,7 +16,6 @@
  */
 package se.llbit.chunky.world;
 
-import se.llbit.chunky.math.Ray;
 import se.llbit.chunky.model.BedModel;
 import se.llbit.chunky.model.BlockModel;
 import se.llbit.chunky.model.BookshelfModel;
@@ -51,6 +50,7 @@ import se.llbit.chunky.model.VineModel;
 import se.llbit.chunky.model.WallSignModel;
 import se.llbit.chunky.model.WoodModel;
 import se.llbit.chunky.model.WorkbenchModel;
+import se.llbit.math.Ray;
 
 /**
  * @author Jesper Öqvist <jesper.oqvist@cs.lth.se>

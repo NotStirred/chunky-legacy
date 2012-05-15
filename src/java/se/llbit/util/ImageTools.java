@@ -18,7 +18,7 @@ package se.llbit.util;
 
 import java.awt.image.BufferedImage;
 
-import se.llbit.chunky.math.Color;
+import se.llbit.math.Color;
 
 public class ImageTools {
 

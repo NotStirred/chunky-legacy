@@ -42,7 +42,7 @@ import javax.swing.event.ChangeEvent;
 import javax.swing.event.ChangeListener;
 import javax.swing.filechooser.FileFilter;
 
-import se.llbit.chunky.math.Ray;
+import se.llbit.math.Ray;
 
 @SuppressWarnings("serial")
 public class RenderControls extends JDialog {

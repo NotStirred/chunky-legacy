@@ -14,7 +14,7 @@
  * You should have received a copy of the GNU General Public License
  * along with Chunky.  If not, see <http://www.gnu.org/licenses/>.
  */
-package se.llbit.chunky.math;
+package se.llbit.math;
 
 public class Vector4d {
 	public double x, y, z, w;

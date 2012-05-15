@@ -16,12 +16,12 @@
  */
 package se.llbit.chunky.model;
 
-import se.llbit.chunky.math.DoubleSidedQuad;
-import se.llbit.chunky.math.Quad;
-import se.llbit.chunky.math.Ray;
-import se.llbit.chunky.math.Vector3d;
-import se.llbit.chunky.math.Vector4d;
 import se.llbit.chunky.world.Texture;
+import se.llbit.math.DoubleSidedQuad;
+import se.llbit.math.Quad;
+import se.llbit.math.Ray;
+import se.llbit.math.Vector3d;
+import se.llbit.math.Vector4d;
 
 public class CropsModel {
 	private static Quad[] quads = {

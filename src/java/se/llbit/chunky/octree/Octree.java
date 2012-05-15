@@ -23,10 +23,6 @@ import java.util.Random;
 import java.util.Set;
 import java.util.Stack;
 
-import se.llbit.chunky.math.Color;
-import se.llbit.chunky.math.Ray;
-import se.llbit.chunky.math.Ray.RayPool;
-import se.llbit.chunky.math.Vector3d;
 import se.llbit.chunky.meta.VectorPool;
 import se.llbit.chunky.world.Block;
 import se.llbit.chunky.world.BlockType;
@@ -34,6 +30,10 @@ import se.llbit.chunky.world.Chunk;
 import se.llbit.chunky.world.ChunkPosition;
 import se.llbit.chunky.world.Texture;
 import se.llbit.chunky.world.World;
+import se.llbit.math.Color;
+import se.llbit.math.Ray;
+import se.llbit.math.Vector3d;
+import se.llbit.math.Ray.RayPool;
 import se.llbit.resources.ImageLoader;
 
 /**
