@@ -21,7 +21,7 @@ import se.llbit.math.AABB;
 import se.llbit.math.Ray;
 
 public class FenceGateModel {
-	private static AABB[] aabb = {
+	private static AABB[] closed = {
 			new AABB(0, .125, .3125, 1, .4375, .5625),
 			new AABB(.375, .625, .375, .9375, .4375, .5625),
 			new AABB(.875, 1, .3125, 1, .4375, .5625),
@@ -29,12 +29,44 @@ public class FenceGateModel {
 			new AABB(.125, .875, .375, .5625, .4375, .5625),
 			new AABB(.125, .875, .75, .9375, .4375, .5625),
 	};
+	
+	private static AABB[] open = {
+		new AABB(0, .125, .3125, 1, .4375, .5625),
+		new AABB(.875, 1, .3125, 1, .4375, .5625),
+
+		new AABB(0, .125, .375, .5625, .5625, .8125),
+		new AABB(0, .125, .75, .9375, .5625, .8125),
+		new AABB(0, .125, .375, .9375, .8125, .9375),
+		
+		new AABB(.875, 1, .375, .5625, .5625, .8125),
+		new AABB(.875, 1, .75, .9375, .5625, .8125),
+		new AABB(.875, 1, .375, .9375, .8125, .9375),
+};
+	
+	private static AABB[][][] rot = new AABB[2][4][];
+	
+	static {
+		rot[0][0] = closed;
+		rot[0][1] = new AABB[closed.length];
+		rot[0][2] = rot[0][0];
+		rot[0][3] = rot[0][1];
+		for (int i = 0; i < closed.length; ++i)
+			rot[0][1][i] = closed[i].getYRotated();
+		rot[1][0] = open;
+		for (int j = 1; j < 4; ++j) {
+			rot[1][j] = new AABB[rot[1][j-1].length];
+			for (int i = 0; i < rot[1][j-1].length; ++i)
+				rot[1][j][i] = rot[1][j-1][i].getYRotated();
+		}
+	}
 
 	public static boolean intersect(Ray ray) {
 		double tNear[] = new double[] { Double.POSITIVE_INFINITY, Double.POSITIVE_INFINITY };
 		double uv[] = new double[2];
 		boolean hit = false;
-		for (AABB box : aabb) {
+		int isOpen = (ray.getBlockMetadata() >> 2) & 1;
+		int direction = ray.getBlockMetadata() & 3;
+		for (AABB box : rot[isOpen][direction]) {
 			if (box.intersect(ray, tNear, uv)) {
 				int rgb = Texture.woodPlankOak.getColor(uv[0], uv[1]);
                 ray.color[3] = 1;

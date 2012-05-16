@@ -132,4 +132,11 @@ public class AABB {
         }
         return hit;
     }
+	
+	public AABB getYRotated() {
+		return new AABB(
+				1 - zmax, 1 - zmin,
+				ymin, ymax,
+				xmin, xmax);
+	}
 }
