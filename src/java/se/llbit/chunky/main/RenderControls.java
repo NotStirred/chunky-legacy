@@ -222,23 +222,23 @@ public class RenderControls extends JDialog {
 		
 		pack();
 		setLocationRelativeTo(parent);
-		
-		addComponentListener(new ComponentListener() {
-			@Override
-			public void componentShown(ComponentEvent e) {
-			}
-			@Override
-			public void componentResized(ComponentEvent e) {
-				renderController.updateCanvas();
-			}
-			@Override
-			public void componentMoved(ComponentEvent e) {
-			}
-			@Override
-			public void componentHidden(ComponentEvent e) {
-			}
-		});
 	}
+
+	ComponentListener componentListener = new ComponentListener() {
+		@Override
+		public void componentShown(ComponentEvent e) {
+		}
+		@Override
+		public void componentResized(ComponentEvent e) {
+			renderController.updateCanvas();
+		}
+		@Override
+		public void componentMoved(ComponentEvent e) {
+		}
+		@Override
+		public void componentHidden(ComponentEvent e) {
+		}
+	};
 
 	ActionListener saveViewListener = new ActionListener() {
 		@Override
@@ -431,6 +431,7 @@ public class RenderControls extends JDialog {
 	};
 	
 	public void removeListeners() {
+		removeComponentListener(componentListener);
 		saveViewBtn.removeActionListener(saveViewListener);
 		saveFrameBtn.removeActionListener(saveFrameListener);
 		loadViewBtn.removeActionListener(loadViewListener);
@@ -450,6 +451,7 @@ public class RenderControls extends JDialog {
 	}
 	
 	public void addListeners() {
+		addComponentListener(componentListener);
 		saveViewBtn.addActionListener(saveViewListener);
 		saveFrameBtn.addActionListener(saveFrameListener);
 		loadViewBtn.addActionListener(loadViewListener);
