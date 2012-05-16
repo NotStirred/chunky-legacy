@@ -18,35 +18,6 @@ package se.llbit.math;
 
 public class Quad {
 
-	interface Transform {
-		void transform(Vector3d o);
-	}
-	
-	static Transform rotateY = new Transform() {
-		@Override
-		public void transform(Vector3d o) {
-	        double tmp = o.x;
-	        o.x = -o.z;
-	        o.z = tmp;
-	    }
-	};
-	
-	static Transform flipY = new Transform() {
-		@Override
-		public void transform(Vector3d o) {
-	        o.x = -o.x;
-	        o.y = -o.y;
-	    }
-	};
-	
-	static Transform mirrorX = new Transform() {
-		@Override
-		public void transform(Vector3d o) {
-	        o.x = -o.x;
-	        o.z = -o.z;
-	    }
-	};
-	
 	protected Vector3d o = new Vector3d();
     protected Vector3d xv = new Vector3d();
     protected Vector3d yv = new Vector3d();
@@ -142,7 +113,7 @@ public class Quad {
     }
 
     public Quad getYRotated() {
-        return new Quad(this, rotateY);
+        return new Quad(this, Transform.rotateY);
     }
     
     public Quad getXRotated(double angle) {
@@ -158,10 +129,10 @@ public class Quad {
     }
     
     public Quad getFlipped() {
-        return new Quad(this, flipY);
+        return new Quad(this, Transform.flipY);
     }
     
     public Quad getMirrored() {
-        return new Quad(this, mirrorX);
+        return new Quad(this, Transform.mirrorX);
     }
 }
