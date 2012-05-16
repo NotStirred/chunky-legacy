@@ -104,7 +104,7 @@ public class RenderController extends Thread {
 	private World world;
 	
 	private Chunk3DView view;
-	private String frameName = "default";
+	private String viewName = "default";
 	private boolean isReady = false;
 	
 	private double dof = 8;
@@ -267,44 +267,44 @@ public class RenderController extends Thread {
 				
 				if (prevNumSamples % FRAME_SAVE_INTERVAL == 0) {
 					try {
-						File pngFile = new File(frameName  + ".png");
+						File pngFile = new File(viewName  + ".png");
 						if (pngFile.exists()) {
 							// try to create backup - it's not a biggie if we can't
-							File bakFile = new File(frameName  + ".bak.png");
+							File bakFile = new File(viewName  + ".bak.png");
 							if (bakFile.exists())
 								bakFile.delete();
-							pngFile.renameTo(new File(frameName + ".bak.png"));
+							pngFile.renameTo(new File(viewName + ".bak.png"));
 						}
-						File textFile = new File(frameName + ".txt");
+						File textFile = new File(viewName + ".txt");
 						if (textFile.exists()) {
 							// try to create backup - it's not a biggie if we can't
-							File bakFile = new File(frameName  + ".bak.txt");
+							File bakFile = new File(viewName  + ".bak.txt");
 							if (bakFile.exists())
 								bakFile.delete();
-							textFile.renameTo(new File(frameName + ".bak.txt"));
+							textFile.renameTo(new File(viewName + ".bak.txt"));
 						}
-						saveFrame(frameName + ".png");
-						PrintStream out = new PrintStream(new FileOutputStream(frameName + ".txt"));
+						saveFrame(viewName + ".png");
+						PrintStream out = new PrintStream(new FileOutputStream(viewName + ".txt"));
 						out.print(statusText);
 						out.close();
-						File dumpFile = new File(frameName + ".dump");
+						File dumpFile = new File(viewName + ".dump");
 						if (dumpFile.exists()) {
 							// try to create backup - it's not a biggie if we can't
-							File bakFile = new File(frameName  + ".bak.dump");
+							File bakFile = new File(viewName  + ".bak.dump");
 							if (bakFile.exists())
 								bakFile.delete();
-							dumpFile.renameTo(new File(frameName + ".bak.dump"));
+							dumpFile.renameTo(new File(viewName + ".bak.dump"));
 						}
 						// create dump
-						File viewFile = new File(frameName + ".cvf");
+						File viewFile = new File(viewName + ".cvf");
 						if (viewFile.exists()) {
 							// try to create backup - it's not a biggie if we can't
-							File bakFile = new File(frameName  + ".bak.cvf");
+							File bakFile = new File(viewName  + ".bak.cvf");
 							if (bakFile.exists())
 								bakFile.delete();
-							viewFile.renameTo(new File(frameName + ".bak.cvf"));
+							viewFile.renameTo(new File(viewName + ".bak.cvf"));
 						}
-						saveView(new File(frameName + ".cvf"));
+						saveView(new File(viewName + ".cvf"));
 					} catch (IOException e) {
 						e.printStackTrace();
 					}
@@ -1001,7 +1001,7 @@ public class RenderController extends Thread {
 	
 	private void saveView(File targetFile) throws IOException {
 		System.out.println("Saving view " + targetFile.getName());
-		frameName = getFrameName(targetFile.getName());
+		viewName = getFrameName(targetFile.getName());
 		DataOutputStream out = new DataOutputStream(new FileOutputStream(targetFile));
 		out.writeInt(0);// version
 		out.writeInt(bufferWidth);
@@ -1028,7 +1028,7 @@ public class RenderController extends Thread {
 		}
 		out.close();
 		System.out.println("View saved");
-		saveDump(frameName + ".dump");
+		saveDump(viewName + ".dump");
 	}
 	
 	public synchronized void loadChunkView() {
@@ -1061,7 +1061,7 @@ public class RenderController extends Thread {
 		if (result == JFileChooser.APPROVE_OPTION) {
 			File targetFile = fileChooser.getSelectedFile();
 			try {
-				frameName = getFrameName(targetFile.getName());
+				viewName = getFrameName(targetFile.getName());
 				DataInputStream in = new DataInputStream(new FileInputStream(targetFile));
 				@SuppressWarnings("unused")
 				int version = in.readInt();
@@ -1101,7 +1101,7 @@ public class RenderController extends Thread {
 				initBuffers();
 				updateBuffers();
 				try {
-					loadDump(frameName + ".dump");
+					loadDump(viewName + ".dump");
 					refresh = false;
 				} catch (IOException e) {
 					System.out.println("Could not load dump");
@@ -1284,5 +1284,9 @@ public class RenderController extends Thread {
 
 	public int getBufferHeight() {
 		return bufferHeight;
+	}
+	
+	public String getViewName() {
+		return viewName;
 	}
 }

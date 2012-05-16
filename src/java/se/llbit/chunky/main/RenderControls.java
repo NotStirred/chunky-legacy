@@ -71,7 +71,6 @@ public class RenderControls extends JDialog {
 
 	public RenderControls(Chunky parent, final RenderController renderController) {
 		super(parent.frame);
-		setTitle("Render Controls");
 		
 		this.renderController = renderController;
 		
@@ -130,6 +129,8 @@ public class RenderControls extends JDialog {
 		pitchSlider = new JSlider(0, 100);
 		updateYawSlider();
 		updatePitchSlider();
+		
+		updateTitle();
 		
 		GroupLayout layout = new GroupLayout(panel);
 		panel.setLayout(layout);
@@ -222,6 +223,10 @@ public class RenderControls extends JDialog {
 		setLocationRelativeTo(parent);
 	}
 
+	private void updateTitle() {
+		setTitle("Render Controls - " + renderController.getViewName());
+	}
+
 	ComponentListener componentListener = new ComponentListener() {
 		@Override
 		public void componentShown(ComponentEvent e) {
@@ -242,6 +247,7 @@ public class RenderControls extends JDialog {
 		@Override
 		public void actionPerformed(ActionEvent e) {
 			renderController.saveChunkView();
+			updateTitle();
 		}
 	};
 	ActionListener saveFrameListener = new ActionListener() {
@@ -265,6 +271,7 @@ public class RenderControls extends JDialog {
 			updateHeightField();
 			updateYawSlider();
 			updatePitchSlider();
+			updateTitle();
 			enableEmitters.setSelected(renderController.getEmittersEnabled());
 			directLight.setSelected(renderController.getDirectLight());
 			bakeCheckBox.setSelected(true);
