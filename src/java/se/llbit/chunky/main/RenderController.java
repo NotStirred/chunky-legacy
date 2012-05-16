@@ -53,7 +53,7 @@ public class RenderController extends Thread {
 	public static final int SEG_Y = 6;
 	private static final int NUM_JOBS = SEG_X * SEG_Y;
 	private static final int SPP = 1;
-	private static final int NUM_THREADS = 4;
+	private static final int NUM_THREADS = 6;
 	private static final int FRAME_SAVE_INTERVAL = 50;
 	private Canvas3D canvas;
 	private Thread[] workers = new Thread[NUM_THREADS];
@@ -996,7 +996,7 @@ public class RenderController extends Thread {
 	}
 	
 	private String getFrameName(String fileName) {
-		return frameName.split("\\.")[0];
+		return fileName.split("\\.")[0];
 	}
 	
 	private void saveView(File targetFile) throws IOException {
