@@ -96,20 +96,18 @@ public class GlassPaneModel {
 				for (int j = 0; j < panes[i].length; ++j) {
 					Quad quad = panes[i][j];
 					if (quad.intersect(ray, tNear, uv)) {
-						if (tNear[0] < tNear[1]) {
-							int rgb = j < 2 ? texture.getColor(uv[0], uv[1])
-									: sideTexture.getColor(uv[0], uv[1]);
-							int alpha = rgb >>> 24; 
-			                if (alpha != 0) {
-			                    ray.color[3] = alpha / 255.0;
-			                    ray.color[0] = (0xFF & (rgb >>> 16)) / 255.0;
-			                    ray.color[1] = (0xFF & (rgb >>> 8)) / 255.0;
-			                    ray.color[2] = (0xFF & rgb) / 255.0;
-			                    ray.intersectionNormal.set(quad.n);
-			                    tNear[1] = tNear[0];
-			                    hit = true;
-			                }
-						}
+						int rgb = j < 2 ? texture.getColor(uv[0], uv[1])
+								: sideTexture.getColor(uv[0], uv[1]);
+						int alpha = rgb >>> 24; 
+		                if (alpha != 0) {
+		                    ray.color[3] = alpha / 255.0;
+		                    ray.color[0] = (0xFF & (rgb >>> 16)) / 255.0;
+		                    ray.color[1] = (0xFF & (rgb >>> 8)) / 255.0;
+		                    ray.color[2] = (0xFF & rgb) / 255.0;
+		                    ray.intersectionNormal.set(quad.n);
+		                    tNear[1] = tNear[0];
+		                    hit = true;
+		                }
 					}
 				}
 				if (metadata == (1 << i)) {

@@ -90,38 +90,36 @@ public class BedModel {
 		int angle = ray.getBlockMetadata() & 3;
 		for (Quad quad : rot[isHead][angle]) {
 			if (quad.intersect(ray, tNear, uv)) {
-				if (tNear[0] < tNear[1]) {
-					int rgb;
-					if (isHead == 1) {
-						if (quad == rot[isHead][angle][3])
-							rgb = Texture.bedHeadTop.getColor(uv[1], uv[0]);
-						else if (quad == rot[isHead][angle][4])
-							rgb = Texture.woodPlankOak.getColor(uv[0], uv[1]);
-						else if (quad == rot[isHead][angle][0])
-							rgb = Texture.bedHeadEnd.getColor(uv[0], uv[1]);
-						else
-							rgb = Texture.bedHeadSide.getColor(uv[0], uv[1]);
-					} else {
-						if (quad == rot[isHead][angle][3])
-							rgb = Texture.bedFootTop.getColor(uv[1], uv[0]);
-						else if (quad == rot[isHead][angle][4])
-							rgb = Texture.woodPlankOak.getColor(uv[0], uv[1]);
-						else if (quad == rot[isHead][angle][0])
-							rgb = Texture.bedFootEnd.getColor(uv[0], uv[1]);
-						else
-							rgb = Texture.bedFootSide.getColor(uv[0], uv[1]);
-					}
-					int alpha = rgb >>> 24; 
-	                if (alpha != 0) {
-	                    ray.color[3] = alpha / 255.0;
-	                    ray.color[0] = (0xFF & (rgb >>> 16)) / 255.0;
-	                    ray.color[1] = (0xFF & (rgb >>> 8)) / 255.0;
-	                    ray.color[2] = (0xFF & rgb) / 255.0;
-	                    ray.intersectionNormal.set(quad.n);
-	                    tNear[1] = tNear[0];
-	                    hit = true;
-	                }
+				int rgb;
+				if (isHead == 1) {
+					if (quad == rot[isHead][angle][3])
+						rgb = Texture.bedHeadTop.getColor(uv[1], uv[0]);
+					else if (quad == rot[isHead][angle][4])
+						rgb = Texture.woodPlankOak.getColor(uv[0], uv[1]);
+					else if (quad == rot[isHead][angle][0])
+						rgb = Texture.bedHeadEnd.getColor(uv[0], uv[1]);
+					else
+						rgb = Texture.bedHeadSide.getColor(uv[0], uv[1]);
+				} else {
+					if (quad == rot[isHead][angle][3])
+						rgb = Texture.bedFootTop.getColor(uv[1], uv[0]);
+					else if (quad == rot[isHead][angle][4])
+						rgb = Texture.woodPlankOak.getColor(uv[0], uv[1]);
+					else if (quad == rot[isHead][angle][0])
+						rgb = Texture.bedFootEnd.getColor(uv[0], uv[1]);
+					else
+						rgb = Texture.bedFootSide.getColor(uv[0], uv[1]);
 				}
+				int alpha = rgb >>> 24; 
+                if (alpha != 0) {
+                    ray.color[3] = alpha / 255.0;
+                    ray.color[0] = (0xFF & (rgb >>> 16)) / 255.0;
+                    ray.color[1] = (0xFF & (rgb >>> 8)) / 255.0;
+                    ray.color[2] = (0xFF & rgb) / 255.0;
+                    ray.intersectionNormal.set(quad.n);
+                    tNear[1] = tNear[0];
+                    hit = true;
+                }
 			}
 		}
 		if (hit) {

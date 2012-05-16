@@ -17,34 +17,14 @@
 package se.llbit.chunky.model;
 
 import se.llbit.chunky.world.Texture;
+import se.llbit.math.AABB;
 import se.llbit.math.Quad;
 import se.llbit.math.Ray;
 import se.llbit.math.Vector3d;
 import se.llbit.math.Vector4d;
 
 public class FenceModel {
-	private static Quad[] post = {
-		new Quad(new Vector3d(.625, 0, .375), new Vector3d(.375, 0, .375),
-				new Vector3d(.625, 1, .375), new Vector4d(.625, .375, 0, 1)),
-
-		new Quad(new Vector3d(.375, 0, .625), new Vector3d(.625, 0, .625),
-				new Vector3d(.375, 1, .625), new Vector4d(.375, .625, 0, 1)),
-				
-		new Quad(new Vector3d(.375, 0, .375), new Vector3d(.375, 0, .625),
-				new Vector3d(.375, 1, .375), new Vector4d(.375, .625, 0, 1)),
-
-		new Quad(new Vector3d(.625, 0, .625), new Vector3d(.625, 0, .375),
-				new Vector3d(.625, 1, .625), new Vector4d(.625, .375, 0, 1)),
-
-		// top
-		new Quad(new Vector3d(.625, 1, .375), new Vector3d(.375, 1, .375),
-				new Vector3d(.625, 1, .625), new Vector4d(.625, .375, .375, .625)),
-				
-		// bottom
-		new Quad(new Vector3d(.375, 0, .375), new Vector3d(.625, 0, .375),
-				new Vector3d(.375, 0, .625), new Vector4d(.375, .625, .375, .625)),
-				
-	};
+	private static AABB post = new AABB(.375, .625, 0, 1, .375, .625);
 	
 	private static Quad[][] plank = {
 		// front
@@ -142,34 +122,27 @@ public class FenceModel {
 		double tNear[] = new double[] { Double.POSITIVE_INFINITY, Double.POSITIVE_INFINITY };
 		double uv[] = new double[2];
 		boolean hit = false;
-		for (Quad quad : post) {
-			if (quad.intersect(ray, tNear, uv)) {
-				if (tNear[0] < tNear[1]) {
-					int rgb = texture.getColor(uv[0], uv[1]);
-                    ray.color[3] = 1;
-                    ray.color[0] = (0xFF & (rgb >>> 16)) / 255.0;
-                    ray.color[1] = (0xFF & (rgb >>> 8)) / 255.0;
-                    ray.color[2] = (0xFF & rgb) / 255.0;
-                    ray.intersectionNormal.set(quad.n);
-                    tNear[1] = tNear[0];
-                    hit = true;
-				}
-			}
+		if (post.intersect(ray, tNear, uv)) {
+			int rgb = texture.getColor(uv[0], uv[1]);
+            ray.color[3] = 1;
+            ray.color[0] = (0xFF & (rgb >>> 16)) / 255.0;
+            ray.color[1] = (0xFF & (rgb >>> 8)) / 255.0;
+            ray.color[2] = (0xFF & rgb) / 255.0;
+            tNear[1] = tNear[0];
+            hit = true;
 		}
 		for (int i = 0; i < 4; ++i) {
 			if ((ray.getBlockMetadata() & (1 << i)) != 0) {
 				for (Quad quad : rotPlank[i]) {
 					if (quad.intersect(ray, tNear, uv)) {
-						if (tNear[0] < tNear[1]) {
-							int rgb = texture.getColor(uv[0], uv[1]);
-		                    ray.color[3] = 1;
-		                    ray.color[0] = (0xFF & (rgb >>> 16)) / 255.0;
-		                    ray.color[1] = (0xFF & (rgb >>> 8)) / 255.0;
-		                    ray.color[2] = (0xFF & rgb) / 255.0;
-		                    ray.intersectionNormal.set(quad.n);
-		                    tNear[1] = tNear[0];
-		                    hit = true;
-						}
+						int rgb = texture.getColor(uv[0], uv[1]);
+	                    ray.color[3] = 1;
+	                    ray.color[0] = (0xFF & (rgb >>> 16)) / 255.0;
+	                    ray.color[1] = (0xFF & (rgb >>> 8)) / 255.0;
+	                    ray.color[2] = (0xFF & rgb) / 255.0;
+	                    ray.intersectionNormal.set(quad.n);
+	                    tNear[1] = tNear[0];
+	                    hit = true;
 					}
 				}
 			}

@@ -65,16 +65,14 @@ public class BookshelfModel {
 		for (int i = 0; i < sides.length; ++i) {
 			Quad side = sides[i];
 			if (side.intersect(ray, tNear, uv)) {
-				if (tNear[0] < tNear[1]) {
-					int rgb = texture[i].getColor(uv[0], uv[1]);
-                    ray.color[3] = 1;
-                    ray.color[0] = (0xFF & (rgb >>> 16)) / 255.0;
-                    ray.color[1] = (0xFF & (rgb >>> 8)) / 255.0;
-                    ray.color[2] = (0xFF & rgb) / 255.0;
-                    ray.intersectionNormal.set(side.n);
-                    tNear[1] = tNear[0];
-                    hit = true;
-				}
+				int rgb = texture[i].getColor(uv[0], uv[1]);
+                ray.color[3] = 1;
+                ray.color[0] = (0xFF & (rgb >>> 16)) / 255.0;
+                ray.color[1] = (0xFF & (rgb >>> 8)) / 255.0;
+                ray.color[2] = (0xFF & rgb) / 255.0;
+                ray.intersectionNormal.set(side.n);
+                tNear[1] = tNear[0];
+                hit = true;
 			}
 		}
 		if (hit) {

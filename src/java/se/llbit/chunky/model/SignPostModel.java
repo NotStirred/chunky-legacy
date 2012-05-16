@@ -60,18 +60,16 @@ public class SignPostModel {
 		boolean hit = false;
 		for (Quad side : sides) {
 			if (side.intersect(ray, tNear, uv)) {
-				if (tNear[0] < tNear[1]) {
-					int rgb = Texture.woodPlankOak.getColor(uv[0], uv[1]);
-					int alpha = rgb >>> 24;
-	                if (alpha != 0) {
-	                    ray.color[3] = alpha / 255.0;
-	                    ray.color[0] = (0xFF & (rgb >>> 16)) / 255.0;
-	                    ray.color[1] = (0xFF & (rgb >>> 8)) / 255.0;
-	                    ray.color[2] = (0xFF & rgb) / 255.0;
-	                    ray.intersectionNormal.set(side.n);
-	                    tNear[1] = tNear[0];
-	                    hit = true;
-	                }
+				int rgb = Texture.woodPlankOak.getColor(uv[0], uv[1]);
+				int alpha = rgb >>> 24;
+                if (alpha != 0) {
+                    ray.color[3] = alpha / 255.0;
+                    ray.color[0] = (0xFF & (rgb >>> 16)) / 255.0;
+                    ray.color[1] = (0xFF & (rgb >>> 8)) / 255.0;
+                    ray.color[2] = (0xFF & rgb) / 255.0;
+                    ray.intersectionNormal.set(side.n);
+                    tNear[1] = tNear[0];
+                    hit = true;
 				}
 			}
 		}

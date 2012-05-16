@@ -56,62 +56,60 @@ public class GrassModel {
 		boolean hit = false;
 		for (Quad quad : quads) {
 			if (quad.intersect(ray, tNear, uv)) {
-				if (tNear[0] < tNear[1]) {
-					int rgb;
-					if (quad.n.y < -Ray.EPSILON) {
-						// bottom texture
-						rgb = Texture.dirt.getColor(uv[0], uv[1]);
-	                    ray.color[3] = 1;
-	                    ray.color[0] = (0xFF & (rgb >>> 16)) / 255.0;
-	                    ray.color[1] = (0xFF & (rgb >>> 8)) / 255.0;
-	                    ray.color[2] = (0xFF & rgb) / 255.0;
-	                    ray.intersectionNormal.set(quad.n);
-	                    tNear[1] = tNear[0];
-	                    hit = true;
-	                    continue;
-					} else if ((quad.n.y < Ray.EPSILON && quad.n.y > -Ray.EPSILON) &&
-							(ray.currentMaterial & (1<<8)) != 0) {
-						
-						// snow side texture
-						rgb = Texture.snowSide.getColor(uv[0], uv[1]);
-	                    ray.color[3] = 1;
-	                    ray.color[0] = (0xFF & (rgb >>> 16)) / 255.0;
-	                    ray.color[1] = (0xFF & (rgb >>> 8)) / 255.0;
-	                    ray.color[2] = (0xFF & rgb) / 255.0;
-	                    ray.intersectionNormal.set(quad.n);
-	                    tNear[1] = tNear[0];
-	                    hit = true;
-	                    continue;
-					}
-					if (quad.n.y > 0)
-						rgb = Texture.grassTop.getColor(uv[0], uv[1]);
-					else
-						rgb = Texture.grassSide.getColor(uv[0], uv[1]);
-					int alpha = rgb >>> 24; 
-	                if (alpha != 0) {
-	                	int biomeColor = ray.getBiomeColor();
-	                    ray.color[3] = alpha / 255.0;
-	                    ray.color[0] = ((0xFF & (rgb >>> 16)) / 255.0)
-	                    		* ((0xFF & (biomeColor >>> 16)) / 255.0);
-	                    ray.color[1] = ((0xFF & (rgb >>> 8)) / 255.0)
-	                    		* ((0xFF & (biomeColor >>> 8)) / 255.0);
-	                    ray.color[2] = ((0xFF & rgb) / 255.0)
-	                    		* ((0xFF & biomeColor) / 255.0);
-	                    ray.intersectionNormal.set(quad.n);
-	                    tNear[1] = tNear[0];
-	                    hit = true;
-	                    
-	                } else {
-		                rgb = Texture.oldGrassSide.getColor(uv[0], uv[1]);
-	                    ray.color[3] = 1;
-	                    ray.color[0] = (0xFF & (rgb >>> 16)) / 255.0;
-	                    ray.color[1] = (0xFF & (rgb >>> 8)) / 255.0;
-	                    ray.color[2] = (0xFF & rgb) / 255.0;
-	                    ray.intersectionNormal.set(quad.n);
-	                    tNear[1] = tNear[0];
-	                    hit = true;
-	                }
+				int rgb;
+				if (quad.n.y < -Ray.EPSILON) {
+					// bottom texture
+					rgb = Texture.dirt.getColor(uv[0], uv[1]);
+                    ray.color[3] = 1;
+                    ray.color[0] = (0xFF & (rgb >>> 16)) / 255.0;
+                    ray.color[1] = (0xFF & (rgb >>> 8)) / 255.0;
+                    ray.color[2] = (0xFF & rgb) / 255.0;
+                    ray.intersectionNormal.set(quad.n);
+                    tNear[1] = tNear[0];
+                    hit = true;
+                    continue;
+				} else if ((quad.n.y < Ray.EPSILON && quad.n.y > -Ray.EPSILON) &&
+						(ray.currentMaterial & (1<<8)) != 0) {
+					
+					// snow side texture
+					rgb = Texture.snowSide.getColor(uv[0], uv[1]);
+                    ray.color[3] = 1;
+                    ray.color[0] = (0xFF & (rgb >>> 16)) / 255.0;
+                    ray.color[1] = (0xFF & (rgb >>> 8)) / 255.0;
+                    ray.color[2] = (0xFF & rgb) / 255.0;
+                    ray.intersectionNormal.set(quad.n);
+                    tNear[1] = tNear[0];
+                    hit = true;
+                    continue;
 				}
+				if (quad.n.y > 0)
+					rgb = Texture.grassTop.getColor(uv[0], uv[1]);
+				else
+					rgb = Texture.grassSide.getColor(uv[0], uv[1]);
+				int alpha = rgb >>> 24; 
+                if (alpha != 0) {
+                	int biomeColor = ray.getBiomeColor();
+                    ray.color[3] = alpha / 255.0;
+                    ray.color[0] = ((0xFF & (rgb >>> 16)) / 255.0)
+                    		* ((0xFF & (biomeColor >>> 16)) / 255.0);
+                    ray.color[1] = ((0xFF & (rgb >>> 8)) / 255.0)
+                    		* ((0xFF & (biomeColor >>> 8)) / 255.0);
+                    ray.color[2] = ((0xFF & rgb) / 255.0)
+                    		* ((0xFF & biomeColor) / 255.0);
+                    ray.intersectionNormal.set(quad.n);
+                    tNear[1] = tNear[0];
+                    hit = true;
+                    
+                } else {
+	                rgb = Texture.oldGrassSide.getColor(uv[0], uv[1]);
+                    ray.color[3] = 1;
+                    ray.color[0] = (0xFF & (rgb >>> 16)) / 255.0;
+                    ray.color[1] = (0xFF & (rgb >>> 8)) / 255.0;
+                    ray.color[2] = (0xFF & rgb) / 255.0;
+                    ray.intersectionNormal.set(quad.n);
+                    tNear[1] = tNear[0];
+                    hit = true;
+                }
 			}
 		}
 		if (hit) {

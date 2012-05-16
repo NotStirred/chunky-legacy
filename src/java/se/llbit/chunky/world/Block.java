@@ -23,6 +23,7 @@ import se.llbit.chunky.model.ButtonModel;
 import se.llbit.chunky.model.CropsModel;
 import se.llbit.chunky.model.DoorModel;
 import se.llbit.chunky.model.DoubleSlabModel;
+import se.llbit.chunky.model.FenceGateModel;
 import se.llbit.chunky.model.FenceModel;
 import se.llbit.chunky.model.FurnaceModel;
 import se.llbit.chunky.model.GlassPaneModel;
@@ -511,7 +512,12 @@ public enum Block {
 			return VineModel.intersect(ray);
 		}
 	},
-	FENCEGATE		(0x6B, "Fence Gate", Texture.unknown, false),
+	FENCEGATE		(0x6B, "Fence Gate", Texture.unknown, false) {
+		@Override
+		public boolean intersect(Ray ray) {
+			return FenceGateModel.intersect(ray);
+		}
+	},
 	BRICKSTAIRS		(0x6C, "Brick Stairs", Texture.unknown, false) {
 		@Override
 		public boolean intersect(Ray ray) {
