@@ -168,7 +168,7 @@ public class Chunky extends Canvas {
             // skip 00
             Texture.stone.setTexture(texture[0x01]);
             Texture.dirt.setTexture(texture[0x02]);
-            // skip 03
+            Texture.oldGrassSide.setTexture(texture[0x03]);
             Texture.woodPlankOak.setTexture(texture[0x04]);
             Texture.slabSide.setTexture(texture[0x05]);
             Texture.slabTop.setTexture(texture[0x06]);

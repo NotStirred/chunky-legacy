@@ -59,6 +59,7 @@ public class GrassModel {
 				if (tNear[0] < tNear[1]) {
 					int rgb;
 					if (quad.n.y < -Ray.EPSILON) {
+						// bottom texture
 						rgb = Texture.dirt.getColor(uv[0], uv[1]);
 	                    ray.color[3] = 1;
 	                    ray.color[0] = (0xFF & (rgb >>> 16)) / 255.0;
@@ -69,8 +70,9 @@ public class GrassModel {
 	                    hit = true;
 	                    continue;
 					} else if ((quad.n.y < Ray.EPSILON && quad.n.y > -Ray.EPSILON) &&
-							(ray.currentMaterial & (1<<8)) != 0) {// check snow bit!
+							(ray.currentMaterial & (1<<8)) != 0) {
 						
+						// snow side texture
 						rgb = Texture.snowSide.getColor(uv[0], uv[1]);
 	                    ray.color[3] = 1;
 	                    ray.color[0] = (0xFF & (rgb >>> 16)) / 255.0;
@@ -100,7 +102,7 @@ public class GrassModel {
 	                    hit = true;
 	                    
 	                } else {
-		                rgb = Texture.dirt.getColor(uv[0], uv[1]);
+		                rgb = Texture.oldGrassSide.getColor(uv[0], uv[1]);
 	                    ray.color[3] = 1;
 	                    ray.color[0] = (0xFF & (rgb >>> 16)) / 255.0;
 	                    ray.color[1] = (0xFF & (rgb >>> 8)) / 255.0;
