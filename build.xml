@@ -84,6 +84,8 @@
 				<include name="LICENSE.txt"/>
 				<include name="JOCL.txt"/>
 				<include name="Chunky.bat"/>
+			</zipfileset>
+			<zipfileset dir="build" prefix="Chunky">
 				<include name="Chunky.jar"/>
 			</zipfileset>
 		</zip>
