@@ -105,7 +105,7 @@ public class RenderControls extends JDialog {
 		
 		saveViewBtn = new JButton("Save View");
 		loadViewBtn = new JButton("Load View");
-		saveFrameBtn = new JButton("SaveFrame");
+		saveFrameBtn = new JButton("Save Frame");
 		setCanvasSizeBtn = new JButton("Set Canvas Size");
 		loadSkymapBtn = new JButton("Load Skymap");
 		dofSlider = new JSlider(1, 1000);
@@ -169,9 +169,8 @@ public class RenderControls extends JDialog {
 						.addComponent(enableEmitters)
 						.addComponent(directLight)
 						.addComponent(stillWater)
-						.addGroup(layout.createSequentialGroup()
-							.addComponent(bakeCheckBox)
-							.addComponent(saveFrameBtn))
+						.addComponent(bakeCheckBox)
+						.addComponent(saveFrameBtn)
 						.addComponent(statusText))
 					.addContainerGap()
 		);
@@ -213,9 +212,8 @@ public class RenderControls extends JDialog {
 				.addComponent(enableEmitters)
 				.addComponent(directLight)
 				.addComponent(stillWater)
-				.addGroup(layout.createParallelGroup()
-					.addComponent(bakeCheckBox)
-					.addComponent(saveFrameBtn))
+				.addComponent(bakeCheckBox)
+				.addComponent(saveFrameBtn)
 				.addComponent(statusText)
 				.addContainerGap()
 		);
