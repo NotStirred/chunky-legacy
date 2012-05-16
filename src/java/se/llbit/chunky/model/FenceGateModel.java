@@ -25,6 +25,9 @@ public class FenceGateModel {
 			new AABB(0, .125, .3125, 1, .4375, .5625),
 			new AABB(.375, .625, .375, .9375, .4375, .5625),
 			new AABB(.875, 1, .3125, 1, .4375, .5625),
+
+			new AABB(.125, .875, .375, .5625, .4375, .5625),
+			new AABB(.125, .875, .75, .9375, .4375, .5625),
 	};
 
 	public static boolean intersect(Ray ray) {
