@@ -1081,6 +1081,7 @@ public class RenderController extends Thread {
 				octree.setSunYaw(in.readDouble());
 				fov = in.readDouble();
 				dof = in.readDouble();
+				simDof = dof < MAX_DOF - Ray.EPSILON;
 				focalOffset = in.readDouble();
 				octree.emittersEnabled = in.readBoolean();
 				octree.directLightEnabled = in.readBoolean();
