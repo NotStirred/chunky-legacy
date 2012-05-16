@@ -22,3 +22,11 @@ you can run Chunky from the command line with for example
 java -jar Chunky.jar -Xmx4g -Xms512m
 
 This will start with 512 MiB minimum heap size and 4 GiB maximum.
+
+ADDITIONAL INFORMATION
+======================
+
+More information about Chunky, including a short getting started guide and
+rendering tips are available at the Chunky Wiki:
+
+http://chunky.llbit.se/
