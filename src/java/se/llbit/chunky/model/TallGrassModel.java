@@ -16,7 +16,6 @@
  */
 package se.llbit.chunky.model;
 
-import se.llbit.chunky.world.Block;
 import se.llbit.chunky.world.Texture;
 import se.llbit.math.Quad;
 import se.llbit.math.Ray;
@@ -26,7 +25,7 @@ public class TallGrassModel extends SpriteModel {
 	private static final Texture[] tex = {
 		Texture.deadBush, Texture.tallGrass, Texture.fern };
 
-	public static boolean intersect(Ray ray, Block material) {
+	public static boolean intersect(Ray ray) {
 		double tNear[] = new double[] { Double.POSITIVE_INFINITY,
 				Double.POSITIVE_INFINITY };
 		double uv[] = new double[2];

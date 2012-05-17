@@ -51,6 +51,7 @@ import se.llbit.chunky.model.VineModel;
 import se.llbit.chunky.model.WallSignModel;
 import se.llbit.chunky.model.WoodModel;
 import se.llbit.chunky.model.WorkbenchModel;
+import se.llbit.chunky.model.LeverModel;
 import se.llbit.math.Ray;
 
 /**
@@ -142,19 +143,19 @@ public enum Block {
 	COBWEB			(0x1E, "Cobweb", Texture.cobweb, false) {
 		@Override
 		public boolean intersect(Ray ray) {
-			return SpriteModel.intersect(ray, this);
+			return SpriteModel.intersect(ray, Texture.cobweb);
 		}
 	},
 	TALLGRASS		(0x1F, "Tall Grass", Texture.tallGrass, false) {
 		@Override
 		public boolean intersect(Ray ray) {
-			return TallGrassModel.intersect(ray, this);
+			return TallGrassModel.intersect(ray);
 		}
 	},
 	DEADBUSH		(0x20, "Dead Bush", Texture.deadBush, false) {
 		@Override
 		public boolean intersect(Ray ray) {
-			return SpriteModel.intersect(ray, this);
+			return SpriteModel.intersect(ray, Texture.deadBush);
 		}
 	},
 	PISTON			(0x21, "Piston", Texture.pistonArm, true),
@@ -164,25 +165,25 @@ public enum Block {
 	YELLOWFLOWER	(0x25, "Yellow Flower", Texture.yellowFlower, false) {
 		@Override
 		public boolean intersect(Ray ray) {
-			return SpriteModel.intersect(ray, this);
+			return SpriteModel.intersect(ray, Texture.yellowFlower);
 		}
 	},
 	REDROSE			(0x26, "Red Rose", Texture.redRose, false) {
 		@Override
 		public boolean intersect(Ray ray) {
-			return SpriteModel.intersect(ray, this);
+			return SpriteModel.intersect(ray, Texture.redRose);
 		}
 	},
 	BROWNMUSHROOM	(0x27, "Brown Mushroom", Texture.brownMushroom, false) {
 		@Override
 		public boolean intersect(Ray ray) {
-			return SpriteModel.intersect(ray, this);
+			return SpriteModel.intersect(ray, Texture.brownMushroom);
 		}
 	},
 	REDMUSHROOM		(0x28, "Red Mushroom", Texture.redMushroom, false) {
 		@Override
 		public boolean intersect(Ray ray) {
-			return SpriteModel.intersect(ray, this);
+			return SpriteModel.intersect(ray, Texture.redMushroom);
 		}
 	},
 	GOLDBLOCK		(0x29, "Gold Block", Texture.goldBlock, true),
@@ -245,13 +246,13 @@ public enum Block {
 	TORCH			(0x32, "Torch", Texture.torch, false) {
 		@Override
 		public boolean intersect(Ray ray) {
-			return TorchModel.intersect(ray, this);
+			return TorchModel.intersect(ray, Texture.torch);
 		}
 	},
 	FIRE			(0x33, "Fire", Texture.fire, false) {
 		@Override
 		public boolean intersect(Ray ray) {
-			return SpriteModel.intersect(ray, this);
+			return SpriteModel.intersect(ray, Texture.fire);
 		}
 	},
 	MONSTERSPAWNER	(0x34, "Monster Spawner", Texture.monsterSpawner, false),
@@ -301,7 +302,7 @@ public enum Block {
 	REDSTONEWIRE	(0x37, "Redstone Wire", Texture.redstoneWireCross, false) {
 		@Override
 		public boolean intersect(Ray ray) {
-			return PancakeModel.intersect(ray, this);
+			return PancakeModel.intersect(ray, Texture.redstoneWireCross);
 		}
 	},
 	DIAMONDORE		(0x38, "Diamond Ore", Texture.diamondOre, true),
@@ -385,7 +386,12 @@ public enum Block {
 			return WallSignModel.intersect(ray);
 		}
 	},
-	LEVER			(0x45, "Lever", Texture.lever, false),
+	LEVER			(0x45, "Lever", Texture.lever, false) {
+		@Override
+		public boolean intersect(Ray ray) {
+			return LeverModel.intersect(ray);
+		}
+	},
 	STONEPRESSUREPLATE(0x46, "Stone Pressure Plate", new Texture("stone-pressure-plate"), false) {
 		@Override
 		public boolean intersect(Ray ray) {
@@ -410,25 +416,25 @@ public enum Block {
 	REDSTONETORCHOFF(0x4B, "Redstone Torch (off)", Texture.redstoneTorchOff, false) {
 		@Override
 		public boolean intersect(Ray ray) {
-			return TorchModel.intersect(ray, this);
+			return TorchModel.intersect(ray, Texture.redstoneTorchOff);
 		}
 	},
 	REDSTONETORCHON	(0x4C, "Redstone Torch (on)", Texture.redstoneTorchOn, false) {
 		@Override
 		public boolean intersect(Ray ray) {
-			return TorchModel.intersect(ray, this);
+			return TorchModel.intersect(ray, Texture.redstoneTorchOn);
 		}
 	},
 	STONEBUTTON		(0x4D, "Stone Button", new Texture("stone-button"), false) {
 		@Override
 		public boolean intersect(Ray ray) {
-			return ButtonModel.intersect(ray, STONE);
+			return ButtonModel.intersect(ray);
 		}
 	},
 	SNOW			(0x4E, "Snow", Texture.snowBlock, false) {
 		@Override
 		public boolean intersect(Ray ray) {
-			return SnowModel.intersect(ray, this);
+			return SnowModel.intersect(ray);
 		}
 	},
 	ICE				(0x4F, "Ice", Texture.ice, 1.31f),
@@ -438,7 +444,7 @@ public enum Block {
 	SUGARCANE		(0x53, "Sugar Cane", Texture.sugarCane, false) {
 		@Override
 		public boolean intersect(Ray ray) {
-			return SpriteModel.intersect(ray, this);
+			return SpriteModel.intersect(ray, Texture.sugarCane);
 		}
 	},
 	JUKEBOX			(0x54, "Jukebox", Texture.jukeboxSide, true) {
@@ -570,7 +576,7 @@ public enum Block {
 	LILYPAD			(0x6F, "Lily Pad", Texture.lilyPad, false) {
 		@Override
 		public boolean intersect(Ray ray) {
-			return PancakeModel.intersect(ray, this);
+			return PancakeModel.intersect(ray, Texture.lilyPad);
 		}
 	},
 	NETHERBRICK		(0x70, "Nether Brick", Texture.netherBrick, true),
@@ -812,7 +818,7 @@ public enum Block {
 	}
 	
 	public boolean intersect(Ray ray) {
-		return BlockModel.intersect(ray, this);
+		return BlockModel.intersect(ray, frontTexture);
 	}
 
 	public Texture getTexture() {

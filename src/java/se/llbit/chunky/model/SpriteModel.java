@@ -16,7 +16,7 @@
  */
 package se.llbit.chunky.model;
 
-import se.llbit.chunky.world.Block;
+import se.llbit.chunky.world.Texture;
 import se.llbit.math.DoubleSidedQuad;
 import se.llbit.math.Quad;
 import se.llbit.math.Ray;
@@ -32,7 +32,7 @@ public class SpriteModel {
                 new Vector3d(1, 1, 0), new Vector4d(0, 1, 0, 1)),
     };
         
-    public static boolean intersect(Ray ray, Block material) {
+    public static boolean intersect(Ray ray, Texture material) {
     	double tNear[] = new double[] { Double.POSITIVE_INFINITY, Double.POSITIVE_INFINITY };
 		double uv[] = new double[2];
 		boolean hit = false;

@@ -16,7 +16,7 @@
  */
 package se.llbit.chunky.model;
 
-import se.llbit.chunky.world.Block;
+import se.llbit.chunky.world.Texture;
 import se.llbit.math.Quad;
 import se.llbit.math.Ray;
 import se.llbit.math.Vector3d;
@@ -54,13 +54,13 @@ public class BlockModel {
 				
 	};
 
-	public static boolean intersect(Ray ray, Block material) {
+	public static boolean intersect(Ray ray, Texture texture) {
 		double tNear[] = new double[] { Double.POSITIVE_INFINITY, Double.POSITIVE_INFINITY };
 		double uv[] = new double[2];
 		boolean hit = false;
 		for (Quad side : sides) {
 			if (side.intersect(ray, tNear, uv)) {
-				int rgb = material.getColor(uv[0], uv[1]);
+				int rgb = texture.getColor(uv[0], uv[1]);
 				int alpha = rgb >>> 24;
                 if (alpha != 0) {
                     ray.color[3] = alpha / 255.0;

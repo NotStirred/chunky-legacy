@@ -16,7 +16,7 @@
  */
 package se.llbit.chunky.model;
 
-import se.llbit.chunky.world.Block;
+import se.llbit.chunky.world.Texture;
 import se.llbit.math.Quad;
 import se.llbit.math.Ray;
 import se.llbit.math.Vector3d;
@@ -55,21 +55,20 @@ public class SnowModel {
 		}
 	};
 
-	public static boolean intersect(Ray ray, Block material) {
+	public static boolean intersect(Ray ray) {
 		double tNear[] = new double[] { Double.POSITIVE_INFINITY, Double.POSITIVE_INFINITY };
 		double uv[] = new double[2];
 		boolean hit = false;
 		for (Quad quad : quads[ray.getBlockMetadata() & 7]) {
 			if (quad.intersect(ray, tNear, uv)) {
-				int rgb;
-				rgb = material.getColor(uv[0], uv[1]);
-                ray.color[3] = 1;
-                ray.color[0] = (0xFF & (rgb >>> 16)) / 255.0;
-                ray.color[1] = (0xFF & (rgb >>> 8)) / 255.0;
-                ray.color[2] = (0xFF & rgb) / 255.0;
-                ray.intersectionNormal.set(quad.n);
-                tNear[1] = tNear[0];
-                hit = true;
+				int rgb = Texture.snowBlock.getColor(uv[0], uv[1]);
+				ray.color[3] = 1;
+				ray.color[0] = (0xFF & (rgb >>> 16)) / 255.0;
+				ray.color[1] = (0xFF & (rgb >>> 8)) / 255.0;
+				ray.color[2] = (0xFF & rgb) / 255.0;
+				ray.intersectionNormal.set(quad.n);
+				tNear[1] = tNear[0];
+				hit = true;
 			}
 		}
 		if (hit) {
