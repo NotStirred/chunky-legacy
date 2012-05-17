@@ -278,6 +278,7 @@ public abstract class BlockType {
 			set.add(Block.GLASSPANE);
 			set.add(Block.FENCEGATE);
 			set.add(Block.LEVER);
+			set.add(Block.CAKE);
 		}
 		@Override
 		public boolean contains(Block block) {

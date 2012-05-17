@@ -20,6 +20,7 @@ import se.llbit.chunky.model.BedModel;
 import se.llbit.chunky.model.BlockModel;
 import se.llbit.chunky.model.BookshelfModel;
 import se.llbit.chunky.model.ButtonModel;
+import se.llbit.chunky.model.CakeModel;
 import se.llbit.chunky.model.CropsModel;
 import se.llbit.chunky.model.DoorModel;
 import se.llbit.chunky.model.DoubleSlabModel;
@@ -31,6 +32,7 @@ import se.llbit.chunky.model.GrassModel;
 import se.llbit.chunky.model.JukeboxModel;
 import se.llbit.chunky.model.LadderModel;
 import se.llbit.chunky.model.LeafModel;
+import se.llbit.chunky.model.LeverModel;
 import se.llbit.chunky.model.PancakeModel;
 import se.llbit.chunky.model.PressurePlateModel;
 import se.llbit.chunky.model.PumpkinModel;
@@ -51,7 +53,6 @@ import se.llbit.chunky.model.VineModel;
 import se.llbit.chunky.model.WallSignModel;
 import se.llbit.chunky.model.WoodModel;
 import se.llbit.chunky.model.WorkbenchModel;
-import se.llbit.chunky.model.LeverModel;
 import se.llbit.math.Ray;
 
 /**
@@ -491,7 +492,12 @@ public enum Block {
 			return PumpkinModel.intersect(ray, tex);
 		}
 	},
-	CAKE			(0x5C, "Cake Block", Texture.cakeIcon, false),
+	CAKE			(0x5C, "Cake Block", Texture.cakeIcon, false) {
+		@Override
+		public boolean intersect(Ray ray) {
+			return CakeModel.intersect(ray);
+		}
+	},
 	REDSTONEREPEATEROFF(0x5D, "Redstone Repeater (off)", Texture.redstoneRepeaterOff, false) {
 		@Override
 		public boolean intersect(Ray ray) {
