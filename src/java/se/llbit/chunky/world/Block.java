@@ -262,17 +262,40 @@ public enum Block {
 		}
 	},
 	CHEST			(0x36, "Chest", Texture.chestFront, true) {
-		Texture[] tex = {
-				Texture.chestFront,
-				Texture.chestSide,
-				Texture.chestSide,
-				Texture.chestSide,
-				Texture.chestTop,
-				Texture.chestTop,
+		Texture[][] tex = {
+				// single
+				{
+					Texture.chestFront,
+					Texture.chestSide,
+					Texture.chestSide,
+					Texture.chestSide,
+					Texture.chestTop,
+					Texture.chestTop,
+				},
+				
+				// left
+				{
+					Texture.doubleChestFrontLeft,
+					Texture.doubleChestBackLeft,
+					Texture.chestSide,
+					Texture.chestSide,
+					Texture.chestTop,
+					Texture.chestTop,
+				},
+				
+				// right
+				{
+					Texture.doubleChestFrontRight,
+					Texture.doubleChestBackRight,
+					Texture.chestSide,
+					Texture.chestSide,
+					Texture.chestTop,
+					Texture.chestTop,
+				}
 		};
 		@Override
 		public boolean intersect(Ray ray) {
-			return FurnaceModel.intersect(ray, tex);
+			return FurnaceModel.intersect(ray, tex[(ray.currentMaterial >> 16) % 3]);
 		}
 	},
 	REDSTONEWIRE	(0x37, "Redstone Wire", Texture.redstoneWireCross, false) {
@@ -475,7 +498,20 @@ public enum Block {
 			return RedstoneRepeaterModel.intersect(ray, Texture.redstoneRepeaterOn);
 		}
 	},
-	LOCKEDCHEST		(0x5F, "Locked Chest", Texture.chestFront, true),
+	LOCKEDCHEST		(0x5F, "Locked Chest", Texture.chestFront, true) {
+		Texture[] tex = {
+				Texture.chestFront,
+				Texture.chestSide,
+				Texture.chestSide,
+				Texture.chestSide,
+				Texture.chestTop,
+				Texture.chestTop,
+		};
+		@Override
+		public boolean intersect(Ray ray) {
+			return FurnaceModel.intersect(ray, tex);
+		}
+	},
 	TRAPDOOR		(0x60, "Trapdoor", Texture.trapdoor, false) {
 		@Override
 		public boolean intersect(Ray ray) {

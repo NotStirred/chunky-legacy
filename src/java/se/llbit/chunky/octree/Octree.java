@@ -1061,70 +1061,89 @@ public class Octree {
 			for (int cy = 0; cy < 256; ++cy) {
 				for (int cz = 0; cz < 16; ++cz) {
 					for (int cx = 0; cx < 16; ++cx) {
-						int type = get(cx + cp.x*16, cy, cz + cp.z*16);
+						int x = cx + cp.x*16;
+						int z = cz + cp.z*16;
+						int type = get(x, cy, z);
 						Block block = Block.values[type & 0xFF];
 						Block other;
 						switch (block) {
+						case CHEST:
+							int dir = type >> 8;
+							int tex = 0;
+							if (dir < 4) {
+								if (Block.values[0xFF & get(x - 1, cy, z)] == Block.CHEST)
+									tex = 1 + (dir-1) % 2;
+								else if (Block.values[0xFF & get(x + 1, cy, z)] == Block.CHEST)
+									tex = 1 + dir % 2;
+							} else {
+								if (Block.values[0xFF & get(x, cy, z - 1)] == Block.CHEST)
+									tex = 1 + dir % 2;
+								else if (Block.values[0xFF & get(x, cy, z + 1)] == Block.CHEST)
+									tex = 1 + (dir-1) % 2;
+							}
+							type |= tex << 16;
+							set(type, x, cy, z);
+							break;
 						case IRONBARS:
-							other = Block.values[0xFF & get(cx + cp.x*16, cy, cz + cp.z*16 - 1)];
+							other = Block.values[0xFF & get(x, cy, z - 1)];
 							if (BlockType.ironBarConnector.contains(other))
 								type |= 1 << 8;
-							other = Block.values[0xFF & get(cx + cp.x*16, cy, cz + cp.z*16 + 1)];
+							other = Block.values[0xFF & get(x, cy, z + 1)];
 							if (BlockType.ironBarConnector.contains(other))
 								type |= 2 << 8;
-							other = Block.values[0xFF & get(cx + cp.x*16 + 1, cy, cz + cp.z*16)];
+							other = Block.values[0xFF & get(x + 1, cy, z)];
 							if (BlockType.ironBarConnector.contains(other))
 								type |= 4 << 8;
-							other = Block.values[0xFF & get(cx + cp.x*16 - 1, cy, cz + cp.z*16)];
+							other = Block.values[0xFF & get(x - 1, cy, z)];
 							if (BlockType.ironBarConnector.contains(other))
 								type |= 8 << 8;
-							set(type, cx + cp.x*16, cy, cz + cp.z*16);
+							set(type, x, cy, z);
 							break;
 						case GLASSPANE:
-							other = Block.values[0xFF & get(cx + cp.x*16, cy, cz + cp.z*16 - 1)];
+							other = Block.values[0xFF & get(x, cy, z - 1)];
 							if (BlockType.glassPaneConnector.contains(other))
 								type |= 1 << 8;
-							other = Block.values[0xFF & get(cx + cp.x*16, cy, cz + cp.z*16 + 1)];
+							other = Block.values[0xFF & get(x, cy, z + 1)];
 							if (BlockType.glassPaneConnector.contains(other))
 								type |= 2 << 8;
-							other = Block.values[0xFF & get(cx + cp.x*16 + 1, cy, cz + cp.z*16)];
+							other = Block.values[0xFF & get(x + 1, cy, z)];
 							if (BlockType.glassPaneConnector.contains(other))
 								type |= 4 << 8;
-							other = Block.values[0xFF & get(cx + cp.x*16 - 1, cy, cz + cp.z*16)];
+							other = Block.values[0xFF & get(x - 1, cy, z)];
 							if (BlockType.glassPaneConnector.contains(other))
 								type |= 8 << 8;
-							set(type, cx + cp.x*16, cy, cz + cp.z*16);
+							set(type, x, cy, z);
 							break;
 						case FENCE:
-							other = Block.values[0xFF & get(cx + cp.x*16, cy, cz + cp.z*16 - 1)];
+							other = Block.values[0xFF & get(x, cy, z - 1)];
 							if (BlockType.fenceConnector.contains(other))
 								type |= 1 << 8;
-							other = Block.values[0xFF & get(cx + cp.x*16, cy, cz + cp.z*16 + 1)];
+							other = Block.values[0xFF & get(x, cy, z + 1)];
 							if (BlockType.fenceConnector.contains(other))
 								type |= 2 << 8;
-							other = Block.values[0xFF & get(cx + cp.x*16 + 1, cy, cz + cp.z*16)];
+							other = Block.values[0xFF & get(x + 1, cy, z)];
 							if (BlockType.fenceConnector.contains(other))
 								type |= 4 << 8;
-							other = Block.values[0xFF & get(cx + cp.x*16 - 1, cy, cz + cp.z*16)];
+							other = Block.values[0xFF & get(x - 1, cy, z)];
 							if (BlockType.fenceConnector.contains(other))
 								type |= 8 << 8;
-							set(type, cx + cp.x*16, cy, cz + cp.z*16);
+							set(type, x, cy, z);
 							fence++;
 							break;
 						case NETHERBRICKFENCE:
-							other = Block.values[0xFF & get(cx + cp.x*16, cy, cz + cp.z*16 - 1)];
+							other = Block.values[0xFF & get(x, cy, z - 1)];
 							if (BlockType.netherBrickFenceConnector.contains(other))
 								type |= 1 << 8;
-							other = Block.values[0xFF & get(cx + cp.x*16, cy, cz + cp.z*16 + 1)];
+							other = Block.values[0xFF & get(x, cy, z + 1)];
 							if (BlockType.netherBrickFenceConnector.contains(other))
 								type |= 2 << 8;
-							other = Block.values[0xFF & get(cx + cp.x*16 + 1, cy, cz + cp.z*16)];
+							other = Block.values[0xFF & get(x + 1, cy, z)];
 							if (BlockType.netherBrickFenceConnector.contains(other))
 								type |= 4 << 8;
-							other = Block.values[0xFF & get(cx + cp.x*16 - 1, cy, cz + cp.z*16)];
+							other = Block.values[0xFF & get(x - 1, cy, z)];
 							if (BlockType.netherBrickFenceConnector.contains(other))
 								type |= 8 << 8;
-							set(type, cx + cp.x*16, cy, cz + cp.z*16);
+							set(type, x, cy, z);
 							fence++;
 							break;
 						}
