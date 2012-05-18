@@ -34,6 +34,7 @@ import se.llbit.chunky.model.LadderModel;
 import se.llbit.chunky.model.LeafModel;
 import se.llbit.chunky.model.LeverModel;
 import se.llbit.chunky.model.PancakeModel;
+import se.llbit.chunky.model.PistonExtensionModel;
 import se.llbit.chunky.model.PistonModel;
 import se.llbit.chunky.model.PressurePlateModel;
 import se.llbit.chunky.model.PumpkinModel;
@@ -172,7 +173,12 @@ public enum Block {
 			return PistonModel.intersect(ray, 0);
 		}
 	},
-	PISTONEXTENSION	(0x22, "Piston Extension", Texture.pistonArm, false),
+	PISTONEXTENSION	(0x22, "Piston Extension", Texture.pistonArm, false) {
+		@Override
+		public boolean intersect(Ray ray) {
+			return PistonExtensionModel.intersect(ray);
+		}
+	},
 	WOOL			(0x23, "Wool", Texture.lightGrayWool, true),
 	MOVEDBYPISTON	(0x24, "Block moved by Piston", Texture.unknown, false),
 	YELLOWFLOWER	(0x25, "Yellow Flower", Texture.yellowFlower, false) {
