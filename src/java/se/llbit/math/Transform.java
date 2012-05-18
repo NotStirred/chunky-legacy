@@ -29,6 +29,42 @@ public abstract class Transform {
 	    }
 	};
 	
+	public static final Transform rotateX = new Transform() {
+		@Override
+		public void transform(Vector3d o) {
+	        double tmp = o.y;
+	        o.y = -o.z;
+	        o.z = tmp;
+	    }
+	};
+	
+	public static final Transform rotateNegX = new Transform() {
+		@Override
+		public void transform(Vector3d o) {
+	        double tmp = o.y;
+	        o.y = o.z;
+	        o.z = -tmp;
+	    }
+	};
+	
+	public static final Transform rotateZ = new Transform() {
+		@Override
+		public void transform(Vector3d o) {
+	        double tmp = o.x;
+	        o.x = -o.y;
+	        o.y = tmp;
+	    }
+	};
+	
+	public static final Transform rotateNegZ = new Transform() {
+		@Override
+		public void transform(Vector3d o) {
+	        double tmp = o.x;
+	        o.x = o.y;
+	        o.y = -tmp;
+	    }
+	};
+	
 	public static final Transform flipY = new Transform() {
 		@Override
 		public void transform(Vector3d o) {

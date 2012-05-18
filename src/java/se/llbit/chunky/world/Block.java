@@ -34,6 +34,7 @@ import se.llbit.chunky.model.LadderModel;
 import se.llbit.chunky.model.LeafModel;
 import se.llbit.chunky.model.LeverModel;
 import se.llbit.chunky.model.PancakeModel;
+import se.llbit.chunky.model.PistonModel;
 import se.llbit.chunky.model.PressurePlateModel;
 import se.llbit.chunky.model.PumpkinModel;
 import se.llbit.chunky.model.RailModel;
@@ -104,7 +105,7 @@ public enum Block {
 	LAPISLAZULIORE	(0x15, "Lapis Lazuli Ore", Texture.lapislazuliOre, true),
 	LAPISLAZULIBLOCK(0x16, "Lapis Lazuli Block", Texture.lapislazuliBlock, true),
 	DISPENSER		(0x17, "Dispenser", Texture.dispenserFront, true) {
-		Texture[] tex = {
+		final Texture[] tex = {
 				Texture.dispenserFront,
 				Texture.furnaceSide,
 				Texture.furnaceSide,
@@ -140,7 +141,13 @@ public enum Block {
 					ray.getBlockMetadata() % 6);
 		}
 	},
-	STICKYPISTON	(0x1D, "Sticky Piston", Texture.stickyPistonArm, true),
+	STICKYPISTON	(0x1D, "Sticky Piston", Texture.stickyPistonArm, true) {
+		
+		@Override
+		public boolean intersect(Ray ray) {
+			return PistonModel.intersect(ray, 1);
+		}
+	},
 	COBWEB			(0x1E, "Cobweb", Texture.cobweb, false) {
 		@Override
 		public boolean intersect(Ray ray) {
@@ -159,7 +166,12 @@ public enum Block {
 			return SpriteModel.intersect(ray, Texture.deadBush);
 		}
 	},
-	PISTON			(0x21, "Piston", Texture.pistonArm, true),
+	PISTON			(0x21, "Piston", Texture.pistonArm, true) {
+		@Override
+		public boolean intersect(Ray ray) {
+			return PistonModel.intersect(ray, 0);
+		}
+	},
 	PISTONEXTENSION	(0x22, "Piston Extension", Texture.pistonArm, false),
 	WOOL			(0x23, "Wool", Texture.lightGrayWool, true),
 	MOVEDBYPISTON	(0x24, "Block moved by Piston", Texture.unknown, false),
@@ -264,7 +276,7 @@ public enum Block {
 		}
 	},
 	CHEST			(0x36, "Chest", Texture.chestFront, true) {
-		Texture[][] tex = {
+		final Texture[][] tex = {
 				// single
 				{
 					Texture.chestFront,
@@ -322,7 +334,7 @@ public enum Block {
 	},
 	SOIL			(0x3C, "Soil", Texture.farmlandWet, true),
 	FURNACEUNLIT	(0x3D, "Furnace", Texture.furnaceUnlitFront, true) {
-		Texture[] tex = {
+		final Texture[] tex = {
 				Texture.furnaceUnlitFront,
 				Texture.furnaceSide,
 				Texture.furnaceSide,
@@ -336,7 +348,7 @@ public enum Block {
 		}
 	},
 	FURNACELIT		(0x3E, "Burning Furnace", Texture.furnaceLitFront, true) {
-		Texture[] tex = {
+		final Texture[] tex = {
 				Texture.furnaceLitFront,
 				Texture.furnaceSide,
 				Texture.furnaceSide,
@@ -461,7 +473,7 @@ public enum Block {
 		}
 	},
 	PUMPKIN			(0x56, "Pumpkin", Texture.pumpkinSide, true) {
-		Texture[] tex = {
+		final Texture[] tex = {
 				Texture.pumpkinFront,
 				Texture.pumpkinSide,
 				Texture.pumpkinSide,
@@ -479,7 +491,7 @@ public enum Block {
 	GLOWSTONE		(0x59, "Glowstone", Texture.glowstone, true),
 	PORTAL			(0x5A, "Portal", Texture.portal, true),
 	JACKOLANTERN	(0x5B, "Jack-O-Lantern", Texture.jackolanternFront, true) {
-		Texture[] tex = {
+		final Texture[] tex = {
 				Texture.jackolanternFront,
 				Texture.pumpkinSide,
 				Texture.pumpkinSide,
@@ -511,7 +523,7 @@ public enum Block {
 		}
 	},
 	LOCKEDCHEST		(0x5F, "Locked Chest", Texture.chestFront, true) {
-		Texture[] tex = {
+		final Texture[] tex = {
 				Texture.chestFront,
 				Texture.chestSide,
 				Texture.chestSide,
