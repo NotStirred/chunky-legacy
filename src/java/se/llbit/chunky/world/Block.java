@@ -55,6 +55,7 @@ import se.llbit.chunky.model.TorchModel;
 import se.llbit.chunky.model.TrapdoorModel;
 import se.llbit.chunky.model.VineModel;
 import se.llbit.chunky.model.WallSignModel;
+import se.llbit.chunky.model.WaterModel;
 import se.llbit.chunky.model.WoodModel;
 import se.llbit.chunky.model.WorkbenchModel;
 import se.llbit.math.Ray;
@@ -82,8 +83,18 @@ public enum Block {
 		}
 	},
 	BEDROCK			(0x07, "Bedrock", Texture.bedrock, true),
-	WATER			(0x08, "Water", Texture.water, 1.333f),
-	STATIONARYWATER	(0x09, "Stationary Water", Texture.water, 1.333f),
+	WATER			(0x08, "Water", Texture.water, 1.333f) {
+		@Override
+		public boolean intersect(Ray ray) {
+			return WaterModel.intersect(ray);
+		}
+	},
+	STATIONARYWATER	(0x09, "Stationary Water", Texture.water, 1.333f) {
+		@Override
+		public boolean intersect(Ray ray) {
+			return WaterModel.intersect(ray);
+		}
+	},
 	LAVA			(0x0A, "Lava", Texture.lava, true),
 	STATIONARYLAVA	(0x0B, "Stationary Lava", Texture.lava, true),
 	SAND			(0x0C, "Sand", Texture.sand, true),

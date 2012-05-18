@@ -229,14 +229,20 @@ public class Octree {
 			}
 
 			Block currentBlock = Block.values[node.type & 0xFF];
-			if (BlockType.specialIntersect.contains(currentBlock)) {
+			Block prevBlock = ray.getCurrentBlock();
+			if ((currentBlock == Block.WATER &&
+					prevBlock != Block.WATER) ||
+					BlockType.localIntersect.contains(currentBlock)) {
 
 				ray.prevMaterial = ray.currentMaterial;
 				ray.currentMaterial = node.type;
-
+				
 				if (currentBlock.intersect(ray)) {
 					return true;
 				} else {
+					// exit ray from this local block
+					ray.currentMaterial = 0;// current material is air
+					
 					tNear = Double.POSITIVE_INFINITY;
 					if (d.x != 0) {
 						t0 = (x - ray.intersection.x) / d.x;
@@ -284,21 +290,6 @@ public class Octree {
 				ray.prevMaterial = ray.currentMaterial;
 				ray.currentMaterial = node.type;
 				getIntersectionColor(ray);
-				
-				// Water normal displacement
-				if (ray.getCurrentBlock() == Block.WATER
-						&& ray.intersectionNormal.y > Ray.EPSILON) {
-					
-					double bx = ray.intersection.x + 2 * ray.intersection.z;
-					//double bz = 3 * ray.intersection.z;
-					double scale = .02;
-					double h = scale * Math.sin(bx);
-					double dydx = scale * Math.cos(bx);
-					double dydz = 0;
-					double yv = 1 - h;
-					ray.intersectionNormal.set(dydx, yv, dydz);
-					ray.intersectionNormal.normalize();
-				}
 				return true;
 			}
 
@@ -380,11 +371,6 @@ public class Octree {
 			ray.color[1] = 1;
 			ray.color[2] = 1;
 			ray.color[3] = 0;
-			return;
-		} else if (ray.getCurrentBlock() == Block.WATER) {
-			int rgb = Block.WATER.getAvgRGB();
-			Color.getRGBAComponents(rgb, ray.color);
-			ray.color[3] = 0.35;
 			return;
 		}
 
@@ -998,6 +984,16 @@ public class Octree {
 						int type = block.id;
 						// store metadata
 						switch (block) {
+						case WATER:
+							if (cy < 255) {
+								// is there water above?
+								index = Chunk.chunkIndex(cx, cy+1, cz);
+								if (BlockType.water.contains(Block.values[0xFF & blocks[index]])) {
+									type = type | (1 << 16);
+								}
+							}
+							break;
+							
 						case GRASS:
 							if (cy < 255) {
 								// is it snow covered?
@@ -1008,6 +1004,7 @@ public class Octree {
 								}
 							}
 							// fallthrough!
+							
 						case TALLGRASS:
 						case LEAVES:
 							// save biome ID

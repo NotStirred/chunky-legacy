@@ -114,8 +114,8 @@ public class RenderController extends Thread {
 	
 	public static final double MIN_DOF = .5;
 	public static final double MAX_DOF = 500;
-	public static final double MIN_FOV = .5;
-	public static final double MAX_FOV = 70;
+	public static final double MIN_FOV = 1;
+	public static final double MAX_FOV = 110;
 	public static final double MIN_FOCAL_OFFSET = 1;
 	public static final double MAX_FOCAL_OFFSET = 1000;
 	
@@ -570,7 +570,7 @@ public class RenderController extends Thread {
 		Vector3d d = vectorPool[workerId].get();
 		Vector3d ro = vectorPool[workerId].get();
 		double aspect = bufferWidth / (double) bufferHeight;
-		double fovTan = Math.tan((fov / 360) * (2 * Math.PI));
+		double fovTan = 2 * (Math.tan((fov / 360) * Math.PI));
 		
 		Ray ray = rayPool[workerId].get();
 
@@ -937,7 +937,7 @@ public class RenderController extends Thread {
 	}
 	
 	public synchronized void rotateView(double yaw, double pitch) {
-		double fovRad = (fov / 360) * (2 * Math.PI);
+		double fovRad = (fov / 360) * Math.PI;
 		this.yaw += yaw * fovRad;
 		this.pitch += pitch * fovRad;
 		

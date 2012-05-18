@@ -215,7 +215,7 @@ public abstract class BlockType {
 		}
 	};
 	
-	public static final BlockType specialIntersect = new BlockType() {
+	public static final BlockType localIntersect = new BlockType() {
 		Set<Block> set = new HashSet<Block>();
 		{
 			set.add(Block.REDROSE);
