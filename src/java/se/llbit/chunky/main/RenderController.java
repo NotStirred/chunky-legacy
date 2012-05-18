@@ -267,14 +267,14 @@ public class RenderController extends Thread {
 				
 				if (prevNumSamples % FRAME_SAVE_INTERVAL == 0) {
 					try {
-						File pngFile = new File(viewName  + ".png");
-						if (pngFile.exists()) {
-							// try to create backup - it's not a biggie if we can't
-							File bakFile = new File(viewName  + ".bak.png");
-							if (bakFile.exists())
-								bakFile.delete();
-							pngFile.renameTo(new File(viewName + ".bak.png"));
-						}
+//						File pngFile = new File(viewName  + ".png");
+//						if (pngFile.exists()) {
+//							// try to create backup - it's not a biggie if we can't
+//							File bakFile = new File(viewName  + ".bak.png");
+//							if (bakFile.exists())
+//								bakFile.delete();
+//							pngFile.renameTo(new File(viewName + ".bak.png"));
+//						}
 						File textFile = new File(viewName + ".txt");
 						if (textFile.exists()) {
 							// try to create backup - it's not a biggie if we can't
@@ -283,7 +283,7 @@ public class RenderController extends Thread {
 								bakFile.delete();
 							textFile.renameTo(new File(viewName + ".bak.txt"));
 						}
-						saveFrame(viewName + ".png");
+						saveFrame(viewName + "-" + prevNumSamples + ".png");
 						PrintStream out = new PrintStream(new FileOutputStream(viewName + ".txt"));
 						out.print(statusText);
 						out.close();
@@ -1014,7 +1014,7 @@ public class RenderController extends Thread {
 		out.writeDouble(octree.getSunPitch());
 		out.writeDouble(octree.getSunYaw());
 		out.writeDouble(fov);
-		out.writeDouble(dof);
+		out.writeDouble(simDof ? dof : MAX_DOF);
 		out.writeDouble(focalOffset);
 		out.writeBoolean(octree.emittersEnabled);
 		out.writeBoolean(octree.directLightEnabled);
