@@ -40,6 +40,7 @@ import se.llbit.chunky.model.PressurePlateModel;
 import se.llbit.chunky.model.PumpkinModel;
 import se.llbit.chunky.model.RailModel;
 import se.llbit.chunky.model.RedstoneRepeaterModel;
+import se.llbit.chunky.model.SandstoneModel;
 import se.llbit.chunky.model.SaplingModel;
 import se.llbit.chunky.model.SignPostModel;
 import se.llbit.chunky.model.SlabModel;
@@ -119,7 +120,12 @@ public enum Block {
 			return FurnaceModel.intersect(ray, tex);
 		}
 	},
-	SANDSTONE		(0x18, "Sandstone", Texture.sandstoneSide, true),
+	SANDSTONE		(0x18, "Sandstone", Texture.sandstoneSide, true) {
+		@Override
+		public boolean intersect(Ray ray) {
+			return SandstoneModel.intersect(ray);
+		}
+	},
 	NOTEBLOCK		(0x19, "Note Block", new Texture("note-block"), Texture.jukeboxSide, true),
 	BED				(0x1A, "Bed", new Texture("bed"), false) {
 		@Override
