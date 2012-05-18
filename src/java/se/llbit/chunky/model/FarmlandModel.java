@@ -21,7 +21,7 @@ import se.llbit.math.AABB;
 import se.llbit.math.Ray;
 
 public class FarmlandModel {
-	protected static AABB block = new AABB(0, 1, 0, .9375, 0, 1);
+	protected static AABB block = new AABB(0, 1, 0, 1, 0, 1);
 
 	private static final Texture[] tex = {
 		Texture.farmlandDry,
