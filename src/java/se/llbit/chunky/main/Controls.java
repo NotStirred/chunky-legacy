@@ -17,10 +17,14 @@
 package se.llbit.chunky.main;
 
 import java.awt.Color;
+import java.awt.Desktop;
 import java.awt.Dimension;
 import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
 import java.io.File;
+import java.io.IOException;
+import java.net.URI;
+import java.net.URISyntaxException;
 import java.text.NumberFormat;
 import java.util.Hashtable;
 
@@ -42,6 +46,7 @@ import javax.swing.JSlider;
 import javax.swing.JTabbedPane;
 import javax.swing.JTextField;
 import javax.swing.LayoutStyle;
+import javax.swing.LayoutStyle.ComponentPlacement;
 import javax.swing.event.ChangeEvent;
 import javax.swing.event.ChangeListener;
 import javax.swing.filechooser.FileFilter;
@@ -102,6 +107,7 @@ public class Controls extends JPanel {
 		tabbedPane.addTab("Highlight", buildHighlightPanel());
 		tabbedPane.addTab("Options", buildOptionsPanel());
 		tabbedPane.addTab("Render", buildRenderPanel());
+		tabbedPane.addTab("About", buildAboutPanel());
 		
 		JButton loaderingBtn = new JButton();
 		loaderingBtn.setText(Messages.getString("Controls.SelectWorld_lbl")); //$NON-NLS-1$
@@ -112,10 +118,6 @@ public class Controls extends JPanel {
 			}
 		});
 		
-		JLabel aboutLabel = new JLabel();
-		aboutLabel.setText(Messages.getString("Controls.AboutText")); //$NON-NLS-1$
-		aboutLabel.setEnabled(false);
-		
 		GroupLayout layout = new GroupLayout(this);
 		setLayout(layout);
 		layout.setHorizontalGroup(
@@ -125,8 +127,7 @@ public class Controls extends JPanel {
 					.addGroup(layout.createParallelGroup(GroupLayout.Alignment.LEADING)
 						.addComponent(minimap, GroupLayout.DEFAULT_SIZE, WIDTH_BIG, Short.MAX_VALUE)
 						.addComponent(loaderingBtn, GroupLayout.DEFAULT_SIZE, WIDTH_BIG, Short.MAX_VALUE)
-						.addComponent(tabbedPane, GroupLayout.DEFAULT_SIZE, WIDTH_BIG, Short.MAX_VALUE)
-						.addComponent(aboutLabel, GroupLayout.DEFAULT_SIZE, WIDTH_BIG, Short.MAX_VALUE))
+						.addComponent(tabbedPane, GroupLayout.DEFAULT_SIZE, WIDTH_BIG, Short.MAX_VALUE))
 					.addContainerGap())
 			);
 			layout.setVerticalGroup(
@@ -138,7 +139,6 @@ public class Controls extends JPanel {
 					.addPreferredGap(LayoutStyle.ComponentPlacement.RELATED)
 					.addComponent(tabbedPane, GroupLayout.PREFERRED_SIZE, GroupLayout.PREFERRED_SIZE, Short.MAX_VALUE)
 					.addPreferredGap(LayoutStyle.ComponentPlacement.RELATED)
-					.addComponent(aboutLabel, GroupLayout.PREFERRED_SIZE, GroupLayout.PREFERRED_SIZE, GroupLayout.PREFERRED_SIZE)
 					.addContainerGap(10, 10))
 			);
 	}
@@ -298,7 +298,7 @@ public class Controls extends JPanel {
 		JComponent renderPanel = new JPanel();
 		
 		JButton loadTexturePackBtn = new JButton();
-		loadTexturePackBtn.setText("RenderChunks");
+		loadTexturePackBtn.setText("Open 3D View");
 		loadTexturePackBtn.addActionListener(new ActionListener() {
 			@Override
 			public void actionPerformed(ActionEvent e) {
@@ -325,6 +325,72 @@ public class Controls extends JPanel {
 		);
 		
 		return renderPanel;
+	}
+	
+	private JComponent buildAboutPanel() {
+		
+		JComponent aboutPanel = new JPanel();
+
+		JLabel aboutLbl = new JLabel();
+		aboutLbl.setText(Messages.getString("Controls.AboutText")); //$NON-NLS-1$
+		
+		JButton visitWikiBtn = new JButton("Visit the Wiki");
+		visitWikiBtn.addActionListener(new ActionListener() {
+			@Override
+			public void actionPerformed(ActionEvent e) {
+				if (Desktop.isDesktopSupported()) {
+					try {
+						Desktop.getDesktop().browse(new URI("http://chunky.llbit.se"));
+					} catch (IOException e1) {
+						e1.printStackTrace();
+					} catch (URISyntaxException e1) {
+						e1.printStackTrace();
+					}
+				}
+			}
+		});
+		
+		JButton visitDevBlogBtn = new JButton("Visit Dev Blog");
+		visitDevBlogBtn.addActionListener(new ActionListener() {
+			@Override
+			public void actionPerformed(ActionEvent e) {
+				if (Desktop.isDesktopSupported()) {
+					try {
+						Desktop.getDesktop().browse(new URI("http://llbit.se"));
+					} catch (IOException e1) {
+						e1.printStackTrace();
+					} catch (URISyntaxException e1) {
+						e1.printStackTrace();
+					}
+				}
+			}
+		});
+		
+		GroupLayout layout = new GroupLayout(aboutPanel);
+		aboutPanel.setLayout(layout);
+		layout.setHorizontalGroup(
+				layout.createParallelGroup(GroupLayout.Alignment.LEADING)
+				.addGroup(layout.createSequentialGroup()
+					.addContainerGap()
+					.addGroup(layout.createParallelGroup(GroupLayout.Alignment.LEADING)
+						.addComponent(aboutLbl, GroupLayout.DEFAULT_SIZE, WIDTH_BIG, Short.MAX_VALUE)
+						.addComponent(visitWikiBtn, GroupLayout.DEFAULT_SIZE, WIDTH_BIG, Short.MAX_VALUE)
+						.addComponent(visitDevBlogBtn, GroupLayout.DEFAULT_SIZE, WIDTH_BIG, Short.MAX_VALUE))
+					.addContainerGap())
+			);
+		layout.setVerticalGroup(
+			layout.createParallelGroup(GroupLayout.Alignment.LEADING)
+			.addGroup(layout.createSequentialGroup()
+				.addContainerGap()
+				.addComponent(aboutLbl, GroupLayout.PREFERRED_SIZE, GroupLayout.PREFERRED_SIZE, GroupLayout.PREFERRED_SIZE)
+				.addPreferredGap(ComponentPlacement.UNRELATED)
+				.addComponent(visitWikiBtn, GroupLayout.PREFERRED_SIZE, GroupLayout.PREFERRED_SIZE, GroupLayout.PREFERRED_SIZE)
+				.addPreferredGap(ComponentPlacement.UNRELATED)
+				.addComponent(visitDevBlogBtn, GroupLayout.PREFERRED_SIZE, GroupLayout.PREFERRED_SIZE, GroupLayout.PREFERRED_SIZE)
+				.addContainerGap(10, 10))
+		);
+		
+		return aboutPanel;
 	}
 
 	/**
