@@ -24,6 +24,7 @@ import se.llbit.chunky.model.CakeModel;
 import se.llbit.chunky.model.CropsModel;
 import se.llbit.chunky.model.DoorModel;
 import se.llbit.chunky.model.DoubleSlabModel;
+import se.llbit.chunky.model.FarmlandModel;
 import se.llbit.chunky.model.FenceGateModel;
 import se.llbit.chunky.model.FenceModel;
 import se.llbit.chunky.model.FurnaceModel;
@@ -344,7 +345,12 @@ public enum Block {
 			return CropsModel.intersect(ray);
 		}
 	},
-	SOIL			(0x3C, "Soil", Texture.farmlandWet, true),
+	SOIL			(0x3C, "Soil", Texture.farmlandWet, true) {
+		@Override
+		public boolean intersect(Ray ray) {
+			return FarmlandModel.intersect(ray);
+		}
+	},
 	FURNACEUNLIT	(0x3D, "Furnace", Texture.furnaceUnlitFront, true) {
 		final Texture[] tex = {
 				Texture.furnaceUnlitFront,
