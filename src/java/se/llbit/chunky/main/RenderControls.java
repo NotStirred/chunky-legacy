@@ -115,7 +115,7 @@ public class RenderControls extends JDialog {
 		updateFovSlider();
 		updateFocalOffsetSlider();
 		
-		bakeCheckBox = new JCheckBox("BAKE");
+		bakeCheckBox = new JCheckBox("RENDER");
 		bakeCheckBox.setForeground(Color.red);
 		enableEmitters = new JCheckBox("emitters");
 		enableEmitters.setSelected(renderController.getEmittersEnabled());
