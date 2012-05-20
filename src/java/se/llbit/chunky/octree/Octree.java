@@ -469,7 +469,7 @@ public class Octree {
 							ray.hit = true;
 						}
 
-						if (directLightEnabled) {
+						if (sunEnabled) {
 							double eps1 = random.nextDouble();
 							double eps2 = random.nextDouble();
 							double cos_a = 1-eps1 + eps1*sun_angle_cos;
@@ -664,10 +664,7 @@ public class Octree {
 			
 		} else {
 			// sky color
-			if (directLightEnabled)
-				getSkyPanoramaColor(ray);
-			else
-				getSkyColor4(ray);
+			getSkyPanoramaColor(ray);
 		}
 		/*ray.color[0] = ray.color[1] = ray.color[2] = 1.5;
 		ray.hit = true;*/
@@ -952,7 +949,7 @@ public class Octree {
 	private byte[] biomes = new byte[Chunk.X_MAX * Chunk.Z_MAX];
 	private byte[] data = new byte[(Chunk.X_MAX * Chunk.Y_MAX * Chunk.Z_MAX) / 2];
 	public boolean emittersEnabled = true;
-	public boolean directLightEnabled = true;
+	public boolean sunEnabled = true;
 	
 	//private Collection<Tuple3i> emitters = new LinkedList<Tuple3i>();
 	public void loadChunks(World world, Collection<ChunkPosition> chunksToLoad) {

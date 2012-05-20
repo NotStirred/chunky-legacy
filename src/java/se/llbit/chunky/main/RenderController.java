@@ -319,7 +319,7 @@ public class RenderController extends Thread {
 	}
 	
 	private void saveFrame(String fileName) throws IOException {
-		System.out.println("Saving frame");
+		System.out.println("Saving frame " + fileName);
 		addWatermark();
 		ImageIO.write(buffer, "png", new File(fileName));
 		System.out.println("Frame saved");
@@ -1017,7 +1017,7 @@ public class RenderController extends Thread {
 		out.writeDouble(simDof ? dof : MAX_DOF);
 		out.writeDouble(focalOffset);
 		out.writeBoolean(octree.emittersEnabled);
-		out.writeBoolean(octree.directLightEnabled);
+		out.writeBoolean(octree.sunEnabled);
 		out.writeUTF(skymapFileName);
 		
 		Collection<ChunkPosition> loadedChunks = octree.loadedChunks();
@@ -1084,7 +1084,7 @@ public class RenderController extends Thread {
 				simDof = dof < MAX_DOF - Ray.EPSILON;
 				focalOffset = in.readDouble();
 				octree.emittersEnabled = in.readBoolean();
-				octree.directLightEnabled = in.readBoolean();
+				octree.sunEnabled = in.readBoolean();
 				octree.sky = ImageIO.read(new File(in.readUTF()));
 				
 				Collection<ChunkPosition> chunksToLoad = new LinkedList<ChunkPosition>();
@@ -1240,8 +1240,8 @@ public class RenderController extends Thread {
 	}
 
 	public synchronized void setDirectLight(boolean value) {
-		if (value != octree.directLightEnabled) {
-			octree.directLightEnabled = value;
+		if (value != octree.sunEnabled) {
+			octree.sunEnabled = value;
 			refresh();
 		}
 	}
@@ -1268,7 +1268,7 @@ public class RenderController extends Thread {
 	}
 
 	public boolean getDirectLight() {
-		return octree.directLightEnabled;
+		return octree.sunEnabled;
 	}
 
 	public synchronized String getStatusText() throws InterruptedException {

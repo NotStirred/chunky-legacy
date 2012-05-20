@@ -117,9 +117,9 @@ public class RenderControls extends JDialog {
 		
 		bakeCheckBox = new JCheckBox("RENDER");
 		bakeCheckBox.setForeground(Color.red);
-		enableEmitters = new JCheckBox("emitters");
+		enableEmitters = new JCheckBox("enable emitters");
 		enableEmitters.setSelected(renderController.getEmittersEnabled());
-		directLight = new JCheckBox("direct light");
+		directLight = new JCheckBox("enable sun");
 		directLight.setSelected(renderController.getDirectLight());
 		stillWater = new JCheckBox("still water");
 		
