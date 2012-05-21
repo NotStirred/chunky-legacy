@@ -18,6 +18,16 @@ import java.io.DataInputStream;
 import java.io.DataOutputStream;
 import java.io.IOException;
 
+aspect ASTConstructor {
+	public NamedTag.NamedTag(String name, SpecificTag tag) {
+		this(new StringTag(name), tag);
+	}
+	
+	public void CompoundTag.addItem(String name, SpecificTag tag) {
+		addItem(new NamedTag(new StringTag(name), tag));
+	}
+}
+
 aspect NBTParsing {
 
 	public static AnyTag NamedTag.read(DataInputStream in) {
@@ -38,27 +48,27 @@ aspect NBTParsing {
 
 	public static SpecificTag SpecificTag.read(byte type, DataInputStream in) {
 		switch (type) {
-			case 1:
+			case Tag.TAG_BYTE:
 				return ByteTag.read(in);
-			case 2:
+			case Tag.TAG_SHORT:
 				return ShortTag.read(in);
-			case 3:
+			case Tag.TAG_INT:
 				return IntTag.read(in);
-			case 4:
+			case Tag.TAG_LONG:
 				return LongTag.read(in);
-			case 5:
+			case Tag.TAG_FLOAT:
 				return FloatTag.read(in);
-			case 6:
+			case Tag.TAG_DOUBLE:
 				return DoubleTag.read(in);
-			case 7:
+			case Tag.TAG_BYTEARRAY:
 				return ByteArrayTag.read(in);
-			case 8:
+			case Tag.TAG_STRING:
 				return StringTag.read(in);
-			case 9:
+			case Tag.TAG_LIST:
 				return ListTag.read(in);
-			case 10:
+			case Tag.TAG_COMPOUND:
 				return CompoundTag.read(in);
-			case 11:
+			case Tag.TAG_INTARRAY:
 				return IntArrayTag.read(in);
 			default:
 				return new ErrorTag("Unknown tag type: "+type);
@@ -160,7 +170,7 @@ aspect NBTParsing {
 	public static SpecificTag ListTag.read(DataInputStream in) {
 		try {
 			byte itemType = in.readByte();
-			if (itemType == 0)
+			if (itemType == Tag.TAG_END)
 				return new ErrorTag("Cannot create list of TAG_End");
 			int nitems = in.readInt();
 			ListTag tagThis = new ListTag(itemType, new List<SpecificTag>());

@@ -116,6 +116,22 @@ public class Quad {
         return new Quad(this, Transform.rotateY);
     }
     
+    public Quad getXRotated() {
+        return new Quad(this, Transform.rotateX);
+    }
+    
+    public Quad getNegXRotated() {
+        return new Quad(this, Transform.rotateNegX);
+    }
+    
+    public Quad getZRotated() {
+        return new Quad(this, Transform.rotateZ);
+    }
+    
+    public Quad getNegZRotated() {
+        return new Quad(this, Transform.rotateNegZ);
+    }
+    
     public Quad getXRotated(double angle) {
     	Matrix3d transform = new Matrix3d();
     	transform.rotX(angle);

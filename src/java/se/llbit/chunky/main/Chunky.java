@@ -165,10 +165,10 @@ public class Chunky extends Canvas {
             
             BufferedImage[] texture = getTextures(spritemap);
             
-            // skip 00
+            Texture.grassTop.setTexture(texture[0x00]);
             Texture.stone.setTexture(texture[0x01]);
             Texture.dirt.setTexture(texture[0x02]);
-            Texture.oldGrassSide.setTexture(texture[0x03]);
+            Texture.grassSideSaturated.setTexture(texture[0x03]);
             Texture.woodPlankOak.setTexture(texture[0x04]);
             Texture.slabSide.setTexture(texture[0x05]);
             Texture.slabTop.setTexture(texture[0x06]);
@@ -207,7 +207,7 @@ public class Chunky extends Canvas {
             Texture.obsidian.setTexture(texture[0x25]);
             Texture.grassSide.setTexture(texture[0x26]);
             Texture.tallGrass.setTexture(texture[0x27]);
-            Texture.grassTop.setTexture(texture[0x28]);
+            // skip 28
             Texture.doubleChestFrontLeft.setTexture(texture[0x29]);
             Texture.doubleChestFrontRight.setTexture(texture[0x2A]);
             Texture.workbenchTop.setTexture(texture[0x2B]);

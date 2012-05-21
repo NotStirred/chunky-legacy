@@ -215,7 +215,7 @@ public abstract class BlockType {
 		}
 	};
 	
-	public static final BlockType specialIntersect = new BlockType() {
+	public static final BlockType localIntersect = new BlockType() {
 		Set<Block> set = new HashSet<Block>();
 		{
 			set.add(Block.REDROSE);
@@ -279,6 +279,11 @@ public abstract class BlockType {
 			set.add(Block.FENCEGATE);
 			set.add(Block.LEVER);
 			set.add(Block.CAKE);
+			set.add(Block.PISTON);
+			set.add(Block.STICKYPISTON);
+			set.add(Block.PISTONEXTENSION);
+			set.add(Block.SANDSTONE);
+			set.add(Block.SOIL);
 		}
 		@Override
 		public boolean contains(Block block) {

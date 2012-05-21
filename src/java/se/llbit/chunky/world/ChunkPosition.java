@@ -68,4 +68,15 @@ public final class ChunkPosition {
 	public String getMcaName() {
         return String.format("r.%d.%d.mca", x, z);
     }
+
+	/**
+	 * @return The long representation of the chunk position
+	 */
+	public long getLong() {
+		return (((long) x) << 32) | (0xFFFFFFFFL & z);
+	}
+
+	public static ChunkPosition get(long longValue) {
+		return get((int) (longValue >>> 32), (int) longValue);
+	}
 }

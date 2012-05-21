@@ -17,7 +17,6 @@
 package se.llbit.chunky.model;
 
 import se.llbit.chunky.world.Texture;
-import se.llbit.math.Quad;
 import se.llbit.math.Ray;
 
 public class LeafModel extends BlockModel {
@@ -29,29 +28,23 @@ public class LeafModel extends BlockModel {
 	public static boolean intersect(Ray ray) {
 		double tNear[] = new double[] { Double.POSITIVE_INFINITY, Double.POSITIVE_INFINITY };
 		double uv[] = new double[2];
-		boolean hit = false;
-		for (Quad side : sides) {
-			if (side.intersect(ray, tNear, uv)) {
-				int rgb = tex[ray.getBlockMetadata() & 3].getColor(uv[0], uv[1]);
-				int alpha = rgb >>> 24; 
-                if (alpha != 0) {
-                	int biomeColor = ray.getBiomeColor();
-                    ray.color[3] = alpha / 255.0;
-                    ray.color[0] = ((0xFF & (rgb >>> 16)) / 255.0)
-                    		* ((0xFF & (biomeColor >>> 16)) / 255.0);
-                    ray.color[1] = ((0xFF & (rgb >>> 8)) / 255.0)
-                    		* ((0xFF & (biomeColor >>> 8)) / 255.0);
-                    ray.color[2] = ((0xFF & rgb) / 255.0)
-                    		* ((0xFF & biomeColor) / 255.0);
-                    ray.intersectionNormal.set(side.n);
-                    tNear[1] = tNear[0];
-                    hit = true;
-                }
-			}
+		if (block.intersect(ray, tNear, uv)) {
+			int rgb = tex[ray.getBlockMetadata() & 3].getColor(uv[0], uv[1]);
+			int alpha = rgb >>> 24; 
+            if (alpha != 0) {
+            	int biomeColor = ray.getBiomeColor();
+                ray.color[3] = alpha / 255.0;
+                ray.color[0] = ((0xFF & (rgb >>> 16)) / 255.0)
+                		* ((0xFF & (biomeColor >>> 16)) / 255.0);
+                ray.color[1] = ((0xFF & (rgb >>> 8)) / 255.0)
+                		* ((0xFF & (biomeColor >>> 8)) / 255.0);
+                ray.color[2] = ((0xFF & rgb) / 255.0)
+                		* ((0xFF & biomeColor) / 255.0);
+                tNear[1] = tNear[0];
+                ray.intersection.scaleAdd(tNear[1], ray.d, ray.intersection);
+                return true;
+            }
 		}
-		if (hit) {
-			ray.intersection.scaleAdd(tNear[1], ray.d, ray.intersection);
-		}
-		return hit;
+		return false;
 	}
 }

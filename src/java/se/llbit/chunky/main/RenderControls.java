@@ -115,11 +115,11 @@ public class RenderControls extends JDialog {
 		updateFovSlider();
 		updateFocalOffsetSlider();
 		
-		bakeCheckBox = new JCheckBox("BAKE");
+		bakeCheckBox = new JCheckBox("RENDER");
 		bakeCheckBox.setForeground(Color.red);
-		enableEmitters = new JCheckBox("emitters");
+		enableEmitters = new JCheckBox("enable emitters");
 		enableEmitters.setSelected(renderController.getEmittersEnabled());
-		directLight = new JCheckBox("direct light");
+		directLight = new JCheckBox("enable sun");
 		directLight.setSelected(renderController.getDirectLight());
 		stillWater = new JCheckBox("still water");
 		
@@ -340,9 +340,9 @@ public class RenderControls extends JDialog {
 		public void stateChanged(ChangeEvent e) {
 			JSlider source = (JSlider) e.getSource();
 			if (source.getValue() == source.getMaximum()) {
-				renderController.setSimDof(false);
+				renderController.setInfDof(true);
 			} else {
-				renderController.setSimDof(true);
+				renderController.setInfDof(false);
 				double value = (double) (source.getValue() - source.getMinimum())
 						/ (source.getMaximum() - source.getMinimum());
 				double scale = RenderController.MAX_DOF - RenderController.MIN_DOF;
@@ -413,7 +413,7 @@ public class RenderControls extends JDialog {
 				double value = Double.parseDouble(source.getText());
 				value = Math.max(value, RenderController.MIN_DOF);
 				value = Math.min(value, RenderController.MAX_DOF);
-				renderController.setSimDof(value < (RenderController.MAX_DOF - Ray.OFFSET));
+				renderController.setInfDof(value >= (RenderController.MAX_DOF - Ray.OFFSET));
 				renderController.setDof(value);
 				updateDofSlider();
 			} catch (NumberFormatException ex) {
@@ -476,7 +476,7 @@ public class RenderControls extends JDialog {
 	}
 	
 	protected void updateDofField() {
-		if (!renderController.getSimDof())
+		if (renderController.getInfDof())
 			dofField.setText("inf");
 		else
 			dofField.setText(String.format("%.2f", renderController.getDof()));
@@ -499,7 +499,7 @@ public class RenderControls extends JDialog {
 	}
 	
 	protected void updateDofSlider() {
-		if (!renderController.getSimDof()) {
+		if (renderController.getInfDof()) {
 			dofSlider.setValue(dofSlider.getMaximum());
 		} else {
 			double value = (renderController.getDof() - RenderController.MIN_DOF)
