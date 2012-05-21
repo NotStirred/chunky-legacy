@@ -23,7 +23,13 @@ NamedTag : AnyTag ::= Name:SpecificTag Tag:SpecificTag;
 
 abstract SpecificTag : AnyTag;
 ErrorTag : SpecificTag ::= <Error:String>;
+
+/**
+ * Denotes the end of a compound tag.
+ * This is an implicit tag.
+ */
 EndTag : SpecificTag;
+
 ByteTag : SpecificTag ::= <Data:int>;
 ShortTag : SpecificTag ::= <Data:short>;
 IntTag : SpecificTag ::= <Data:int>;

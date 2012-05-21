@@ -189,9 +189,10 @@ aspect NBTParsing {
 		CompoundTag tagThis = new CompoundTag(new List<AnyTag>());
 		while (true) {
 			AnyTag last = NamedTag.read(in);
-			tagThis.addItem(last);
 			if (last.isEnd())
 				break;
+				
+			tagThis.addItem(last);
 		}
 		return tagThis;
 	}
@@ -267,6 +268,7 @@ aspect NBTWriter {
 	public void CompoundTag.write(DataOutputStream out) throws IOException {
 		for (AnyTag item: getItemList())
 			item.write(out);
+		out.writeByte(Tag.TAG_END);
 	}
 }
 

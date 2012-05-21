@@ -51,7 +51,6 @@ import se.llbit.nbt.AnyTag;
 import se.llbit.nbt.ByteTag;
 import se.llbit.nbt.CompoundTag;
 import se.llbit.nbt.DoubleTag;
-import se.llbit.nbt.EndTag;
 import se.llbit.nbt.IntTag;
 import se.llbit.nbt.ListTag;
 import se.llbit.nbt.LongTag;
@@ -1040,7 +1039,6 @@ public class RenderController extends Thread {
 		
 		canvas.addItem("width", new IntTag(bufferWidth));
 		canvas.addItem("height", new IntTag(bufferHeight));
-		canvas.addItem(new EndTag());
 		
 		camera.addItem("x", new DoubleTag(cameraPos.x));
 		camera.addItem("y", new DoubleTag(cameraPos.y));
@@ -1051,11 +1049,9 @@ public class RenderController extends Thread {
 		camera.addItem("dof", new DoubleTag(dof));
 		camera.addItem("infDof", new ByteTag(infDof ? 1 : 0));
 		camera.addItem("focalOffset", new DoubleTag(focalOffset));
-		camera.addItem(new EndTag());
 		
 		sun.addItem("pitch", new DoubleTag(octree.getSunPitch()));
 		sun.addItem("yaw", new DoubleTag(octree.getSunYaw()));
-		sun.addItem(new EndTag());
 		
 		world.addItem("emittersEnabled",
 				new ByteTag(octree.emittersEnabled ? 1 : 0));
@@ -1063,7 +1059,6 @@ public class RenderController extends Thread {
 				new ByteTag(octree.sunEnabled ? 1 : 0));
 		world.addItem("skymapFileName",
 				new StringTag(skymapFileName));
-		world.addItem(new EndTag());
 
 		ListTag chunkList = new ListTag();
 		chunkList.setType(Tag.TAG_LONG);
@@ -1077,7 +1072,6 @@ public class RenderController extends Thread {
 		chunkView.addItem("sun", sun);
 		chunkView.addItem("world", world);
 		chunkView.addItem("chunkList", chunkList);
-		chunkView.addItem(new EndTag());
 		
 		NamedTag rootTag = new NamedTag("chunkView", chunkView);
 		rootTag.write(out);
