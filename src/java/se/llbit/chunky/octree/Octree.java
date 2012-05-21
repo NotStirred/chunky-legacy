@@ -246,41 +246,35 @@ public class Octree {
 					// exit ray from this local block
 					ray.currentMaterial = 0;// current material is air
 					
-					if (d.x != 0) {
-						t0 = (x - ray.intersection.x) / d.x;
-						t1 = ((x+1) - ray.intersection.x) / d.x;
-						if (t0 > Ray.EPSILON) {
-							tNear = t0;
-							ray.intersectionNormal.set(1, 0, 0);
-						}
-						if (t1 < tNear && t1 > Ray.EPSILON) {
-							tNear = t1;
-							ray.intersectionNormal.set(-1, 0, 0);
-						}
+					t0 = (x - ray.intersection.x) / d.x;
+					t1 = ((x+1) - ray.intersection.x) / d.x;
+					if (t0 > Ray.EPSILON) {
+						tNear = t0;
+						ray.intersectionNormal.set(1, 0, 0);
 					}
-					if (d.y != 0) {
-						t0 = (y - ray.intersection.y) / d.y;
-						t1 = ((y+1) - ray.intersection.y) / d.y;
-						if (t0 < tNear && t0 > Ray.EPSILON) {
-							tNear = t0;
-							ray.intersectionNormal.set(0, 1, 0);
-						}
-						if (t1 < tNear && t1 > Ray.EPSILON) {
-							tNear = t1;
-							ray.intersectionNormal.set(0, -1, 0);
-						}
+					if (t1 < tNear && t1 > Ray.EPSILON) {
+						tNear = t1;
+						ray.intersectionNormal.set(-1, 0, 0);
 					}
-					if (d.z != 0) {
-						t0 = (z - ray.intersection.z) / d.z;
-						t1 = ((z+1) - ray.intersection.z) / d.z;
-						if (t0 < tNear && t0 > Ray.EPSILON) {
-							tNear = t0;
-							ray.intersectionNormal.set(0, 0, 1);
-						}
-						if (t1 < tNear && t1 > Ray.EPSILON) {
-							tNear = t1;
-							ray.intersectionNormal.set(0, 0, -1);
-						}
+					t0 = (y - ray.intersection.y) / d.y;
+					t1 = ((y+1) - ray.intersection.y) / d.y;
+					if (t0 < tNear && t0 > Ray.EPSILON) {
+						tNear = t0;
+						ray.intersectionNormal.set(0, 1, 0);
+					}
+					if (t1 < tNear && t1 > Ray.EPSILON) {
+						tNear = t1;
+						ray.intersectionNormal.set(0, -1, 0);
+					}
+					t0 = (z - ray.intersection.z) / d.z;
+					t1 = ((z+1) - ray.intersection.z) / d.z;
+					if (t0 < tNear && t0 > Ray.EPSILON) {
+						tNear = t0;
+						ray.intersectionNormal.set(0, 0, 1);
+					}
+					if (t1 < tNear && t1 > Ray.EPSILON) {
+						tNear = t1;
+						ray.intersectionNormal.set(0, 0, -1);
 					}
 
 					ray.intersection.scaleAdd(tNear, d, ray.intersection);
@@ -300,41 +294,35 @@ public class Octree {
 			ny = y >>> level;
 			nz = z >>> level;
 
-			if (d.x != 0) {
-				t0 = ((nx<<level) - ray.intersection.x) / d.x;
-				t1 = (((nx+1)<<level) - ray.intersection.x) / d.x;
-				if (t0 > Ray.EPSILON) {
-					tNear = t0;
-					ray.intersectionNormal.set(1, 0, 0);
-				}
-				if (t1 < tNear && t1 > Ray.EPSILON) {
-					tNear = t1;
-					ray.intersectionNormal.set(-1, 0, 0);
-				}
+			t0 = ((nx<<level) - ray.intersection.x) / d.x;
+			t1 = (((nx+1)<<level) - ray.intersection.x) / d.x;
+			if (t0 > Ray.EPSILON) {
+				tNear = t0;
+				ray.intersectionNormal.set(1, 0, 0);
 			}
-			if (d.y != 0) {
-				t0 = ((ny<<level) - ray.intersection.y) / d.y;
-				t1 = (((ny+1)<<level) - ray.intersection.y) / d.y;
-				if (t0 < tNear && t0 > Ray.EPSILON) {
-					tNear = t0;
-					ray.intersectionNormal.set(0, 1, 0);
-				}
-				if (t1 < tNear && t1 > Ray.EPSILON) {
-					tNear = t1;
-					ray.intersectionNormal.set(0, -1, 0);
-				}
+			if (t1 < tNear && t1 > Ray.EPSILON) {
+				tNear = t1;
+				ray.intersectionNormal.set(-1, 0, 0);
 			}
-			if (d.z != 0) {
-				t0 = ((nz<<level) - ray.intersection.z) / d.z;
-				t1 = (((nz+1)<<level) - ray.intersection.z) / d.z;
-				if (t0 < tNear && t0 > Ray.EPSILON) {
-					tNear = t0;
-					ray.intersectionNormal.set(0, 0, 1);
-				}
-				if (t1 < tNear && t1 > Ray.EPSILON) {
-					tNear = t1;
-					ray.intersectionNormal.set(0, 0, -1);
-				}
+			t0 = ((ny<<level) - ray.intersection.y) / d.y;
+			t1 = (((ny+1)<<level) - ray.intersection.y) / d.y;
+			if (t0 < tNear && t0 > Ray.EPSILON) {
+				tNear = t0;
+				ray.intersectionNormal.set(0, 1, 0);
+			}
+			if (t1 < tNear && t1 > Ray.EPSILON) {
+				tNear = t1;
+				ray.intersectionNormal.set(0, -1, 0);
+			}
+			t0 = ((nz<<level) - ray.intersection.z) / d.z;
+			t1 = (((nz+1)<<level) - ray.intersection.z) / d.z;
+			if (t0 < tNear && t0 > Ray.EPSILON) {
+				tNear = t0;
+				ray.intersectionNormal.set(0, 0, 1);
+			}
+			if (t1 < tNear && t1 > Ray.EPSILON) {
+				tNear = t1;
+				ray.intersectionNormal.set(0, 0, -1);
 			}
 
 			ray.intersection.scaleAdd(tNear, d, ray.intersection);
@@ -818,23 +806,23 @@ public class Octree {
 		rgb = sky.getRGB(fx % w, fy);
 		weight = (1 - (y-fy)) * (1 - (x-fx));
 		ray.color[0] = weight * (0xFF & (rgb >> 16)) / 255.0;
-        ray.color[1] = weight * (0xFF & (rgb >> 8)) / 255.0;
-        ray.color[2] = weight * (0xFF & rgb) / 255.0;
-        rgb = sky.getRGB(cx % w, fy);
-        weight = (1 - (y-fy)) * (1 - (cx-x));
+		ray.color[1] = weight * (0xFF & (rgb >> 8)) / 255.0;
+		ray.color[2] = weight * (0xFF & rgb) / 255.0;
+		rgb = sky.getRGB(cx % w, fy);
+		weight = (1 - (y-fy)) * (1 - (cx-x));
 		ray.color[0] += weight * (0xFF & (rgb >> 16)) / 255.0;
-        ray.color[1] += weight * (0xFF & (rgb >> 8)) / 255.0;
-        ray.color[2] += weight * (0xFF & rgb) / 255.0;
-        rgb = sky.getRGB(fx % w, cy);
-        weight = (1 - (cy-y)) * (1 - (x-fx));
+		ray.color[1] += weight * (0xFF & (rgb >> 8)) / 255.0;
+		ray.color[2] += weight * (0xFF & rgb) / 255.0;
+		rgb = sky.getRGB(fx % w, cy);
+		weight = (1 - (cy-y)) * (1 - (x-fx));
 		ray.color[0] += weight * (0xFF & (rgb >> 16)) / 255.0;
-        ray.color[1] += weight * (0xFF & (rgb >> 8)) / 255.0;
-        ray.color[2] += weight * (0xFF & rgb) / 255.0;
-        rgb = sky.getRGB(cx % w, cy);
-        weight = (1 - (cy-y)) * (1 - (cx-x));
+		ray.color[1] += weight * (0xFF & (rgb >> 8)) / 255.0;
+		ray.color[2] += weight * (0xFF & rgb) / 255.0;
+		rgb = sky.getRGB(cx % w, cy);
+		weight = (1 - (cy-y)) * (1 - (cx-x));
 		ray.color[0] += weight * (0xFF & (rgb >> 16)) / 255.0;
-        ray.color[1] += weight * (0xFF & (rgb >> 8)) / 255.0;
-        ray.color[2] += weight * (0xFF & rgb) / 255.0;
+		ray.color[1] += weight * (0xFF & (rgb >> 8)) / 255.0;
+		ray.color[2] += weight * (0xFF & rgb) / 255.0;
 		ray.hit = true;
 	}
 
