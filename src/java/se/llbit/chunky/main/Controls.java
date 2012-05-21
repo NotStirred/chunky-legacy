@@ -302,7 +302,7 @@ public class Controls extends JPanel {
 		loadTexturePackBtn.addActionListener(new ActionListener() {
 			@Override
 			public void actionPerformed(ActionEvent e) {
-				new Chunk3DView(chunky, chunky.getSelectedChunks());
+				chunky.open3DView();
 			}
 		});
 		
