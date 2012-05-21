@@ -53,14 +53,14 @@ public class CropsModel {
                     ray.color[1] = (0xFF & (rgb >>> 8)) / 255.0;
                     ray.color[2] = (0xFF & rgb) / 255.0;
                     tNear[1] = tNear[0];
-                    ray.intersectionNormal.set(quad.n);
-                    ray.intersectionNormal.scale(Math.signum(-ray.d.dot(quad.n)));
+                    ray.n.set(quad.n);
+                    ray.n.scale(Math.signum(-ray.d.dot(quad.n)));
                     hit = true;
                 }
 			}
 		}
 		if (hit) {
-			ray.intersection.scaleAdd(tNear[1], ray.d, ray.intersection);
+			ray.x.scaleAdd(tNear[1], ray.d, ray.x);
 		}
 		return hit;
 	}

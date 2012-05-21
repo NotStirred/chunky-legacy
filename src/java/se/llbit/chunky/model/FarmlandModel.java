@@ -40,7 +40,7 @@ public class FarmlandModel {
 		double uv[] = new double[2];
 		if (block.intersect(ray, tNear, uv)) {
 			int rgb;
-			if (ray.intersectionNormal.y == 1)
+			if (ray.n.y == 1)
 				rgb = tex[ray.getBlockMetadata() % 9].getColor(uv[0], uv[1]);
 			else
 				rgb = Texture.dirt.getColor(uv[0], uv[1]);
@@ -51,7 +51,7 @@ public class FarmlandModel {
 				ray.color[1] = (0xFF & (rgb >>> 8)) / 255.0;
 				ray.color[2] = (0xFF & rgb) / 255.0;
 				tNear[1] = tNear[0];
-				ray.intersection.scaleAdd(tNear[1], ray.d, ray.intersection);
+				ray.x.scaleAdd(tNear[1], ray.d, ray.x);
 				return true;
 			}
 		}

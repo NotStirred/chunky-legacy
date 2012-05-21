@@ -41,20 +41,20 @@ public class WaterModel {
 			ray.color[1] = (0xFF & (rgb >>> 8)) / 255.0;
 			ray.color[2] = (0xFF & rgb) / 255.0;
 			tNear[1] = tNear[0];
-			ray.intersection.scaleAdd(tNear[1], ray.d, ray.intersection);
+			ray.x.scaleAdd(tNear[1], ray.d, ray.x);
 			
 			// Water normal displacement
-			if (ray.intersectionNormal.y > Ray.EPSILON) {
+			if (ray.n.y > Ray.EPSILON) {
 				
-				double bx = ray.intersection.x + 2 * ray.intersection.z;
+				double bx = ray.x.x + 2 * ray.x.z;
 				//double bz = 3 * ray.intersection.z;
 				double scale = .02;
 				double h = scale * Math.sin(bx);
 				double dydx = scale * Math.cos(bx);
 				double dydz = 0;
 				double yv = 1 - h;
-				ray.intersectionNormal.set(dydx, yv, dydz);
-				ray.intersectionNormal.normalize();
+				ray.n.set(dydx, yv, dydz);
+				ray.n.normalize();
 			}
 			
 			return true;

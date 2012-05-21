@@ -67,14 +67,14 @@ public class SignPostModel {
                     ray.color[0] = (0xFF & (rgb >>> 16)) / 255.0;
                     ray.color[1] = (0xFF & (rgb >>> 8)) / 255.0;
                     ray.color[2] = (0xFF & rgb) / 255.0;
-                    ray.intersectionNormal.set(side.n);
+                    ray.n.set(side.n);
                     tNear[1] = tNear[0];
                     hit = true;
 				}
 			}
 		}
 		if (hit) {
-			ray.intersection.scaleAdd(tNear[1], ray.d, ray.intersection);
+			ray.x.scaleAdd(tNear[1], ray.d, ray.x);
 		}
 		return hit;
 	}

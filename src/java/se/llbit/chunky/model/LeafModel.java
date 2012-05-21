@@ -41,7 +41,7 @@ public class LeafModel extends BlockModel {
                 ray.color[2] = ((0xFF & rgb) / 255.0)
                 		* ((0xFF & biomeColor) / 255.0);
                 tNear[1] = tNear[0];
-                ray.intersection.scaleAdd(tNear[1], ray.d, ray.intersection);
+                ray.x.scaleAdd(tNear[1], ray.d, ray.x);
                 return true;
             }
 		}

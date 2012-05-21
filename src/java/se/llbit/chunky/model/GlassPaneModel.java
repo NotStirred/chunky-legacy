@@ -104,7 +104,7 @@ public class GlassPaneModel {
 		                    ray.color[0] = (0xFF & (rgb >>> 16)) / 255.0;
 		                    ray.color[1] = (0xFF & (rgb >>> 8)) / 255.0;
 		                    ray.color[2] = (0xFF & rgb) / 255.0;
-		                    ray.intersectionNormal.set(quad.n);
+		                    ray.n.set(quad.n);
 		                    tNear[1] = tNear[0];
 		                    hit = true;
 		                }
@@ -117,7 +117,7 @@ public class GlassPaneModel {
 	                    ray.color[0] = (0xFF & (rgb >>> 16)) / 255.0;
 	                    ray.color[1] = (0xFF & (rgb >>> 8)) / 255.0;
 	                    ray.color[2] = (0xFF & rgb) / 255.0;
-	                    ray.intersectionNormal.set(rotCap[i].n);
+	                    ray.n.set(rotCap[i].n);
 	                    tNear[1] = tNear[0];
 	                    hit = true;
 					}
@@ -125,7 +125,7 @@ public class GlassPaneModel {
 			}
 		}
 		if (hit) {
-			ray.intersection.scaleAdd(tNear[1], ray.d, ray.intersection);
+			ray.x.scaleAdd(tNear[1], ray.d, ray.x);
 		}
 		return hit;
 	}

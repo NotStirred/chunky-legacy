@@ -56,8 +56,8 @@ public class LadderModel {
 				ray.color[0] = ((0xFF & (rgb >>> 16)) / 255.0);
 				ray.color[1] = ((0xFF & (rgb >>> 8)) / 255.0);
 				ray.color[2] = ((0xFF & rgb) / 255.0);
-				ray.intersectionNormal.set(quad.n);
-				ray.intersection.scaleAdd(tNear[0], ray.d, ray.intersection);
+				ray.n.set(quad.n);
+				ray.x.scaleAdd(tNear[0], ray.d, ray.x);
 				return true;
 			}
 		}

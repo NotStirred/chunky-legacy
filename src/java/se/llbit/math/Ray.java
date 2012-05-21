@@ -25,9 +25,8 @@ public class Ray {
 	public static final double OFFSET = 0.0001;
 
     public Vector3d d = new Vector3d();
-	
-	public Vector3d intersection = new Vector3d();
-	public Vector3d intersectionNormal = new Vector3d();
+	public Vector3d x = new Vector3d();
+	public Vector3d n = new Vector3d();
 	
 	public double[] color = new double[4];
 	public double[] emittance = new double[4];
@@ -35,7 +34,7 @@ public class Ray {
 	public int prevMaterial;
 	public int currentMaterial;
 	
-	public int rayDepth;
+	public int depth;
 
 	public boolean hit;
 	
@@ -48,7 +47,7 @@ public class Ray {
 	public void setDefault() {
 	    prevMaterial = 0;
         currentMaterial = -1;
-        rayDepth = 0;
+        depth = 0;
         hit = false;
         color[0] = 0;
         color[1] = 0;
@@ -63,11 +62,11 @@ public class Ray {
 	public void set(Ray other) {
 	    prevMaterial = other.prevMaterial;
 	    currentMaterial = other.currentMaterial;
-        rayDepth = other.rayDepth+1;
+        depth = other.depth+1;
         hit = false;
-        intersection.set(other.intersection);
+        x.set(other.x);
         d.set(other.d);
-        intersectionNormal.set(other.intersectionNormal);
+        n.set(other.n);
         color[0] = 0;
         color[1] = 0;
         color[2] = 0;
@@ -140,7 +139,7 @@ public class Ray {
 
     public final void set(Vector3d o, Vector3d d) {
         setDefault();
-        this.intersection.set(o);
+        this.x.set(o);
         this.d.set(d);
     }
 

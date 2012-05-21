@@ -34,12 +34,12 @@ public class AABB {
 	}
 	
 	public boolean intersect(Ray ray, double[] tNear, double[] uv) {
-        int x = (int) Math.floor(ray.intersection.x + ray.d.x * Ray.OFFSET);
-        int y = (int) Math.floor(ray.intersection.y + ray.d.y * Ray.OFFSET);
-        int z = (int) Math.floor(ray.intersection.z + ray.d.z * Ray.OFFSET);
-        double ix = ray.intersection.x - x;
-        double iy = ray.intersection.y - y;
-        double iz = ray.intersection.z - z;
+        int x = (int) Math.floor(ray.x.x + ray.d.x * Ray.OFFSET);
+        int y = (int) Math.floor(ray.x.y + ray.d.y * Ray.OFFSET);
+        int z = (int) Math.floor(ray.x.z + ray.d.z * Ray.OFFSET);
+        double ix = ray.x.x - x;
+        double iy = ray.x.y - y;
+        double iz = ray.x.z - z;
         double t0, t1;
         double u, v;
         boolean hit = false;
@@ -58,7 +58,7 @@ public class AABB {
 	        		tNear[0] = t0;
 	        		uv[0] = u;
 	        		uv[1] = v;
-	        		ray.intersectionNormal.set(-1, 0, 0);
+	        		ray.n.set(-1, 0, 0);
         		}
         	}
         	if (t1 > -Ray.EPSILON && t1 < tNear[0]) {
@@ -70,7 +70,7 @@ public class AABB {
 	        		tNear[0] = t1;
 	        		uv[0] = u;
 	        		uv[1] = v;
-	        		ray.intersectionNormal.set(1, 0, 0);
+	        		ray.n.set(1, 0, 0);
         		}
         	}
         }
@@ -86,7 +86,7 @@ public class AABB {
 	        		tNear[0] = t0;
 	        		uv[0] = u;
 	        		uv[1] = v;
-	        		ray.intersectionNormal.set(0, -1, 0);
+	        		ray.n.set(0, -1, 0);
         		}
         	}
         	if (t1 > -Ray.EPSILON && t1 < tNear[0]) {
@@ -98,7 +98,7 @@ public class AABB {
 	        		tNear[0] = t1;
 	        		uv[0] = u;
 	        		uv[1] = v;
-	        		ray.intersectionNormal.set(0, 1, 0);
+	        		ray.n.set(0, 1, 0);
         		}
         	}
         }
@@ -114,7 +114,7 @@ public class AABB {
 	        		tNear[0] = t0;
 	        		uv[0] = u;
 	        		uv[1] = v;
-	        		ray.intersectionNormal.set(0, 0, -1);
+	        		ray.n.set(0, 0, -1);
         		}
         	}
         	if (t1 > -Ray.EPSILON && t1 < tNear[0]) {
@@ -126,7 +126,7 @@ public class AABB {
 	        		tNear[0] = t1;
 	        		uv[0] = u;
 	        		uv[1] = v;
-	        		ray.intersectionNormal.set(0, 0, 1);
+	        		ray.n.set(0, 0, 1);
         		}
         	}
         }

@@ -28,12 +28,12 @@ public class DoubleSidedQuad extends Quad {
 
 	@Override
 	public boolean intersect(Ray ray, double[] tNear, double[] uv) {
-		int x = (int) Math.floor(ray.intersection.x + ray.d.x * Ray.OFFSET);
-        int y = (int) Math.floor(ray.intersection.y + ray.d.y * Ray.OFFSET);
-        int z = (int) Math.floor(ray.intersection.z + ray.d.z * Ray.OFFSET);
-        double ix = ray.intersection.x - x;
-        double iy = ray.intersection.y - y;
-        double iz = ray.intersection.z - z;
+		int x = (int) Math.floor(ray.x.x + ray.d.x * Ray.OFFSET);
+        int y = (int) Math.floor(ray.x.y + ray.d.y * Ray.OFFSET);
+        int z = (int) Math.floor(ray.x.z + ray.d.z * Ray.OFFSET);
+        double ix = ray.x.x - x;
+        double iy = ray.x.y - y;
+        double iz = ray.x.z - z;
         double denom = ray.d.dot(n);
         double u, v;
         if (Math.abs(denom) > Ray.EPSILON) {

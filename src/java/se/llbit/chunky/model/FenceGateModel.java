@@ -78,7 +78,7 @@ public class FenceGateModel {
 			}
 		}
 		if (hit) {
-			ray.intersection.scaleAdd(tNear[1], ray.d, ray.intersection);
+			ray.x.scaleAdd(tNear[1], ray.d, ray.x);
 		}
 		return hit;
 	}

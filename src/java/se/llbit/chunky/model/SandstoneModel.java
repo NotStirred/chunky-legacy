@@ -66,15 +66,15 @@ public class SandstoneModel {
 		int kind = ray.getBlockMetadata() % 3;
 		if (block.intersect(ray, tNear, uv)) {
 			int textureId;
-			if (ray.intersectionNormal.z == 1) {
+			if (ray.n.z == 1) {
 				textureId = 0;
-			} else if (ray.intersectionNormal.z == -1) {
+			} else if (ray.n.z == -1) {
 				textureId = 1;
-			} else if (ray.intersectionNormal.x == 1) {
+			} else if (ray.n.x == 1) {
 				textureId = 2;
-			} else if (ray.intersectionNormal.x == -1) {
+			} else if (ray.n.x == -1) {
 				textureId = 3;
-			} else if (ray.intersectionNormal.y == 1) {
+			} else if (ray.n.y == 1) {
 				textureId = 4;
 			} else {// if (ray.intersectionNormal.y == -1) {
 				textureId = 5;
@@ -87,7 +87,7 @@ public class SandstoneModel {
 				ray.color[1] = (0xFF & (rgb >>> 8)) / 255.0;
 				ray.color[2] = (0xFF & rgb) / 255.0;
 				tNear[1] = tNear[0];
-				ray.intersection.scaleAdd(tNear[1], ray.d, ray.intersection);
+				ray.x.scaleAdd(tNear[1], ray.d, ray.x);
 				return true;
 			}
 		}
