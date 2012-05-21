@@ -24,12 +24,16 @@ import java.io.DataInputStream;
 import java.io.DataOutputStream;
 import java.io.File;
 import java.io.FileInputStream;
+import java.io.FileNotFoundException;
 import java.io.FileOutputStream;
 import java.io.IOException;
 import java.io.PrintStream;
 import java.util.Collection;
+import java.util.HashSet;
 import java.util.LinkedList;
+import java.util.Map;
 import java.util.Random;
+import java.util.Set;
 
 import javax.imageio.ImageIO;
 import javax.swing.JFileChooser;
@@ -44,6 +48,16 @@ import se.llbit.math.Matrix3d;
 import se.llbit.math.Ray;
 import se.llbit.math.Vector3d;
 import se.llbit.math.Ray.RayPool;
+import se.llbit.nbt.AnyTag;
+import se.llbit.nbt.ByteTag;
+import se.llbit.nbt.CompoundTag;
+import se.llbit.nbt.DoubleTag;
+import se.llbit.nbt.IntTag;
+import se.llbit.nbt.ListTag;
+import se.llbit.nbt.LongTag;
+import se.llbit.nbt.NamedTag;
+import se.llbit.nbt.StringTag;
+import se.llbit.nbt.Tag;
 import se.llbit.resources.ImageLoader;
 import se.llbit.util.VectorPool;
 
@@ -110,7 +124,7 @@ public class RenderController extends Thread {
 	private double dof = 8;
 	private double fov = 70;
 	private double focalOffset = 2;
-	private boolean simDof = false;
+	private boolean infDof = true;
 	
 	public static final double MIN_DOF = .5;
 	public static final double MAX_DOF = 500;
@@ -593,7 +607,13 @@ public class RenderController extends Thread {
 						else
 							ox = 1 - Math.sqrt(2 - ox);
 						
-						if (simDof) {
+						if (infDof) {
+							d.set(fovTan * (-.5 + (y + yoffset[jobId] + oy) / bufferHeight),
+									-1, aspect * fovTan * (.5 - (x + xoffset[jobId] + ox) / bufferWidth));
+							d.normalize();
+							bufferedTransform.transform(d);
+							ray.set(bufferedCameraPos, d);
+						} else {
 							// image plane coordinates flipped to account for the flipped image
 							doLens(workerId, d, ro, aspect,
 									fovTan * (.5 - (y + yoffset[jobId] + oy) / bufferHeight),
@@ -602,12 +622,6 @@ public class RenderController extends Thread {
 							bufferedTransform.transform(ro);
 							ro.add(bufferedCameraPos);
 							ray.set(ro, d);
-						} else {
-							d.set(fovTan * (-.5 + (y + yoffset[jobId] + oy) / bufferHeight),
-									-1, aspect * fovTan * (.5 - (x + xoffset[jobId] + ox) / bufferWidth));
-							d.normalize();
-							bufferedTransform.transform(d);
-							ray.set(bufferedCameraPos, d);
 						}
 						
 						octree.pathTrace(ray,
@@ -999,34 +1013,61 @@ public class RenderController extends Thread {
 		return fileName.split("\\.")[0];
 	}
 	
+	private static final int CVF_VERSION = 0;
+	
 	private void saveView(File targetFile) throws IOException {
 		System.out.println("Saving view " + targetFile.getName());
 		viewName = getFrameName(targetFile.getName());
 		DataOutputStream out = new DataOutputStream(new FileOutputStream(targetFile));
-		out.writeInt(0);// version
-		out.writeInt(bufferWidth);
-		out.writeInt(bufferHeight);
-		out.writeDouble(cameraPos.x);
-		out.writeDouble(cameraPos.y);
-		out.writeDouble(cameraPos.z);
-		out.writeDouble(pitch);
-		out.writeDouble(yaw);
-		out.writeDouble(octree.getSunPitch());
-		out.writeDouble(octree.getSunYaw());
-		out.writeDouble(fov);
-		out.writeDouble(simDof ? dof : MAX_DOF);
-		out.writeDouble(focalOffset);
-		out.writeBoolean(octree.emittersEnabled);
-		out.writeBoolean(octree.sunEnabled);
-		out.writeUTF(skymapFileName);
 		
+		CompoundTag chunkView = new CompoundTag();
+		chunkView.addItem(new NamedTag("version", new IntTag(CVF_VERSION)));
+		
+		CompoundTag canvas = new CompoundTag();
+		CompoundTag camera = new CompoundTag();
+		CompoundTag sun = new CompoundTag();
+		CompoundTag world = new CompoundTag();
+		
+		canvas.addItem("width", new IntTag(bufferWidth));
+		canvas.addItem("height", new IntTag(bufferHeight));
+		
+		camera.addItem("x", new DoubleTag(cameraPos.x));
+		camera.addItem("y", new DoubleTag(cameraPos.y));
+		camera.addItem("z", new DoubleTag(cameraPos.z));
+		camera.addItem("pitch", new DoubleTag(pitch));
+		camera.addItem("yaw", new DoubleTag(yaw));
+		camera.addItem("fov", new DoubleTag(fov));
+		camera.addItem("dof", new DoubleTag(dof));
+		camera.addItem("infDof", new ByteTag(infDof ? 1 : 0));
+		camera.addItem("focalOffset", new DoubleTag(focalOffset));
+		
+		sun.addItem("pitch", new DoubleTag(octree.getSunPitch()));
+		sun.addItem("yaw", new DoubleTag(octree.getSunYaw()));
+		
+		world.addItem("emittersEnabled",
+				new ByteTag(octree.emittersEnabled ? 1 : 0));
+		world.addItem("sunEnabled",
+				new ByteTag(octree.sunEnabled ? 1 : 0));
+		world.addItem("skymapFileName",
+				new StringTag(skymapFileName));
+
+		ListTag chunkList = new ListTag();
+		chunkList.setType(Tag.TAG_LONG);
 		Collection<ChunkPosition> loadedChunks = octree.loadedChunks();
-		out.writeInt(loadedChunks.size());
 		for (ChunkPosition cp : loadedChunks) {
-			out.writeInt(cp.x);
-			out.writeInt(cp.z);
+			chunkList.addItem(new LongTag(cp.getLong()));
 		}
+		
+		chunkView.addItem("canvas", canvas);
+		chunkView.addItem("camera", camera);
+		chunkView.addItem("sun", sun);
+		chunkView.addItem("world", world);
+		chunkView.addItem("chunkList", chunkList);
+		
+		NamedTag rootTag = new NamedTag("chunkView", chunkView);
+		rootTag.write(out);
 		out.close();
+		
 		System.out.println("View saved");
 		saveDump(viewName + ".dump");
 	}
@@ -1061,58 +1102,102 @@ public class RenderController extends Thread {
 		if (result == JFileChooser.APPROVE_OPTION) {
 			File targetFile = fileChooser.getSelectedFile();
 			try {
-				viewName = getFrameName(targetFile.getName());
-				DataInputStream in = new DataInputStream(new FileInputStream(targetFile));
-				@SuppressWarnings("unused")
-				int version = in.readInt();
-				int width = in.readInt();
-				int height = in.readInt();
-				canvas.setPreferredSize(new Dimension(width, height));
-				bufferWidth = width;
-				bufferHeight = height;
-				view.pack();
-				
-				cameraPos.x = in.readDouble();
-				cameraPos.y = in.readDouble();
-				cameraPos.z = in.readDouble();
-				pitch = in.readDouble();
-				yaw = in.readDouble();
-				octree.setSunPitch(in.readDouble());
-				octree.setSunYaw(in.readDouble());
-				fov = in.readDouble();
-				dof = in.readDouble();
-				simDof = dof < MAX_DOF - Ray.EPSILON;
-				focalOffset = in.readDouble();
-				octree.emittersEnabled = in.readBoolean();
-				octree.sunEnabled = in.readBoolean();
-				octree.sky = ImageIO.read(new File(in.readUTF()));
-				
-				Collection<ChunkPosition> chunksToLoad = new LinkedList<ChunkPosition>();
-				int nChunks = in.readInt();
-				for (int i = 0; i < nChunks; ++i) {
-					int x = in.readInt();
-					int z = in.readInt();
-					chunksToLoad.add(ChunkPosition.get(x, z));
-				}
-				in.close();
-
-				monteCarlo = true;
-				updateTransforms();
-				initBuffers();
-				updateBuffers();
-				try {
-					loadDump(viewName + ".dump");
-					refresh = false;
-				} catch (IOException e) {
-					System.out.println("Could not load dump");
-				}
-				loadChunks(chunksToLoad);
-				return true;
+				return loadView(targetFile);
 			} catch (IOException e) {
 				e.printStackTrace();
 			}
 		}
 		return false;
+	}
+
+	private boolean loadView(File targetFile) throws IOException {
+		viewName = getFrameName(targetFile.getName());
+		DataInputStream in = new DataInputStream(new FileInputStream(targetFile));
+		
+		String cvf_ver = "chunkView.version";
+		String cvf_canvas = "chunkView.canvas";
+		String cvf_camera = "chunkView.camera";
+		String cvf_world = "chunkView.world";
+		String cvf_sun = "chunkView.sun";
+		String cvf_chunkList = "chunkView.chunkList";
+		
+		Set<String> request = new HashSet<String>();
+		request.add(cvf_ver);
+		request.add(cvf_canvas);
+		request.add(cvf_camera);
+		request.add(cvf_world);
+		request.add(cvf_sun);
+		request.add(cvf_chunkList);
+		Map<String, AnyTag> result = NamedTag.quickParse(in, request);
+		in.close();
+		
+		if (!result.containsKey(cvf_ver) ||
+				result.get(cvf_ver).intValue() != CVF_VERSION) {
+			
+			System.err.println("Incorrect CVF version!");
+		}
+		
+		if (result.containsKey(cvf_canvas)) {
+			CompoundTag tag = (CompoundTag) result.get(cvf_canvas);
+			
+			bufferWidth = tag.get("width").intValue();
+			bufferHeight = tag.get("height").intValue();
+			canvas.setPreferredSize(new Dimension(bufferWidth, bufferHeight));
+			view.pack();
+		}
+		
+		if (result.containsKey(cvf_camera))  {
+			CompoundTag tag = (CompoundTag) result.get(cvf_camera);
+			
+			cameraPos.x = tag.get("x").doubleValue();
+			cameraPos.y = tag.get("y").doubleValue();
+			cameraPos.z = tag.get("z").doubleValue();
+			pitch = tag.get("pitch").doubleValue();
+			yaw = tag.get("yaw").doubleValue();
+			dof = tag.get("dof").doubleValue();
+			fov = tag.get("fov").doubleValue();
+			focalOffset = tag.get("focalOffset").doubleValue();
+			infDof = tag.get("infDof").byteValue() != 0;
+		}
+		
+		if (result.containsKey(cvf_world))  {
+			CompoundTag tag = (CompoundTag) result.get(cvf_world);
+			
+			octree.emittersEnabled = tag.get("emittersEnabled").byteValue() != 0;
+			octree.sunEnabled = tag.get("sunEnabled").byteValue() != 0;
+			octree.sky = ImageIO.read(new File(tag.get("skymapFileName").stringValue()));
+		}
+		
+		if (result.containsKey(cvf_sun))  {
+			CompoundTag tag = (CompoundTag) result.get(cvf_sun);
+			
+			octree.setSunPitch(tag.get("pitch").doubleValue());
+			octree.setSunYaw(tag.get("yaw").doubleValue());
+		}
+		
+		monteCarlo = true;
+		updateTransforms();
+		initBuffers();
+		updateBuffers();
+		try {
+			loadDump(viewName + ".dump");
+			refresh = false;
+		} catch (IOException e) {
+			System.out.println("Could not load dump");
+		}
+		
+		if (result.containsKey(cvf_chunkList)) {
+			ListTag chunkList = (ListTag) result.get(cvf_chunkList);
+			
+			Collection<ChunkPosition> chunksToLoad = new LinkedList<ChunkPosition>();
+			for (int i = 0; i < chunkList.getNumItem(); ++i) {
+				chunksToLoad.add(ChunkPosition.get(chunkList.getItem(i).longValue()));
+			}
+			
+			loadChunks(chunksToLoad);
+		}
+
+		return true;
 	}
 
 	public synchronized void saveFramePNG() {
@@ -1246,9 +1331,9 @@ public class RenderController extends Thread {
 		}
 	}
 	
-	public synchronized void setSimDof(boolean value) {
-		if (value != simDof) {
-			simDof = value;
+	public synchronized void setInfDof(boolean value) {
+		if (value != infDof) {
+			infDof = value;
 			refresh();
 		}
 	}
@@ -1259,8 +1344,8 @@ public class RenderController extends Thread {
 		refresh();
 	}
 
-	public boolean getSimDof() {
-		return simDof;
+	public boolean getInfDof() {
+		return infDof;
 	}
 
 	public boolean getEmittersEnabled() {
