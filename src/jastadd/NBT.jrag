@@ -31,23 +31,36 @@ aspect NBT {
 	eq StringTag.name() = "TAG_String";
 	eq ListTag.name() = "TAG_List";
 	eq CompoundTag.name() = "TAG_Compound";
+	
+	public static final int Tag.TAG_END = 0;
+	public static final int Tag.TAG_BYTE = 1;
+	public static final int Tag.TAG_SHORT = 2;
+	public static final int Tag.TAG_INT = 3;
+	public static final int Tag.TAG_LONG = 4;
+	public static final int Tag.TAG_FLOAT = 5;
+	public static final int Tag.TAG_DOUBLE = 6;
+	public static final int Tag.TAG_BYTEARRAY = 7;
+	public static final int Tag.TAG_STRING = 8;
+	public static final int Tag.TAG_LIST = 9;
+	public static final int Tag.TAG_COMPOUND = 10;
+	public static final int Tag.TAG_INTARRAY = 11;
 
-	syn byte SpecificTag.tagType();
+	syn int SpecificTag.tagType();
 	eq ErrorTag.tagType() {
 		throw new RuntimeException("Cannot write an error tag to NBT stream ("+getError()+")");
 	}
-	eq EndTag.tagType() = 0;
-	eq ByteTag.tagType() = 1;
-	eq ShortTag.tagType() = 2;
-	eq IntTag.tagType() = 3;
-	eq LongTag.tagType() = 4;
-	eq FloatTag.tagType() = 5;
-	eq DoubleTag.tagType() = 6;
-	eq ByteArrayTag.tagType() = 7;
-	eq StringTag.tagType() = 8;
-	eq ListTag.tagType() = 9;
-	eq CompoundTag.tagType() = 10;
-	eq IntArrayTag.tagType() = 11;
+	eq EndTag.tagType() = Tag.TAG_END;
+	eq ByteTag.tagType() = Tag.TAG_BYTE;
+	eq ShortTag.tagType() = Tag.TAG_SHORT;
+	eq IntTag.tagType() = Tag.TAG_INT;
+	eq LongTag.tagType() = Tag.TAG_LONG;
+	eq FloatTag.tagType() = Tag.TAG_FLOAT;
+	eq DoubleTag.tagType() = Tag.TAG_DOUBLE;
+	eq ByteArrayTag.tagType() = Tag.TAG_BYTEARRAY;
+	eq StringTag.tagType() = Tag.TAG_STRING;
+	eq ListTag.tagType() = Tag.TAG_LIST;
+	eq CompoundTag.tagType() = Tag.TAG_COMPOUND;
+	eq IntArrayTag.tagType() = Tag.TAG_INTARRAY;
 
 	syn boolean AnyTag.isEnd() = false;
 	eq ErrorTag.isEnd() = true;
@@ -59,59 +72,59 @@ aspect NBT {
 	syn AnyTag AnyTag.unpack() = this;
 	eq NamedTag.unpack() = getTag();
 
-	syn byte AnyTag.byteValue() = 0;
+	syn int AnyTag.byteValue() = 0;
 	eq ByteTag.byteValue() = getData();
 
-	syn byte AnyTag.byteValue(byte def) = def;
-	eq ByteTag.byteValue(byte def) = getData();
+	syn int AnyTag.byteValue(int defaultValue) = defaultValue;
+	eq ByteTag.byteValue(int defaultValue) = getData();
 
 	syn short AnyTag.shortValue() = 0;
 	eq ShortTag.shortValue() = getData();
 
-	syn short AnyTag.shortValue(short def) = def;
-	eq ShortTag.shortValue(short def) = getData();
+	syn short AnyTag.shortValue(short defaultValue) = defaultValue;
+	eq ShortTag.shortValue(short defaultValue) = getData();
 
 	syn int AnyTag.intValue() = 0;
 	eq IntTag.intValue() = getData();
 
-	syn int AnyTag.intValue(int def) = def;
-	eq IntTag.intValue(int def) = getData();
+	syn int AnyTag.intValue(int defaultValue) = defaultValue;
+	eq IntTag.intValue(int defaultValue) = getData();
 
 	syn long AnyTag.longValue() = 0;
 	eq LongTag.longValue() = getData();
 
-	syn long AnyTag.longValue(long def) = def;
-	eq LongTag.longValue(long def) = getData();
+	syn long AnyTag.longValue(long defaultValue) = defaultValue;
+	eq LongTag.longValue(long defaultValue) = getData();
 
 	syn float AnyTag.floatValue() = 0;
 	eq FloatTag.floatValue() = getData();
 
-	syn float AnyTag.floatValue(float def) = def;
-	eq FloatTag.floatValue(float def) = getData();
+	syn float AnyTag.floatValue(float defaultValue) = defaultValue;
+	eq FloatTag.floatValue(float defaultValue) = getData();
 
 	syn double AnyTag.doubleValue() = 0;
 	eq DoubleTag.doubleValue() = getData();
 
-	syn double AnyTag.doubleValue(double def) = def;
-	eq DoubleTag.doubleValue(double def) = getData();
+	syn double AnyTag.doubleValue(double defaultValue) = defaultValue;
+	eq DoubleTag.doubleValue(double defaultValue) = getData();
 
 	syn String AnyTag.stringValue() = "";
 	eq StringTag.stringValue() = getData();
 
-	syn String AnyTag.stringValue(String def) = def;
-	eq StringTag.stringValue(String def) = getData();
+	syn String AnyTag.stringValue(String defaultValue) = defaultValue;
+	eq StringTag.stringValue(String defaultValue) = getData();
 
 	syn byte[] AnyTag.byteArray() = new byte[0];
 	eq ByteArrayTag.byteArray() = getData();
 
-	syn byte[] AnyTag.byteArray(byte[] def) = def;
-	eq ByteArrayTag.byteArray(byte[] def) = getData();
+	syn byte[] AnyTag.byteArray(byte[] defaultValue) = defaultValue;
+	eq ByteArrayTag.byteArray(byte[] defaultValue) = getData();
 	
 	syn int[] AnyTag.intArray() = new int[0];
 	eq IntArrayTag.intArray() = getData();
 
-	syn int[] AnyTag.intArray(int[] def) = def;
-	eq IntArrayTag.intArray(int[] def) = getData();
+	syn int[] AnyTag.intArray(int[] defaultValue) = defaultValue;
+	eq IntArrayTag.intArray(int[] defaultValue) = getData();
 	
 	syn boolean AnyTag.isList() = false;
 	eq ListTag.isList() = true;
