@@ -24,8 +24,19 @@ public class Ray {
     public static final double EPSILON = 0.000005;
 	public static final double OFFSET = 0.0001;
 
+	/**
+	 * Ray direction.
+	 */
     public Vector3d d = new Vector3d();
+    
+    /**
+     * Intersection point.
+     */
 	public Vector3d x = new Vector3d();
+	
+	/**
+	 * Intersection normal.
+	 */
 	public Vector3d n = new Vector3d();
 	
 	public double[] color = new double[4];
