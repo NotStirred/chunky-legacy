@@ -73,10 +73,10 @@ public final class ChunkPosition {
 	 * @return The long representation of the chunk position
 	 */
 	public long getLong() {
-		return (x << 32) | z;
+		return (((long) x) << 32) | (0xFFFFFFFFL & z);
 	}
 
 	public static ChunkPosition get(long longValue) {
-		return get((int) (longValue >> 32), (int) longValue);
+		return get((int) (longValue >>> 32), (int) longValue);
 	}
 }
