@@ -18,6 +18,7 @@ package se.llbit.chunky.main;
 
 import java.awt.BorderLayout;
 import java.awt.Dialog;
+import java.awt.Point;
 import java.awt.event.KeyEvent;
 import java.awt.event.KeyListener;
 import java.awt.event.MouseEvent;
@@ -69,7 +70,9 @@ public class Chunk3DView extends JDialog {
         
         try {
 			renderController.waitReady();
-			renderTools = new RenderControls(chunky, renderController);
+			renderTools = new RenderControls(chunky, renderController, this);
+			Point loc = getLocation();
+			renderTools.setLocation(loc.x + getWidth(), loc.y);
 	        renderTools.setVisible(true);
 	        renderTools.addListeners();
 	        renderStatusListener = new RenderStatusListener(renderController, renderTools);
@@ -127,8 +130,6 @@ public class Chunk3DView extends JDialog {
         canvas.addMouseMotionListener(new MouseMotionListener() {
             @Override
             public void mouseMoved(MouseEvent e) {
-                // TODO Auto-generated method stub
-                
             }
             @Override
             public void mouseDragged(MouseEvent e) {
