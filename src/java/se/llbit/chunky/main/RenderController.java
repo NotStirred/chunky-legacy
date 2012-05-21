@@ -222,6 +222,8 @@ public class RenderController extends Thread {
 		int prevNumSamples;
 		try {
 			updateBuffers();
+
+			long frameStart = System.currentTimeMillis();
 			giveTickets();
 			
 			synchronized (this) {
@@ -235,9 +237,9 @@ public class RenderController extends Thread {
 					frameTime = 0;
 				}
 				
-				long frameStart = System.currentTimeMillis();
-				
 				waitOnWorkers();
+				frameTime += System.currentTimeMillis() - frameStart;
+
 				numSamples += bufferedMonteCarlo ? SPP : 1;
 				prevNumSamples = numSamples;
 
@@ -246,6 +248,7 @@ public class RenderController extends Thread {
 					if (shouldRefresh()) {
 						numSamples = 0;
 					}
+					frameStart = System.currentTimeMillis();
 					giveTickets();
 					updateCanvas();
 				} else {
@@ -254,13 +257,13 @@ public class RenderController extends Thread {
 					updateCanvas();
 					waitOnRefreshRequest();
 					updateBuffers();
+					frameStart = System.currentTimeMillis();
 					giveTickets();
 				}
 				
 				totalSamples = prevNumSamples
 					* ((long) (bufferWidth * bufferHeight));
 				
-				frameTime += System.currentTimeMillis() - frameStart;
 				int seconds = (int) ((frameTime / 1000) % 60);
 				int minutes = (int) ((frameTime / 60000) % 60);
 				int hours = (int) (frameTime / 3600000);
@@ -280,6 +283,7 @@ public class RenderController extends Thread {
 				}
 				
 				if (prevNumSamples % FRAME_SAVE_INTERVAL == 0) {
+					frameTime += System.currentTimeMillis() - frameStart;
 					try {
 //						File pngFile = new File(viewName  + ".png");
 //						if (pngFile.exists()) {
@@ -322,6 +326,7 @@ public class RenderController extends Thread {
 					} catch (IOException e) {
 						e.printStackTrace();
 					}
+					frameStart = System.currentTimeMillis();
 				}
 			}
 		} catch (InterruptedException e) {
@@ -966,7 +971,7 @@ public class RenderController extends Thread {
 		updateTransforms();
 	}
 	
-	public synchronized void saveChunkView() {
+	public void saveChunkView() {
 		
 		JFileChooser fileChooser = new JFileChooser();
 		fileChooser.setFileFilter(new FileFilter() {
@@ -1002,7 +1007,12 @@ public class RenderController extends Thread {
 					return;
 			}
 			try {
-				saveView(targetFile);
+				synchronized (this) {
+					waitOnWorkers();
+					saveView(targetFile);
+				}
+			} catch (InterruptedException e) {
+				e.printStackTrace();
 			} catch (IOException e) {
 				e.printStackTrace();
 			}
@@ -1077,17 +1087,11 @@ public class RenderController extends Thread {
 		saveDump(viewName + ".dump");
 	}
 	
-	public synchronized void loadChunkView() {
-		try {
-			waitOnWorkers();
-			loadView();
-		} catch (InterruptedException e) {
-			// TODO Auto-generated catch block
-			e.printStackTrace();
-		}
+	public void loadChunkView() {
+		loadView();
 	}
 	
-	private synchronized boolean loadView() {
+	private boolean loadView() {
 		
 		JFileChooser fileChooser = new JFileChooser();
 		fileChooser.setFileFilter(new FileFilter() {
@@ -1107,7 +1111,11 @@ public class RenderController extends Thread {
 		if (result == JFileChooser.APPROVE_OPTION) {
 			File targetFile = fileChooser.getSelectedFile();
 			try {
+				waitOnWorkers();
 				return loadView(targetFile);
+			} catch (InterruptedException e) {
+				// TODO Auto-generated catch block
+				e.printStackTrace();
 			} catch (IOException e) {
 				e.printStackTrace();
 			}
@@ -1115,7 +1123,7 @@ public class RenderController extends Thread {
 		return false;
 	}
 
-	private boolean loadView(File targetFile) throws IOException {
+	private synchronized boolean loadView(File targetFile) throws IOException {
 		viewName = getFrameName(targetFile.getName());
 		DataInputStream in = new DataInputStream(new FileInputStream(targetFile));
 		

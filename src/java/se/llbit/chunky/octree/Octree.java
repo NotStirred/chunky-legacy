@@ -194,9 +194,8 @@ public class Octree {
 
 		int level;
 		int xbit, ybit, zbit;
-		int lx, ly, lz;
+		int nx, ny, nz;
 		int x, y, z;
-		int nx = 0, ny = 0, nz = 0;
 		double tNear = Double.POSITIVE_INFINITY;
 		double t0;
 		double t1;
@@ -251,35 +250,34 @@ public class Octree {
 					t1 = ((x+1) - ray.intersection.x) / d.x;
 					if (t0 > Ray.EPSILON) {
 						tNear = t0;
-						nx = 1;ny = 0;nz = 0;
+						ray.intersectionNormal.set(1, 0, 0);
 					}
 					if (t1 < tNear && t1 > Ray.EPSILON) {
 						tNear = t1;
-						nx = -1;ny = 0;nz = 0;
+						ray.intersectionNormal.set(-1, 0, 0);
 					}
 					t0 = (y - ray.intersection.y) / d.y;
 					t1 = ((y+1) - ray.intersection.y) / d.y;
 					if (t0 < tNear && t0 > Ray.EPSILON) {
 						tNear = t0;
-						nx = 0;ny = 1;nz = 0;
+						ray.intersectionNormal.set(0, 1, 0);
 					}
 					if (t1 < tNear && t1 > Ray.EPSILON) {
 						tNear = t1;
-						nx = 0;ny = -1;nz = 0;
+						ray.intersectionNormal.set(0, -1, 0);
 					}
 					t0 = (z - ray.intersection.z) / d.z;
 					t1 = ((z+1) - ray.intersection.z) / d.z;
 					if (t0 < tNear && t0 > Ray.EPSILON) {
 						tNear = t0;
-						nx = 0;ny = 0;nz = 1;
+						ray.intersectionNormal.set(0, 0, 1);
 					}
 					if (t1 < tNear && t1 > Ray.EPSILON) {
 						tNear = t1;
-						nx = 0;ny = 0;nz = -1;
+						ray.intersectionNormal.set(0, 0, -1);
 					}
 
 					ray.intersection.scaleAdd(tNear, d, ray.intersection);
-					ray.intersectionNormal.set(nx, ny, nz);
 					tNear = Double.POSITIVE_INFINITY;
 					continue;
 				}
@@ -292,43 +290,42 @@ public class Octree {
 				return true;
 			}
 
-			lx = x >>> level;
-			ly = y >>> level;
-			lz = z >>> level;
+			nx = x >>> level;
+			ny = y >>> level;
+			nz = z >>> level;
 
-			t0 = ((lx<<level) - ray.intersection.x) / d.x;
-			t1 = (((lx+1)<<level) - ray.intersection.x) / d.x;
+			t0 = ((nx<<level) - ray.intersection.x) / d.x;
+			t1 = (((nx+1)<<level) - ray.intersection.x) / d.x;
 			if (t0 > Ray.EPSILON) {
 				tNear = t0;
-				nx = 1;ny = 0;nz = 0;
+				ray.intersectionNormal.set(1, 0, 0);
 			}
 			if (t1 < tNear && t1 > Ray.EPSILON) {
 				tNear = t1;
-				nx = -1;ny = 0;nz = 0;
+				ray.intersectionNormal.set(-1, 0, 0);
 			}
-			t0 = ((ly<<level) - ray.intersection.y) / d.y;
-			t1 = (((ly+1)<<level) - ray.intersection.y) / d.y;
+			t0 = ((ny<<level) - ray.intersection.y) / d.y;
+			t1 = (((ny+1)<<level) - ray.intersection.y) / d.y;
 			if (t0 < tNear && t0 > Ray.EPSILON) {
 				tNear = t0;
-				nx = 0;ny = 1;nz = 0;
+				ray.intersectionNormal.set(0, 1, 0);
 			}
 			if (t1 < tNear && t1 > Ray.EPSILON) {
 				tNear = t1;
-				nx = 0;ny = -1;nz = 0;
+				ray.intersectionNormal.set(0, -1, 0);
 			}
-			t0 = ((lz<<level) - ray.intersection.z) / d.z;
-			t1 = (((lz+1)<<level) - ray.intersection.z) / d.z;
+			t0 = ((nz<<level) - ray.intersection.z) / d.z;
+			t1 = (((nz+1)<<level) - ray.intersection.z) / d.z;
 			if (t0 < tNear && t0 > Ray.EPSILON) {
 				tNear = t0;
-				nx = 0;ny = 0;nz = 1;
+				ray.intersectionNormal.set(0, 0, 1);
 			}
 			if (t1 < tNear && t1 > Ray.EPSILON) {
 				tNear = t1;
-				nx = 0;ny = 0;nz = -1;
+				ray.intersectionNormal.set(0, 0, -1);
 			}
 
 			ray.intersection.scaleAdd(tNear, d, ray.intersection);
-			ray.intersectionNormal.set(nx, ny, nz);
 			tNear = Double.POSITIVE_INFINITY;
 		}
 	}
