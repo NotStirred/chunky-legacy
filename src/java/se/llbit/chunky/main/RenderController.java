@@ -288,43 +288,18 @@ public class RenderController extends Thread {
 				if (prevNumSamples % FRAME_SAVE_INTERVAL == 0) {
 					frameTime += System.currentTimeMillis() - frameStart;
 					try {
-//						File pngFile = new File(viewName  + ".png");
-//						if (pngFile.exists()) {
-//							// try to create backup - it's not a biggie if we can't
-//							File bakFile = new File(viewName  + ".bak.png");
-//							if (bakFile.exists())
-//								bakFile.delete();
-//							pngFile.renameTo(new File(viewName + ".bak.png"));
-//						}
-						File textFile = new File(viewName + ".txt");
-						if (textFile.exists()) {
-							// try to create backup - it's not a biggie if we can't
-							File bakFile = new File(viewName  + ".bak.txt");
-							if (bakFile.exists())
-								bakFile.delete();
-							textFile.renameTo(new File(viewName + ".bak.txt"));
-						}
-						saveFrame(viewName + "-" + prevNumSamples + ".png");
-						PrintStream out = new PrintStream(new FileOutputStream(viewName + ".txt"));
+						backupFile(viewName + ".png");
+						saveFrame(viewName + ".png");
+
+						backupFile(viewName + ".txt");
+						PrintStream out = new PrintStream(
+								new FileOutputStream(viewName + ".txt"));
 						out.print(statusText);
 						out.close();
-						File dumpFile = new File(viewName + ".dump");
-						if (dumpFile.exists()) {
-							// try to create backup - it's not a biggie if we can't
-							File bakFile = new File(viewName  + ".bak.dump");
-							if (bakFile.exists())
-								bakFile.delete();
-							dumpFile.renameTo(new File(viewName + ".bak.dump"));
-						}
+
 						// create dump
-						File viewFile = new File(viewName + ".cvf");
-						if (viewFile.exists()) {
-							// try to create backup - it's not a biggie if we can't
-							File bakFile = new File(viewName  + ".bak.cvf");
-							if (bakFile.exists())
-								bakFile.delete();
-							viewFile.renameTo(new File(viewName + ".bak.cvf"));
-						}
+						backupFile(viewName + ".dump");
+						backupFile(viewName + ".cvf");
 						saveView(new File(viewName + ".cvf"));
 					} catch (IOException e) {
 						e.printStackTrace();
@@ -337,6 +312,18 @@ public class RenderController extends Thread {
 		
 		for (int i = 0; i < NUM_THREADS; ++i) {
 			workers[i].interrupt();
+		}
+	}
+
+	private void backupFile(String fileName) {
+		File file = new File(fileName);
+		if (file.exists()) {
+			// try to create backup
+			// it's not a biggie if we can't
+			File bakFile = new File(fileName  + ".bak");
+			if (bakFile.exists())
+				bakFile.delete();
+			file.renameTo(new File(fileName + ".bak"));
 		}
 	}
 	
