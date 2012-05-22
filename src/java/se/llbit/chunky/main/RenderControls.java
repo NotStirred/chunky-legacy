@@ -54,12 +54,14 @@ public class RenderControls extends JDialog {
 	private JSlider pitchSlider;
 	private JSlider focalOffsetSlider;
 	private JSlider fovSlider;
+	private JSlider gammaSlider;
 	private JButton loadSkymapBtn;
 	private JButton setCanvasSizeBtn;
 	private JTextField widthField;
 	private JTextField heightField;
 	private JSlider dofSlider;
 	private JTextField fovField;
+	private JTextField gammaField;
 	private JTextField dofField;
 	private JTextField focalOffsetField;
 	private JCheckBox bakeCheckBox;
@@ -111,6 +113,7 @@ public class RenderControls extends JDialog {
 		JLabel widthLbl = new JLabel("width: ");
 		JLabel heightLbl = new JLabel("height: ");
 		JLabel fovLbl = new JLabel("fov: ");
+		JLabel gammaLbl = new JLabel("gamma: ");
 		JLabel dofLbl = new JLabel("dof: ");
 		JLabel focalOffsetLbl = new JLabel("focal offset: ");
 		JLabel sunYawLbl = new JLabel("sun yaw: ");
@@ -123,11 +126,13 @@ public class RenderControls extends JDialog {
 		updateHeightField();
 		
 		fovField = new JTextField(5);
+		gammaField = new JTextField(5);
 		dofField = new JTextField(5);
 		focalOffsetField = new JTextField(5);
 
 		updateDofField();
 		updateFovField();
+		updateGammaField();
 		updateFocalOffsetField();
 		
 		saveViewBtn = new JButton("Save View");
@@ -137,10 +142,12 @@ public class RenderControls extends JDialog {
 		loadSkymapBtn = new JButton("Load Skymap");
 		dofSlider = new JSlider(1, 1000);
 		fovSlider = new JSlider(1, 1000);
+		gammaSlider = new JSlider(1, 100);
 		focalOffsetSlider = new JSlider(1, 1000);
 		
 		updateDofSlider();
 		updateFovSlider();
+		updateGammaSlider();
 		updateFocalOffsetSlider();
 		
 		bakeCheckBox = new JCheckBox("RENDER");
@@ -184,17 +191,20 @@ public class RenderControls extends JDialog {
 								.addComponent(sunPitchLbl)
 								.addComponent(fovLbl)
 								.addComponent(dofLbl)
-								.addComponent(focalOffsetLbl))
+								.addComponent(focalOffsetLbl)
+								.addComponent(gammaLbl))
 							.addGroup(layout.createParallelGroup()
 								.addComponent(yawSlider)
 								.addComponent(pitchSlider)
 								.addComponent(fovSlider)
 								.addComponent(dofSlider)
-								.addComponent(focalOffsetSlider))
+								.addComponent(focalOffsetSlider)
+								.addComponent(gammaSlider))
 							.addGroup(layout.createParallelGroup()
 								.addComponent(fovField)
 								.addComponent(dofField)
-								.addComponent(focalOffsetField)))
+								.addComponent(focalOffsetField)
+								.addComponent(gammaField)))
 						.addComponent(enableEmitters)
 						.addComponent(directLight)
 						.addComponent(stillWater)
@@ -238,6 +248,10 @@ public class RenderControls extends JDialog {
 					.addComponent(focalOffsetLbl)
 					.addComponent(focalOffsetSlider)
 					.addComponent(focalOffsetField))
+				.addGroup(layout.createParallelGroup()
+					.addComponent(gammaLbl)
+					.addComponent(gammaSlider)
+					.addComponent(gammaField))
 				.addComponent(enableEmitters)
 				.addComponent(directLight)
 				.addComponent(stillWater)
@@ -290,9 +304,11 @@ public class RenderControls extends JDialog {
 			removeListeners();
 			updateDofField();
 			updateFovField();
+			updateGammaField();
 			updateFocalOffsetField();
 			updateDofSlider();
 			updateFovSlider();
+			updateGammaSlider();
 			updateFocalOffsetSlider();
 			updateWidthField();
 			updateHeightField();
@@ -389,6 +405,19 @@ public class RenderControls extends JDialog {
 			updateFovField();
 		}
 	};
+	ChangeListener gammaListener = new ChangeListener() {
+		@Override
+		public void stateChanged(ChangeEvent e) {
+			JSlider source = (JSlider) e.getSource();
+			double value = (double) (source.getValue() - source.getMinimum())
+					/ (source.getMaximum() - source.getMinimum());
+			double scale = RenderController.MAX_GAMMA
+				- RenderController.MIN_GAMMA;
+			renderController.setGamma(
+					value * scale + RenderController.MIN_GAMMA);
+			updateGammaField();
+		}
+	};
 	ChangeListener focalOffsetListener = new ChangeListener() {
 		@Override
 		public void stateChanged(ChangeEvent e) {
@@ -428,6 +457,20 @@ public class RenderControls extends JDialog {
 				value = Math.min(value, RenderController.MAX_FOV);
 				renderController.setFov(value);
 				updateFovSlider();
+			} catch (NumberFormatException ex) {
+			}
+		}
+	};
+	ActionListener gammaFieldListener = new ActionListener() {
+		@Override
+		public void actionPerformed(ActionEvent e) {
+			JTextField source = (JTextField) e.getSource();
+			try {
+				double value = Double.parseDouble(source.getText());
+				value = Math.max(value, RenderController.MIN_GAMMA);
+				value = Math.min(value, RenderController.MAX_GAMMA);
+				renderController.setGamma(value);
+				updateGammaSlider();
 			} catch (NumberFormatException ex) {
 			}
 		}
@@ -473,11 +516,13 @@ public class RenderControls extends JDialog {
 		pitchSlider.removeChangeListener(pitchListener);
 		dofSlider.removeChangeListener(dofListener);
 		fovSlider.removeChangeListener(fovListener);
+		gammaSlider.removeChangeListener(gammaListener);
 		focalOffsetSlider.removeChangeListener(focalOffsetListener);
 		bakeCheckBox.removeActionListener(bakeListener);
 		enableEmitters.removeActionListener(emittersListener);
 		directLight.removeActionListener(directLightListener);
 		fovField.removeActionListener(fovFieldListener);
+		gammaField.removeActionListener(gammaFieldListener);
 		dofField.removeActionListener(dofFieldListener);
 		focalOffsetField.removeActionListener(focalOffsetFieldListener);
 	}
@@ -493,11 +538,13 @@ public class RenderControls extends JDialog {
 		pitchSlider.addChangeListener(pitchListener);
 		dofSlider.addChangeListener(dofListener);
 		fovSlider.addChangeListener(fovListener);
+		gammaSlider.addChangeListener(gammaListener);
 		focalOffsetSlider.addChangeListener(focalOffsetListener);
 		bakeCheckBox.addActionListener(bakeListener);
 		enableEmitters.addActionListener(emittersListener);
 		directLight.addActionListener(directLightListener);
 		fovField.addActionListener(fovFieldListener);
+		gammaField.addActionListener(gammaFieldListener);
 		dofField.addActionListener(dofFieldListener);
 		focalOffsetField.addActionListener(focalOffsetFieldListener);
 	}
@@ -515,6 +562,10 @@ public class RenderControls extends JDialog {
 
 	protected void updateFovField() {
 		fovField.setText(String.format("%.2f", renderController.getFov()));
+	}
+	
+	protected void updateGammaField() {
+		gammaField.setText(String.format("%.2f", renderController.getGamma()));
 	}
 	
 	protected void updatePitchSlider() {
@@ -548,6 +599,14 @@ public class RenderControls extends JDialog {
 				/ (RenderController.MAX_FOV - RenderController.MIN_FOV);
 		double scale = fovSlider.getMaximum() - fovSlider.getMinimum();
 		fovSlider.setValue((int) (value * scale + fovSlider.getMinimum()));
+	}
+
+	protected void updateGammaSlider() {
+		double value = (renderController.getGamma()
+				- RenderController.MIN_GAMMA)
+				/ (RenderController.MAX_GAMMA - RenderController.MIN_GAMMA);
+		double scale = gammaSlider.getMaximum() - gammaSlider.getMinimum();
+		gammaSlider.setValue((int) (value * scale + gammaSlider.getMinimum()));
 	}
 
 	public void setStatusText(final String text) {

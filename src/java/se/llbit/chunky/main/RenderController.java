@@ -129,6 +129,8 @@ public class RenderController extends Thread {
 	public static final double MAX_DOF = 500;
 	public static final double MIN_FOV = 1;
 	public static final double MAX_FOV = 110;
+	public static final double MIN_GAMMA = .5;
+	public static final double MAX_GAMMA = 20;
 	public static final double MIN_FOCAL_OFFSET = 1;
 	public static final double MAX_FOCAL_OFFSET = 1000;
 	
@@ -136,6 +138,8 @@ public class RenderController extends Thread {
 	private long frameTime;
 	private boolean statusTextUpdated;
 	private String statusText;
+
+	private double gamma = 1.2;
 	
 	public RenderController(World world, Chunk3DView view,
 			Canvas3D canvas, Collection<ChunkPosition> selectedChunks) {
@@ -514,7 +518,6 @@ public class RenderController extends Thread {
 		}
 	}
 
-	private static final double gamma = 1.2;
 	private synchronized void finalizeJob(int jobId) {
 		for (int x = 0; x < width[jobId]; ++x) {
 			for (int y = 0; y < height[jobId]; ++y) {
@@ -1380,5 +1383,13 @@ public class RenderController extends Thread {
 	
 	public String getViewName() {
 		return viewName;
+	}
+
+	public void setGamma(double value) {
+		gamma = value;
+	}
+
+	public double getGamma() {
+		return gamma;
 	}
 }
