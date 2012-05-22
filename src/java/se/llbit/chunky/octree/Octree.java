@@ -236,9 +236,8 @@ public class Octree {
 			Block currentBlock = Block.values[node.type & 0xFF];
 			Block prevBlock = Block.values[ray.currentMaterial & 0xFF];
 
-			if ((currentBlock != Block.WATER ||
-						prevBlock != Block.WATER) &&
-					BlockType.localIntersect.contains(currentBlock)) {
+			if ((currentBlock != Block.WATER || prevBlock != Block.WATER) &&
+					currentBlock.localIntersect) {
 
 				ray.prevMaterial = ray.currentMaterial;
 				ray.currentMaterial = node.type;
