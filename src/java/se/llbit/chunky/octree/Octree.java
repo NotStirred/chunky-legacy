@@ -235,15 +235,18 @@ public class Octree {
 
 			Block currentBlock = Block.values[node.type & 0xFF];
 			Block prevBlock = Block.values[ray.currentMaterial & 0xFF];
-			if ((currentBlock == Block.WATER &&
-					prevBlock != Block.WATER) ||
+
+			if ((currentBlock != Block.WATER ||
+						prevBlock != Block.WATER) &&
 					BlockType.localIntersect.contains(currentBlock)) {
 
 				ray.prevMaterial = ray.currentMaterial;
 				ray.currentMaterial = node.type;
 				
 				if (currentBlock.intersect(ray)) {
+
 					return true;
+
 				} else {
 					// exit ray from this local block
 					ray.currentMaterial = 0;// current material is air
@@ -292,7 +295,7 @@ public class Octree {
 				}
 			}
 
-			if (node.type != ray.currentMaterial) {
+			if ((0xFF & node.type) != (0xFF & ray.currentMaterial)) {
 				ray.prevMaterial = ray.currentMaterial;
 				ray.currentMaterial = node.type;
 				getIntersectionColor(ray);
@@ -442,7 +445,7 @@ public class Octree {
 			if (BlockType.shiny.contains(currentBlock) &&
 					random.nextDouble() < pSpecular) {
 
-				getReflectedRay(ray, reflected);
+				getSpecularReflectedRay(ray, reflected);
 
 				if (!kill(reflected, random)) {
 					pathTrace(reflected, pool, vectorPool, random, 1);
@@ -562,7 +565,7 @@ public class Octree {
 					double radicand = 1 - n1n2*n1n2 * (1 - t1*t1);
 					if (radicand < Ray.EPSILON) {
 						// total internal reflection
-						getReflectedRay(ray, reflected);
+						getSpecularReflectedRay(ray, reflected);
 						if (!kill(reflected, random)) {
 							pathTrace(reflected, pool, vectorPool, random, 1);
 							if (reflected.hit) {
@@ -607,7 +610,7 @@ public class Octree {
 	
 							if (ray.depth < 3) {
 								if (random.nextDouble() < P) {
-									getReflectedRay(ray, reflected);
+									getSpecularReflectedRay(ray, reflected);
 									pathTrace(reflected, pool, vectorPool, random, 1);
 									if (reflected.hit) {
 										ray.color[0] *= reflected.color[0] * RP;
@@ -625,7 +628,7 @@ public class Octree {
 									}
 								}
 							} else {
-								getReflectedRay(ray, reflected);
+								getSpecularReflectedRay(ray, reflected);
 								pathTrace(reflected, pool, vectorPool, random, 1);
 								pathTrace(refracted, pool, vectorPool, random, 1);
 								ray.color[0] *= reflected.color[0] * Re + refracted.color[0] * Tr;
@@ -935,7 +938,7 @@ public class Octree {
 		reflected.currentMaterial = reflected.prevMaterial;
 	}
 
-	private void getReflectedRay(Ray ray, Ray reflected) {
+	private void getSpecularReflectedRay(Ray ray, Ray reflected) {
 		reflected.set(ray);
 		reflected.d.scaleAdd(
 				- 2 * ray.d.dot(ray.n),
