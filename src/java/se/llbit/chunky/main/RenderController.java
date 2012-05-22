@@ -901,7 +901,7 @@ public class RenderController extends Thread {
 		}
 	}
 	
-	public synchronized void moveForward(float v) {
+	public synchronized void moveForward(double v) {
 		Vector3d d = vectorPool[NUM_THREADS].get(0, -1, 0);
 		cameraTransform.transform(d);
 		cameraPos.scaleAdd(v, d, cameraPos);
@@ -910,7 +910,7 @@ public class RenderController extends Thread {
 		refresh();
 	}
 	
-	public synchronized void moveBackward(float v) {
+	public synchronized void moveBackward(double v) {
 		Vector3d d = vectorPool[NUM_THREADS].get(0, -1, 0);
 		cameraTransform.transform(d);
 		cameraPos.scaleAdd(-v, d, cameraPos);
@@ -919,19 +919,19 @@ public class RenderController extends Thread {
 		refresh();
 	}
 	
-	public synchronized void moveUp(float v) {
+	public synchronized void moveUp(double v) {
 		cameraPos.scaleAdd(v, up, cameraPos);
 		
 		refresh();
 	}
 	
-	public synchronized void moveDown(float v) {
+	public synchronized void moveDown(double v) {
 		cameraPos.scaleAdd(-v, up, cameraPos);
 		
 		refresh();
 	}
 	
-	public synchronized void strafeLeft(float v) {
+	public synchronized void strafeLeft(double v) {
 		Vector3d d = vectorPool[NUM_THREADS].get(1, 0, 0);
 		tmpTransform.rotY(yaw);
 		tmpTransform.transform(d);
@@ -944,7 +944,7 @@ public class RenderController extends Thread {
 		refresh();
 	}
 	
-	public synchronized void strafeRight(float v) {
+	public synchronized void strafeRight(double v) {
 		Vector3d d = vectorPool[NUM_THREADS].get(1, 0, 0);
 		tmpTransform.rotY(yaw);
 		tmpTransform.transform(d);

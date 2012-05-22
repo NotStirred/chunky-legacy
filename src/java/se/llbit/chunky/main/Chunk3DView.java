@@ -44,7 +44,8 @@ public class Chunk3DView extends JDialog {
 
 	private RenderStatusListener renderStatusListener;
 
-    public Chunk3DView(Chunky chunky, Collection<ChunkPosition> collection) {
+    public Chunk3DView(final Chunky chunky,
+	    Collection<ChunkPosition> collection) {
         super(chunky.frame);
         
         JPanel panel = new JPanel(new BorderLayout());
@@ -97,19 +98,23 @@ public class Chunk3DView extends JDialog {
                 switch (e.getKeyCode()) {
                 case KeyEvent.VK_A:
                 case KeyEvent.VK_LEFT:
-                    renderController.strafeLeft(1);
+                    renderController.strafeLeft(
+			chunky.getShiftModifier() ? .1 : 1);
                     break;
                 case KeyEvent.VK_D:
                 case KeyEvent.VK_RIGHT:
-                    renderController.strafeRight(1);
+                    renderController.strafeRight(
+			chunky.getShiftModifier() ? .1 : 1);
                     break;
                 case KeyEvent.VK_W:
                 case KeyEvent.VK_UP:
-                    renderController.moveForward(1);
+                    renderController.moveForward(
+			chunky.getShiftModifier() ? .1 : 1);
                     break;
                 case KeyEvent.VK_S:
                 case KeyEvent.VK_DOWN:
-                    renderController.moveBackward(1);
+                    renderController.moveBackward(
+			chunky.getShiftModifier() ? .1 : 1);
                     break;
                 case KeyEvent.VK_K:
                     renderController.moveForward(100);
@@ -118,10 +123,12 @@ public class Chunk3DView extends JDialog {
                     renderController.moveBackward(100);
                     break;
                 case KeyEvent.VK_R:
-                    renderController.moveUp(0.1f);
+                    renderController.moveUp(
+			chunky.getShiftModifier() ? .1 : 1);
                     break;
                 case KeyEvent.VK_F:
-                    renderController.moveDown(0.1f);
+                    renderController.moveDown(
+			chunky.getShiftModifier() ? .1 : 1);
                     break;
                 }
             }

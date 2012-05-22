@@ -93,6 +93,9 @@ public class Chunky extends Canvas {
 	private WorldRenderer worldRenderer = new WorldRenderer(chunkUpdateTracker);
 	protected ChunkSelectionTracker chunkSelection = new ChunkSelectionTracker();
 
+	protected boolean ctrlModifier = false;
+	protected boolean shiftModifier = false;
+
 	private Chunk3DView chunk3DView = null;
 
 
@@ -108,8 +111,8 @@ public class Chunky extends Canvas {
 	 * @param args 
 	 */
 	public Chunky(String[] args) {
-	    chunkSelection.addChunkUpdateListener(chunkUpdateTracker);
-	    
+		chunkSelection.addChunkUpdateListener(chunkUpdateTracker);
+		
 		frame = new JFrame(getAppName());
 		minimap = new Minimap(this);
 		controls = new Controls(this, minimap);
@@ -140,282 +143,282 @@ public class Chunky extends Canvas {
 		
 		boolean selectedWorld = false;
 		for (int i = 0; i < args.length; ++i) {
-		    if (args[i].equals("-texture") && args.length > i+1) {
-		        i += 1;
-		        loadTexturePack(new File(args[i]));
-		    } else if (args[i].equals("-watermark")) {
-		    	RenderController.useWatermark = true;
-		    } else if (!selectedWorld) {
-		        File worldDir = new File(args[i]);
-	            if (worldDir.exists() && worldDir.isDirectory()) {
-	                loadWorld(new World(worldDir));
-	                selectedWorld = true;
-	            }		        
-		    }
+			if (args[i].equals("-texture") && args.length > i+1) {
+				i += 1;
+				loadTexturePack(new File(args[i]));
+			} else if (args[i].equals("-watermark")) {
+				RenderController.useWatermark = true;
+			} else if (!selectedWorld) {
+				File worldDir = new File(args[i]);
+				if (worldDir.exists() && worldDir.isDirectory()) {
+					loadWorld(new World(worldDir));
+					selectedWorld = true;
+				}				
+			}
 		}
 		
 		if (!selectedWorld)
-		    new WorldSelector(this);
+			new WorldSelector(this);
 	}
 	
 	public void loadTexturePack(File textureFile) {
-	    try {
-            BufferedImage spritemap = ImageIO.read(textureFile);
-            if (spritemap.getWidth() != spritemap.getHeight() || spritemap.getWidth() % 16 != 0) {
-            	System.err.println("Error: texture file must have equal width and height, divisible by 16");
-            }
-            
-            BufferedImage[] texture = getTextures(spritemap);
-            
-            Texture.grassTop.setTexture(texture[0x00]);
-            Texture.stone.setTexture(texture[0x01]);
-            Texture.dirt.setTexture(texture[0x02]);
-            Texture.grassSideSaturated.setTexture(texture[0x03]);
-            Texture.woodPlankOak.setTexture(texture[0x04]);
-            Texture.slabSide.setTexture(texture[0x05]);
-            Texture.slabTop.setTexture(texture[0x06]);
-            Texture.brick.setTexture(texture[0x07]);
-            Texture.tntSide.setTexture(texture[0x08]);
-            Texture.tntTop.setTexture(texture[0x09]);
-            Texture.tntBottom.setTexture(texture[0x0A]);
-            Texture.cobweb.setTexture(texture[0x0B]);
-            Texture.redRose.setTexture(texture[0x0C]);
-            Texture.yellowFlower.setTexture(texture[0x0D]);
-            Texture.portal.setTexture(texture[0x0E]);
-            Texture.oakSapling.setTexture(texture[0x0F]);
-            
-            Texture.cobblestone.setTexture(texture[0x10]);
-            Texture.bedrock.setTexture(texture[0x11]);
-            Texture.sand.setTexture(texture[0x12]);
-            Texture.gravel.setTexture(texture[0x13]);
-            Texture.woodSide.setTexture(texture[0x14]);
-            Texture.woodTop.setTexture(texture[0x15]);
-            Texture.ironBlock.setTexture(texture[0x16]);
-            Texture.goldBlock.setTexture(texture[0x17]);
-            Texture.diamondBlock.setTexture(texture[0x18]);
-            Texture.chestTop.setTexture(texture[0x19]);
-            Texture.chestSide.setTexture(texture[0x1A]);
-            Texture.chestFront.setTexture(texture[0x1B]);
-            Texture.redMushroom.setTexture(texture[0x1C]);
-            Texture.brownMushroom.setTexture(texture[0x1D]);
-            Texture.jungleTreeSapling.setTexture(texture[0x1E]);
-            // skip 1F
-            
-            Texture.goldOre.setTexture(texture[0x20]);
-            Texture.ironOre.setTexture(texture[0x21]);
-            Texture.coalOre.setTexture(texture[0x22]);
-            Texture.bookshelf.setTexture(texture[0x23]);
-            Texture.mossStone.setTexture(texture[0x24]);
-            Texture.obsidian.setTexture(texture[0x25]);
-            Texture.grassSide.setTexture(texture[0x26]);
-            Texture.tallGrass.setTexture(texture[0x27]);
-            // skip 28
-            Texture.doubleChestFrontLeft.setTexture(texture[0x29]);
-            Texture.doubleChestFrontRight.setTexture(texture[0x2A]);
-            Texture.workbenchTop.setTexture(texture[0x2B]);
-            Texture.furnaceUnlitFront.setTexture(texture[0x2C]);
-            Texture.furnaceSide.setTexture(texture[0x2D]);
-            Texture.dispenserFront.setTexture(texture[0x2E]);
-            // skip 2F
-            
-            Texture.sponge.setTexture(texture[0x30]);
-            Texture.glass.setTexture(texture[0x31]);
-            Texture.diamondOre.setTexture(texture[0x32]);
-            Texture.redstoneOre.setTexture(texture[0x33]);
-            Texture.oakLeaves.setTexture(texture[0x34]);
-            // skip 35
-            Texture.stoneBrick.setTexture(texture[0x36]);
-            Texture.deadBush.setTexture(texture[0x37]);
-            Texture.fern.setTexture(texture[0x38]);
-            Texture.doubleChestBackLeft.setTexture(texture[0x39]);
-            Texture.doubleChestBackRight.setTexture(texture[0x3A]);
-            Texture.workbenchSide.setTexture(texture[0x3B]);
-            Texture.workbenchFront.setTexture(texture[0x3C]);
-            Texture.furnaceLitFront.setTexture(texture[0x3D]);
-            Texture.furnaceTop.setTexture(texture[0x3E]);
-            Texture.pineSapling.setTexture(texture[0x3F]);
-            
-            Texture.whiteWool.setTexture(texture[0x40]);
-            Texture.monsterSpawner.setTexture(texture[0x41]);
-            Texture.snowBlock.setTexture(texture[0x42]);
-            Texture.ice.setTexture(texture[0x43]);
-            Texture.snowSide.setTexture(texture[0x44]);
-            Texture.cactusTop.setTexture(texture[0x45]);
-            Texture.cactusSide.setTexture(texture[0x46]);
-            Texture.cactusBottom.setTexture(texture[0x47]);
-            Texture.clay.setTexture(texture[0x48]);
-            Texture.sugarCane.setTexture(texture[0x49]);
-            Texture.jukeboxSide.setTexture(texture[0x4A]);
-            Texture.jukeboxTop.setTexture(texture[0x4B]);
-            Texture.lilyPad.setTexture(texture[0x4C]);
-            Texture.myceliumSide.setTexture(texture[0x4D]);
-            Texture.myceliumTop.setTexture(texture[0x4E]);
-            Texture.birchSapling.setTexture(texture[0x4F]);
-            
-            Texture.torch.setTexture(texture[0x50]);
-            Texture.woodenDoorTop.setTexture(texture[0x51]);
-            Texture.ironDoorTop.setTexture(texture[0x52]);
-            Texture.ladder.setTexture(texture[0x53]);
-            Texture.trapdoor.setTexture(texture[0x54]);
-            Texture.ironBars.setTexture(texture[0x55]);
-            Texture.farmlandWet.setTexture(texture[0x56]);
-            Texture.farmlandDry.setTexture(texture[0x57]);
-            Texture.wheat1.setTexture(texture[0x58]);
-            Texture.wheat2.setTexture(texture[0x59]);
-            Texture.wheat3.setTexture(texture[0x5A]);
-            Texture.wheat4.setTexture(texture[0x5B]);
-            Texture.wheat5.setTexture(texture[0x5C]);
-            Texture.wheat6.setTexture(texture[0x5D]);
-            Texture.wheat7.setTexture(texture[0x5E]);
-            Texture.wheat8.setTexture(texture[0x5F]);
+		try {
+			BufferedImage spritemap = ImageIO.read(textureFile);
+			if (spritemap.getWidth() != spritemap.getHeight() || spritemap.getWidth() % 16 != 0) {
+				System.err.println("Error: texture file must have equal width and height, divisible by 16");
+			}
+			
+			BufferedImage[] texture = getTextures(spritemap);
+			
+			Texture.grassTop.setTexture(texture[0x00]);
+			Texture.stone.setTexture(texture[0x01]);
+			Texture.dirt.setTexture(texture[0x02]);
+			Texture.grassSideSaturated.setTexture(texture[0x03]);
+			Texture.woodPlankOak.setTexture(texture[0x04]);
+			Texture.slabSide.setTexture(texture[0x05]);
+			Texture.slabTop.setTexture(texture[0x06]);
+			Texture.brick.setTexture(texture[0x07]);
+			Texture.tntSide.setTexture(texture[0x08]);
+			Texture.tntTop.setTexture(texture[0x09]);
+			Texture.tntBottom.setTexture(texture[0x0A]);
+			Texture.cobweb.setTexture(texture[0x0B]);
+			Texture.redRose.setTexture(texture[0x0C]);
+			Texture.yellowFlower.setTexture(texture[0x0D]);
+			Texture.portal.setTexture(texture[0x0E]);
+			Texture.oakSapling.setTexture(texture[0x0F]);
+			
+			Texture.cobblestone.setTexture(texture[0x10]);
+			Texture.bedrock.setTexture(texture[0x11]);
+			Texture.sand.setTexture(texture[0x12]);
+			Texture.gravel.setTexture(texture[0x13]);
+			Texture.woodSide.setTexture(texture[0x14]);
+			Texture.woodTop.setTexture(texture[0x15]);
+			Texture.ironBlock.setTexture(texture[0x16]);
+			Texture.goldBlock.setTexture(texture[0x17]);
+			Texture.diamondBlock.setTexture(texture[0x18]);
+			Texture.chestTop.setTexture(texture[0x19]);
+			Texture.chestSide.setTexture(texture[0x1A]);
+			Texture.chestFront.setTexture(texture[0x1B]);
+			Texture.redMushroom.setTexture(texture[0x1C]);
+			Texture.brownMushroom.setTexture(texture[0x1D]);
+			Texture.jungleTreeSapling.setTexture(texture[0x1E]);
+			// skip 1F
+			
+			Texture.goldOre.setTexture(texture[0x20]);
+			Texture.ironOre.setTexture(texture[0x21]);
+			Texture.coalOre.setTexture(texture[0x22]);
+			Texture.bookshelf.setTexture(texture[0x23]);
+			Texture.mossStone.setTexture(texture[0x24]);
+			Texture.obsidian.setTexture(texture[0x25]);
+			Texture.grassSide.setTexture(texture[0x26]);
+			Texture.tallGrass.setTexture(texture[0x27]);
+			// skip 28
+			Texture.doubleChestFrontLeft.setTexture(texture[0x29]);
+			Texture.doubleChestFrontRight.setTexture(texture[0x2A]);
+			Texture.workbenchTop.setTexture(texture[0x2B]);
+			Texture.furnaceUnlitFront.setTexture(texture[0x2C]);
+			Texture.furnaceSide.setTexture(texture[0x2D]);
+			Texture.dispenserFront.setTexture(texture[0x2E]);
+			// skip 2F
+			
+			Texture.sponge.setTexture(texture[0x30]);
+			Texture.glass.setTexture(texture[0x31]);
+			Texture.diamondOre.setTexture(texture[0x32]);
+			Texture.redstoneOre.setTexture(texture[0x33]);
+			Texture.oakLeaves.setTexture(texture[0x34]);
+			// skip 35
+			Texture.stoneBrick.setTexture(texture[0x36]);
+			Texture.deadBush.setTexture(texture[0x37]);
+			Texture.fern.setTexture(texture[0x38]);
+			Texture.doubleChestBackLeft.setTexture(texture[0x39]);
+			Texture.doubleChestBackRight.setTexture(texture[0x3A]);
+			Texture.workbenchSide.setTexture(texture[0x3B]);
+			Texture.workbenchFront.setTexture(texture[0x3C]);
+			Texture.furnaceLitFront.setTexture(texture[0x3D]);
+			Texture.furnaceTop.setTexture(texture[0x3E]);
+			Texture.pineSapling.setTexture(texture[0x3F]);
+			
+			Texture.whiteWool.setTexture(texture[0x40]);
+			Texture.monsterSpawner.setTexture(texture[0x41]);
+			Texture.snowBlock.setTexture(texture[0x42]);
+			Texture.ice.setTexture(texture[0x43]);
+			Texture.snowSide.setTexture(texture[0x44]);
+			Texture.cactusTop.setTexture(texture[0x45]);
+			Texture.cactusSide.setTexture(texture[0x46]);
+			Texture.cactusBottom.setTexture(texture[0x47]);
+			Texture.clay.setTexture(texture[0x48]);
+			Texture.sugarCane.setTexture(texture[0x49]);
+			Texture.jukeboxSide.setTexture(texture[0x4A]);
+			Texture.jukeboxTop.setTexture(texture[0x4B]);
+			Texture.lilyPad.setTexture(texture[0x4C]);
+			Texture.myceliumSide.setTexture(texture[0x4D]);
+			Texture.myceliumTop.setTexture(texture[0x4E]);
+			Texture.birchSapling.setTexture(texture[0x4F]);
+			
+			Texture.torch.setTexture(texture[0x50]);
+			Texture.woodenDoorTop.setTexture(texture[0x51]);
+			Texture.ironDoorTop.setTexture(texture[0x52]);
+			Texture.ladder.setTexture(texture[0x53]);
+			Texture.trapdoor.setTexture(texture[0x54]);
+			Texture.ironBars.setTexture(texture[0x55]);
+			Texture.farmlandWet.setTexture(texture[0x56]);
+			Texture.farmlandDry.setTexture(texture[0x57]);
+			Texture.wheat1.setTexture(texture[0x58]);
+			Texture.wheat2.setTexture(texture[0x59]);
+			Texture.wheat3.setTexture(texture[0x5A]);
+			Texture.wheat4.setTexture(texture[0x5B]);
+			Texture.wheat5.setTexture(texture[0x5C]);
+			Texture.wheat6.setTexture(texture[0x5D]);
+			Texture.wheat7.setTexture(texture[0x5E]);
+			Texture.wheat8.setTexture(texture[0x5F]);
 
-            Texture.lever.setTexture(texture[0x60]);
-            Texture.woodenDoorBottom.setTexture(texture[0x61]);
-            Texture.ironDoorBottom.setTexture(texture[0x62]);
-            Texture.redstoneTorchOn.setTexture(texture[0x63]);
-            Texture.mossyStoneBrick.setTexture(texture[0x64]);
-            Texture.crackedStoneBrick.setTexture(texture[0x65]);
-            Texture.pumpkinTop.setTexture(texture[0x66]);
-            Texture.netherrack.setTexture(texture[0x67]);
-            Texture.soulsand.setTexture(texture[0x68]);
-            Texture.glowstone.setTexture(texture[0x69]);
-            Texture.stickyPistonArm.setTexture(texture[0x6A]);
-            Texture.pistonArm.setTexture(texture[0x6B]);
-            Texture.pistonSide.setTexture(texture[0x6C]);
-            Texture.pistonBack.setTexture(texture[0x6D]);
-            Texture.pistonFront.setTexture(texture[0x6E]);
-            Texture.melonStem.setTexture(texture[0x6F]);
-            
-            Texture.railsCurved.setTexture(texture[0x70]);
-            Texture.blackWool.setTexture(texture[0x71]);
-            Texture.grayWool.setTexture(texture[0x72]);
-            Texture.redstoneTorchOff.setTexture(texture[0x73]);
-            Texture.pineWood.setTexture(texture[0x74]);
-            Texture.birchWood.setTexture(texture[0x75]);
-            Texture.pumpkinSide.setTexture(texture[0x76]);
-            Texture.pumpkinFront.setTexture(texture[0x77]);
-            Texture.jackolanternFront.setTexture(texture[0x78]);
-            Texture.cakeTop.setTexture(texture[0x79]);
-            Texture.cakeSide.setTexture(texture[0x7A]);
-            Texture.cakeInside.setTexture(texture[0x7B]);
-            Texture.cakeBottom.setTexture(texture[0x7C]);
-            Texture.hugeRedMushroom.setTexture(texture[0x7D]);
-            Texture.hugeBrownMushroom.setTexture(texture[0x7E]);
-            Texture.melonStem.setTexture(texture[0x7F]);
-            
-            Texture.rails.setTexture(texture[0x80]);
-            Texture.redWool.setTexture(texture[0x81]);
-            Texture.pinkWool.setTexture(texture[0x82]);
-            Texture.redstoneRepeaterOff.setTexture(texture[0x83]);
-            Texture.pineLeaves.setTexture(texture[0x84]);
-            // skip 85
-            Texture.bedFootTop.setTexture(texture[0x86]);
-            Texture.bedHeadTop.setTexture(texture[0x87]);
-            Texture.melonSide.setTexture(texture[0x88]);
-            Texture.melonTop.setTexture(texture[0x89]);
-            Texture.cauldronTop.setTexture(texture[0x8A]);
-            Texture.cauldronInside.setTexture(texture[0x8B]);
-            Texture.cakeIcon.setTexture(texture[0x8C]);
-            Texture.mushroomStem.setTexture(texture[0x8D]);
-            Texture.mushroomInside.setTexture(texture[0x8E]);
-            Texture.vines.setTexture(texture[0x8F]);
+			Texture.lever.setTexture(texture[0x60]);
+			Texture.woodenDoorBottom.setTexture(texture[0x61]);
+			Texture.ironDoorBottom.setTexture(texture[0x62]);
+			Texture.redstoneTorchOn.setTexture(texture[0x63]);
+			Texture.mossyStoneBrick.setTexture(texture[0x64]);
+			Texture.crackedStoneBrick.setTexture(texture[0x65]);
+			Texture.pumpkinTop.setTexture(texture[0x66]);
+			Texture.netherrack.setTexture(texture[0x67]);
+			Texture.soulsand.setTexture(texture[0x68]);
+			Texture.glowstone.setTexture(texture[0x69]);
+			Texture.stickyPistonArm.setTexture(texture[0x6A]);
+			Texture.pistonArm.setTexture(texture[0x6B]);
+			Texture.pistonSide.setTexture(texture[0x6C]);
+			Texture.pistonBack.setTexture(texture[0x6D]);
+			Texture.pistonFront.setTexture(texture[0x6E]);
+			Texture.melonStem.setTexture(texture[0x6F]);
+			
+			Texture.railsCurved.setTexture(texture[0x70]);
+			Texture.blackWool.setTexture(texture[0x71]);
+			Texture.grayWool.setTexture(texture[0x72]);
+			Texture.redstoneTorchOff.setTexture(texture[0x73]);
+			Texture.pineWood.setTexture(texture[0x74]);
+			Texture.birchWood.setTexture(texture[0x75]);
+			Texture.pumpkinSide.setTexture(texture[0x76]);
+			Texture.pumpkinFront.setTexture(texture[0x77]);
+			Texture.jackolanternFront.setTexture(texture[0x78]);
+			Texture.cakeTop.setTexture(texture[0x79]);
+			Texture.cakeSide.setTexture(texture[0x7A]);
+			Texture.cakeInside.setTexture(texture[0x7B]);
+			Texture.cakeBottom.setTexture(texture[0x7C]);
+			Texture.hugeRedMushroom.setTexture(texture[0x7D]);
+			Texture.hugeBrownMushroom.setTexture(texture[0x7E]);
+			Texture.melonStem.setTexture(texture[0x7F]);
+			
+			Texture.rails.setTexture(texture[0x80]);
+			Texture.redWool.setTexture(texture[0x81]);
+			Texture.pinkWool.setTexture(texture[0x82]);
+			Texture.redstoneRepeaterOff.setTexture(texture[0x83]);
+			Texture.pineLeaves.setTexture(texture[0x84]);
+			// skip 85
+			Texture.bedFootTop.setTexture(texture[0x86]);
+			Texture.bedHeadTop.setTexture(texture[0x87]);
+			Texture.melonSide.setTexture(texture[0x88]);
+			Texture.melonTop.setTexture(texture[0x89]);
+			Texture.cauldronTop.setTexture(texture[0x8A]);
+			Texture.cauldronInside.setTexture(texture[0x8B]);
+			Texture.cakeIcon.setTexture(texture[0x8C]);
+			Texture.mushroomStem.setTexture(texture[0x8D]);
+			Texture.mushroomInside.setTexture(texture[0x8E]);
+			Texture.vines.setTexture(texture[0x8F]);
 
-            Texture.lapislazuliBlock.setTexture(texture[0x90]);
-            Texture.greenWool.setTexture(texture[0x91]);
-            Texture.limeWool.setTexture(texture[0x92]);
-            Texture.redstoneRepeaterOn.setTexture(texture[0x93]);
-            Texture.glassPaneSide.setTexture(texture[0x94]);
-            Texture.bedFootEnd.setTexture(texture[0x95]);
-            Texture.bedFootSide.setTexture(texture[0x96]);
-            Texture.bedHeadSide.setTexture(texture[0x97]);
-            Texture.bedHeadEnd.setTexture(texture[0x98]);
-            Texture.jungleTreeWood.setTexture(texture[0x99]);
-            Texture.cauldronSide.setTexture(texture[0x9A]);
-            Texture.cauldronBottom.setTexture(texture[0x9B]);
-            Texture.brewingStandBase.setTexture(texture[0x9C]);
-            Texture.brewingStandSide.setTexture(texture[0x9D]);
-            Texture.endPortalFrameTop.setTexture(texture[0x9E]);
-            Texture.endPortalFrameSide.setTexture(texture[0x9F]);
+			Texture.lapislazuliBlock.setTexture(texture[0x90]);
+			Texture.greenWool.setTexture(texture[0x91]);
+			Texture.limeWool.setTexture(texture[0x92]);
+			Texture.redstoneRepeaterOn.setTexture(texture[0x93]);
+			Texture.glassPaneSide.setTexture(texture[0x94]);
+			Texture.bedFootEnd.setTexture(texture[0x95]);
+			Texture.bedFootSide.setTexture(texture[0x96]);
+			Texture.bedHeadSide.setTexture(texture[0x97]);
+			Texture.bedHeadEnd.setTexture(texture[0x98]);
+			Texture.jungleTreeWood.setTexture(texture[0x99]);
+			Texture.cauldronSide.setTexture(texture[0x9A]);
+			Texture.cauldronBottom.setTexture(texture[0x9B]);
+			Texture.brewingStandBase.setTexture(texture[0x9C]);
+			Texture.brewingStandSide.setTexture(texture[0x9D]);
+			Texture.endPortalFrameTop.setTexture(texture[0x9E]);
+			Texture.endPortalFrameSide.setTexture(texture[0x9F]);
 
-            Texture.lapislazuliOre.setTexture(texture[0xA0]);
-            Texture.brownWool.setTexture(texture[0xA1]);
-            Texture.yellowWool.setTexture(texture[0xA2]);
-            Texture.poweredRailsOff.setTexture(texture[0xA3]);
-            Texture.redstoneWireCross.setTexture(texture[0xA4]);
-            Texture.redstoneWire.setTexture(texture[0xA5]);
-            Texture.enchantmentTableTop.setTexture(texture[0xA6]);
-            Texture.dragonEgg.setTexture(texture[0xA7]);
-            // skip A8-AD
-            Texture.eyeOfTheEnder.setTexture(texture[0xAE]);
-            Texture.endStone.setTexture(texture[0xAF]);
-            
-            Texture.sandstoneTop.setTexture(texture[0xB0]);
-            Texture.blueWool.setTexture(texture[0xB1]);
-            Texture.lightBlueWool.setTexture(texture[0xB2]);
-            Texture.poweredRailsOn.setTexture(texture[0xB3]);
-            //skip B4, B5
-            Texture.enchantmentTableSide.setTexture(texture[0xB6]);
-            Texture.enchantmentTableBottom.setTexture(texture[0xB7]);
-            
-            Texture.sandstoneSide.setTexture(texture[0xC0]);
-            Texture.purpleWool.setTexture(texture[0xC1]);
-            Texture.magentaWool.setTexture(texture[0xC2]);
-            Texture.detectorRails.setTexture(texture[0xC3]);
-            Texture.jungleTreeLeaves.setTexture(texture[0xC4]);
-            // skip C5
-            Texture.woodPlankPine.setTexture(texture[0xC6]);
-            Texture.woodPlankJungle.setTexture(texture[0xC7]);
-            // skip C8-CC
-            Texture.water.setTexture(texture[0xCD]);
-            
-            Texture.sandstoneBottom.setTexture(texture[0xD0]);
-            Texture.cyanWool.setTexture(texture[0xD1]);
-            Texture.orangeWool.setTexture(texture[0xD2]);
-            Texture.redstoneLampOff.setTexture(texture[0xD3]);
-            Texture.redstoneLampOn.setTexture(texture[0xD4]);
-            Texture.circleStoneBrick.setTexture(texture[0xD5]);
-            Texture.woodPlankBirch.setTexture(texture[0xD6]);
-            // skip D7-DF
-            
-            Texture.netherBrick.setTexture(texture[0xE0]);
-            Texture.lightGrayWool.setTexture(texture[0xE1]);
-            Texture.netherWart1.setTexture(texture[0xE2]);
-            Texture.netherWart2.setTexture(texture[0xE3]);
-            Texture.netherWart3.setTexture(texture[0xE4]);
-            Texture.sandstoneDecorated.setTexture(texture[0xE5]);
-            Texture.sandstoneSmooth.setTexture(texture[0xE6]);
-            // skip E7-EC
-            Texture.lava.setTexture(texture[0xED]);
-            // skip EE, EF
-            
-            // skip F0-FF
-            
-        } catch (IOException e) {
-            // TODO Auto-generated catch block
-            e.printStackTrace();
-        }
-    }
+			Texture.lapislazuliOre.setTexture(texture[0xA0]);
+			Texture.brownWool.setTexture(texture[0xA1]);
+			Texture.yellowWool.setTexture(texture[0xA2]);
+			Texture.poweredRailsOff.setTexture(texture[0xA3]);
+			Texture.redstoneWireCross.setTexture(texture[0xA4]);
+			Texture.redstoneWire.setTexture(texture[0xA5]);
+			Texture.enchantmentTableTop.setTexture(texture[0xA6]);
+			Texture.dragonEgg.setTexture(texture[0xA7]);
+			// skip A8-AD
+			Texture.eyeOfTheEnder.setTexture(texture[0xAE]);
+			Texture.endStone.setTexture(texture[0xAF]);
+			
+			Texture.sandstoneTop.setTexture(texture[0xB0]);
+			Texture.blueWool.setTexture(texture[0xB1]);
+			Texture.lightBlueWool.setTexture(texture[0xB2]);
+			Texture.poweredRailsOn.setTexture(texture[0xB3]);
+			//skip B4, B5
+			Texture.enchantmentTableSide.setTexture(texture[0xB6]);
+			Texture.enchantmentTableBottom.setTexture(texture[0xB7]);
+			
+			Texture.sandstoneSide.setTexture(texture[0xC0]);
+			Texture.purpleWool.setTexture(texture[0xC1]);
+			Texture.magentaWool.setTexture(texture[0xC2]);
+			Texture.detectorRails.setTexture(texture[0xC3]);
+			Texture.jungleTreeLeaves.setTexture(texture[0xC4]);
+			// skip C5
+			Texture.woodPlankPine.setTexture(texture[0xC6]);
+			Texture.woodPlankJungle.setTexture(texture[0xC7]);
+			// skip C8-CC
+			Texture.water.setTexture(texture[0xCD]);
+			
+			Texture.sandstoneBottom.setTexture(texture[0xD0]);
+			Texture.cyanWool.setTexture(texture[0xD1]);
+			Texture.orangeWool.setTexture(texture[0xD2]);
+			Texture.redstoneLampOff.setTexture(texture[0xD3]);
+			Texture.redstoneLampOn.setTexture(texture[0xD4]);
+			Texture.circleStoneBrick.setTexture(texture[0xD5]);
+			Texture.woodPlankBirch.setTexture(texture[0xD6]);
+			// skip D7-DF
+			
+			Texture.netherBrick.setTexture(texture[0xE0]);
+			Texture.lightGrayWool.setTexture(texture[0xE1]);
+			Texture.netherWart1.setTexture(texture[0xE2]);
+			Texture.netherWart2.setTexture(texture[0xE3]);
+			Texture.netherWart3.setTexture(texture[0xE4]);
+			Texture.sandstoneDecorated.setTexture(texture[0xE5]);
+			Texture.sandstoneSmooth.setTexture(texture[0xE6]);
+			// skip E7-EC
+			Texture.lava.setTexture(texture[0xED]);
+			// skip EE, EF
+			
+			// skip F0-FF
+			
+		} catch (IOException e) {
+			// TODO Auto-generated catch block
+			e.printStackTrace();
+		}
+	}
 
-    private BufferedImage[] getTextures(BufferedImage spritemap) {
-        int spriteW = spritemap.getWidth() / 16;
-        int imgW = spritemap.getWidth();
-        BufferedImage[] tex = new BufferedImage[256];
-        
-        for (int i = 0; i < 256; ++i)
-        	tex[i] = new BufferedImage(spriteW, spriteW, BufferedImage.TYPE_4BYTE_ABGR);
+	private BufferedImage[] getTextures(BufferedImage spritemap) {
+		int spriteW = spritemap.getWidth() / 16;
+		int imgW = spritemap.getWidth();
+		BufferedImage[] tex = new BufferedImage[256];
+		
+		for (int i = 0; i < 256; ++i)
+			tex[i] = new BufferedImage(spriteW, spriteW, BufferedImage.TYPE_4BYTE_ABGR);
 
-        for (int y = 0; y < imgW; ++y) {
-        	int sy = y / spriteW;
-	        for (int x = 0; x < imgW; ++x) {
-	        	int sx = x / spriteW;
-	        	BufferedImage texture = tex[sx + sy * 16];
-	        	texture.setRGB(x % spriteW, y % spriteW, spritemap.getRGB(x, y));
-	        }
-        }
-        return tex;
-    }
+		for (int y = 0; y < imgW; ++y) {
+			int sy = y / spriteW;
+			for (int x = 0; x < imgW; ++x) {
+				int sx = x / spriteW;
+				BufferedImage texture = tex[sx + sy * 16];
+				texture.setRGB(x % spriteW, y % spriteW, spritemap.getRGB(x, y));
+			}
+		}
+		return tex;
+	}
 
-    /**
+	/**
 	 * Set up the main application frame.
 	 */
 	private void setupFrame() {
@@ -548,12 +551,12 @@ public class Chunky extends Canvas {
 		}
 	}
 
-	public class InputListener implements MouseListener, MouseMotionListener, ComponentListener,
+	public class InputListener implements MouseListener,
+		   MouseMotionListener, ComponentListener,
 		MouseWheelListener, KeyListener, AWTEventListener {
+
 		private int ox = 0;
 		private int oy = 0;
-		private boolean ctrlModifier = false;
-		private boolean shiftModifier = false;
 		private boolean dragging = false;
 		public InputListener() {
 		}
@@ -693,9 +696,9 @@ public class Chunky extends Canvas {
 		refresh();
 	}
 
-    public void open3DView() {
-    	if (chunk3DView == null || !chunk3DView.isDisplayable())
-    		chunk3DView  = new Chunk3DView(Chunky.this, chunkSelection.getSelection());
+	public void open3DView() {
+		if (chunk3DView == null || !chunk3DView.isDisplayable())
+			chunk3DView  = new Chunk3DView(Chunky.this, chunkSelection.getSelection());
 	}
 
 	public synchronized void selectWithinRect() {
@@ -727,8 +730,8 @@ public class Chunky extends Canvas {
 	}
 
 	public synchronized void selectChunk(int x, int y) {
-	    int cx = (int) Math.floor(x0 + (y - getHeight()/2) / (double)(blockScale*16));
-        int cz = (int) Math.ceil(z0 - (x - getWidth()/2) / (double)(blockScale*16));
+		int cx = (int) Math.floor(x0 + (y - getHeight()/2) / (double)(blockScale*16));
+		int cz = (int) Math.ceil(z0 - (x - getWidth()/2) / (double)(blockScale*16));
 		chunkSelection.selectChunk(world, cx, cz);
 		controls.setChunksSelected(chunkSelection.numSelectedChunks() > 0);
 	}
@@ -790,12 +793,12 @@ public class Chunky extends Canvas {
 				options[0]);
 		if (n == 1) {
 
-		    Collection<ChunkPosition> selected = chunkSelection.getSelection();
-		    ProgressPanel progress = controls.getProgressPanel();
-	        if (!selected.isEmpty() && !progress.isBusy()) {
-	            DeleteChunksJob job = new DeleteChunksJob(world, selected, progress);
-	            job.start();
-	        }
+			Collection<ChunkPosition> selected = chunkSelection.getSelection();
+			ProgressPanel progress = controls.getProgressPanel();
+			if (!selected.isEmpty() && !progress.isBusy()) {
+				DeleteChunksJob job = new DeleteChunksJob(world, selected, progress);
+				job.start();
+			}
 		}
 	}
 
@@ -816,13 +819,13 @@ public class Chunky extends Canvas {
 		String os = System.getProperty("os.name").toLowerCase();  //$NON-NLS-1$
 		
 		if (os.contains("win")) {  //$NON-NLS-1$
-			String appdata = System.getenv("APPDATA");  //$NON-NLS-1$
+			String appdata = System.getenv("APPDATA");	//$NON-NLS-1$
 			if (appdata != null)
-				return new File(appdata, ".minecraft/saves/");  //$NON-NLS-1$
+				return new File(appdata, ".minecraft/saves/");	//$NON-NLS-1$
 			else
 				return new File(home, ".minecraft/saves/");  //$NON-NLS-1$
 		} else if (os.contains("mac")) {  //$NON-NLS-1$
-			return new File(home, "Library/Application Support/minecraft/saves/");  //$NON-NLS-1$
+			return new File(home, "Library/Application Support/minecraft/saves/");	//$NON-NLS-1$
 		} else {
 			return new File(home, ".minecraft/saves/");  //$NON-NLS-1$
 		}
@@ -885,76 +888,76 @@ public class Chunky extends Canvas {
 
 	public synchronized void exportZip(File targetFile, ProgressPanel progress) {
 		if (!progress.isBusy()) {
-		    if (targetFile.exists()) {
-		        Object[] options = {Messages.getString("Chunky.Cancel_lbl"), //$NON-NLS-1$
-		                Messages.getString("Chunky.AcceptOverwrite_lbl")}; //$NON-NLS-1$
-		        int n = JOptionPane.showOptionDialog(null,
-		                String.format(Messages.getString("Chunky.Confirm_overwrite_msg"), //$NON-NLS-1$
-		                        targetFile.getName()),
-		                Messages.getString("Chunky.Confirm_overwrite_title"), //$NON-NLS-1$
-		                JOptionPane.YES_NO_OPTION,
-		                JOptionPane.WARNING_MESSAGE,
-		                null,
-		                options,
-		                options[0]);
-		        if (n != 1)
-		            return;
-		    }
+			if (targetFile.exists()) {
+				Object[] options = {Messages.getString("Chunky.Cancel_lbl"), //$NON-NLS-1$
+						Messages.getString("Chunky.AcceptOverwrite_lbl")}; //$NON-NLS-1$
+				int n = JOptionPane.showOptionDialog(null,
+						String.format(Messages.getString("Chunky.Confirm_overwrite_msg"), //$NON-NLS-1$
+								targetFile.getName()),
+						Messages.getString("Chunky.Confirm_overwrite_title"), //$NON-NLS-1$
+						JOptionPane.YES_NO_OPTION,
+						JOptionPane.WARNING_MESSAGE,
+						null,
+						options,
+						options[0]);
+				if (n != 1)
+					return;
+			}
 			new ZipExportJob(world, chunkSelection.getSelection(), targetFile, progress).start();
 		}
 	}
 
 	public void renderView(File targetFile, ProgressPanel progress) {
 		if (!progress.isBusy()) {
-		    if (targetFile.exists()) {
-		        Object[] options = {Messages.getString("Chunky.Cancel_lbl"), //$NON-NLS-1$
-		                Messages.getString("Chunky.AcceptOverwrite_lbl")}; //$NON-NLS-1$
-		        int n = JOptionPane.showOptionDialog(null,
-		                String.format(Messages.getString("Chunky.Confirm_overwrite_msg"), //$NON-NLS-1$
-		                        targetFile.getName()),
-		                Messages.getString("Chunky.Confirm_overwrite_title"), //$NON-NLS-1$
-		                JOptionPane.YES_NO_OPTION,
-		                JOptionPane.WARNING_MESSAGE,
-		                null,
-		                options,
-		                options[0]);
-		        if (n != 1)
-		            return;
-		    }
-		    
-		    if (progress.tryStartJob()) {
-		    	progress.setJobName("PNG export");
-		    	progress.setJobSize(1);
-		    	renderBuffer.renderPng(targetFile);
-		    	progress.finishJob();
-		    }
+			if (targetFile.exists()) {
+				Object[] options = {Messages.getString("Chunky.Cancel_lbl"), //$NON-NLS-1$
+						Messages.getString("Chunky.AcceptOverwrite_lbl")}; //$NON-NLS-1$
+				int n = JOptionPane.showOptionDialog(null,
+						String.format(Messages.getString("Chunky.Confirm_overwrite_msg"), //$NON-NLS-1$
+								targetFile.getName()),
+						Messages.getString("Chunky.Confirm_overwrite_title"), //$NON-NLS-1$
+						JOptionPane.YES_NO_OPTION,
+						JOptionPane.WARNING_MESSAGE,
+						null,
+						options,
+						options[0]);
+				if (n != 1)
+					return;
+			}
+			
+			if (progress.tryStartJob()) {
+				progress.setJobName("PNG export");
+				progress.setJobSize(1);
+				renderBuffer.renderPng(targetFile);
+				progress.finishJob();
+			}
 		}
 	}
 	
 	public void renderDimension(File targetFile, ProgressPanel progress) {
 		if (!progress.isBusy()) {
-		    if (targetFile.exists()) {
-		        Object[] options = {Messages.getString("Chunky.Cancel_lbl"), //$NON-NLS-1$
-		                Messages.getString("Chunky.AcceptOverwrite_lbl")}; //$NON-NLS-1$
-		        int n = JOptionPane.showOptionDialog(null,
-		                String.format(Messages.getString("Chunky.Confirm_overwrite_msg"), //$NON-NLS-1$
-		                        targetFile.getName()),
-		                Messages.getString("Chunky.Confirm_overwrite_title"), //$NON-NLS-1$
-		                JOptionPane.YES_NO_OPTION,
-		                JOptionPane.WARNING_MESSAGE,
-		                null,
-		                options,
-		                options[0]);
-		        if (n != 1)
-		            return;
-		    }
-		    
-		    if (world.numChunks() != 0) {
-		    	// don't render PNG if world is empty
-		    	new RenderDimensionJob(world, targetFile, progress).start();
-		    } else {
-		    	System.err.println("No chunks to render!");
-		    }
+			if (targetFile.exists()) {
+				Object[] options = {Messages.getString("Chunky.Cancel_lbl"), //$NON-NLS-1$
+						Messages.getString("Chunky.AcceptOverwrite_lbl")}; //$NON-NLS-1$
+				int n = JOptionPane.showOptionDialog(null,
+						String.format(Messages.getString("Chunky.Confirm_overwrite_msg"), //$NON-NLS-1$
+								targetFile.getName()),
+						Messages.getString("Chunky.Confirm_overwrite_title"), //$NON-NLS-1$
+						JOptionPane.YES_NO_OPTION,
+						JOptionPane.WARNING_MESSAGE,
+						null,
+						options,
+						options[0]);
+				if (n != 1)
+					return;
+			}
+			
+			if (world.numChunks() != 0) {
+				// don't render PNG if world is empty
+				new RenderDimensionJob(world, targetFile, progress).start();
+			} else {
+				System.err.println("No chunks to render!");
+			}
 		}
 	}
 
@@ -964,6 +967,14 @@ public class Chunky extends Canvas {
 
 	public Collection<ChunkPosition> getSelectedChunks() {
 		return chunkSelection.getSelection();
+	}
+
+	public boolean getShiftModifier() {
+		return shiftModifier;
+	}
+
+	public boolean getCtrlModifier() {
+		return ctrlModifier;
 	}
 
 }
