@@ -281,7 +281,7 @@ public class RenderController extends Thread {
 				int hours = (int) (frameTime / 3600000);
 				
 				StringBuffer buf = new StringBuffer();
-				buf.append(String.format("baked for %d hours, %d minutes, %d seconds\n",
+				buf.append(String.format("rendered for %d hours, %d minutes, %d seconds\n",
 						hours, minutes, seconds));
 				buf.append(String.format("%d samples per second\n",
 						(int) (totalSamples / (frameTime / 1000.0))));
@@ -329,10 +329,10 @@ public class RenderController extends Thread {
 		if (file.exists()) {
 			// try to create backup
 			// it's not a biggie if we can't
-			File bakFile = new File(fileName  + ".bak");
-			if (bakFile.exists())
-				bakFile.delete();
-			file.renameTo(new File(fileName + ".bak"));
+			File backup = new File(fileName  + ".backup");
+			if (backup.exists())
+				backup.delete();
+			file.renameTo(new File(fileName + ".backup"));
 		}
 	}
 	
