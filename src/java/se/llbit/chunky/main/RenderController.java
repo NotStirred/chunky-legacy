@@ -66,10 +66,10 @@ public class RenderController extends Thread {
 	public static final int SEG_Y = 6;
 	private static final int NUM_JOBS = SEG_X * SEG_Y;
 	private static final int SPP = 1;
-	private static final int NUM_THREADS = 6;
+	private final int numThreads;
 	private static final int FRAME_SAVE_INTERVAL = 50;
 	private Canvas3D canvas;
-	private Thread[] workers = new Thread[NUM_THREADS];
+	private Thread[] workers;
 	private BufferedImage buffer;
 	private double[][][][] samples = new double[NUM_JOBS][][][];
 	private int numSamples = 0;
@@ -134,6 +134,11 @@ public class RenderController extends Thread {
 	public static final double MIN_FOCAL_OFFSET = 1;
 	public static final double MAX_FOCAL_OFFSET = 1000;
 	
+	private static final int CVF_VERSION = 0;
+	public static final int NUM_RENDER_THREADS_MIN = 1;
+	public static final int NUM_RENDER_THREADS_MAX = 20;
+	public static final int NUM_RENDER_THREADS_DEFAULT = 6;
+	
 	private String skymapFileName;
 	private long frameTime;
 	private boolean statusTextUpdated;
@@ -142,7 +147,8 @@ public class RenderController extends Thread {
 	private double gamma = 1.2;
 	
 	public RenderController(World world, Chunk3DView view,
-			Canvas3D canvas, Collection<ChunkPosition> selectedChunks) {
+			Canvas3D canvas, Collection<ChunkPosition> selectedChunks,
+			int nRenderThreads) {
 		super("Render Controller");
 		
 		this.view = view;
@@ -151,20 +157,6 @@ public class RenderController extends Thread {
 		octree = new Octree(13);
 		
 		this.canvas = canvas;
-		
-		rayPool = new RayPool[NUM_THREADS];
-		vectorPool = new VectorPool[NUM_THREADS+1];
-		random = new Random[NUM_THREADS+1];
-		
-		// init worker data pools
-		long seed = System.currentTimeMillis();
-		for (int i = 0; i < NUM_THREADS; ++i) {
-			rayPool[i] = new Ray.RayPool();
-			vectorPool[i] = new VectorPool();
-			random[i] = new Random(seed + i);
-		}
-		vectorPool[NUM_THREADS] = new VectorPool();
-		random[NUM_THREADS] = new Random(seed + NUM_THREADS);
 		
 		bufferedTransform.setIdentity();
 		cameraTransform.setIdentity();
@@ -195,9 +187,26 @@ public class RenderController extends Thread {
 		bufferWidth = canvas.getWidth();
 		bufferHeight = canvas.getHeight();
 		initBuffers();
+
+		this.numThreads = nRenderThreads;
+
+		// init worker data pools
+		rayPool = new RayPool[numThreads];
+		vectorPool = new VectorPool[numThreads+1];
+		random = new Random[numThreads+1];
+		
+		long seed = System.currentTimeMillis();
+		for (int i = 0; i < numThreads; ++i) {
+			rayPool[i] = new Ray.RayPool();
+			vectorPool[i] = new VectorPool();
+			random[i] = new Random(seed + i);
+		}
+		vectorPool[numThreads] = new VectorPool();
+		random[numThreads] = new Random(seed + numThreads);
 		
 		// start worker threads
-		for (int i = 0; i < NUM_THREADS; ++i) {
+		workers = new Thread[numThreads];
+		for (int i = 0; i < numThreads; ++i) {
 			workers[i] = new Render3DWorker(this, i);
 			workers[i].start();
 		}
@@ -310,7 +319,7 @@ public class RenderController extends Thread {
 		} catch (InterruptedException e) {
 		}
 		
-		for (int i = 0; i < NUM_THREADS; ++i) {
+		for (int i = 0; i < numThreads; ++i) {
 			workers[i].interrupt();
 		}
 	}
@@ -677,8 +686,8 @@ public class RenderController extends Thread {
 		
 		double rx, rz;
 		while (true) {
-			rx = 2 * random[NUM_THREADS].nextDouble() - 1;
-			rz = 2 * random[NUM_THREADS].nextDouble() - 1;
+			rx = 2 * random[numThreads].nextDouble() - 1;
+			rz = 2 * random[numThreads].nextDouble() - 1;
 			double s = rx*rx + rz*rz;
 			if (s > Ray.EPSILON && s <= 1) {
 				rx *= aperture;
@@ -721,8 +730,8 @@ public class RenderController extends Thread {
 		Vector3d d2 = vectorPool[0].get();
 		
 		while (true) {
-			rx = 2 * random[NUM_THREADS].nextDouble() - 1;
-			rz = 2 * random[NUM_THREADS].nextDouble() - 1;
+			rx = 2 * random[numThreads].nextDouble() - 1;
+			rz = 2 * random[numThreads].nextDouble() - 1;
 			double s = rx*rx + rz*rz;
 			if (s > Ray.EPSILON && s <= 1) {
 				s = Math.sqrt(s);
@@ -889,19 +898,19 @@ public class RenderController extends Thread {
 	}
 	
 	public synchronized void moveForward(double v) {
-		Vector3d d = vectorPool[NUM_THREADS].get(0, -1, 0);
+		Vector3d d = vectorPool[numThreads].get(0, -1, 0);
 		cameraTransform.transform(d);
 		cameraPos.scaleAdd(v, d, cameraPos);
-		vectorPool[NUM_THREADS].dispose(d);
+		vectorPool[numThreads].dispose(d);
 		
 		refresh();
 	}
 	
 	public synchronized void moveBackward(double v) {
-		Vector3d d = vectorPool[NUM_THREADS].get(0, -1, 0);
+		Vector3d d = vectorPool[numThreads].get(0, -1, 0);
 		cameraTransform.transform(d);
 		cameraPos.scaleAdd(-v, d, cameraPos);
-		vectorPool[NUM_THREADS].dispose(d);
+		vectorPool[numThreads].dispose(d);
 		
 		refresh();
 	}
@@ -919,27 +928,27 @@ public class RenderController extends Thread {
 	}
 	
 	public synchronized void strafeLeft(double v) {
-		Vector3d d = vectorPool[NUM_THREADS].get(1, 0, 0);
+		Vector3d d = vectorPool[numThreads].get(1, 0, 0);
 		tmpTransform.rotY(yaw);
 		tmpTransform.transform(d);
-		Vector3d right = vectorPool[NUM_THREADS].get();
+		Vector3d right = vectorPool[numThreads].get();
 		right.cross(up, d);
 		cameraPos.scaleAdd(-v, right, cameraPos);
-		vectorPool[NUM_THREADS].dispose(right);
-		vectorPool[NUM_THREADS].dispose(d);
+		vectorPool[numThreads].dispose(right);
+		vectorPool[numThreads].dispose(d);
 		
 		refresh();
 	}
 	
 	public synchronized void strafeRight(double v) {
-		Vector3d d = vectorPool[NUM_THREADS].get(1, 0, 0);
+		Vector3d d = vectorPool[numThreads].get(1, 0, 0);
 		tmpTransform.rotY(yaw);
 		tmpTransform.transform(d);
-		Vector3d right = vectorPool[NUM_THREADS].get();
+		Vector3d right = vectorPool[numThreads].get();
 		right.cross(up, d);
 		cameraPos.scaleAdd(v, right, cameraPos);
-		vectorPool[NUM_THREADS].dispose(right);
-		vectorPool[NUM_THREADS].dispose(d);
+		vectorPool[numThreads].dispose(right);
+		vectorPool[numThreads].dispose(d);
 		
 		refresh();
 	}
@@ -1011,8 +1020,6 @@ public class RenderController extends Thread {
 	private String getFrameName(String fileName) {
 		return fileName.split("\\.")[0];
 	}
-	
-	private static final int CVF_VERSION = 0;
 	
 	private void saveView(File targetFile) throws IOException {
 		System.out.println("Saving view " + targetFile.getName());

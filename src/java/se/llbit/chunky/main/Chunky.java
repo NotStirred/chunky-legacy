@@ -698,7 +698,8 @@ public class Chunky extends Canvas {
 
 	public void open3DView() {
 		if (chunk3DView == null || !chunk3DView.isDisplayable())
-			chunk3DView  = new Chunk3DView(Chunky.this, chunkSelection.getSelection());
+			chunk3DView  = new Chunk3DView(Chunky.this, chunkSelection.getSelection(),
+					controls.getNumThreads());
 	}
 
 	public synchronized void selectWithinRect() {

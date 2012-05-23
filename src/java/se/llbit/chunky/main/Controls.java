@@ -84,6 +84,8 @@ public class Controls extends JPanel {
 	private JRadioButton earthBtn;
 	private JRadioButton netherBtn;
 	private JRadioButton endBtn;
+
+	private JTextField numThreadsField;
 	
 	public Controls(Chunky chunky, Minimap minimap) {
 		this.chunky = chunky;
@@ -306,23 +308,37 @@ public class Controls extends JPanel {
 			}
 		});
 		
+		JLabel numThreadsLbl = new JLabel("Render threads: ");
+		
+		numThreadsField = new JTextField(5);
+		numThreadsField.setText("" + RenderController.NUM_RENDER_THREADS_DEFAULT);
+		numThreadsField.addActionListener(new ActionListener() {
+			@Override
+			public void actionPerformed(ActionEvent e) {
+				numThreadsField.setText("" + getNumThreads());
+			}
+		});
+		
 		GroupLayout layout = new GroupLayout(renderPanel);
 		renderPanel.setLayout(layout);
-		layout.setHorizontalGroup(
-				layout.createParallelGroup(GroupLayout.Alignment.LEADING)
-				.addGroup(layout.createSequentialGroup()
-					.addContainerGap()
-					.addGroup(layout.createParallelGroup(GroupLayout.Alignment.LEADING)
-						.addComponent(loadTexturePackBtn, GroupLayout.DEFAULT_SIZE, WIDTH_BIG, Short.MAX_VALUE))
-					.addContainerGap())
-			);
-		layout.setVerticalGroup(
-			layout.createParallelGroup(GroupLayout.Alignment.LEADING)
-			.addGroup(layout.createSequentialGroup()
+		layout.setHorizontalGroup(layout.createSequentialGroup()
+			.addContainerGap()
+			.addGroup(
+				layout.createParallelGroup()
+					.addComponent(loadTexturePackBtn)
+					.addGroup(layout.createSequentialGroup()
+						.addComponent(numThreadsLbl)
+						.addGap(0, 0, Short.MAX_VALUE)
+						.addComponent(numThreadsField, GroupLayout.PREFERRED_SIZE, GroupLayout.PREFERRED_SIZE, GroupLayout.PREFERRED_SIZE)))
+			.addContainerGap());
+		layout.setVerticalGroup(layout.createSequentialGroup()
 				.addContainerGap()
 				.addComponent(loadTexturePackBtn, GroupLayout.PREFERRED_SIZE, GroupLayout.PREFERRED_SIZE, GroupLayout.PREFERRED_SIZE)
-				.addContainerGap(10, 10))
-		);
+				.addPreferredGap(ComponentPlacement.UNRELATED)
+				.addGroup(layout.createParallelGroup()
+					.addComponent(numThreadsLbl, GroupLayout.PREFERRED_SIZE, GroupLayout.PREFERRED_SIZE, GroupLayout.PREFERRED_SIZE)
+					.addComponent(numThreadsField, GroupLayout.PREFERRED_SIZE, GroupLayout.PREFERRED_SIZE, GroupLayout.PREFERRED_SIZE))
+				.addContainerGap());
 		
 		return renderPanel;
 	}
@@ -817,6 +833,17 @@ public class Controls extends JPanel {
 		case 1:
 			endBtn.setEnabled(haveDimension);
 			break;
+		}
+	}
+
+	public int getNumThreads() {
+		try {
+			int nThreads = Integer.parseInt(numThreadsField.getText());
+			nThreads = Math.max(RenderController.NUM_RENDER_THREADS_MIN, nThreads);
+			nThreads = Math.min(RenderController.NUM_RENDER_THREADS_MAX, nThreads);
+			return nThreads;
+		} catch (NumberFormatException e) {
+			return RenderController.NUM_RENDER_THREADS_DEFAULT;
 		}
 	}
 }
