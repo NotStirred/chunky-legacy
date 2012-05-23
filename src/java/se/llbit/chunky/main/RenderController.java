@@ -37,7 +37,7 @@ import java.util.Set;
 import javax.imageio.ImageIO;
 import javax.swing.JFileChooser;
 import javax.swing.JOptionPane;
-import javax.swing.filechooser.FileFilter;
+import javax.swing.filechooser.FileNameExtensionFilter;
 
 import se.llbit.chunky.octree.Octree;
 import se.llbit.chunky.world.ChunkPosition;
@@ -972,16 +972,8 @@ public class RenderController extends Thread {
 	public void saveChunkView() {
 		
 		JFileChooser fileChooser = new JFileChooser();
-		fileChooser.setFileFilter(new FileFilter() {
-			@Override
-			public String getDescription() {
-				return "Chunk View Files";
-			}
-			@Override
-			public boolean accept(File file) {
-				return file.isDirectory() || file.getName().endsWith(".cvf");
-			}
-		});
+		fileChooser.setFileFilter(
+				new FileNameExtensionFilter("Chunk View Files", "cvf"));
 		fileChooser.setSelectedFile(new File(world.getWorldDirectory().getName()+".cvf"));
 		fileChooser.setDialogTitle("Save View");
 		fileChooser.setCurrentDirectory(new File(System.getProperty("user.dir")));
@@ -1085,16 +1077,8 @@ public class RenderController extends Thread {
 	private boolean loadView() {
 		
 		JFileChooser fileChooser = new JFileChooser();
-		fileChooser.setFileFilter(new FileFilter() {
-			@Override
-			public String getDescription() {
-				return "Chunk View Files";
-			}
-			@Override
-			public boolean accept(File file) {
-				return file.isDirectory() || file.getName().endsWith(".cvf");
-			}
-		});
+		fileChooser.setFileFilter(
+				new FileNameExtensionFilter("Chunk View Files", "cvf"));
 		fileChooser.setDialogTitle("Open View");
 		fileChooser.setFileSelectionMode(JFileChooser.FILES_ONLY);
 		fileChooser.setCurrentDirectory(new File(System.getProperty("user.dir")));
@@ -1207,16 +1191,8 @@ public class RenderController extends Thread {
 	public synchronized void saveFramePNG() {
 		
 		JFileChooser fileChooser = new JFileChooser();
-		fileChooser.setFileFilter(new FileFilter() {
-			@Override
-			public String getDescription() {
-				return "PNG image files";
-			}
-			@Override
-			public boolean accept(File file) {
-				return file.isDirectory() || file.getName().endsWith(".png");
-			}
-		});
+		fileChooser.setFileFilter(
+				new FileNameExtensionFilter("PNG files", "png"));
 		fileChooser.setSelectedFile(new File(world.getWorldDirectory().getName()+".png"));
 		fileChooser.setDialogTitle("Save PNG");
 		fileChooser.setFileSelectionMode(JFileChooser.FILES_ONLY);

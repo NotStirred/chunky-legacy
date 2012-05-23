@@ -49,7 +49,7 @@ import javax.swing.LayoutStyle;
 import javax.swing.LayoutStyle.ComponentPlacement;
 import javax.swing.event.ChangeEvent;
 import javax.swing.event.ChangeListener;
-import javax.swing.filechooser.FileFilter;
+import javax.swing.filechooser.FileNameExtensionFilter;
 
 import se.llbit.chunky.resources.MiscImages;
 import se.llbit.chunky.world.Block;
@@ -254,16 +254,8 @@ public class Controls extends JPanel {
 			@Override
 			public void actionPerformed(ActionEvent e) {
 				JFileChooser fileChooser = new JFileChooser();
-				fileChooser.setFileFilter(new FileFilter() {
-					@Override
-					public String getDescription() {
-						return "PNG files";
-					}
-					@Override
-					public boolean accept(File file) {
-						return file.isDirectory() || file.getName().endsWith(".png");
-					}
-				});
+				fileChooser.setFileFilter(
+					new FileNameExtensionFilter("PNG image files", "png"));
 				fileChooser.setDialogTitle("Load Texture Pack");
 				fileChooser.setCurrentDirectory(new File(System.getProperty("user.dir")));
 				fileChooser.setFileSelectionMode(JFileChooser.FILES_ONLY);
@@ -461,14 +453,14 @@ public class Controls extends JPanel {
 		});
 		
 		buttonGroup2.add(endBtn);
-        endBtn.setText(Messages.getString("Controls.End_lbl")); //$NON-NLS-1$
-        endBtn.setEnabled(false);
-        endBtn.addActionListener(new ActionListener() {
-            @Override
-            public void actionPerformed(ActionEvent arg0) {
-                chunky.setDimension(1);
-            }
-        });
+		endBtn.setText(Messages.getString("Controls.End_lbl")); //$NON-NLS-1$
+		endBtn.setEnabled(false);
+		endBtn.addActionListener(new ActionListener() {
+			@Override
+			public void actionPerformed(ActionEvent arg0) {
+				chunky.setDimension(1);
+			}
+		});
 
 		viewLabel.setText(Messages.getString("Controls.ViewMode_lbl")); //$NON-NLS-1$
 
@@ -595,9 +587,9 @@ public class Controls extends JPanel {
 						.addComponent(surfaceModeBtn)
 						.addComponent(netherBtn))
 				.addPreferredGap(LayoutStyle.ComponentPlacement.RELATED)
-                .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
-                        .addComponent(caveModeBtn)
-                        .addComponent(endBtn))
+				.addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
+						.addComponent(caveModeBtn)
+						.addComponent(endBtn))
 				.addPreferredGap(LayoutStyle.ComponentPlacement.UNRELATED)
 				.addComponent(jSeparator1, GroupLayout.PREFERRED_SIZE, 10, GroupLayout.PREFERRED_SIZE)
 				.addPreferredGap(LayoutStyle.ComponentPlacement.RELATED)
@@ -638,16 +630,8 @@ public class Controls extends JPanel {
 			@Override
 			public void actionPerformed(ActionEvent e) {
 				JFileChooser fileChooser = new JFileChooser();
-				fileChooser.setFileFilter(new FileFilter() {
-					@Override
-					public String getDescription() {
-						return "Zip files";
-					}
-					@Override
-					public boolean accept(File file) {
-						return file.isDirectory() || file.getName().endsWith(".zip");
-					}
-				});
+				fileChooser.setFileFilter(
+					new FileNameExtensionFilter("Zip files", "zip"));
 				fileChooser.setSelectedFile(new File(chunky.getWorldDirectory().getName()+".zip"));
 				fileChooser.setDialogTitle("Export ZIP");
 				fileChooser.setFileSelectionMode(JFileChooser.FILES_ONLY);
@@ -664,16 +648,8 @@ public class Controls extends JPanel {
 			@Override
 			public void actionPerformed(ActionEvent arg0) {
 				JFileChooser fileChooser = new JFileChooser();
-				fileChooser.setFileFilter(new FileFilter() {
-					@Override
-					public String getDescription() {
-						return "PNG image files";
-					}
-					@Override
-					public boolean accept(File file) {
-						return file.isDirectory() || file.getName().endsWith(".png");
-					}
-				});
+				fileChooser.setFileFilter(
+					new FileNameExtensionFilter("PNG image files", "png"));
 				fileChooser.setSelectedFile(new File(chunky.getWorldDirectory().getName()+".png"));
 				fileChooser.setDialogTitle("Render View");
 				fileChooser.setFileSelectionMode(JFileChooser.FILES_ONLY);
@@ -690,16 +666,8 @@ public class Controls extends JPanel {
 			@Override
 			public void actionPerformed(ActionEvent arg0) {
 				JFileChooser fileChooser = new JFileChooser();
-				fileChooser.setFileFilter(new FileFilter() {
-					@Override
-					public String getDescription() {
-						return "PNG image files";
-					}
-					@Override
-					public boolean accept(File file) {
-						return file.isDirectory() || file.getName().endsWith(".png");
-					}
-				});
+				fileChooser.setFileFilter(
+					new FileNameExtensionFilter("PNG files", "png"));
 				fileChooser.setSelectedFile(new File(chunky.getWorldDirectory().getName()+".png"));
 				fileChooser.setDialogTitle("Render Dimension");
 				fileChooser.setFileSelectionMode(JFileChooser.FILES_ONLY);
