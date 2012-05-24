@@ -146,6 +146,10 @@ public class RenderController extends Thread {
 
 	private double gamma = 1.2;
 	
+	static Matrix3d tmpTransform = new Matrix3d();
+	public static boolean useWatermark = false;
+	public static boolean stillWater = false;
+	
 	public RenderController(World world, Chunk3DView view,
 			Canvas3D canvas, Collection<ChunkPosition> selectedChunks,
 			int nRenderThreads) {
@@ -867,9 +871,6 @@ public class RenderController extends Thread {
 		vectorPool[0].dispose(d);
 		vectorPool[0].dispose(d2);
 	}
-
-	static Matrix3d tmpTransform = new Matrix3d();
-	public static boolean useWatermark = false;
 	
 	/**
 	 * Update the camera and world transformation matrices.
@@ -1046,6 +1047,8 @@ public class RenderController extends Thread {
 				new ByteTag(octree.emittersEnabled ? 1 : 0));
 		world.addItem("sunEnabled",
 				new ByteTag(octree.sunEnabled ? 1 : 0));
+		world.addItem("stillWater",
+				new ByteTag(stillWater ? 1 : 0));
 		world.addItem("skymapFileName",
 				new StringTag(skymapFileName));
 
@@ -1153,6 +1156,7 @@ public class RenderController extends Thread {
 			
 			octree.emittersEnabled = tag.get("emittersEnabled").byteValue() != 0;
 			octree.sunEnabled = tag.get("sunEnabled").byteValue() != 0;
+			stillWater = tag.get("stillWater").byteValue() != 0;
 			octree.sky = ImageIO.read(new File(tag.get("skymapFileName").stringValue()));
 		}
 		
@@ -1361,5 +1365,12 @@ public class RenderController extends Thread {
 
 	public double getGamma() {
 		return gamma;
+	}
+
+	public void setStillWater(boolean value) {
+		if (value != stillWater) {
+			stillWater = value;
+			refresh();
+		}
 	}
 }

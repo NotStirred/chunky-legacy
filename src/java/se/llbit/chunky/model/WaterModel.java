@@ -16,6 +16,7 @@
  */
 package se.llbit.chunky.model;
 
+import se.llbit.chunky.main.RenderController;
 import se.llbit.chunky.world.Texture;
 import se.llbit.math.AABB;
 import se.llbit.math.Ray;
@@ -44,7 +45,7 @@ public class WaterModel {
 			ray.x.scaleAdd(tNear[1], ray.d, ray.x);
 			
 			// Water normal displacement
-			if (ray.n.y > Ray.EPSILON) {
+			if (!RenderController.stillWater && ray.n.y > Ray.EPSILON) {
 				
 				double bx = ray.x.x + 2 * ray.x.z;
 				//double bz = 3 * ray.intersection.z;

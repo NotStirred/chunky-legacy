@@ -164,6 +164,7 @@ public class RenderControls extends JDialog {
 		pitchSlider = new JSlider(0, 100);
 		updateYawSlider();
 		updatePitchSlider();
+		updateStillWater();
 		
 		updateTitle();
 		
@@ -264,6 +265,10 @@ public class RenderControls extends JDialog {
 		pack();
 	}
 
+	protected void updateStillWater() {
+		stillWater.setSelected(RenderController.stillWater);
+	}
+
 	private void updateTitle() {
 		setTitle("Render Controls - " + renderController.getViewName());
 	}
@@ -314,6 +319,7 @@ public class RenderControls extends JDialog {
 			updateHeightField();
 			updateYawSlider();
 			updatePitchSlider();
+			updateStillWater();
 			updateTitle();
 			enableEmitters.setSelected(renderController.getEmittersEnabled());
 			directLight.setSelected(renderController.getDirectLight());
@@ -435,6 +441,12 @@ public class RenderControls extends JDialog {
 			renderController.setMonteCarlo(bakeCheckBox.isSelected());
 		}
 	};
+	ActionListener stillWaterListener = new ActionListener() {
+		@Override
+		public void actionPerformed(ActionEvent e) {
+			renderController.setStillWater(stillWater.isSelected());
+		}
+	};
 	ActionListener emittersListener = new ActionListener() {
 		@Override
 		public void actionPerformed(ActionEvent e) {
@@ -525,6 +537,7 @@ public class RenderControls extends JDialog {
 		gammaField.removeActionListener(gammaFieldListener);
 		dofField.removeActionListener(dofFieldListener);
 		focalOffsetField.removeActionListener(focalOffsetFieldListener);
+		stillWater.removeActionListener(stillWaterListener);
 	}
 	
 	public void addListeners() {
@@ -547,6 +560,7 @@ public class RenderControls extends JDialog {
 		gammaField.addActionListener(gammaFieldListener);
 		dofField.addActionListener(dofFieldListener);
 		focalOffsetField.addActionListener(focalOffsetFieldListener);
+		stillWater.addActionListener(stillWaterListener);
 	}
 	
 	protected void updateDofField() {
