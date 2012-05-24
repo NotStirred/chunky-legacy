@@ -313,6 +313,14 @@ public class RenderControls extends JDialog {
 		updateFovField();
 		updateFocalOffsetField();
 		
+		JButton centerCameraBtn = new JButton("Center camera on loaded chunks");
+		centerCameraBtn.addActionListener(new ActionListener() {
+			@Override
+			public void actionPerformed(ActionEvent e) {
+				renderController.centerCamera();
+			}
+		});
+		
 		JPanel panel = new JPanel();
 		GroupLayout layout = new GroupLayout(panel);
 		panel.setLayout(layout);
@@ -332,7 +340,8 @@ public class RenderControls extends JDialog {
 							.addGroup(layout.createParallelGroup()
 								.addComponent(fovField)
 								.addComponent(dofField)
-								.addComponent(focalOffsetField))))
+								.addComponent(focalOffsetField)))
+						.addComponent(centerCameraBtn))
 					.addContainerGap());
 		layout.setVerticalGroup(
 			layout.createSequentialGroup()
@@ -349,6 +358,8 @@ public class RenderControls extends JDialog {
 					.addComponent(focalOffsetLbl)
 					.addComponent(focalOffsetSlider)
 					.addComponent(focalOffsetField, GroupLayout.PREFERRED_SIZE, GroupLayout.PREFERRED_SIZE, GroupLayout.PREFERRED_SIZE))
+				.addPreferredGap(ComponentPlacement.UNRELATED)
+				.addComponent(centerCameraBtn)
 				.addContainerGap());
 		return panel;
 	}

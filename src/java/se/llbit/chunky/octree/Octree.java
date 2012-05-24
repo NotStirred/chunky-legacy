@@ -1177,4 +1177,26 @@ public class Octree {
 		return sunYaw;
 	}
 
+	/**
+	 * Calculate a camera position centered above all loaded chunks.
+	 * @return The calculated camera position
+	 */
+	public Vector3d calcCenterCamera() {
+		double avgx = 0;
+		double avgz = 0;
+		int nchunks = 0;
+		for (ChunkPosition cp : loadedChunks) {
+			avgx += cp.x;
+			avgz += cp.z;
+			nchunks += 1;
+		}
+		
+		if (nchunks > 0) {
+			avgz /= nchunks;
+			avgx /= nchunks;
+		}
+		
+		return new Vector3d(avgx * 16, 67, avgz * 16);
+	}
+
 }

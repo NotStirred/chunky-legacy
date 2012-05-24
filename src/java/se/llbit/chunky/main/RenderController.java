@@ -1370,4 +1370,9 @@ public class RenderController extends Thread {
 			refresh();
 		}
 	}
+
+	public void centerCamera() {
+		cameraPos.set(octree.calcCenterCamera());
+		refresh();
+	}
 }
