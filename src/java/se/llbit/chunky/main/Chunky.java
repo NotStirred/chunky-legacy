@@ -596,9 +596,12 @@ public class Chunky extends Canvas {
 		}
 		@Override
 		public void mousePressed(MouseEvent e) {
-			if (e.getButton() == MouseEvent.BUTTON3)
+			if (e.getButton() == MouseEvent.BUTTON3) {
+//				int cx = (int) Math.floor(x0 + (e.getY() - getHeight()/2) / (double)(blockScale*16));
+//				int cz = (int) Math.ceil(z0 - (e.getX() - getWidth()/2) / (double)(blockScale*16));
+//				System.out.println("" + (cx * 16) + ", " + (cz * 16));
 				open3DView();
-			else
+			} else
 				setOrigin(e);
 		}
 		@Override

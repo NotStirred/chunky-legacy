@@ -413,16 +413,26 @@ public class Octree {
 		}
 	}
 	
-	public void pathTrace(Ray ray, RayPool pool,
+	public void pathTrace(Ray ray, RayPool rayPool,
 			VectorPool vectorPool, Random random, int addEmitted) {
+		
+		Ray reflected = rayPool.get();
+		Ray transmitted = rayPool.get();
+		Ray refracted = rayPool.get();
+		
 		while (true) {
 
-			if (!intersect(ray))
+			if (!intersect(ray)) {
+				if (ray.depth == 0) {
+					// direct sky hit
+					getSkyPanoramaColorInterpolated(ray);
+					
+				} else {
+					// sky color
+					getSkyPanoramaColor(ray);
+				}
 				break;
-
-			Ray reflected = pool.get();
-			Ray transmitted = pool.get();
-			Ray refracted = pool.get();
+			}
 
 			double pSpecular = 0;
 
@@ -435,19 +445,16 @@ public class Octree {
 			float n1 = ray.getPrevBlock().refractionIndex;
 			float n2 = ray.getCurrentBlock().refractionIndex;
 			
-			if (n1 > n2 && ray.getPrevBlock() != Block.WATER)
-				n1 = n2;
-			
 			if (pDiffuse + pSpecular < Ray.EPSILON && n1 == n2)
-					continue;
-
+				continue;
+			
 			if (BlockType.shiny.contains(currentBlock) &&
 					random.nextDouble() < pSpecular) {
 
 				getSpecularReflectedRay(ray, reflected);
 
 				if (!kill(reflected, random)) {
-					pathTrace(reflected, pool, vectorPool, random, 1);
+					pathTrace(reflected, rayPool, vectorPool, random, 1);
 					if (reflected.hit) {
 						ray.color[0] *= reflected.color[0];
 						ray.color[1] *= reflected.color[1];
@@ -526,7 +533,7 @@ public class Octree {
 							
 							double weight = reflected.d.dot(ray.n);
 	
-							pathTrace(reflected, pool, vectorPool, random, 0);
+							pathTrace(reflected, rayPool, vectorPool, random, 0);
 							ray.hit = ray.hit || reflected.hit;
 							if (ray.hit) {
 								ray.color[0] = ray.color[0]
@@ -544,7 +551,7 @@ public class Octree {
 							
 							double weight = reflected.d.dot(ray.n);
 							
-							pathTrace(reflected, pool, vectorPool, random, 0);
+							pathTrace(reflected, rayPool, vectorPool, random, 0);
 							ray.hit = ray.hit || reflected.hit;
 							if (ray.hit) {
 								ray.color[0] = ray.color[0]
@@ -558,15 +565,18 @@ public class Octree {
 					}
 				} else if (n1 != n2) {
 					
+					boolean doRefraction = ray.getCurrentBlock() == Block.WATER
+							|| ray.getPrevBlock() == Block.WATER;
+					
 					// refraction
 					float n1n2 = n1 / n2;
-					double t1 = - ray.n.dot(ray.d);
-					double radicand = 1 - n1n2*n1n2 * (1 - t1*t1);
-					if (radicand < Ray.EPSILON) {
+					double cosTheta = - ray.n.dot(ray.d);
+					double radicand = 1 - n1n2*n1n2 * (1 - cosTheta*cosTheta);
+					if (doRefraction && radicand < Ray.EPSILON) {
 						// total internal reflection
 						getSpecularReflectedRay(ray, reflected);
 						if (!kill(reflected, random)) {
-							pathTrace(reflected, pool, vectorPool, random, 1);
+							pathTrace(reflected, rayPool, vectorPool, random, 1);
 							if (reflected.hit) {
 								ray.color[0] = reflected.color[0];
 								ray.color[1] = reflected.color[1];
@@ -577,63 +587,55 @@ public class Octree {
 					} else {
 						refracted.set(ray);
 						if (!kill(refracted, random)) {
-							double t2 = Math.sqrt(radicand);
-							if (t1 > 0) {
-								refracted.d.x = n1n2*ray.d.x + (n1n2*t1 - t2)*ray.n.x;
-								refracted.d.y = n1n2*ray.d.y + (n1n2*t1 - t2)*ray.n.y;
-								refracted.d.z = n1n2*ray.d.z + (n1n2*t1 - t2)*ray.n.z;
-							} else {
-								refracted.d.x = n1n2*ray.d.x - (n1n2*t1 - t2)*ray.n.x;
-								refracted.d.y = n1n2*ray.d.y - (n1n2*t1 - t2)*ray.n.y;
-								refracted.d.z = n1n2*ray.d.z - (n1n2*t1 - t2)*ray.n.z;
+							if (doRefraction) {
+								
+								double t2 = Math.sqrt(radicand);
+								if (cosTheta > 0) {
+									refracted.d.x = n1n2*ray.d.x + (n1n2*cosTheta - t2)*ray.n.x;
+									refracted.d.y = n1n2*ray.d.y + (n1n2*cosTheta - t2)*ray.n.y;
+									refracted.d.z = n1n2*ray.d.z + (n1n2*cosTheta - t2)*ray.n.z;
+								} else {
+									refracted.d.x = n1n2*ray.d.x - (n1n2*cosTheta - t2)*ray.n.x;
+									refracted.d.y = n1n2*ray.d.y - (n1n2*cosTheta - t2)*ray.n.y;
+									refracted.d.z = n1n2*ray.d.z - (n1n2*cosTheta - t2)*ray.n.z;
+								}
+								
+								refracted.d.normalize();
+								
+								refracted.x.scaleAdd(Ray.OFFSET,
+										refracted.d, refracted.x);
 							}
 							
-							refracted.d.normalize();
-							
-							refracted.x.scaleAdd(Ray.OFFSET,
-									refracted.d, refracted.x);
-							
+							// Calculate angle-dependent reflectance using
+							// Fresnel equation approximation
+							// R(theta) = R0 + (1 - R0) * (1 - cos(theta))^5
 							float a = (n1n2 - 1);
 							float b = (n1n2 + 1);
-							float R0 = a*a/(b*b);
-							double c = 1 + ray.d.dot(ray.n);
-							double Re = R0 + (1-R0)*c*c*c*c*c;
-							double Tr = 1-Re;
-							double P = .25f +.5f*Re;
-							double RP = Re/P;
-							double TP = Tr/(1-P);
+							double R0 = a*a/(b*b);
+							double c = 1 - cosTheta;
+							double Rtheta = R0 + (1-R0) * c*c*c*c*c;
 							
 							ray.color[0] = ray.color[0] * pDiffuse + (1-pDiffuse);
 							ray.color[1] = ray.color[1] * pDiffuse + (1-pDiffuse);
 							ray.color[2] = ray.color[2] * pDiffuse + (1-pDiffuse);
 	
-							if (ray.depth < 3) {
-								if (random.nextDouble() < P) {
-									getSpecularReflectedRay(ray, reflected);
-									pathTrace(reflected, pool, vectorPool, random, 1);
-									if (reflected.hit) {
-										ray.color[0] *= reflected.color[0] * RP;
-										ray.color[1] *= reflected.color[1] * RP;
-										ray.color[2] *= reflected.color[2] * RP;
-										ray.hit = true;
-									}
-								} else {
-									pathTrace(refracted, pool, vectorPool, random, 1);
-									if (refracted.hit) {
-										ray.color[0] *= refracted.color[0] * TP;
-										ray.color[1] *= refracted.color[1] * TP;
-										ray.color[2] *= refracted.color[2] * TP;
-										ray.hit = true;
-									}
+							if (random.nextDouble() < Rtheta) {
+								getSpecularReflectedRay(ray, reflected);
+								pathTrace(reflected, rayPool, vectorPool, random, 1);
+								if (reflected.hit) {
+									ray.color[0] *= reflected.color[0];
+									ray.color[1] *= reflected.color[1];
+									ray.color[2] *= reflected.color[2];
+									ray.hit = true;
 								}
 							} else {
-								getSpecularReflectedRay(ray, reflected);
-								pathTrace(reflected, pool, vectorPool, random, 1);
-								pathTrace(refracted, pool, vectorPool, random, 1);
-								ray.color[0] *= reflected.color[0] * Re + refracted.color[0] * Tr;
-								ray.color[1] *= reflected.color[1] * RP + refracted.color[1] * Tr;
-								ray.color[2] *= reflected.color[2] * RP + refracted.color[2] * Tr;
-								ray.hit = reflected.hit || refracted.hit;
+								pathTrace(refracted, rayPool, vectorPool, random, 1);
+								if (refracted.hit) {
+									ray.color[0] *= refracted.color[0];
+									ray.color[1] *= refracted.color[1];
+									ray.color[2] *= refracted.color[2];
+									ray.hit = true;
+								}
 							}
 						}
 					}
@@ -643,7 +645,7 @@ public class Octree {
 					transmitted.set(ray);
 					transmitted.x.scaleAdd(Ray.OFFSET, transmitted.d, transmitted.x);
 
-					pathTrace(transmitted, pool, vectorPool, random, 1);
+					pathTrace(transmitted, rayPool, vectorPool, random, 1);
 					if (transmitted.hit) {
 						ray.color[0] = ray.color[0] * pDiffuse + (1-pDiffuse);
 						ray.color[1] = ray.color[1] * pDiffuse + (1-pDiffuse);
@@ -655,24 +657,13 @@ public class Octree {
 					}
 				}
 			}
-
-			pool.dispose(reflected);
-			pool.dispose(transmitted);
-			pool.dispose(refracted);
-			return;
-
-		}
-
-		if (ray.depth == 0) {
-			// direct sky hit
-			getSkyPanoramaColorInterpolated(ray);
 			
-		} else {
-			// sky color
-			getSkyPanoramaColor(ray);
+			break;
 		}
-		/*ray.color[0] = ray.color[1] = ray.color[2] = 1.5;
-		ray.hit = true;*/
+		
+		rayPool.dispose(reflected);
+		rayPool.dispose(transmitted);
+		rayPool.dispose(refracted);
 	}
 
 	@SuppressWarnings("unused")
