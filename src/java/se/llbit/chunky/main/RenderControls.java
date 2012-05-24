@@ -16,8 +16,8 @@
  */
 package se.llbit.chunky.main;
 
-import java.awt.BorderLayout;
 import java.awt.Color;
+import java.awt.Component;
 import java.awt.Dialog;
 import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
@@ -37,10 +37,12 @@ import javax.swing.JFileChooser;
 import javax.swing.JOptionPane;
 import javax.swing.JPanel;
 import javax.swing.JSlider;
+import javax.swing.JTabbedPane;
 import javax.swing.JTextArea;
 import javax.swing.JTextField;
 import javax.swing.LayoutStyle;
 import javax.swing.SwingUtilities;
+import javax.swing.LayoutStyle.ComponentPlacement;
 import javax.swing.event.ChangeEvent;
 import javax.swing.event.ChangeListener;
 import javax.swing.filechooser.FileFilter;
@@ -108,17 +110,42 @@ public class RenderControls extends JDialog {
 			}
 		});
 		
-		JPanel panel = new JPanel(new BorderLayout());
+		updateTitle();
+		
+		JTabbedPane tabbedPane = new JTabbedPane();
+		
+		tabbedPane.addTab("General", buildGeneralPane());
+		tabbedPane.addTab("Sun & Emitters", buildSunPane());
+		tabbedPane.addTab("Sky", buildSkyPane());
+		tabbedPane.addTab("Camera", buildCameraPane());
+		
+		statusText = new JTextArea(4, 30);
+		JPanel panel = new JPanel();
+		GroupLayout layout = new GroupLayout(panel);
+		panel.setLayout(layout);
+		layout.setHorizontalGroup(
+				layout.createSequentialGroup()
+					.addContainerGap()
+					.addGroup(layout.createParallelGroup()
+						.addComponent(tabbedPane)
+						.addComponent(statusText))
+					.addContainerGap());
+		layout.setVerticalGroup(
+			layout.createSequentialGroup()
+				.addContainerGap()
+				.addComponent(tabbedPane)
+				.addPreferredGap(ComponentPlacement.UNRELATED)
+				.addComponent(statusText)
+				.addContainerGap());
 		getContentPane().add(panel);
 		
+		pack();
+	}
+
+	private Component buildGeneralPane() {
 		JLabel widthLbl = new JLabel("width: ");
 		JLabel heightLbl = new JLabel("height: ");
-		JLabel fovLbl = new JLabel("fov: ");
 		JLabel gammaLbl = new JLabel("gamma: ");
-		JLabel dofLbl = new JLabel("dof: ");
-		JLabel focalOffsetLbl = new JLabel("focal offset: ");
-		JLabel sunYawLbl = new JLabel("sun yaw: ");
-		JLabel sunPitchLbl = new JLabel("sun pitch: ");
 		
 		widthField = new JTextField(10);
 		heightField = new JTextField(10);
@@ -126,21 +153,13 @@ public class RenderControls extends JDialog {
 		updateWidthField();
 		updateHeightField();
 		
-		fovField = new JTextField(5);
 		gammaField = new JTextField(5);
-		dofField = new JTextField(5);
-		focalOffsetField = new JTextField(5);
-
-		updateDofField();
-		updateFovField();
 		updateGammaField();
-		updateFocalOffsetField();
 		
 		saveViewBtn = new JButton("Save View");
 		loadViewBtn = new JButton("Load View");
 		saveFrameBtn = new JButton("Save Frame");
 		setCanvasSizeBtn = new JButton("Set Canvas Size");
-		loadSkymapBtn = new JButton("Load Skymap");
 		dofSlider = new JSlider(1, 1000);
 		fovSlider = new JSlider(1, 1000);
 		gammaSlider = new JSlider(1, 100);
@@ -153,29 +172,17 @@ public class RenderControls extends JDialog {
 		
 		bakeCheckBox = new JCheckBox("RENDER");
 		bakeCheckBox.setForeground(Color.red);
-		enableEmitters = new JCheckBox("enable emitters");
-		enableEmitters.setSelected(renderController.getEmittersEnabled());
-		directLight = new JCheckBox("enable sun");
-		directLight.setSelected(renderController.getDirectLight());
 		stillWater = new JCheckBox("still water");
 		
-		statusText = new JTextArea(4, 30);
-		
-		yawSlider = new JSlider(0, 100);
-		pitchSlider = new JSlider(0, 100);
-		updateYawSlider();
-		updatePitchSlider();
 		updateStillWater();
 		
-		updateTitle();
-		
+		JPanel panel = new JPanel();
 		GroupLayout layout = new GroupLayout(panel);
 		panel.setLayout(layout);
 		layout.setHorizontalGroup(
 				layout.createSequentialGroup()
 					.addContainerGap()
 					.addGroup(layout.createParallelGroup()
-							.addComponent(loadSkymapBtn)
 						.addGroup(layout.createSequentialGroup()
 							.addComponent(saveViewBtn)
 							.addComponent(loadViewBtn))
@@ -188,82 +195,160 @@ public class RenderControls extends JDialog {
 								.addComponent(heightField)))
 						.addComponent(setCanvasSizeBtn)
 						.addGroup(layout.createSequentialGroup()
-							.addGroup(layout.createParallelGroup()
-								.addComponent(sunYawLbl)
-								.addComponent(sunPitchLbl)
-								.addComponent(fovLbl)
-								.addComponent(dofLbl)
-								.addComponent(focalOffsetLbl)
-								.addComponent(gammaLbl))
-							.addGroup(layout.createParallelGroup()
-								.addComponent(yawSlider)
-								.addComponent(pitchSlider)
-								.addComponent(fovSlider)
-								.addComponent(dofSlider)
-								.addComponent(focalOffsetSlider)
-								.addComponent(gammaSlider))
-							.addGroup(layout.createParallelGroup()
-								.addComponent(fovField)
-								.addComponent(dofField)
-								.addComponent(focalOffsetField)
-								.addComponent(gammaField)))
-						.addComponent(enableEmitters)
-						.addComponent(directLight)
+								.addComponent(gammaLbl)
+								.addComponent(gammaSlider)
+								.addComponent(gammaField))
 						.addComponent(stillWater)
 						.addComponent(bakeCheckBox)
-						.addComponent(saveFrameBtn)
-						.addComponent(statusText))
-					.addContainerGap()
-		);
+						.addComponent(saveFrameBtn))
+					.addContainerGap());
 		layout.setVerticalGroup(
 			layout.createSequentialGroup()
 				.addContainerGap()
-				.addComponent(loadSkymapBtn)
-				.addPreferredGap(LayoutStyle.ComponentPlacement.UNRELATED)
 				.addGroup(layout.createParallelGroup()
 					.addComponent(saveViewBtn)
 					.addComponent(loadViewBtn))
 				.addPreferredGap(LayoutStyle.ComponentPlacement.UNRELATED)
 				.addGroup(layout.createParallelGroup()
 					.addComponent(widthLbl)
-					.addComponent(widthField))
+					.addComponent(widthField, GroupLayout.PREFERRED_SIZE, GroupLayout.PREFERRED_SIZE, GroupLayout.PREFERRED_SIZE))
 				.addGroup(layout.createParallelGroup()
 					.addComponent(heightLbl)
-					.addComponent(heightField))
+					.addComponent(heightField, GroupLayout.PREFERRED_SIZE, GroupLayout.PREFERRED_SIZE, GroupLayout.PREFERRED_SIZE))
 				.addComponent(setCanvasSizeBtn)
+				.addPreferredGap(LayoutStyle.ComponentPlacement.UNRELATED)
+				.addGroup(layout.createParallelGroup()
+					.addComponent(gammaLbl)
+					.addComponent(gammaSlider)
+					.addComponent(gammaField, GroupLayout.PREFERRED_SIZE, GroupLayout.PREFERRED_SIZE, GroupLayout.PREFERRED_SIZE))
+				.addComponent(stillWater)
+				.addComponent(bakeCheckBox)
+				.addComponent(saveFrameBtn)
+				.addContainerGap());
+		return panel;
+	}
+	
+	private Component buildSunPane() {
+		
+		directLight = new JCheckBox("enable sun");
+		directLight.setSelected(renderController.getDirectLight());
+		enableEmitters = new JCheckBox("enable emitters");
+		enableEmitters.setSelected(renderController.getEmittersEnabled());
+		
+		JLabel sunYawLbl = new JLabel("sun yaw: ");
+		JLabel sunPitchLbl = new JLabel("sun pitch: ");
+		
+		yawSlider = new JSlider(0, 100);
+		pitchSlider = new JSlider(0, 100);
+		updateYawSlider();
+		updatePitchSlider();
+		
+		JPanel panel = new JPanel();
+		GroupLayout layout = new GroupLayout(panel);
+		panel.setLayout(layout);
+		layout.setHorizontalGroup(
+				layout.createSequentialGroup()
+					.addContainerGap()
+					.addGroup(layout.createParallelGroup()
+						.addComponent(directLight)
+						.addComponent(enableEmitters)
+						.addGroup(layout.createSequentialGroup()
+							.addGroup(layout.createParallelGroup()
+								.addComponent(sunYawLbl)
+								.addComponent(sunPitchLbl))
+							.addGroup(layout.createParallelGroup()
+								.addComponent(yawSlider)
+								.addComponent(pitchSlider)))));
+		layout.setVerticalGroup(
+			layout.createSequentialGroup()
+				.addContainerGap()
+				.addComponent(directLight)
+				.addComponent(enableEmitters)
 				.addPreferredGap(LayoutStyle.ComponentPlacement.UNRELATED)
 				.addGroup(layout.createParallelGroup()
 					.addComponent(sunYawLbl)
 					.addComponent(yawSlider))
+				.addPreferredGap(LayoutStyle.ComponentPlacement.RELATED)
 				.addGroup(layout.createParallelGroup()
 					.addComponent(sunPitchLbl)
 					.addComponent(pitchSlider))
+				.addContainerGap());
+		return panel;
+	}
+	
+	private Component buildSkyPane() {
+		
+		loadSkymapBtn = new JButton("Load Skymap");
+		
+		JPanel panel = new JPanel();
+		GroupLayout layout = new GroupLayout(panel);
+		panel.setLayout(layout);
+		layout.setHorizontalGroup(
+				layout.createSequentialGroup()
+					.addContainerGap()
+					.addGroup(layout.createParallelGroup()
+						.addComponent(loadSkymapBtn))
+					.addContainerGap());
+		layout.setVerticalGroup(
+			layout.createSequentialGroup()
+				.addContainerGap()
+				.addComponent(loadSkymapBtn)
+				.addContainerGap());
+		return panel;
+	}
+	
+	private Component buildCameraPane() {
+		
+		JLabel fovLbl = new JLabel("fov: ");
+		JLabel dofLbl = new JLabel("dof: ");
+		JLabel focalOffsetLbl = new JLabel("focal offset: ");
+		
+		fovField = new JTextField(5);
+		dofField = new JTextField(5);
+		focalOffsetField = new JTextField(5);
+
+		updateDofField();
+		updateFovField();
+		updateFocalOffsetField();
+		
+		JPanel panel = new JPanel();
+		GroupLayout layout = new GroupLayout(panel);
+		panel.setLayout(layout);
+		layout.setHorizontalGroup(
+				layout.createSequentialGroup()
+					.addContainerGap()
+					.addGroup(layout.createParallelGroup()
+						.addGroup(layout.createSequentialGroup()
+							.addGroup(layout.createParallelGroup()
+								.addComponent(fovLbl)
+								.addComponent(dofLbl)
+								.addComponent(focalOffsetLbl))
+							.addGroup(layout.createParallelGroup()
+								.addComponent(fovSlider)
+								.addComponent(dofSlider)
+								.addComponent(focalOffsetSlider))
+							.addGroup(layout.createParallelGroup()
+								.addComponent(fovField)
+								.addComponent(dofField)
+								.addComponent(focalOffsetField))))
+					.addContainerGap());
+		layout.setVerticalGroup(
+			layout.createSequentialGroup()
+				.addContainerGap()
 				.addGroup(layout.createParallelGroup()
 					.addComponent(fovLbl)
 					.addComponent(fovSlider)
-					.addComponent(fovField))
+					.addComponent(fovField, GroupLayout.PREFERRED_SIZE, GroupLayout.PREFERRED_SIZE, GroupLayout.PREFERRED_SIZE))
 				.addGroup(layout.createParallelGroup()
 					.addComponent(dofLbl)
 					.addComponent(dofSlider)
-					.addComponent(dofField))
+					.addComponent(dofField, GroupLayout.PREFERRED_SIZE, GroupLayout.PREFERRED_SIZE, GroupLayout.PREFERRED_SIZE))
 				.addGroup(layout.createParallelGroup()
 					.addComponent(focalOffsetLbl)
 					.addComponent(focalOffsetSlider)
-					.addComponent(focalOffsetField))
-				.addGroup(layout.createParallelGroup()
-					.addComponent(gammaLbl)
-					.addComponent(gammaSlider)
-					.addComponent(gammaField))
-				.addComponent(enableEmitters)
-				.addComponent(directLight)
-				.addComponent(stillWater)
-				.addComponent(bakeCheckBox)
-				.addComponent(saveFrameBtn)
-				.addComponent(statusText)
-				.addContainerGap()
-		);
-		
-		pack();
+					.addComponent(focalOffsetField, GroupLayout.PREFERRED_SIZE, GroupLayout.PREFERRED_SIZE, GroupLayout.PREFERRED_SIZE))
+				.addContainerGap());
+		return panel;
 	}
 
 	protected void updateStillWater() {
