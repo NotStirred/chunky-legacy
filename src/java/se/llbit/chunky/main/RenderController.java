@@ -134,7 +134,7 @@ public class RenderController extends Thread {
 	public static final double MIN_FOCAL_OFFSET = 1;
 	public static final double MAX_FOCAL_OFFSET = 1000;
 	
-	private static final int CVF_VERSION = 0;
+	private static final int CVF_VERSION = 1;
 	public static final int NUM_RENDER_THREADS_MIN = 1;
 	public static final int NUM_RENDER_THREADS_MAX = 20;
 	public static final int NUM_RENDER_THREADS_DEFAULT = 6;
@@ -1073,11 +1073,7 @@ public class RenderController extends Thread {
 		saveDump(viewName + ".dump");
 	}
 	
-	public void loadChunkView() {
-		loadView();
-	}
-	
-	private boolean loadView() {
+	public void loadChunkView() throws ChunkViewLoadingError {
 		
 		JFileChooser fileChooser = new JFileChooser();
 		fileChooser.setFileFilter(
@@ -1090,7 +1086,7 @@ public class RenderController extends Thread {
 			File targetFile = fileChooser.getSelectedFile();
 			try {
 				waitOnWorkers();
-				return loadView(targetFile);
+				loadView(targetFile);
 			} catch (InterruptedException e) {
 				// TODO Auto-generated catch block
 				e.printStackTrace();
@@ -1098,11 +1094,11 @@ public class RenderController extends Thread {
 				e.printStackTrace();
 			}
 		}
-		return false;
 	}
 
-	private synchronized boolean loadView(File targetFile) throws IOException {
-		viewName = getFrameName(targetFile.getName());
+	private synchronized void loadView(File targetFile)
+			throws IOException, ChunkViewLoadingError{
+		
 		DataInputStream in = new DataInputStream(new FileInputStream(targetFile));
 		
 		String cvf_ver = "chunkView.version";
@@ -1123,10 +1119,13 @@ public class RenderController extends Thread {
 		in.close();
 		
 		if (!result.containsKey(cvf_ver) ||
+				result.get(cvf_ver).isError() ||
 				result.get(cvf_ver).intValue() != CVF_VERSION) {
 			
-			System.err.println("Incorrect CVF version!");
+			throw new ChunkViewLoadingError("Incorrect CVF version!");
 		}
+		
+		viewName = getFrameName(targetFile.getName());
 		
 		if (result.containsKey(cvf_canvas)) {
 			CompoundTag tag = (CompoundTag) result.get(cvf_canvas);
@@ -1175,7 +1174,7 @@ public class RenderController extends Thread {
 			loadDump(viewName + ".dump");
 			refresh = false;
 		} catch (IOException e) {
-			System.out.println("Could not load dump");
+			System.out.println("Warning: Could not load render dump!");
 		}
 		
 		if (result.containsKey(cvf_chunkList)) {
@@ -1188,8 +1187,6 @@ public class RenderController extends Thread {
 			
 			loadChunks(chunksToLoad);
 		}
-
-		return true;
 	}
 
 	public synchronized void saveFramePNG() {

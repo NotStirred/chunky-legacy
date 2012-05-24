@@ -34,6 +34,7 @@ import javax.swing.JCheckBox;
 import javax.swing.JLabel;
 import javax.swing.JDialog;
 import javax.swing.JFileChooser;
+import javax.swing.JOptionPane;
 import javax.swing.JPanel;
 import javax.swing.JSlider;
 import javax.swing.JTextArea;
@@ -305,26 +306,31 @@ public class RenderControls extends JDialog {
 	ActionListener loadViewListener = new ActionListener() {
 		@Override
 		public void actionPerformed(ActionEvent e) {
-			renderController.loadChunkView();
-			removeListeners();
-			updateDofField();
-			updateFovField();
-			updateGammaField();
-			updateFocalOffsetField();
-			updateDofSlider();
-			updateFovSlider();
-			updateGammaSlider();
-			updateFocalOffsetSlider();
-			updateWidthField();
-			updateHeightField();
-			updateYawSlider();
-			updatePitchSlider();
-			updateStillWater();
-			updateTitle();
-			enableEmitters.setSelected(renderController.getEmittersEnabled());
-			directLight.setSelected(renderController.getDirectLight());
-			bakeCheckBox.setSelected(true);
-			addListeners();
+			try {
+				renderController.loadChunkView();
+				removeListeners();
+				updateDofField();
+				updateFovField();
+				updateGammaField();
+				updateFocalOffsetField();
+				updateDofSlider();
+				updateFovSlider();
+				updateGammaSlider();
+				updateFocalOffsetSlider();
+				updateWidthField();
+				updateHeightField();
+				updateYawSlider();
+				updatePitchSlider();
+				updateStillWater();
+				updateTitle();
+				enableEmitters.setSelected(renderController.getEmittersEnabled());
+				directLight.setSelected(renderController.getDirectLight());
+				bakeCheckBox.setSelected(true);
+				addListeners();
+			} catch (ChunkViewLoadingError e1) {
+				JOptionPane.showMessageDialog(RenderControls.this,
+						"<html>Could not open chunk view.<br>Reason: " + e1.getMessage());
+			}
 		}
 	};
 	ActionListener loadSkymapListener = new ActionListener() {
