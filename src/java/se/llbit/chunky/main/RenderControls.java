@@ -158,7 +158,7 @@ public class RenderControls extends JDialog {
 		
 		saveViewBtn = new JButton("Save View");
 		loadViewBtn = new JButton("Load View");
-		saveFrameBtn = new JButton("Save Frame");
+		saveFrameBtn = new JButton("Save Current Frame");
 		setCanvasSizeBtn = new JButton("Set Canvas Size");
 		dofSlider = new JSlider(1, 1000);
 		fovSlider = new JSlider(1, 1000);
@@ -185,6 +185,7 @@ public class RenderControls extends JDialog {
 					.addGroup(layout.createParallelGroup()
 						.addGroup(layout.createSequentialGroup()
 							.addComponent(saveViewBtn)
+							.addPreferredGap(LayoutStyle.ComponentPlacement.RELATED)
 							.addComponent(loadViewBtn))
 						.addGroup(layout.createSequentialGroup()
 							.addGroup(layout.createParallelGroup()
@@ -223,6 +224,7 @@ public class RenderControls extends JDialog {
 					.addComponent(gammaField, GroupLayout.PREFERRED_SIZE, GroupLayout.PREFERRED_SIZE, GroupLayout.PREFERRED_SIZE))
 				.addComponent(stillWater)
 				.addComponent(bakeCheckBox)
+				.addPreferredGap(LayoutStyle.ComponentPlacement.RELATED)
 				.addComponent(saveFrameBtn)
 				.addContainerGap());
 		return panel;
