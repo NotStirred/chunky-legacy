@@ -80,7 +80,15 @@ public final class ImageLoader {
 			return;
 		}
 		try {
-			map.put(resourceName, ImageIO.read(url));
+			BufferedImage imgIn = ImageIO.read(url);
+
+			// change the type to int ARGB
+			BufferedImage img = new BufferedImage(imgIn.getWidth(),
+					imgIn.getHeight(), BufferedImage.TYPE_INT_ARGB);
+			Graphics g = img.createGraphics();
+			g.drawImage(imgIn, 0, 0, null);
+			g.dispose();
+			map.put(resourceName, img);
 		} catch (IOException e) {
 			map.put(resourceName, missingImage);
 		}

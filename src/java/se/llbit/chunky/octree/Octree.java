@@ -386,7 +386,6 @@ public class Octree {
 		int z = (int) Math.floor(ray.x.z);
 
 		double u, v;
-		Block block = ray.getCurrentBlock();
 		if (ray.n.y != 0) {
 			u = ray.x.x - x;
 			v = ray.x.z - z;
@@ -398,6 +397,7 @@ public class Octree {
 			v = ray.x.y - y;
 		}
 
+		Block block = ray.getCurrentBlock();
 		switch (block) {
 		case WOODENPLANKS:
 			int woodColor = Texture.woodPlank[ray.getBlockMetadata() % 4].getColor(u, v);

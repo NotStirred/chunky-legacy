@@ -486,7 +486,7 @@ public class RenderController extends Thread {
 		}
 		
 		buffer = new BufferedImage(bufferWidth, bufferHeight,
-				BufferedImage.TYPE_4BYTE_ABGR);
+				BufferedImage.TYPE_INT_ARGB);
 	}
 	
 	private void updateBuffers() {

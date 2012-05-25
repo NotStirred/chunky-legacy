@@ -169,7 +169,8 @@ public class RenderBuffer {
 
 	public synchronized void renderPng(File targetFile) {
 		try {
-			BufferedImage crop = new BufferedImage(view.width, view.height, BufferedImage.TYPE_INT_ARGB);
+			BufferedImage crop = new BufferedImage(view.width, view.height,
+					BufferedImage.TYPE_INT_ARGB);
 			crop.getGraphics().drawImage(buffer, x_offset, y_offset, null);
 			ImageIO.write(crop, "png", targetFile);
 		} catch (IOException e) {

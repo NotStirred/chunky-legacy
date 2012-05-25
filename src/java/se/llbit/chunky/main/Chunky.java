@@ -405,7 +405,8 @@ public class Chunky extends Canvas {
 		BufferedImage[] tex = new BufferedImage[256];
 		
 		for (int i = 0; i < 256; ++i)
-			tex[i] = new BufferedImage(spriteW, spriteW, BufferedImage.TYPE_4BYTE_ABGR);
+			tex[i] = new BufferedImage(spriteW, spriteW,
+					BufferedImage.TYPE_INT_ARGB);
 
 		for (int y = 0; y < imgW; ++y) {
 			int sy = y / spriteW;
