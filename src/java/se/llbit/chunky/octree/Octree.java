@@ -193,6 +193,8 @@ public class Octree {
 	public boolean intersect(Ray ray) {
 
 		int level;
+		OctNode node;
+
 		int lx, ly, lz;
 		int x, y, z;
 		int nx = 0, ny = 0, nz = 0;
@@ -215,13 +217,13 @@ public class Octree {
 				return false;// outside of octree!
 			}
 
-			OctNode node = root;
-			level = levels-1;
+			node = root;
+			level = levels;
 			lx = x >>> level;
 			ly = y >>> level;
 			lz = z >>> level;
-			for (int i = level; node.type == -1 && i >= 0; --i) {
-				level = i;
+			while (node.type == -1) {
+				level -= 1;
 				lx = x >>> level;
 				ly = y >>> level;
 				lz = z >>> level;
