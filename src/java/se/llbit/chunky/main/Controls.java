@@ -647,7 +647,9 @@ public class Controls extends JPanel {
 		});
 		
 		JButton renderViewBtn = new JButton();
-		renderViewBtn.setText("Render View");
+		renderViewBtn.setText("Export View to PNG");
+		renderViewBtn.setToolTipText(
+				"Saves the current view as a PNG image");
 		renderViewBtn.addActionListener(new ActionListener() {
 			@Override
 			public void actionPerformed(ActionEvent arg0) {
@@ -655,7 +657,7 @@ public class Controls extends JPanel {
 				fileChooser.setFileFilter(
 					new FileNameExtensionFilter("PNG image files", "png"));
 				fileChooser.setSelectedFile(new File(chunky.getWorldDirectory().getName()+".png"));
-				fileChooser.setDialogTitle("Render View");
+				fileChooser.setDialogTitle("Export View");
 				fileChooser.setFileSelectionMode(JFileChooser.FILES_ONLY);
 				int result = fileChooser.showSaveDialog(null);
 				if (result == JFileChooser.APPROVE_OPTION) {
@@ -665,7 +667,9 @@ public class Controls extends JPanel {
 		});
 		
 		JButton renderDimensionBtn = new JButton();
-		renderDimensionBtn.setText("Render Dimension");
+		renderDimensionBtn.setText("Export Dimension to PNG");
+		renderDimensionBtn.setToolTipText(
+				"Exports the map for the current dimension as a PNG image");
 		renderDimensionBtn.addActionListener(new ActionListener() {
 			@Override
 			public void actionPerformed(ActionEvent arg0) {
@@ -673,7 +677,7 @@ public class Controls extends JPanel {
 				fileChooser.setFileFilter(
 					new FileNameExtensionFilter("PNG files", "png"));
 				fileChooser.setSelectedFile(new File(chunky.getWorldDirectory().getName()+".png"));
-				fileChooser.setDialogTitle("Render Dimension");
+				fileChooser.setDialogTitle("Export Dimension");
 				fileChooser.setFileSelectionMode(JFileChooser.FILES_ONLY);
 				int result = fileChooser.showSaveDialog(null);
 				if (result == JFileChooser.APPROVE_OPTION) {
