@@ -171,6 +171,7 @@ public class Controls extends JPanel {
 		*/
 		
 		colorChooserBtn.setText("Change Color");
+		colorChooserBtn.setToolTipText("Change the highlight color");
 		colorChooserBtn.addActionListener(new ActionListener() {
 			@Override
 			public void actionPerformed(ActionEvent e) {
@@ -237,6 +238,7 @@ public class Controls extends JPanel {
 				.addContainerGap()
 				.addComponent(enableHighlight, GroupLayout.PREFERRED_SIZE, GroupLayout.PREFERRED_SIZE, GroupLayout.PREFERRED_SIZE)
 				.addComponent(blockTypeBox, GroupLayout.PREFERRED_SIZE, GroupLayout.PREFERRED_SIZE, GroupLayout.PREFERRED_SIZE)
+				.addPreferredGap(ComponentPlacement.RELATED)
 				.addComponent(colorChooserBtn)
 				.addContainerGap(10, 10))
 		);
