@@ -119,7 +119,11 @@ public class RenderControls extends JDialog {
 		tabbedPane.addTab("Sky", buildSkyPane());
 		tabbedPane.addTab("Camera", buildCameraPane());
 		
+		bakeCheckBox = new JCheckBox("RENDER");
+		bakeCheckBox.setForeground(Color.red);
+		saveFrameBtn = new JButton("Save Current Frame");
 		statusText = new JTextArea(4, 30);
+		
 		JPanel panel = new JPanel();
 		GroupLayout layout = new GroupLayout(panel);
 		panel.setLayout(layout);
@@ -128,12 +132,18 @@ public class RenderControls extends JDialog {
 					.addContainerGap()
 					.addGroup(layout.createParallelGroup()
 						.addComponent(tabbedPane)
+						.addComponent(bakeCheckBox)
+						.addComponent(saveFrameBtn)
 						.addComponent(statusText))
 					.addContainerGap());
 		layout.setVerticalGroup(
 			layout.createSequentialGroup()
 				.addContainerGap()
 				.addComponent(tabbedPane)
+				.addPreferredGap(ComponentPlacement.UNRELATED)
+				.addComponent(bakeCheckBox)
+				.addPreferredGap(LayoutStyle.ComponentPlacement.RELATED)
+				.addComponent(saveFrameBtn)
 				.addPreferredGap(ComponentPlacement.UNRELATED)
 				.addComponent(statusText)
 				.addContainerGap());
@@ -158,7 +168,6 @@ public class RenderControls extends JDialog {
 		
 		saveViewBtn = new JButton("Save View");
 		loadViewBtn = new JButton("Load View");
-		saveFrameBtn = new JButton("Save Current Frame");
 		setCanvasSizeBtn = new JButton("Set Canvas Size");
 		dofSlider = new JSlider(1, 1000);
 		fovSlider = new JSlider(1, 1000);
@@ -170,8 +179,6 @@ public class RenderControls extends JDialog {
 		updateGammaSlider();
 		updateFocalOffsetSlider();
 		
-		bakeCheckBox = new JCheckBox("RENDER");
-		bakeCheckBox.setForeground(Color.red);
 		stillWater = new JCheckBox("still water");
 		
 		updateStillWater();
@@ -199,9 +206,7 @@ public class RenderControls extends JDialog {
 								.addComponent(gammaLbl)
 								.addComponent(gammaSlider)
 								.addComponent(gammaField))
-						.addComponent(stillWater)
-						.addComponent(bakeCheckBox)
-						.addComponent(saveFrameBtn))
+						.addComponent(stillWater))
 					.addContainerGap());
 		layout.setVerticalGroup(
 			layout.createSequentialGroup()
@@ -223,9 +228,6 @@ public class RenderControls extends JDialog {
 					.addComponent(gammaSlider)
 					.addComponent(gammaField, GroupLayout.PREFERRED_SIZE, GroupLayout.PREFERRED_SIZE, GroupLayout.PREFERRED_SIZE))
 				.addComponent(stillWater)
-				.addComponent(bakeCheckBox)
-				.addPreferredGap(LayoutStyle.ComponentPlacement.RELATED)
-				.addComponent(saveFrameBtn)
 				.addContainerGap());
 		return panel;
 	}
