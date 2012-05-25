@@ -58,7 +58,7 @@ public class RenderBuffer {
 		buffW = (int) (view.scale * 16 * (view.iz1 - view.iz0 + 1));
 		buffH = (int) (view.scale * 16 * (view.ix1 - view.ix0 + 1));
 		buffer = new BufferedImage(buffW, buffH,
-				BufferedImage.TYPE_INT_ARGB);
+				BufferedImage.TYPE_INT_RGB);
 		setHints(buffer);
 	}
 	
@@ -79,7 +79,7 @@ public class RenderBuffer {
 			buffW = (int) (newView.scale * (newView.iz1 - newView.iz0 + 1));
 			buffH = (int) (newView.scale * (newView.ix1 - newView.ix0 + 1));
 			buffer = new BufferedImage(buffW, buffH,
-					BufferedImage.TYPE_INT_ARGB);
+					BufferedImage.TYPE_INT_RGB);
 			setHints(buffer);
 
 			int ix0 = newView.scale * (view.ix0 - newView.ix0);
@@ -170,7 +170,7 @@ public class RenderBuffer {
 	public synchronized void renderPng(File targetFile) {
 		try {
 			BufferedImage crop = new BufferedImage(view.width, view.height,
-					BufferedImage.TYPE_INT_ARGB);
+					BufferedImage.TYPE_INT_RGB);
 			crop.getGraphics().drawImage(buffer, x_offset, y_offset, null);
 			ImageIO.write(crop, "png", targetFile);
 		} catch (IOException e) {

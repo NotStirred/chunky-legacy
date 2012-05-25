@@ -20,6 +20,8 @@ import java.awt.Cursor;
 import java.awt.Dimension;
 import java.awt.Graphics;
 import java.awt.image.BufferedImage;
+import java.awt.image.DataBufferInt;
+import java.awt.image.Raster;
 import java.io.DataInputStream;
 import java.io.DataOutputStream;
 import java.io.File;
@@ -486,7 +488,7 @@ public class RenderController extends Thread {
 		}
 		
 		buffer = new BufferedImage(bufferWidth, bufferHeight,
-				BufferedImage.TYPE_INT_ARGB);
+				BufferedImage.TYPE_INT_RGB);
 	}
 	
 	private void updateBuffers() {
@@ -519,24 +521,27 @@ public class RenderController extends Thread {
 	}
 
 	private synchronized void finalizeJob(int jobId) {
+		Raster raster = buffer.getRaster();
+		DataBufferInt dataBuffer = (DataBufferInt) raster.getDataBuffer();
+		int[] data = dataBuffer.getData();
 		for (int x = 0; x < width[jobId]; ++x) {
 			for (int y = 0; y < height[jobId]; ++y) {
+				int xp = xoffset[jobId] + x;
+				int yp = yoffset[jobId] + y;
+				double r, g, b;
 				if (!bufferedMonteCarlo) {
-					samples[jobId][x][y][0] = Math.min(1.f, samples[jobId][x][y][0]);
-					samples[jobId][x][y][1] = Math.min(1.f, samples[jobId][x][y][1]);
-					samples[jobId][x][y][2] = Math.min(1.f, samples[jobId][x][y][2]);
-					buffer.setRGB(xoffset[jobId] + x, yoffset[jobId] + y,
-							Color.getRGB(samples[jobId][x][y]));
+					r = Math.min(1.f, samples[jobId][x][y][0]);
+					g = Math.min(1.f, samples[jobId][x][y][1]);
+					b = Math.min(1.f, samples[jobId][x][y][2]);
 				} else {
-					double rv = Math.pow(Math.min(1, gamma * samples[jobId][x][y][0]), 1/1.8);
-					double gv = Math.pow(Math.min(1, gamma * samples[jobId][x][y][1]), 1/1.8);
-					double bv = Math.pow(Math.min(1, gamma * samples[jobId][x][y][2]), 1/1.8);
-//					double rv = Math.min(1, gamma * samples[jobId][x][y][0]);
-//					double gv = Math.min(1, gamma * samples[jobId][x][y][1]);
-//					double bv = Math.min(1, gamma * samples[jobId][x][y][2]);
-					buffer.setRGB(xoffset[jobId] + x, yoffset[jobId] + y,
-							Color.getRGB(rv, gv, bv));
+					r = Math.pow(Math.min(1,
+								gamma * samples[jobId][x][y][0]), 1/1.8);
+					g = Math.pow(Math.min(1,
+								gamma * samples[jobId][x][y][1]), 1/1.8);
+					b = Math.pow(Math.min(1,
+								gamma * samples[jobId][x][y][2]), 1/1.8);
 				}
+				data[xp + yp * bufferWidth] = Color.getRGB(r, g, b);
 			}
 		}
 	}
