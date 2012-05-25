@@ -72,6 +72,9 @@ aspect NBT {
 	syn AnyTag AnyTag.unpack() = this;
 	eq NamedTag.unpack() = getTag();
 
+	syn String AnyTag.error() = "";
+	eq ErrorTag.error() = getError();
+
 	syn int AnyTag.byteValue() = 0;
 	eq ByteTag.byteValue() = getData();
 

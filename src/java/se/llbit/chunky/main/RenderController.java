@@ -1122,7 +1122,13 @@ public class RenderController extends Thread {
 				result.get(cvf_ver).isError() ||
 				result.get(cvf_ver).intValue() != CVF_VERSION) {
 			
-			throw new ChunkViewLoadingError("Incorrect CVF version!");
+			if (result.containsKey(cvf_ver) &&
+					!result.get(cvf_ver).isError())
+				throw new ChunkViewLoadingError("Incorrect CVF version! " +
+						"Expected " + CVF_VERSION + " but fund " +
+						result.get(cvf_ver).intValue() + ".");
+			else
+				throw new ChunkViewLoadingError("Could not read CVF version!");
 		}
 		
 		viewName = getFrameName(targetFile.getName());
