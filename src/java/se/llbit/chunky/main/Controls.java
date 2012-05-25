@@ -86,6 +86,8 @@ public class Controls extends JPanel {
 	private JRadioButton endBtn;
 
 	private JTextField numThreadsField;
+
+	private WorldSelector worldSelector = null;
 	
 	public Controls(Chunky chunky, Minimap minimap) {
 		this.chunky = chunky;
@@ -116,7 +118,7 @@ public class Controls extends JPanel {
 		loaderingBtn.addActionListener(new ActionListener() {
 			@Override
 			public void actionPerformed(ActionEvent arg0) {
-				new WorldSelector(chunky);
+				openWorldSelector();
 			}
 		});
 		
@@ -815,5 +817,13 @@ public class Controls extends JPanel {
 		} catch (NumberFormatException e) {
 			return RenderController.NUM_RENDER_THREADS_DEFAULT;
 		}
+	}
+
+	protected void openWorldSelector() {
+
+		if (worldSelector == null || !worldSelector.isDisplayable())
+			worldSelector = new WorldSelector(chunky);
+		else if (worldSelector != null)
+			worldSelector.requestFocus();
 	}
 }

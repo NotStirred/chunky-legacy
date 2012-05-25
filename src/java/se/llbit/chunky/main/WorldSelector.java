@@ -58,7 +58,7 @@ public class WorldSelector extends JDialog implements ListSelectionListener {
 		initComponents();
 
 		setDefaultCloseOperation(javax.swing.WindowConstants.DISPOSE_ON_CLOSE);
-        setModalityType(Dialog.ModalityType.APPLICATION_MODAL);
+		setModalityType(Dialog.ModalityType.MODELESS);
 		
 		setTitle(Messages.getString("WorldSelector.0")); //$NON-NLS-1$
 		pack();

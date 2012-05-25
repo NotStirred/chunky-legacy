@@ -158,7 +158,7 @@ public class Chunky extends Canvas {
 		}
 		
 		if (!selectedWorld)
-			new WorldSelector(this);
+			controls.openWorldSelector();
 	}
 	
 	public void loadTexturePack(File textureFile) {
