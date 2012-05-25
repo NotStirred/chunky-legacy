@@ -689,9 +689,13 @@ public class Layer {
 				out.write(rgb);
 			}
 		} else {
-			byte[] empty = new byte[] {0, 0, 0};
+			byte[] white = new byte[] {-1, -1, -1};
+			byte[] black = new byte[] {0, 0, 0};
 			for (int x = 0; x < 16; ++x) {
-				out.write(empty);
+				if (x == scanline)
+					out.write(black);
+				else
+					out.write(white);
 			}
 		}
 	}

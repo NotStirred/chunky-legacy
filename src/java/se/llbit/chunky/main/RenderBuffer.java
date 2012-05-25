@@ -68,7 +68,8 @@ public class RenderBuffer {
 		buffered.clear();
 	}
 	
-	public synchronized void setView(ChunkView newView, Renderer renderer, int layer) {
+	public synchronized void setView(ChunkView newView, Renderer renderer,
+			int layer) {
 		
 		boolean bufferedMode = buffMode == renderer
 				&& (buffMode != Chunk.layerRenderer || buffLayer == layer);

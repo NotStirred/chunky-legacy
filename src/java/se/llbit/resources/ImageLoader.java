@@ -52,8 +52,9 @@ public final class ImageLoader {
 	}
 	
 	/**
-	 * Attempt to load an image with the given resource name. If no image is found
-	 * for that resource name the default missing image is returned.
+	 * Attempt to load an image with the given resource name.
+	 * If no image is found for that resource name the default
+	 * missing image is returned.
 	 * 
 	 * @param resourceName
 	 * @return Image for the given resource name
