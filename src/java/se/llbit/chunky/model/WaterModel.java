@@ -30,7 +30,7 @@ public class WaterModel {
 		new AABB(0, 1, 0, .875, 0, 1),
 		new AABB(0, 1, 0, 1, 0, 1)
 	};
-	private static double opacity = .35;
+	private static double opacity = .3;
 
 	public static boolean intersect(Ray ray) {
 		double tNear[] = new double[] { Double.POSITIVE_INFINITY, Double.POSITIVE_INFINITY };

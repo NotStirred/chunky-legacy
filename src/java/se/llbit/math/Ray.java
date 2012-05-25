@@ -39,6 +39,11 @@ public class Ray {
 	 */
 	public Vector3d n = new Vector3d();
 	
+	/**
+	 * Distance traveled in current medium.
+	 */
+	public double distance;
+	
 	public double[] color = new double[4];
 	public double[] emittance = new double[4];
 	
@@ -56,6 +61,7 @@ public class Ray {
 	 * set default values
 	 */
 	public void setDefault() {
+		distance = 0;
 		prevMaterial = 0;
 		currentMaterial = -1;
 		depth = 0;
@@ -74,6 +80,7 @@ public class Ray {
 		prevMaterial = other.prevMaterial;
 		currentMaterial = other.currentMaterial;
 		depth = other.depth+1;
+		distance = 0;
 		hit = false;
 		x.set(other.x);
 		d.set(other.d);

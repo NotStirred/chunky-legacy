@@ -94,6 +94,7 @@ public class Octree {
 	}
 
 	private Stack<OctNode> parents = new Stack<OctNode>();
+	private static final double WATER_FOG_DEPTH = 18;
 
 	/**
 	 * Set the voxel type at the given coordinates.
@@ -291,6 +292,7 @@ public class Octree {
 
 					ray.x.scaleAdd(tNear, d, ray.x);
 					ray.n.set(nx, ny, nz);
+					ray.distance = tNear;
 					tNear = Double.POSITIVE_INFINITY;
 					continue;
 				}
@@ -342,6 +344,7 @@ public class Octree {
 
 			ray.x.scaleAdd(tNear, d, ray.x);
 			ray.n.set(nx, ny, nz);
+			ray.distance += tNear;
 			tNear = Double.POSITIVE_INFINITY;
 		}
 	}
@@ -568,7 +571,9 @@ public class Octree {
 				} else if (n1 != n2) {
 					
 					boolean doRefraction = ray.getCurrentBlock() == Block.WATER
-							|| ray.getPrevBlock() == Block.WATER;
+							|| ray.getPrevBlock() == Block.WATER
+							|| ray.getCurrentBlock() == Block.ICE
+							|| ray.getPrevBlock() == Block.ICE;
 					
 					// refraction
 					float n1n2 = n1 / n2;
@@ -580,6 +585,7 @@ public class Octree {
 						if (!kill(reflected, random)) {
 							pathTrace(reflected, rayPool, vectorPool, random, 1);
 							if (reflected.hit) {
+								
 								ray.color[0] = reflected.color[0];
 								ray.color[1] = reflected.color[1];
 								ray.color[2] = reflected.color[2];
@@ -589,24 +595,6 @@ public class Octree {
 					} else {
 						refracted.set(ray);
 						if (!kill(refracted, random)) {
-							if (doRefraction) {
-								
-								double t2 = Math.sqrt(radicand);
-								if (cosTheta > 0) {
-									refracted.d.x = n1n2*ray.d.x + (n1n2*cosTheta - t2)*ray.n.x;
-									refracted.d.y = n1n2*ray.d.y + (n1n2*cosTheta - t2)*ray.n.y;
-									refracted.d.z = n1n2*ray.d.z + (n1n2*cosTheta - t2)*ray.n.z;
-								} else {
-									refracted.d.x = n1n2*ray.d.x - (n1n2*cosTheta - t2)*ray.n.x;
-									refracted.d.y = n1n2*ray.d.y - (n1n2*cosTheta - t2)*ray.n.y;
-									refracted.d.z = n1n2*ray.d.z - (n1n2*cosTheta - t2)*ray.n.z;
-								}
-								
-								refracted.d.normalize();
-								
-								refracted.x.scaleAdd(Ray.OFFSET,
-										refracted.d, refracted.x);
-							}
 							
 							// Calculate angle-dependent reflectance using
 							// Fresnel equation approximation
@@ -617,22 +605,40 @@ public class Octree {
 							double c = 1 - cosTheta;
 							double Rtheta = R0 + (1-R0) * c*c*c*c*c;
 							
-							ray.color[0] = ray.color[0] * pDiffuse + (1-pDiffuse);
-							ray.color[1] = ray.color[1] * pDiffuse + (1-pDiffuse);
-							ray.color[2] = ray.color[2] * pDiffuse + (1-pDiffuse);
-	
 							if (random.nextDouble() < Rtheta) {
 								getSpecularReflectedRay(ray, reflected);
 								pathTrace(reflected, rayPool, vectorPool, random, 1);
 								if (reflected.hit) {
-									ray.color[0] *= reflected.color[0];
-									ray.color[1] *= reflected.color[1];
-									ray.color[2] *= reflected.color[2];
+									ray.color[0] = reflected.color[0];
+									ray.color[1] = reflected.color[1];
+									ray.color[2] = reflected.color[2];
 									ray.hit = true;
 								}
 							} else {
+								if (doRefraction) {
+									
+									double t2 = Math.sqrt(radicand);
+									if (cosTheta > 0) {
+										refracted.d.x = n1n2*ray.d.x + (n1n2*cosTheta - t2)*ray.n.x;
+										refracted.d.y = n1n2*ray.d.y + (n1n2*cosTheta - t2)*ray.n.y;
+										refracted.d.z = n1n2*ray.d.z + (n1n2*cosTheta - t2)*ray.n.z;
+									} else {
+										refracted.d.x = n1n2*ray.d.x - (n1n2*cosTheta - t2)*ray.n.x;
+										refracted.d.y = n1n2*ray.d.y - (n1n2*cosTheta - t2)*ray.n.y;
+										refracted.d.z = n1n2*ray.d.z - (n1n2*cosTheta - t2)*ray.n.z;
+									}
+									
+									refracted.d.normalize();
+									
+									refracted.x.scaleAdd(Ray.OFFSET,
+											refracted.d, refracted.x);
+								}
+								
 								pathTrace(refracted, rayPool, vectorPool, random, 1);
 								if (refracted.hit) {
+									ray.color[0] = ray.color[0] * pDiffuse + (1-pDiffuse);
+									ray.color[1] = ray.color[1] * pDiffuse + (1-pDiffuse);
+									ray.color[2] = ray.color[2] * pDiffuse + (1-pDiffuse);
 									ray.color[0] *= refracted.color[0];
 									ray.color[1] *= refracted.color[1];
 									ray.color[2] *= refracted.color[2];
@@ -663,6 +669,15 @@ public class Octree {
 			
 			break;
 		}
+		
+//		if (ray.hit && ray.getPrevBlock() == Block.WATER) {
+//			double dist = ray.distance/2000;
+//			double depth = Math.min(1, dist);
+//			int rgb = Texture.water.getColor();
+//			ray.color[0] *= (1-depth);
+//			ray.color[1] *= (1-depth);
+//			ray.color[2] *= (1-depth);
+//		}
 		
 		rayPool.dispose(reflected);
 		rayPool.dispose(transmitted);
