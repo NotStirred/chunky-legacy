@@ -43,97 +43,97 @@ public class Layer {
 	
 	public static Layer emptyLayer = new Layer() {
 		
-        @Override
-        public synchronized void addTopography(ChunkPosition position,
-                Heightmap heightmap) {
-        }
+		@Override
+		public synchronized void addTopography(ChunkPosition position,
+				Heightmap heightmap) {
+		}
 
-        @Override
-        public synchronized void render(RenderBuffer rbuff, int cx, int cz) {
-        	ChunkView view = rbuff.getView();
-            int width = rbuff.getWidth();
-            int x0 = view.scale * (cx - view.ix0);
-    		int z0 = view.scale * (cz - view.iz0);
-            
-            Graphics g = rbuff.getGraphics();
-            g.fillRect(width-z0-view.scale, x0, view.scale, view.scale);
-            
-            g.drawImage(MiscImages.emptyLayer,
-            		width - z0 - view.scale, x0,
-            		view.scale, view.scale, null);
-        }
-        
-        private int averageColor = ImageTools.calcAvgColor(MiscImages.emptyLayer);
-        
-        @Override
-        public int getAvgColor() {
-        	return averageColor;
-        }
-        
-    };
-    
-    public static Layer unknownLayer = new Layer() {
-    	
-        @Override
-        public synchronized void addTopography(ChunkPosition position,
-                Heightmap heightmap) {
-        }
+		@Override
+		public synchronized void render(RenderBuffer rbuff, int cx, int cz) {
+			ChunkView view = rbuff.getView();
+			int width = rbuff.getWidth();
+			int x0 = view.scale * (cx - view.ix0);
+			int z0 = view.scale * (cz - view.iz0);
+			
+			Graphics g = rbuff.getGraphics();
+			g.fillRect(width-z0-view.scale, x0, view.scale, view.scale);
+			
+			g.drawImage(MiscImages.emptyLayer,
+					width - z0 - view.scale, x0,
+					view.scale, view.scale, null);
+		}
+		
+		private int averageColor = ImageTools.calcAvgColor(MiscImages.emptyLayer);
+		
+		@Override
+		public int getAvgColor() {
+			return averageColor;
+		}
+		
+	};
+	
+	public static Layer unknownLayer = new Layer() {
+		
+		@Override
+		public synchronized void addTopography(ChunkPosition position,
+				Heightmap heightmap) {
+		}
 
-        @Override
-        public synchronized void render(RenderBuffer rbuff, int cx, int cz) {
-        	ChunkView view = rbuff.getView();
-    		int scale = view.scale / 16;
-            int width = rbuff.getWidth();
-            int x0 = view.scale * (cx - view.ix0);
-    		int z0 = view.scale * (cz - view.iz0);
-            
-            Graphics g = rbuff.getGraphics();
-            g.fillRect(width-z0-16*scale, x0, 16*scale, 16*scale);
-            
-            g.drawImage(MiscImages.load,
-            		width - z0 - view.scale, x0,
-            		view.scale, view.scale, null);
-        }
-        
-        private int averageColor = ImageTools.calcAvgColor(MiscImages.load);
-        
-        @Override
-        public int getAvgColor() {
-        	return averageColor;
-        }
-    };
-    
+		@Override
+		public synchronized void render(RenderBuffer rbuff, int cx, int cz) {
+			ChunkView view = rbuff.getView();
+			int scale = view.scale / 16;
+			int width = rbuff.getWidth();
+			int x0 = view.scale * (cx - view.ix0);
+			int z0 = view.scale * (cz - view.iz0);
+			
+			Graphics g = rbuff.getGraphics();
+			g.fillRect(width-z0-16*scale, x0, 16*scale, 16*scale);
+			
+			g.drawImage(MiscImages.load,
+					width - z0 - view.scale, x0,
+					view.scale, view.scale, null);
+		}
+		
+		private int averageColor = ImageTools.calcAvgColor(MiscImages.load);
+		
+		@Override
+		public int getAvgColor() {
+			return averageColor;
+		}
+	};
+	
 	public static Layer corruptLayer = new Layer() {
-        @Override
-        public synchronized void addTopography(ChunkPosition position,
-                Heightmap heightmap) {
-        }
+		@Override
+		public synchronized void addTopography(ChunkPosition position,
+				Heightmap heightmap) {
+		}
 
-        @Override
-        public synchronized void render(RenderBuffer rbuff, int cx, int cz) {
-        	ChunkView view = rbuff.getView();
-    		int scale = view.scale / 16;
-            int width = rbuff.getWidth();
-            int x0 = view.scale * (cx - view.ix0);
-    		int z0 = view.scale * (cz - view.iz0);
-            
-            Graphics g = rbuff.getGraphics();
-            g.fillRect(width-z0-16*scale, x0, 16*scale, 16*scale);
-            
-            if (this == corruptLayer) {
-                int lx0 = width - z0 - view.scale;
-                int ly0 = x0;
-                g.drawImage(MiscImages.corruptLayer,
-                		lx0, ly0, view.scale, view.scale, null);
-            }
-        }
-        
-        private int averageColor = ImageTools.calcAvgColor(MiscImages.corruptLayer);
+		@Override
+		public synchronized void render(RenderBuffer rbuff, int cx, int cz) {
+			ChunkView view = rbuff.getView();
+			int scale = view.scale / 16;
+			int width = rbuff.getWidth();
+			int x0 = view.scale * (cx - view.ix0);
+			int z0 = view.scale * (cz - view.iz0);
+			
+			Graphics g = rbuff.getGraphics();
+			g.fillRect(width-z0-16*scale, x0, 16*scale, 16*scale);
+			
+			if (this == corruptLayer) {
+				int lx0 = width - z0 - view.scale;
+				int ly0 = x0;
+				g.drawImage(MiscImages.corruptLayer,
+						lx0, ly0, view.scale, view.scale, null);
+			}
+		}
+		
+		private int averageColor = ImageTools.calcAvgColor(MiscImages.corruptLayer);
 
-        @Override
-        public int getAvgColor() {
-        	return averageColor;
-        }
+		@Override
+		public int getAvgColor() {
+			return averageColor;
+		}
 	};
 	
 	private Layer(byte[] data) {
@@ -377,7 +377,9 @@ public class Layer {
 		return new Layer(data);
 	}
 
-	public static void renderSelection(Graphics g, int x0,	int z0, int width, int height, int scale) {
+	public static void renderSelection(Graphics g, int x0,	int z0,
+			int width, int height, int scale) {
+
 		g.setColor(new java.awt.Color(selectionColor, true));
 		g.fillRect(width-z0, x0, scale*16, scale*16);
 	}
@@ -409,12 +411,12 @@ public class Layer {
 							break;
 					}
 				} else {
-				    // nether worlds have a ceiling that we want to skip
-				    for (; y > 1; --y) {
-                        int block = 0xFF & blocksArray[Chunk.chunkIndex(x, y, z)];
-                        if (block != Block.AIR.id)
-                            break;
-                    }
+					// nether worlds have a ceiling that we want to skip
+					for (; y > 1; --y) {
+						int block = 0xFF & blocksArray[Chunk.chunkIndex(x, y, z)];
+						if (block != Block.AIR.id)
+							break;
+					}
 					for (; y > 1; --y) {
 						int block = 0xFF & blocksArray[Chunk.chunkIndex(x, y, z)];
 						if (block == Block.AIR.id)
@@ -431,7 +433,7 @@ public class Layer {
 				
 				colorloop:
 				for (; y >= 0 && color[3] < 1.f;) {
-				    int blockId = 0xFF & blocksArray[Chunk.chunkIndex(x, y, z)];
+					int blockId = 0xFF & blocksArray[Chunk.chunkIndex(x, y, z)];
 					Block block = Block.values[blockId];
 					float[] blockColor = new float[4];
 					
@@ -439,43 +441,44 @@ public class Layer {
 					
 					case LEAVES:
 					case GRASS:
-	                    int biomeId = 0xFF & biomes[Chunk.chunkXZIndex(x, z)];
-	                    if (biomeId < Biomes.grassColor.length) {
-	                        Color.getRGBComponents(Biomes.grassColor[biomeId], blockColor);
-	                    } else if (biomeId == 0xFF) {
-	                        Biomes.unknown.getColorComponents(blockColor);
-	                    }
-	                    blockColor[3] = 1.f;// grass colors don't include alpha
-	                    
-	                    y -= 1;
-	                    break;
-	                    
+					case TALLGRASS:
+						int biomeId = 0xFF & biomes[Chunk.chunkXZIndex(x, z)];
+						if (biomeId < Biomes.grassColor.length) {
+							Color.getRGBComponents(Biomes.grassColor[biomeId], blockColor);
+						} else if (biomeId == 0xFF) {
+							Biomes.unknown.getColorComponents(blockColor);
+						}
+						blockColor[3] = 1.f;// grass colors don't include alpha
+						
+						y -= 1;
+						break;
+						
 					case WOOL:
-	                    int woolType = 0xFF & blockData[Chunk.chunkIndex(x, y, z)/2];
-                        woolType >>= (x % 2) * 4;
-                        woolType &= 0xF;
-	                    
-	                    Color.getRGBComponents(Texture.wool[woolType].getColor(), blockColor);
-	                    blockColor[3] = 1.f;// wool colors don't include alpha
-	                    
-	                    y -= 1;
-	                    break;
-	                    
-	                case ICE:
+						int woolType = 0xFF & blockData[Chunk.chunkIndex(x, y, z)/2];
+						woolType >>= (x % 2) * 4;
+						woolType &= 0xF;
+						
+						Color.getRGBComponents(Texture.wool[woolType].getColor(), blockColor);
+						blockColor[3] = 1.f;// wool colors don't include alpha
+						
+						y -= 1;
+						break;
+						
+					case ICE:
 						Color.getRGBAComponents(Block.ICE.getAvgTopRGB(), blockColor);
 						color = blend(color, blockColor);
 						y -= 1;
 						
 						for (; y >= 0; --y) {
 							if (Block.values[blocksArray[Chunk.chunkIndex(x, y, z)] & 0xFF].isSolid()) {
-							    Color.getRGBAComponents(block.getAvgTopRGB(), blockColor);
+								Color.getRGBAComponents(block.getAvgTopRGB(), blockColor);
 								break;
 							}
 						}
 						break;
 						
-	                case WATER:
-	                case STATIONARYWATER:
+					case WATER:
+					case STATIONARYWATER:
 						int depth = 1;
 						y -= 1;
 						for (; y >= 0; --y) {
@@ -489,8 +492,8 @@ public class Layer {
 						blockColor[3] = Math.max(0, 1.f - depth/32.f);
 						break;
 						
-	                default:
-	                    Color.getRGBAComponents(block.getAvgTopRGB(), blockColor);
+					default:
+						Color.getRGBAComponents(block.getAvgTopRGB(), blockColor);
 						
 						if (block.isSolid() && y > 64) {
 							float fade = Math.min(0.6f, (y-World.SEA_LEVEL) / 60.f);
@@ -507,7 +510,7 @@ public class Layer {
 					color = blend(color, blockColor);
 					
 					if (block.isSolid())
-                        break colorloop;
+						break colorloop;
 				}
 				
 				surface[x*16+z] = Color.getRGBA(color[0], color[1], color[2], color[3]);
@@ -541,13 +544,13 @@ public class Layer {
 		
 		/*if (bitmap == null) {
 			// TODO this is an error!
-		    bitmap = new Color[16*16];
-		    for (int x = 0; x < 16; ++x) {
-	            for (int z = 0; z < 16; ++z) {
-	                bitmap[x*16 + z] = new Color(0xFF0000);
-	            }
-		    }
-		    avgColor = new Color(0xFF0000);
+			bitmap = new Color[16*16];
+			for (int x = 0; x < 16; ++x) {
+				for (int z = 0; z < 16; ++z) {
+					bitmap[x*16 + z] = new Color(0xFF0000);
+				}
+			}
+			avgColor = new Color(0xFF0000);
 		} else {*/
 		
 		float[] avg = new float[3];
@@ -558,11 +561,11 @@ public class Layer {
 				
 				//if (!underwater) {
 				float gradient = (
-						  heightmap.get(cx+x,   cz+z)
+						  heightmap.get(cx+x,	cz+z)
 						+ heightmap.get(cx+x+1, cz+z)
-						+ heightmap.get(cx+x,   cz+z-1)
+						+ heightmap.get(cx+x,	cz+z-1)
 						- heightmap.get(cx+x-1, cz+z)
-						- heightmap.get(cx+x,   cz+z+1)
+						- heightmap.get(cx+x,	cz+z+1)
 						- heightmap.get(cx+x-1, cz+z+1)
 						);
 				gradient = (float) ( (Math.atan(gradient / 15) / (Math.PI/1.7) ) + 1 );
@@ -588,8 +591,8 @@ public class Layer {
 			}
 		}
 		avgColor = Color.getRGB(
-		        avg[0] / (16 * 16),
-		        avg[1] / (16 * 16),
+				avg[0] / (16 * 16),
+				avg[1] / (16 * 16),
 				avg[2] / (16 * 16));
 	}
 
@@ -656,7 +659,7 @@ public class Layer {
 	 * @param chunkHeightmap
 	 */
 	public static void updateHeightmap(Heightmap heightmap, ChunkPosition pos,
-	        byte[] blocksArray, int[] chunkHeightmap) {
+			byte[] blocksArray, int[] chunkHeightmap) {
 		for (int x = 0; x < 16; ++x) {
 			for (int z = 0; z < 16; ++z) {
 				int y = chunkHeightmap[z*16+x];
