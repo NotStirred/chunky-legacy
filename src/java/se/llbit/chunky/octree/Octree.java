@@ -643,7 +643,8 @@ public class Octree {
 				} else {
 
 					transmitted.set(ray);
-					transmitted.x.scaleAdd(Ray.OFFSET, transmitted.d, transmitted.x);
+					transmitted.x.scaleAdd(Ray.OFFSET, transmitted.d,
+							transmitted.x);
 
 					pathTrace(transmitted, rayPool, vectorPool, random, 1);
 					if (transmitted.hit) {
