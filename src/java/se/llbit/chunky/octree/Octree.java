@@ -94,7 +94,7 @@ public class Octree {
 	}
 
 	private Stack<OctNode> parents = new Stack<OctNode>();
-	private static final double WATER_FOG_DEPTH = 18;
+	private static final double WATER_FOG_DEPTH = 4.5;
 
 	/**
 	 * Set the voxel type at the given coordinates.
@@ -669,7 +669,7 @@ public class Octree {
 			
 			// do fog
 			if (ray.hit && ray.getPrevBlock() == Block.WATER) {
-				double dist = ray.distance/20;
+				double dist = ray.distance / WATER_FOG_DEPTH;
 				double depth = Math.min(1, dist);
 				int rgb = Texture.water.getColor();
 				ray.color[0] *= (1-depth);
