@@ -669,7 +669,8 @@ public class Octree {
 			
 			// do fog
 			if (ray.hit && ray.getPrevBlock() == Block.WATER) {
-				double attenuation = 1 - Math.min(1, ray.distance / WATER_FOG_DEPTH);
+				double a = ray.distance / WATER_FOG_DEPTH;
+				double attenuation = 1 - Math.min(1, a*a);
 				ray.color[0] *= attenuation;
 				ray.color[1] *= attenuation;
 				ray.color[2] *= attenuation;
