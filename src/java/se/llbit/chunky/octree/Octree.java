@@ -667,17 +667,19 @@ public class Octree {
 				}
 			}
 			
+			// do fog
+			if (ray.hit && ray.getPrevBlock() == Block.WATER) {
+				double dist = ray.distance/20;
+				double depth = Math.min(1, dist);
+				int rgb = Texture.water.getColor();
+				ray.color[0] *= (1-depth);
+				ray.color[1] *= (1-depth);
+				ray.color[2] *= (1-depth);
+				ray.color[3] = 1-depth;
+			}
+			
 			break;
 		}
-		
-//		if (ray.hit && ray.getPrevBlock() == Block.WATER) {
-//			double dist = ray.distance/2000;
-//			double depth = Math.min(1, dist);
-//			int rgb = Texture.water.getColor();
-//			ray.color[0] *= (1-depth);
-//			ray.color[1] *= (1-depth);
-//			ray.color[2] *= (1-depth);
-//		}
 		
 		rayPool.dispose(reflected);
 		rayPool.dispose(transmitted);
