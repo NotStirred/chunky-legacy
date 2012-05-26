@@ -80,7 +80,7 @@
 		<zip destfile="build/Chunky-R${build.date}.zip">
 			<zipfileset dir="." prefix="Chunky">
 				<include name="README.txt"/>
-				<include name="CHANGELOG"/>
+				<include name="ChangeLog.txt"/>
 				<include name="LICENSE.txt"/>
 				<include name="JOCL.txt"/>
 				<include name="Chunky.bat"/>
