@@ -36,6 +36,7 @@ import javax.swing.JDialog;
 import javax.swing.JFileChooser;
 import javax.swing.JOptionPane;
 import javax.swing.JPanel;
+import javax.swing.JScrollPane;
 import javax.swing.JSlider;
 import javax.swing.JTabbedPane;
 import javax.swing.JTextArea;
@@ -122,7 +123,8 @@ public class RenderControls extends JDialog {
 		bakeCheckBox = new JCheckBox("RENDER");
 		bakeCheckBox.setForeground(Color.red);
 		saveFrameBtn = new JButton("Save Current Frame");
-		statusText = new JTextArea(4, 30);
+		statusText = new JTextArea(7, 30);
+		JScrollPane statusTextScrollPane = new JScrollPane(statusText);
 		
 		JPanel panel = new JPanel();
 		GroupLayout layout = new GroupLayout(panel);
@@ -134,7 +136,7 @@ public class RenderControls extends JDialog {
 						.addComponent(tabbedPane)
 						.addComponent(bakeCheckBox)
 						.addComponent(saveFrameBtn)
-						.addComponent(statusText))
+						.addComponent(statusTextScrollPane))
 					.addContainerGap());
 		layout.setVerticalGroup(
 			layout.createSequentialGroup()
@@ -145,7 +147,7 @@ public class RenderControls extends JDialog {
 				.addPreferredGap(LayoutStyle.ComponentPlacement.RELATED)
 				.addComponent(saveFrameBtn)
 				.addPreferredGap(ComponentPlacement.UNRELATED)
-				.addComponent(statusText)
+				.addComponent(statusTextScrollPane)
 				.addContainerGap());
 		getContentPane().add(panel);
 		

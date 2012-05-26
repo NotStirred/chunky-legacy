@@ -22,6 +22,7 @@ import java.awt.Graphics;
 import java.awt.image.BufferedImage;
 import java.awt.image.DataBufferInt;
 import java.awt.image.Raster;
+import java.io.ByteArrayOutputStream;
 import java.io.DataInputStream;
 import java.io.DataOutputStream;
 import java.io.File;
@@ -151,6 +152,20 @@ public class RenderController extends Thread {
 	static Matrix3d tmpTransform = new Matrix3d();
 	public static boolean useWatermark = false;
 	public static boolean stillWater = false;
+	
+	ByteArrayOutputStream statusBuffer = new ByteArrayOutputStream() {
+		@Override
+		public void flush() throws IOException {
+			super.flush();
+			
+			synchronized (RenderController.this) {
+				statusText = toString();
+				statusTextUpdated = true;
+				RenderController.this.notifyAll();
+			}
+		}
+	};
+	PrintStream status = new PrintStream(statusBuffer);
 	
 	public RenderController(World world, Chunk3DView view,
 			Canvas3D canvas, Collection<ChunkPosition> selectedChunks,
@@ -294,11 +309,10 @@ public class RenderController extends Thread {
 				buf.append(String.format("%dk total samples\n",
 						totalSamples / 1000));
 				buf.append(String.format("%d samples per pixel\n", prevNumSamples));
-				synchronized (this) {
-					statusText = buf.toString();
-					statusTextUpdated = true;
-					notifyAll();
-				}
+				
+				statusBuffer.reset();
+				status.print(buf);
+				status.flush();
 				
 				if (prevNumSamples % FRAME_SAVE_INTERVAL == 0) {
 					frameTime += System.currentTimeMillis() - frameStart;
@@ -309,7 +323,7 @@ public class RenderController extends Thread {
 						backupFile(viewName + ".txt");
 						PrintStream out = new PrintStream(
 								new FileOutputStream(viewName + ".txt"));
-						out.print(statusText);
+						out.print(buf.toString());
 						out.close();
 
 						// create dump
@@ -343,10 +357,12 @@ public class RenderController extends Thread {
 	}
 	
 	private void saveFrame(String fileName) throws IOException {
-		System.out.println("Saving frame " + fileName);
+		status.println("Saving frame " + fileName);
+		status.flush();
 		addWatermark();
 		ImageIO.write(buffer, "png", new File(fileName));
-		System.out.println("Frame saved");
+		status.println("Frame saved");
+		status.flush();
 	}
 
 	/**
@@ -362,7 +378,8 @@ public class RenderController extends Thread {
 	}
 
 	private void saveDump(String fileName) throws IOException {
-		System.out.println("saving dump " + fileName);
+		status.println("Saving dump " + fileName);
+		status.flush();
 		DataOutputStream out = new DataOutputStream(new FileOutputStream(fileName));
 		out.writeInt(bufferWidth);
 		out.writeInt(bufferHeight);
@@ -386,16 +403,19 @@ public class RenderController extends Thread {
 			}
 		}
 		out.close();
-		System.out.println("dump saved");
+		status.println("Dump saved");
+		status.flush();
 	}
 	
 	private void loadDump(String fileName) throws IOException {
-		System.out.println("loading dump " + fileName);
+		status.println("Loading dump " + fileName);
+		status.flush();
 		DataInputStream in = new DataInputStream(new FileInputStream(fileName));
 		int dumpWidth = in.readInt();
 		int dumpHeight= in.readInt();
 		if (dumpWidth != bufferWidth || dumpHeight != bufferHeight) {
-			System.out.println("Dump discarded!");
+			status.println("Dump discarded!");
+			status.flush();
 			in.close();
 			return;
 		}
@@ -424,7 +444,8 @@ public class RenderController extends Thread {
 			finalizeJob(jobId);
 		}
 		updateCanvas();
-		System.out.println("dump loaded");
+		status.println("Dump loaded");
+		status.flush();
 	}
 
 	/**
@@ -456,7 +477,8 @@ public class RenderController extends Thread {
 
 	private void loadChunks(Collection<ChunkPosition> chunksToLoad) {
 		canvas.setCursor(Cursor.getPredefinedCursor(Cursor.WAIT_CURSOR));
-		System.out.println("Loading chunks...");
+		status.println("Loading chunks...");
+		status.flush();
 		octree.loadChunks(world, chunksToLoad);
 		canvas.setCursor(Cursor.getDefaultCursor());
 	}
@@ -1020,7 +1042,8 @@ public class RenderController extends Thread {
 	}
 	
 	private void saveView(File targetFile) throws IOException {
-		System.out.println("Saving view " + targetFile.getName());
+		status.println("Saving view " + targetFile.getName());
+		status.flush();
 		viewName = getFrameName(targetFile.getName());
 		DataOutputStream out = new DataOutputStream(new FileOutputStream(targetFile));
 		
@@ -1074,7 +1097,8 @@ public class RenderController extends Thread {
 		rootTag.write(out);
 		out.close();
 		
-		System.out.println("View saved");
+		status.println("View saved");
+		status.flush();
 		saveDump(viewName + ".dump");
 	}
 	
@@ -1185,7 +1209,7 @@ public class RenderController extends Thread {
 			loadDump(viewName + ".dump");
 			refresh = false;
 		} catch (IOException e) {
-			System.out.println("Warning: Could not load render dump!");
+			System.err.println("Warning: Failed to load dump!");
 		}
 		
 		if (result.containsKey(cvf_chunkList)) {
