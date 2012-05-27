@@ -1,6 +1,6 @@
 *.swp
 ./bin
-src/java/se/llbit/nbt/*.java
+src/gen/java
 ./test
 ./build
 Chunky-*.tar.gz

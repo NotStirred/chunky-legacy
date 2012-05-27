@@ -3,8 +3,7 @@
 	<property name="src.dir"		value="src"/>
 	<property name="bin.dir"		value="bin"/>
 	<property name="tools.dir"		value="tools"/>
-	<property name="spec.dir"		value="${src.dir}/jastadd"/>
-	<property name="nbt.dir"		value="${src.dir}/se/llbit/nbt"/>
+	<property name="nbt.dir"		value="${src.dir}/gen/se/llbit/nbt"/>
 	<property name="nbt.package"	value="se.llbit.nbt"/>
 
 	<taskdef name="jastadd" classname="jastadd.JastAddTask" classpath="${tools.dir}/jastadd2.jar"/>
@@ -17,15 +16,16 @@
 		<delete file="Chunky.jar" />
 		<!--delete file="NBTDump.jar" /-->
 	</target>
-
+	
 	<target name="gen">
+		<mkdir dir="${src.dir}/gen/java"/>
 		<jastadd
-			outdir="${src.dir}/java"
+			outdir="${src.dir}/gen/java"
 			package="${nbt.package}"
 			rewrite="false"
 			novisitcheck="false"
 			debug="false">
-			<fileset dir="${spec.dir}">
+			<fileset dir="${src.dir}/main/jastadd">
 				<include name="*.ast"/>
 				<include name="*.jrag"/>
 				<include name="*.jadd"/>
@@ -33,7 +33,7 @@
 		</jastadd>
 		<mkdir dir="${bin.dir}"/>
 		<copy todir="${bin.dir}">
-			<fileset dir="${src.dir}/res" />
+			<fileset dir="${src.dir}/main/res" />
 		</copy>
 	</target>
 
@@ -42,7 +42,7 @@
 		<javac
 			debug="false"
 			nowarn="true"
-			srcdir="${src.dir}/java"
+			srcdir="${src.dir}/main/java"
 			destdir="${bin.dir}"
 			includes="**/*.java"
 			includeantruntime="false">
