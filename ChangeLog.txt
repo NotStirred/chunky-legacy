@@ -1,3 +1,6 @@
+1.0.1
+  * Fixed cactus rendering
+
 1.0.0
   * Added 3D chunk rendering using a new path tracing renderer
   * Support for texture packs

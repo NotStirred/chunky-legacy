@@ -3,3 +3,4 @@
 src/java/se/llbit/nbt/*.java
 ./test
 ./build
+Chunky-*.tar.gz

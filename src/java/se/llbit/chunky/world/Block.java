@@ -20,6 +20,7 @@ import se.llbit.chunky.model.BedModel;
 import se.llbit.chunky.model.BlockModel;
 import se.llbit.chunky.model.BookshelfModel;
 import se.llbit.chunky.model.ButtonModel;
+import se.llbit.chunky.model.CactusModel;
 import se.llbit.chunky.model.CakeModel;
 import se.llbit.chunky.model.CropsModel;
 import se.llbit.chunky.model.DoorModel;
@@ -481,7 +482,12 @@ public enum Block {
 	},
 	ICE				(0x4F, "Ice", Texture.ice, 1.31f),
 	SNOWBLOCK		(0x50, "Snow Block", Texture.snowBlock, true),
-	CACTUS			(0x51, "Cactus", Texture.cactusSide, false),
+	CACTUS			(0x51, "Cactus", Texture.cactusSide, false, true) {
+		@Override
+		public boolean intersect(Ray ray) {
+			return CactusModel.intersect(ray);
+		}
+	},
 	CLAY			(0x52, "Clay", Texture.clay, true),
 	SUGARCANE		(0x53, "Sugar Cane", Texture.sugarCane, false, true) {
 		@Override
