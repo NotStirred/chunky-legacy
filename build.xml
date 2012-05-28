@@ -3,14 +3,13 @@
 	<property name="src.dir"		value="src"/>
 	<property name="bin.dir"		value="bin"/>
 	<property name="tools.dir"		value="tools"/>
-	<property name="nbt.dir"		value="${src.dir}/gen/se/llbit/nbt"/>
 	<property name="nbt.package"	value="se.llbit.nbt"/>
 
 	<taskdef name="jastadd" classname="jastadd.JastAddTask" classpath="${tools.dir}/jastadd2.jar"/>
 
 	<target name="clean">
 		<delete dir="${bin.dir}"/>
-		<delete dir="${nbt.dir}">
+		<delete dir="${src.dir}/gen">
 			<exclude name="**/test/*"/>
 		</delete>
 		<delete file="Chunky.jar" />
@@ -42,7 +41,6 @@
 		<javac
 			debug="false"
 			nowarn="true"
-			srcdir="${src.dir}/main/java"
 			destdir="${bin.dir}"
 			includes="**/*.java"
 			includeantruntime="false">
@@ -51,6 +49,8 @@
 				<pathelement path="lib/j99.jar"/>
 				<pathelement path="lib/JOCL-0.1.7.jar"/>
 			</classpath>
+			<src path="${src.dir}/main/java"/>
+			<src path="${src.dir}/gen/java"/>
 		</javac>
 	</target>
 

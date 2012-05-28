@@ -1,6 +1,6 @@
 *.swp
 ./bin
-src/gen/java
+./src/gen
 ./test
 ./build
-Chunky-*.tar.gz
+./Chunky-*.tar.gz
