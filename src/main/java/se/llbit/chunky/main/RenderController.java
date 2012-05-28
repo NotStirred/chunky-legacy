@@ -268,10 +268,16 @@ public class RenderController extends Thread {
 				
 				if (numSamples == 0) {
 					frameTime = 0;
+
+					// enable JIT for the first frame
+					java.lang.Compiler.enable();
 				}
 				
 				waitOnWorkers();
 				frameTime += System.currentTimeMillis() - frameStart;
+
+				// disable JIT for subsequent frames
+				java.lang.Compiler.disable();
 
 				numSamples += bufferedMonteCarlo ? SPP : 1;
 				prevNumSamples = numSamples;
