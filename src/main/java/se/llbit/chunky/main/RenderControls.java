@@ -116,7 +116,7 @@ public class RenderControls extends JDialog {
 		JTabbedPane tabbedPane = new JTabbedPane();
 		
 		tabbedPane.addTab("General", buildGeneralPane());
-		tabbedPane.addTab("Sun & Emitters", buildSunPane());
+		tabbedPane.addTab("Lighting", buildSunPane());
 		tabbedPane.addTab("Sky", buildSkyPane());
 		tabbedPane.addTab("Camera", buildCameraPane());
 		
@@ -236,7 +236,7 @@ public class RenderControls extends JDialog {
 	
 	private Component buildSunPane() {
 		
-		directLight = new JCheckBox("enable sun");
+		directLight = new JCheckBox("enable sunlight");
 		directLight.setSelected(renderController.getDirectLight());
 		enableEmitters = new JCheckBox("enable emitters");
 		enableEmitters.setSelected(renderController.getEmittersEnabled());
