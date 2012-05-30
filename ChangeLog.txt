@@ -5,6 +5,7 @@
   * Camera is centered above the loaded chunks when the 3D view is opened
   * The camera can be moved to the player position using a new button in
     the Camera tab in the Render Controls dialog
+  * Made the default textures slightly less horrible
 
 1.0.0
   * Added 3D chunk rendering using a new path tracing renderer

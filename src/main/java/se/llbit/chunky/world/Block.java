@@ -237,7 +237,7 @@ public enum Block {
 	},
 	GOLDBLOCK		(0x29, "Gold Block", Texture.goldBlock, true),
 	IRONBLOCK		(0x2A, "Iron Block", Texture.ironBlock, true),
-	DOUBLESLAB		(0x2B, "Double Stone Slab", Texture.slabSide, true, true) {
+	DOUBLESLAB		(0x2B, "Double Stone Slab", Texture.slabTop, true, true) {
 		@Override
 		public boolean intersect(Ray ray) {
 			switch (ray.getBlockMetadata() & 7) {
@@ -257,7 +257,7 @@ public enum Block {
 			}
 		}
 	},
-	SLAB			(0x2C, "Stone Slab", Texture.slabSide, false, true) {
+	SLAB			(0x2C, "Stone Slab", Texture.slabTop, false, true) {
 		@Override
 		public boolean intersect(Ray ray) {
 			switch (ray.getBlockMetadata() & 7) {

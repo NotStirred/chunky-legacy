@@ -35,7 +35,7 @@ public class Texture {
 	public static final Texture cauldronInside = new Texture();
 	public static final Texture cauldronTop = new Texture();
 	public static final Texture cauldronBottom = new Texture();
-	public static final Texture slabTop = new Texture();
+	public static final Texture slabTop = new Texture("stone-slab");
 	public static final Texture slabSide = new Texture("double-stone-slab");
 	public static final Texture brick = new Texture("bricks");
 	public static final Texture tntTop = new Texture();
@@ -49,7 +49,7 @@ public class Texture {
 	public static final Texture bedrock = new Texture("bedrock");
 	public static final Texture sand = new Texture("sand");
 	public static final Texture gravel = new Texture("gravel");
-	public static final Texture woodTop = new Texture();
+	public static final Texture woodTop = new Texture("wood-top");
 	public static final Texture ironBlock = new Texture("iron-block");
 	public static final Texture goldBlock = new Texture("gold-block");
 	public static final Texture diamondBlock = new Texture("diamond-block");
