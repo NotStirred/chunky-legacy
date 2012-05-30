@@ -43,9 +43,9 @@ public class DoubleSidedQuad extends Quad {
                 iy = iy + ray.d.y * t - o.y;
                 iz = iz + ray.d.z * t - o.z;
                 u = ix*xv.x + iy*xv.y + iz*xv.z;
-                u /= xvl;
+                u *= xvl;
                 v = ix*yv.x + iy*yv.y + iz*yv.z;
-                v /= yvl;
+                v *= yvl;
                 if (u >= 0 && u <= 1 && v >= 0 && v <= 1) {
                     uv[0] = uv0.x + u*uv0.y;
                     uv[1] = uv0.z + v*uv0.w;

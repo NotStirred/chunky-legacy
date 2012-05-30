@@ -6,6 +6,8 @@
   * The camera can be moved to the player position using a new button in
     the Camera tab in the Render Controls dialog
   * Made the default textures slightly less horrible
+  * Fixed rendering error affecting blocks rendered as sprites
+    (flowers, cobweb, fire, etc.)
 
 1.0.0
   * Added 3D chunk rendering using a new path tracing renderer
