@@ -33,6 +33,7 @@ import se.llbit.chunky.model.GlassPaneModel;
 import se.llbit.chunky.model.GrassModel;
 import se.llbit.chunky.model.JukeboxModel;
 import se.llbit.chunky.model.LadderModel;
+import se.llbit.chunky.model.LavaModel;
 import se.llbit.chunky.model.LeafModel;
 import se.llbit.chunky.model.LeverModel;
 import se.llbit.chunky.model.PancakeModel;
@@ -96,8 +97,18 @@ public enum Block {
 			return WaterModel.intersect(ray);
 		}
 	},
-	LAVA			(0x0A, "Lava", Texture.lava, true),
-	STATIONARYLAVA	(0x0B, "Stationary Lava", Texture.lava, true),
+	LAVA			(0x0A, "Lava", Texture.lava, true, true) {
+		@Override
+		public boolean intersect(Ray ray) {
+			return LavaModel.intersect(ray);
+		}
+	},
+	STATIONARYLAVA	(0x0B, "Stationary Lava", Texture.lava, true, true) {
+		@Override
+		public boolean intersect(Ray ray) {
+			return LavaModel.intersect(ray);
+		}
+	},
 	SAND			(0x0C, "Sand", Texture.sand, true),
 	GRAVEL			(0x0D, "Gravel", Texture.gravel, true),
 	GOLDORE			(0x0E, "Gold Ore", Texture.goldOre, true),

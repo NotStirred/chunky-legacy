@@ -61,7 +61,7 @@ public abstract class BlockType {
 			set.add(Block.SUGARCANE);
 		}
 		@Override
-		public boolean contains(Block block) {
+		public final boolean contains(Block block) {
 			return set.contains(block);
 		}
 	};
@@ -114,7 +114,7 @@ public abstract class BlockType {
 			set.add(Block.GLOWSTONE);
 		}
 		@Override
-		public boolean contains(Block block) {
+		public final boolean contains(Block block) {
 			return set.contains(block);
 		}
 	};
@@ -172,7 +172,7 @@ public abstract class BlockType {
 			set.add(Block.JACKOLANTERN);
 		}
 		@Override
-		public boolean contains(Block block) {
+		public final boolean contains(Block block) {
 			return set.contains(block);
 		}
 	};
@@ -192,7 +192,7 @@ public abstract class BlockType {
 			set.add(Block.FIRE);
 		}
 		@Override
-		public boolean contains(Block block) {
+		public final boolean contains(Block block) {
 			return set.contains(block);
 		}
 	};
@@ -210,7 +210,7 @@ public abstract class BlockType {
 			set.add(Block.STATIONARYWATER);
 		}
 		@Override
-		public boolean contains(Block block) {
+		public final boolean contains(Block block) {
 			return set.contains(block);
 		}
 	};
@@ -287,22 +287,30 @@ public abstract class BlockType {
 			set.add(Block.WATER);
 		}
 		@Override
-		public boolean contains(Block block) {
+		public final boolean contains(Block block) {
 			return set.contains(block);
 		}
 	};
 	
 	public static final BlockType water = new BlockType() {
 		@Override
-		public boolean contains(Block block) {
+		public final boolean contains(Block block) {
 			return block == Block.WATER
 				|| block == Block.STATIONARYWATER;
 		}
 	};
 	
+	public static final BlockType lava = new BlockType() {
+		@Override
+		public final boolean contains(Block block) {
+			return block == Block.LAVA
+				|| block == Block.STATIONARYLAVA;
+		}
+	};
+	
 	public static final BlockType fenceConnector = new BlockType() {
 		@Override
-		public boolean contains(Block block) {
+		public final boolean contains(Block block) {
 			return block.isSolid()
 				|| block == Block.FENCE
 				|| block == Block.FENCEGATE;
@@ -311,7 +319,7 @@ public abstract class BlockType {
 	
 	public static final BlockType netherBrickFenceConnector = new BlockType() {
 		@Override
-		public boolean contains(Block block) {
+		public final boolean contains(Block block) {
 			return block.isSolid()
 				|| block == Block.NETHERBRICKFENCE
 				|| block == Block.FENCEGATE;

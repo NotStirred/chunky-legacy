@@ -240,6 +240,7 @@ public class Octree {
 			Block prevBlock = Block.values[ray.currentMaterial & 0xFF];
 
 			if ((currentBlock != Block.WATER || prevBlock != Block.WATER) &&
+					(currentBlock != Block.LAVA || prevBlock != Block.LAVA) &&
 					currentBlock.localIntersect) {
 
 				ray.prevMaterial = ray.currentMaterial;
@@ -992,6 +993,8 @@ public class Octree {
 						
 						if (block == Block.STATIONARYWATER)
 							block = Block.WATER;
+						else if (block == Block.STATIONARYLAVA)
+							block = Block.LAVA;
 						
 						int type = block.id;
 						// store metadata
@@ -1001,6 +1004,16 @@ public class Octree {
 								// is there water above?
 								index = Chunk.chunkIndex(cx, cy+1, cz);
 								if (BlockType.water.contains(Block.values[0xFF & blocks[index]])) {
+									type = type | (1 << 16);
+								}
+							}
+							break;
+							
+						case LAVA:
+							if (cy < 255) {
+								// is there lava above?
+								index = Chunk.chunkIndex(cx, cy+1, cz);
+								if (BlockType.lava.contains(Block.values[0xFF & blocks[index]])) {
 									type = type | (1 << 16);
 								}
 							}

@@ -22,7 +22,8 @@ import se.llbit.math.AABB;
 import se.llbit.math.Ray;
 
 /**
- * A generic block.
+ * A water block. The height of the top water block is slightly
+ * lower than a regular block.
  * @author Jesper Öqvist <jesper@llbit.se>
  */
 public class WaterModel {
