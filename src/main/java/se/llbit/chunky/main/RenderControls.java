@@ -54,8 +54,8 @@ import se.llbit.math.Ray;
 public class RenderControls extends JDialog {
 
 	private RenderController renderController;
-	private JSlider yawSlider;
-	private JSlider pitchSlider;
+	private JSlider sunYawSlider;
+	private JSlider sunPitchSlider;
 	private JSlider focalOffsetSlider;
 	private JSlider fovSlider;
 	private JSlider gammaSlider;
@@ -244,8 +244,8 @@ public class RenderControls extends JDialog {
 		JLabel sunYawLbl = new JLabel("sun yaw: ");
 		JLabel sunPitchLbl = new JLabel("sun pitch: ");
 		
-		yawSlider = new JSlider(0, 100);
-		pitchSlider = new JSlider(0, 100);
+		sunYawSlider = new JSlider(0, 100);
+		sunPitchSlider = new JSlider(0, 100);
 		updateYawSlider();
 		updatePitchSlider();
 		
@@ -263,8 +263,8 @@ public class RenderControls extends JDialog {
 								.addComponent(sunYawLbl)
 								.addComponent(sunPitchLbl))
 							.addGroup(layout.createParallelGroup()
-								.addComponent(yawSlider)
-								.addComponent(pitchSlider)))));
+								.addComponent(sunYawSlider)
+								.addComponent(sunPitchSlider)))));
 		layout.setVerticalGroup(
 			layout.createSequentialGroup()
 				.addContainerGap()
@@ -273,11 +273,11 @@ public class RenderControls extends JDialog {
 				.addPreferredGap(LayoutStyle.ComponentPlacement.UNRELATED)
 				.addGroup(layout.createParallelGroup()
 					.addComponent(sunYawLbl)
-					.addComponent(yawSlider))
+					.addComponent(sunYawSlider))
 				.addPreferredGap(LayoutStyle.ComponentPlacement.RELATED)
 				.addGroup(layout.createParallelGroup()
 					.addComponent(sunPitchLbl)
-					.addComponent(pitchSlider))
+					.addComponent(sunPitchSlider))
 				.addContainerGap());
 		return panel;
 	}
@@ -317,6 +317,14 @@ public class RenderControls extends JDialog {
 		updateFovField();
 		updateFocalOffsetField();
 		
+		JButton cameraToPlayerBtn = new JButton("Move camera to player");
+		cameraToPlayerBtn.addActionListener(new ActionListener() {
+			@Override
+			public void actionPerformed(ActionEvent e) {
+				renderController.cameraToPlayer();
+			}
+		});
+		
 		JButton centerCameraBtn = new JButton("Center camera on loaded chunks");
 		centerCameraBtn.addActionListener(new ActionListener() {
 			@Override
@@ -345,6 +353,7 @@ public class RenderControls extends JDialog {
 								.addComponent(fovField)
 								.addComponent(dofField)
 								.addComponent(focalOffsetField)))
+						.addComponent(cameraToPlayerBtn)
 						.addComponent(centerCameraBtn))
 					.addContainerGap());
 		layout.setVerticalGroup(
@@ -363,6 +372,8 @@ public class RenderControls extends JDialog {
 					.addComponent(focalOffsetSlider)
 					.addComponent(focalOffsetField, GroupLayout.PREFERRED_SIZE, GroupLayout.PREFERRED_SIZE, GroupLayout.PREFERRED_SIZE))
 				.addPreferredGap(ComponentPlacement.UNRELATED)
+				.addComponent(cameraToPlayerBtn)
+				.addPreferredGap(ComponentPlacement.RELATED)
 				.addComponent(centerCameraBtn)
 				.addContainerGap());
 		return panel;
@@ -632,8 +643,8 @@ public class RenderControls extends JDialog {
 		loadViewBtn.removeActionListener(loadViewListener);
 		loadSkymapBtn.removeActionListener(loadSkymapListener);
 		setCanvasSizeBtn.removeActionListener(setCanvasSizeListener);
-		yawSlider.removeChangeListener(yawListener);
-		pitchSlider.removeChangeListener(pitchListener);
+		sunYawSlider.removeChangeListener(yawListener);
+		sunPitchSlider.removeChangeListener(pitchListener);
 		dofSlider.removeChangeListener(dofListener);
 		fovSlider.removeChangeListener(fovListener);
 		gammaSlider.removeChangeListener(gammaListener);
@@ -655,8 +666,8 @@ public class RenderControls extends JDialog {
 		loadViewBtn.addActionListener(loadViewListener);
 		loadSkymapBtn.addActionListener(loadSkymapListener);
 		setCanvasSizeBtn.addActionListener(setCanvasSizeListener);
-		yawSlider.addChangeListener(yawListener);
-		pitchSlider.addChangeListener(pitchListener);
+		sunYawSlider.addChangeListener(yawListener);
+		sunPitchSlider.addChangeListener(pitchListener);
 		dofSlider.addChangeListener(dofListener);
 		fovSlider.addChangeListener(fovListener);
 		gammaSlider.addChangeListener(gammaListener);
@@ -691,11 +702,11 @@ public class RenderControls extends JDialog {
 	}
 	
 	protected void updatePitchSlider() {
-		pitchSlider.setValue((int) (renderController.getSunPitch() * 200 / Math.PI));
+		sunPitchSlider.setValue((int) (renderController.getSunPitch() * 200 / Math.PI));
 	}
 	
 	protected void updateYawSlider() {
-		yawSlider.setValue((int) (renderController.getSunYaw() * 50 / Math.PI));
+		sunYawSlider.setValue((int) (renderController.getSunYaw() * 50 / Math.PI));
 	}
 	
 	protected void updateDofSlider() {

@@ -1219,7 +1219,7 @@ public class Octree {
 			avgx /= nchunks;
 		}
 		
-		return new Vector3d(avgx * 16, 67, avgz * 16);
+		return new Vector3d(avgx * 16, 128, avgz * 16);
 	}
 
 }

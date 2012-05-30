@@ -100,7 +100,7 @@ public class RenderController extends Thread {
 	public static final int CHUNKS_X = 5;
 	public static final int CHUNKS_Z = CHUNKS_X;
 	
-	private Vector3d cameraPos = new Vector3d(0.5f, 80.5f, 0.5f);
+	private Vector3d cameraPos = new Vector3d(0, 0, 0);
 	private Vector3d up = new Vector3d(0, 1, 0);
 	
 	private boolean monteCarlo = false;
@@ -113,7 +113,7 @@ public class RenderController extends Thread {
 	
 	private boolean refresh = true;
 	private double yaw = - Math.PI / 2;
-	private double pitch = - Math.PI / 2;
+	private double pitch = 0;
 	private RayPool[] rayPool;
 	private VectorPool[] vectorPool;
 	private Random[] random;
@@ -193,15 +193,10 @@ public class RenderController extends Thread {
 			}
 		}
 
-		if (world.havePlayerPos()) {
-			pitch = (Math.PI / 2) * ( (world.playerPitch() / 90) - 1);
-			yaw = (Math.PI / 2) * ( -(world.playerYaw() / 90) + 1);
-			cameraPos.x = world.playerPosX();
-			cameraPos.y = world.playerPosY();
-			cameraPos.z = world.playerPosZ();
-		}
-		
 		loadChunks(selectedChunks);
+		
+		// Move camera to the center of loaded chunks
+		cameraPos.set(octree.calcCenterCamera());
 		
 		updateTransforms();
 		
@@ -1415,5 +1410,22 @@ public class RenderController extends Thread {
 	public void centerCamera() {
 		cameraPos.set(octree.calcCenterCamera());
 		refresh();
+	}
+	
+	/**
+	 * Attempt to move the camera to the player position.
+	 */
+	public void cameraToPlayer() {
+		if (world.havePlayerPos()) {
+			pitch = (Math.PI / 2) * ( (world.playerPitch() / 90) - 1);
+			yaw = (Math.PI / 2) * ( -(world.playerYaw() / 90) + 1);
+			cameraPos.x = world.playerPosX();
+			cameraPos.y = world.playerPosY();
+			cameraPos.z = world.playerPosZ();
+			synchronized (this) {
+				updateTransforms();
+				refresh();
+			}
+		}
 	}
 }
