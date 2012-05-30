@@ -1,4 +1,4 @@
-1.0.1
+1.0.1 - 20120531
   * Fixed cactus rendering
   * The top lava block renders with a slightly lower height (same as water)
   * Renamed some UI elements in the Render Controls dialog
@@ -9,7 +9,7 @@
   * Fixed rendering error affecting blocks rendered as sprites
     (flowers, cobweb, fire, etc.)
 
-1.0.0
+1.0.0 - 20120526
   * Added 3D chunk rendering using a new path tracing renderer
   * Support for texture packs
   * Fixed selection color bug making the selections opaque
