@@ -77,7 +77,7 @@ public enum Block {
 	},
 	DIRT			(0x03, "Dirt", Texture.dirt, true),
 	COBBLESTONE		(0x04, "Cobblestone", Texture.cobblestone, true),
-	WOODENPLANKS	(0x05, "Wooden Planks", Texture.woodPlankOak, true),
+	WOODENPLANKS	(0x05, "Wooden Planks", Texture.oakPlanks, true),
 	SAPLING			(0x06, "Sapling", Texture.oakSapling, false, true) {
 		@Override
 		public boolean intersect(Ray ray) {
@@ -114,7 +114,7 @@ public enum Block {
 	GOLDORE			(0x0E, "Gold Ore", Texture.goldOre, true),
 	IRONORE			(0x0F, "Iron Ore", Texture.ironOre, true),
 	COALORE			(0x10, "Coal Ore", Texture.coalOre, true),
-	WOOD			(0x11, "Wood Log", Texture.woodSide, true, true) {
+	WOOD			(0x11, "Wood Log", Texture.oakWood, true, true) {
 		@Override
 		public boolean intersect(Ray ray) {
 			return WoodModel.intersect(ray);
@@ -150,8 +150,8 @@ public enum Block {
 			return SandstoneModel.intersect(ray);
 		}
 	},
-	NOTEBLOCK		(0x19, "Note Block", new Texture("note-block"), Texture.jukeboxSide, true),
-	BED				(0x1A, "Bed", new Texture("bed"), false, true) {
+	NOTEBLOCK		(0x19, "Note Block", Icon.noteBlock, Texture.jukeboxSide, true),
+	BED				(0x1A, "Bed", Icon.bed, false, true) {
 		@Override
 		public boolean intersect(Ray ray) {
 			return BedModel.intersect(ray);
@@ -237,14 +237,14 @@ public enum Block {
 	},
 	GOLDBLOCK		(0x29, "Gold Block", Texture.goldBlock, true),
 	IRONBLOCK		(0x2A, "Iron Block", Texture.ironBlock, true),
-	DOUBLESLAB		(0x2B, "Double Stone Slab", new Texture("double-stone-slab"), Texture.slabSide, true, true) {
+	DOUBLESLAB		(0x2B, "Double Stone Slab", Texture.slabSide, true, true) {
 		@Override
 		public boolean intersect(Ray ray) {
 			switch (ray.getBlockMetadata() & 7) {
 			case 1:
 				return DoubleSlabModel.intersect(ray, Texture.sandstoneSide, Texture.sandstoneTop);
 			case 2:
-				return DoubleSlabModel.intersect(ray, Texture.woodPlankOak, Texture.woodPlankOak);
+				return DoubleSlabModel.intersect(ray, Texture.oakPlanks, Texture.oakPlanks);
 			case 3:
 				return DoubleSlabModel.intersect(ray, Texture.cobblestone, Texture.cobblestone);
 			case 4:
@@ -264,7 +264,7 @@ public enum Block {
 			case 1:
 				return SlabModel.intersect(ray, Texture.sandstoneSide, Texture.sandstoneTop);
 			case 2:
-				return SlabModel.intersect(ray, Texture.woodPlankOak, Texture.woodPlankOak);
+				return SlabModel.intersect(ray, Texture.oakPlanks, Texture.oakPlanks);
 			case 3:
 				return SlabModel.intersect(ray, Texture.cobblestone, Texture.cobblestone);
 			case 4:
@@ -305,10 +305,10 @@ public enum Block {
 		}
 	},
 	MONSTERSPAWNER	(0x34, "Monster Spawner", Texture.monsterSpawner, false),
-	WOODENSTAIRS	(0x35, "Wooden Stairs", new Texture("wooden-stairs"), Texture.woodPlankOak, false, true) {
+	WOODENSTAIRS	(0x35, "Wooden Stairs", Icon.woodenStairs, Texture.oakPlanks, false, true) {
 		@Override
 		public boolean intersect(Ray ray) {
-			return StairModel.intersect(ray, Texture.woodPlankOak);
+			return StairModel.intersect(ray, Texture.oakPlanks);
 		}
 	},
 	CHEST			(0x36, "Chest", Texture.chestFront, true, true) {
@@ -402,13 +402,13 @@ public enum Block {
 			return FurnaceModel.intersect(ray, tex);
 		}
 	},
-	SIGNPOST		(0x3F, "Sign Post", new Texture("sign-post"), false, true) {
+	SIGNPOST		(0x3F, "Sign Post", Icon.signPost, false, true) {
 		@Override
 		public boolean intersect(Ray ray) {
 			return SignPostModel.intersect(ray);
 		}
 	},
-	WOODENDOOR		(0x40, "Wooden Door", new Texture("wooden-door"), false, true) {
+	WOODENDOOR		(0x40, "Wooden Door", Icon.woodenDoor, false, true) {
 		@Override
 		public boolean intersect(Ray ray) {
 			return DoorModel.intersect(ray,
@@ -428,13 +428,13 @@ public enum Block {
 			return RailModel.intersect(ray, Texture.railsType[type], type);
 		}
 	},
-	STONESTAIRS		(0x43, "Stone Stairs", new Texture("stone-stairs"), Texture.stone, false, true) {
+	STONESTAIRS		(0x43, "Stone Stairs", Icon.stoneStairs, Texture.stone, false, true) {
 		@Override
 		public boolean intersect(Ray ray) {
 			return StairModel.intersect(ray, Texture.stone);
 		}
 	},
-	WALLSIGN		(0x44, "Wall Sign", new Texture("wall-sign"), false, true) {
+	WALLSIGN		(0x44, "Wall Sign", Icon.wallSign, false, true) {
 		@Override
 		public boolean intersect(Ray ray) {
 			return WallSignModel.intersect(ray);
@@ -446,23 +446,23 @@ public enum Block {
 			return LeverModel.intersect(ray);
 		}
 	},
-	STONEPRESSUREPLATE(0x46, "Stone Pressure Plate", new Texture("stone-pressure-plate"), false, true) {
+	STONEPRESSUREPLATE(0x46, "Stone Pressure Plate", Icon.stonePressurePlate, false, true) {
 		@Override
 		public boolean intersect(Ray ray) {
 			return PressurePlateModel.intersect(ray, Texture.stone);
 		}
 	},
-	IRONDOOR		(0x47, "Iron Door", new Texture("iron-door"), false, true) {
+	IRONDOOR		(0x47, "Iron Door", Icon.ironDoor, false, true) {
 		@Override
 		public boolean intersect(Ray ray) {
 			return DoorModel.intersect(ray,
 					Texture.ironDoor[ray.getBlockMetadata() >>> 3]);
 		}
 	},
-	WOODENPRESSUREPLATE(0x48, "Wooden Pressure Plate", new Texture("wooden-pressure-plate"), false, true) {
+	WOODENPRESSUREPLATE(0x48, "Wooden Pressure Plate", Icon.woodenPressurePlate, false, true) {
 		@Override
 		public boolean intersect(Ray ray) {
-			return PressurePlateModel.intersect(ray, Texture.woodPlankOak);
+			return PressurePlateModel.intersect(ray, Texture.oakPlanks);
 		}
 	},
 	REDSTONEORE		(0x49, "Redstone Ore", Texture.redstoneOre, true),
@@ -479,7 +479,7 @@ public enum Block {
 			return TorchModel.intersect(ray, Texture.redstoneTorchOn);
 		}
 	},
-	STONEBUTTON		(0x4D, "Stone Button", new Texture("stone-button"), false, true) {
+	STONEBUTTON		(0x4D, "Stone Button", Icon.stoneButton, false, true) {
 		@Override
 		public boolean intersect(Ray ray) {
 			return ButtonModel.intersect(ray);
@@ -512,10 +512,10 @@ public enum Block {
 			return JukeboxModel.intersect(ray);
 		}
 	},
-	FENCE			(0x55, "Fence", new Texture("fence"), false, true) {
+	FENCE			(0x55, "Fence", Icon.fence, false, true) {
 		@Override
 		public boolean intersect(Ray ray) {
-			return FenceModel.intersect(ray, Texture.woodPlankOak);
+			return FenceModel.intersect(ray, Texture.oakPlanks);
 		}
 	},
 	PUMPKIN			(0x56, "Pumpkin", Texture.pumpkinSide, true, true) {
@@ -550,7 +550,7 @@ public enum Block {
 			return PumpkinModel.intersect(ray, tex);
 		}
 	},
-	CAKE			(0x5C, "Cake Block", Texture.cakeIcon, false, true) {
+	CAKE			(0x5C, "Cake Block", Icon.cake, false, true) {
 		@Override
 		public boolean intersect(Ray ray) {
 			return CakeModel.intersect(ray);
@@ -630,7 +630,7 @@ public enum Block {
 			return StairModel.intersect(ray, Texture.brick);
 		}
 	},
-	STONEBRICKSTAIRS(0x6D, "Stone Brick Stairs", new Texture("stone-brick-stairs"), false, true) {
+	STONEBRICKSTAIRS(0x6D, "Stone Brick Stairs", Icon.stoneBrickStairs, false, true) {
 		@Override
 		public boolean intersect(Ray ray) {
 			return StairModel.intersect(ray, Texture.stoneBrick);

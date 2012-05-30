@@ -22,17 +22,13 @@ import se.llbit.math.Ray;
 
 public class SaplingModel extends SpriteModel {
 
-	private static final Texture[] tex = {
-		Texture.oakSapling, Texture.pineSapling,
-		Texture.birchSapling, Texture.jungleTreeSapling };
-	
     public static boolean intersect(Ray ray) {
     	double tNear[] = new double[] { Double.POSITIVE_INFINITY, Double.POSITIVE_INFINITY };
 		double uv[] = new double[2];
 		boolean hit = false;
 		for (Quad quad : quads) {
 			if (quad.intersect(ray, tNear, uv)) {
-				int rgb = tex[ray.getBlockMetadata() & 3].getColor(uv[0], uv[1]);
+				int rgb = Texture.sapling[ray.getBlockMetadata() & 3].getColor(uv[0], uv[1]);
 				int alpha = rgb >>> 24; 
                 if (alpha != 0) {
                     ray.color[3] = alpha / 255.0;

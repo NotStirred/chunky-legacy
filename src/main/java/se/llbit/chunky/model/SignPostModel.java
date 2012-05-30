@@ -60,7 +60,7 @@ public class SignPostModel {
 		boolean hit = false;
 		for (Quad side : sides) {
 			if (side.intersect(ray, tNear, uv)) {
-				int rgb = Texture.woodPlankOak.getColor(uv[0], uv[1]);
+				int rgb = Texture.oakPlanks.getColor(uv[0], uv[1]);
 				int alpha = rgb >>> 24;
                 if (alpha != 0) {
                     ray.color[3] = alpha / 255.0;

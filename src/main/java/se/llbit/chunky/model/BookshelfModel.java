@@ -54,8 +54,8 @@ public class BookshelfModel {
 		Texture.bookshelf,
 		Texture.bookshelf,
 		Texture.bookshelf,
-		Texture.woodPlankOak,
-		Texture.woodPlankOak,
+		Texture.oakPlanks,
+		Texture.oakPlanks,
 	};
 
 	public static boolean intersect(Ray ray) {

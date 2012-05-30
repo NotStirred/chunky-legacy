@@ -21,15 +21,11 @@ import se.llbit.math.Ray;
 
 public class LeafModel extends BlockModel {
 	
-	private static final Texture[] tex = {
-		Texture.oakLeaves, Texture.pineLeaves,
-		Texture.oakLeaves, Texture.jungleTreeLeaves };
-	
 	public static boolean intersect(Ray ray) {
 		double tNear[] = new double[] { Double.POSITIVE_INFINITY, Double.POSITIVE_INFINITY };
 		double uv[] = new double[2];
 		if (block.intersect(ray, tNear, uv)) {
-			int rgb = tex[ray.getBlockMetadata() & 3].getColor(uv[0], uv[1]);
+			int rgb = Texture.leaves[ray.getBlockMetadata() & 3].getColor(uv[0], uv[1]);
 			int alpha = rgb >>> 24; 
             if (alpha != 0) {
             	int biomeColor = ray.getBiomeColor();

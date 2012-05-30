@@ -95,7 +95,7 @@ public class BedModel {
 					if (quad == rot[isHead][angle][3])
 						rgb = Texture.bedHeadTop.getColor(uv[1], uv[0]);
 					else if (quad == rot[isHead][angle][4])
-						rgb = Texture.woodPlankOak.getColor(uv[0], uv[1]);
+						rgb = Texture.oakPlanks.getColor(uv[0], uv[1]);
 					else if (quad == rot[isHead][angle][0])
 						rgb = Texture.bedHeadEnd.getColor(uv[0], uv[1]);
 					else
@@ -104,7 +104,7 @@ public class BedModel {
 					if (quad == rot[isHead][angle][3])
 						rgb = Texture.bedFootTop.getColor(uv[1], uv[0]);
 					else if (quad == rot[isHead][angle][4])
-						rgb = Texture.woodPlankOak.getColor(uv[0], uv[1]);
+						rgb = Texture.oakPlanks.getColor(uv[0], uv[1]);
 					else if (quad == rot[isHead][angle][0])
 						rgb = Texture.bedFootEnd.getColor(uv[0], uv[1]);
 					else

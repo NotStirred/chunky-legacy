@@ -52,6 +52,7 @@ import se.llbit.chunky.world.ChunkSelectionTracker;
 import se.llbit.chunky.world.ChunkUpdateTracker;
 import se.llbit.chunky.world.ChunkView;
 import se.llbit.chunky.world.DeleteChunksJob;
+import se.llbit.chunky.world.Icon;
 import se.llbit.chunky.world.NullWorld;
 import se.llbit.chunky.world.Texture;
 import se.llbit.chunky.world.World;
@@ -174,7 +175,7 @@ public class Chunky extends Canvas {
 			Texture.stone.setTexture(texture[0x01]);
 			Texture.dirt.setTexture(texture[0x02]);
 			Texture.grassSideSaturated.setTexture(texture[0x03]);
-			Texture.woodPlankOak.setTexture(texture[0x04]);
+			Texture.oakPlanks.setTexture(texture[0x04]);
 			Texture.slabSide.setTexture(texture[0x05]);
 			Texture.slabTop.setTexture(texture[0x06]);
 			Texture.brick.setTexture(texture[0x07]);
@@ -191,7 +192,7 @@ public class Chunky extends Canvas {
 			Texture.bedrock.setTexture(texture[0x11]);
 			Texture.sand.setTexture(texture[0x12]);
 			Texture.gravel.setTexture(texture[0x13]);
-			Texture.woodSide.setTexture(texture[0x14]);
+			Texture.oakWood.setTexture(texture[0x14]);
 			Texture.woodTop.setTexture(texture[0x15]);
 			Texture.ironBlock.setTexture(texture[0x16]);
 			Texture.goldBlock.setTexture(texture[0x17]);
@@ -318,7 +319,7 @@ public class Chunky extends Canvas {
 			Texture.melonTop.setTexture(texture[0x89]);
 			Texture.cauldronTop.setTexture(texture[0x8A]);
 			Texture.cauldronInside.setTexture(texture[0x8B]);
-			Texture.cakeIcon.setTexture(texture[0x8C]);
+			Icon.cake.setTexture(texture[0x8C]);
 			Texture.mushroomStem.setTexture(texture[0x8D]);
 			Texture.mushroomInside.setTexture(texture[0x8E]);
 			Texture.vines.setTexture(texture[0x8F]);
@@ -366,8 +367,8 @@ public class Chunky extends Canvas {
 			Texture.detectorRails.setTexture(texture[0xC3]);
 			Texture.jungleTreeLeaves.setTexture(texture[0xC4]);
 			// skip C5
-			Texture.woodPlankPine.setTexture(texture[0xC6]);
-			Texture.woodPlankJungle.setTexture(texture[0xC7]);
+			Texture.pinePlanks.setTexture(texture[0xC6]);
+			Texture.jungleTreePlanks.setTexture(texture[0xC7]);
 			// skip C8-CC
 			Texture.water.setTexture(texture[0xCD]);
 			
@@ -377,7 +378,7 @@ public class Chunky extends Canvas {
 			Texture.redstoneLampOff.setTexture(texture[0xD3]);
 			Texture.redstoneLampOn.setTexture(texture[0xD4]);
 			Texture.circleStoneBrick.setTexture(texture[0xD5]);
-			Texture.woodPlankBirch.setTexture(texture[0xD6]);
+			Texture.birchPlanks.setTexture(texture[0xD6]);
 			// skip D7-DF
 			
 			Texture.netherBrick.setTexture(texture[0xE0]);

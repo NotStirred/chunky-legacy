@@ -68,7 +68,7 @@ public class FenceGateModel {
 		int direction = ray.getBlockMetadata() & 3;
 		for (AABB box : rot[isOpen][direction]) {
 			if (box.intersect(ray, tNear, uv)) {
-				int rgb = Texture.woodPlankOak.getColor(uv[0], uv[1]);
+				int rgb = Texture.oakPlanks.getColor(uv[0], uv[1]);
                 ray.color[3] = 1;
                 ray.color[0] = (0xFF & (rgb >>> 16)) / 255.0;
                 ray.color[1] = (0xFF & (rgb >>> 8)) / 255.0;
