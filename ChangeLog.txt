@@ -1,6 +1,9 @@
 1.0.2 - TBD
   * Added a default sky texture (currently just a simple color gradient)
-  * Implemented wooden slab rendering (from snapshot 12w08a)
+  * Fixed wooden slab rendering (from snapshot 12w08a)
+  * Made a small improvement to brewing stand rendering (still not
+    rendered correctly)
+  * TODO: Fixed melon and pumpkin stem rendering
 
 1.0.1 - 20120531
   * Fixed cactus rendering
