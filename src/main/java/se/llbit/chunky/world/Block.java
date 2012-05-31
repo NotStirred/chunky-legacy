@@ -36,6 +36,7 @@ import se.llbit.chunky.model.LadderModel;
 import se.llbit.chunky.model.LavaModel;
 import se.llbit.chunky.model.LeafModel;
 import se.llbit.chunky.model.LeverModel;
+import se.llbit.chunky.model.MelonStemModel;
 import se.llbit.chunky.model.PancakeModel;
 import se.llbit.chunky.model.PistonExtensionModel;
 import se.llbit.chunky.model.PistonModel;
@@ -610,8 +611,18 @@ public enum Block {
 		}
 	},
 	MELON			(0x67, "Melon", Texture.melonSide, true),
-	PUMPKINSTEM		(0x68, "Pumpkin Stem", Texture.pumpkinStem, false),
-	MELONSTEM		(0x69, "Melon Stem", Texture.melonStem, false),
+	PUMPKINSTEM		(0x68, "Pumpkin Stem", Texture.melonStem, false, true) {
+		@Override
+		public boolean intersect(Ray ray) {
+			return MelonStemModel.intersect(ray);
+		}
+	},
+	MELONSTEM		(0x69, "Melon Stem", Texture.melonStem, false, true) {
+		@Override
+		public boolean intersect(Ray ray) {
+			return MelonStemModel.intersect(ray);
+		}
+	},
 	VINES			(0x6A, "Vines", Texture.vines, false, true) {
 		@Override
 		public boolean intersect(Ray ray) {

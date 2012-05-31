@@ -187,8 +187,8 @@ public class Texture {
 	public static final Texture mushroomInside = new Texture();
 	public static final Texture melonSide = new Texture();
 	public static final Texture melonTop = new Texture();
-	public static final Texture pumpkinStem = new Texture();
 	public static final Texture melonStem = new Texture();
+	public static final Texture stemWithMelon = new Texture();
 	public static final Texture myceliumTop = new Texture();
 	public static final Texture myceliumSide = new Texture();
 	public static final Texture lilyPad = new Texture("lily-pad");

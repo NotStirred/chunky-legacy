@@ -305,7 +305,7 @@ public class Chunky extends Canvas {
 			Texture.cakeBottom.setTexture(texture[0x7C]);
 			Texture.hugeRedMushroom.setTexture(texture[0x7D]);
 			Texture.hugeBrownMushroom.setTexture(texture[0x7E]);
-			Texture.melonStem.setTexture(texture[0x7F]);
+			Texture.stemWithMelon.setTexture(texture[0x7F]);
 			
 			Texture.rails.setTexture(texture[0x80]);
 			Texture.redWool.setTexture(texture[0x81]);

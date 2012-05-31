@@ -285,6 +285,8 @@ public abstract class BlockType {
 			set.add(Block.SANDSTONE);
 			set.add(Block.SOIL);
 			set.add(Block.WATER);
+			set.add(Block.MELONSTEM);
+			set.add(Block.PUMPKINSTEM);
 		}
 		@Override
 		public final boolean contains(Block block) {
