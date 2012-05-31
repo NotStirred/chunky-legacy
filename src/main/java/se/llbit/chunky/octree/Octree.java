@@ -774,7 +774,7 @@ public class Octree {
 		ray.hit = true;
 	}
 
-	public BufferedImage sky = ImageLoader.get("missing-image");
+	public BufferedImage sky = ImageLoader.get("textures/sky.png");
 
 	private void getSkyPanoramaColor(Ray ray) {
 		double r = ray.d.z * ray.d.z + ray.d.x * ray.d.x;
