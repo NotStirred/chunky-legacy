@@ -8,6 +8,7 @@
   * Made the default textures slightly less horrible
   * Fixed rendering error affecting blocks rendered as sprites
     (flowers, cobweb, fire, etc.)
+  * Added a default sky texture (currently just a simple color gradient)
 
 1.0.0 - 20120526
   * Added 3D chunk rendering using a new path tracing renderer
