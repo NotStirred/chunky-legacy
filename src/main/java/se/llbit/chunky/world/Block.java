@@ -241,7 +241,7 @@ public enum Block {
 	DOUBLESLAB		(0x2B, "Double Stone Slab", Texture.slabTop, true, true) {
 		@Override
 		public boolean intersect(Ray ray) {
-			switch (ray.getBlockMetadata() & 7) {
+			switch (ray.getBlockMetadata()) {
 			case 1:
 				return DoubleSlabModel.intersect(ray, Texture.sandstoneSide, Texture.sandstoneTop);
 			case 2:
@@ -261,7 +261,7 @@ public enum Block {
 	SLAB			(0x2C, "Stone Slab", Texture.slabTop, false, true) {
 		@Override
 		public boolean intersect(Ray ray) {
-			switch (ray.getBlockMetadata() & 7) {
+			switch (ray.getBlockMetadata()) {
 			case 1:
 				return SlabModel.intersect(ray, Texture.sandstoneSide, Texture.sandstoneTop);
 			case 2:
@@ -677,8 +677,38 @@ public enum Block {
 	DRAGONEGG		(0x7A, "Dragon Egg", Texture.dragonEgg, false),
 	REDSTONELAMPOFF	(0x7B, "Redstone Lamp (off)", Texture.redstoneLampOff, true),
 	REDSTONELAMPON	(0x7C, "Redstone Lamp (on)", Texture.redstoneLampOn, true),
-	UNKNOWN0x7D		(0x7D, "Unknown Block 0x7D", Texture.unknown, false),
-	UNKNOWN0x7E		(0x7E, "Unknown Block 0x7E", Texture.unknown, false),
+	DOUBLEWOODENSLAB(0x7D, "Double Wooden Slab", Texture.oakPlanks, false, true) {
+		@Override
+		public boolean intersect(Ray ray) {
+			switch (ray.getBlockMetadata()) {
+			case 1:
+				return SlabModel.intersect(ray, Texture.pinePlanks, Texture.pinePlanks);
+			case 2:
+				return SlabModel.intersect(ray, Texture.birchPlanks, Texture.birchPlanks);
+			case 3:
+				return SlabModel.intersect(ray, Texture.jungleTreePlanks, Texture.jungleTreePlanks);
+			case 0:
+			default:
+				return SlabModel.intersect(ray, Texture.oakPlanks, Texture.oakPlanks);
+			}
+		}
+	},
+	SINGLEWOODENSLAB(0x7E, "Single Wooden Slab", Texture.oakPlanks, false, true) {
+		@Override
+		public boolean intersect(Ray ray) {
+			switch (ray.getBlockMetadata()) {
+			case 1:
+				return SlabModel.intersect(ray, Texture.pinePlanks, Texture.pinePlanks);
+			case 2:
+				return SlabModel.intersect(ray, Texture.birchPlanks, Texture.birchPlanks);
+			case 3:
+				return SlabModel.intersect(ray, Texture.jungleTreePlanks, Texture.jungleTreePlanks);
+			case 0:
+			default:
+				return SlabModel.intersect(ray, Texture.oakPlanks, Texture.oakPlanks);
+			}
+		}
+	},
 	UNKNOWN0x7F		(0x7F, "Unknown Block 0x7F", Texture.unknown, false),
 	UNKNOWN0x80		(0x80, "Unknown Block 0x80", Texture.unknown, false),
 	UNKNOWN0x81		(0x81, "Unknown Block 0x81", Texture.unknown, false),
