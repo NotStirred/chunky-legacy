@@ -30,6 +30,16 @@ import se.llbit.math.Vector4d;
 public class MelonStemModel {
     
 	private static final Quad[][] quads = new Quad[8][2];
+	private static final double[][] color = {
+		{ 0, 0xE2 / 255., 0x10 / 255. },
+		{ 0, 0xE2 / 255., 0x10 / 255. },
+		{ 0, 0xE2 / 255., 0x10 / 255. },
+		{ 0, 0xCC / 255., 0x06 / 255. },
+		{ 0, 0xCC / 255., 0x06 / 255. },
+		{ 0x5F / 255., 0xC8 / 255., 0x03 / 255. },
+		{ 0x65 / 255., 0xC2 / 255., 0x06 / 255. },
+		{ 0xA0 / 255., 0xB8 / 255., 0 },
+	};
 	
 	static {
 		for (int height = 0; height < 8; ++height) {
@@ -48,15 +58,19 @@ public class MelonStemModel {
     	double tNear[] = new double[] { Double.POSITIVE_INFINITY, Double.POSITIVE_INFINITY };
 		double uv[] = new double[2];
 		boolean hit = false;
-		for (Quad quad : quads[ray.getBlockMetadata() & 7]) {
+		int height = ray.getBlockMetadata() & 7;
+		for (Quad quad : quads[height]) {
 			if (quad.intersect(ray, tNear, uv)) {
 				int rgb = Texture.melonStem.getColor(uv[0], uv[1]);
 				int alpha = rgb >>> 24; 
                 if (alpha != 0) {
                     ray.color[3] = alpha / 255.0;
-                    ray.color[0] = (0xFF & (rgb >>> 16)) / 255.0;
-                    ray.color[1] = (0xFF & (rgb >>> 8)) / 255.0;
-                    ray.color[2] = (0xFF & rgb) / 255.0;
+                    ray.color[0] = (0xFF & (rgb >>> 16)) / 255.0
+                    		* color[height][0];
+                    ray.color[1] = (0xFF & (rgb >>> 8)) / 255.0
+                    		* color[height][1];
+                    ray.color[2] = (0xFF & rgb) / 255.0
+                    		* color[height][2];
                     tNear[1] = tNear[0];
                     ray.n.set(quad.n);
                     ray.n.scale(-Math.signum(ray.d.dot(quad.n)));
