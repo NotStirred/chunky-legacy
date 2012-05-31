@@ -241,7 +241,7 @@ public enum Block {
 	DOUBLESLAB		(0x2B, "Double Stone Slab", Texture.slabTop, true, true) {
 		@Override
 		public boolean intersect(Ray ray) {
-			switch (ray.getBlockMetadata()) {
+			switch (ray.getBlockMetadata() & 7) {
 			case 1:
 				return DoubleSlabModel.intersect(ray, Texture.sandstoneSide, Texture.sandstoneTop);
 			case 2:
@@ -261,7 +261,7 @@ public enum Block {
 	SLAB			(0x2C, "Stone Slab", Texture.slabTop, false, true) {
 		@Override
 		public boolean intersect(Ray ray) {
-			switch (ray.getBlockMetadata()) {
+			switch (ray.getBlockMetadata() & 7) {
 			case 1:
 				return SlabModel.intersect(ray, Texture.sandstoneSide, Texture.sandstoneTop);
 			case 2:
@@ -669,7 +669,12 @@ public enum Block {
 	},
 	NETHERWART		(0x73, "Nether Wart", Texture.netherWart3, false),
 	ENCHNATMENTTABLE(0x74, "Enchantment Table", Texture.enchantmentTableSide, false),
-	BREWINGSTAND	(0x75, "Brewing Stand", Texture.brewingStandSide, false),
+	BREWINGSTAND	(0x75, "Brewing Stand", Texture.brewingStandSide, false, true) {
+		@Override
+		public boolean intersect(Ray ray) {
+			return SpriteModel.intersect(ray, Texture.brewingStandSide);
+		}
+	},
 	CAULDRON		(0x76, "Cauldron", Texture.cauldronSide, false),
 	ENDPORTAL		(0x77, "End Portal", Texture.endPortal, false),
 	ENDPORTALFRAME	(0x78, "End Portal Frame", Texture.endPortalFrameTop, true),
@@ -680,7 +685,7 @@ public enum Block {
 	DOUBLEWOODENSLAB(0x7D, "Double Wooden Slab", Texture.oakPlanks, false, true) {
 		@Override
 		public boolean intersect(Ray ray) {
-			switch (ray.getBlockMetadata()) {
+			switch (ray.getBlockMetadata() & 7) {
 			case 1:
 				return SlabModel.intersect(ray, Texture.pinePlanks, Texture.pinePlanks);
 			case 2:
@@ -696,7 +701,7 @@ public enum Block {
 	SINGLEWOODENSLAB(0x7E, "Single Wooden Slab", Texture.oakPlanks, false, true) {
 		@Override
 		public boolean intersect(Ray ray) {
-			switch (ray.getBlockMetadata()) {
+			switch (ray.getBlockMetadata() & 7) {
 			case 1:
 				return SlabModel.intersect(ray, Texture.pinePlanks, Texture.pinePlanks);
 			case 2:

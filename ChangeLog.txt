@@ -1,3 +1,7 @@
+1.0.2 - TBD
+  * Added a default sky texture (currently just a simple color gradient)
+  * Implemented wooden slab rendering (from snapshot 12w08a)
+
 1.0.1 - 20120531
   * Fixed cactus rendering
   * The top lava block renders with a slightly lower height (same as water)
@@ -8,7 +12,6 @@
   * Made the default textures slightly less horrible
   * Fixed rendering error affecting blocks rendered as sprites
     (flowers, cobweb, fire, etc.)
-  * Added a default sky texture (currently just a simple color gradient)
 
 1.0.0 - 20120526
   * Added 3D chunk rendering using a new path tracing renderer
