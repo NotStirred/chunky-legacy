@@ -106,20 +106,20 @@ public class PistonModel {
 					new Vector3d(0, 0, 1), new Vector4d(0, 1, .75, 0)),
 					
 			// extension west
-			new Quad(new Vector3d(.375, .625, 0), new Vector3d(.375, .375, 0),
-					new Vector3d(.375, .625, .25), new Vector4d(.375, .625, 0, .25)),
+			new Quad(new Vector3d(.375, .375, 0), new Vector3d(.375, .375, .25),
+					new Vector3d(.375, .625, 0), new Vector4d(.25, 0, .75, 1)),
 	
 			// extension east
-			new Quad(new Vector3d(.625, .625, .25), new Vector3d(.625, .375, .25),
-					new Vector3d(.625, .625, 0), new Vector4d(.625, .375, .25, 0)),
+			new Quad(new Vector3d(.625, .375, .25), new Vector3d(.625, .375, 0),
+					new Vector3d(.625, .625, .25), new Vector4d(0, .25, .75, 1)),
 	
 			// extension top
-			new Quad(new Vector3d(.625, .625, 0), new Vector3d(.375, .625, 0),
-					new Vector3d(.625, .625, .25), new Vector4d(.625, .375, 0, .25)),
+			new Quad(new Vector3d(.375, .625, 0), new Vector3d(.375, .625, .25),
+					new Vector3d(.625, .625, 0), new Vector4d(.25, 0, .75, 1)),
 			
 			// extension bottom
-			new Quad(new Vector3d(.375, .375, 0), new Vector3d(.625, .375, 0),
-					new Vector3d(.375, .375, .25), new Vector4d(.375, .625, 0, .25)),
+			new Quad(new Vector3d(.375, .375, .25), new Vector3d(.375, .375, 0),
+					new Vector3d(.625, .375, .25), new Vector4d(0, .25, .75, 1)),
 		},
 		
 		// facing south
@@ -175,11 +175,19 @@ public class PistonModel {
 				Texture.pistonSide,
 				Texture.pistonSide,
 				Texture.pistonSide,
+				Texture.pistonSide,
+				Texture.pistonSide,
+				Texture.pistonSide,
+				Texture.pistonSide,
 			},
 			
 			{
 				Texture.stickyPistonArm,
 				Texture.pistonBack,
+				Texture.pistonSide,
+				Texture.pistonSide,
+				Texture.pistonSide,
+				Texture.pistonSide,
 				Texture.pistonSide,
 				Texture.pistonSide,
 				Texture.pistonSide,
@@ -195,11 +203,19 @@ public class PistonModel {
 				Texture.pistonSide,
 				Texture.pistonSide,
 				Texture.pistonSide,
+				Texture.pistonSide,
+				Texture.pistonSide,
+				Texture.pistonSide,
+				Texture.pistonSide,
 			},
 			
 			{
 				Texture.pistonFront,
 				Texture.pistonBack,
+				Texture.pistonSide,
+				Texture.pistonSide,
+				Texture.pistonSide,
+				Texture.pistonSide,
 				Texture.pistonSide,
 				Texture.pistonSide,
 				Texture.pistonSide,
@@ -219,18 +235,11 @@ public class PistonModel {
 		for (int i = 0; i < rot.length; ++i) {
 			Quad side = rot[i];
 			if (side.intersect(ray, tNear, uv)) {
-				if (isExtended == 1 && i > 5) {
-					ray.color[3] = 1;
-	                ray.color[0] = 0;
-	                ray.color[1] = 0;
-	                ray.color[2] = 0;
-				} else {
-					int rgb = texture[isExtended][isSticky][i].getColor(uv[0], uv[1]);
-	                ray.color[3] = 1;
-	                ray.color[0] = (0xFF & (rgb >>> 16)) / 255.0;
-	                ray.color[1] = (0xFF & (rgb >>> 8)) / 255.0;
-	                ray.color[2] = (0xFF & rgb) / 255.0;
-				}
+				int rgb = texture[isExtended][isSticky][i].getColor(uv[0], uv[1]);
+                ray.color[3] = 1;
+                ray.color[0] = (0xFF & (rgb >>> 16)) / 255.0;
+                ray.color[1] = (0xFF & (rgb >>> 8)) / 255.0;
+                ray.color[2] = (0xFF & rgb) / 255.0;
                 ray.n.set(side.n);
                 tNear[1] = tNear[0];
                 hit = true;

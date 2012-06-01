@@ -62,20 +62,20 @@ public class PistonExtensionModel {
 					new Vector3d(0, 0, .25), new Vector4d(0, 1, 1, .75)),
 					
 			// extension west
-			new Quad(new Vector3d(.375, .625, .25), new Vector3d(.375, .375, .25),
-					new Vector3d(.375, .625, 1), new Vector4d(.375, .625, 1, .25)),
+			new Quad(new Vector3d(.375, .375, .25), new Vector3d(.375, .375, 1),
+					new Vector3d(.375, .625, .25), new Vector4d(1, .25, .75, 1)),
 	
 			// extension east
-			new Quad(new Vector3d(.625, .625, 1), new Vector3d(.625, .375, 1),
-					new Vector3d(.625, .625, .25), new Vector4d(.625, .375, .25, 1)),
+			new Quad(new Vector3d(.625, .375, 1), new Vector3d(.625, .375, .25),
+					new Vector3d(.625, .625, 1), new Vector4d(.25, 1, .75, 1)),
 	
 			// extension top
-			new Quad(new Vector3d(.625, .625, .25), new Vector3d(.375, .625, .25),
-					new Vector3d(.625, .625, 1), new Vector4d(.625, .375, 1, .25)),
+			new Quad(new Vector3d(.375, .625, .25), new Vector3d(.375, .625, 1),
+					new Vector3d(.625, .625, .25), new Vector4d(1, .25, .75, 1)),
 			
 			// extension bottom
-			new Quad(new Vector3d(.375, .375, .25), new Vector3d(.625, .375, .25),
-					new Vector3d(.375, .375, 1), new Vector4d(.375, .625, 1, .25)),
+			new Quad(new Vector3d(.375, .375, 1), new Vector3d(.375, .375, .25),
+					new Vector3d(.625, .375, 1), new Vector4d(.25, 1, .75, 1)),
 		},
 		
 		// facing south
@@ -125,11 +125,19 @@ public class PistonExtensionModel {
 			Texture.pistonSide,
 			Texture.pistonSide,
 			Texture.pistonSide,
+			Texture.pistonSide,
+			Texture.pistonSide,
+			Texture.pistonSide,
+			Texture.pistonSide,
 		},
 		
 		{
 			Texture.stickyPistonArm,
 			Texture.pistonArm,
+			Texture.pistonSide,
+			Texture.pistonSide,
+			Texture.pistonSide,
+			Texture.pistonSide,
 			Texture.pistonSide,
 			Texture.pistonSide,
 			Texture.pistonSide,
@@ -146,18 +154,11 @@ public class PistonExtensionModel {
 		for (int i = 0; i < rot.length; ++i) {
 			Quad side = rot[i];
 			if (side.intersect(ray, tNear, uv)) {
-				if (i > 5) {
-					ray.color[3] = 1;
-	                ray.color[0] = 0;
-	                ray.color[1] = 0;
-	                ray.color[2] = 0;
-				} else {
-					int rgb = texture[isSticky][i].getColor(uv[0], uv[1]);
-	                ray.color[3] = 1;
-	                ray.color[0] = (0xFF & (rgb >>> 16)) / 255.0;
-	                ray.color[1] = (0xFF & (rgb >>> 8)) / 255.0;
-	                ray.color[2] = (0xFF & rgb) / 255.0;
-				}
+				int rgb = texture[isSticky][i].getColor(uv[0], uv[1]);
+                ray.color[3] = 1;
+                ray.color[0] = (0xFF & (rgb >>> 16)) / 255.0;
+                ray.color[1] = (0xFF & (rgb >>> 8)) / 255.0;
+                ray.color[2] = (0xFF & rgb) / 255.0;
                 ray.n.set(side.n);
                 tNear[1] = tNear[0];
                 hit = true;
