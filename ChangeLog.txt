@@ -3,7 +3,7 @@
   * Fixed wooden slab rendering (from snapshot 12w08a)
   * Made a small improvement to brewing stand rendering (still not
     rendered correctly)
-  * TODO: Fixed melon and pumpkin stem rendering
+  * Implemented melon and pumpkin stem rendering
   * Attempt to load default texture pack from minecraft.jar
   * Updated piston extension texturing to match Minecraft
 

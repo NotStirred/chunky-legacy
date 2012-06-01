@@ -967,7 +967,6 @@ public class Octree {
 	public boolean emittersEnabled = true;
 	public boolean sunEnabled = true;
 	
-	//private Collection<Tuple3i> emitters = new LinkedList<Tuple3i>();
 	public void loadChunks(World world, Collection<ChunkPosition> chunksToLoad) {
 		int emitters = 0;
 		int fence = 0;
@@ -1089,6 +1088,28 @@ public class Octree {
 						Block block = Block.values[type & 0xFF];
 						Block other;
 						switch (block) {
+						case MELONSTEM:
+							if (Block.values[0xFF & get(x - 1, cy, z)] == Block.MELON)
+								type |= 1 << 16;
+							else if (Block.values[0xFF & get(x + 1, cy, z)] == Block.MELON)
+								type |= 2 << 16;
+							else if (Block.values[0xFF & get(x, cy, z - 1)] == Block.MELON)
+								type |= 3 << 16;
+							else if (Block.values[0xFF & get(x, cy, z + 1)] == Block.MELON)
+								type |= 4 << 16;
+							set(type, x, cy, z);
+							break;
+						case PUMPKINSTEM:
+							if (Block.values[0xFF & get(x - 1, cy, z)] == Block.PUMPKIN)
+								type |= 1 << 16;
+							else if (Block.values[0xFF & get(x + 1, cy, z)] == Block.PUMPKIN)
+								type |= 2 << 16;
+							else if (Block.values[0xFF & get(x, cy, z - 1)] == Block.PUMPKIN)
+								type |= 3 << 16;
+							else if (Block.values[0xFF & get(x, cy, z + 1)] == Block.PUMPKIN)
+								type |= 4 << 16;
+							set(type, x, cy, z);
+							break;
 						case CHEST:
 							int dir = type >> 8;
 							int tex = 0;

@@ -29,25 +29,35 @@ import se.llbit.math.Vector4d;
  */
 public class MelonStemModel {
     
-	private static final Quad[][] quads = new Quad[8][2];
+	private static final Quad[][] growth = new Quad[8][2];
+	private static final Quad[] ripe = {
+		new DoubleSidedQuad(new Vector3d(0, 0, .5), new Vector3d(1, 0, .5),
+				new Vector3d(0, 1, .5), new Vector4d(0, 1, 0, 1)),
+		new DoubleSidedQuad(new Vector3d(0, 0, .5), new Vector3d(1, 0, .5),
+				new Vector3d(0, 1, .5), new Vector4d(1, 0, 0, 1)),
+		new DoubleSidedQuad(new Vector3d(.5, 0, 0), new Vector3d(.5, 0, 1),
+				new Vector3d(.5, 1, 0), new Vector4d(0, 1, 0, 1)),
+		new DoubleSidedQuad(new Vector3d(.5, 0, 0), new Vector3d(.5, 0, 1),
+				new Vector3d(.5, 1, 0), new Vector4d(1, 0, 0, 1)),
+	};
 	private static final double[][] color = {
 		{ 0, 0xE2 / 255., 0x10 / 255. },
 		{ 0, 0xE2 / 255., 0x10 / 255. },
 		{ 0, 0xE2 / 255., 0x10 / 255. },
 		{ 0, 0xCC / 255., 0x06 / 255. },
-		{ 0, 0xCC / 255., 0x06 / 255. },
 		{ 0x5F / 255., 0xC8 / 255., 0x03 / 255. },
 		{ 0x65 / 255., 0xC2 / 255., 0x06 / 255. },
 		{ 0xA0 / 255., 0xB8 / 255., 0 },
+		{ 0xBF / 255., 0xB6 / 255., 0 },
 	};
 	
 	static {
 		for (int height = 0; height < 8; ++height) {
-			quads[height][0] = new DoubleSidedQuad(
+			growth[height][0] = new DoubleSidedQuad(
 					new Vector3d(0, 0, 0), new Vector3d(1, 0, 1),
                     new Vector3d(0, (height+1)/8., 0),
                     new Vector4d(0, 1, (7-height)/8., 1));
-			quads[height][1] = new DoubleSidedQuad(
+			growth[height][1] = new DoubleSidedQuad(
 					new Vector3d(1, 0, 0), new Vector3d(0, 0, 1),
 	                new Vector3d(1, (height+1)/8., 0),
 	                new Vector4d(0, 1, (7-height)/8., 1));
@@ -58,19 +68,60 @@ public class MelonStemModel {
     	double tNear[] = new double[] { Double.POSITIVE_INFINITY, Double.POSITIVE_INFINITY };
 		double uv[] = new double[2];
 		boolean hit = false;
-		int height = ray.getBlockMetadata() & 7;
-		for (Quad quad : quads[height]) {
+		int connected = (ray.currentMaterial >> 16) % 5;
+		if (connected == 0) {
+			int height = ray.getBlockMetadata() & 7;
+			for (Quad quad : growth[height]) {
+				if (quad.intersect(ray, tNear, uv)) {
+					int rgb = Texture.melonStem.getColor(uv[0], uv[1]);
+					int alpha = rgb >>> 24; 
+	                if (alpha != 0) {
+	                    ray.color[3] = alpha / 255.0;
+	                    ray.color[0] = (0xFF & (rgb >>> 16)) / 255.0
+	                    		* color[height][0];
+	                    ray.color[1] = (0xFF & (rgb >>> 8)) / 255.0
+	                    		* color[height][1];
+	                    ray.color[2] = (0xFF & rgb) / 255.0
+	                    		* color[height][2];
+	                    tNear[1] = tNear[0];
+	                    ray.n.set(quad.n);
+	                    ray.n.scale(-Math.signum(ray.d.dot(quad.n)));
+	                    hit = true;
+	                }
+				}
+			}
+		} else {
+			for (Quad quad : growth[3]) {
+				if (quad.intersect(ray, tNear, uv)) {
+					int rgb = Texture.melonStem.getColor(uv[0], uv[1]);
+					int alpha = rgb >>> 24; 
+	                if (alpha != 0) {
+	                    ray.color[3] = alpha / 255.0;
+	                    ray.color[0] = (0xFF & (rgb >>> 16)) / 255.0
+	                    		* color[7][0];
+	                    ray.color[1] = (0xFF & (rgb >>> 8)) / 255.0
+	                    		* color[7][1];
+	                    ray.color[2] = (0xFF & rgb) / 255.0
+	                    		* color[7][2];
+	                    tNear[1] = tNear[0];
+	                    ray.n.set(quad.n);
+	                    ray.n.scale(-Math.signum(ray.d.dot(quad.n)));
+	                    hit = true;
+	                }
+				}
+			}
+			Quad quad = ripe[connected-1];
 			if (quad.intersect(ray, tNear, uv)) {
-				int rgb = Texture.melonStem.getColor(uv[0], uv[1]);
+				int rgb = Texture.stemWithMelon.getColor(uv[0], uv[1]);
 				int alpha = rgb >>> 24; 
                 if (alpha != 0) {
                     ray.color[3] = alpha / 255.0;
                     ray.color[0] = (0xFF & (rgb >>> 16)) / 255.0
-                    		* color[height][0];
+                    		* color[7][0];
                     ray.color[1] = (0xFF & (rgb >>> 8)) / 255.0
-                    		* color[height][1];
+                    		* color[7][1];
                     ray.color[2] = (0xFF & rgb) / 255.0
-                    		* color[height][2];
+                    		* color[7][2];
                     tNear[1] = tNear[0];
                     ray.n.set(quad.n);
                     ray.n.scale(-Math.signum(ray.d.dot(quad.n)));
