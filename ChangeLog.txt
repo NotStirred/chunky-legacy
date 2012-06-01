@@ -4,6 +4,7 @@
   * Made a small improvement to brewing stand rendering (still not
     rendered correctly)
   * TODO: Fixed melon and pumpkin stem rendering
+  * Attempt to load default texture pack from minecraft.jar
 
 1.0.1 - 20120531
   * Fixed cactus rendering

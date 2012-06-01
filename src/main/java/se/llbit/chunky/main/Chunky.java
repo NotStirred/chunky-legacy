@@ -35,9 +35,14 @@ import java.awt.event.MouseWheelListener;
 import java.awt.image.BufferStrategy;
 import java.awt.image.BufferedImage;
 import java.io.File;
+import java.io.FileInputStream;
+import java.io.FileNotFoundException;
 import java.io.IOException;
+import java.io.InputStream;
 import java.net.URL;
 import java.util.Collection;
+import java.util.zip.ZipEntry;
+import java.util.zip.ZipFile;
 
 import javax.imageio.ImageIO;
 import javax.swing.GroupLayout;
@@ -143,10 +148,11 @@ public class Chunky extends Canvas {
 		requestFocus();
 		
 		boolean selectedWorld = false;
+		String texturePack = null;
 		for (int i = 0; i < args.length; ++i) {
 			if (args[i].equals("-texture") && args.length > i+1) {
 				i += 1;
-				loadTexturePack(new File(args[i]));
+				texturePack = args[i];
 			} else if (args[i].equals("-watermark")) {
 				RenderController.useWatermark = true;
 			} else if (!selectedWorld) {
@@ -158,13 +164,29 @@ public class Chunky extends Canvas {
 			}
 		}
 		
+		if (texturePack != null) {
+			try {
+				loadTexturePack(new FileInputStream(texturePack));
+			} catch (FileNotFoundException e) {
+				System.err.println("Could not find " + texturePack);
+			}
+		} else {
+			// attempt to load Minecraft textures
+			try {
+				ZipFile minecraftJar = new ZipFile(new File(getMinecraftDirectory(), "bin/minecraft.jar"));
+				loadTexturePack(minecraftJar.getInputStream(new ZipEntry("terrain.png")));
+			} catch (IOException e) {
+				System.err.println("Could not load textures from minecraft.jar");
+			}
+		}
+		
 		if (!selectedWorld)
 			controls.openWorldSelector();
 	}
 	
-	public void loadTexturePack(File textureFile) {
+	public void loadTexturePack(InputStream imageStream) {
 		try {
-			BufferedImage spritemap = ImageIO.read(textureFile);
+			BufferedImage spritemap = ImageIO.read(imageStream);
 			if (spritemap.getWidth() != spritemap.getHeight() || spritemap.getWidth() % 16 != 0) {
 				System.err.println("Error: texture file must have equal width and height, divisible by 16");
 			}
@@ -819,22 +841,26 @@ public class Chunky extends Canvas {
 		chunkSelection.clearSelection();
 		controls.setChunksSelected(chunkSelection.numSelectedChunks() > 0);
 	}
-
-	public static File getSavesDirectory() {
+	
+	public static File getMinecraftDirectory() {
 		String home = System.getProperty("user.home", ".");   //$NON-NLS-1$ //$NON-NLS-2$
 		String os = System.getProperty("os.name").toLowerCase();  //$NON-NLS-1$
 		
 		if (os.contains("win")) {  //$NON-NLS-1$
 			String appdata = System.getenv("APPDATA");	//$NON-NLS-1$
 			if (appdata != null)
-				return new File(appdata, ".minecraft/saves/");	//$NON-NLS-1$
+				return new File(appdata, ".minecraft");	//$NON-NLS-1$
 			else
-				return new File(home, ".minecraft/saves/");  //$NON-NLS-1$
+				return new File(home, ".minecraft");  //$NON-NLS-1$
 		} else if (os.contains("mac")) {  //$NON-NLS-1$
-			return new File(home, "Library/Application Support/minecraft/saves/");	//$NON-NLS-1$
+			return new File(home, "Library/Application Support/minecraft");	//$NON-NLS-1$
 		} else {
-			return new File(home, ".minecraft/saves/");  //$NON-NLS-1$
+			return new File(home, ".minecraft");  //$NON-NLS-1$
 		}
+	}
+
+	public static File getSavesDirectory() {
+		return new File(getMinecraftDirectory(), "saves");
 	}
 	
 	public Color getHighlightColor() {
