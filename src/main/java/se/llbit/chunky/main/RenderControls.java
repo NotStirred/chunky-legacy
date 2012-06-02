@@ -38,6 +38,7 @@ import javax.swing.JFileChooser;
 import javax.swing.JOptionPane;
 import javax.swing.JPanel;
 import javax.swing.JScrollPane;
+import javax.swing.JSeparator;
 import javax.swing.JSlider;
 import javax.swing.JTabbedPane;
 import javax.swing.JTextArea;
@@ -73,11 +74,12 @@ public class RenderControls extends JDialog {
 	private JCheckBox bakeCheckBox;
 	private JCheckBox enableEmitters;
 	private JCheckBox directLight;
-	private JButton saveViewBtn;
-	private JButton loadViewBtn;
+	private JButton saveSceneBtn;
+	private JButton loadSceneBtn;
 	private JTextArea statusText;
 	private JButton saveFrameBtn;
 	private JCheckBox stillWater;
+	private JTextField sceneNameField;
 
 	public RenderControls(Chunky parent, final RenderController renderController,
 			final Chunk3DView view) {
@@ -157,9 +159,9 @@ public class RenderControls extends JDialog {
 	}
 
 	private Component buildGeneralPane() {
-		JLabel widthLbl = new JLabel("width: ");
-		JLabel heightLbl = new JLabel("height: ");
-		JLabel gammaLbl = new JLabel("gamma: ");
+		JLabel widthLbl = new JLabel("Canvas width: ");
+		JLabel heightLbl = new JLabel("Canvas height: ");
+		JLabel gammaLbl = new JLabel("gamma correction: ");
 		
 		widthField = new JTextField(10);
 		heightField = new JTextField(10);
@@ -170,13 +172,21 @@ public class RenderControls extends JDialog {
 		gammaField = new JTextField(5);
 		updateGammaField();
 		
-		saveViewBtn = new JButton("Save View");
-		loadViewBtn = new JButton("Load View");
+		saveSceneBtn = new JButton("Save This Scene");
+		loadSceneBtn = new JButton("Load Saved Scene");
+		loadSceneBtn.setToolTipText("This replaces the current scene!");
 		setCanvasSizeBtn = new JButton("Set Canvas Size");
 		dofSlider = new JSlider(1, 1000);
 		fovSlider = new JSlider(1, 1000);
 		gammaSlider = new JSlider(1, 100);
 		focalOffsetSlider = new JSlider(1, 1000);
+		
+		JSeparator sep1 = new JSeparator();
+		JSeparator sep2 = new JSeparator();
+		
+		JLabel sceneNameLbl = new JLabel("Scene name: ");
+		sceneNameField = new JTextField(15); 
+		sceneNameField.setText(renderController.sceneName);
 		
 		updateDofSlider();
 		updateFovSlider();
@@ -221,9 +231,11 @@ public class RenderControls extends JDialog {
 					.addContainerGap()
 					.addGroup(layout.createParallelGroup()
 						.addGroup(layout.createSequentialGroup()
-							.addComponent(saveViewBtn)
-							.addPreferredGap(LayoutStyle.ComponentPlacement.RELATED)
-							.addComponent(loadViewBtn))
+							.addComponent(sceneNameLbl)
+							.addComponent(sceneNameField))
+						.addComponent(saveSceneBtn)
+						.addComponent(loadSceneBtn)
+						.addComponent(sep1)
 						.addGroup(layout.createSequentialGroup()
 							.addGroup(layout.createParallelGroup()
 								.addComponent(widthLbl)
@@ -232,6 +244,7 @@ public class RenderControls extends JDialog {
 								.addComponent(widthField)
 								.addComponent(heightField)))
 						.addComponent(setCanvasSizeBtn)
+						.addComponent(sep2)
 						.addGroup(layout.createSequentialGroup()
 							.addComponent(gammaLbl)
 							.addComponent(gammaSlider)
@@ -247,17 +260,26 @@ public class RenderControls extends JDialog {
 		layout.setVerticalGroup(
 			layout.createSequentialGroup()
 				.addContainerGap()
-				.addGroup(layout.createParallelGroup()
-					.addComponent(saveViewBtn)
-					.addComponent(loadViewBtn))
+				.addGroup(layout.createParallelGroup(Alignment.BASELINE)
+					.addComponent(sceneNameLbl)
+					.addComponent(sceneNameField))
+				.addPreferredGap(LayoutStyle.ComponentPlacement.RELATED)
+				.addComponent(saveSceneBtn)
+				.addPreferredGap(LayoutStyle.ComponentPlacement.RELATED)
+				.addComponent(loadSceneBtn)
 				.addPreferredGap(LayoutStyle.ComponentPlacement.UNRELATED)
-				.addGroup(layout.createParallelGroup()
+				.addComponent(sep1)
+				.addPreferredGap(LayoutStyle.ComponentPlacement.UNRELATED)
+				.addGroup(layout.createParallelGroup(Alignment.BASELINE)
 					.addComponent(widthLbl)
 					.addComponent(widthField, GroupLayout.PREFERRED_SIZE, GroupLayout.PREFERRED_SIZE, GroupLayout.PREFERRED_SIZE))
-				.addGroup(layout.createParallelGroup()
+				.addGroup(layout.createParallelGroup(Alignment.BASELINE)
 					.addComponent(heightLbl)
 					.addComponent(heightField, GroupLayout.PREFERRED_SIZE, GroupLayout.PREFERRED_SIZE, GroupLayout.PREFERRED_SIZE))
+				.addPreferredGap(LayoutStyle.ComponentPlacement.RELATED)
 				.addComponent(setCanvasSizeBtn)
+				.addPreferredGap(LayoutStyle.ComponentPlacement.UNRELATED)
+				.addComponent(sep2)
 				.addPreferredGap(LayoutStyle.ComponentPlacement.UNRELATED)
 				.addGroup(layout.createParallelGroup()
 					.addComponent(gammaLbl)
@@ -442,10 +464,35 @@ public class RenderControls extends JDialog {
 		}
 	};
 
-	ActionListener saveViewListener = new ActionListener() {
+	ActionListener saveSceneListener = new ActionListener() {
 		@Override
 		public void actionPerformed(ActionEvent e) {
-			renderController.saveChunkView();
+			File sceneFile = new File(RenderController.createScenesDirectory(),
+					sceneNameField.getText() + ".cvf");
+			if (sceneFile.exists()) {
+				Object[] options = {Messages.getString("Chunky.Cancel_lbl"), //$NON-NLS-1$
+						Messages.getString("Chunky.AcceptOverwrite_lbl")}; //$NON-NLS-1$
+				int n = JOptionPane.showOptionDialog(null,
+						String.format("A scene with this name (%s) already exists, are you sure you want to overwrite it?",
+								sceneNameField.getText()),
+						Messages.getString("Chunky.Confirm_overwrite_title"), //$NON-NLS-1$
+						JOptionPane.YES_NO_OPTION,
+						JOptionPane.WARNING_MESSAGE,
+						null,
+						options,
+						options[0]);
+				if (n != 1)
+					return;
+			}
+			try {
+				renderController.saveView(sceneFile);
+			} catch (IOException e1) {
+				JOptionPane.showMessageDialog(RenderControls.this,
+						"<html>Could not save scene.<br>Reason: " + e1.getMessage());
+			} catch (InterruptedException e1) {
+				JOptionPane.showMessageDialog(RenderControls.this,
+						"Scene saving was interrupted.");
+			}
 			updateTitle();
 		}
 	};
@@ -455,34 +502,29 @@ public class RenderControls extends JDialog {
 			renderController.saveFramePNG();
 		}
 	};
-	ActionListener loadViewListener = new ActionListener() {
+	ActionListener loadSceneListener = new ActionListener() {
 		@Override
 		public void actionPerformed(ActionEvent e) {
-			try {
-				renderController.loadChunkView();
-				removeListeners();
-				updateDofField();
-				updateFovField();
-				updateGammaField();
-				updateFocalOffsetField();
-				updateDofSlider();
-				updateFovSlider();
-				updateGammaSlider();
-				updateFocalOffsetSlider();
-				updateWidthField();
-				updateHeightField();
-				updateYawSlider();
-				updatePitchSlider();
-				updateStillWater();
-				updateTitle();
-				enableEmitters.setSelected(renderController.getEmittersEnabled());
-				directLight.setSelected(renderController.getDirectLight());
-				bakeCheckBox.setSelected(true);
-				addListeners();
-			} catch (ChunkViewLoadingError e1) {
-				JOptionPane.showMessageDialog(RenderControls.this,
-						"<html>Could not open chunk view.<br>Reason: " + e1.getMessage());
-			}
+			new SceneSelector(RenderControls.this, renderController);
+			removeListeners();
+			updateDofField();
+			updateFovField();
+			updateGammaField();
+			updateFocalOffsetField();
+			updateDofSlider();
+			updateFovSlider();
+			updateGammaSlider();
+			updateFocalOffsetSlider();
+			updateWidthField();
+			updateHeightField();
+			updateYawSlider();
+			updatePitchSlider();
+			updateStillWater();
+			updateTitle();
+			enableEmitters.setSelected(renderController.getEmittersEnabled());
+			directLight.setSelected(renderController.getDirectLight());
+			bakeCheckBox.setSelected(true);
+			addListeners();
 		}
 	};
 	ActionListener loadSkymapListener = new ActionListener() {
@@ -677,9 +719,9 @@ public class RenderControls extends JDialog {
 	
 	public void removeListeners() {
 		removeComponentListener(componentListener);
-		saveViewBtn.removeActionListener(saveViewListener);
+		saveSceneBtn.removeActionListener(saveSceneListener);
 		saveFrameBtn.removeActionListener(saveFrameListener);
-		loadViewBtn.removeActionListener(loadViewListener);
+		loadSceneBtn.removeActionListener(loadSceneListener);
 		loadSkymapBtn.removeActionListener(loadSkymapListener);
 		setCanvasSizeBtn.removeActionListener(setCanvasSizeListener);
 		sunYawSlider.removeChangeListener(yawListener);
@@ -700,9 +742,9 @@ public class RenderControls extends JDialog {
 	
 	public void addListeners() {
 		addComponentListener(componentListener);
-		saveViewBtn.addActionListener(saveViewListener);
+		saveSceneBtn.addActionListener(saveSceneListener);
 		saveFrameBtn.addActionListener(saveFrameListener);
-		loadViewBtn.addActionListener(loadViewListener);
+		loadSceneBtn.addActionListener(loadSceneListener);
 		loadSkymapBtn.addActionListener(loadSkymapListener);
 		setCanvasSizeBtn.addActionListener(setCanvasSizeListener);
 		sunYawSlider.addChangeListener(yawListener);

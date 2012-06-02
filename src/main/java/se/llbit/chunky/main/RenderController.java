@@ -121,7 +121,7 @@ public class RenderController extends Thread {
 	private World world;
 	
 	private Chunk3DView view;
-	private String viewName = "default";
+	public String sceneName = "default";
 	private boolean isReady = false;
 	
 	private double dof = 8;
@@ -319,19 +319,21 @@ public class RenderController extends Thread {
 				if (saveDumps && (prevNumSamples % dumpInterval == 0)) {
 					frameTime += System.currentTimeMillis() - frameStart;
 					try {
-						backupFile(viewName + ".png");
-						saveFrame(viewName + ".png");
+						backupFile(sceneName + ".png");
+						saveFrame(sceneName + ".png");
 
-						backupFile(viewName + ".txt");
+						backupFile(sceneName + ".txt");
 						PrintStream out = new PrintStream(
-								new FileOutputStream(viewName + ".txt"));
+								new FileOutputStream(
+										new File(createScenesDirectory(),
+										sceneName + ".txt")));
 						out.print(buf.toString());
 						out.close();
 
 						// create dump
-						backupFile(viewName + ".dump");
-						backupFile(viewName + ".cvf");
-						saveView(new File(viewName + ".cvf"));
+						backupFile(sceneName + ".dump");
+						backupFile(sceneName + ".cvf");
+						saveView(new File(createScenesDirectory(), sceneName + ".cvf"));
 					} catch (IOException e) {
 						e.printStackTrace();
 					}
@@ -347,17 +349,35 @@ public class RenderController extends Thread {
 	}
 
 	private void backupFile(String fileName) {
-		File file = new File(fileName);
+		File renderDir = createScenesDirectory();
+		File file = new File(renderDir, fileName);
 		if (file.exists()) {
 			// try to create backup
 			// it's not a biggie if we can't
-			File backup = new File(fileName  + ".backup");
+			File backup = new File(renderDir, fileName  + ".backup");
 			if (backup.exists())
 				backup.delete();
-			file.renameTo(new File(fileName + ".backup"));
+			file.renameTo(new File(renderDir, fileName + ".backup"));
 		}
 	}
 	
+	public static File createScenesDirectory() {
+		File scenesDir = new File("Scenes");
+		while (!scenesDir.exists() || !scenesDir.isDirectory()) {
+			if (!scenesDir.mkdir()) {
+				JOptionPane.showMessageDialog(null,
+						"<html>Could not create or open the directory "+scenesDir.getAbsolutePath() +
+						"<br>This directory is used by Chunky to save render dumps and scene descriptions in." +
+						"<br>Please ensure that this directory exists and is writable!",
+						"Could not open Renders directory",
+						JOptionPane.ERROR_MESSAGE);
+			} else {
+				break;
+			}
+		}
+		return scenesDir;
+	}
+
 	private void saveFrame(String fileName) throws IOException {
 		status.println("Saving frame " + fileName);
 		status.flush();
@@ -382,7 +402,8 @@ public class RenderController extends Thread {
 	private void saveDump(String fileName) throws IOException {
 		status.println("Saving dump " + fileName);
 		status.flush();
-		DataOutputStream out = new DataOutputStream(new FileOutputStream(fileName));
+		DataOutputStream out = new DataOutputStream(new FileOutputStream(
+				new File(createScenesDirectory(), fileName)));
 		out.writeInt(bufferWidth);
 		out.writeInt(bufferHeight);
 		out.writeInt(numSamples);
@@ -412,7 +433,8 @@ public class RenderController extends Thread {
 	private void loadDump(String fileName) throws IOException {
 		status.println("Loading dump " + fileName);
 		status.flush();
-		DataInputStream in = new DataInputStream(new FileInputStream(fileName));
+		DataInputStream in = new DataInputStream(new FileInputStream(
+				new File(createScenesDirectory(), fileName)));
 		int dumpWidth = in.readInt();
 		int dumpHeight= in.readInt();
 		if (dumpWidth != bufferWidth || dumpHeight != bufferHeight) {
@@ -999,54 +1021,17 @@ public class RenderController extends Thread {
 		updateTransforms();
 	}
 	
-	public void saveChunkView() {
-		
-		JFileChooser fileChooser = new JFileChooser();
-		fileChooser.setFileFilter(
-				new FileNameExtensionFilter("Chunk View Files", "cvf"));
-		fileChooser.setSelectedFile(new File(world.getWorldDirectory().getName()+".cvf"));
-		fileChooser.setDialogTitle("Save View");
-		fileChooser.setCurrentDirectory(new File(System.getProperty("user.dir")));
-		fileChooser.setFileSelectionMode(JFileChooser.FILES_ONLY);
-		int result = fileChooser.showSaveDialog(null);
-		if (result == JFileChooser.APPROVE_OPTION) {
-			File targetFile = fileChooser.getSelectedFile();
-			if (targetFile.exists()) {
-				Object[] options = {Messages.getString("Chunky.Cancel_lbl"), //$NON-NLS-1$
-						Messages.getString("Chunky.AcceptOverwrite_lbl")}; //$NON-NLS-1$
-				int n = JOptionPane.showOptionDialog(null,
-						String.format(Messages.getString("Chunky.Confirm_overwrite_msg"), //$NON-NLS-1$
-								targetFile.getName()),
-						Messages.getString("Chunky.Confirm_overwrite_title"), //$NON-NLS-1$
-						JOptionPane.YES_NO_OPTION,
-						JOptionPane.WARNING_MESSAGE,
-						null,
-						options,
-						options[0]);
-				if (n != 1)
-					return;
-			}
-			try {
-				synchronized (this) {
-					waitOnWorkers();
-					saveView(targetFile);
-				}
-			} catch (InterruptedException e) {
-				e.printStackTrace();
-			} catch (IOException e) {
-				e.printStackTrace();
-			}
-		}
-	}
-	
 	private String getFrameName(String fileName) {
 		return fileName.split("\\.")[0];
 	}
 	
-	private void saveView(File targetFile) throws IOException {
+	public synchronized void saveView(File targetFile) throws IOException, InterruptedException {
+		
+		waitOnWorkers();
+		
 		status.println("Saving view " + targetFile.getName());
 		status.flush();
-		viewName = getFrameName(targetFile.getName());
+		sceneName = getFrameName(targetFile.getName());
 		DataOutputStream out = new DataOutputStream(new FileOutputStream(targetFile));
 		
 		CompoundTag chunkView = new CompoundTag();
@@ -1101,34 +1086,13 @@ public class RenderController extends Thread {
 		
 		status.println("View saved");
 		status.flush();
-		saveDump(viewName + ".dump");
+		saveDump(sceneName + ".dump");
 	}
 	
-	public void loadChunkView() throws ChunkViewLoadingError {
+	public synchronized void loadView(File targetFile)
+			throws IOException, ChunkViewLoadingError, InterruptedException {
 		
-		JFileChooser fileChooser = new JFileChooser();
-		fileChooser.setFileFilter(
-				new FileNameExtensionFilter("Chunk View Files", "cvf"));
-		fileChooser.setDialogTitle("Open View");
-		fileChooser.setFileSelectionMode(JFileChooser.FILES_ONLY);
-		fileChooser.setCurrentDirectory(new File(System.getProperty("user.dir")));
-		int result = fileChooser.showOpenDialog(null);
-		if (result == JFileChooser.APPROVE_OPTION) {
-			File targetFile = fileChooser.getSelectedFile();
-			try {
-				waitOnWorkers();
-				loadView(targetFile);
-			} catch (InterruptedException e) {
-				// TODO Auto-generated catch block
-				e.printStackTrace();
-			} catch (IOException e) {
-				e.printStackTrace();
-			}
-		}
-	}
-
-	private synchronized void loadView(File targetFile)
-			throws IOException, ChunkViewLoadingError{
+		waitOnWorkers();
 		
 		DataInputStream in = new DataInputStream(new FileInputStream(targetFile));
 		
@@ -1162,7 +1126,7 @@ public class RenderController extends Thread {
 				throw new ChunkViewLoadingError("Could not read CVF version!");
 		}
 		
-		viewName = getFrameName(targetFile.getName());
+		sceneName = getFrameName(targetFile.getName());
 		
 		if (result.containsKey(cvf_canvas)) {
 			CompoundTag tag = (CompoundTag) result.get(cvf_canvas);
@@ -1208,7 +1172,7 @@ public class RenderController extends Thread {
 		initBuffers();
 		updateBuffers();
 		try {
-			loadDump(viewName + ".dump");
+			loadDump(sceneName + ".dump");
 			refresh = false;
 		} catch (IOException e) {
 			System.err.println("Warning: Failed to load dump!");
@@ -1390,7 +1354,7 @@ public class RenderController extends Thread {
 	}
 	
 	public String getViewName() {
-		return viewName;
+		return sceneName;
 	}
 
 	public void setGamma(double value) {

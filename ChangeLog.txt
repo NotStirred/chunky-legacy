@@ -7,8 +7,11 @@
   * Attempt to load default texture pack from minecraft.jar
   * Updated piston extension texturing to match Minecraft
   * Made skymap rotation independent of sun angle
-  * The user can now select, in the Render Controls dialog, if and when dumps
-    should be saved
+  * The user can now select, in the Render Controls dialog, if and when
+    render dumps should be saved
+  * Scene descriptions (CVF files) and render dumps are now saved in
+    the "Scenes" directory
+  * Revamped the scene saving and loading UI interaction
 
 1.0.1 - 20120531
   * Fixed cactus rendering
