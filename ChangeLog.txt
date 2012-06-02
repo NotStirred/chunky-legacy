@@ -7,7 +7,7 @@
   * Attempt to load default texture pack from minecraft.jar
   * Updated piston extension texturing to match Minecraft
   * Made skymap rotation independent of sun angle
-  * The can now select, in the Render Controls dialog, if and when dumps
+  * The user can now select, in the Render Controls dialog, if and when dumps
     should be saved
 
 1.0.1 - 20120531
