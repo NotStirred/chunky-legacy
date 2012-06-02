@@ -1,3 +1,6 @@
+1.0.3 - TBD
+    * TODO: Implement sandstone stairs
+
 1.0.2 - 20120602
     * Added a default sky texture (currently just a simple color gradient)
     * Fixed wooden slab rendering (from snapshot 12w08a)
