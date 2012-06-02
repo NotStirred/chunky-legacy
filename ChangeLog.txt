@@ -1,4 +1,5 @@
 1.0.3 - TBD
+    * Added method for changing sun color
     * TODO: Implement sandstone stairs
 
 1.0.2 - 20120602

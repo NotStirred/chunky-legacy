@@ -31,6 +31,7 @@ import java.io.IOException;
 import javax.swing.GroupLayout;
 import javax.swing.JButton;
 import javax.swing.JCheckBox;
+import javax.swing.JColorChooser;
 import javax.swing.JComboBox;
 import javax.swing.JLabel;
 import javax.swing.JDialog;
@@ -120,7 +121,7 @@ public class RenderControls extends JDialog {
 		JTabbedPane tabbedPane = new JTabbedPane();
 		
 		tabbedPane.addTab("General", buildGeneralPane());
-		tabbedPane.addTab("Lighting", buildSunPane());
+		tabbedPane.addTab("Lighting", buildLightingPane());
 		tabbedPane.addTab("Sky", buildSkyPane());
 		tabbedPane.addTab("Camera", buildCameraPane());
 		
@@ -292,7 +293,17 @@ public class RenderControls extends JDialog {
 		return panel;
 	}
 	
-	private Component buildSunPane() {
+	private Component buildLightingPane() {
+		
+		final JColorChooser colorChooser = new JColorChooser(Color.white);
+		
+		colorChooser.setPreviewPanel(new JPanel());
+		colorChooser.getSelectionModel().addChangeListener(new ChangeListener() {
+			@Override
+			public void stateChanged(ChangeEvent arg0) {
+				renderController.setSunColor(colorChooser.getColor());
+			}
+		});
 		
 		directLight = new JCheckBox("enable sunlight");
 		directLight.setSelected(renderController.getDirectLight());
@@ -322,7 +333,8 @@ public class RenderControls extends JDialog {
 								.addComponent(sunPitchLbl))
 							.addGroup(layout.createParallelGroup()
 								.addComponent(sunYawSlider)
-								.addComponent(sunPitchSlider)))));
+								.addComponent(sunPitchSlider)))
+						.addComponent(colorChooser)));
 		layout.setVerticalGroup(
 			layout.createSequentialGroup()
 				.addContainerGap()
@@ -336,6 +348,8 @@ public class RenderControls extends JDialog {
 				.addGroup(layout.createParallelGroup()
 					.addComponent(sunPitchLbl)
 					.addComponent(sunPitchSlider))
+				.addPreferredGap(LayoutStyle.ComponentPlacement.UNRELATED)
+				.addComponent(colorChooser)
 				.addContainerGap());
 		return panel;
 	}

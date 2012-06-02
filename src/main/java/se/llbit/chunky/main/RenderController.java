@@ -1397,4 +1397,9 @@ public class RenderController extends Thread {
 			}
 		}
 	}
+
+	public void setSunColor(java.awt.Color color) {
+		octree.setSunColor(color);
+		refresh();
+	}
 }

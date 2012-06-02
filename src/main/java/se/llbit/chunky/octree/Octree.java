@@ -863,7 +863,8 @@ public class Octree {
 	private double sunPitch = 0;
 
 	private static final double sun_radius = 0.03;
-	private static final double[] sun_emittance = { 920, 920, 920 };
+	private static double sun_intensity = 920;
+	private static final double[] sun_emittance = { sun_intensity, sun_intensity, sun_intensity};
 	private static final double sun_angle_cos = Math.cos(sun_radius);
 	private static final double sun_angle_sin = Math.sin(sun_radius);
 	private static final double sun_cos_sq = sun_angle_cos * sun_angle_cos;
@@ -1241,6 +1242,19 @@ public class Octree {
 		}
 		
 		return new Vector3d(avgx * 16, 128, avgz * 16);
+	}
+
+	public void setSunIntensity(double value) {
+		sun_emittance[0] *= value / sun_intensity;
+		sun_emittance[1] *= value / sun_intensity;
+		sun_emittance[2] *= value / sun_intensity;
+		sun_intensity = value;
+	}
+	
+	public void setSunColor(java.awt.Color color) {
+		sun_emittance[0] = sun_intensity * color.getRed() / 255.;
+		sun_emittance[1] = sun_intensity * color.getGreen() / 255.;
+		sun_emittance[2] = sun_intensity * color.getBlue() / 255.;
 	}
 
 }
