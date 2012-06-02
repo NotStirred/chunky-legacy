@@ -172,8 +172,8 @@ public class RenderControls extends JDialog {
 		gammaField = new JTextField(5);
 		updateGammaField();
 		
-		saveSceneBtn = new JButton("Save This Scene");
-		loadSceneBtn = new JButton("Load Saved Scene");
+		saveSceneBtn = new JButton("Save Scene");
+		loadSceneBtn = new JButton("Load Scene");
 		loadSceneBtn.setToolTipText("This replaces the current scene!");
 		setCanvasSizeBtn = new JButton("Set Canvas Size");
 		dofSlider = new JSlider(1, 1000);
