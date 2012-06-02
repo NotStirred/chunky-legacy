@@ -1,38 +1,38 @@
 1.0.2 - 20120602
-  * Added a default sky texture (currently just a simple color gradient)
-  * Fixed wooden slab rendering (from snapshot 12w08a)
-  * Made a small improvement to brewing stand rendering (still not
-    rendered correctly)
-  * Implemented melon and pumpkin stem rendering
-  * Attempt to load default texture pack from minecraft.jar
-  * Updated piston extension texturing to match Minecraft
-  * Made skymap rotation independent of sun angle
-  * The user can now select, in the Render Controls dialog, if and when
-    render dumps should be saved
-  * Scene descriptions (CVF files) and render dumps are now saved in
-    the "Scenes" directory
-  * Revamped the scene saving and loading UI interaction
-  * Don't fail loading scene description if the saved skymap is missing
+    * Added a default sky texture (currently just a simple color gradient)
+    * Fixed wooden slab rendering (from snapshot 12w08a)
+    * Made a small improvement to brewing stand rendering (still not
+      rendered correctly)
+    * Implemented melon and pumpkin stem rendering
+    * Attempt to load default texture pack from minecraft.jar
+    * Updated piston extension texturing to match Minecraft
+    * Made skymap rotation independent of sun angle
+    * The user can now select, in the Render Controls dialog, if and when
+      render dumps should be saved
+    * Scene descriptions (CVF files) and render dumps are now saved in
+      the "Scenes" directory
+    * Revamped the scene saving and loading UI interaction
+    * Don't fail loading scene description if the saved skymap is missing
 
 1.0.1 - 20120531
-  * Fixed cactus rendering
-  * The top lava block renders with a slightly lower height (same as water)
-  * Renamed some UI elements in the Render Controls dialog
-  * Camera is centered above the loaded chunks when the 3D view is opened
-  * The camera can be moved to the player position using a new button in
-    the Camera tab in the Render Controls dialog
-  * Made the default textures slightly less horrible
-  * Fixed rendering error affecting blocks rendered as sprites
-    (flowers, cobweb, fire, etc.)
+    * Fixed cactus rendering
+    * The top lava block renders with a slightly lower height (same as water)
+    * Renamed some UI elements in the Render Controls dialog
+    * Camera is centered above the loaded chunks when the 3D view is opened
+    * The camera can be moved to the player position using a new button in
+      the Camera tab in the Render Controls dialog
+    * Made the default textures slightly less horrible
+    * Fixed rendering error affecting blocks rendered as sprites
+      (flowers, cobweb, fire, etc.)
 
 1.0.0 - 20120526
-  * Added 3D chunk rendering using a new path tracing renderer
-  * Support for texture packs
-  * Fixed selection color bug making the selections opaque
-  * Fixed selection off-by one error that showed some unselected chunks
-    as being selected
-  * Fixed player and spawn position display off-by one error
-  * Removed the application global hotkey for chunk deletion
-  * Draw the North indicator at the correct side of the minimap
-  * Various small interface improvements, including a new About tab
-    in the main view
+    * Added 3D chunk rendering using a new path tracing renderer
+    * Support for texture packs
+    * Fixed selection color bug making the selections opaque
+    * Fixed selection off-by one error that showed some unselected chunks
+      as being selected
+    * Fixed player and spawn position display off-by one error
+    * Removed the application global hotkey for chunk deletion
+    * Draw the North indicator at the correct side of the minimap
+    * Various small interface improvements, including a new About tab
+      in the main view
