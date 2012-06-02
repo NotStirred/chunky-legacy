@@ -31,6 +31,7 @@ import java.io.IOException;
 import javax.swing.GroupLayout;
 import javax.swing.JButton;
 import javax.swing.JCheckBox;
+import javax.swing.JComboBox;
 import javax.swing.JLabel;
 import javax.swing.JDialog;
 import javax.swing.JFileChooser;
@@ -43,6 +44,7 @@ import javax.swing.JTextArea;
 import javax.swing.JTextField;
 import javax.swing.LayoutStyle;
 import javax.swing.SwingUtilities;
+import javax.swing.GroupLayout.Alignment;
 import javax.swing.LayoutStyle.ComponentPlacement;
 import javax.swing.event.ChangeEvent;
 import javax.swing.event.ChangeListener;
@@ -182,8 +184,34 @@ public class RenderControls extends JDialog {
 		updateFocalOffsetSlider();
 		
 		stillWater = new JCheckBox("still water");
-		
 		updateStillWater();
+		
+		final JCheckBox saveDumps = new JCheckBox("save dumps ");
+		saveDumps.setSelected(true);
+		JLabel dumpFrequencyLbl = new JLabel("once every ");
+		JLabel dumpFrequencyLbl2 = new JLabel(" frame");
+		final int[] frequencies = { 50, 100, 500, 1000 };
+		String[] frequencyStrings = new String[frequencies.length];
+		for (int i = 0; i < frequencies.length; ++i)
+			frequencyStrings[i] = frequencies[i] + "th";
+		final JComboBox dumpFrequency = new JComboBox(frequencyStrings);
+		dumpFrequency.setSelectedIndex(2);
+		dumpFrequency.addActionListener(new ActionListener() {
+			@Override
+			public void actionPerformed(ActionEvent e) {
+				int index = dumpFrequency.getSelectedIndex();
+				index = Math.max(0, index);
+				index = Math.min(frequencies.length, index);
+				renderController.dumpInterval = frequencies[index];
+			}
+		});
+		saveDumps.addActionListener(new ActionListener() {
+			@Override
+			public void actionPerformed(ActionEvent e) {
+				renderController.saveDumps = saveDumps.isSelected();
+				dumpFrequency.setEnabled(renderController.saveDumps);
+			}
+		});
 		
 		JPanel panel = new JPanel();
 		GroupLayout layout = new GroupLayout(panel);
@@ -205,10 +233,16 @@ public class RenderControls extends JDialog {
 								.addComponent(heightField)))
 						.addComponent(setCanvasSizeBtn)
 						.addGroup(layout.createSequentialGroup()
-								.addComponent(gammaLbl)
-								.addComponent(gammaSlider)
-								.addComponent(gammaField))
-						.addComponent(stillWater))
+							.addComponent(gammaLbl)
+							.addComponent(gammaSlider)
+							.addComponent(gammaField))
+						.addComponent(stillWater)
+						.addGroup(layout.createSequentialGroup()
+							.addComponent(saveDumps)
+							.addComponent(dumpFrequencyLbl)
+							.addComponent(dumpFrequency, GroupLayout.PREFERRED_SIZE, GroupLayout.PREFERRED_SIZE, GroupLayout.PREFERRED_SIZE)
+							.addComponent(dumpFrequencyLbl2)
+							.addGap(0, 0, Short.MAX_VALUE)))
 					.addContainerGap());
 		layout.setVerticalGroup(
 			layout.createSequentialGroup()
@@ -230,6 +264,11 @@ public class RenderControls extends JDialog {
 					.addComponent(gammaSlider)
 					.addComponent(gammaField, GroupLayout.PREFERRED_SIZE, GroupLayout.PREFERRED_SIZE, GroupLayout.PREFERRED_SIZE))
 				.addComponent(stillWater)
+				.addGroup(layout.createParallelGroup(Alignment.BASELINE)
+					.addComponent(saveDumps)
+					.addComponent(dumpFrequencyLbl)
+					.addComponent(dumpFrequency)
+					.addComponent(dumpFrequencyLbl2))
 				.addContainerGap());
 		return panel;
 	}

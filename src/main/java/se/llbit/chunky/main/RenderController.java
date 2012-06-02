@@ -70,7 +70,8 @@ public class RenderController extends Thread {
 	private static final int NUM_JOBS = SEG_X * SEG_Y;
 	private static final int SPP = 1;
 	private final int numThreads;
-	private static final int FRAME_SAVE_INTERVAL = 50;
+	public int dumpInterval = 500;
+	public boolean saveDumps = true;
 	private Canvas3D canvas;
 	private Thread[] workers;
 	private BufferedImage buffer;
@@ -315,7 +316,7 @@ public class RenderController extends Thread {
 				status.print(buf);
 				status.flush();
 				
-				if (prevNumSamples % FRAME_SAVE_INTERVAL == 0) {
+				if (saveDumps && (prevNumSamples % dumpInterval == 0)) {
 					frameTime += System.currentTimeMillis() - frameStart;
 					try {
 						backupFile(viewName + ".png");
