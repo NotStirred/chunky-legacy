@@ -783,7 +783,7 @@ public class Octree {
 			theta = Math.asin(ray.d.z / Math.sqrt(r));
 		if (ray.d.x < 0)
 			theta = Math.PI - theta;
-		theta += (Math.PI / 2) - sunYaw;
+		theta += (Math.PI / 2);
 		if (theta > 2 * Math.PI || theta < 0) {
 			theta = theta % (2 * Math.PI);
 			if (theta < 0)
@@ -807,7 +807,7 @@ public class Octree {
 			theta = Math.asin(ray.d.z / Math.sqrt(r));
 		if (ray.d.x < 0)
 			theta = Math.PI - theta;
-		theta += (Math.PI / 2) - sunYaw;
+		theta += (Math.PI / 2);
 		if (theta > 2 * Math.PI || theta < 0) {
 			theta = theta % (2 * Math.PI);
 			if (theta < 0)

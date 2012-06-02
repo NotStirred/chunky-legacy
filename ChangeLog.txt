@@ -6,6 +6,7 @@
   * Implemented melon and pumpkin stem rendering
   * Attempt to load default texture pack from minecraft.jar
   * Updated piston extension texturing to match Minecraft
+  * Made skymap rotation independent of sun angle
 
 1.0.1 - 20120531
   * Fixed cactus rendering
