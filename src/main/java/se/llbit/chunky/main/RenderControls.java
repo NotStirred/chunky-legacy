@@ -196,10 +196,9 @@ public class RenderControls extends JDialog {
 		stillWater = new JCheckBox("still water");
 		updateStillWater();
 		
-		final JCheckBox saveDumps = new JCheckBox("save dumps ");
+		final JCheckBox saveDumps = new JCheckBox("save dump once every ");
 		saveDumps.setSelected(true);
-		JLabel dumpFrequencyLbl = new JLabel("once every ");
-		JLabel dumpFrequencyLbl2 = new JLabel(" frame");
+		JLabel dumpFrequencyLbl = new JLabel(" frame");
 		final int[] frequencies = { 50, 100, 500, 1000 };
 		String[] frequencyStrings = new String[frequencies.length];
 		for (int i = 0; i < frequencies.length; ++i)
@@ -252,9 +251,8 @@ public class RenderControls extends JDialog {
 						.addComponent(stillWater)
 						.addGroup(layout.createSequentialGroup()
 							.addComponent(saveDumps)
-							.addComponent(dumpFrequencyLbl)
 							.addComponent(dumpFrequency, GroupLayout.PREFERRED_SIZE, GroupLayout.PREFERRED_SIZE, GroupLayout.PREFERRED_SIZE)
-							.addComponent(dumpFrequencyLbl2)
+							.addComponent(dumpFrequencyLbl)
 							.addGap(0, 0, Short.MAX_VALUE)))
 					.addContainerGap());
 		layout.setVerticalGroup(
@@ -288,9 +286,8 @@ public class RenderControls extends JDialog {
 				.addComponent(stillWater)
 				.addGroup(layout.createParallelGroup(Alignment.BASELINE)
 					.addComponent(saveDumps)
-					.addComponent(dumpFrequencyLbl)
 					.addComponent(dumpFrequency)
-					.addComponent(dumpFrequencyLbl2))
+					.addComponent(dumpFrequencyLbl))
 				.addContainerGap());
 		return panel;
 	}
