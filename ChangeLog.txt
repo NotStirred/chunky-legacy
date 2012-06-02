@@ -12,6 +12,7 @@
   * Scene descriptions (CVF files) and render dumps are now saved in
     the "Scenes" directory
   * Revamped the scene saving and loading UI interaction
+  * Don't fail loading scene description if the saved skymap is missing
 
 1.0.1 - 20120531
   * Fixed cactus rendering

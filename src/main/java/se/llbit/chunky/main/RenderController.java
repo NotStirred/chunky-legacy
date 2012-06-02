@@ -183,16 +183,7 @@ public class RenderController extends Thread {
 		bufferedTransform.setIdentity();
 		cameraTransform.setIdentity();
 		
-		skymapFileName = "sky.jpg";
-		File sky = new File(skymapFileName);
-		if (sky.exists()) {
-			try {
-				octree.sky = ImageIO.read(sky);
-			} catch (IOException e) {
-				// TODO Auto-generated catch block
-				e.printStackTrace();
-			}
-		}
+		loadSkyMap("sky.jpg");
 
 		loadChunks(selectedChunks);
 		
@@ -226,6 +217,19 @@ public class RenderController extends Thread {
 		for (int i = 0; i < numThreads; ++i) {
 			workers[i] = new Render3DWorker(this, i);
 			workers[i].start();
+		}
+	}
+
+	private void loadSkyMap(String fileName) {
+		skymapFileName = fileName;
+		File sky = new File(skymapFileName);
+		if (sky.exists()) {
+			try {
+				octree.sky = ImageIO.read(sky);
+			} catch (IOException e) {
+				// TODO Auto-generated catch block
+				e.printStackTrace();
+			}
 		}
 	}
 
@@ -1157,7 +1161,7 @@ public class RenderController extends Thread {
 			octree.emittersEnabled = tag.get("emittersEnabled").byteValue() != 0;
 			octree.sunEnabled = tag.get("sunEnabled").byteValue() != 0;
 			stillWater = tag.get("stillWater").byteValue() != 0;
-			octree.sky = ImageIO.read(new File(tag.get("skymapFileName").stringValue()));
+			loadSkyMap(tag.get("skymapFileName").stringValue());
 		}
 		
 		if (result.containsKey(cvf_sun))  {
