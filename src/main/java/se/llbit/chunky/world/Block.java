@@ -715,7 +715,13 @@ public enum Block {
 		}
 	},
 	UNKNOWN0x7F		(0x7F, "Unknown Block 0x7F", Texture.unknown, false),
-	UNKNOWN0x80		(0x80, "Unknown Block 0x80", Texture.unknown, false),
+	SANDSTONESTAIRS	(0x80, "Sandstone Stairs", Texture.sandstoneSide, false, true) {
+		@Override
+		public boolean intersect(Ray ray) {
+			return StairModel.intersect(ray, Texture.sandstoneSide,
+					Texture.sandstoneTop, Texture.sandstoneBottom);
+		}
+	},
 	UNKNOWN0x81		(0x81, "Unknown Block 0x81", Texture.unknown, false),
 	UNKNOWN0x82		(0x82, "Unknown Block 0x82", Texture.unknown, false),
 	UNKNOWN0x83		(0x83, "Unknown Block 0x83", Texture.unknown, false),

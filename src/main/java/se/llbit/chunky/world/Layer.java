@@ -665,7 +665,7 @@ public class Layer {
 				int y = chunkHeightmap[z*16+x];
 				y = Math.max(1, y-1);
 				for (; y > 1; --y) {
-					Block block = Block.values[blocksArray[Chunk.chunkIndex(x, y, z)]];
+					Block block = Block.values[0xFF & blocksArray[Chunk.chunkIndex(x, y, z)]];
 					if (block != Block.AIR && !BlockType.water.contains(block))
 						break;
 				}
