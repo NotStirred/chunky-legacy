@@ -1,6 +1,6 @@
 1.0.3 - TBD
     * Added method for changing sun color
-    * TODO: Implement sandstone stairs
+    * Implemented sandstone stairs
 
 1.0.2 - 20120602
     * Added a default sky texture (currently just a simple color gradient)

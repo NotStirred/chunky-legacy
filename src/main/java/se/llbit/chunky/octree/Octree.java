@@ -855,12 +855,14 @@ public class Octree {
 	private Vector3d sv = new Vector3d();
 	private Vector3d sw = new Vector3d();
 
+	private double sunYaw;
+	private double sunPitch;
+	
 	{
+		sunYaw = 0;
+		sunPitch = Math.PI / 2.5;
 		initSun();
 	}
-	
-	private double sunYaw = 0;
-	private double sunPitch = 0;
 
 	private static final double sun_radius = 0.03;
 	private static double sun_intensity = 920;
@@ -883,8 +885,8 @@ public class Octree {
 	}
 
 	private void initSun() {
-		double theta = 3.76f + sunYaw;
-		double phi = 0.13f + sunPitch;
+		double theta = sunYaw;
+		double phi = sunPitch;
 		sw.x = Math.cos(theta);
 		sw.z = Math.sin(theta);
 		double r = Math.sqrt(sw.x*sw.x + sw.z*sw.z);
