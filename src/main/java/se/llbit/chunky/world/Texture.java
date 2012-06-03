@@ -27,7 +27,7 @@ public class Texture {
 	public static final Texture air = new Texture("air");
 	public static final Texture stone = new Texture("stone");
 	public static final Texture dirt = new Texture("dirt");
-	public static final Texture grassSideSaturated = new Texture("dirt");// TODO
+	public static final Texture grassSideSaturated = new Texture("grass-side-saturated");
 	public static final Texture grassTop = new Texture("grass");
 	public static final Texture grassSide = new Texture("air");// TODO
 	public static final Texture water = new Texture("water");

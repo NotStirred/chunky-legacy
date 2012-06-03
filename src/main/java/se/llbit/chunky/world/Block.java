@@ -70,7 +70,7 @@ import se.llbit.math.Ray;
 public enum Block {
 	AIR				(0x00, "Air", Texture.air, 1.000293f),
 	STONE			(0x01, "Stone", Texture.stone, true),
-	GRASS			(0x02, "Grass", Texture.grassSide, true, true) {
+	GRASS			(0x02, "Grass", Texture.grassSideSaturated, true, true) {
 		@Override
 		public boolean intersect(Ray ray) {
 			return GrassModel.intersect(ray);
