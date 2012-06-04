@@ -370,6 +370,8 @@ public class Octree {
 	 * @param ray
 	 */
 	public void quickTrace(Ray ray) {
+		
+		ray.x.y -= 128;
 
 		while (intersect(ray)) {
 			if (ray.currentMaterial != 0)
@@ -384,6 +386,8 @@ public class Octree {
 	public void pathTrace(Ray ray, RayPool pool,
 			VectorPool vectorPool, Random random) {
 
+		ray.x.y -= 128;
+		
 		pathTrace(ray, pool, vectorPool, random, 1);
 
 		if (!ray.hit) {
@@ -1017,7 +1021,7 @@ public class Octree {
 									Block.values[0xFF & blocks[index+Chunk.X_MAX]].isSolid() &&
 									Block.values[0xFF & blocks[index-Chunk.X_MAX*Chunk.Z_MAX]].isSolid() &&
 									Block.values[0xFF & blocks[index+Chunk.X_MAX*Chunk.Z_MAX]].isSolid()) {
-								set(Block.STONE.id, cx + cp.x*16, cy, cz + cp.z*16);
+								set(Block.STONE.id, cx + cp.x*16, cy-128, cz + cp.z*16);
 								continue;
 							}
 						}
@@ -1107,7 +1111,7 @@ public class Octree {
 							emitters += 1;
 						if (block == Block.AIR)
 							type = 0;// air should always have type 0
-						set(type, cx + cp.x*16, cy, cz + cp.z*16);
+						set(type, cx + cp.x*16, cy-128, cz + cp.z*16);
 					}
 				}
 			}
@@ -1115,7 +1119,7 @@ public class Octree {
 		
 		for (ChunkPosition cp : chunksToLoad) {
 			
-			for (int cy = 0; cy < 256; ++cy) {
+			for (int cy = -128; cy < 128; ++cy) {
 				for (int cz = 0; cz < 16; ++cz) {
 					int z = cz + cp.z*16;
 					for (int cx = 0; cx < 16; ++cx) {
@@ -1124,7 +1128,7 @@ public class Octree {
 						Block block = Block.values[type & 0xFF];
 						
 						if ((cx == 0 || cx == 15 || cz == 0 || cz == 15) &&
-								cy > 0 && cy < 255 && block != Block.STONE && block.isSolid()) {
+								cy > -128 && cy < 127 && block != Block.STONE && block.isSolid()) {
 							if (Block.values[0xFF & get(x-1, cy, z)].isSolid() &&
 									Block.values[0xFF & get(x+1, cy, z)].isSolid() &&
 									Block.values[0xFF & get(x, cy-1, z)].isSolid() &&
