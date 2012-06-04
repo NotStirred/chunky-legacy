@@ -163,7 +163,7 @@ public class Ray {
 
 	public final int getBiomeColor() {
 		int biomeId = 0xFF & (currentMaterial >> 24);
-		return Biomes.grassColor[biomeId % Biomes.grassColor.length];
+		return Biomes.getColor(biomeId);
 	}
 
 	public final int getBiomeId() {

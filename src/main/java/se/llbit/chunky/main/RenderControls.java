@@ -95,6 +95,8 @@ public class RenderControls extends JDialog {
 	private JSlider rayDepthSlider;
 	private JLabel sceneNameLbl;
 
+	private JCheckBox biomeColorsCB;
+
 	public RenderControls(Chunky parent, final RenderController renderController,
 			final Chunk3DView view) {
 		super(parent.frame);
@@ -249,6 +251,9 @@ public class RenderControls extends JDialog {
 		stillWater.addActionListener(stillWaterListener);
 		updateStillWater();
 		
+		biomeColorsCB = new JCheckBox("enable biome colors");
+		updateBiomeColorsCB();
+		
 		final JCheckBox saveDumps = new JCheckBox("save dump once every ");
 		saveDumps.setSelected(true);
 		JLabel dumpFrequencyLbl = new JLabel(" frame");
@@ -302,6 +307,7 @@ public class RenderControls extends JDialog {
 							.addComponent(gammaSlider)
 							.addComponent(gammaField))
 						.addComponent(stillWater)
+						.addComponent(biomeColorsCB)
 						.addGroup(layout.createSequentialGroup()
 							.addComponent(saveDumps)
 							.addComponent(dumpFrequency, GroupLayout.PREFERRED_SIZE, GroupLayout.PREFERRED_SIZE, GroupLayout.PREFERRED_SIZE)
@@ -337,6 +343,7 @@ public class RenderControls extends JDialog {
 					.addComponent(gammaSlider)
 					.addComponent(gammaField, GroupLayout.PREFERRED_SIZE, GroupLayout.PREFERRED_SIZE, GroupLayout.PREFERRED_SIZE))
 				.addComponent(stillWater)
+				.addComponent(biomeColorsCB)
 				.addGroup(layout.createParallelGroup(Alignment.BASELINE)
 					.addComponent(saveDumps)
 					.addComponent(dumpFrequency)
@@ -528,7 +535,15 @@ public class RenderControls extends JDialog {
 	}
 
 	protected void updateStillWater() {
+		stillWater.removeActionListener(stillWaterListener);
 		stillWater.setSelected(RenderController.stillWater);
+		stillWater.addActionListener(stillWaterListener);
+	}
+	
+	protected void updateBiomeColorsCB() {
+		biomeColorsCB.removeActionListener(biomeColorsCBListener);
+		biomeColorsCB.setSelected(renderController.getBiomeColorsEnabled());
+		biomeColorsCB.addActionListener(biomeColorsCBListener);
 	}
 
 	private void updateTitle() {
@@ -607,6 +622,7 @@ public class RenderControls extends JDialog {
 			updateYawSlider();
 			updatePitchSlider();
 			updateStillWater();
+			updateBiomeColorsCB();
 			updateTitle();
 			sceneNameLbl.setText(renderController.getSceneName());
 			enableEmitters.setSelected(renderController.getEmittersEnabled());
@@ -754,6 +770,12 @@ public class RenderControls extends JDialog {
 		@Override
 		public void actionPerformed(ActionEvent e) {
 			renderController.setStillWater(stillWater.isSelected());
+		}
+	};
+	ActionListener biomeColorsCBListener = new ActionListener() {
+		@Override
+		public void actionPerformed(ActionEvent e) {
+			renderController.setBiomeColorsEnabled(biomeColorsCB.isSelected());
 		}
 	};
 	ActionListener emittersListener = new ActionListener() {

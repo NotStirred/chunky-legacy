@@ -443,11 +443,7 @@ public class Layer {
 					case GRASS:
 					case TALLGRASS:
 						int biomeId = 0xFF & biomes[Chunk.chunkXZIndex(x, z)];
-						if (biomeId < Biomes.grassColor.length) {
-							Color.getRGBComponents(Biomes.grassColor[biomeId], blockColor);
-						} else if (biomeId == 0xFF) {
-							Biomes.unknown.getColorComponents(blockColor);
-						}
+						Color.getRGBComponents(Biomes.getColor(biomeId), blockColor);
 						blockColor[3] = 1.f;// grass colors don't include alpha
 						
 						y -= 1;

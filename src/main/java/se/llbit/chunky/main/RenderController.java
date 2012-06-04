@@ -43,6 +43,7 @@ import javax.swing.JOptionPane;
 import javax.swing.filechooser.FileNameExtensionFilter;
 
 import se.llbit.chunky.octree.Octree;
+import se.llbit.chunky.world.Biomes;
 import se.llbit.chunky.world.ChunkPosition;
 import se.llbit.chunky.world.World;
 import se.llbit.math.Color;
@@ -167,6 +168,8 @@ public class RenderController extends Thread {
 		}
 	};
 	PrintStream status = new PrintStream(statusBuffer);
+	private double saturation = 2.2;
+	private static final double MAX_SATURATION = 3;
 	
 	public RenderController(World world, Chunk3DView view,
 			Canvas3D canvas, Collection<ChunkPosition> selectedChunks,
@@ -584,12 +587,17 @@ public class RenderController extends Thread {
 					g = Math.min(1.f, samples[jobId][x][y][1]);
 					b = Math.min(1.f, samples[jobId][x][y][2]);
 				} else {
-					r = Math.pow(Math.min(1,
-								gamma * samples[jobId][x][y][0]), 1/1.8);
-					g = Math.pow(Math.min(1,
-								gamma * samples[jobId][x][y][1]), 1/1.8);
-					b = Math.pow(Math.min(1,
-								gamma * samples[jobId][x][y][2]), 1/1.8);
+					
+					r = Math.min(1, gamma * samples[jobId][x][y][0]);
+					g = Math.min(1, gamma * samples[jobId][x][y][1]);
+					b = Math.min(1, gamma * samples[jobId][x][y][2]);
+					
+					if (saturation < MAX_SATURATION - Ray.EPSILON) {
+						double sat = 1/(1+MAX_SATURATION-saturation);
+						r = Math.pow(r, sat);
+						g = Math.pow(g, sat);
+						b = Math.pow(b, sat);
+					}
 				}
 				data[xp + yp * bufferWidth] = Color.getRGB(r, g, b);
 			}
@@ -1068,6 +1076,8 @@ public class RenderController extends Thread {
 				new ByteTag(octree.sunEnabled ? 1 : 0));
 		world.addItem("stillWater",
 				new ByteTag(stillWater ? 1 : 0));
+		world.addItem("biomeColorsEnabled",
+				new ByteTag(getBiomeColorsEnabled() ? 1 : 0));
 		world.addItem("skymapFileName",
 				new StringTag(skymapFileName));
 
@@ -1161,6 +1171,7 @@ public class RenderController extends Thread {
 			octree.emittersEnabled = tag.get("emittersEnabled").byteValue() != 0;
 			octree.sunEnabled = tag.get("sunEnabled").byteValue() != 0;
 			stillWater = tag.get("stillWater").byteValue() != 0;
+			Biomes.biomeColorsEnabled = tag.get("biomeColorsEnabled").byteValue() != 0;
 			loadSkyMap(tag.get("skymapFileName").stringValue());
 		}
 		
@@ -1403,5 +1414,16 @@ public class RenderController extends Thread {
 	public void setSunColor(java.awt.Color color) {
 		octree.setSunColor(color);
 		refresh();
+	}
+
+	public void setBiomeColorsEnabled(boolean value) {
+		if (value != Biomes.biomeColorsEnabled) {
+			Biomes.biomeColorsEnabled = value;
+			refresh();
+		}
+	}
+	
+	public boolean getBiomeColorsEnabled() {
+		return Biomes.biomeColorsEnabled;
 	}
 }

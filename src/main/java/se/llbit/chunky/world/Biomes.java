@@ -16,10 +16,8 @@
  */
 package se.llbit.chunky.world;
 
-import java.awt.Color;
-
-public interface Biomes {
-	int[] grassColor = {
+public class Biomes {
+	private static final int[] grassColor = {
 			0x75B646,// ocean
 			0x8DB84A,// plains
 			0x9BA863,// desert
@@ -44,5 +42,14 @@ public interface Biomes {
 			0x3A8B25,// jungle
 			0x3A8B25,// jungle hills
 	};
-	Color unknown = new Color(0x7E7E7E);
+	private static final int UNKNOWN_COLOR = 0x7E7E7E;
+	public static boolean biomeColorsEnabled = true;
+	
+	public static final int getColor(int biomeId) {
+		if (!biomeColorsEnabled)
+			return grassColor[4];
+		if (biomeId > grassColor.length)
+			return UNKNOWN_COLOR;
+		return grassColor[biomeId];
+	}
 }
