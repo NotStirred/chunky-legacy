@@ -231,21 +231,21 @@ public class Octree {
 				node = node.children[((lx&1)<<2) | ((ly&1)<<1) | (lz&1)];
 			}
 			
-//			double w = .1 * (1 + level);
-//			w*=w;
-//			if (ray.x.x < (lx<<level) + w && (ray.x.y < (ly<<level) + w || ray.x.y > ((ly+1)<<level) - w) ||
-//					ray.x.x < (lx<<level) + w && (ray.x.z < (lz<<level) + w || ray.x.z > ((lz+1)<<level) - w) ||
-//					ray.x.y < (ly<<level) + w && (ray.x.z < (lz<<level) + w || ray.x.z > ((lz+1)<<level) - w) ||
-//					ray.x.x > ((lx+1)<<level) - w && (ray.x.y < (ly<<level) + w || ray.x.y > ((ly+1)<<level) - w) ||
-//					ray.x.x > ((lx+1)<<level) - w && (ray.x.z < (lz<<level) + w || ray.x.z > ((lz+1)<<level) - w) ||
-//					ray.x.y > ((ly+1)<<level) - w && (ray.x.z < (lz<<level) + w || ray.x.z > ((lz+1)<<level) - w)) {
-//				ray.color[0] = 0;
-//				ray.color[1] = 0;
-//				ray.color[2] = 0;
-//				ray.prevMaterial = Block.AIR.id;
-//				ray.currentMaterial = 0xFF;
-//				return true;
-//			}
+			/*double w = .1 * (1 + level);
+			w*=w;
+			if (ray.x.x < (lx<<level) + w && (ray.x.y < (ly<<level) + w || ray.x.y > ((ly+1)<<level) - w) ||
+					ray.x.x < (lx<<level) + w && (ray.x.z < (lz<<level) + w || ray.x.z > ((lz+1)<<level) - w) ||
+					ray.x.y < (ly<<level) + w && (ray.x.z < (lz<<level) + w || ray.x.z > ((lz+1)<<level) - w) ||
+					ray.x.x > ((lx+1)<<level) - w && (ray.x.y < (ly<<level) + w || ray.x.y > ((ly+1)<<level) - w) ||
+					ray.x.x > ((lx+1)<<level) - w && (ray.x.z < (lz<<level) + w || ray.x.z > ((lz+1)<<level) - w) ||
+					ray.x.y > ((ly+1)<<level) - w && (ray.x.z < (lz<<level) + w || ray.x.z > ((lz+1)<<level) - w)) {
+				ray.color[0] = 0;
+				ray.color[1] = 0;
+				ray.color[2] = 0;
+				ray.prevMaterial = Block.AIR.id;
+				ray.currentMaterial = 0xFF;
+				return true;
+			}*/
 
 			if (ray.currentMaterial == -1) {
 				ray.prevMaterial = 0;
@@ -696,7 +696,14 @@ public class Octree {
 				ray.color[1] *= attenuation;
 				ray.color[2] *= attenuation;
 				ray.color[3] = attenuation;
-			}
+			}/* else {
+				double a = ray.distance / 100;
+				double attenuation = 1 - Math.min(1, a*a);
+				ray.color[0] = ray.color[0] * attenuation + (1-attenuation);
+				ray.color[1] = ray.color[1] * attenuation + (1-attenuation);
+				ray.color[2] = ray.color[2] * attenuation + (1-attenuation);
+				ray.color[3] = attenuation;
+			}*/
 			
 			break;
 		}

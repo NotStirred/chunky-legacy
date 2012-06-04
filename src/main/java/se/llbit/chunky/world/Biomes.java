@@ -47,7 +47,7 @@ public class Biomes {
 	
 	public static final int getColor(int biomeId) {
 		if (!biomeColorsEnabled)
-			return grassColor[4];
+			return grassColor[0];
 		if (biomeId > grassColor.length)
 			return UNKNOWN_COLOR;
 		return grassColor[biomeId];
