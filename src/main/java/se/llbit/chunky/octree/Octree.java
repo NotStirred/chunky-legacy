@@ -210,14 +210,14 @@ public class Octree {
 			x = (int) Math.floor(ray.x.x + ray.d.x * Ray.OFFSET);
 			y = (int) Math.floor(ray.x.y + ray.d.y * Ray.OFFSET);
 			z = (int) Math.floor(ray.x.z + ray.d.z * Ray.OFFSET);
-
+			
 			if (Math.abs(x) >= (1<<levels-1)
 					|| Math.abs(y) >= (1<<levels-1)
 					|| Math.abs(z) >= (1<<levels-1) ) {
 				ray.currentMaterial = Block.AIR.id;
 				return false;// outside of octree!
 			}
-
+			
 			node = root;
 			level = levels;
 			lx = x >>> level;
@@ -229,6 +229,22 @@ public class Octree {
 				ly = y >>> level;
 				lz = z >>> level;
 				node = node.children[((lx&1)<<2) | ((ly&1)<<1) | (lz&1)];
+			}
+			
+			double w = .1 * (1 + level);
+			w*=w;
+			if (ray.x.x < (lx<<level) + w && (ray.x.y < (ly<<level) + w || ray.x.y > ((ly+1)<<level) - w) ||
+					ray.x.x < (lx<<level) + w && (ray.x.z < (lz<<level) + w || ray.x.z > ((lz+1)<<level) - w) ||
+					ray.x.y < (ly<<level) + w && (ray.x.z < (lz<<level) + w || ray.x.z > ((lz+1)<<level) - w) ||
+					ray.x.x > ((lx+1)<<level) - w && (ray.x.y < (ly<<level) + w || ray.x.y > ((ly+1)<<level) - w) ||
+					ray.x.x > ((lx+1)<<level) - w && (ray.x.z < (lz<<level) + w || ray.x.z > ((lz+1)<<level) - w) ||
+					ray.x.y > ((ly+1)<<level) - w && (ray.x.z < (lz<<level) + w || ray.x.z > ((lz+1)<<level) - w)) {
+				ray.color[0] = 0;
+				ray.color[1] = 0;
+				ray.color[2] = 0;
+				ray.prevMaterial = Block.AIR.id;
+				ray.currentMaterial = 0xFF;
+				return true;
 			}
 
 			if (ray.currentMaterial == -1) {
@@ -359,7 +375,7 @@ public class Octree {
 			if (ray.currentMaterial != 0)
 				break;
 		}
-
+		
 		if (ray.currentMaterial == 0) {
 			getSkyColor4(ray);
 		}
