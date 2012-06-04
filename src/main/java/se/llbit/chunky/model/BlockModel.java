@@ -38,8 +38,7 @@ public class BlockModel {
 				ray.color[0] = (0xFF & (rgb >>> 16)) / 255.0;
 				ray.color[1] = (0xFF & (rgb >>> 8)) / 255.0;
 				ray.color[2] = (0xFF & rgb) / 255.0;
-				tNear[1] = tNear[0];
-				ray.x.scaleAdd(tNear[1], ray.d, ray.x);
+				ray.x.scaleAdd(tNear[0], ray.d, ray.x);
 				return true;
 			}
 		}

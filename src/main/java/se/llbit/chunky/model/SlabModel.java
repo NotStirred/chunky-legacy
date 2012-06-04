@@ -17,91 +17,35 @@
 package se.llbit.chunky.model;
 
 import se.llbit.chunky.world.Texture;
-import se.llbit.math.Quad;
+import se.llbit.math.AABB;
 import se.llbit.math.Ray;
-import se.llbit.math.Vector3d;
-import se.llbit.math.Vector4d;
 
 public class SlabModel {
-	private static Quad[][] quads = {
-		// right side up
-		{
-			// front
-			new Quad(new Vector3d(1, 0, 0), new Vector3d(0, 0, 0),
-					new Vector3d(1, .5, 0), new Vector4d(1, 0, 0, .5)),
+	private static AABB[] aabb = {
+		// lower half-block
+		new AABB(0, 1, 0, .5, 0, 1),
 		
-			// back
-			new Quad(new Vector3d(0, 0, 1), new Vector3d(1, 0, 1),
-					new Vector3d(0, .5, 1), new Vector4d(0, 1, 0, .5)),
-			
-			// right
-			new Quad(new Vector3d(0, 0, 0), new Vector3d(0, 0, 1),
-					new Vector3d(0, .5, 0), new Vector4d(0, 1, 0, .5)),
-		
-			// left
-			new Quad(new Vector3d(1, 0, 1), new Vector3d(1, 0, 0),
-					new Vector3d(1, .5, 1), new Vector4d(1, 0, 0, .5)),
-		
-			// top
-			new Quad(new Vector3d(1, .5, 0), new Vector3d(0, .5, 0),
-					new Vector3d(1, .5, 1), new Vector4d(1, 0, 0, 1)),
-			
-			// bottom
-			new Quad(new Vector3d(0, 0, 0), new Vector3d(1, 0, 0),
-					new Vector3d(0, 0, 1), new Vector4d(0, 1, 0, 1)),
-		},
-		
-		// upside down
-		{
-			// front
-			new Quad(new Vector3d(1, .5, 0), new Vector3d(0, .5, 0),
-					new Vector3d(1, 1, 0), new Vector4d(1, 0, .5, 1)),
-
-			// back
-			new Quad(new Vector3d(0, .5, 1), new Vector3d(1, .5, 1),
-					new Vector3d(0, 1, 1), new Vector4d(0, 1, .5, 1)),
-			
-			// right
-			new Quad(new Vector3d(0, .5, 0), new Vector3d(0, .5, 1),
-					new Vector3d(0, 1, 0), new Vector4d(0, 1, .5, 1)),
-
-			// left
-			new Quad(new Vector3d(1, .5, 1), new Vector3d(1, .5, 0),
-					new Vector3d(1, 1, 1), new Vector4d(1, 0, .5, 1)),
-
-			// top
-			new Quad(new Vector3d(1, 1, 0), new Vector3d(0, 1, 0),
-					new Vector3d(1, 1, 1), new Vector4d(1, 0, 0, 1)),
-			
-			// bottom
-			new Quad(new Vector3d(0, .5, 0), new Vector3d(1, .5, 0),
-					new Vector3d(0, .5, 1), new Vector4d(0, 1, 0, 1)),
-			},
-		};
+		// upper half-block
+		new AABB(0, 1, .5, 1, 0, 1),
+	};
 
 	public static boolean intersect(Ray ray, Texture sideTexture, Texture topTexture) {
 		double tNear[] = new double[] { Double.POSITIVE_INFINITY, Double.POSITIVE_INFINITY };
 		double uv[] = new double[2];
-		boolean hit = false;
-		for (Quad quad : quads[(ray.getBlockMetadata() & 0x8) >> 3]) {
-			if (quad.intersect(ray, tNear, uv)) {
-				int rgb;
-				if (quad.n.y != 0)
-					rgb = topTexture.getColor(uv[0], uv[1]);
-				else
-					rgb = sideTexture.getColor(uv[0], uv[1]);
-				ray.color[3] = 1;
-                ray.color[0] = (0xFF & (rgb >>> 16)) / 255.0;
-                ray.color[1] = (0xFF & (rgb >>> 8)) / 255.0;
-                ray.color[2] = (0xFF & rgb) / 255.0;
-                ray.n.set(quad.n);
-                tNear[1] = tNear[0];
-                hit = true;
-			}
+		int which = (ray.getBlockMetadata() & 0x8) >> 3;
+		if (aabb[which].intersect(ray, tNear, uv)) {
+			int rgb;
+			if (ray.n.y != 0)
+				rgb = topTexture.getColor(uv[0], uv[1]);
+			else
+				rgb = sideTexture.getColor(uv[0], uv[1]);
+			ray.color[3] = 1;
+            ray.color[0] = (0xFF & (rgb >>> 16)) / 255.0;
+            ray.color[1] = (0xFF & (rgb >>> 8)) / 255.0;
+            ray.color[2] = (0xFF & rgb) / 255.0;
+            ray.x.scaleAdd(tNear[0], ray.d, ray.x);
+            return true;
 		}
-		if (hit) {
-			ray.x.scaleAdd(tNear[1], ray.d, ray.x);
-		}
-		return hit;
+		return false;
 	}
 }
