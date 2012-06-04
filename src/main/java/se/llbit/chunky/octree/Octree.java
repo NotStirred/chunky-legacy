@@ -857,6 +857,7 @@ public class Octree {
 
 	private double sunYaw;
 	private double sunPitch;
+	public static int rayDepth = 5;
 	
 	{
 		sunYaw = 0;
@@ -961,7 +962,7 @@ public class Octree {
 	}
 	
 	private final boolean kill(Ray ray, Random random) {
-		return ray.depth >= 6 && random.nextDouble() < .5f;
+		return ray.depth >= rayDepth && random.nextDouble() < .5f;
 	}
 
 	private byte[] blocks = new byte[Chunk.X_MAX * Chunk.Y_MAX * Chunk.Z_MAX];

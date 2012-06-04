@@ -1,6 +1,12 @@
 1.0.3 - TBD
     * Added method for changing sun color
     * Implemented sandstone stairs
+    * Fixed some minor interface issues
+    * Added an "Advanced" tab in the Render Controls dialog
+    * Added a ray depth option in the Advanced tab
+    * Changed default sun position. Sun position is no longer offset by
+      the default amount - sun position is now different to 1.0.2 scenes
+    * Set default ray depth to 5 (was 6)
 
 1.0.2 - 20120602
     * Added a default sky texture (currently just a simple color gradient)

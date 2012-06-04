@@ -131,7 +131,7 @@ public class SceneSelector extends JDialog implements ListSelectionListener {
 		int selected = event.getFirstIndex();
 		String sceneFileName = (String) listModel.get(selected);
 		try {
-			rc.loadView(new File(scenesDir, sceneFileName));
+			rc.loadScene(new File(scenesDir, sceneFileName));
 			
 			// scene loaded
 			SceneSelector.this.dispose();

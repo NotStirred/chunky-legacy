@@ -1093,7 +1093,7 @@ public class RenderController extends Thread {
 		saveDump(sceneName + ".dump");
 	}
 	
-	public synchronized void loadView(File targetFile)
+	public synchronized void loadScene(File targetFile)
 			throws IOException, ChunkViewLoadingError, InterruptedException {
 		
 		waitOnWorkers();
@@ -1205,6 +1205,8 @@ public class RenderController extends Thread {
 		int result = fileChooser.showSaveDialog(null);
 		if (result == JFileChooser.APPROVE_OPTION) {
 			File targetFile = fileChooser.getSelectedFile();
+			if (!targetFile.getName().endsWith(".png"))
+				targetFile = new File(targetFile.getPath()+".png");
 			if (targetFile.exists()) {
 				Object[] options = {Messages.getString("Chunky.Cancel_lbl"), //$NON-NLS-1$
 						Messages.getString("Chunky.AcceptOverwrite_lbl")}; //$NON-NLS-1$
@@ -1357,7 +1359,7 @@ public class RenderController extends Thread {
 		return bufferHeight;
 	}
 	
-	public String getViewName() {
+	public String getSceneName() {
 		return sceneName;
 	}
 
