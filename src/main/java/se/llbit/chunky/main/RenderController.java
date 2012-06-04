@@ -755,10 +755,17 @@ public class RenderController extends Thread {
 					samples[jobId][x][y][0] = ray.color[0];
 					samples[jobId][x][y][1] = ray.color[1];
 					samples[jobId][x][y][2] = ray.color[2];
-					if (needSecond && x > 0 && y%2 == 1) {
-						samples[jobId][x-1][y][0] = ray.color[0];
-						samples[jobId][x-1][y][1] = ray.color[1];
-						samples[jobId][x-1][y][2] = ray.color[2];
+					if (needSecond && y%2 == 1) {
+						if (x > 0) {
+							samples[jobId][x-1][y][0] = ray.color[0];
+							samples[jobId][x-1][y][1] = ray.color[1];
+							samples[jobId][x-1][y][2] = ray.color[2];
+						}
+						if (x+2 == width[jobId]) {
+							samples[jobId][x+1][y][0] = ray.color[0];
+							samples[jobId][x+1][y][1] = ray.color[1];
+							samples[jobId][x+1][y][2] = ray.color[2];
+						}
 					}
 				}
 			}
