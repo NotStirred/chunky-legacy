@@ -82,7 +82,7 @@ public class RenderControls extends JDialog {
 	private JTextField gammaField;
 	private JTextField dofField;
 	private JTextField focalOffsetField;
-	private JCheckBox bakeCheckBox;
+	private JButton startRenderBtn;
 	private JCheckBox enableEmitters;
 	private JCheckBox directLight;
 	private JButton saveSceneBtn;
@@ -96,6 +96,8 @@ public class RenderControls extends JDialog {
 	private JLabel sceneNameLbl;
 
 	private JCheckBox biomeColorsCB;
+
+	private JButton stopRenderBtn;
 
 	public RenderControls(Chunky parent, final RenderController renderController,
 			final Chunk3DView view) {
@@ -141,9 +143,41 @@ public class RenderControls extends JDialog {
 		tabbedPane.addTab("Camera", buildCameraPane());
 		tabbedPane.addTab("Advanced", buildAdvancedPane());
 		
-		bakeCheckBox = new JCheckBox("RENDER");
-		bakeCheckBox.setForeground(Color.red);
-		bakeCheckBox.addActionListener(bakeListener);
+		JLabel renderLbl = new JLabel("Render: ");
+		
+		startRenderBtn = new JButton("START");
+		startRenderBtn.addActionListener(new ActionListener() {
+			@Override
+			public void actionPerformed(ActionEvent e) {
+				if (!renderController.isRendering()) {
+					renderController.startRender();
+					startRenderBtn.setText("PAUSE");
+					startRenderBtn.repaint();
+				} else {
+					if (renderController.isPaused()) {
+						renderController.resumeRender();
+						startRenderBtn.setText("PAUSE");
+						startRenderBtn.repaint();
+					} else {
+						renderController.pauseRender();
+						startRenderBtn.setText("RESUME");
+						startRenderBtn.repaint();
+					}
+				}
+			}
+		});
+		
+		stopRenderBtn = new JButton("STOP");
+		stopRenderBtn.setToolTipText("<html>Warning: this will discard the current rendered image!<br>Make sure to save your image before stopping the renderer!");
+		stopRenderBtn.setForeground(Color.red);
+		stopRenderBtn.addActionListener(new ActionListener() {
+			@Override
+			public void actionPerformed(ActionEvent e) {
+				renderController.stopRender();
+				startRenderBtn.setText("START");
+				startRenderBtn.repaint();
+			}
+		});
 		
 		saveFrameBtn = new JButton("Save Current Frame");
 		saveFrameBtn.addActionListener(saveFrameListener);
@@ -159,7 +193,11 @@ public class RenderControls extends JDialog {
 					.addContainerGap()
 					.addGroup(layout.createParallelGroup()
 						.addComponent(tabbedPane)
-						.addComponent(bakeCheckBox)
+						.addGroup(layout.createSequentialGroup()
+							.addComponent(renderLbl)
+							.addComponent(startRenderBtn)
+							.addPreferredGap(ComponentPlacement.UNRELATED)
+							.addComponent(stopRenderBtn))
 						.addComponent(saveFrameBtn)
 						.addComponent(statusTextScrollPane))
 					.addContainerGap());
@@ -168,7 +206,10 @@ public class RenderControls extends JDialog {
 				.addContainerGap()
 				.addComponent(tabbedPane)
 				.addPreferredGap(ComponentPlacement.UNRELATED)
-				.addComponent(bakeCheckBox)
+				.addGroup(layout.createParallelGroup(Alignment.BASELINE)
+					.addComponent(renderLbl)
+					.addComponent(startRenderBtn)
+					.addComponent(stopRenderBtn))
 				.addPreferredGap(LayoutStyle.ComponentPlacement.RELATED)
 				.addComponent(saveFrameBtn)
 				.addPreferredGap(ComponentPlacement.UNRELATED)
@@ -627,7 +668,7 @@ public class RenderControls extends JDialog {
 			sceneNameLbl.setText(renderController.getSceneName());
 			enableEmitters.setSelected(renderController.getEmittersEnabled());
 			directLight.setSelected(renderController.getDirectLight());
-			bakeCheckBox.setSelected(true);
+			startRenderBtn.setText("RESUME");
 			addListeners();
 		}
 	};
@@ -758,12 +799,6 @@ public class RenderControls extends JDialog {
 			double scale = RenderController.MAX_FOCAL_OFFSET - RenderController.MIN_FOCAL_OFFSET;
 			renderController.setFocalOffset(value * scale + RenderController.MIN_FOCAL_OFFSET);
 			updateFocalOffsetField();
-		}
-	};
-	ActionListener bakeListener = new ActionListener() {
-		@Override
-		public void actionPerformed(ActionEvent e) {
-			renderController.setMonteCarlo(bakeCheckBox.isSelected());
 		}
 	};
 	ActionListener stillWaterListener = new ActionListener() {

@@ -105,7 +105,8 @@ public class RenderController extends Thread {
 	private Vector3d cameraPos = new Vector3d(0, 0, 0);
 	private Vector3d up = new Vector3d(0, 1, 0);
 	
-	private boolean monteCarlo = false;
+	private boolean pathTrace = false;
+	private boolean pauseRender = true;
 	
 	private Matrix3d bufferedTransform = new Matrix3d();
 	private Vector3d bufferedCameraPos = new Vector3d();
@@ -237,7 +238,7 @@ public class RenderController extends Thread {
 	}
 
 	private synchronized void waitOnRefreshRequest() throws InterruptedException {
-		while (!monteCarlo && !refresh)
+		while (!pathTrace && !refresh)
 			wait();
 		refresh = false;
 	}
@@ -291,8 +292,17 @@ public class RenderController extends Thread {
 						numSamples = 0;
 					}
 					frameStart = System.currentTimeMillis();
-					giveTickets();
-					updateCanvas();
+					if (!pauseRender) {
+						giveTickets();
+						updateCanvas();
+					} else {
+						updateCanvas();
+						synchronized (this) {
+							while (pauseRender)
+								wait();
+						}
+						giveTickets();
+					}
 				} else {
 					
 					numSamples = 0;
@@ -547,7 +557,7 @@ public class RenderController extends Thread {
 	private void updateBuffers() {
 		bufferedTransform.set(cameraTransform);
 		bufferedCameraPos.set(cameraPos);
-		bufferedMonteCarlo = monteCarlo;
+		bufferedMonteCarlo = pathTrace;
 	}
 	
 	public synchronized void updateCanvas() {
@@ -950,15 +960,8 @@ public class RenderController extends Thread {
 	 * Toggle Monte Carlo path tracing.
 	 */
 	public synchronized void toggleMonteCarlo() {
-		monteCarlo = !monteCarlo;
+		pathTrace = !pathTrace;
 		refresh();
-	}
-	
-	public synchronized void setMonteCarlo(boolean value) {
-		if (value != monteCarlo) {
-			monteCarlo = value;
-			refresh();
-		}
 	}
 	
 	public synchronized void moveForward(double v) {
@@ -1182,7 +1185,8 @@ public class RenderController extends Thread {
 			octree.setSunYaw(tag.get("yaw").doubleValue());
 		}
 		
-		monteCarlo = true;
+		pathTrace = true;
+		pauseRender = true;
 		updateTransforms();
 		initBuffers();
 		updateBuffers();
@@ -1425,5 +1429,38 @@ public class RenderController extends Thread {
 	
 	public boolean getBiomeColorsEnabled() {
 		return Biomes.biomeColorsEnabled;
+	}
+
+	public synchronized boolean isRendering() {
+		return pathTrace;
+	}
+
+	public synchronized boolean isPaused() {
+		return pauseRender;
+	}
+
+	public synchronized void startRender() {
+		if (!pathTrace) {
+			pathTrace = true;
+			pauseRender = false;
+			refresh();
+		}
+	}
+	
+	public synchronized void pauseRender() {
+		pauseRender = true;
+	}
+	
+	public synchronized void resumeRender() {
+		pauseRender = false;
+		notifyAll();
+	}
+
+	public synchronized void stopRender() {
+		if (pathTrace) {
+			pathTrace = false;
+			pauseRender = true;
+			refresh();
+		}
 	}
 }
