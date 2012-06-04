@@ -48,7 +48,7 @@ public class WaterModel {
 			// Water normal displacement
 			if (!RenderController.stillWater && ray.n.y > Ray.EPSILON) {
 				
-				double bx = ray.x.x + 2 * ray.x.z;
+				double bx = ray.x.x + .7 * Math.sin(ray.x.z);
 				//double bz = 3 * ray.intersection.z;
 				double scale = .02;
 				double h = scale * Math.sin(bx);
