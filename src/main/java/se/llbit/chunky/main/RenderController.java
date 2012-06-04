@@ -253,7 +253,7 @@ public class RenderController extends Thread {
 	
 	public synchronized void refresh() {
 		refresh = true;
-		if (frameCount > 1)
+		if (frameCount > 0)
 			frameCount = 3;
 		else
 			frameCount = 2;
@@ -731,8 +731,11 @@ public class RenderController extends Thread {
 
 			boolean needSecond = frameCount > 1;
 			for (int x = 0; x < width[jobId]; ++x) {
+				double rayx = fovTan * aspect * (.5 - (double) (x + xoffset[jobId]) / bufferWidth);
 				for (int y = 0; y < height[jobId]; ++y) {
-					if (needSecond) {
+					if (!needSecond && ((x+y)%2 == 0)) {
+						continue;
+					} else if (needSecond) {
 						if ((x+y)%2 == 1) {
 							if (y%2 == 0) {
 								samples[jobId][x][y][0] = samples[jobId][x-1][y][0];
@@ -741,11 +744,9 @@ public class RenderController extends Thread {
 							}
 							continue;
 						}
-					} else if ((x+y)%2 == 0) {
-						continue;
-					}
+					} 
 					d.set(fovTan * (-.5 + (double) (y + yoffset[jobId]) / bufferHeight),
-							-1, fovTan * aspect * (.5 - (double) (x + xoffset[jobId]) / bufferWidth));
+							-1, rayx);
 					d.normalize();
 					bufferedTransform.transform(d);
 					
