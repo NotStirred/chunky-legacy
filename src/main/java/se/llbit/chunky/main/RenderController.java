@@ -85,6 +85,8 @@ public class RenderController extends Thread {
 	private int[] xoffset = new int[NUM_JOBS];
 	private int[] yoffset = new int[NUM_JOBS];
 	
+	private static int frameCount = 2;
+	
 	private static BufferedImage watermark = ImageLoader.get("watermark.png");
 	
 	private Octree octree;
@@ -238,7 +240,7 @@ public class RenderController extends Thread {
 	}
 
 	private synchronized void waitOnRefreshRequest() throws InterruptedException {
-		while (!pathTrace && !refresh)
+		while (!pathTrace && frameCount == 0 && !refresh)
 			wait();
 		refresh = false;
 	}
@@ -251,6 +253,10 @@ public class RenderController extends Thread {
 	
 	public synchronized void refresh() {
 		refresh = true;
+		if (frameCount > 1)
+			frameCount = 3;
+		else
+			frameCount = 2;
 		notifyAll();
 	}
 	
@@ -278,6 +284,7 @@ public class RenderController extends Thread {
 				}
 				
 				waitOnWorkers();
+				frameCount -= 1;
 				frameTime += System.currentTimeMillis() - frameStart;
 
 				// disable JIT for subsequent frames
@@ -722,8 +729,21 @@ public class RenderController extends Thread {
 		} else {
 			
 
+			boolean needSecond = frameCount > 1;
 			for (int x = 0; x < width[jobId]; ++x) {
 				for (int y = 0; y < height[jobId]; ++y) {
+					if (needSecond) {
+						if ((x+y)%2 == 1) {
+							if (y%2 == 0) {
+								samples[jobId][x][y][0] = samples[jobId][x-1][y][0];
+								samples[jobId][x][y][1] = samples[jobId][x-1][y][1];
+								samples[jobId][x][y][2] = samples[jobId][x-1][y][2];
+							}
+							continue;
+						}
+					} else if ((x+y)%2 == 0) {
+						continue;
+					}
 					d.set(fovTan * (-.5 + (double) (y + yoffset[jobId]) / bufferHeight),
 							-1, fovTan * aspect * (.5 - (double) (x + xoffset[jobId]) / bufferWidth));
 					d.normalize();
@@ -735,6 +755,11 @@ public class RenderController extends Thread {
 					samples[jobId][x][y][0] = ray.color[0];
 					samples[jobId][x][y][1] = ray.color[1];
 					samples[jobId][x][y][2] = ray.color[2];
+					if (needSecond && x > 0 && y%2 == 1) {
+						samples[jobId][x-1][y][0] = ray.color[0];
+						samples[jobId][x-1][y][1] = ray.color[1];
+						samples[jobId][x-1][y][2] = ray.color[2];
+					}
 				}
 			}
 
@@ -1459,7 +1484,6 @@ public class RenderController extends Thread {
 	public synchronized void stopRender() {
 		if (pathTrace) {
 			pathTrace = false;
-			pauseRender = true;
 			refresh();
 		}
 	}
