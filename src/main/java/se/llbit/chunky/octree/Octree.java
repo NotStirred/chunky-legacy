@@ -231,21 +231,21 @@ public class Octree {
 				node = node.children[((lx&1)<<2) | ((ly&1)<<1) | (lz&1)];
 			}
 			
-			double w = .1 * (1 + level);
-			w*=w;
-			if (ray.x.x < (lx<<level) + w && (ray.x.y < (ly<<level) + w || ray.x.y > ((ly+1)<<level) - w) ||
-					ray.x.x < (lx<<level) + w && (ray.x.z < (lz<<level) + w || ray.x.z > ((lz+1)<<level) - w) ||
-					ray.x.y < (ly<<level) + w && (ray.x.z < (lz<<level) + w || ray.x.z > ((lz+1)<<level) - w) ||
-					ray.x.x > ((lx+1)<<level) - w && (ray.x.y < (ly<<level) + w || ray.x.y > ((ly+1)<<level) - w) ||
-					ray.x.x > ((lx+1)<<level) - w && (ray.x.z < (lz<<level) + w || ray.x.z > ((lz+1)<<level) - w) ||
-					ray.x.y > ((ly+1)<<level) - w && (ray.x.z < (lz<<level) + w || ray.x.z > ((lz+1)<<level) - w)) {
-				ray.color[0] = 0;
-				ray.color[1] = 0;
-				ray.color[2] = 0;
-				ray.prevMaterial = Block.AIR.id;
-				ray.currentMaterial = 0xFF;
-				return true;
-			}
+//			double w = .1 * (1 + level);
+//			w*=w;
+//			if (ray.x.x < (lx<<level) + w && (ray.x.y < (ly<<level) + w || ray.x.y > ((ly+1)<<level) - w) ||
+//					ray.x.x < (lx<<level) + w && (ray.x.z < (lz<<level) + w || ray.x.z > ((lz+1)<<level) - w) ||
+//					ray.x.y < (ly<<level) + w && (ray.x.z < (lz<<level) + w || ray.x.z > ((lz+1)<<level) - w) ||
+//					ray.x.x > ((lx+1)<<level) - w && (ray.x.y < (ly<<level) + w || ray.x.y > ((ly+1)<<level) - w) ||
+//					ray.x.x > ((lx+1)<<level) - w && (ray.x.z < (lz<<level) + w || ray.x.z > ((lz+1)<<level) - w) ||
+//					ray.x.y > ((ly+1)<<level) - w && (ray.x.z < (lz<<level) + w || ray.x.z > ((lz+1)<<level) - w)) {
+//				ray.color[0] = 0;
+//				ray.color[1] = 0;
+//				ray.color[2] = 0;
+//				ray.prevMaterial = Block.AIR.id;
+//				ray.currentMaterial = 0xFF;
+//				return true;
+//			}
 
 			if (ray.currentMaterial == -1) {
 				ray.prevMaterial = 0;
@@ -1006,6 +1006,22 @@ public class Octree {
 					for (int cx = 0; cx < 16; ++cx) {
 						int index = Chunk.chunkIndex(cx, cy, cz);
 						Block block = Block.values[0xFF & blocks[index]];
+						
+						if (cx > 0 && cx < 15 && cz > 0 && cz < 15 && cy > 0 && cy < 255 &&
+								block != Block.STONE && block.isSolid()) {
+							
+							// set obscured blocks to stone
+							if (Block.values[0xFF & blocks[index-1]].isSolid() &&
+									Block.values[0xFF & blocks[index+1]].isSolid() &&
+									Block.values[0xFF & blocks[index-Chunk.X_MAX]].isSolid() &&
+									Block.values[0xFF & blocks[index+Chunk.X_MAX]].isSolid() &&
+									Block.values[0xFF & blocks[index-Chunk.X_MAX*Chunk.Z_MAX]].isSolid() &&
+									Block.values[0xFF & blocks[index+Chunk.X_MAX*Chunk.Z_MAX]].isSolid()) {
+								set(Block.STONE.id, cx + cp.x*16, cy, cz + cp.z*16);
+								continue;
+							}
+						}
+						
 						int metadata = 0xFF & data[index/2];
 						metadata >>= (cx % 2) * 4;
 						metadata &= 0xF;
@@ -1101,11 +1117,25 @@ public class Octree {
 			
 			for (int cy = 0; cy < 256; ++cy) {
 				for (int cz = 0; cz < 16; ++cz) {
+					int z = cz + cp.z*16;
 					for (int cx = 0; cx < 16; ++cx) {
 						int x = cx + cp.x*16;
-						int z = cz + cp.z*16;
 						int type = get(x, cy, z);
 						Block block = Block.values[type & 0xFF];
+						
+						if ((cx == 0 || cx == 15 || cz == 0 || cz == 15) &&
+								cy > 0 && cy < 255 && block != Block.STONE && block.isSolid()) {
+							if (Block.values[0xFF & get(x-1, cy, z)].isSolid() &&
+									Block.values[0xFF & get(x+1, cy, z)].isSolid() &&
+									Block.values[0xFF & get(x, cy-1, z)].isSolid() &&
+									Block.values[0xFF & get(x, cy+1, z)].isSolid() &&
+									Block.values[0xFF & get(x, cy, z-1)].isSolid() &&
+									Block.values[0xFF & get(x, cy, z+1)].isSolid()) {
+								set(Block.STONE.id, x, cy, z);
+								continue;
+							}
+						}
+						
 						Block other;
 						switch (block) {
 						case MELONSTEM:
