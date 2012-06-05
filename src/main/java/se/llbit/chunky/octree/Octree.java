@@ -30,9 +30,10 @@ import se.llbit.chunky.world.ChunkPosition;
 import se.llbit.chunky.world.Texture;
 import se.llbit.chunky.world.World;
 import se.llbit.math.Color;
+import se.llbit.math.QuickMath;
 import se.llbit.math.Ray;
-import se.llbit.math.Vector3d;
 import se.llbit.math.Ray.RayPool;
+import se.llbit.math.Vector3d;
 import se.llbit.resources.ImageLoader;
 import se.llbit.util.VectorPool;
 
@@ -207,9 +208,9 @@ public class Octree {
 			
 			// add small offset past the intersection to avoid
 			// recursion to the same octree node!
-			x = (int) Math.floor(ray.x.x + ray.d.x * Ray.OFFSET);
-			y = (int) Math.floor(ray.x.y + ray.d.y * Ray.OFFSET);
-			z = (int) Math.floor(ray.x.z + ray.d.z * Ray.OFFSET);
+			x = (int) QuickMath.floor(ray.x.x + ray.d.x * Ray.OFFSET);
+			y = (int) QuickMath.floor(ray.x.y + ray.d.y * Ray.OFFSET);
+			z = (int) QuickMath.floor(ray.x.z + ray.d.z * Ray.OFFSET);
 			
 			if (Math.abs(x) >= (1<<levels-1)
 					|| Math.abs(y) >= (1<<levels-1)
@@ -405,9 +406,9 @@ public class Octree {
 			return;
 		}
 
-		int x = (int) Math.floor(ray.x.x);
-		int y = (int) Math.floor(ray.x.y);
-		int z = (int) Math.floor(ray.x.z);
+		int x = (int) QuickMath.floor(ray.x.x);
+		int y = (int) QuickMath.floor(ray.x.y);
+		int z = (int) QuickMath.floor(ray.x.z);
 
 		double u, v;
 		if (ray.n.y != 0) {
@@ -850,10 +851,10 @@ public class Octree {
 		double y = phi * h;
 		double weight;
 		int rgb;
-		int fx = (int) Math.floor(x);
-		int cx = (int) Math.ceil(x);
-		int fy = (int) Math.floor(y);
-		int cy = (int) Math.ceil(y);
+		int fx = (int) QuickMath.floor(x);
+		int cx = (int) QuickMath.ceil(x);
+		int fy = (int) QuickMath.floor(y);
+		int cy = (int) QuickMath.ceil(y);
 		
 		rgb = sky.getRGB(fx % w, fy);
 		weight = (1 - (y-fy)) * (1 - (x-fx));

@@ -19,6 +19,8 @@ package se.llbit.chunky.world;
 import java.util.ArrayList;
 import java.util.List;
 
+import se.llbit.math.QuickMath;
+
 public class ChunkView {
 
 	public final double x0;
@@ -50,10 +52,10 @@ public class ChunkView {
 		this.z1 = z1;
 		this.width = width;
 		this.height = height;
-		ix0 = (int) Math.floor(x0-2);
-		ix1 = (int) Math.ceil(x1+1);
-		iz0 = (int) Math.floor(z0-1);
-		iz1 = (int) Math.ceil(z1+2);
+		ix0 = (int) QuickMath.floor(x0-2);
+		ix1 = (int) QuickMath.ceil(x1+1);
+		iz0 = (int) QuickMath.floor(z0-1);
+		iz1 = (int) QuickMath.ceil(z1+2);
 		this.scale = scale;
 		
 		visible = new ArrayList<List<ChunkPosition>>(ix1 - ix0 + 1);
