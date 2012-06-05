@@ -12,6 +12,7 @@
     * It is now possible to pause the renderer
     * When loading a saved scene the renderer will start in the paused mode
     * Slight render performance increase
+    * Increased responsiveness of the preview render (using interlacing)
 
 1.0.2 - 20120602
     * Added a default sky texture (currently just a simple color gradient)
@@ -51,3 +52,4 @@
     * Draw the North indicator at the correct side of the minimap
     * Various small interface improvements, including a new About tab
       in the main view
+
