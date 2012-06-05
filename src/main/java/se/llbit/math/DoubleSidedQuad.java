@@ -27,18 +27,16 @@ public class DoubleSidedQuad extends Quad {
 	}
 
 	@Override
-	public boolean intersect(Ray ray, double[] tNear, double[] uv) {
-		int x = (int) QuickMath.floor(ray.x.x + ray.d.x * Ray.OFFSET);
-		int y = (int) QuickMath.floor(ray.x.y + ray.d.y * Ray.OFFSET);
-		int z = (int) QuickMath.floor(ray.x.z + ray.d.z * Ray.OFFSET);
-		double ix = ray.x.x - x;
-		double iy = ray.x.y - y;
-		double iz = ray.x.z - z;
+	public boolean intersect(Ray ray) {
+		double ix = ray.x.x - QuickMath.floor(ray.x.x + ray.d.x * Ray.OFFSET);
+		double iy = ray.x.y - QuickMath.floor(ray.x.y + ray.d.y * Ray.OFFSET);
+		double iz = ray.x.z - QuickMath.floor(ray.x.z + ray.d.z * Ray.OFFSET);
 		double denom = ray.d.dot(n);
 		double u, v;
+
 		if (Math.abs(denom) > Ray.EPSILON) {
 			double t = - (ix*n.x + iy*n.y + iz*n.z + d) / denom;
-			if (t > -Ray.EPSILON && t < tNear[1]) {
+			if (t > -Ray.EPSILON && t < ray.t) {
 				ix = ix + ray.d.x * t - o.x;
 				iy = iy + ray.d.y * t - o.y;
 				iz = iz + ray.d.z * t - o.z;
@@ -47,9 +45,9 @@ public class DoubleSidedQuad extends Quad {
 				v = ix*yv.x + iy*yv.y + iz*yv.z;
 				v *= yvl;
 				if (u >= 0 && u <= 1 && v >= 0 && v <= 1) {
-					uv[0] = uv0.x + u*uv0.y;
-					uv[1] = uv0.z + v*uv0.w;
-					tNear[0] = t;
+					ray.u = uv.x + u*uv.y;
+					ray.v = uv.z + v*uv.w;
+					ray.tNear = t;
 					return true;
 				}
 			}

@@ -162,30 +162,29 @@ public class TrapdoorModel {
 	};
 
 	public static boolean intersect(Ray ray) {
-		double tNear[] = new double[] { Double.POSITIVE_INFINITY, Double.POSITIVE_INFINITY };
-		double uv[] = new double[2];
 		boolean hit = false;
 		Quad[] state;
+		ray.t = Double.POSITIVE_INFINITY;
 		if ((ray.getBlockMetadata() & 4) == 0) {
 			state = faces[0];
 		} else {
 			state = faces[(ray.getBlockMetadata() & 3) + 1];
 		}
 		for (Quad face : state) {
-			if (face.intersect(ray, tNear, uv)) {
-				int rgb = Texture.trapdoor.getColor(uv[0], uv[1]);
+			if (face.intersect(ray)) {
+				int rgb = Texture.trapdoor.getColor(ray.u, ray.v);
 				int alpha = rgb >>> 24; 
 				if (alpha != 0) {
 					ray.color.w = alpha / 255.;
 					Color.getRGBComponents(rgb, ray.color);
 					ray.n.set(face.n);
-					tNear[1] = tNear[0];
+					ray.t = ray.tNear;
 					hit = true;
 				}
 			}
 		}
 		if (hit) {
-			ray.x.scaleAdd(tNear[1], ray.d, ray.x);
+			ray.x.scaleAdd(ray.t, ray.d, ray.x);
 		}
 		return hit;
 	}

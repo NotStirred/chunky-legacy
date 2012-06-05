@@ -33,105 +33,96 @@ public class AABB {
 		this.zmax = zmax;
 	}
 	
-	public boolean intersect(Ray ray, double[] tNear, double[] uv) {
-        int x = (int) QuickMath.floor(ray.x.x + ray.d.x * Ray.OFFSET);
-        int y = (int) QuickMath.floor(ray.x.y + ray.d.y * Ray.OFFSET);
-        int z = (int) QuickMath.floor(ray.x.z + ray.d.z * Ray.OFFSET);
-        double ix = ray.x.x - x;
-        double iy = ray.x.y - y;
-        double iz = ray.x.z - z;
-        double t0, t1;
-        double u, v;
-        boolean hit = false;
-        
-        tNear[0] = tNear[1];
-        
-        if (ray.d.x != 0) {
-        	t0 = (xmin - ix) / ray.d.x;
-        	t1 = (xmax - ix) / ray.d.x;
-        	if (t0 > -Ray.EPSILON && t0 < tNear[0]) {
-        		u = iz + ray.d.z * t0;
-        		v = iy + ray.d.y * t0;
-        		if (u >= zmin && u <= zmax &&
-        				v >= ymin && v <= ymax) {
-        			hit = true;
-	        		tNear[0] = t0;
-	        		uv[0] = u;
-	        		uv[1] = v;
-	        		ray.n.set(-1, 0, 0);
-        		}
-        	}
-        	if (t1 > -Ray.EPSILON && t1 < tNear[0]) {
-        		u = iz + ray.d.z * t1;
-        		v = iy + ray.d.y * t1;
-        		if (u >= zmin && u <= zmax &&
-        				v >= ymin && v <= ymax) {
-        			hit = true;
-	        		tNear[0] = t1;
-	        		uv[0] = u;
-	        		uv[1] = v;
-	        		ray.n.set(1, 0, 0);
-        		}
-        	}
-        }
-        if (ray.d.y != 0) {
-        	t0 = (ymin - iy) / ray.d.y;
-        	t1 = (ymax - iy) / ray.d.y;
-        	if (t0 > -Ray.EPSILON && t0 < tNear[0]) {
-        		u = ix + ray.d.x * t0;
-        		v = iz + ray.d.z * t0;
-        		if (u >= xmin && u <= xmax &&
-        				v >= zmin && v <= zmax) {
-        			hit = true;
-	        		tNear[0] = t0;
-	        		uv[0] = u;
-	        		uv[1] = v;
-	        		ray.n.set(0, -1, 0);
-        		}
-        	}
-        	if (t1 > -Ray.EPSILON && t1 < tNear[0]) {
-        		u = ix + ray.d.x * t1;
-        		v = iz + ray.d.z * t1;
-        		if (u >= xmin && u <= xmax &&
-        				v >= zmin && v <= zmax) {
-        			hit = true;
-	        		tNear[0] = t1;
-	        		uv[0] = u;
-	        		uv[1] = v;
-	        		ray.n.set(0, 1, 0);
-        		}
-        	}
-        }
-        if (ray.d.z != 0) {
-        	t0 = (zmin - iz) / ray.d.z;
-        	t1 = (zmax - iz) / ray.d.z;
-        	if (t0 > -Ray.EPSILON && t0 < tNear[0]) {
-        		u = ix + ray.d.x * t0;
-        		v = iy + ray.d.y * t0;
-        		if (u >= xmin && u <= xmax &&
-        				v >= ymin && v <= ymax) {
-        			hit = true;
-	        		tNear[0] = t0;
-	        		uv[0] = u;
-	        		uv[1] = v;
-	        		ray.n.set(0, 0, -1);
-        		}
-        	}
-        	if (t1 > -Ray.EPSILON && t1 < tNear[0]) {
-        		u = ix + ray.d.x * t1;
-        		v = iy + ray.d.y * t1;
-        		if (u >= xmin && u <= xmax &&
-        				v >= ymin && v <= ymax) {
-        			hit = true;
-	        		tNear[0] = t1;
-	        		uv[0] = u;
-	        		uv[1] = v;
-	        		ray.n.set(0, 0, 1);
-        		}
-        	}
-        }
-        return hit;
-    }
+	public boolean intersect(Ray ray) {
+		double ix = ray.x.x - QuickMath.floor(ray.x.x + ray.d.x * Ray.OFFSET);
+		double iy = ray.x.y - QuickMath.floor(ray.x.y + ray.d.y * Ray.OFFSET);
+		double iz = ray.x.z - QuickMath.floor(ray.x.z + ray.d.z * Ray.OFFSET);
+		double t;
+		double u, v;
+		boolean hit = false;
+		
+		ray.tNear = ray.t;
+
+		t = (xmin - ix) / ray.d.x;
+		if (t < ray.tNear && t > -Ray.EPSILON) {
+			u = iz + ray.d.z * t;
+			v = iy + ray.d.y * t;
+			if (u >= zmin && u <= zmax &&
+					v >= ymin && v <= ymax) {
+				hit = true;
+				ray.tNear = t;
+				ray.u = u;
+				ray.v = v;
+				ray.n.set(-1, 0, 0);
+			}
+		}
+		t = (xmax - ix) / ray.d.x;
+		if (t < ray.tNear && t > -Ray.EPSILON) {
+			u = iz + ray.d.z * t;
+			v = iy + ray.d.y * t;
+			if (u >= zmin && u <= zmax &&
+					v >= ymin && v <= ymax) {
+				hit = true;
+				ray.tNear = t;
+				ray.u = u;
+				ray.v = v;
+				ray.n.set(1, 0, 0);
+			}
+		}
+		t = (ymin - iy) / ray.d.y;
+		if (t < ray.tNear && t > -Ray.EPSILON) {
+			u = ix + ray.d.x * t;
+			v = iz + ray.d.z * t;
+			if (u >= xmin && u <= xmax &&
+					v >= zmin && v <= zmax) {
+				hit = true;
+				ray.tNear = t;
+				ray.u = u;
+				ray.v = v;
+				ray.n.set(0, -1, 0);
+			}
+		}
+		t = (ymax - iy) / ray.d.y;
+		if (t < ray.tNear && t > -Ray.EPSILON) {
+			u = ix + ray.d.x * t;
+			v = iz + ray.d.z * t;
+			if (u >= xmin && u <= xmax &&
+					v >= zmin && v <= zmax) {
+				hit = true;
+				ray.tNear = t;
+				ray.u = u;
+				ray.v = v;
+				ray.n.set(0, 1, 0);
+			}
+		}
+		t = (zmin - iz) / ray.d.z;
+		if (t < ray.tNear && t > -Ray.EPSILON) {
+			u = ix + ray.d.x * t;
+			v = iy + ray.d.y * t;
+			if (u >= xmin && u <= xmax &&
+					v >= ymin && v <= ymax) {
+				hit = true;
+				ray.tNear = t;
+				ray.u = u;
+				ray.v = v;
+				ray.n.set(0, 0, -1);
+			}
+		}
+		t = (zmax - iz) / ray.d.z;
+		if (t < ray.tNear && t > -Ray.EPSILON) {
+			u = ix + ray.d.x * t;
+			v = iy + ray.d.y * t;
+			if (u >= xmin && u <= xmax &&
+					v >= ymin && v <= ymax) {
+				hit = true;
+				ray.tNear = t;
+				ray.u = u;
+				ray.v = v;
+				ray.n.set(0, 0, 1);
+			}
+		}
+		return hit;
+	}
 	
 	public AABB getYRotated() {
 		return new AABB(

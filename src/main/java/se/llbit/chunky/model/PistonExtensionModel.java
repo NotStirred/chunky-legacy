@@ -147,24 +147,23 @@ public class PistonExtensionModel {
 	};
 	
 	public static boolean intersect(Ray ray) {
-		double tNear[] = new double[] { Double.POSITIVE_INFINITY, Double.POSITIVE_INFINITY };
-		double uv[] = new double[2];
 		boolean hit = false;
 		int isSticky = ray.getBlockMetadata() >> 3;
 		Quad[] rot = extension[(ray.getBlockMetadata() & 7) % 6];
+		ray.t = Double.POSITIVE_INFINITY;
 		for (int i = 0; i < rot.length; ++i) {
 			Quad side = rot[i];
-			if (side.intersect(ray, tNear, uv)) {
-				int rgb = texture[isSticky][i].getColor(uv[0], uv[1]);
+			if (side.intersect(ray)) {
+				int rgb = texture[isSticky][i].getColor(ray.u, ray.v);
 				ray.color.w = 1;
 				Color.getRGBComponents(rgb, ray.color);
 				ray.n.set(side.n);
-				tNear[1] = tNear[0];
+				ray.t = ray.tNear;
 				hit = true;
 			}
 		}
 		if (hit) {
-			ray.x.scaleAdd(tNear[1], ray.d, ray.x);
+			ray.x.scaleAdd(ray.t, ray.d, ray.x);
 		}
 		return hit;
 	}

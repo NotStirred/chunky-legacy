@@ -51,27 +51,26 @@ public class CakeModel {
 	};
 
 	public static boolean intersect(Ray ray) {
-		double tNear[] = new double[] { Double.POSITIVE_INFINITY, Double.POSITIVE_INFINITY };
-		double uv[] = new double[2];
 		boolean hit = false;
+		ray.t = Double.POSITIVE_INFINITY;
 		for (Quad quad : quads) {
-			if (quad.intersect(ray, tNear, uv)) {
+			if (quad.intersect(ray)) {
 				int rgb;
 				if (quad.n.y > 0)
-					rgb = Texture.cakeTop.getColor(uv[0], uv[1]);
+					rgb = Texture.cakeTop.getColor(ray.u, ray.v);
 				else if (quad.n.y < 0)
-					rgb = Texture.cakeBottom.getColor(uv[0], uv[1]);
+					rgb = Texture.cakeBottom.getColor(ray.u, ray.v);
 				else
-					rgb = Texture.cakeSide.getColor(uv[0], uv[1]);
+					rgb = Texture.cakeSide.getColor(ray.u, ray.v);
 				ray.color.w = 1;
 				Color.getRGBComponents(rgb, ray.color);
 				ray.n.set(quad.n);
-				tNear[1] = tNear[0];
+				ray.t = ray.tNear;
 				hit = true;
 			}
 		}
 		if (hit) {
-			ray.x.scaleAdd(tNear[1], ray.d, ray.x);
+			ray.x.scaleAdd(ray.t, ray.d, ray.x);
 		}
 		return hit;
 	}

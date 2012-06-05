@@ -35,14 +35,12 @@ public class WaterModel {
 	private static double opacity = .36;
 
 	public static boolean intersect(Ray ray) {
-		double tNear[] = new double[] { Double.POSITIVE_INFINITY, Double.POSITIVE_INFINITY };
-		double uv[] = new double[2];
-		if (block[(ray.currentMaterial >> 16) & 1].intersect(ray, tNear, uv)) {
+		ray.t = Double.POSITIVE_INFINITY;
+		if (block[(ray.currentMaterial >> 16) & 1].intersect(ray)) {
 			int rgb = Texture.water.getColor();
 			ray.color.w = opacity;
 			Color.getRGBComponents(rgb, ray.color);
-			tNear[1] = tNear[0];
-			ray.x.scaleAdd(tNear[1], ray.d, ray.x);
+			ray.x.scaleAdd(ray.tNear, ray.d, ray.x);
 			
 			// Water normal displacement
 			if (!RenderController.stillWater && ray.n.y > Ray.EPSILON) {

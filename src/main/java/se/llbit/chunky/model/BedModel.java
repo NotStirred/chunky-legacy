@@ -84,45 +84,46 @@ public class BedModel {
 	}
 
 	public static boolean intersect(Ray ray) {
-		double tNear[] = new double[] { Double.POSITIVE_INFINITY, Double.POSITIVE_INFINITY };
-		double uv[] = new double[2];
 		boolean hit = false;
 		int isHead = (ray.getBlockMetadata() & 8) != 0 ? 1 : 0;
 		int angle = ray.getBlockMetadata() & 3;
+
+		ray.t = Double.POSITIVE_INFINITY;
+
 		for (Quad quad : rot[isHead][angle]) {
-			if (quad.intersect(ray, tNear, uv)) {
+			if (quad.intersect(ray)) {
 				int rgb;
 				if (isHead == 1) {
 					if (quad == rot[isHead][angle][3])
-						rgb = Texture.bedHeadTop.getColor(uv[1], uv[0]);
+						rgb = Texture.bedHeadTop.getColor(ray.v, ray.u);
 					else if (quad == rot[isHead][angle][4])
-						rgb = Texture.oakPlanks.getColor(uv[0], uv[1]);
+						rgb = Texture.oakPlanks.getColor(ray.u, ray.v);
 					else if (quad == rot[isHead][angle][0])
-						rgb = Texture.bedHeadEnd.getColor(uv[0], uv[1]);
+						rgb = Texture.bedHeadEnd.getColor(ray.u, ray.v);
 					else
-						rgb = Texture.bedHeadSide.getColor(uv[0], uv[1]);
+						rgb = Texture.bedHeadSide.getColor(ray.u, ray.v);
 				} else {
 					if (quad == rot[isHead][angle][3])
-						rgb = Texture.bedFootTop.getColor(uv[1], uv[0]);
+						rgb = Texture.bedFootTop.getColor(ray.v, ray.u);
 					else if (quad == rot[isHead][angle][4])
-						rgb = Texture.oakPlanks.getColor(uv[0], uv[1]);
+						rgb = Texture.oakPlanks.getColor(ray.u, ray.v);
 					else if (quad == rot[isHead][angle][0])
-						rgb = Texture.bedFootEnd.getColor(uv[0], uv[1]);
+						rgb = Texture.bedFootEnd.getColor(ray.u, ray.v);
 					else
-						rgb = Texture.bedFootSide.getColor(uv[0], uv[1]);
+						rgb = Texture.bedFootSide.getColor(ray.u, ray.v);
 				}
 				int alpha = rgb >>> 24; 
 				if (alpha != 0) {
 					ray.color.w = alpha / 255.;
 					Color.getRGBComponents(rgb, ray.color);
 					ray.n.set(quad.n);
-					tNear[1] = tNear[0];
+					ray.t = ray.tNear;
 					hit = true;
 				}
 			}
 		}
 		if (hit) {
-			ray.x.scaleAdd(tNear[1], ray.d, ray.x);
+			ray.x.scaleAdd(ray.t, ray.d, ray.x);
 		}
 		return hit;
 	}

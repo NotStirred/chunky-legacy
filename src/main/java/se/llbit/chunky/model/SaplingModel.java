@@ -24,24 +24,23 @@ import se.llbit.math.Ray;
 public class SaplingModel extends SpriteModel {
 
 	public static boolean intersect(Ray ray) {
-		double tNear[] = new double[] { Double.POSITIVE_INFINITY, Double.POSITIVE_INFINITY };
-		double uv[] = new double[2];
 		boolean hit = false;
+		ray.t = Double.POSITIVE_INFINITY;
 		for (Quad quad : quads) {
-			if (quad.intersect(ray, tNear, uv)) {
-				int rgb = Texture.sapling[ray.getBlockMetadata() & 3].getColor(uv[0], uv[1]);
+			if (quad.intersect(ray)) {
+				int rgb = Texture.sapling[ray.getBlockMetadata() & 3].getColor(ray.u, ray.v);
 				int alpha = rgb >>> 24; 
 				if (alpha != 0) {
 					ray.color.w = alpha / 255.;
 					Color.getRGBComponents(rgb, ray.color);
 					ray.n.set(quad.n);
-					tNear[1] = tNear[0];
+					ray.t = ray.tNear;
 					hit = true;
 				}
 			}
 		}
 		if (hit) {
-			ray.x.scaleAdd(tNear[1], ray.d, ray.x);
+			ray.x.scaleAdd(ray.t, ray.d, ray.x);
 		}
 		return hit;
 	}

@@ -52,37 +52,36 @@ public class GrassModel {
 	};
 
 	public static boolean intersect(Ray ray) {
-		double tNear[] = new double[] { Double.POSITIVE_INFINITY, Double.POSITIVE_INFINITY };
-		double uv[] = new double[2];
 		boolean hit = false;
+		ray.t = Double.POSITIVE_INFINITY;
 		for (Quad quad : quads) {
-			if (quad.intersect(ray, tNear, uv)) {
+			if (quad.intersect(ray)) {
 				int rgb;
 				if (quad.n.y == -1) {
 					// bottom texture
-					rgb = Texture.dirt.getColor(uv[0], uv[1]);
+					rgb = Texture.dirt.getColor(ray.u, ray.v);
 					ray.color.w = 1;
 					Color.getRGBComponents(rgb, ray.color);
 					ray.n.set(quad.n);
-					tNear[1] = tNear[0];
+					ray.t = ray.tNear;
 					hit = true;
 					continue;
 				} else if (quad.n.y == 0 &&
 						(ray.currentMaterial & (1<<8)) != 0) {
 					
 					// snow side texture
-					rgb = Texture.snowSide.getColor(uv[0], uv[1]);
+					rgb = Texture.snowSide.getColor(ray.u, ray.v);
 					ray.color.w = 1;
 					Color.getRGBComponents(rgb, ray.color);
 					ray.n.set(quad.n);
-					tNear[1] = tNear[0];
+					ray.t = ray.tNear;
 					hit = true;
 					continue;
 				}
 				if (quad.n.y > 0)
-					rgb = Texture.grassTop.getColor(uv[0], uv[1]);
+					rgb = Texture.grassTop.getColor(ray.u, ray.v);
 				else
-					rgb = Texture.grassSide.getColor(uv[0], uv[1]);
+					rgb = Texture.grassSide.getColor(ray.u, ray.v);
 				int alpha = rgb >>> 24; 
 				if (alpha != 0) {
 					int biomeColor = ray.getBiomeColor();
@@ -92,20 +91,20 @@ public class GrassModel {
 					ray.color.y *= (0xFF & (biomeColor >>> 8)) / 255.;
 					ray.color.z *= (0xFF & biomeColor) / 255.;
 					ray.n.set(quad.n);
-					tNear[1] = tNear[0];
+					ray.t = ray.tNear;
 					hit = true;
 				} else {
-					rgb = Texture.grassSideSaturated.getColor(uv[0], uv[1]);
+					rgb = Texture.grassSideSaturated.getColor(ray.u, ray.v);
 					ray.color.w = 1;
 					Color.getRGBComponents(rgb, ray.color);
 					ray.n.set(quad.n);
-					tNear[1] = tNear[0];
+					ray.t = ray.tNear;
 					hit = true;
 				}
 			}
 		}
 		if (hit) {
-			ray.x.scaleAdd(tNear[1], ray.d, ray.x);
+			ray.x.scaleAdd(ray.t, ray.d, ray.x);
 		}
 		return hit;
 	}

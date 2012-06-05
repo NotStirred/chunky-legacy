@@ -27,14 +27,12 @@ public class TallGrassModel extends SpriteModel {
 		Texture.deadBush, Texture.tallGrass, Texture.fern };
 
 	public static boolean intersect(Ray ray) {
-		double tNear[] = new double[] { Double.POSITIVE_INFINITY,
-				Double.POSITIVE_INFINITY };
-		double uv[] = new double[2];
 		boolean hit = false;
+		ray.t = Double.POSITIVE_INFINITY;
 		for (Quad quad : quads) {
-			if (quad.intersect(ray, tNear, uv)) {
+			if (quad.intersect(ray)) {
 				int kind = ray.getBlockMetadata() % 3;
-				int rgb = tex[kind].getColor(uv[0], uv[1]);
+				int rgb = tex[kind].getColor(ray.u, ray.v);
 				int alpha = rgb >>> 24;
 				if (alpha != 0) {
 					ray.color.w = alpha / 255.;
@@ -47,13 +45,13 @@ public class TallGrassModel extends SpriteModel {
 					}
 					ray.n.set(quad.n);
 					ray.n.scale(-Math.signum(ray.d.dot(quad.n)));
-					tNear[1] = tNear[0];
+					ray.t = ray.tNear;
 					hit = true;
 				}
 			}
 		}
 		if (hit) {
-			ray.x.scaleAdd(tNear[1], ray.d, ray.x);
+			ray.x.scaleAdd(ray.t, ray.d, ray.x);
 		}
 		return hit;
 	}

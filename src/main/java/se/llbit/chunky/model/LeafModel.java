@@ -23,10 +23,9 @@ import se.llbit.math.Ray;
 public class LeafModel extends BlockModel {
 	
 	public static boolean intersect(Ray ray) {
-		double tNear[] = new double[] { Double.POSITIVE_INFINITY, Double.POSITIVE_INFINITY };
-		double uv[] = new double[2];
-		if (block.intersect(ray, tNear, uv)) {
-			int rgb = Texture.leaves[ray.getBlockMetadata() & 3].getColor(uv[0], uv[1]);
+		ray.t = Double.POSITIVE_INFINITY;
+		if (block.intersect(ray)) {
+			int rgb = Texture.leaves[ray.getBlockMetadata() & 3].getColor(ray.u, ray.v);
 			int alpha = rgb >>> 24; 
 			if (alpha != 0) {
 				int biomeColor = ray.getBiomeColor();
@@ -35,8 +34,7 @@ public class LeafModel extends BlockModel {
 				ray.color.x *= (0xFF & (biomeColor >>> 16)) / 255.;
 				ray.color.y *= (0xFF & (biomeColor >>> 8)) / 255.;
 				ray.color.z *= (0xFF & biomeColor) / 255.;
-				tNear[1] = tNear[0];
-				ray.x.scaleAdd(tNear[1], ray.d, ray.x);
+				ray.x.scaleAdd(ray.tNear, ray.d, ray.x);
 				return true;
 			}
 		}

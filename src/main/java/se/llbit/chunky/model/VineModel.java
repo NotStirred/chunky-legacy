@@ -50,14 +50,13 @@ public class VineModel {
 	};
 
 	public static boolean intersect(Ray ray) {
-		double tNear[] = new double[] { Double.POSITIVE_INFINITY, Double.POSITIVE_INFINITY };
-		double uv[] = new double[2];
 		boolean hit = false;
+		ray.t = Double.POSITIVE_INFINITY;
 		for (int i = 0; i < quads.length; ++i) {
 			if ((ray.getBlockMetadata() & (1<<i)) != 0) {
 				Quad quad = quads[i];
-				if (quad.intersect(ray, tNear, uv)) {
-					int rgb = Texture.vines.getColor(uv[0], uv[1]);
+				if (quad.intersect(ray)) {
+					int rgb = Texture.vines.getColor(ray.u, ray.v);
 					int alpha = rgb >>> 24;
 					if (alpha != 0) {
 						int biomeColor = ray.getBiomeColor();
@@ -66,7 +65,7 @@ public class VineModel {
 						ray.color.x *= (0xFF & (biomeColor >>> 16)) / 255.;
 						ray.color.y *= (0xFF & (biomeColor >>> 8)) / 255.;
 						ray.color.z *= (0xFF & biomeColor) / 255.;
-						tNear[1] = tNear[0];
+						ray.t = ray.tNear;
 						ray.n.set(quad.n);
 						ray.n.scale(Math.signum(-ray.d.dot(quad.n)));
 						hit = true;
@@ -75,7 +74,7 @@ public class VineModel {
 			}
 		}
 		if (hit) {
-			ray.x.scaleAdd(tNear[1], ray.d, ray.x);
+			ray.x.scaleAdd(ray.t, ray.d, ray.x);
 		}
 		return hit;
 	}

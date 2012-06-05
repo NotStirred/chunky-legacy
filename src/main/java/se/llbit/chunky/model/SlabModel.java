@@ -31,18 +31,17 @@ public class SlabModel {
 	};
 
 	public static boolean intersect(Ray ray, Texture sideTexture, Texture topTexture) {
-		double tNear[] = new double[] { Double.POSITIVE_INFINITY, Double.POSITIVE_INFINITY };
-		double uv[] = new double[2];
 		int which = (ray.getBlockMetadata() & 0x8) >> 3;
-		if (aabb[which].intersect(ray, tNear, uv)) {
+		ray.t = Double.POSITIVE_INFINITY;
+		if (aabb[which].intersect(ray)) {
 			int rgb;
 			if (ray.n.y != 0)
-				rgb = topTexture.getColor(uv[0], uv[1]);
+				rgb = topTexture.getColor(ray.u, ray.v);
 			else
-				rgb = sideTexture.getColor(uv[0], uv[1]);
+				rgb = sideTexture.getColor(ray.u, ray.v);
 			ray.color.w = 1;
 			Color.getRGBComponents(rgb, ray.color);
-			ray.x.scaleAdd(tNear[0], ray.d, ray.x);
+			ray.x.scaleAdd(ray.tNear, ray.d, ray.x);
 			return true;
 		}
 		return false;

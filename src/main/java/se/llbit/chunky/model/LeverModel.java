@@ -66,35 +66,30 @@ public class LeverModel {
 	}
 
 	public static boolean intersect(Ray ray) {
-		double tNear[] = new double[] { Double.POSITIVE_INFINITY, Double.POSITIVE_INFINITY };
-		double uv[] = new double[2];
 		boolean hit = false;
-		if (block.intersect(ray, tNear, uv)) {
-			if (tNear[0] < tNear[1]) {
-				int rgb = Texture.cobblestone.getColor(uv[0], uv[1]);
-				ray.color.w = 1;
-				Color.getRGBComponents(rgb, ray.color);
-				tNear[1] = tNear[0];
-				hit = true;
-			}
+		ray.t = Double.POSITIVE_INFINITY;
+		if (block.intersect(ray)) {
+			int rgb = Texture.cobblestone.getColor(ray.u, ray.v);
+			ray.color.w = 1;
+			Color.getRGBComponents(rgb, ray.color);
+			ray.t = ray.tNear;
+			hit = true;
 		}
 		for (Quad quad : rot[0]) {
-			if (quad.intersect(ray, tNear, uv)) {
-				if (tNear[0] < tNear[1]) {
-					int rgb = Texture.lever.getColor(uv[0], uv[1]);
-					int alpha = rgb >>> 24;
-					if (alpha != 0) {
-						ray.color.w = alpha / 255.;
-						Color.getRGBComponents(rgb, ray.color);
-						ray.n.set(quad.n);
-						tNear[1] = tNear[0];
-						hit = true;
-					}
+			if (quad.intersect(ray)) {
+				int rgb = Texture.lever.getColor(ray.u, ray.v);
+				int alpha = rgb >>> 24;
+				if (alpha != 0) {
+					ray.color.w = alpha / 255.;
+					Color.getRGBComponents(rgb, ray.color);
+					ray.n.set(quad.n);
+					ray.t = ray.tNear;
+					hit = true;
 				}
 			}
 		}
 		if (hit) {
-			ray.x.scaleAdd(tNear[1], ray.d, ray.x);
+			ray.x.scaleAdd(ray.t, ray.d, ray.x);
 		}
 		return hit;
 	}

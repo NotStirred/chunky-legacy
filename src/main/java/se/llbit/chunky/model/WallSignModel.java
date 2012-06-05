@@ -82,21 +82,20 @@ public class WallSignModel {
 	}
 
 	public static boolean intersect(Ray ray) {
-		double tNear[] = new double[] { Double.POSITIVE_INFINITY, Double.POSITIVE_INFINITY };
-		double uv[] = new double[2];
 		boolean hit = false;
+		ray.t = Double.POSITIVE_INFINITY;
 		for (Quad face : faces[ray.getBlockMetadata() % 6]) {
-			if (face.intersect(ray, tNear, uv)) {
-				int rgb = Texture.oakPlanks.getColor(uv[0], uv[1]);
+			if (face.intersect(ray)) {
+				int rgb = Texture.oakPlanks.getColor(ray.u, ray.v);
 				ray.color.w = 1;
 				Color.getRGBComponents(rgb, ray.color);
 				ray.n.set(face.n);
-				tNear[1] = tNear[0];
+				ray.t = ray.tNear;
 				hit = true;
 			}
 		}
 		if (hit) {
-			ray.x.scaleAdd(tNear[1], ray.d, ray.x);
+			ray.x.scaleAdd(ray.t, ray.d, ray.x);
 		}
 		return hit;
 	}

@@ -52,21 +52,20 @@ public class PressurePlateModel {
 		};
 
 	public static boolean intersect(Ray ray, Texture texture) {
-		double tNear[] = new double[] { Double.POSITIVE_INFINITY, Double.POSITIVE_INFINITY };
-		double uv[] = new double[2];
 		boolean hit = false;
+		ray.t = Double.POSITIVE_INFINITY;
 		for (Quad quad : quads) {
-			if (quad.intersect(ray, tNear, uv)) {
-				int rgb = texture.getColor(uv[0], uv[1]);
+			if (quad.intersect(ray)) {
+				int rgb = texture.getColor(ray.u, ray.v);
 				ray.color.w = 1;
 				Color.getRGBComponents(rgb, ray.color);
 				ray.n.set(quad.n);
-				tNear[1] = tNear[0];
+				ray.t = ray.tNear;
 				hit = true;
 			}
 		}
 		if (hit) {
-			ray.x.scaleAdd(tNear[1], ray.d, ray.x);
+			ray.x.scaleAdd(ray.t, ray.d, ray.x);
 		}
 		return hit;
 	}

@@ -17,11 +17,11 @@
 package se.llbit.math;
 
 public class QuickMath {
-	public static final double floor(double d) {
+	public static final int floor(double d) {
 		int i = (int) d;
 		return d < i ? i-1 : i;
 	}
-	public static final double ceil(double d) {
+	public static final int ceil(double d) {
 		int i = (int) d;
 		return d > i ? i+1 : i;
 	}

@@ -29,15 +29,14 @@ public class BlockModel {
 	protected static AABB block = new AABB(0, 1, 0, 1, 0, 1);
 
 	public static boolean intersect(Ray ray, Texture texture) {
-		double tNear[] = new double[] { Double.POSITIVE_INFINITY, Double.POSITIVE_INFINITY };
-		double uv[] = new double[2];
-		if (block.intersect(ray, tNear, uv)) {
-			int rgb = texture.getColor(uv[0], uv[1]);
+		ray.t = Double.POSITIVE_INFINITY;
+		if (block.intersect(ray)) {
+			int rgb = texture.getColor(ray.u, ray.v);
 			int alpha = rgb >>> 24;
 			if (alpha != 0) {
 				ray.color.w = alpha / 255.;
 				Color.getRGBComponents(rgb, ray.color);
-				ray.x.scaleAdd(tNear[0], ray.d, ray.x);
+				ray.x.scaleAdd(ray.tNear, ray.d, ray.x);
 				return true;
 			}
 		}

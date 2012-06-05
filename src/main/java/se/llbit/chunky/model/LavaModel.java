@@ -33,14 +33,12 @@ public class LavaModel {
 	};
 
 	public static boolean intersect(Ray ray) {
-		double tNear[] = new double[] { Double.POSITIVE_INFINITY, Double.POSITIVE_INFINITY };
-		double uv[] = new double[2];
-		if (block[(ray.currentMaterial >> 16) & 1].intersect(ray, tNear, uv)) {
-			int rgb = Texture.lava.getColor(uv[0], uv[1]);
+		ray.t = Double.POSITIVE_INFINITY;
+		if (block[(ray.currentMaterial >> 16) & 1].intersect(ray)) {
+			int rgb = Texture.lava.getColor(ray.u, ray.v);
 			ray.color.w = 1;
 			Color.getRGBComponents(rgb, ray.color);
-			tNear[1] = tNear[0];
-			ray.x.scaleAdd(tNear[1], ray.d, ray.x);
+			ray.x.scaleAdd(ray.tNear, ray.d, ray.x);
 			return true;
 		}
 		return false;

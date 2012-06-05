@@ -34,17 +34,16 @@ public class SpriteModel {
 	};
 		
 	public static boolean intersect(Ray ray, Texture material) {
-		double tNear[] = new double[] { Double.POSITIVE_INFINITY, Double.POSITIVE_INFINITY };
-		double uv[] = new double[2];
 		boolean hit = false;
+		ray.t = Double.POSITIVE_INFINITY;
 		for (Quad quad : quads) {
-			if (quad.intersect(ray, tNear, uv)) {
-				int rgb = material.getColor(uv[0], uv[1]);
+			if (quad.intersect(ray)) {
+				int rgb = material.getColor(ray.u, ray.v);
 				int alpha = rgb >>> 24; 
 				if (alpha != 0) {
 					ray.color.w = alpha / 255.0;
 					Color.getRGBComponents(rgb, ray.color);
-					tNear[1] = tNear[0];
+					ray.t = ray.tNear;
 					ray.n.set(quad.n);
 					ray.n.scale(-Math.signum(ray.d.dot(quad.n)));
 					hit = true;
@@ -52,7 +51,7 @@ public class SpriteModel {
 			}
 		}
 		if (hit) {
-			ray.x.scaleAdd(tNear[1], ray.d, ray.x);
+			ray.x.scaleAdd(ray.t, ray.d, ray.x);
 		}
 		return hit;
 	}

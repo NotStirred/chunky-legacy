@@ -59,6 +59,11 @@ public class Ray {
 	
 	public int depth;
 
+	public double t;
+	public double tNear;
+
+	public double u, v;
+
 	/**
  	 * <code>true</code> if the ray has intersected any surface.
  	 */

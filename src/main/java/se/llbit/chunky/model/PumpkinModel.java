@@ -81,23 +81,22 @@ public class PumpkinModel {
 	}
 
 	public static boolean intersect(Ray ray, Texture[] texture) {
-		double tNear[] = new double[] { Double.POSITIVE_INFINITY, Double.POSITIVE_INFINITY };
-		double uv[] = new double[2];
 		boolean hit = false;
 		Quad[] rot = sides[ray.getBlockMetadata() % 6];
+		ray.t = Double.POSITIVE_INFINITY;
 		for (int i = 0; i < rot.length; ++i) {
 			Quad side = rot[i];
-			if (side.intersect(ray, tNear, uv)) {
-				int rgb = texture[i].getColor(uv[0], uv[1]);
+			if (side.intersect(ray)) {
+				int rgb = texture[i].getColor(ray.u, ray.v);
 				ray.color.w = 1;
 				Color.getRGBComponents(rgb, ray.color);
 				ray.n.set(side.n);
-				tNear[1] = tNear[0];
+				ray.t = ray.tNear;
 				hit = true;
 			}
 		}
 		if (hit) {
-			ray.x.scaleAdd(tNear[1], ray.d, ray.x);
+			ray.x.scaleAdd(ray.t, ray.d, ray.x);
 		}
 		return hit;
 	}

@@ -56,25 +56,24 @@ public class WoodModel {
 	};
 
 	public static boolean intersect(Ray ray) {
-		double tNear[] = new double[] { Double.POSITIVE_INFINITY, Double.POSITIVE_INFINITY };
-		double uv[] = new double[2];
 		boolean hit = false;
+		ray.t = Double.POSITIVE_INFINITY;
 		for (Quad side : sides) {
-			if (side.intersect(ray, tNear, uv)) {
+			if (side.intersect(ray)) {
 				int rgb;
 				if (side.n.y != 0)
-					rgb = Texture.woodTop.getColor(uv[0], uv[1]);
+					rgb = Texture.woodTop.getColor(ray.u, ray.v);
 				else
-					rgb = Texture.wood[ray.getBlockMetadata() & 3].getColor(uv[0], uv[1]);
+					rgb = Texture.wood[ray.getBlockMetadata() & 3].getColor(ray.u, ray.v);
 				ray.color.w = 1;
 				Color.getRGBComponents(rgb, ray.color);
 				ray.n.set(side.n);
-				tNear[1] = tNear[0];
+				ray.t = ray.tNear;
 				hit = true;
 			}
 		}
 		if (hit) {
-			ray.x.scaleAdd(tNear[1], ray.d, ray.x);
+			ray.x.scaleAdd(ray.t, ray.d, ray.x);
 		}
 		return hit;
 	}

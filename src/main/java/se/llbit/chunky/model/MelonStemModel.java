@@ -66,15 +66,14 @@ public class MelonStemModel {
 	}
 		
 	public static boolean intersect(Ray ray) {
-		double tNear[] = new double[] { Double.POSITIVE_INFINITY, Double.POSITIVE_INFINITY };
-		double uv[] = new double[2];
 		boolean hit = false;
 		int connected = (ray.currentMaterial >> 16) % 5;
+		ray.t = Double.POSITIVE_INFINITY;
 		if (connected == 0) {
 			int height = ray.getBlockMetadata() & 7;
 			for (Quad quad : growth[height]) {
-				if (quad.intersect(ray, tNear, uv)) {
-					int rgb = Texture.melonStem.getColor(uv[0], uv[1]);
+				if (quad.intersect(ray)) {
+					int rgb = Texture.melonStem.getColor(ray.u, ray.v);
 					int alpha = rgb >>> 24; 
 					if (alpha != 0) {
 						ray.color.w = alpha / 255.;
@@ -82,7 +81,7 @@ public class MelonStemModel {
 						ray.color.x *= color[height][0];
 						ray.color.y *= color[height][1];
 						ray.color.z *= color[height][2];
-						tNear[1] = tNear[0];
+						ray.t = ray.tNear;
 						ray.n.set(quad.n);
 						ray.n.scale(-Math.signum(ray.d.dot(quad.n)));
 						hit = true;
@@ -91,8 +90,8 @@ public class MelonStemModel {
 			}
 		} else {
 			for (Quad quad : growth[3]) {
-				if (quad.intersect(ray, tNear, uv)) {
-					int rgb = Texture.melonStem.getColor(uv[0], uv[1]);
+				if (quad.intersect(ray)) {
+					int rgb = Texture.melonStem.getColor(ray.u, ray.v);
 					int alpha = rgb >>> 24; 
 					if (alpha != 0) {
 						ray.color.w = alpha / 255.;
@@ -100,7 +99,7 @@ public class MelonStemModel {
 						ray.color.x *= color[7][0];
 						ray.color.y *= color[7][1];
 						ray.color.z *= color[7][2];
-						tNear[1] = tNear[0];
+						ray.t = ray.tNear;
 						ray.n.set(quad.n);
 						ray.n.scale(-Math.signum(ray.d.dot(quad.n)));
 						hit = true;
@@ -108,8 +107,8 @@ public class MelonStemModel {
 				}
 			}
 			Quad quad = ripe[connected-1];
-			if (quad.intersect(ray, tNear, uv)) {
-				int rgb = Texture.stemWithMelon.getColor(uv[0], uv[1]);
+			if (quad.intersect(ray)) {
+				int rgb = Texture.stemWithMelon.getColor(ray.u, ray.v);
 				int alpha = rgb >>> 24; 
 				if (alpha != 0) {
 					ray.color.w = alpha / 255.;
@@ -117,7 +116,7 @@ public class MelonStemModel {
 					ray.color.x *= color[7][0];
 					ray.color.y *= color[7][1];
 					ray.color.z *= color[7][2];
-					tNear[1] = tNear[0];
+					ray.t = ray.tNear;
 					ray.n.set(quad.n);
 					ray.n.scale(-Math.signum(ray.d.dot(quad.n)));
 					hit = true;
@@ -125,7 +124,7 @@ public class MelonStemModel {
 			}
 		}
 		if (hit) {
-			ray.x.scaleAdd(tNear[1], ray.d, ray.x);
+			ray.x.scaleAdd(ray.t, ray.d, ray.x);
 		}
 		return hit;
 	}
