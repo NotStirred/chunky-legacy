@@ -17,6 +17,7 @@
 package se.llbit.chunky.model;
 
 import se.llbit.chunky.world.Texture;
+import se.llbit.math.Color;
 import se.llbit.math.Quad;
 import se.llbit.math.Ray;
 import se.llbit.math.Vector3d;
@@ -60,55 +61,47 @@ public class GrassModel {
 				if (quad.n.y == -1) {
 					// bottom texture
 					rgb = Texture.dirt.getColor(uv[0], uv[1]);
-                    ray.color[3] = 1;
-                    ray.color[0] = (0xFF & (rgb >>> 16)) / 255.0;
-                    ray.color[1] = (0xFF & (rgb >>> 8)) / 255.0;
-                    ray.color[2] = (0xFF & rgb) / 255.0;
-                    ray.n.set(quad.n);
-                    tNear[1] = tNear[0];
-                    hit = true;
-                    continue;
+					ray.color.w = 1;
+					Color.getRGBComponents(rgb, ray.color);
+					ray.n.set(quad.n);
+					tNear[1] = tNear[0];
+					hit = true;
+					continue;
 				} else if (quad.n.y == 0 &&
 						(ray.currentMaterial & (1<<8)) != 0) {
 					
 					// snow side texture
 					rgb = Texture.snowSide.getColor(uv[0], uv[1]);
-                    ray.color[3] = 1;
-                    ray.color[0] = (0xFF & (rgb >>> 16)) / 255.0;
-                    ray.color[1] = (0xFF & (rgb >>> 8)) / 255.0;
-                    ray.color[2] = (0xFF & rgb) / 255.0;
-                    ray.n.set(quad.n);
-                    tNear[1] = tNear[0];
-                    hit = true;
-                    continue;
+					ray.color.w = 1;
+					Color.getRGBComponents(rgb, ray.color);
+					ray.n.set(quad.n);
+					tNear[1] = tNear[0];
+					hit = true;
+					continue;
 				}
 				if (quad.n.y > 0)
 					rgb = Texture.grassTop.getColor(uv[0], uv[1]);
 				else
 					rgb = Texture.grassSide.getColor(uv[0], uv[1]);
 				int alpha = rgb >>> 24; 
-                if (alpha != 0) {
-                	int biomeColor = ray.getBiomeColor();
-                    ray.color[3] = alpha / 255.0;
-                    ray.color[0] = ((0xFF & (rgb >>> 16)) / 255.0)
-                    		* ((0xFF & (biomeColor >>> 16)) / 255.0);
-                    ray.color[1] = ((0xFF & (rgb >>> 8)) / 255.0)
-                    		* ((0xFF & (biomeColor >>> 8)) / 255.0);
-                    ray.color[2] = ((0xFF & rgb) / 255.0)
-                    		* ((0xFF & biomeColor) / 255.0);
-                    ray.n.set(quad.n);
-                    tNear[1] = tNear[0];
-                    hit = true;
-                } else {
-	                rgb = Texture.grassSideSaturated.getColor(uv[0], uv[1]);
-                    ray.color[3] = 1;
-                    ray.color[0] = (0xFF & (rgb >>> 16)) / 255.0;
-                    ray.color[1] = (0xFF & (rgb >>> 8)) / 255.0;
-                    ray.color[2] = (0xFF & rgb) / 255.0;
-                    ray.n.set(quad.n);
-                    tNear[1] = tNear[0];
-                    hit = true;
-                }
+				if (alpha != 0) {
+					int biomeColor = ray.getBiomeColor();
+					ray.color.w = alpha / 255.;
+					Color.getRGBComponents(rgb, ray.color);
+					ray.color.x *= (0xFF & (biomeColor >>> 16)) / 255.;
+					ray.color.y *= (0xFF & (biomeColor >>> 8)) / 255.;
+					ray.color.z *= (0xFF & biomeColor) / 255.;
+					ray.n.set(quad.n);
+					tNear[1] = tNear[0];
+					hit = true;
+				} else {
+					rgb = Texture.grassSideSaturated.getColor(uv[0], uv[1]);
+					ray.color.w = 1;
+					Color.getRGBComponents(rgb, ray.color);
+					ray.n.set(quad.n);
+					tNear[1] = tNear[0];
+					hit = true;
+				}
 			}
 		}
 		if (hit) {

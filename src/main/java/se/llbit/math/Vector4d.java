@@ -36,4 +36,11 @@ public class Vector4d {
 		z = other.z;
 		w = other.w;
 	}
+
+	public final void set(double i, double j, double k, double l) {
+		x = i;
+		y = j;
+		z = k;
+		w = l;
+	}
 }

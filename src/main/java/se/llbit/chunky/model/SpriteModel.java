@@ -17,6 +17,7 @@
 package se.llbit.chunky.model;
 
 import se.llbit.chunky.world.Texture;
+import se.llbit.math.Color;
 import se.llbit.math.DoubleSidedQuad;
 import se.llbit.math.Quad;
 import se.llbit.math.Ray;
@@ -24,37 +25,35 @@ import se.llbit.math.Vector3d;
 import se.llbit.math.Vector4d;
 
 public class SpriteModel {
-    protected static Quad[] quads = {
-        new DoubleSidedQuad(new Vector3d(0, 0, 0), new Vector3d(1, 0, 1),
-                    new Vector3d(0, 1, 0), new Vector4d(0, 1, 0, 1)),
-                    
-        new DoubleSidedQuad(new Vector3d(1, 0, 0), new Vector3d(0, 0, 1),
-                new Vector3d(1, 1, 0), new Vector4d(0, 1, 0, 1)),
-    };
-        
-    public static boolean intersect(Ray ray, Texture material) {
-    	double tNear[] = new double[] { Double.POSITIVE_INFINITY, Double.POSITIVE_INFINITY };
+	protected static Quad[] quads = {
+		new DoubleSidedQuad(new Vector3d(0, 0, 0), new Vector3d(1, 0, 1),
+					new Vector3d(0, 1, 0), new Vector4d(0, 1, 0, 1)),
+					
+		new DoubleSidedQuad(new Vector3d(1, 0, 0), new Vector3d(0, 0, 1),
+				new Vector3d(1, 1, 0), new Vector4d(0, 1, 0, 1)),
+	};
+		
+	public static boolean intersect(Ray ray, Texture material) {
+		double tNear[] = new double[] { Double.POSITIVE_INFINITY, Double.POSITIVE_INFINITY };
 		double uv[] = new double[2];
 		boolean hit = false;
 		for (Quad quad : quads) {
 			if (quad.intersect(ray, tNear, uv)) {
 				int rgb = material.getColor(uv[0], uv[1]);
 				int alpha = rgb >>> 24; 
-                if (alpha != 0) {
-                    ray.color[3] = alpha / 255.0;
-                    ray.color[0] = (0xFF & (rgb >>> 16)) / 255.0;
-                    ray.color[1] = (0xFF & (rgb >>> 8)) / 255.0;
-                    ray.color[2] = (0xFF & rgb) / 255.0;
-                    tNear[1] = tNear[0];
-                    ray.n.set(quad.n);
-                    ray.n.scale(-Math.signum(ray.d.dot(quad.n)));
-                    hit = true;
-                }
+				if (alpha != 0) {
+					ray.color.w = alpha / 255.0;
+					Color.getRGBComponents(rgb, ray.color);
+					tNear[1] = tNear[0];
+					ray.n.set(quad.n);
+					ray.n.scale(-Math.signum(ray.d.dot(quad.n)));
+					hit = true;
+				}
 			}
 		}
 		if (hit) {
 			ray.x.scaleAdd(tNear[1], ray.d, ray.x);
 		}
 		return hit;
-    }
+	}
 }

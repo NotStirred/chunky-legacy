@@ -18,6 +18,7 @@ package se.llbit.chunky.model;
 
 import se.llbit.chunky.world.Texture;
 import se.llbit.math.AABB;
+import se.llbit.math.Color;
 import se.llbit.math.Ray;
 
 /**
@@ -30,17 +31,14 @@ public class LavaModel {
 		new AABB(0, 1, 0, .875, 0, 1),
 		new AABB(0, 1, 0, 1, 0, 1)
 	};
-	private static double opacity = .36;
 
 	public static boolean intersect(Ray ray) {
 		double tNear[] = new double[] { Double.POSITIVE_INFINITY, Double.POSITIVE_INFINITY };
 		double uv[] = new double[2];
 		if (block[(ray.currentMaterial >> 16) & 1].intersect(ray, tNear, uv)) {
 			int rgb = Texture.lava.getColor(uv[0], uv[1]);
-			ray.color[3] = opacity;
-			ray.color[0] = (0xFF & (rgb >>> 16)) / 255.0;
-			ray.color[1] = (0xFF & (rgb >>> 8)) / 255.0;
-			ray.color[2] = (0xFF & rgb) / 255.0;
+			ray.color.w = 1;
+			Color.getRGBComponents(rgb, ray.color);
 			tNear[1] = tNear[0];
 			ray.x.scaleAdd(tNear[1], ray.d, ray.x);
 			return true;

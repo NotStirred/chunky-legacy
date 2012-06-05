@@ -1,4 +1,4 @@
-<project name="se.llbit.chunky.nbt" default="gen">
+<project name="se.llbit.chunky.nbt" default="build">
 
 	<property name="src.dir"		value="src"/>
 	<property name="bin.dir"		value="bin"/>

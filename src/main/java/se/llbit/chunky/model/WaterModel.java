@@ -19,6 +19,7 @@ package se.llbit.chunky.model;
 import se.llbit.chunky.main.RenderController;
 import se.llbit.chunky.world.Texture;
 import se.llbit.math.AABB;
+import se.llbit.math.Color;
 import se.llbit.math.Ray;
 
 /**
@@ -38,10 +39,8 @@ public class WaterModel {
 		double uv[] = new double[2];
 		if (block[(ray.currentMaterial >> 16) & 1].intersect(ray, tNear, uv)) {
 			int rgb = Texture.water.getColor();
-			ray.color[3] = opacity;
-			ray.color[0] = (0xFF & (rgb >>> 16)) / 255.0;
-			ray.color[1] = (0xFF & (rgb >>> 8)) / 255.0;
-			ray.color[2] = (0xFF & rgb) / 255.0;
+			ray.color.w = opacity;
+			Color.getRGBComponents(rgb, ray.color);
 			tNear[1] = tNear[0];
 			ray.x.scaleAdd(tNear[1], ray.d, ray.x);
 			

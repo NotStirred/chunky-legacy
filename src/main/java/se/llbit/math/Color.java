@@ -54,6 +54,12 @@ public final class Color {
         frgb[2] = (0xFF & irgb) / 255.f;
     }
     
+    public static final void getRGBComponents(int irgb, Vector4d v) {
+        v.x = (0xFF & (irgb >> 16)) / 255.f;
+        v.y = (0xFF & (irgb >> 8)) / 255.f;
+        v.z = (0xFF & irgb) / 255.f;
+    }
+    
     public static final void getRGBComponents(int irgb, double[] frgb) {
         frgb[0] = (0xFF & (irgb >> 16)) / 255.0;
         frgb[1] = (0xFF & (irgb >> 8)) / 255.0;
@@ -65,6 +71,13 @@ public final class Color {
         frgb[0] = (0xFF & (irgb >> 16)) / 255.f;
         frgb[1] = (0xFF & (irgb >> 8)) / 255.f;
         frgb[2] = (0xFF & irgb) / 255.f;
+    }
+
+    public static final void getRGBAComponents(int irgb, Vector4d v) {
+        v.w = (irgb >>> 24) / 255.f;
+        v.x = (0xFF & (irgb >> 16)) / 255.f;
+        v.y = (0xFF & (irgb >> 8)) / 255.f;
+        v.z = (0xFF & irgb) / 255.f;
     }
 
     public static final void getRGBAComponents(int irgb, double[] frgb) {

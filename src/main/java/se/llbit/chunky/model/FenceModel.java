@@ -18,6 +18,7 @@ package se.llbit.chunky.model;
 
 import se.llbit.chunky.world.Texture;
 import se.llbit.math.AABB;
+import se.llbit.math.Color;
 import se.llbit.math.Quad;
 import se.llbit.math.Ray;
 import se.llbit.math.Vector3d;
@@ -111,10 +112,10 @@ public class FenceModel {
 		rotPlank[0] = plank[0];
 		rotPlank[1] = plank[1];
 		for (int j = 2; j < 4; ++j) {
-	        rotPlank[j] = new Quad[plank[j-2].length];
-	        for (int i = 0; i < plank[j-2].length; ++i) {
-	            rotPlank[j][i] = plank[j-2][i].getYRotated();
-	        }
+			rotPlank[j] = new Quad[plank[j-2].length];
+			for (int i = 0; i < plank[j-2].length; ++i) {
+				rotPlank[j][i] = plank[j-2][i].getYRotated();
+			}
 		}
 	}
 
@@ -124,25 +125,21 @@ public class FenceModel {
 		boolean hit = false;
 		if (post.intersect(ray, tNear, uv)) {
 			int rgb = texture.getColor(uv[0], uv[1]);
-            ray.color[3] = 1;
-            ray.color[0] = (0xFF & (rgb >>> 16)) / 255.0;
-            ray.color[1] = (0xFF & (rgb >>> 8)) / 255.0;
-            ray.color[2] = (0xFF & rgb) / 255.0;
-            tNear[1] = tNear[0];
-            hit = true;
+			ray.color.w = 1;
+			Color.getRGBComponents(rgb, ray.color);
+			tNear[1] = tNear[0];
+			hit = true;
 		}
 		for (int i = 0; i < 4; ++i) {
 			if ((ray.getBlockMetadata() & (1 << i)) != 0) {
 				for (Quad quad : rotPlank[i]) {
 					if (quad.intersect(ray, tNear, uv)) {
 						int rgb = texture.getColor(uv[0], uv[1]);
-	                    ray.color[3] = 1;
-	                    ray.color[0] = (0xFF & (rgb >>> 16)) / 255.0;
-	                    ray.color[1] = (0xFF & (rgb >>> 8)) / 255.0;
-	                    ray.color[2] = (0xFF & rgb) / 255.0;
-	                    ray.n.set(quad.n);
-	                    tNear[1] = tNear[0];
-	                    hit = true;
+						ray.color.w = 1;
+						Color.getRGBComponents(rgb, ray.color);
+						ray.n.set(quad.n);
+						tNear[1] = tNear[0];
+						hit = true;
 					}
 				}
 			}

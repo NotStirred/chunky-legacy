@@ -17,11 +17,12 @@
 package se.llbit.chunky.model;
 
 import se.llbit.chunky.world.Texture;
+import se.llbit.math.AABB;
+import se.llbit.math.Color;
 import se.llbit.math.Quad;
 import se.llbit.math.Ray;
 import se.llbit.math.Vector3d;
 import se.llbit.math.Vector4d;
-import se.llbit.math.AABB;
 
 /**
  * A lever switch.
@@ -71,28 +72,24 @@ public class LeverModel {
 		if (block.intersect(ray, tNear, uv)) {
 			if (tNear[0] < tNear[1]) {
 				int rgb = Texture.cobblestone.getColor(uv[0], uv[1]);
-				int alpha = rgb >>> 24;
-				if (alpha != 0) {
-					ray.color[3] = alpha / 255.0;
-					ray.color[0] = (0xFF & (rgb >>> 16)) / 255.0;
-					ray.color[1] = (0xFF & (rgb >>> 8)) / 255.0;
-					ray.color[2] = (0xFF & rgb) / 255.0;
-					tNear[1] = tNear[0];
-					hit = true;
-				}
+				ray.color.w = 1;
+				Color.getRGBComponents(rgb, ray.color);
+				tNear[1] = tNear[0];
+				hit = true;
 			}
 		}
 		for (Quad quad : rot[0]) {
 			if (quad.intersect(ray, tNear, uv)) {
 				if (tNear[0] < tNear[1]) {
 					int rgb = Texture.lever.getColor(uv[0], uv[1]);
-					ray.color[3] = 1;
-					ray.color[0] = (0xFF & (rgb >>> 16)) / 255.0;
-					ray.color[1] = (0xFF & (rgb >>> 8)) / 255.0;
-					ray.color[2] = (0xFF & rgb) / 255.0;
-					ray.n.set(quad.n);
-					tNear[1] = tNear[0];
-					hit = true;
+					int alpha = rgb >>> 24;
+					if (alpha != 0) {
+						ray.color.w = alpha / 255.;
+						Color.getRGBComponents(rgb, ray.color);
+						ray.n.set(quad.n);
+						tNear[1] = tNear[0];
+						hit = true;
+					}
 				}
 			}
 		}

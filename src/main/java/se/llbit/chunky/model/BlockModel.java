@@ -18,6 +18,7 @@ package se.llbit.chunky.model;
 
 import se.llbit.chunky.world.Texture;
 import se.llbit.math.AABB;
+import se.llbit.math.Color;
 import se.llbit.math.Ray;
 
 /**
@@ -34,10 +35,8 @@ public class BlockModel {
 			int rgb = texture.getColor(uv[0], uv[1]);
 			int alpha = rgb >>> 24;
 			if (alpha != 0) {
-				ray.color[3] = alpha / 255.0;
-				ray.color[0] = (0xFF & (rgb >>> 16)) / 255.0;
-				ray.color[1] = (0xFF & (rgb >>> 8)) / 255.0;
-				ray.color[2] = (0xFF & rgb) / 255.0;
+				ray.color.w = alpha / 255.;
+				Color.getRGBComponents(rgb, ray.color);
 				ray.x.scaleAdd(tNear[0], ray.d, ray.x);
 				return true;
 			}

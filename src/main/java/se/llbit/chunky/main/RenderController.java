@@ -715,9 +715,9 @@ public class RenderController extends Thread {
 								rayPool[workerId], vectorPool[workerId],
 								random[workerId]);
 
-						sample[0] += ray.color[0];
-						sample[1] += ray.color[1];
-						sample[2] += ray.color[2];
+						sample[0] += ray.color.x;
+						sample[1] += ray.color.y;
+						sample[2] += ray.color.z;
 					}
 					double sinv = 1.0 / (numSamples + SPP);
 					samples[jobId][x][y][0] = (samples[jobId][x][y][0] * numSamples + sample[0]) * sinv;
@@ -753,19 +753,19 @@ public class RenderController extends Thread {
 					ray.set(bufferedCameraPos, d);
 					octree.quickTrace(ray);
 						
-					samples[jobId][x][y][0] = ray.color[0];
-					samples[jobId][x][y][1] = ray.color[1];
-					samples[jobId][x][y][2] = ray.color[2];
+					samples[jobId][x][y][0] = ray.color.x;
+					samples[jobId][x][y][1] = ray.color.y;
+					samples[jobId][x][y][2] = ray.color.z;
 					if (needSecond && y%2 == 1) {
 						if (x > 0) {
-							samples[jobId][x-1][y][0] = ray.color[0];
-							samples[jobId][x-1][y][1] = ray.color[1];
-							samples[jobId][x-1][y][2] = ray.color[2];
+							samples[jobId][x-1][y][0] = ray.color.x;
+							samples[jobId][x-1][y][1] = ray.color.y;
+							samples[jobId][x-1][y][2] = ray.color.z;
 						}
 						if (x+2 == width[jobId]) {
-							samples[jobId][x+1][y][0] = ray.color[0];
-							samples[jobId][x+1][y][1] = ray.color[1];
-							samples[jobId][x+1][y][2] = ray.color[2];
+							samples[jobId][x+1][y][0] = ray.color.x;
+							samples[jobId][x+1][y][1] = ray.color.y;
+							samples[jobId][x+1][y][2] = ray.color.z;
 						}
 					}
 				}

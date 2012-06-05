@@ -17,6 +17,7 @@
 package se.llbit.chunky.model;
 
 import se.llbit.chunky.world.Texture;
+import se.llbit.math.Color;
 import se.llbit.math.DoubleSidedQuad;
 import se.llbit.math.Quad;
 import se.llbit.math.Ray;
@@ -58,20 +59,18 @@ public class VineModel {
 				if (quad.intersect(ray, tNear, uv)) {
 					int rgb = Texture.vines.getColor(uv[0], uv[1]);
 					int alpha = rgb >>> 24;
-	                if (alpha != 0) {
-	                	int biomeColor = ray.getBiomeColor();
-	                    ray.color[3] = alpha / 255.0;
-	                    ray.color[0] = ((0xFF & (rgb >>> 16)) / 255.0)
-	                    		* ((0xFF & (biomeColor >>> 16)) / 255.0);
-	                    ray.color[1] = ((0xFF & (rgb >>> 8)) / 255.0)
-	                    		* ((0xFF & (biomeColor >>> 8)) / 255.0);
-	                    ray.color[2] = ((0xFF & rgb) / 255.0)
-	                    		* ((0xFF & biomeColor) / 255.0);
-	                    tNear[1] = tNear[0];
-	                    ray.n.set(quad.n);
-	                    ray.n.scale(Math.signum(-ray.d.dot(quad.n)));
-	                    hit = true;
-	                }
+					if (alpha != 0) {
+						int biomeColor = ray.getBiomeColor();
+						ray.color.w = alpha / 255.;
+						Color.getRGBComponents(rgb, ray.color);
+						ray.color.x *= (0xFF & (biomeColor >>> 16)) / 255.;
+						ray.color.y *= (0xFF & (biomeColor >>> 8)) / 255.;
+						ray.color.z *= (0xFF & biomeColor) / 255.;
+						tNear[1] = tNear[0];
+						ray.n.set(quad.n);
+						ray.n.scale(Math.signum(-ray.d.dot(quad.n)));
+						hit = true;
+					}
 				}
 			}
 		}

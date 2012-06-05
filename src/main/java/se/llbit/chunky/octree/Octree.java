@@ -240,9 +240,9 @@ public class Octree {
 					ray.x.x > ((lx+1)<<level) - w && (ray.x.y < (ly<<level) + w || ray.x.y > ((ly+1)<<level) - w) ||
 					ray.x.x > ((lx+1)<<level) - w && (ray.x.z < (lz<<level) + w || ray.x.z > ((lz+1)<<level) - w) ||
 					ray.x.y > ((ly+1)<<level) - w && (ray.x.z < (lz<<level) + w || ray.x.z > ((lz+1)<<level) - w)) {
-				ray.color[0] = 0;
-				ray.color[1] = 0;
-				ray.color[2] = 0;
+				ray.color.x = 0;
+				ray.color.y = 0;
+				ray.color.z = 0;
 				ray.prevMaterial = Block.AIR.id;
 				ray.currentMaterial = 0xFF;
 				return true;
@@ -392,17 +392,17 @@ public class Octree {
 		pathTrace(ray, pool, vectorPool, random, 1);
 
 		if (!ray.hit) {
-			ray.color[0] = ray.color[1] = ray.color[2] = 0;
+			ray.color.x = ray.color.y = ray.color.z = 0;
 		}
 	}
 
 	private void getIntersectionColor(Ray ray) {
 
 		if (ray.currentMaterial == 0) {
-			ray.color[0] = 1;
-			ray.color[1] = 1;
-			ray.color[2] = 1;
-			ray.color[3] = 0;
+			ray.color.x = 1;
+			ray.color.y = 1;
+			ray.color.z = 1;
+			ray.color.w = 0;
 			return;
 		}
 
@@ -427,12 +427,12 @@ public class Octree {
 		case WOODENPLANKS:
 			int woodColor = Texture.woodPlank[ray.getBlockMetadata() % 4].getColor(u, v);
 			Color.getRGBComponents(woodColor, ray.color);
-			ray.color[3] = 1;
+			ray.color.w = 1;
 			break;
 		case WOOL:
 			int woolColor = Texture.wool[ray.getBlockMetadata()].getColor(u, v);
 			Color.getRGBComponents(woolColor, ray.color);
-			ray.color[3] = 1;
+			ray.color.w = 1;
 			break;
 		default:
 			int rgb = block.getColor(u, v);
@@ -467,7 +467,7 @@ public class Octree {
 			if (BlockType.shiny.contains(currentBlock))
 				pSpecular = 0.31f;
 
-			double pDiffuse = ray.color[3];
+			double pDiffuse = ray.color.w;
 			
 			float n1 = ray.getPrevBlock().refractionIndex;
 			float n2 = ray.getCurrentBlock().refractionIndex;
@@ -483,9 +483,9 @@ public class Octree {
 				if (!kill(reflected, random)) {
 					pathTrace(reflected, rayPool, vectorPool, random, 1);
 					if (reflected.hit) {
-						ray.color[0] *= reflected.color[0];
-						ray.color[1] *= reflected.color[1];
-						ray.color[2] *= reflected.color[2];
+						ray.color.x *= reflected.color.x;
+						ray.color.y *= reflected.color.y;
+						ray.color.z *= reflected.color.z;
 						ray.hit = true;
 					}
 				}
@@ -502,9 +502,9 @@ public class Octree {
 						if (emittersEnabled && BlockType.emitter.contains(currentBlock)) {
 
 							emittance = addEmitted;
-							ray.emittance[0] = ray.color[0] * ray.color[0] * 13;
-							ray.emittance[1] = ray.color[1] * ray.color[1] * 13;
-							ray.emittance[2] = ray.color[2] * ray.color[2] * 13;
+							ray.emittance.x = ray.color.x * ray.color.x * 13;
+							ray.emittance.y = ray.color.y * ray.color.y * 13;
+							ray.emittance.z = ray.color.z * ray.color.z * 13;
 							ray.hit = true;
 						}
 
@@ -544,7 +544,7 @@ public class Octree {
 									if (!intersect(reflected))
 										break;
 									if (reflected.currentMaterial != 0)
-										attenuation *= 1 - reflected.color[3];
+										attenuation *= 1 - reflected.color.w;
 								}
 								
 								if (attenuation > 0) {
@@ -563,15 +563,15 @@ public class Octree {
 							pathTrace(reflected, rayPool, vectorPool, random, 0);
 							ray.hit = ray.hit || reflected.hit;
 							if (ray.hit) {
-								ray.color[0] = ray.color[0]
-									* (emittance + directLight * sun_emittance[0]
-										+ weight * (reflected.color[0] + reflected.emittance[0]));
-								ray.color[1] = ray.color[1]
-									* (emittance + directLight * sun_emittance[1]
-										+ weight * (reflected.color[1] + reflected.emittance[1]));
-								ray.color[2] = ray.color[2]
-									* (emittance + directLight * sun_emittance[2]
-										+ weight * (reflected.color[2] + reflected.emittance[2]));
+								ray.color.x = ray.color.x
+									* (emittance + directLight * sunEmittance.x
+										+ weight * (reflected.color.x + reflected.emittance.x));
+								ray.color.y = ray.color.y
+									* (emittance + directLight * sunEmittance.y
+										+ weight * (reflected.color.y + reflected.emittance.y));
+								ray.color.z = ray.color.z
+									* (emittance + directLight * sunEmittance.z
+										+ weight * (reflected.color.z + reflected.emittance.z));
 							}
 						} else {
 							getDiffuseReflectedRay(ray, reflected, random);
@@ -581,12 +581,12 @@ public class Octree {
 							pathTrace(reflected, rayPool, vectorPool, random, 0);
 							ray.hit = ray.hit || reflected.hit;
 							if (ray.hit) {
-								ray.color[0] = ray.color[0]
-									* (emittance + weight * (reflected.color[0] + reflected.emittance[0]));
-								ray.color[1] = ray.color[1]
-									* (emittance + weight * (reflected.color[1] + reflected.emittance[1]));
-								ray.color[2] = ray.color[2]
-									* (emittance + weight * (reflected.color[2] + reflected.emittance[2]));
+								ray.color.x = ray.color.x
+									* (emittance + weight * (reflected.color.x + reflected.emittance.x));
+								ray.color.y = ray.color.y
+									* (emittance + weight * (reflected.color.y + reflected.emittance.y));
+								ray.color.z = ray.color.z
+									* (emittance + weight * (reflected.color.z + reflected.emittance.z));
 							}
 						}
 					}
@@ -608,9 +608,9 @@ public class Octree {
 							pathTrace(reflected, rayPool, vectorPool, random, 1);
 							if (reflected.hit) {
 								
-								ray.color[0] = reflected.color[0];
-								ray.color[1] = reflected.color[1];
-								ray.color[2] = reflected.color[2];
+								ray.color.x = reflected.color.x;
+								ray.color.y = reflected.color.y;
+								ray.color.z = reflected.color.z;
 								ray.hit = true;
 							}
 						}
@@ -631,9 +631,9 @@ public class Octree {
 								getSpecularReflectedRay(ray, reflected);
 								pathTrace(reflected, rayPool, vectorPool, random, 1);
 								if (reflected.hit) {
-									ray.color[0] = reflected.color[0];
-									ray.color[1] = reflected.color[1];
-									ray.color[2] = reflected.color[2];
+									ray.color.x = reflected.color.x;
+									ray.color.y = reflected.color.y;
+									ray.color.z = reflected.color.z;
 									ray.hit = true;
 								}
 							} else {
@@ -658,12 +658,12 @@ public class Octree {
 								
 								pathTrace(refracted, rayPool, vectorPool, random, 1);
 								if (refracted.hit) {
-									ray.color[0] = ray.color[0] * pDiffuse + (1-pDiffuse);
-									ray.color[1] = ray.color[1] * pDiffuse + (1-pDiffuse);
-									ray.color[2] = ray.color[2] * pDiffuse + (1-pDiffuse);
-									ray.color[0] *= refracted.color[0];
-									ray.color[1] *= refracted.color[1];
-									ray.color[2] *= refracted.color[2];
+									ray.color.x = ray.color.x * pDiffuse + (1-pDiffuse);
+									ray.color.y = ray.color.y * pDiffuse + (1-pDiffuse);
+									ray.color.z = ray.color.z * pDiffuse + (1-pDiffuse);
+									ray.color.x *= refracted.color.x;
+									ray.color.y *= refracted.color.y;
+									ray.color.z *= refracted.color.z;
 									ray.hit = true;
 								}
 							}
@@ -678,12 +678,12 @@ public class Octree {
 
 					pathTrace(transmitted, rayPool, vectorPool, random, 1);
 					if (transmitted.hit) {
-						ray.color[0] = ray.color[0] * pDiffuse + (1-pDiffuse);
-						ray.color[1] = ray.color[1] * pDiffuse + (1-pDiffuse);
-						ray.color[2] = ray.color[2] * pDiffuse + (1-pDiffuse);
-						ray.color[0] *= transmitted.color[0];
-						ray.color[1] *= transmitted.color[1];
-						ray.color[2] *= transmitted.color[2];
+						ray.color.x = ray.color.x * pDiffuse + (1-pDiffuse);
+						ray.color.y = ray.color.y * pDiffuse + (1-pDiffuse);
+						ray.color.z = ray.color.z * pDiffuse + (1-pDiffuse);
+						ray.color.x *= transmitted.color.x;
+						ray.color.y *= transmitted.color.y;
+						ray.color.z *= transmitted.color.z;
 						ray.hit = true;
 					}
 				}
@@ -693,17 +693,17 @@ public class Octree {
 			if (ray.hit && ray.getPrevBlock() == Block.WATER) {
 				double a = ray.distance / WATER_FOG_DEPTH;
 				double attenuation = 1 - Math.min(1, a*a);
-				ray.color[0] *= attenuation;
-				ray.color[1] *= attenuation;
-				ray.color[2] *= attenuation;
-				ray.color[3] = attenuation;
+				ray.color.x *= attenuation;
+				ray.color.y *= attenuation;
+				ray.color.z *= attenuation;
+				ray.color.w = attenuation;
 			}/* else {
 				double a = ray.distance / 100;
 				double attenuation = 1 - Math.min(1, a*a);
-				ray.color[0] = ray.color[0] * attenuation + (1-attenuation);
-				ray.color[1] = ray.color[1] * attenuation + (1-attenuation);
-				ray.color[2] = ray.color[2] * attenuation + (1-attenuation);
-				ray.color[3] = attenuation;
+				ray.color.x = ray.color.x * attenuation + (1-attenuation);
+				ray.color.y = ray.color.y * attenuation + (1-attenuation);
+				ray.color.z = ray.color.z * attenuation + (1-attenuation);
+				ray.color.w = attenuation;
 			}*/
 			
 			break;
@@ -858,24 +858,24 @@ public class Octree {
 		
 		rgb = sky.getRGB(fx % w, fy);
 		weight = (1 - (y-fy)) * (1 - (x-fx));
-		ray.color[0] = weight * (0xFF & (rgb >> 16)) / 255.0;
-		ray.color[1] = weight * (0xFF & (rgb >> 8)) / 255.0;
-		ray.color[2] = weight * (0xFF & rgb) / 255.0;
+		ray.color.x = weight * (0xFF & (rgb >> 16)) / 255.0;
+		ray.color.y = weight * (0xFF & (rgb >> 8)) / 255.0;
+		ray.color.z = weight * (0xFF & rgb) / 255.0;
 		rgb = sky.getRGB(cx % w, fy);
 		weight = (1 - (y-fy)) * (1 - (cx-x));
-		ray.color[0] += weight * (0xFF & (rgb >> 16)) / 255.0;
-		ray.color[1] += weight * (0xFF & (rgb >> 8)) / 255.0;
-		ray.color[2] += weight * (0xFF & rgb) / 255.0;
+		ray.color.x += weight * (0xFF & (rgb >> 16)) / 255.0;
+		ray.color.y += weight * (0xFF & (rgb >> 8)) / 255.0;
+		ray.color.z += weight * (0xFF & rgb) / 255.0;
 		rgb = sky.getRGB(fx % w, cy);
 		weight = (1 - (cy-y)) * (1 - (x-fx));
-		ray.color[0] += weight * (0xFF & (rgb >> 16)) / 255.0;
-		ray.color[1] += weight * (0xFF & (rgb >> 8)) / 255.0;
-		ray.color[2] += weight * (0xFF & rgb) / 255.0;
+		ray.color.x += weight * (0xFF & (rgb >> 16)) / 255.0;
+		ray.color.y += weight * (0xFF & (rgb >> 8)) / 255.0;
+		ray.color.z += weight * (0xFF & rgb) / 255.0;
 		rgb = sky.getRGB(cx % w, cy);
 		weight = (1 - (cy-y)) * (1 - (cx-x));
-		ray.color[0] += weight * (0xFF & (rgb >> 16)) / 255.0;
-		ray.color[1] += weight * (0xFF & (rgb >> 8)) / 255.0;
-		ray.color[2] += weight * (0xFF & rgb) / 255.0;
+		ray.color.x += weight * (0xFF & (rgb >> 16)) / 255.0;
+		ray.color.y += weight * (0xFF & (rgb >> 8)) / 255.0;
+		ray.color.z += weight * (0xFF & rgb) / 255.0;
 		ray.hit = true;
 	}
 
@@ -893,20 +893,20 @@ public class Octree {
 		initSun();
 	}
 
-	private static final double sun_radius = 0.03;
-	private static double sun_intensity = 920;
-	private static final double[] sun_emittance = { sun_intensity, sun_intensity, sun_intensity};
-	private static final double sun_angle_cos = Math.cos(sun_radius);
-	private static final double sun_angle_sin = Math.sin(sun_radius);
+	private static final double sunRadius = 0.03;
+	private static double sunIntensity = 920;
+	private static final Vector3d sunEmittance = new Vector3d(sunIntensity, sunIntensity, sunIntensity);
+	private static final double sun_angle_cos = Math.cos(sunRadius);
+	private static final double sun_angle_sin = Math.sin(sunRadius);
 	private static final double sun_cos_sq = sun_angle_cos * sun_angle_cos;
 	private static final double sun_weight = 1 - Math.sqrt(1 - sun_angle_sin*sun_angle_sin);
 
 	private void getSkyColor4(Ray ray) {
 		double dot = ray.d.x * sw.x + ray.d.y * sw.y + ray.d.z * sw.z;
 		if (dot >= sun_angle_cos) {
-			ray.color[0] = sun_emittance[0];
-			ray.color[1] = sun_emittance[1];
-			ray.color[2] = sun_emittance[2];
+			ray.color.x = sunEmittance.x;
+			ray.color.y = sunEmittance.y;
+			ray.color.z = sunEmittance.z;
 			ray.hit = true;
 		} else {
 			getSkyPanoramaColor(ray);
@@ -1306,16 +1306,16 @@ public class Octree {
 	}
 
 	public void setSunIntensity(double value) {
-		sun_emittance[0] *= value / sun_intensity;
-		sun_emittance[1] *= value / sun_intensity;
-		sun_emittance[2] *= value / sun_intensity;
-		sun_intensity = value;
+		sunEmittance.x *= value / sunIntensity;
+		sunEmittance.y *= value / sunIntensity;
+		sunEmittance.z *= value / sunIntensity;
+		sunIntensity = value;
 	}
 	
 	public void setSunColor(java.awt.Color color) {
-		sun_emittance[0] = sun_intensity * color.getRed() / 255.;
-		sun_emittance[1] = sun_intensity * color.getGreen() / 255.;
-		sun_emittance[2] = sun_intensity * color.getBlue() / 255.;
+		sunEmittance.x = sunIntensity * color.getRed() / 255.;
+		sunEmittance.y = sunIntensity * color.getGreen() / 255.;
+		sunEmittance.z = sunIntensity * color.getBlue() / 255.;
 	}
 
 }

@@ -17,6 +17,7 @@
 package se.llbit.chunky.model;
 
 import se.llbit.chunky.world.Texture;
+import se.llbit.math.Color;
 import se.llbit.math.Quad;
 import se.llbit.math.Ray;
 import se.llbit.math.Vector3d;
@@ -50,16 +51,11 @@ public class LadderModel {
 		Quad quad = quads[ray.getBlockMetadata() % 4];
 		if (quad.intersect(ray, tNear, uv)) {
 			int rgb = Texture.ladder.getColor(uv[0], uv[1]);
-			int alpha = rgb >>> 24;
-			if (alpha != 0) {
-				ray.color[3] = alpha / 255.0;
-				ray.color[0] = ((0xFF & (rgb >>> 16)) / 255.0);
-				ray.color[1] = ((0xFF & (rgb >>> 8)) / 255.0);
-				ray.color[2] = ((0xFF & rgb) / 255.0);
-				ray.n.set(quad.n);
-				ray.x.scaleAdd(tNear[0], ray.d, ray.x);
-				return true;
-			}
+			ray.color.w = 1;
+			Color.getRGBComponents(rgb, ray.color);
+			ray.n.set(quad.n);
+			ray.x.scaleAdd(tNear[0], ray.d, ray.x);
+			return true;
 		}
 		return false;
 	}

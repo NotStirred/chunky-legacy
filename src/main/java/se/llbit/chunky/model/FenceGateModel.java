@@ -18,6 +18,7 @@ package se.llbit.chunky.model;
 
 import se.llbit.chunky.world.Texture;
 import se.llbit.math.AABB;
+import se.llbit.math.Color;
 import se.llbit.math.Ray;
 
 public class FenceGateModel {
@@ -69,12 +70,10 @@ public class FenceGateModel {
 		for (AABB box : rot[isOpen][direction]) {
 			if (box.intersect(ray, tNear, uv)) {
 				int rgb = Texture.oakPlanks.getColor(uv[0], uv[1]);
-                ray.color[3] = 1;
-                ray.color[0] = (0xFF & (rgb >>> 16)) / 255.0;
-                ray.color[1] = (0xFF & (rgb >>> 8)) / 255.0;
-                ray.color[2] = (0xFF & rgb) / 255.0;
-                tNear[1] = tNear[0];
-                hit = true;
+				ray.color.w = 1;
+				Color.getRGBComponents(rgb, ray.color);
+				tNear[1] = tNear[0];
+				hit = true;
 			}
 		}
 		if (hit) {

@@ -44,18 +44,30 @@ public class Ray {
 	 */
 	public double distance;
 	
-	public double[] color = new double[4];
-	public double[] emittance = new double[4];
+	/**
+ 	 * Accumulated color value.
+ 	 */
+	public Vector4d color = new Vector4d();
+
+	/**
+ 	 * Emittance of previously intersected surface.
+ 	 */
+	public Vector3d emittance = new Vector3d();
 	
 	public int prevMaterial;
 	public int currentMaterial;
 	
 	public int depth;
 
+	/**
+ 	 * <code>true</code> if the ray has intersected any surface.
+ 	 */
 	public boolean hit;
 	
-	private Ray() {
-	}
+	/**
+ 	 * Rays must be constructed using a ray pool.
+ 	 */
+	private Ray() { }
 	
 	/**
 	 * set default values
@@ -66,14 +78,8 @@ public class Ray {
 		currentMaterial = -1;
 		depth = 0;
 		hit = false;
-		color[0] = 0;
-		color[1] = 0;
-		color[2] = 0;
-		color[3] = 0;
-		emittance[0] = 0;
-		emittance[1] = 0;
-		emittance[2] = 0;
-		emittance[3] = 0;
+		color.set(0, 0, 0, 0);
+		emittance.set(0, 0, 0);
 	}
 	
 	public void set(Ray other) {
@@ -85,14 +91,8 @@ public class Ray {
 		x.set(other.x);
 		d.set(other.d);
 		n.set(other.n);
-		color[0] = 0;
-		color[1] = 0;
-		color[2] = 0;
-		color[3] = 0;
-		emittance[0] = 0;
-		emittance[1] = 0;
-		emittance[2] = 0;
-		emittance[3] = 0;
+		color.set(0, 0, 0, 0);
+		emittance.set(0, 0, 0);
 	}
 	
 	public static class RayPool {
