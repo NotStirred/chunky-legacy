@@ -190,6 +190,7 @@ public abstract class BlockType {
 			set.add(Block.LAVA);
 			set.add(Block.STATIONARYLAVA);
 			set.add(Block.FIRE);
+			set.add(Block.JACKOLANTERN);
 		}
 		@Override
 		public final boolean contains(Block block) {
