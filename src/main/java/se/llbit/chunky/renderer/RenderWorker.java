@@ -35,12 +35,10 @@ public class RenderWorker extends Thread {
 		try {
 			try {
 				int jobId;
-				int size = 0;
 				while (!isInterrupted()) {
 					jobId = controller.getTicket();
 					controller.work(id, jobId);
 					controller.jobDone(jobId);
-					jobId /= size;
 				}
 			} catch (InterruptedException e) {
 			}

@@ -630,7 +630,7 @@ public class RenderControls extends JDialog {
 					return;
 			}
 			try {
-				renderController.saveView(sceneFile);
+				renderController.saveScene(sceneFile);
 			} catch (IOException e1) {
 				JOptionPane.showMessageDialog(RenderControls.this,
 						"<html>Could not save scene.<br>Reason: " + e1.getMessage());

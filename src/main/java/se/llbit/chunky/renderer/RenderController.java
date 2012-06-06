@@ -378,7 +378,7 @@ public class RenderController extends Thread {
 							// create dump
 							backupFile(sceneName + ".dump");
 							backupFile(sceneName + ".cvf");
-							saveView(new File(createScenesDirectory(), sceneName + ".cvf"));
+							saveScene(new File(createScenesDirectory(), sceneName + ".cvf"));
 						} catch (IOException e) {
 							e.printStackTrace();
 						}
@@ -1099,7 +1099,7 @@ public class RenderController extends Thread {
 		return fileName.split("\\.")[0];
 	}
 	
-	public synchronized void saveView(File targetFile) throws IOException, InterruptedException {
+	public synchronized void saveScene(File targetFile) throws IOException, InterruptedException {
 		
 		waitOnWorkers();
 		
@@ -1131,6 +1131,12 @@ public class RenderController extends Thread {
 		
 		sun.addItem("pitch", new DoubleTag(octree.getSunPitch()));
 		sun.addItem("yaw", new DoubleTag(octree.getSunYaw()));
+
+		CompoundTag sunEmittance = new CompoundTag();
+		sunEmittance.addItem("red", new DoubleTag(octree.getSunRedValue()));
+		sunEmittance.addItem("green", new DoubleTag(octree.getSunGreenValue()));
+		sunEmittance.addItem("blue", new DoubleTag(octree.getSunBlueValue()));
+		sun.addItem("emittance", sunEmittance);
 		
 		world.addItem("emittersEnabled",
 				new ByteTag(octree.emittersEnabled ? 1 : 0));
@@ -1242,6 +1248,13 @@ public class RenderController extends Thread {
 			
 			octree.setSunPitch(tag.get("pitch").doubleValue());
 			octree.setSunYaw(tag.get("yaw").doubleValue());
+
+			if (tag.get("emittance").isCompoundTag()) {
+				CompoundTag sunEmittance = (CompoundTag) tag.get("emittance");
+				octree.setSunRedValue(sunEmittance.get("red").doubleValue());
+				octree.setSunGreenValue(sunEmittance.get("green").doubleValue());
+				octree.setSunBlueValue(sunEmittance.get("blue").doubleValue());
+			}
 		}
 		
 		pathTrace = true;

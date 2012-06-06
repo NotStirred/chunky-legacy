@@ -1348,4 +1348,28 @@ public class Octree {
 		sunEmittance.z = sunIntensity * color.getBlue() / 255.;
 	}
 
+	public void setSunRedValue(double value) {
+		sunEmittance.x = value;
+	}
+
+	public void setSunGreenValue(double value) {
+		sunEmittance.y = value;
+	}
+
+	public void setSunBlueValue(double value) {
+		sunEmittance.z = value;
+	}
+
+	public double getSunRedValue() {
+		return sunEmittance.x;
+	}
+
+	public int getSunGreenValue() {
+		return sunEmittance.y;
+	}
+
+	public int getSunRedValue() {
+		return sunEmittance.z;
+	}
+
 }
