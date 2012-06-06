@@ -392,7 +392,10 @@ public class Octree {
 	public void pathTrace(Ray ray, RayPool pool,
 			VectorPool vectorPool, Random random) {
 
-		ray.x.y -= 128;
+		ray.x.x -= origin.x;
+		ray.x.y -= origin.y;
+		ray.x.z -= origin.z;
+
 		
 		pathTrace(ray, pool, vectorPool, random, 1);
 
