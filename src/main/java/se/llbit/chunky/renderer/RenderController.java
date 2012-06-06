@@ -1531,6 +1531,7 @@ public class RenderController extends Thread {
 	public synchronized void stopRender() {
 		if (pathTrace) {
 			pathTrace = false;
+			pauseRender = false;
 			refresh();
 		}
 	}

@@ -168,8 +168,10 @@ public class RenderControls extends JDialog {
 			}
 		});
 		
-		stopRenderBtn = new JButton("STOP");
-		stopRenderBtn.setToolTipText("<html>Warning: this will discard the current rendered image!<br>Make sure to save your image before stopping the renderer!");
+		stopRenderBtn = new JButton("HALT");
+		stopRenderBtn.setToolTipText("<html>Warning: this will discard the " +
+				"current rendered image!<br>Make sure to save your image " +
+				"before stopping the renderer!");
 		stopRenderBtn.setForeground(Color.red);
 		stopRenderBtn.addActionListener(new ActionListener() {
 			@Override
@@ -669,7 +671,7 @@ public class RenderControls extends JDialog {
 				updateStillWater();
 				updateBiomeColorsCB();
 				updateTitle();
-				sceneNameLbl.setText(renderController.getSceneName());
+				sceneNameField.setText(renderController.getSceneName());
 				enableEmitters.setSelected(renderController.getEmittersEnabled());
 				directLight.setSelected(renderController.getDirectLight());
 				startRenderBtn.setText("RESUME");

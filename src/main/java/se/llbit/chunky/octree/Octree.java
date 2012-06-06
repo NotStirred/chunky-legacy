@@ -1364,11 +1364,11 @@ public class Octree {
 		return sunEmittance.x;
 	}
 
-	public int getSunGreenValue() {
+	public double getSunGreenValue() {
 		return sunEmittance.y;
 	}
 
-	public int getSunRedValue() {
+	public double getSunBlueValue() {
 		return sunEmittance.z;
 	}
 
