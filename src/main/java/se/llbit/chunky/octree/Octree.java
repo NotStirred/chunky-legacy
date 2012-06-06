@@ -34,6 +34,7 @@ import se.llbit.math.QuickMath;
 import se.llbit.math.Ray;
 import se.llbit.math.Ray.RayPool;
 import se.llbit.math.Vector3d;
+import se.llbit.math.Vector3i;
 import se.llbit.resources.ImageLoader;
 import se.llbit.util.VectorPool;
 
@@ -80,6 +81,8 @@ public class Octree {
 	private int cy = 0;
 	private int cz = 0;
 	private int cacheLevel;
+
+	private Vector3i origin = new Vector3i();
 	
 	private Set<ChunkPosition> loadedChunks = new HashSet<ChunkPosition>();
 
@@ -372,7 +375,9 @@ public class Octree {
 	 */
 	public void quickTrace(Ray ray) {
 		
-		ray.x.y -= 128;
+		ray.x.x -= origin.x;
+		ray.x.y -= origin.y;
+		ray.x.z -= origin.z;
 
 		while (intersect(ray)) {
 			if (ray.currentMaterial != 0)
@@ -1003,6 +1008,23 @@ public class Octree {
 		int emitters = 0;
 		int fence = 0;
 		int chunks = 0;
+
+		if (loadedChunks.isEmpty()) {
+			long ox = 0;
+			long oz = 0;
+			int numChunks = 0;
+			for (ChunkPosition cp: chunksToLoad) {
+				ox += cp.x;
+				oz += cp.z;
+				numChunks += 1;
+			}
+			if (numChunks > 0) {
+				ox /= numChunks;
+				oz /= numChunks;
+			}
+			origin.set((int)ox, 128, (int)oz);
+		}
+
 		for (ChunkPosition cp : chunksToLoad) {
 			
 			if (loadedChunks.contains(cp))
@@ -1029,7 +1051,8 @@ public class Octree {
 									Block.values[0xFF & blocks[index+Chunk.X_MAX]].isSolid() &&
 									Block.values[0xFF & blocks[index-Chunk.X_MAX*Chunk.Z_MAX]].isSolid() &&
 									Block.values[0xFF & blocks[index+Chunk.X_MAX*Chunk.Z_MAX]].isSolid()) {
-								set(Block.STONE.id, cx + cp.x*16, cy-128, cz + cp.z*16);
+								set(Block.STONE.id, cx + cp.x*16 - origin.x,
+										cy - origin.y, cz + cp.z*16 - origin.z);
 								continue;
 							}
 						}
@@ -1119,7 +1142,8 @@ public class Octree {
 							emitters += 1;
 						if (block == Block.AIR)
 							type = 0;// air should always have type 0
-						set(type, cx + cp.x*16, cy-128, cz + cp.z*16);
+						set(type, cx + cp.x*16 - origin.x,
+								cy - origin.y, cz + cp.z*16 - origin.z);
 					}
 				}
 			}
@@ -1127,16 +1151,17 @@ public class Octree {
 		
 		for (ChunkPosition cp : chunksToLoad) {
 			
-			for (int cy = -128; cy < 128; ++cy) {
+			for (int cy = 0-origin.y; cy < Chunk.Y_MAX-origin.y; ++cy) {
 				for (int cz = 0; cz < 16; ++cz) {
-					int z = cz + cp.z*16;
+					int z = cz + cp.z*16 - origin.z;
 					for (int cx = 0; cx < 16; ++cx) {
-						int x = cx + cp.x*16;
+						int x = cx + cp.x*16 - origin.x;
 						int type = get(x, cy, z);
 						Block block = Block.values[type & 0xFF];
 						
 						if ((cx == 0 || cx == 15 || cz == 0 || cz == 15) &&
-								cy > -128 && cy < 127 && block != Block.STONE && block.isSolid()) {
+								cy > -origin.y && cy < Chunk.Y_MAX-origin.y-1 &&
+								block != Block.STONE && block.isSolid()) {
 							if (Block.values[0xFF & get(x-1, cy, z)].isSolid() &&
 									Block.values[0xFF & get(x+1, cy, z)].isSolid() &&
 									Block.values[0xFF & get(x, cy-1, z)].isSolid() &&
