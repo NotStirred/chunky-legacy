@@ -16,8 +16,6 @@
  */
 package se.llbit.chunky.renderer;
 
-import se.llbit.chunky.main.RenderController;
-
 public class RenderWorker extends Thread {
     
 	private int id;

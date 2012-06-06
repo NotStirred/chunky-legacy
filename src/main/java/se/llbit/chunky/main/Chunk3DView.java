@@ -31,6 +31,7 @@ import java.util.Collection;
 import javax.swing.JDialog;
 import javax.swing.JPanel;
 
+import se.llbit.chunky.renderer.RenderController;
 import se.llbit.chunky.world.ChunkPosition;
 
 @SuppressWarnings("serial")

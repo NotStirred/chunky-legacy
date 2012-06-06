@@ -16,6 +16,8 @@
  */
 package se.llbit.chunky.main;
 
+import se.llbit.chunky.renderer.RenderController;
+
 public class RenderStatusListener extends Thread {
 
 	private RenderController renderManager;

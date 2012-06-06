@@ -55,6 +55,7 @@ import javax.swing.event.ChangeListener;
 import javax.swing.filechooser.FileFilter;
 
 import se.llbit.chunky.octree.Octree;
+import se.llbit.chunky.renderer.RenderController;
 import se.llbit.math.Ray;
 
 @SuppressWarnings("serial")
@@ -649,28 +650,31 @@ public class RenderControls extends JDialog {
 	ActionListener loadSceneListener = new ActionListener() {
 		@Override
 		public void actionPerformed(ActionEvent e) {
-			new SceneSelector(RenderControls.this, renderController);
-			removeListeners();
-			updateDofField();
-			updateFovField();
-			updateGammaField();
-			updateFocalOffsetField();
-			updateDofSlider();
-			updateFovSlider();
-			updateGammaSlider();
-			updateFocalOffsetSlider();
-			updateWidthField();
-			updateHeightField();
-			updateYawSlider();
-			updatePitchSlider();
-			updateStillWater();
-			updateBiomeColorsCB();
-			updateTitle();
-			sceneNameLbl.setText(renderController.getSceneName());
-			enableEmitters.setSelected(renderController.getEmittersEnabled());
-			directLight.setSelected(renderController.getDirectLight());
-			startRenderBtn.setText("RESUME");
-			addListeners();
+			SceneSelector selector =
+				new SceneSelector(RenderControls.this, renderController);
+			if (selector.sceneLoaded) {
+				removeListeners();
+				updateDofField();
+				updateFovField();
+				updateGammaField();
+				updateFocalOffsetField();
+				updateDofSlider();
+				updateFovSlider();
+				updateGammaSlider();
+				updateFocalOffsetSlider();
+				updateWidthField();
+				updateHeightField();
+				updateYawSlider();
+				updatePitchSlider();
+				updateStillWater();
+				updateBiomeColorsCB();
+				updateTitle();
+				sceneNameLbl.setText(renderController.getSceneName());
+				enableEmitters.setSelected(renderController.getEmittersEnabled());
+				directLight.setSelected(renderController.getDirectLight());
+				startRenderBtn.setText("RESUME");
+				addListeners();
+			}
 		}
 	};
 	ActionListener loadSkymapListener = new ActionListener() {

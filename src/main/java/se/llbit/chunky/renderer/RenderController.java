@@ -14,7 +14,7 @@
  * You should have received a copy of the GNU General Public License
  * along with Chunky.  If not, see <http://www.gnu.org/licenses/>.
  */
-package se.llbit.chunky.main;
+package se.llbit.chunky.renderer;
 
 import java.awt.Cursor;
 import java.awt.Dimension;
@@ -43,6 +43,10 @@ import javax.swing.JFileChooser;
 import javax.swing.JOptionPane;
 import javax.swing.filechooser.FileNameExtensionFilter;
 
+import se.llbit.chunky.main.Canvas3D;
+import se.llbit.chunky.main.ChunkViewLoadingError;
+import se.llbit.chunky.main.Chunk3DView;
+import se.llbit.chunky.main.Messages;
 import se.llbit.chunky.octree.Octree;
 import se.llbit.chunky.renderer.RenderWorker;
 import se.llbit.chunky.world.Biomes;

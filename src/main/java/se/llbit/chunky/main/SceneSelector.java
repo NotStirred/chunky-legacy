@@ -34,6 +34,8 @@ import javax.swing.ListSelectionModel;
 import javax.swing.event.ListSelectionEvent;
 import javax.swing.event.ListSelectionListener;
 
+import se.llbit.chunky.renderer.RenderController;
+
 /**
  * @author Jesper Öqvist (jesper@llbit.se)
  */
@@ -45,6 +47,7 @@ public class SceneSelector extends JDialog implements ListSelectionListener {
 	private RenderController rc;
 	private File scenesDir;
 	private RenderControls renderControls;
+	protected boolean sceneLoaded = false;
 
 	/**
 	 * Creates new form WorldSelector 
@@ -131,10 +134,12 @@ public class SceneSelector extends JDialog implements ListSelectionListener {
 		int selected = event.getFirstIndex();
 		String sceneFileName = (String) listModel.get(selected);
 		try {
-			rc.loadScene(new File(scenesDir, sceneFileName));
-			
-			// scene loaded
+			// attempt to load scene
 			SceneSelector.this.dispose();
+
+			rc.loadScene(new File(scenesDir, sceneFileName));
+			sceneLoaded = true;
+			return;
 		} catch (IOException e) {
 			JOptionPane.showMessageDialog(renderControls,
 					"<html>Could not load scene.<br>Reason: " + e.getMessage());
@@ -145,5 +150,6 @@ public class SceneSelector extends JDialog implements ListSelectionListener {
 			JOptionPane.showMessageDialog(renderControls,
 					"Scene loading was interrupted.");
 		}
+		sceneLoaded = false;
 	}
 }

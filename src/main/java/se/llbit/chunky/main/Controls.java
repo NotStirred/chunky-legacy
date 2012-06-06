@@ -53,6 +53,7 @@ import javax.swing.event.ChangeEvent;
 import javax.swing.event.ChangeListener;
 import javax.swing.filechooser.FileNameExtensionFilter;
 
+import se.llbit.chunky.renderer.RenderController;
 import se.llbit.chunky.resources.MiscImages;
 import se.llbit.chunky.world.Block;
 import se.llbit.chunky.world.Chunk;

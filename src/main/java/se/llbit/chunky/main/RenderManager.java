@@ -40,6 +40,8 @@ import org.jocl.cl_mem;
 import org.jocl.cl_platform_id;
 import org.jocl.cl_program;
 
+import se.llbit.chunky.renderer.RenderController;
+
 import se.llbit.j99.castor.Symbol;
 import se.llbit.j99.fragment.CommentFragmenter;
 import se.llbit.j99.fragment.CompositeFragment;
