@@ -15,6 +15,7 @@
     * Increased responsiveness of the preview render (using interlacing)
     * Jack-O-Lantern now emits light
     * Center Octree on loaded chunks
+    * Log warnings and errors in  render worker and render controller threads
 
 1.0.2 - 20120602
     * Added a default sky texture (currently just a simple color gradient)

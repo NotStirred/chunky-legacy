@@ -16,28 +16,39 @@
  */
 package se.llbit.chunky.renderer;
 
+import java.util.logging.Level;
+import java.util.logging.Logger;
+
 public class RenderWorker extends Thread {
-    
+	
 	private int id;
 	private RenderController controller;
 
-    public RenderWorker(RenderController controller, int id) {
-        super("3D Render Worker " + id);
-        
-        this.controller = controller;
-        this.id = id;
-    }
-    
-    public void run() {
-    	try {
-    	    int jobId;
-	    	while (!isInterrupted()) {
-	    		jobId = controller.getTicket();
-	    		controller.work(id, jobId);
-	    		controller.jobDone(jobId);
-	    	}
-    	} catch (InterruptedException e) {
-    	}
-    }
+	public RenderWorker(RenderController controller, int id) {
+		super("3D Render Worker " + id);
+		
+		this.controller = controller;
+		this.id = id;
+	}
+	
+	public void run() {
+		try {
+			try {
+				int jobId;
+				int size = 0;
+				while (!isInterrupted()) {
+					jobId = controller.getTicket();
+					controller.work(id, jobId);
+					controller.jobDone(jobId);
+					jobId /= size;
+				}
+			} catch (InterruptedException e) {
+			}
+		} catch (Throwable e) {
+			Logger logger = Logger.getLogger("renderer");
+			logger.log(Level.SEVERE, "Render thread " + id +
+					" crashed with uncaught exception", e);
+		}
+	}
 
 }

@@ -37,6 +37,9 @@ import java.util.Map;
 import java.util.Random;
 import java.util.Set;
 import java.util.logging.Logger;
+import java.util.logging.Level;
+import java.util.logging.FileHandler;
+import java.util.logging.SimpleFormatter;
 
 import javax.imageio.ImageIO;
 import javax.swing.JFileChooser;
@@ -180,13 +183,22 @@ public class RenderController extends Thread {
 	private double saturation = 2.2;
 	private static final double MAX_SATURATION = 3;
 
-	private Logger logger;
-	
 	public RenderController(World world, Chunk3DView view,
 			Canvas3D canvas, Collection<ChunkPosition> selectedChunks,
 			int nRenderThreads) {
 		super("Render Controller");
 		
+		// setup logger
+		Logger logger = Logger.getLogger("renderer");
+		try {
+			FileHandler handler = new FileHandler("renderer.log", true);
+			handler.setFormatter(new SimpleFormatter());
+			handler.setLevel(Level.WARNING);
+			logger.addHandler(handler);
+		} catch (IOException e) {
+			logger.log(Level.WARNING, "Could not add file handler for logger");
+		}
+
 		this.view = view;
 		this.world = world;
 		
@@ -272,107 +284,113 @@ public class RenderController extends Thread {
 		long totalSamples = 0;
 		int prevNumSamples;
 		try {
-			updateBuffers();
+			try {
+				updateBuffers();
 
-			long frameStart = System.currentTimeMillis();
-			giveTickets();
-			
-			synchronized (this) {
-				isReady = true;
-				notifyAll();
-			}
-
-			while (!isInterrupted()) {
+				long frameStart = System.currentTimeMillis();
+				giveTickets();
 				
-				if (numSamples == 0) {
-					frameTime = 0;
-
-					// enable JIT for the first frame
-					java.lang.Compiler.enable();
+				synchronized (this) {
+					isReady = true;
+					notifyAll();
 				}
-				
-				waitOnWorkers();
-				frameCount -= 1;
-				frameTime += System.currentTimeMillis() - frameStart;
 
-				// disable JIT for subsequent frames
-				java.lang.Compiler.disable();
-
-				numSamples += bufferedMonteCarlo ? SPP : 1;
-				prevNumSamples = numSamples;
-
-				if (bufferedMonteCarlo) {
-					updateBuffers();
-					if (shouldRefresh()) {
-						numSamples = 0;
-					}
-					frameStart = System.currentTimeMillis();
-					if (!pauseRender) {
-						giveTickets();
-						updateCanvas();
-					} else {
-						updateCanvas();
-						synchronized (this) {
-							while (pauseRender)
-								wait();
-						}
-						giveTickets();
-					}
-				} else {
+				while (!isInterrupted()) {
 					
-					numSamples = 0;
-					updateCanvas();
-					waitOnRefreshRequest();
-					updateBuffers();
-					frameStart = System.currentTimeMillis();
-					giveTickets();
-				}
-				
-				totalSamples = prevNumSamples
-					* ((long) (bufferWidth * bufferHeight));
-				
-				int seconds = (int) ((frameTime / 1000) % 60);
-				int minutes = (int) ((frameTime / 60000) % 60);
-				int hours = (int) (frameTime / 3600000);
-				
-				StringBuffer buf = new StringBuffer();
-				buf.append(String.format("rendered for %d hours, %d minutes, %d seconds\n",
-						hours, minutes, seconds));
-				buf.append(String.format("%d samples per second\n",
-						(int) (totalSamples / (frameTime / 1000.0))));
-				buf.append(String.format("%dk total samples\n",
-						totalSamples / 1000));
-				buf.append(String.format("%d samples per pixel\n", prevNumSamples));
-				
-				statusBuffer.reset();
-				status.print(buf);
-				status.flush();
-				
-				if (saveDumps && (prevNumSamples % dumpInterval == 0)) {
-					frameTime += System.currentTimeMillis() - frameStart;
-					try {
-						backupFile(sceneName + ".png");
-						saveFrame(sceneName + ".png");
+					if (numSamples == 0) {
+						frameTime = 0;
 
-						backupFile(sceneName + ".txt");
-						PrintStream out = new PrintStream(
-								new FileOutputStream(
-										new File(createScenesDirectory(),
-										sceneName + ".txt")));
-						out.print(buf.toString());
-						out.close();
-
-						// create dump
-						backupFile(sceneName + ".dump");
-						backupFile(sceneName + ".cvf");
-						saveView(new File(createScenesDirectory(), sceneName + ".cvf"));
-					} catch (IOException e) {
-						e.printStackTrace();
+						// enable JIT for the first frame
+						java.lang.Compiler.enable();
 					}
-					frameStart = System.currentTimeMillis();
+					
+					waitOnWorkers();
+					frameCount -= 1;
+					frameTime += System.currentTimeMillis() - frameStart;
+
+					// disable JIT for subsequent frames
+					java.lang.Compiler.disable();
+
+					numSamples += bufferedMonteCarlo ? SPP : 1;
+					prevNumSamples = numSamples;
+
+					if (bufferedMonteCarlo) {
+						updateBuffers();
+						if (shouldRefresh()) {
+							numSamples = 0;
+						}
+						frameStart = System.currentTimeMillis();
+						if (!pauseRender) {
+							giveTickets();
+							updateCanvas();
+						} else {
+							updateCanvas();
+							synchronized (this) {
+								while (pauseRender)
+									wait();
+							}
+							giveTickets();
+						}
+					} else {
+						
+						numSamples = 0;
+						updateCanvas();
+						waitOnRefreshRequest();
+						updateBuffers();
+						frameStart = System.currentTimeMillis();
+						giveTickets();
+					}
+					
+					totalSamples = prevNumSamples
+						* ((long) (bufferWidth * bufferHeight));
+					
+					int seconds = (int) ((frameTime / 1000) % 60);
+					int minutes = (int) ((frameTime / 60000) % 60);
+					int hours = (int) (frameTime / 3600000);
+					
+					StringBuffer buf = new StringBuffer();
+					buf.append(String.format("rendered for %d hours, %d minutes, %d seconds\n",
+							hours, minutes, seconds));
+					buf.append(String.format("%d samples per second\n",
+							(int) (totalSamples / (frameTime / 1000.0))));
+					buf.append(String.format("%dk total samples\n",
+							totalSamples / 1000));
+					buf.append(String.format("%d samples per pixel\n", prevNumSamples));
+					
+					statusBuffer.reset();
+					status.print(buf);
+					status.flush();
+					
+					if (saveDumps && (prevNumSamples % dumpInterval == 0)) {
+						frameTime += System.currentTimeMillis() - frameStart;
+						try {
+							backupFile(sceneName + ".png");
+							saveFrame(sceneName + ".png");
+
+							backupFile(sceneName + ".txt");
+							PrintStream out = new PrintStream(
+									new FileOutputStream(
+											new File(createScenesDirectory(),
+											sceneName + ".txt")));
+							out.print(buf.toString());
+							out.close();
+
+							// create dump
+							backupFile(sceneName + ".dump");
+							backupFile(sceneName + ".cvf");
+							saveView(new File(createScenesDirectory(), sceneName + ".cvf"));
+						} catch (IOException e) {
+							e.printStackTrace();
+						}
+						frameStart = System.currentTimeMillis();
+					}
 				}
+			} catch (InterruptedException e) {
 			}
-		} catch (InterruptedException e) {
+		} catch (Throwable e) {
+			Logger logger = Logger.getLogger("renderer");
+			logger.log(Level.SEVERE,
+					"Uncaught exception in render controller", e);
 		}
 		
 		for (int i = 0; i < numThreads; ++i) {
