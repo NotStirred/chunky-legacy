@@ -5,7 +5,7 @@
     * Added an "Advanced" tab in the Render Controls dialog
     * Added a ray depth option in the Advanced tab
     * Changed default sun position. Sun position is no longer offset by
-      the default amount - sun position is now different to 1.0.2 scenes
+      the default angles - sun position is now different to 1.0.2 scenes
     * Set default ray depth to 5 (was 6)
     * Modified water displacement function
     * Added option to disable biome colors
