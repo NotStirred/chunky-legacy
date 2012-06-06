@@ -1013,19 +1013,21 @@ public class Octree {
 		int chunks = 0;
 
 		if (loadedChunks.isEmpty()) {
-			long ox = 0;
-			long oz = 0;
-			int numChunks = 0;
+			int xmin = Integer.MAX_VALUE;
+			int xmax = Integer.MIN_VALUE;
+			int zmin = Integer.MAX_VALUE;
+			int zmax = Integer.MIN_VALUE;
 			for (ChunkPosition cp: chunksToLoad) {
-				ox += cp.x;
-				oz += cp.z;
-				numChunks += 1;
+				if (cp.x < xmin)
+					xmin = cp.x;
+				if (cp.x > xmax)
+					xmax = cp.x;
+				if (cp.z < zmin)
+					zmin = cp.z;
+				if (cp.z > zmax)
+					zmax = cp.z;
 			}
-			if (numChunks > 0) {
-				ox /= numChunks;
-				oz /= numChunks;
-			}
-			origin.set((int)ox, 128, (int)oz);
+			origin.set((xmin+xmax)/2, 128, (zmin+zmax)/2);
 		}
 
 		for (ChunkPosition cp : chunksToLoad) {

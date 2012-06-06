@@ -36,6 +36,7 @@ import java.util.LinkedList;
 import java.util.Map;
 import java.util.Random;
 import java.util.Set;
+import java.util.logging.Logger;
 
 import javax.imageio.ImageIO;
 import javax.swing.JFileChooser;
@@ -43,6 +44,7 @@ import javax.swing.JOptionPane;
 import javax.swing.filechooser.FileNameExtensionFilter;
 
 import se.llbit.chunky.octree.Octree;
+import se.llbit.chunky.renderer.RenderWorker;
 import se.llbit.chunky.world.Biomes;
 import se.llbit.chunky.world.ChunkPosition;
 import se.llbit.chunky.world.World;
@@ -173,6 +175,8 @@ public class RenderController extends Thread {
 	PrintStream status = new PrintStream(statusBuffer);
 	private double saturation = 2.2;
 	private static final double MAX_SATURATION = 3;
+
+	private Logger logger;
 	
 	public RenderController(World world, Chunk3DView view,
 			Canvas3D canvas, Collection<ChunkPosition> selectedChunks,
@@ -182,12 +186,12 @@ public class RenderController extends Thread {
 		this.view = view;
 		this.world = world;
 		
-		octree = new Octree(13);
-		
 		this.canvas = canvas;
 		
 		bufferedTransform.setIdentity();
 		cameraTransform.setIdentity();
+		
+		octree = new Octree(13);
 		
 		loadSkyMap("sky.jpg");
 
@@ -221,7 +225,7 @@ public class RenderController extends Thread {
 		// start worker threads
 		workers = new Thread[numThreads];
 		for (int i = 0; i < numThreads; ++i) {
-			workers[i] = new Render3DWorker(this, i);
+			workers[i] = new RenderWorker(this, i);
 			workers[i].start();
 		}
 	}

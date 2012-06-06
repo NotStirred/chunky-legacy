@@ -14,17 +14,19 @@
  * You should have received a copy of the GNU General Public License
  * along with Chunky.  If not, see <http://www.gnu.org/licenses/>.
  */
-package se.llbit.chunky.main;
+package se.llbit.chunky.renderer;
 
-public class Render3DWorker extends Thread {
+import se.llbit.chunky.main.RenderController;
+
+public class RenderWorker extends Thread {
     
 	private int id;
-	private RenderController boss;
+	private RenderController controller;
 
-    public Render3DWorker(RenderController boss, int id) {
+    public RenderWorker(RenderController controller, int id) {
         super("3D Render Worker " + id);
         
-        this.boss = boss;
+        this.controller = controller;
         this.id = id;
     }
     
@@ -32,9 +34,9 @@ public class Render3DWorker extends Thread {
     	try {
     	    int jobId;
 	    	while (!isInterrupted()) {
-	    		jobId = boss.getTicket();
-	    		boss.work(id, jobId);
-	    		boss.jobDone(jobId);
+	    		jobId = controller.getTicket();
+	    		controller.work(id, jobId);
+	    		controller.jobDone(jobId);
 	    	}
     	} catch (InterruptedException e) {
     	}
