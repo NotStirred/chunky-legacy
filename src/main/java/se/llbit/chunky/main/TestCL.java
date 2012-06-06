@@ -30,18 +30,18 @@ public class TestCL extends JFrame {
 		super("OpenCL Test");
 		
 		JPanel panel = new JPanel(new BorderLayout());
-        getContentPane().add(panel);
-        
-        canvas = new Canvas3D();
-        panel.add(canvas, BorderLayout.CENTER);
-        
-        pack();
-        canvas.init();
-        
-        setDefaultCloseOperation(javax.swing.WindowConstants.EXIT_ON_CLOSE);
-        
-        RenderManager manager = new RenderManager(canvas);
-        manager.start();
+		getContentPane().add(panel);
+		
+		canvas = new Canvas3D();
+		panel.add(canvas, BorderLayout.CENTER);
+		
+		pack();
+		canvas.init();
+		
+		setDefaultCloseOperation(javax.swing.WindowConstants.EXIT_ON_CLOSE);
+		
+		RenderManager manager = new RenderManager(canvas);
+		manager.start();
 	}
 	
 	public static void main(String[] args) {
