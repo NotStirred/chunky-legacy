@@ -132,7 +132,7 @@ public enum Block {
 		}
 	},
 	SPONGE			(0x13, "Sponge", Texture.sponge, true),
-	GLASS			(0x14, "Glass", Texture.glass, 1.520f),
+	GLASS			(0x14, "Glass", Texture.glass, 1.520f, false),
 	LAPISLAZULIORE	(0x15, "Lapis Lazuli Ore", Texture.lapislazuliOre, true),
 	LAPISLAZULIBLOCK(0x16, "Lapis Lazuli Block", Texture.lapislazuliBlock, true),
 	DISPENSER		(0x17, "Dispenser", Texture.dispenserFront, true, true) {

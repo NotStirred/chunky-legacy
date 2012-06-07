@@ -187,6 +187,8 @@ public class Chunky extends Canvas {
 	}
 	
 	public void loadChestTextures(InputStream imageStream) throws IOException {
+		if (imageStream == null)
+			return;
 		BufferedImage spritemap = ImageIO.read(imageStream);
 		if (spritemap.getWidth() != spritemap.getHeight() ||
 				spritemap.getWidth() % 16 != 0) {
@@ -294,6 +296,9 @@ public class Chunky extends Canvas {
 	}
 	
 	public void loadEnderChestTextures(InputStream imageStream) throws IOException {
+		if (imageStream == null)
+			return;
+
 		BufferedImage spritemap = ImageIO.read(imageStream);
 		if (spritemap.getWidth() != spritemap.getHeight() ||
 				spritemap.getWidth() % 16 != 0) {
@@ -401,10 +406,15 @@ public class Chunky extends Canvas {
 	}
 	
 	public void loadLargeChestTextures(InputStream imageStream) throws IOException {
+		if (imageStream == null)
+			return;
 		
 	}
 	
 	public void loadTerrainTextures(InputStream imageStream) throws IOException {
+		if (imageStream == null)
+			throw new IOException("Could not load terrain.png from texture pack!");
+
 		BufferedImage spritemap = ImageIO.read(imageStream);
 		BufferedImage[] texture = getTextures(spritemap);
 		

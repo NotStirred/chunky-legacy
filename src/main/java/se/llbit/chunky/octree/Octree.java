@@ -274,47 +274,7 @@ public class Octree {
 					// exit ray from this local block
 					ray.currentMaterial = 0;// current material is air
 					
-					t = (x - ray.x.x) / d.x;
-					if (t > Ray.EPSILON) {
-						tNear = t;
-						nx = 1;
-						ny = nz = 0;
-					}
-					t = ((x+1) - ray.x.x) / d.x;
-					if (t < tNear && t > Ray.EPSILON) {
-						tNear = t;
-						nx = -1;
-						ny = nz = 0;
-					}
-					t = (y - ray.x.y) / d.y;
-					if (t < tNear && t > Ray.EPSILON) {
-						tNear = t;
-						ny = 1;
-						nx = nz = 0;
-					}
-					t = ((y+1) - ray.x.y) / d.y;
-					if (t < tNear && t > Ray.EPSILON) {
-						tNear = t;
-						ny = -1;
-						nx = nz = 0;
-					}
-					t = (z - ray.x.z) / d.z;
-					if (t < tNear && t > Ray.EPSILON) {
-						tNear = t;
-						nz = 1;
-						nx = ny = 0;
-					}
-					t = ((z+1) - ray.x.z) / d.z;
-					if (t < tNear && t > Ray.EPSILON) {
-						tNear = t;
-						nz = -1;
-						nx = ny = 0;
-					}
-
-					ray.x.scaleAdd(tNear, d, ray.x);
-					ray.n.set(nx, ny, nz);
-					ray.distance = tNear;
-					tNear = Double.POSITIVE_INFINITY;
+					ray.exitBlock(x, y, z);
 					continue;
 				}
 			}
@@ -418,32 +378,33 @@ public class Octree {
 		int y = QuickMath.floor(ray.x.y);
 		int z = QuickMath.floor(ray.x.z);
 
-		double u, v;
 		if (ray.n.y != 0) {
-			u = ray.x.x - x;
-			v = ray.x.z - z;
+			ray.u = ray.x.x - x;
+			ray.v = ray.x.z - z;
 		} else if (ray.n.x != 0) {
-			u = ray.x.z - z;
-			v = ray.x.y - y;
+			ray.u = ray.x.z - z;
+			ray.v = ray.x.y - y;
 		} else {
-			u = ray.x.x - x;
-			v = ray.x.y - y;
+			ray.u = ray.x.x - x;
+			ray.v = ray.x.y - y;
 		}
 
 		Block block = ray.getCurrentBlock();
 		switch (block) {
 		case WOODENPLANKS:
-			int woodColor = Texture.woodPlank[ray.getBlockMetadata() % 4].getColor(u, v);
+			int woodColor = Texture.woodPlank[ray.getBlockMetadata() % 4].
+				getColor(ray.u, ray.v);
 			Color.getRGBComponents(woodColor, ray.color);
 			ray.color.w = 1;
 			break;
 		case WOOL:
-			int woolColor = Texture.wool[ray.getBlockMetadata()].getColor(u, v);
+			int woolColor = Texture.wool[ray.getBlockMetadata()].
+				getColor(ray.u, ray.v);
 			Color.getRGBComponents(woolColor, ray.color);
 			ray.color.w = 1;
 			break;
 		default:
-			int rgb = block.getColor(u, v);
+			int rgb = block.getColor(ray.u, ray.v);
 			Color.getRGBAComponents(rgb, ray.color);
 		}
 	}

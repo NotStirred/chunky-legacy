@@ -19,24 +19,27 @@ package se.llbit.chunky.model;
 import se.llbit.chunky.world.Texture;
 import se.llbit.math.Color;
 import se.llbit.math.Ray;
+import se.llbit.math.QuickMath;
 
-public class LeafModel extends BlockModel {
-	
+public class LeafModel {
 	public static boolean intersect(Ray ray) {
-		ray.t = Double.POSITIVE_INFINITY;
-		if (block.intersect(ray)) {
-			int rgb = Texture.leaves[ray.getBlockMetadata() & 3].getColor(ray.u, ray.v);
-			int alpha = rgb >>> 24; 
-			if (alpha != 0) {
-				int biomeColor = ray.getBiomeColor();
-				ray.color.w = alpha / 255.;
-				Color.getRGBComponents(rgb, ray.color);
-				ray.color.x *= (0xFF & (biomeColor >>> 16)) / 255.;
-				ray.color.y *= (0xFF & (biomeColor >>> 8)) / 255.;
-				ray.color.z *= (0xFF & biomeColor) / 255.;
-				ray.x.scaleAdd(ray.tNear, ray.d, ray.x);
-				return true;
-			}
+		int x = QuickMath.floor(ray.x.x);
+		int y = QuickMath.floor(ray.x.y);
+		int z = QuickMath.floor(ray.x.z);
+
+		ray.calcUVCoords(x, y, z);
+
+		int rgb = Texture.leaves[ray.getBlockMetadata() & 3].getColor(ray.u, ray.v);
+		int alpha = rgb >>> 24;
+		if (alpha != 0) {
+			int biomeColor = ray.getBiomeColor();
+			ray.color.w = alpha / 255.;
+			Color.getRGBComponents(rgb, ray.color);
+			ray.color.x *= (0xFF & (biomeColor >>> 16)) / 255.;
+			ray.color.y *= (0xFF & (biomeColor >>> 8)) / 255.;
+			ray.color.z *= (0xFF & biomeColor) / 255.;
+			ray.exitBlock(x, y, z);
+			return true;
 		}
 		return false;
 	}

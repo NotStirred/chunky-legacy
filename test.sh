@@ -7,6 +7,6 @@ if ant jar; then
     #    -XX:CompileCommand=print,Octree.intersect \
     #java -XX:+PrintCompilation \
     java \
-        -cp ../bin se.llbit.chunky.main.Chunky -texture terrain.png
+        -cp ../bin se.llbit.chunky.main.Chunky
 fi
 
