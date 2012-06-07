@@ -74,6 +74,9 @@ import se.llbit.resources.ImageLoader;
 import se.llbit.util.VectorPool;
 
 public class RenderController extends Thread {
+	public static final int NUM_RENDER_THREADS_MIN = 1;
+	public static final int NUM_RENDER_THREADS_MAX = 20;
+	public static final int NUM_RENDER_THREADS_DEFAULT = 6;
 
 	public static final int SEG_X = 6;
 	public static final int SEG_Y = 6;
@@ -93,12 +96,22 @@ public class RenderController extends Thread {
 	private int[] height = new int[NUM_JOBS];
 	private int[] xoffset = new int[NUM_JOBS];
 	private int[] yoffset = new int[NUM_JOBS];
+
+	/**
+ 	 * The modifiable scene.
+ 	 */
+	private Scene scene;
+
+	/**
+ 	 * The buffered scene is only updated between
+ 	 * render jobs.
+ 	 */
+	private Scene bufferedScene;
 	
-	private static int frameCount = 2;
-	
-	private static BufferedImage watermark = ImageLoader.get("watermark.png");
-	
-	private Octree octree;
+	/**
+ 	 * Preview frame interlacing counter.
+ 	 */
+	private static int previewCount = 2;
 	
 	/**
 	 * Bitmask for worker threads.
@@ -110,62 +123,22 @@ public class RenderController extends Thread {
 	 */
 	private long done;
 	
-	public static final int CHUNKS_X = 5;
-	public static final int CHUNKS_Z = CHUNKS_X;
-	
-	private Vector3d cameraPos = new Vector3d(0, 0, 0);
-	private Vector3d up = new Vector3d(0, 1, 0);
-	
 	private boolean pathTrace = false;
 	private boolean pauseRender = true;
 	
-	private Matrix3d bufferedTransform = new Matrix3d();
-	private Vector3d bufferedCameraPos = new Vector3d();
-	private boolean bufferedMonteCarlo;
-	
-	private Matrix3d cameraTransform = new Matrix3d();
-	
-	private boolean refresh = true;
-	private double yaw = - Math.PI / 2;
-	private double pitch = 0;
 	private RayPool[] rayPool;
 	private VectorPool[] vectorPool;
 	private Random[] random;
-	private World world;
 	
 	private Chunk3DView view;
-	public String sceneName = "default";
 	private boolean isReady = false;
 	
-	private double dof = 8;
-	private double fov = 70;
-	private double focalOffset = 2;
-	private boolean infDof = true;
-	
-	public static final double MIN_DOF = .5;
-	public static final double MAX_DOF = 500;
-	public static final double MIN_FOV = 1;
-	public static final double MAX_FOV = 110;
-	public static final double MIN_GAMMA = .5;
-	public static final double MAX_GAMMA = 20;
-	public static final double MIN_FOCAL_OFFSET = 1;
-	public static final double MAX_FOCAL_OFFSET = 1000;
-	
-	private static final int CVF_VERSION = 1;
-	public static final int NUM_RENDER_THREADS_MIN = 1;
-	public static final int NUM_RENDER_THREADS_MAX = 20;
-	public static final int NUM_RENDER_THREADS_DEFAULT = 6;
-	
-	private String skymapFileName;
 	private long frameTime;
 	private boolean statusTextUpdated;
 	private String statusText;
 
-	private double gamma = 1.2;
-	
-	static Matrix3d tmpTransform = new Matrix3d();
+	private static BufferedImage watermark = ImageLoader.get("watermark.png");
 	public static boolean useWatermark = false;
-	public static boolean stillWater = false;
 	
 	ByteArrayOutputStream statusBuffer = new ByteArrayOutputStream() {
 		@Override
@@ -179,9 +152,7 @@ public class RenderController extends Thread {
 			}
 		}
 	};
-	PrintStream status = new PrintStream(statusBuffer);
-	private double saturation = 2.2;
-	private static final double MAX_SATURATION = 3;
+	private PrintStream status = new PrintStream(statusBuffer);
 
 	public RenderController(World world, Chunk3DView view,
 			Canvas3D canvas, Collection<ChunkPosition> selectedChunks,
@@ -260,7 +231,7 @@ public class RenderController extends Thread {
 	}
 
 	private synchronized void waitOnRefreshRequest() throws InterruptedException {
-		while (!pathTrace && frameCount == 0 && !refresh)
+		while (!pathTrace && previewCount == 0 && !refresh)
 			wait();
 		refresh = false;
 	}
@@ -273,10 +244,10 @@ public class RenderController extends Thread {
 	
 	public synchronized void refresh() {
 		refresh = true;
-		if (frameCount > 0)
-			frameCount = 3;
+		if (previewCount > 0)
+			previewCount = 3;
 		else
-			frameCount = 2;
+			previewCount = 2;
 		notifyAll();
 	}
 	
@@ -305,7 +276,7 @@ public class RenderController extends Thread {
 					}
 					
 					waitOnWorkers();
-					frameCount -= 1;
+					previewCount -= 1;
 					frameTime += System.currentTimeMillis() - frameStart;
 
 					// disable JIT for subsequent frames
@@ -755,7 +726,7 @@ public class RenderController extends Thread {
 		} else {
 			
 
-			boolean needSecond = frameCount > 1;
+			boolean needSecond = previewCount > 1;
 			for (int x = 0; x < width[jobId]; ++x) {
 				double rayx = fovTan * aspect * (.5 - (double) (x + xoffset[jobId]) / bufferWidth);
 				for (int y = 0; y < height[jobId]; ++y) {
@@ -1103,69 +1074,10 @@ public class RenderController extends Thread {
 		
 		waitOnWorkers();
 		
-		status.println("Saving view " + targetFile.getName());
+		status.println("Saving scene " + targetFile.getName());
 		status.flush();
-		sceneName = getFrameName(targetFile.getName());
-		DataOutputStream out = new DataOutputStream(new FileOutputStream(targetFile));
-		
-		CompoundTag chunkView = new CompoundTag();
-		chunkView.addItem(new NamedTag("version", new IntTag(CVF_VERSION)));
-		
-		CompoundTag canvas = new CompoundTag();
-		CompoundTag camera = new CompoundTag();
-		CompoundTag sun = new CompoundTag();
-		CompoundTag world = new CompoundTag();
-		
-		canvas.addItem("width", new IntTag(bufferWidth));
-		canvas.addItem("height", new IntTag(bufferHeight));
-		
-		camera.addItem("x", new DoubleTag(cameraPos.x));
-		camera.addItem("y", new DoubleTag(cameraPos.y));
-		camera.addItem("z", new DoubleTag(cameraPos.z));
-		camera.addItem("pitch", new DoubleTag(pitch));
-		camera.addItem("yaw", new DoubleTag(yaw));
-		camera.addItem("fov", new DoubleTag(fov));
-		camera.addItem("dof", new DoubleTag(dof));
-		camera.addItem("infDof", new ByteTag(infDof ? 1 : 0));
-		camera.addItem("focalOffset", new DoubleTag(focalOffset));
-		
-		sun.addItem("pitch", new DoubleTag(octree.getSunPitch()));
-		sun.addItem("yaw", new DoubleTag(octree.getSunYaw()));
 
-		CompoundTag sunEmittance = new CompoundTag();
-		sunEmittance.addItem("red", new DoubleTag(octree.getSunRedValue()));
-		sunEmittance.addItem("green", new DoubleTag(octree.getSunGreenValue()));
-		sunEmittance.addItem("blue", new DoubleTag(octree.getSunBlueValue()));
-		sun.addItem("emittance", sunEmittance);
-		
-		world.addItem("emittersEnabled",
-				new ByteTag(octree.emittersEnabled ? 1 : 0));
-		world.addItem("sunEnabled",
-				new ByteTag(octree.sunEnabled ? 1 : 0));
-		world.addItem("stillWater",
-				new ByteTag(stillWater ? 1 : 0));
-		world.addItem("biomeColorsEnabled",
-				new ByteTag(getBiomeColorsEnabled() ? 1 : 0));
-		world.addItem("skymapFileName",
-				new StringTag(skymapFileName));
-
-		ListTag chunkList = new ListTag();
-		chunkList.setType(Tag.TAG_LONG);
-		Collection<ChunkPosition> loadedChunks = octree.loadedChunks();
-		for (ChunkPosition cp : loadedChunks) {
-			chunkList.addItem(new LongTag(cp.getLong()));
-		}
-		
-		chunkView.addItem("canvas", canvas);
-		chunkView.addItem("camera", camera);
-		chunkView.addItem("sun", sun);
-		chunkView.addItem("world", world);
-		chunkView.addItem("chunkList", chunkList);
-		
-		NamedTag rootTag = new NamedTag("chunkView", chunkView);
-		rootTag.write(out);
-		out.close();
-		
+		scene.saveSceneDescription();
 		status.println("View saved");
 		status.flush();
 		saveDump(sceneName + ".dump");
@@ -1175,87 +1087,8 @@ public class RenderController extends Thread {
 			throws IOException, ChunkViewLoadingError, InterruptedException {
 		
 		waitOnWorkers();
-		
-		DataInputStream in = new DataInputStream(new FileInputStream(targetFile));
-		
-		String cvf_ver = "chunkView.version";
-		String cvf_canvas = "chunkView.canvas";
-		String cvf_camera = "chunkView.camera";
-		String cvf_world = "chunkView.world";
-		String cvf_sun = "chunkView.sun";
-		String cvf_chunkList = "chunkView.chunkList";
-		
-		Set<String> request = new HashSet<String>();
-		request.add(cvf_ver);
-		request.add(cvf_canvas);
-		request.add(cvf_camera);
-		request.add(cvf_world);
-		request.add(cvf_sun);
-		request.add(cvf_chunkList);
-		Map<String, AnyTag> result = NamedTag.quickParse(in, request);
-		in.close();
-		
-		if (!result.containsKey(cvf_ver) ||
-				result.get(cvf_ver).isError() ||
-				result.get(cvf_ver).intValue() != CVF_VERSION) {
-			
-			if (result.containsKey(cvf_ver) &&
-					!result.get(cvf_ver).isError())
-				throw new ChunkViewLoadingError("Incorrect CVF version! " +
-						"Expected " + CVF_VERSION + " but fund " +
-						result.get(cvf_ver).intValue() + ".");
-			else
-				throw new ChunkViewLoadingError("Could not read CVF version!");
-		}
-		
-		sceneName = getFrameName(targetFile.getName());
-		
-		if (result.containsKey(cvf_canvas)) {
-			CompoundTag tag = (CompoundTag) result.get(cvf_canvas);
-			
-			bufferWidth = tag.get("width").intValue();
-			bufferHeight = tag.get("height").intValue();
-			canvas.setPreferredSize(new Dimension(bufferWidth, bufferHeight));
-			view.pack();
-		}
-		
-		if (result.containsKey(cvf_camera))  {
-			CompoundTag tag = (CompoundTag) result.get(cvf_camera);
-			
-			cameraPos.x = tag.get("x").doubleValue();
-			cameraPos.y = tag.get("y").doubleValue();
-			cameraPos.z = tag.get("z").doubleValue();
-			pitch = tag.get("pitch").doubleValue();
-			yaw = tag.get("yaw").doubleValue();
-			dof = tag.get("dof").doubleValue();
-			fov = tag.get("fov").doubleValue();
-			focalOffset = tag.get("focalOffset").doubleValue();
-			infDof = tag.get("infDof").byteValue() != 0;
-		}
-		
-		if (result.containsKey(cvf_world))  {
-			CompoundTag tag = (CompoundTag) result.get(cvf_world);
-			
-			octree.emittersEnabled = tag.get("emittersEnabled").byteValue() != 0;
-			octree.sunEnabled = tag.get("sunEnabled").byteValue() != 0;
-			stillWater = tag.get("stillWater").byteValue() != 0;
-			Biomes.biomeColorsEnabled = tag.get("biomeColorsEnabled").byteValue() != 0;
-			loadSkyMap(tag.get("skymapFileName").stringValue());
-		}
-		
-		if (result.containsKey(cvf_sun))  {
-			CompoundTag tag = (CompoundTag) result.get(cvf_sun);
-			
-			octree.setSunPitch(tag.get("pitch").doubleValue());
-			octree.setSunYaw(tag.get("yaw").doubleValue());
 
-			if (tag.get("emittance").isCompoundTag()) {
-				CompoundTag sunEmittance = (CompoundTag) tag.get("emittance");
-				octree.setSunRedValue(sunEmittance.get("red").doubleValue());
-				octree.setSunGreenValue(sunEmittance.get("green").doubleValue());
-				octree.setSunBlueValue(sunEmittance.get("blue").doubleValue());
-			}
-		}
+		scene.loadSceneDescription();
 		
 		pathTrace = true;
 		pauseRender = true;
@@ -1478,7 +1311,7 @@ public class RenderController extends Thread {
 			pitch = (Math.PI / 2) * ( (world.playerPitch() / 90) - 1);
 			yaw = (Math.PI / 2) * ( -(world.playerYaw() / 90) + 1);
 			cameraPos.x = world.playerPosX();
-			cameraPos.y = world.playerPosY();
+			cameraPos.y = world.playerPosY() + 1.75;
 			cameraPos.z = world.playerPosZ();
 			synchronized (this) {
 				updateTransforms();
