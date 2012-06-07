@@ -260,7 +260,7 @@ public class Controls extends JPanel {
 			public void actionPerformed(ActionEvent e) {
 				JFileChooser fileChooser = new JFileChooser();
 				fileChooser.setFileFilter(
-					new FileNameExtensionFilter("PNG image files", "png"));
+					new FileNameExtensionFilter("Minecraft Texture Packs", "zip"));
 				fileChooser.setDialogTitle("Load Texture Pack");
 				fileChooser.setCurrentDirectory(new File(System.getProperty("user.dir")));
 				fileChooser.setFileSelectionMode(JFileChooser.FILES_ONLY);
