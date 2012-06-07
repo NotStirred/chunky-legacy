@@ -377,17 +377,7 @@ public class Octree {
 		int x = QuickMath.floor(ray.x.x);
 		int y = QuickMath.floor(ray.x.y);
 		int z = QuickMath.floor(ray.x.z);
-
-		if (ray.n.y != 0) {
-			ray.u = ray.x.x - x;
-			ray.v = ray.x.z - z;
-		} else if (ray.n.x != 0) {
-			ray.u = ray.x.z - z;
-			ray.v = ray.x.y - y;
-		} else {
-			ray.u = ray.x.x - x;
-			ray.v = ray.x.y - y;
-		}
+		ray.calcUVCoords(x, y, z);
 
 		Block block = ray.getCurrentBlock();
 		switch (block) {

@@ -227,6 +227,12 @@ public class Ray {
 		distance = tNear;
 	}
 
+	/**
+ 	 * Calculate the UV coordinates for the ray on the given block.
+ 	 * @param bx block x coordinate
+ 	 * @param by block y coordinate
+ 	 * @param bz block z coordinate
+ 	 */
 	public final void calcUVCoords(int bx, int by, int bz) {
 		if (n.y != 0) {
 			u = x.x - bx;

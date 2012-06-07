@@ -26,7 +26,6 @@ public class LeafModel {
 		int x = QuickMath.floor(ray.x.x);
 		int y = QuickMath.floor(ray.x.y);
 		int z = QuickMath.floor(ray.x.z);
-
 		ray.calcUVCoords(x, y, z);
 
 		int rgb = Texture.leaves[ray.getBlockMetadata() & 3].getColor(ray.u, ray.v);

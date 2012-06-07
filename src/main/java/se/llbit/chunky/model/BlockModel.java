@@ -30,7 +30,6 @@ public class BlockModel {
 		int x = QuickMath.floor(ray.x.x);
 		int y = QuickMath.floor(ray.x.y);
 		int z = QuickMath.floor(ray.x.z);
-
 		ray.calcUVCoords(x, y, z);
 
 		int rgb = texture.getColor(ray.u, ray.v);
