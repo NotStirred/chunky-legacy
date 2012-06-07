@@ -74,7 +74,7 @@ public class Octree {
 		}
 	}
 
-	private int levels;
+	private final int levels;
 	private OctNode root;
 	private OctNode cache;
 	private int cx = 0;
@@ -97,7 +97,6 @@ public class Octree {
 		flushCache();
 	}
 
-	private Stack<OctNode> parents = new Stack<OctNode>();
 	private static final double WATER_FOG_DEPTH = 4.5;
 
 	/**
@@ -109,30 +108,32 @@ public class Octree {
 	 * @param z
 	 */
 	public synchronized void set(int type, int x, int y, int z) {
-		parents.clear();
+		final OctNode[] parents = new OctNode[levels];
 		OctNode node = root;
+		int parentLvl = levels-1;
+		int level = parentLvl;
 		for (int i = levels-1; i >= 0; --i) {
-			parents.add(node);
+			level = i;
+			parents[i] = node;
 
 			if (node.type == type) {
 				return;
-			} else if (node.type != -1) {
+			} else if (node.children == null) {
 				node.subdivide();
-				parents.clear();
+				parentLvl = i;
 			}
 
-			int xbit = 0x01 & (x >> i);
-			int ybit = 0x01 & (y >> i);
-			int zbit = 0x01 & (z >> i);
+			int xbit = 1 & (x >> i);
+			int ybit = 1 & (y >> i);
+			int zbit = 1 & (z >> i);
 			node = node.children[(xbit<<2) | (ybit<<1) | zbit];
 
 		}
 		node.type = type;
 
 		// apply changes
-		int parentLevel = 0;
-		for (int i = parents.size()-1; i >= 0; --i, ++parentLevel) {
-			OctNode parent = parents.pop();
+		for (int i = level; i <= parentLvl; ++i) {
+			OctNode parent = parents[i];
 
 			boolean allSame = true;
 			for (OctNode child: parent.children) {
@@ -144,7 +145,7 @@ public class Octree {
 
 			if (allSame) {
 				parent.merge(node.type);
-				if (parentLevel > cacheLevel)
+				if (i > cacheLevel)
 					flushCache();
 			} else {
 				break;

@@ -1,6 +1,7 @@
 #!/bin/sh
 
-if ant jar; then
+if ant build; then
+    mkdir test
     cd test
     #java -XX:+UnlockDiagnosticVMOptions \
     #    -XX:+PrintAssembly \
