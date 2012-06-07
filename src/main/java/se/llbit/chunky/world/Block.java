@@ -540,7 +540,7 @@ public enum Block {
 	NETHERRACK		(0x57, "Netherrack", Texture.netherrack, true),
 	SOULSAND		(0x58, "Soul Sand", Texture.soulsand, true),
 	GLOWSTONE		(0x59, "Glowstone", Texture.glowstone, true),
-	PORTAL			(0x5A, "Portal", Texture.portal, true),
+	PORTAL			(0x5A, "Portal", Texture.portal, false),
 	JACKOLANTERN	(0x5B, "Jack-O-Lantern", Texture.jackolanternFront, true, true) {
 		final Texture[] tex = {
 				Texture.jackolanternFront,
