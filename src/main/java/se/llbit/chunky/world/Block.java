@@ -22,6 +22,7 @@ import se.llbit.chunky.model.BookshelfModel;
 import se.llbit.chunky.model.ButtonModel;
 import se.llbit.chunky.model.CactusModel;
 import se.llbit.chunky.model.CakeModel;
+import se.llbit.chunky.model.ChestModel;
 import se.llbit.chunky.model.CropsModel;
 import se.llbit.chunky.model.DoorModel;
 import se.llbit.chunky.model.DoubleSlabModel;
@@ -320,36 +321,36 @@ public enum Block {
 				// single
 				{
 					Texture.chestFront,
-					Texture.chestSide,
-					Texture.chestSide,
-					Texture.chestSide,
+					Texture.chestBack,
+					Texture.chestLeft,
+					Texture.chestRight,
 					Texture.chestTop,
-					Texture.chestTop,
+					Texture.chestBottom,
 				},
 				
 				// left
 				{
-					Texture.doubleChestFrontLeft,
-					Texture.doubleChestBackLeft,
-					Texture.chestSide,
-					Texture.chestSide,
+					Texture.largeChestFrontLeft,
+					Texture.largeChestBackLeft,
+					Texture.chestLeft,
+					Texture.chestRight,
 					Texture.chestTop,
-					Texture.chestTop,
+					Texture.chestBottom,
 				},
 				
 				// right
 				{
-					Texture.doubleChestFrontRight,
-					Texture.doubleChestBackRight,
-					Texture.chestSide,
-					Texture.chestSide,
+					Texture.largeChestFrontRight,
+					Texture.largeChestBackRight,
+					Texture.chestLeft,
+					Texture.chestRight,
 					Texture.chestTop,
-					Texture.chestTop,
+					Texture.chestBottom,
 				}
 		};
 		@Override
 		public boolean intersect(Ray ray) {
-			return FurnaceModel.intersect(ray, tex[(ray.currentMaterial >> 16) % 3]);
+			return ChestModel.intersect(ray, tex[(ray.currentMaterial >> 16) % 3]);
 		}
 	},
 	REDSTONEWIRE	(0x37, "Redstone Wire", Texture.redstoneWireCross, false, true) {
@@ -575,15 +576,15 @@ public enum Block {
 	LOCKEDCHEST		(0x5F, "Locked Chest", Texture.chestFront, true, true) {
 		final Texture[] tex = {
 				Texture.chestFront,
-				Texture.chestSide,
-				Texture.chestSide,
-				Texture.chestSide,
+				Texture.chestBack,
+				Texture.chestLeft,
+				Texture.chestRight,
 				Texture.chestTop,
-				Texture.chestTop,
+				Texture.chestBottom,
 		};
 		@Override
 		public boolean intersect(Ray ray) {
-			return FurnaceModel.intersect(ray, tex);
+			return ChestModel.intersect(ray, tex);
 		}
 	},
 	TRAPDOOR		(0x60, "Trapdoor", Texture.trapdoor, false, true) {
@@ -741,7 +742,20 @@ public enum Block {
 		}
 	},
 	EMERALDORE		(0x81, "Emerald Ore", Texture.emeraldOre, true),
-	ENDERCHEST		(0x82, "Ender Chest", Texture.unknown, false),
+	ENDERCHEST		(0x82, "Ender Chest", Texture.unknown, false, true) {
+		final Texture[] tex = {
+				Texture.enderChestFront,
+				Texture.enderChestBack,
+				Texture.enderChestLeft,
+				Texture.enderChestRight,
+				Texture.enderChestTop,
+				Texture.enderChestBottom,
+		};
+		@Override
+		public boolean intersect(Ray ray) {
+			return ChestModel.intersect(ray, tex);
+		}
+	},
 	TRIPWIREHOOK	(0x83, "Tripwire Hook", Texture.tripwireHook, false),
 	TRIPWIRE		(0x84, "Tripwire", Texture.tripwire, false),
 	EMERALDBLOCK	(0x85, "Emerald Block", Texture.emeraldBlock, true),
