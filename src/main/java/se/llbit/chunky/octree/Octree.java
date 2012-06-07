@@ -16,28 +16,6 @@
  */
 package se.llbit.chunky.octree;
 
-import java.awt.image.BufferedImage;
-import java.util.Collection;
-import java.util.HashSet;
-import java.util.Random;
-import java.util.Set;
-import java.util.Stack;
-
-import se.llbit.chunky.world.Block;
-import se.llbit.chunky.world.BlockType;
-import se.llbit.chunky.world.Chunk;
-import se.llbit.chunky.world.ChunkPosition;
-import se.llbit.chunky.world.Texture;
-import se.llbit.chunky.world.World;
-import se.llbit.math.Color;
-import se.llbit.math.QuickMath;
-import se.llbit.math.Ray;
-import se.llbit.math.Ray.RayPool;
-import se.llbit.math.Vector3d;
-import se.llbit.math.Vector3i;
-import se.llbit.resources.ImageLoader;
-import se.llbit.util.VectorPool;
-
 /**
  * Octree. Only thread safe if you finish twiddling with it before
  * you start tracing rays in it!
@@ -46,7 +24,7 @@ import se.llbit.util.VectorPool;
  */
 public class Octree {
 
-	private class OctNode {
+	public class OctNode {
 		public int type;
 		public OctNode[] children;
 
@@ -74,8 +52,8 @@ public class Octree {
 		}
 	}
 
-	private final int levels;
-	private final OctNode root;
+	public final int levels;
+	public final OctNode root;
 	private OctNode cache;
 	private int cx = 0;
 	private int cy = 0;
@@ -92,8 +70,6 @@ public class Octree {
 		root = new OctNode(0);
 		flushCache();
 	}
-
-	private static final double WATER_FOG_DEPTH = 4.5;
 
 	/**
 	 * Set the voxel type at the given coordinates.

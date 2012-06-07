@@ -90,8 +90,8 @@ public class RenderController extends Thread {
 	private BufferedImage buffer;
 	private double[][][][] samples = new double[NUM_JOBS][][][];
 	private int numSamples = 0;
-	private int bufferWidth;
-	private int bufferHeight;
+	int bufferWidth;
+	int bufferHeight;
 	private int[] width = new int[NUM_JOBS];
 	private int[] height = new int[NUM_JOBS];
 	private int[] xoffset = new int[NUM_JOBS];
@@ -122,9 +122,6 @@ public class RenderController extends Thread {
 	 * Bitmask for done tiles.
 	 */
 	private long done;
-	
-	private boolean pathTrace = false;
-	private boolean pauseRender = true;
 	
 	private RayPool[] rayPool;
 	private VectorPool[] vectorPool;
@@ -171,23 +168,14 @@ public class RenderController extends Thread {
 		}
 
 		this.view = view;
-		this.world = world;
+		
+		scene = new Scene(this, world);
 		
 		this.canvas = canvas;
 		
-		bufferedTransform.setIdentity();
-		cameraTransform.setIdentity();
-		
-		octree = new Octree(13);
-		
-		loadSkyMap("sky.jpg");
+		scene.sky().loadSkyMap("sky.jpg");
 
 		loadChunks(selectedChunks);
-		
-		// Move camera to the center of loaded chunks
-		cameraPos.set(octree.calcCenterCamera());
-		
-		updateTransforms();
 		
 		bufferWidth = canvas.getWidth();
 		bufferHeight = canvas.getHeight();
@@ -214,19 +202,6 @@ public class RenderController extends Thread {
 		for (int i = 0; i < numThreads; ++i) {
 			workers[i] = new RenderWorker(this, i);
 			workers[i].start();
-		}
-	}
-
-	private void loadSkyMap(String fileName) {
-		skymapFileName = fileName;
-		File sky = new File(skymapFileName);
-		if (sky.exists()) {
-			try {
-				octree.sky = ImageIO.read(sky);
-			} catch (IOException e) {
-				// TODO Auto-generated catch block
-				e.printStackTrace();
-			}
 		}
 	}
 
@@ -335,21 +310,22 @@ public class RenderController extends Thread {
 					if (saveDumps && (prevNumSamples % dumpInterval == 0)) {
 						frameTime += System.currentTimeMillis() - frameStart;
 						try {
-							backupFile(sceneName + ".png");
-							saveFrame(sceneName + ".png");
+							backupFile(scene.name() + ".png");
+							saveFrame(scene.name() + ".png");
 
-							backupFile(sceneName + ".txt");
+							backupFile(scene.name() + ".txt");
 							PrintStream out = new PrintStream(
 									new FileOutputStream(
 											new File(createScenesDirectory(),
-											sceneName + ".txt")));
+											scene.name() + ".txt")));
 							out.print(buf.toString());
 							out.close();
 
 							// create dump
-							backupFile(sceneName + ".dump");
-							backupFile(sceneName + ".cvf");
-							saveScene(new File(createScenesDirectory(), sceneName + ".cvf"));
+							backupFile(scene.name() + ".dump");
+							backupFile(scene.name() + ".cvf");
+							saveScene(new File(createScenesDirectory(),
+									scene.name() + ".cvf"));
 						} catch (IOException e) {
 							e.printStackTrace();
 						}
@@ -493,41 +469,6 @@ public class RenderController extends Thread {
 		status.flush();
 	}
 
-	/**
-	 * Load chunks near the camera
-	 */
-	@SuppressWarnings("unused")
-	private void loadChunks() {
-		int camx = (int) Math.floor(cameraPos.x);
-		int camz = (int) Math.floor(cameraPos.z);
-		camx /= 16;
-		camz /= 16;
-		
-		Collection<ChunkPosition> chunksToLoad = new LinkedList<ChunkPosition>();
-		
-		for (int x = 0; x < CHUNKS_X; ++x) {
-			for (int z = 0; z < CHUNKS_Z; ++z) {
-				int chunkx = camx + x - CHUNKS_X/2;
-				int chunkz = camz + z - CHUNKS_Z/2;
-				ChunkPosition cp = ChunkPosition.get(chunkx, chunkz);
-				if (world.getChunk(cp).isNullChunk())
-					continue;
-				
-				chunksToLoad.add(cp);
-			}
-		}
-		
-		loadChunks(chunksToLoad);
-	}
-
-	private void loadChunks(Collection<ChunkPosition> chunksToLoad) {
-		canvas.setCursor(Cursor.getPredefinedCursor(Cursor.WAIT_CURSOR));
-		status.println("Loading chunks...");
-		status.flush();
-		octree.loadChunks(world, chunksToLoad);
-		canvas.setCursor(Cursor.getDefaultCursor());
-	}
-
 	private void initBuffers() {
 		int h = bufferHeight/SEG_Y;
 		int w = bufferWidth/SEG_X;
@@ -556,12 +497,6 @@ public class RenderController extends Thread {
 		
 		buffer = new BufferedImage(bufferWidth, bufferHeight,
 				BufferedImage.TYPE_INT_RGB);
-	}
-	
-	private void updateBuffers() {
-		bufferedTransform.set(cameraTransform);
-		bufferedCameraPos.set(cameraPos);
-		bufferedMonteCarlo = pathTrace;
 	}
 	
 	public synchronized void updateCanvas() {
@@ -596,7 +531,7 @@ public class RenderController extends Thread {
 				int xp = xoffset[jobId] + x;
 				int yp = yoffset[jobId] + y;
 				double r, g, b;
-				if (!bufferedMonteCarlo) {
+				if (!scene.pathTrace()) {
 					r = Math.min(1.f, samples[jobId][x][y][0]);
 					g = Math.min(1.f, samples[jobId][x][y][1]);
 					b = Math.min(1.f, samples[jobId][x][y][2]);
@@ -986,10 +921,6 @@ public class RenderController extends Thread {
 		refresh();
 	}
 	
-	private String getFrameName(String fileName) {
-		return fileName.split("\\.")[0];
-	}
-	
 	public synchronized void saveScene(File targetFile)
 		throws IOException, InterruptedException {
 		
@@ -1129,6 +1060,7 @@ public class RenderController extends Thread {
 	
 	/**
  	 * Pause the renderer.
+ 	 */
 	public synchronized void pauseRender() {
 		pauseRender = true;
 	}
@@ -1151,5 +1083,9 @@ public class RenderController extends Thread {
 			pauseRender = false;
 			refresh();
 		}
+	}
+
+	public Scene scene() {
+		return scene;
 	}
 }

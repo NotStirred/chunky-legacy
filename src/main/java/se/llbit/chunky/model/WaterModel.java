@@ -16,7 +16,6 @@
  */
 package se.llbit.chunky.model;
 
-import se.llbit.chunky.renderer.RenderController;
 import se.llbit.chunky.world.Texture;
 import se.llbit.math.AABB;
 import se.llbit.math.Color;
@@ -33,6 +32,7 @@ public class WaterModel {
 		new AABB(0, 1, 0, 1, 0, 1)
 	};
 	private static double opacity = .36;
+	public static boolean stillWater = false;
 
 	public static boolean intersect(Ray ray) {
 		ray.t = Double.POSITIVE_INFINITY;
@@ -43,7 +43,7 @@ public class WaterModel {
 			ray.x.scaleAdd(ray.tNear, ray.d, ray.x);
 			
 			// Water normal displacement
-			if (!RenderController.stillWater && ray.n.y > Ray.EPSILON) {
+			if (!stillWater && ray.n.y > Ray.EPSILON) {
 				
 				double bx = ray.x.x + .7 * Math.sin(ray.x.z);
 				//double bz = 3 * ray.intersection.z;

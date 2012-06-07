@@ -14,7 +14,7 @@
  * You should have received a copy of the GNU General Public License
  * along with Chunky.  If not, see <http://www.gnu.org/licenses/>.
  */
-package se.llbit.chunky.main;
+package se.llbit.chunky.renderer;
 
 import java.awt.Color;
 import java.awt.Component;
@@ -54,8 +54,11 @@ import javax.swing.event.ChangeEvent;
 import javax.swing.event.ChangeListener;
 import javax.swing.filechooser.FileFilter;
 
+import se.llbit.chunky.main.Chunk3DView;
+import se.llbit.chunky.main.Chunky;
+import se.llbit.chunky.main.Messages;
+import se.llbit.chunky.main.SceneSelector;
 import se.llbit.chunky.octree.Octree;
-import se.llbit.chunky.renderer.RenderController;
 import se.llbit.math.Ray;
 
 @SuppressWarnings("serial")
@@ -767,8 +770,8 @@ public class RenderControls extends JDialog {
 				renderController.setInfDof(false);
 				double value = (double) (source.getValue() - source.getMinimum())
 						/ (source.getMaximum() - source.getMinimum());
-				double scale = RenderController.MAX_DOF - RenderController.MIN_DOF;
-				renderController.setDof(value * scale + RenderController.MIN_DOF);
+				double scale = Camera.MAX_DOF - Camera.MIN_DOF;
+				renderController.setDof(value * scale + Camera.MIN_DOF);
 			}
 			updateDofField();
 		}
@@ -779,8 +782,8 @@ public class RenderControls extends JDialog {
 			JSlider source = (JSlider) e.getSource();
 			double value = (double) (source.getValue() - source.getMinimum())
 					/ (source.getMaximum() - source.getMinimum());
-			double scale = RenderController.MAX_FOV - RenderController.MIN_FOV;
-			renderController.setFov(value * scale + RenderController.MIN_FOV);
+			double scale = Camera.MAX_FOV - Camera.MIN_FOV;
+			renderController.setFov(value * scale + Camera.MIN_FOV);
 			updateFovField();
 		}
 	};
@@ -790,10 +793,10 @@ public class RenderControls extends JDialog {
 			JSlider source = (JSlider) e.getSource();
 			double value = (double) (source.getValue() - source.getMinimum())
 					/ (source.getMaximum() - source.getMinimum());
-			double scale = RenderController.MAX_GAMMA
-				- RenderController.MIN_GAMMA;
+			double scale = Scene.MAX_GAMMA
+				- Scene.MIN_GAMMA;
 			renderController.setGamma(
-					value * scale + RenderController.MIN_GAMMA);
+					value * scale + Scene.MIN_GAMMA);
 			updateGammaField();
 		}
 	};
@@ -803,8 +806,8 @@ public class RenderControls extends JDialog {
 			JSlider source = (JSlider) e.getSource();
 			double value = (double) (source.getValue() - source.getMinimum())
 					/ (source.getMaximum() - source.getMinimum());
-			double scale = RenderController.MAX_FOCAL_OFFSET - RenderController.MIN_FOCAL_OFFSET;
-			renderController.setFocalOffset(value * scale + RenderController.MIN_FOCAL_OFFSET);
+			double scale = Camera.MAX_FOCAL_OFFSET - Camera.MIN_FOCAL_OFFSET;
+			renderController.setFocalOffset(value * scale + Camera.MIN_FOCAL_OFFSET);
 			updateFocalOffsetField();
 		}
 	};
@@ -838,8 +841,8 @@ public class RenderControls extends JDialog {
 			JTextField source = (JTextField) e.getSource();
 			try {
 				double value = numberFormat.parse(source.getText()).doubleValue();
-				value = Math.max(value, RenderController.MIN_FOV);
-				value = Math.min(value, RenderController.MAX_FOV);
+				value = Math.max(value, Camera.MIN_FOV);
+				value = Math.min(value, Camera.MAX_FOV);
 				renderController.setFov(value);
 				updateFovSlider();
 			} catch (NumberFormatException ex) {
@@ -853,8 +856,8 @@ public class RenderControls extends JDialog {
 			JTextField source = (JTextField) e.getSource();
 			try {
 				double value = numberFormat.parse(source.getText()).doubleValue();
-				value = Math.max(value, RenderController.MIN_GAMMA);
-				value = Math.min(value, RenderController.MAX_GAMMA);
+				value = Math.max(value, Scene.MIN_GAMMA);
+				value = Math.min(value, Scene.MAX_GAMMA);
 				renderController.setGamma(value);
 				updateGammaSlider();
 			} catch (NumberFormatException ex) {
@@ -868,9 +871,9 @@ public class RenderControls extends JDialog {
 			JTextField source = (JTextField) e.getSource();
 			try {
 				double value = numberFormat.parse(source.getText()).doubleValue();
-				value = Math.max(value, RenderController.MIN_DOF);
-				value = Math.min(value, RenderController.MAX_DOF);
-				renderController.setInfDof(value >= (RenderController.MAX_DOF - Ray.OFFSET));
+				value = Math.max(value, Camera.MIN_DOF);
+				value = Math.min(value, Camera.MAX_DOF);
+				renderController.setInfDof(value >= (Camera.MAX_DOF - Ray.OFFSET));
 				renderController.setDof(value);
 				updateDofSlider();
 			} catch (NumberFormatException ex) {
@@ -884,8 +887,8 @@ public class RenderControls extends JDialog {
 			JTextField source = (JTextField) e.getSource();
 			try {
 				double value = numberFormat.parse(source.getText()).doubleValue();
-				value = Math.max(value, RenderController.MIN_FOCAL_OFFSET);
-				value = Math.min(value, RenderController.MAX_FOCAL_OFFSET);
+				value = Math.max(value, Camera.MIN_FOCAL_OFFSET);
+				value = Math.min(value, Camera.MAX_FOCAL_OFFSET);
 				renderController.setFocalOffset(value);
 				updateFocalOffsetSlider();
 			} catch (NumberFormatException ex) {
@@ -969,7 +972,7 @@ public class RenderControls extends JDialog {
 	protected void updateFocalOffsetSlider() {
 		focalOffsetSlider.removeChangeListener(focalOffsetListener);
 		double value = (renderController.getFocalOffset() - RenderController.MIN_FOCAL_OFFSET)
-				/ (RenderController.MAX_FOCAL_OFFSET - RenderController.MIN_FOCAL_OFFSET);
+				/ (Camera.MAX_FOCAL_OFFSET - Camera.MIN_FOCAL_OFFSET);
 		double scale = focalOffsetSlider.getMaximum() - focalOffsetSlider.getMinimum();
 		focalOffsetSlider.setValue((int) (value * scale + focalOffsetSlider.getMinimum()));
 		focalOffsetSlider.addChangeListener(focalOffsetListener);
@@ -977,8 +980,8 @@ public class RenderControls extends JDialog {
 
 	protected void updateFovSlider() {
 		fovSlider.removeChangeListener(fovListener);
-		double value = (renderController.getFov() - RenderController.MIN_FOV)
-				/ (RenderController.MAX_FOV - RenderController.MIN_FOV);
+		double value = (renderController.getFov() - Camera.MIN_FOV)
+				/ (Camera.MAX_FOV - Camera.MIN_FOV);
 		double scale = fovSlider.getMaximum() - fovSlider.getMinimum();
 		fovSlider.setValue((int) (value * scale + fovSlider.getMinimum()));
 		fovSlider.addChangeListener(fovListener);
@@ -987,8 +990,8 @@ public class RenderControls extends JDialog {
 	protected void updateGammaSlider() {
 		gammaSlider.removeChangeListener(gammaListener);
 		double value = (renderController.getGamma()
-				- RenderController.MIN_GAMMA)
-				/ (RenderController.MAX_GAMMA - RenderController.MIN_GAMMA);
+				- Scene.MIN_GAMMA)
+				/ (Scene.MAX_GAMMA - Scene.MIN_GAMMA);
 		double scale = gammaSlider.getMaximum() - gammaSlider.getMinimum();
 		gammaSlider.setValue((int) (value * scale + gammaSlider.getMinimum()));
 		gammaSlider.addChangeListener(gammaListener);

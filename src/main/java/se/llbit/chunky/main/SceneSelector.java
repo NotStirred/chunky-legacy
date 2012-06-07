@@ -35,6 +35,7 @@ import javax.swing.event.ListSelectionEvent;
 import javax.swing.event.ListSelectionListener;
 
 import se.llbit.chunky.renderer.RenderController;
+import se.llbit.chunky.renderer.RenderControls;
 
 /**
  * @author Jesper Öqvist (jesper@llbit.se)

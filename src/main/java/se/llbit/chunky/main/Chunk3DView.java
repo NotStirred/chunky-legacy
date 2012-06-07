@@ -32,6 +32,7 @@ import javax.swing.JDialog;
 import javax.swing.JPanel;
 
 import se.llbit.chunky.renderer.RenderController;
+import se.llbit.chunky.renderer.RenderControls;
 import se.llbit.chunky.world.ChunkPosition;
 
 @SuppressWarnings("serial")
@@ -47,6 +48,7 @@ public class Chunk3DView extends JDialog {
 
     public Chunk3DView(final Chunky chunky,
 	    Collection<ChunkPosition> collection, int nRenderThreads) {
+    	
         super(chunky.frame);
         
         JPanel panel = new JPanel(new BorderLayout());
@@ -99,37 +101,37 @@ public class Chunk3DView extends JDialog {
                 switch (e.getKeyCode()) {
                 case KeyEvent.VK_A:
                 case KeyEvent.VK_LEFT:
-                    renderController.strafeLeft(
-			chunky.getShiftModifier() ? .1 : 1);
+                    renderController.scene().camera().strafeLeft(
+                    		chunky.getShiftModifier() ? .1 : 1);
                     break;
                 case KeyEvent.VK_D:
                 case KeyEvent.VK_RIGHT:
-                    renderController.strafeRight(
-			chunky.getShiftModifier() ? .1 : 1);
+                    renderController.scene().camera().strafeRight(
+                    		chunky.getShiftModifier() ? .1 : 1);
                     break;
                 case KeyEvent.VK_W:
                 case KeyEvent.VK_UP:
-                    renderController.moveForward(
-			chunky.getShiftModifier() ? .1 : 1);
+                    renderController.scene().camera().moveForward(
+                    		chunky.getShiftModifier() ? .1 : 1);
                     break;
                 case KeyEvent.VK_S:
                 case KeyEvent.VK_DOWN:
-                    renderController.moveBackward(
-			chunky.getShiftModifier() ? .1 : 1);
+                    renderController.scene().camera().moveBackward(
+                    		chunky.getShiftModifier() ? .1 : 1);
                     break;
                 case KeyEvent.VK_K:
-                    renderController.moveForward(100);
+                    renderController.scene().camera().moveForward(100);
                     break;
                 case KeyEvent.VK_J:
-                    renderController.moveBackward(100);
+                    renderController.scene().camera().moveBackward(100);
                     break;
                 case KeyEvent.VK_R:
-                    renderController.moveUp(
-			chunky.getShiftModifier() ? .1 : 1);
+                    renderController.scene().camera().moveUp(
+                    		chunky.getShiftModifier() ? .1 : 1);
                     break;
                 case KeyEvent.VK_F:
-                    renderController.moveDown(
-			chunky.getShiftModifier() ? .1 : 1);
+                    renderController.scene().camera().moveDown(
+                    		chunky.getShiftModifier() ? .1 : 1);
                     break;
                 }
             }
@@ -143,7 +145,7 @@ public class Chunk3DView extends JDialog {
             public void mouseDragged(MouseEvent e) {
                 int dx = e.getX() - x0;
                 int dy = e.getY() - y0;
-                renderController.rotateView(
+                renderController.scene().camera().rotateView(
                         - (Math.PI / 250) * dx,
                         (Math.PI / 250) * dy);
                 x0 = e.getX();

@@ -16,6 +16,13 @@
  */
 package se.llbit.chunky.renderer;
 
+import se.llbit.chunky.world.World;
+import se.llbit.math.Matrix3d;
+import se.llbit.math.Vector3d;
+import se.llbit.nbt.ByteTag;
+import se.llbit.nbt.CompoundTag;
+import se.llbit.nbt.DoubleTag;
+
 public class Camera {
 
 	public static final double MIN_DOF = .5;
@@ -27,9 +34,10 @@ public class Camera {
 
 	private final Scene scene;
 
-	private Vector3d pos = new Vector3d(0, 0, 0);
+	Vector3d pos = new Vector3d(0, 0, 0);
 	private Vector3d up = new Vector3d(0, 1, 0);
-	private boolean refresh = true;
+	private Vector3d right = new Vector3d();
+	private Vector3d d = new Vector3d();
 	private double yaw = - Math.PI / 2;
 	private double pitch = 0;
 	private Matrix3d cameraTransform = new Matrix3d();
@@ -42,11 +50,13 @@ public class Camera {
 
 	public Camera(Scene scene) {
 		this.scene = scene;
+		cameraTransform.setIdentity();
+		updateTransforms();
 	}
 	
 
 	public void set(Camera other) {
-		pos.set(other.cameraPos);
+		pos.set(other.pos);
 		yaw = other.yaw;
 		pitch = other.pitch;
 		cameraTransform.set(other.cameraTransform);
@@ -54,13 +64,14 @@ public class Camera {
 		fov = other.fov;
 		focalOffset = other.focalOffset;
 		infDof = other.infDof;
+		updateTransforms();
 	}
 
 	public CompoundTag serialize() {
 		CompoundTag camera = new CompoundTag();
-		camera.addItem("x", new DoubleTag(cameraPos.x));
-		camera.addItem("y", new DoubleTag(cameraPos.y));
-		camera.addItem("z", new DoubleTag(cameraPos.z));
+		camera.addItem("x", new DoubleTag(pos.x));
+		camera.addItem("y", new DoubleTag(pos.y));
+		camera.addItem("z", new DoubleTag(pos.z));
 		camera.addItem("pitch", new DoubleTag(pitch));
 		camera.addItem("yaw", new DoubleTag(yaw));
 		camera.addItem("fov", new DoubleTag(fov));
@@ -89,6 +100,17 @@ public class Camera {
 		return dof;
 	}
 	
+	public synchronized void setInfDof(boolean value) {
+		if (value != infDof) {
+			infDof = value;
+			scene.refresh();
+		}
+	}
+
+	public boolean getInfDof() {
+		return infDof;
+	}
+	
 	/**
 	 * Set field of view in degrees.
 	 * 
@@ -113,57 +135,49 @@ public class Camera {
 	}
 
 	public synchronized void moveForward(double v) {
-		Vector3d d = vectorPool[numThreads].get(0, -1, 0);
+		d.set(0, -1, 0);
 		cameraTransform.transform(d);
-		cameraPos.scaleAdd(v, d, cameraPos);
-		vectorPool[numThreads].dispose(d);
+		pos.scaleAdd(v, d, pos);
 		
 		scene.refresh();
 	}
 	
 	public synchronized void moveBackward(double v) {
-		Vector3d d = vectorPool[numThreads].get(0, -1, 0);
+		d.set(0, -1, 0);
 		cameraTransform.transform(d);
-		cameraPos.scaleAdd(-v, d, cameraPos);
-		vectorPool[numThreads].dispose(d);
+		pos.scaleAdd(-v, d, pos);
 		
 		scene.refresh();
 	}
 	
 	public synchronized void moveUp(double v) {
-		cameraPos.scaleAdd(v, up, cameraPos);
+		pos.scaleAdd(v, up, pos);
 		
 		scene.refresh();
 	}
 	
 	public synchronized void moveDown(double v) {
-		cameraPos.scaleAdd(-v, up, cameraPos);
+		pos.scaleAdd(-v, up, pos);
 		
 		scene.refresh();
 	}
 	
 	public synchronized void strafeLeft(double v) {
-		Vector3d d = vectorPool[numThreads].get(1, 0, 0);
+		d.set(1, 0, 0);
 		tmpTransform.rotY(yaw);
 		tmpTransform.transform(d);
-		Vector3d right = vectorPool[numThreads].get();
 		right.cross(up, d);
-		cameraPos.scaleAdd(-v, right, cameraPos);
-		vectorPool[numThreads].dispose(right);
-		vectorPool[numThreads].dispose(d);
+		pos.scaleAdd(-v, right, pos);
 		
 		scene.refresh();
 	}
 	
 	public synchronized void strafeRight(double v) {
-		Vector3d d = vectorPool[numThreads].get(1, 0, 0);
+		d.set(1, 0, 0);
 		tmpTransform.rotY(yaw);
 		tmpTransform.transform(d);
-		Vector3d right = vectorPool[numThreads].get();
 		right.cross(up, d);
-		cameraPos.scaleAdd(v, right, cameraPos);
-		vectorPool[numThreads].dispose(right);
-		vectorPool[numThreads].dispose(d);
+		pos.scaleAdd(v, right, pos);
 		
 		scene.refresh();
 	}
@@ -181,7 +195,33 @@ public class Camera {
 		else if (this.yaw < -Math.PI * 2)
 			this.yaw += Math.PI * 2;
 		
-		scene.updateTransforms();
+		updateTransforms();
 	}
-	
+
+
+	/**
+	 * Update the camera transformation matrix.
+	 */
+	synchronized void updateTransforms() {
+		tmpTransform.rotZ(pitch);
+		cameraTransform.rotY(yaw);
+		cameraTransform.mul(tmpTransform);
+		
+		scene.refresh();
+	}
+
+	/**
+	 * Attempt to move the camera to the player position.
+	 */
+	public void moveToPlayer(World world) {
+		if (world.havePlayerPos()) {
+			pitch = (Math.PI / 2) * ( (world.playerPitch() / 90) - 1);
+			yaw = (Math.PI / 2) * ( -(world.playerYaw() / 90) + 1);
+			pos.x = world.playerPosX();
+			pos.y = world.playerPosY() + 1.75;
+			pos.z = world.playerPosZ();
+			updateTransforms();
+			scene.refresh();
+		}
+	}
 }
