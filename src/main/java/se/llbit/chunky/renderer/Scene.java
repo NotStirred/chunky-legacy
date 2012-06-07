@@ -75,10 +75,12 @@ public class Scene {
 	private byte[] blocks = new byte[Chunk.X_MAX * Chunk.Y_MAX * Chunk.Z_MAX];
 	private byte[] biomes = new byte[Chunk.X_MAX * Chunk.Z_MAX];
 	private byte[] data = new byte[(Chunk.X_MAX * Chunk.Y_MAX * Chunk.Z_MAX) / 2];
-	public boolean emittersEnabled = true;
-	public boolean sunEnabled = true;
+	private boolean emittersEnabled = true;
+	private boolean sunEnabled = true;
+
+	private boolean refresh = false;
 	
-	public void clone(Scene other) {
+	public void set(Scene other) {
 		world = other.world;
 
 		// the octree reference is overwritten to save time
@@ -260,6 +262,21 @@ public class Scene {
 			}
 			
 			loadChunks(chunksToLoad);
+		}
+	}
+
+	public void setGamma(double value) {
+		gamma = value;
+	}
+
+	public double getGamma() {
+		return gamma;
+	}
+
+	public void setStillWater(boolean value) {
+		if (value != stillWater) {
+			stillWater = value;
+			refresh();
 		}
 	}
 
@@ -1472,5 +1489,10 @@ public class Scene {
 				refresh();
 			}
 		}
+	}
+
+	public synchronized void refresh() {
+		refresh = true;
+		notifyAll();
 	}
 }

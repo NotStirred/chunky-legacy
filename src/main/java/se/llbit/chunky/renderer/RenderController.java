@@ -256,7 +256,7 @@ public class RenderController extends Thread {
 		int prevNumSamples;
 		try {
 			try {
-				updateBuffers();
+				bufferedScene.set(scene);
 
 				long frameStart = System.currentTimeMillis();
 				giveTickets();
@@ -306,7 +306,7 @@ public class RenderController extends Thread {
 						
 						numSamples = 0;
 						updateCanvas();
-						waitOnRefreshRequest();
+						scene.waitOnRefreshRequest();
 						updateBuffers();
 						frameStart = System.currentTimeMillis();
 						giveTickets();
@@ -1108,21 +1108,6 @@ public class RenderController extends Thread {
 		return bufferHeight;
 	}
 	
-	public void setGamma(double value) {
-		gamma = value;
-	}
-
-	public double getGamma() {
-		return gamma;
-	}
-
-	public void setStillWater(boolean value) {
-		if (value != stillWater) {
-			stillWater = value;
-			refresh();
-		}
-	}
-
 	public synchronized boolean isRendering() {
 		return pathTrace;
 	}
@@ -1131,6 +1116,9 @@ public class RenderController extends Thread {
 		return pauseRender;
 	}
 
+	/**
+ 	 * Start rendering the scene.
+ 	 */
 	public synchronized void startRender() {
 		if (!pathTrace) {
 			pathTrace = true;
@@ -1139,16 +1127,25 @@ public class RenderController extends Thread {
 		}
 	}
 	
+	/**
+ 	 * Pause the renderer.
 	public synchronized void pauseRender() {
 		pauseRender = true;
 	}
 	
+	/**
+ 	 * Resume a paused render.
+ 	 */
 	public synchronized void resumeRender() {
 		pauseRender = false;
 		notifyAll();
 	}
 
-	public synchronized void stopRender() {
+	/**
+ 	 * Halt the rendering process.
+ 	 * Puts the renderer back in preview mode.
+ 	 */
+	public synchronized void haltRender() {
 		if (pathTrace) {
 			pathTrace = false;
 			pauseRender = false;
