@@ -205,6 +205,13 @@ public class Texture {
 	public static final Texture enchantmentTableBottom = new Texture();
 	public static final Texture eyeOfTheEnder = new Texture();
 	public static final Texture dragonEgg = new Texture();
+	public static final Texture cocoaPlant1 = new Texture();
+	public static final Texture cocoaPlant2 = new Texture();
+	public static final Texture cocoaPlant3 = new Texture();
+	public static final Texture emeraldOre = new Texture();
+	public static final Texture emeraldBlock = new Texture();
+	public static final Texture tripwireHook = new Texture();
+	public static final Texture tripwire = new Texture();
 	public static final Texture unknown = new Texture("unknown");
 	
 	// Tree variants

@@ -220,9 +220,9 @@ public class Chunky extends Canvas {
 			Texture.ironBlock.setTexture(texture[0x16]);
 			Texture.goldBlock.setTexture(texture[0x17]);
 			Texture.diamondBlock.setTexture(texture[0x18]);
-			Texture.chestTop.setTexture(texture[0x19]);
-			Texture.chestSide.setTexture(texture[0x1A]);
-			Texture.chestFront.setTexture(texture[0x1B]);
+			Texture.emeraldBlock.setTexture(texture[0x19]);
+			// skip 1A
+			// skip 1B
 			Texture.redMushroom.setTexture(texture[0x1C]);
 			Texture.brownMushroom.setTexture(texture[0x1D]);
 			Texture.jungleTreeSapling.setTexture(texture[0x1E]);
@@ -237,8 +237,8 @@ public class Chunky extends Canvas {
 			Texture.grassSide.setTexture(texture[0x26]);
 			Texture.tallGrass.setTexture(texture[0x27]);
 			// skip 28
-			Texture.doubleChestFrontLeft.setTexture(texture[0x29]);
-			Texture.doubleChestFrontRight.setTexture(texture[0x2A]);
+			// skip 29
+			// skip 2A
 			Texture.workbenchTop.setTexture(texture[0x2B]);
 			Texture.furnaceUnlitFront.setTexture(texture[0x2C]);
 			Texture.furnaceSide.setTexture(texture[0x2D]);
@@ -254,8 +254,8 @@ public class Chunky extends Canvas {
 			Texture.stoneBrick.setTexture(texture[0x36]);
 			Texture.deadBush.setTexture(texture[0x37]);
 			Texture.fern.setTexture(texture[0x38]);
-			Texture.doubleChestBackLeft.setTexture(texture[0x39]);
-			Texture.doubleChestBackRight.setTexture(texture[0x3A]);
+			// skip 39
+			// skip 3A
 			Texture.workbenchSide.setTexture(texture[0x3B]);
 			Texture.workbenchFront.setTexture(texture[0x3C]);
 			Texture.furnaceLitFront.setTexture(texture[0x3D]);
@@ -372,7 +372,12 @@ public class Chunky extends Canvas {
 			Texture.redstoneWire.setTexture(texture[0xA5]);
 			Texture.enchantmentTableTop.setTexture(texture[0xA6]);
 			Texture.dragonEgg.setTexture(texture[0xA7]);
-			// skip A8-AD
+			Texture.cocoaPlant3.setTexture(texture[0xA8]);
+			Texture.cocoaPlant2.setTexture(texture[0xA9]);
+			Texture.cocoaPlant1.setTexture(texture[0xAA]);
+			Texture.emeraldOre.setTexture(texture[0xAB]);
+			Texture.tripwireHook.setTexture(texture[0xAC]);
+			Texture.tripwire.setTexture(texture[0xAD]);
 			Texture.eyeOfTheEnder.setTexture(texture[0xAE]);
 			Texture.endStone.setTexture(texture[0xAF]);
 			

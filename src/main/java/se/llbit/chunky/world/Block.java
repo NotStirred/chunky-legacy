@@ -25,6 +25,8 @@ import se.llbit.chunky.model.CakeModel;
 import se.llbit.chunky.model.CropsModel;
 import se.llbit.chunky.model.DoorModel;
 import se.llbit.chunky.model.DoubleSlabModel;
+import se.llbit.chunky.model.EnchantmentTableModel;
+import se.llbit.chunky.model.EndPortalFrameModel;
 import se.llbit.chunky.model.FarmlandModel;
 import se.llbit.chunky.model.FenceGateModel;
 import se.llbit.chunky.model.FenceModel;
@@ -668,7 +670,12 @@ public enum Block {
 		}
 	},
 	NETHERWART		(0x73, "Nether Wart", Texture.netherWart3, false),
-	ENCHNATMENTTABLE(0x74, "Enchantment Table", Texture.enchantmentTableSide, false),
+	ENCHNATMENTTABLE(0x74, "Enchantment Table", Texture.enchantmentTableSide, false, true) {
+		@Override
+		public boolean intersect(Ray ray) {
+			return EnchantmentTableModel.intersect(ray);
+		}
+	},
 	BREWINGSTAND	(0x75, "Brewing Stand", Texture.brewingStandSide, false, true) {
 		@Override
 		public boolean intersect(Ray ray) {
@@ -677,7 +684,12 @@ public enum Block {
 	},
 	CAULDRON		(0x76, "Cauldron", Texture.cauldronSide, false),
 	ENDPORTAL		(0x77, "End Portal", Texture.endPortal, false),
-	ENDPORTALFRAME	(0x78, "End Portal Frame", Texture.endPortalFrameTop, true),
+	ENDPORTALFRAME	(0x78, "End Portal Frame", Texture.endPortalFrameTop, false, true) {
+		@Override
+		public boolean intersect(Ray ray) {
+			return EndPortalFrameModel.intersect(ray);
+		}
+	},
 	ENDSTONE		(0x79, "End Stone", Texture.endStone, true),
 	DRAGONEGG		(0x7A, "Dragon Egg", Texture.dragonEgg, false),
 	REDSTONELAMPOFF	(0x7B, "Redstone Lamp (off)", Texture.redstoneLampOff, true),
@@ -714,7 +726,7 @@ public enum Block {
 			}
 		}
 	},
-	UNKNOWN0x7F		(0x7F, "Unknown Block 0x7F", Texture.unknown, false),
+	COCOAPLANT		(0x7F, "Cocoa Plant", Texture.cocoaPlant3, false),
 	SANDSTONESTAIRS	(0x80, "Sandstone Stairs", Texture.sandstoneSide, false, true) {
 		@Override
 		public boolean intersect(Ray ray) {
@@ -722,11 +734,11 @@ public enum Block {
 					Texture.sandstoneTop, Texture.sandstoneBottom);
 		}
 	},
-	UNKNOWN0x81		(0x81, "Unknown Block 0x81", Texture.unknown, false),
-	UNKNOWN0x82		(0x82, "Unknown Block 0x82", Texture.unknown, false),
-	UNKNOWN0x83		(0x83, "Unknown Block 0x83", Texture.unknown, false),
-	UNKNOWN0x84		(0x84, "Unknown Block 0x84", Texture.unknown, false),
-	UNKNOWN0x85		(0x85, "Unknown Block 0x85", Texture.unknown, false),
+	EMERALDORE		(0x81, "Emerald Ore", Texture.emeraldOre, true),
+	ENDERCHEST		(0x82, "Ender Chest", Texture.unknown, false),
+	TRIPWIREHOOK	(0x83, "Tripwire Hook", Texture.tripwireHook, false),
+	TRIPWIRE		(0x84, "Tripwire", Texture.tripwire, false),
+	EMERALDBLOCK	(0x85, "Emerald Block", Texture.emeraldBlock, true),
 	UNKNOWN0x86		(0x86, "Unknown Block 0x86", Texture.unknown, false),
 	UNKNOWN0x87		(0x87, "Unknown Block 0x87", Texture.unknown, false),
 	UNKNOWN0x88		(0x88, "Unknown Block 0x88", Texture.unknown, false),
