@@ -717,9 +717,12 @@ public class RenderController extends Thread {
 						sample[2] += ray.color.z;
 					}
 					double sinv = 1.0 / (numSamples + SPP);
-					samples[jobId][x][y][0] = (samples[jobId][x][y][0] * numSamples + sample[0]) * sinv;
-					samples[jobId][x][y][1] = (samples[jobId][x][y][1] * numSamples + sample[1]) * sinv;
-					samples[jobId][x][y][2] = (samples[jobId][x][y][2] * numSamples + sample[2]) * sinv;
+					samples[jobId][x][y][0] = (samples[jobId][x][y][0] *
+							numSamples + sample[0]) * sinv;
+					samples[jobId][x][y][1] = (samples[jobId][x][y][1] *
+							numSamples + sample[1]) * sinv;
+					samples[jobId][x][y][2] = (samples[jobId][x][y][2] *
+							numSamples + sample[2]) * sinv;
 				}
 			}
 				
@@ -976,17 +979,6 @@ public class RenderController extends Thread {
 	}
 	
 	/**
-	 * Update the camera and world transformation matrices.
-	 */
-	private synchronized void updateTransforms() {
-		tmpTransform.rotZ(pitch);
-		cameraTransform.rotY(yaw);
-		cameraTransform.mul(tmpTransform);
-		
-		refresh();
-	}
-	
-	/**
 	 * Toggle Monte Carlo path tracing.
 	 */
 	public synchronized void toggleMonteCarlo() {
@@ -994,83 +986,12 @@ public class RenderController extends Thread {
 		refresh();
 	}
 	
-	public synchronized void moveForward(double v) {
-		Vector3d d = vectorPool[numThreads].get(0, -1, 0);
-		cameraTransform.transform(d);
-		cameraPos.scaleAdd(v, d, cameraPos);
-		vectorPool[numThreads].dispose(d);
-		
-		refresh();
-	}
-	
-	public synchronized void moveBackward(double v) {
-		Vector3d d = vectorPool[numThreads].get(0, -1, 0);
-		cameraTransform.transform(d);
-		cameraPos.scaleAdd(-v, d, cameraPos);
-		vectorPool[numThreads].dispose(d);
-		
-		refresh();
-	}
-	
-	public synchronized void moveUp(double v) {
-		cameraPos.scaleAdd(v, up, cameraPos);
-		
-		refresh();
-	}
-	
-	public synchronized void moveDown(double v) {
-		cameraPos.scaleAdd(-v, up, cameraPos);
-		
-		refresh();
-	}
-	
-	public synchronized void strafeLeft(double v) {
-		Vector3d d = vectorPool[numThreads].get(1, 0, 0);
-		tmpTransform.rotY(yaw);
-		tmpTransform.transform(d);
-		Vector3d right = vectorPool[numThreads].get();
-		right.cross(up, d);
-		cameraPos.scaleAdd(-v, right, cameraPos);
-		vectorPool[numThreads].dispose(right);
-		vectorPool[numThreads].dispose(d);
-		
-		refresh();
-	}
-	
-	public synchronized void strafeRight(double v) {
-		Vector3d d = vectorPool[numThreads].get(1, 0, 0);
-		tmpTransform.rotY(yaw);
-		tmpTransform.transform(d);
-		Vector3d right = vectorPool[numThreads].get();
-		right.cross(up, d);
-		cameraPos.scaleAdd(v, right, cameraPos);
-		vectorPool[numThreads].dispose(right);
-		vectorPool[numThreads].dispose(d);
-		
-		refresh();
-	}
-	
-	public synchronized void rotateView(double yaw, double pitch) {
-		double fovRad = (fov / 360) * Math.PI;
-		this.yaw += yaw * fovRad;
-		this.pitch += pitch * fovRad;
-		
-		this.pitch = Math.min(0, this.pitch);
-		this.pitch = Math.max(-Math.PI, this.pitch);
-		
-		if (this.yaw > Math.PI * 2)
-			this.yaw -= Math.PI * 2;
-		else if (this.yaw < -Math.PI * 2)
-			this.yaw += Math.PI * 2;
-		
-		updateTransforms();
-	}
-	
 	private String getFrameName(String fileName) {
 		return fileName.split("\\.")[0];
 	}
 	
-	public synchronized void saveScene(File targetFile) throws IOException, InterruptedException {
+	public synchronized void saveScene(File targetFile)
+		throws IOException, InterruptedException {
 		
 		waitOnWorkers();
 		
@@ -1114,7 +1035,7 @@ public class RenderController extends Thread {
 		}
 	}
 
-	public synchronized void saveFramePNG() {
+	public synchronized void saveFrame() {
 		
 		JFileChooser fileChooser = new JFileChooser();
 		fileChooser.setFileFilter(
@@ -1151,16 +1072,6 @@ public class RenderController extends Thread {
 		}
 	}
 
-	public synchronized void setSunYaw(double value) {
-		octree.setSunYaw(value);
-		refresh();
-	}
-
-	public synchronized void setSunPitch(double value) {
-		octree.setSunPitch(value);
-		refresh();
-	}
-
 	/**
 	 * Wait until the render controller is ready to start rendering.
 	 * @throws InterruptedException 
@@ -1170,15 +1081,9 @@ public class RenderController extends Thread {
 			wait();
 	}
 
-	public double getSunYaw() {
-		return octree.getSunYaw();
-	}
-	
-	public double getSunPitch() {
-		return octree.getSunPitch();
-	}
+	public synchronized void setCanvasSize(int width, int height)
+		throws InterruptedException {
 
-	public synchronized void setCanvasSize(int width, int height) throws InterruptedException {
 		waitOnWorkers();
 		bufferWidth = width;
 		bufferHeight = height;
@@ -1186,82 +1091,6 @@ public class RenderController extends Thread {
 		canvas.setPreferredSize(new Dimension(width, height));
 		view.pack();
 		refresh();
-	}
-	
-	/**
-	 * Set depth of field.
-	 * 
-	 * @param value
-	 */
-	public synchronized void setDof(double value) {
-		dof = value;
-		refresh();
-	}
-	
-	public double getDof() {
-		return dof;
-	}
-	
-	/**
-	 * Set field of view in degrees.
-	 * 
-	 * @param value
-	 */
-	public synchronized void setFov(double value) {
-		fov = value;
-		refresh();
-	}
-	
-	public double getFov() {
-		return fov;
-	}
-	
-	public synchronized void setFocalOffset(double value) {
-		focalOffset = value;
-		refresh();
-	}
-	
-	public double getFocalOffset() {
-		return focalOffset;
-	}
-
-	public synchronized void setEmitters(boolean value) {
-		if (value != octree.emittersEnabled) {
-			octree.emittersEnabled = value;
-			refresh();
-		}
-	}
-
-	public synchronized void setDirectLight(boolean value) {
-		if (value != octree.sunEnabled) {
-			octree.sunEnabled = value;
-			refresh();
-		}
-	}
-	
-	public synchronized void setInfDof(boolean value) {
-		if (value != infDof) {
-			infDof = value;
-			refresh();
-		}
-	}
-
-	public synchronized void setSkyMap(File selectedFile) throws IOException {
-		skymapFileName = selectedFile.getPath();
-		octree.sky = ImageIO.read(selectedFile);
-		refresh();
-	}
-
-	public boolean getInfDof() {
-		return infDof;
-	}
-
-	public boolean getEmittersEnabled() {
-		return octree.emittersEnabled;
-	}
-
-	public boolean getDirectLight() {
-		return octree.sunEnabled;
 	}
 
 	public synchronized String getStatusText() throws InterruptedException {
@@ -1279,10 +1108,6 @@ public class RenderController extends Thread {
 		return bufferHeight;
 	}
 	
-	public String getSceneName() {
-		return sceneName;
-	}
-
 	public void setGamma(double value) {
 		gamma = value;
 	}
@@ -1296,44 +1121,6 @@ public class RenderController extends Thread {
 			stillWater = value;
 			refresh();
 		}
-	}
-
-	public void centerCamera() {
-		cameraPos.set(octree.calcCenterCamera());
-		refresh();
-	}
-	
-	/**
-	 * Attempt to move the camera to the player position.
-	 */
-	public void cameraToPlayer() {
-		if (world.havePlayerPos()) {
-			pitch = (Math.PI / 2) * ( (world.playerPitch() / 90) - 1);
-			yaw = (Math.PI / 2) * ( -(world.playerYaw() / 90) + 1);
-			cameraPos.x = world.playerPosX();
-			cameraPos.y = world.playerPosY() + 1.75;
-			cameraPos.z = world.playerPosZ();
-			synchronized (this) {
-				updateTransforms();
-				refresh();
-			}
-		}
-	}
-
-	public void setSunColor(java.awt.Color color) {
-		octree.setSunColor(color);
-		refresh();
-	}
-
-	public void setBiomeColorsEnabled(boolean value) {
-		if (value != Biomes.biomeColorsEnabled) {
-			Biomes.biomeColorsEnabled = value;
-			refresh();
-		}
-	}
-	
-	public boolean getBiomeColorsEnabled() {
-		return Biomes.biomeColorsEnabled;
 	}
 
 	public synchronized boolean isRendering() {

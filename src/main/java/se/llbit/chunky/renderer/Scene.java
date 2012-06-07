@@ -72,6 +72,12 @@ public class Scene {
 
 	private Set<ChunkPosition> loadedChunks = new HashSet<ChunkPosition>();
 
+	private byte[] blocks = new byte[Chunk.X_MAX * Chunk.Y_MAX * Chunk.Z_MAX];
+	private byte[] biomes = new byte[Chunk.X_MAX * Chunk.Z_MAX];
+	private byte[] data = new byte[(Chunk.X_MAX * Chunk.Y_MAX * Chunk.Z_MAX) / 2];
+	public boolean emittersEnabled = true;
+	public boolean sunEnabled = true;
+	
 	public void clone(Scene other) {
 		world = other.world;
 
@@ -257,13 +263,77 @@ public class Scene {
 		}
 	}
 
+	/**
+	 * Update the camera transformation matrix.
+	 */
+	private synchronized void updateTransforms() {
+		tmpTransform.rotZ(pitch);
+		cameraTransform.rotY(yaw);
+		cameraTransform.mul(tmpTransform);
+		
+		refresh();
+	}
+	
+	public String getSceneName() {
+		return sceneName;
+	}
 
-	private synchronized void flushCache() {
-		cache = root;
-		cacheLevel = levels-1;
-		cx = 0;
-		cy = 0;
-		cz = 0;
+	public boolean getDirectLight() {
+		return sunEnabled;
+	}
+
+	public synchronized void setEmitters(boolean value) {
+		if (value != emittersEnabled) {
+			emittersEnabled = value;
+			refresh();
+		}
+	}
+
+	public synchronized void setDirectLight(boolean value) {
+		if (value != octree.sunEnabled) {
+			octree.sunEnabled = value;
+			refresh();
+		}
+	}
+	
+	public synchronized void setInfDof(boolean value) {
+		if (value != infDof) {
+			infDof = value;
+			refresh();
+		}
+	}
+
+	public synchronized void setSkyMap(File selectedFile) throws IOException {
+		skymapFileName = selectedFile.getPath();
+		octree.sky = ImageIO.read(selectedFile);
+		refresh();
+	}
+
+	public boolean getInfDof() {
+		return infDof;
+	}
+
+	public boolean getEmittersEnabled() {
+		return octree.emittersEnabled;
+	}
+
+
+	public synchronized void setSunYaw(double value) {
+		octree.setSunYaw(value);
+		refresh();
+	}
+
+	public synchronized void setSunPitch(double value) {
+		octree.setSunPitch(value);
+		refresh();
+	}
+
+	public double getSunYaw() {
+		return octree.getSunYaw();
+	}
+	
+	public double getSunPitch() {
+		return octree.getSunPitch();
 	}
 
 	/**
@@ -1006,12 +1076,6 @@ public class Scene {
 		return ray.depth >= rayDepth && random.nextDouble() < .5f;
 	}
 
-	private byte[] blocks = new byte[Chunk.X_MAX * Chunk.Y_MAX * Chunk.Z_MAX];
-	private byte[] biomes = new byte[Chunk.X_MAX * Chunk.Z_MAX];
-	private byte[] data = new byte[(Chunk.X_MAX * Chunk.Y_MAX * Chunk.Z_MAX) / 2];
-	public boolean emittersEnabled = true;
-	public boolean sunEnabled = true;
-	
 	public void loadChunks(World world, Collection<ChunkPosition> chunksToLoad) {
 		int emitters = 0;
 		int fence = 0;
@@ -1351,6 +1415,7 @@ public class Scene {
 		sunEmittance.x = sunIntensity * color.getRed() / 255.;
 		sunEmittance.y = sunIntensity * color.getGreen() / 255.;
 		sunEmittance.z = sunIntensity * color.getBlue() / 255.;
+		refresh();
 	}
 
 	public void setSunRedValue(double value) {
@@ -1377,4 +1442,35 @@ public class Scene {
 		return sunEmittance.z;
 	}
 
+	public void setBiomeColorsEnabled(boolean value) {
+		if (value != Biomes.biomeColorsEnabled) {
+			Biomes.biomeColorsEnabled = value;
+			refresh();
+		}
+	}
+	
+	public boolean getBiomeColorsEnabled() {
+		return Biomes.biomeColorsEnabled;
+	}
+
+	public void centerCamera() {
+		camera.setPosition(calcCenterCamera());
+	}
+	
+	/**
+	 * Attempt to move the camera to the player position.
+	 */
+	public void cameraToPlayer() {
+		if (world.havePlayerPos()) {
+			pitch = (Math.PI / 2) * ( (world.playerPitch() / 90) - 1);
+			yaw = (Math.PI / 2) * ( -(world.playerYaw() / 90) + 1);
+			cameraPos.x = world.playerPosX();
+			cameraPos.y = world.playerPosY() + 1.75;
+			cameraPos.z = world.playerPosZ();
+			synchronized (this) {
+				updateTransforms();
+				refresh();
+			}
+		}
+	}
 }

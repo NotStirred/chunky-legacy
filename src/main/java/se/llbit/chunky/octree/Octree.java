@@ -177,4 +177,13 @@ public class Octree {
 		cz = z >>> cacheLevel;
 		return cache.type;
 	}
+
+	private synchronized void flushCache() {
+		cache = root;
+		cacheLevel = levels-1;
+		cx = 0;
+		cy = 0;
+		cz = 0;
+	}
+
 }

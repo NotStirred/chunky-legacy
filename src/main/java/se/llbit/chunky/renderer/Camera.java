@@ -25,6 +25,8 @@ public class Camera {
 	public static final double MIN_FOCAL_OFFSET = 1;
 	public static final double MAX_FOCAL_OFFSET = 1000;
 
+	private final Scene scene;
+
 	private Vector3d pos = new Vector3d(0, 0, 0);
 	private Vector3d up = new Vector3d(0, 1, 0);
 	private boolean refresh = true;
@@ -37,6 +39,10 @@ public class Camera {
 	private double fov = 70;
 	private double focalOffset = 2;
 	private boolean infDof = true;
+
+	public Camera(Scene scene) {
+		this.scene = scene;
+	}
 	
 
 	public void set(Camera other) {
@@ -64,4 +70,118 @@ public class Camera {
 		return camera;
 	}
 
+	public void setPosition(Vector3d v) {
+		pos.set(v);
+		scene.refresh();
+	}
+
+	/**
+	 * Set depth of field.
+	 * 
+	 * @param value
+	 */
+	public synchronized void setDof(double value) {
+		dof = value;
+		scene.refresh();
+	}
+	
+	public double getDof() {
+		return dof;
+	}
+	
+	/**
+	 * Set field of view in degrees.
+	 * 
+	 * @param value
+	 */
+	public synchronized void setFov(double value) {
+		fov = value;
+		scene.refresh();
+	}
+	
+	public double getFov() {
+		return fov;
+	}
+	
+	public synchronized void setFocalOffset(double value) {
+		focalOffset = value;
+		scene.refresh();
+	}
+	
+	public double getFocalOffset() {
+		return focalOffset;
+	}
+
+	public synchronized void moveForward(double v) {
+		Vector3d d = vectorPool[numThreads].get(0, -1, 0);
+		cameraTransform.transform(d);
+		cameraPos.scaleAdd(v, d, cameraPos);
+		vectorPool[numThreads].dispose(d);
+		
+		scene.refresh();
+	}
+	
+	public synchronized void moveBackward(double v) {
+		Vector3d d = vectorPool[numThreads].get(0, -1, 0);
+		cameraTransform.transform(d);
+		cameraPos.scaleAdd(-v, d, cameraPos);
+		vectorPool[numThreads].dispose(d);
+		
+		scene.refresh();
+	}
+	
+	public synchronized void moveUp(double v) {
+		cameraPos.scaleAdd(v, up, cameraPos);
+		
+		scene.refresh();
+	}
+	
+	public synchronized void moveDown(double v) {
+		cameraPos.scaleAdd(-v, up, cameraPos);
+		
+		scene.refresh();
+	}
+	
+	public synchronized void strafeLeft(double v) {
+		Vector3d d = vectorPool[numThreads].get(1, 0, 0);
+		tmpTransform.rotY(yaw);
+		tmpTransform.transform(d);
+		Vector3d right = vectorPool[numThreads].get();
+		right.cross(up, d);
+		cameraPos.scaleAdd(-v, right, cameraPos);
+		vectorPool[numThreads].dispose(right);
+		vectorPool[numThreads].dispose(d);
+		
+		scene.refresh();
+	}
+	
+	public synchronized void strafeRight(double v) {
+		Vector3d d = vectorPool[numThreads].get(1, 0, 0);
+		tmpTransform.rotY(yaw);
+		tmpTransform.transform(d);
+		Vector3d right = vectorPool[numThreads].get();
+		right.cross(up, d);
+		cameraPos.scaleAdd(v, right, cameraPos);
+		vectorPool[numThreads].dispose(right);
+		vectorPool[numThreads].dispose(d);
+		
+		scene.refresh();
+	}
+	
+	public synchronized void rotateView(double yaw, double pitch) {
+		double fovRad = (fov / 360) * Math.PI;
+		this.yaw += yaw * fovRad;
+		this.pitch += pitch * fovRad;
+		
+		this.pitch = Math.min(0, this.pitch);
+		this.pitch = Math.max(-Math.PI, this.pitch);
+		
+		if (this.yaw > Math.PI * 2)
+			this.yaw -= Math.PI * 2;
+		else if (this.yaw < -Math.PI * 2)
+			this.yaw += Math.PI * 2;
+		
+		scene.updateTransforms();
+	}
+	
 }
