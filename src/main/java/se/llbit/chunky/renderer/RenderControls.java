@@ -179,7 +179,7 @@ public class RenderControls extends JDialog {
 		stopRenderBtn.addActionListener(new ActionListener() {
 			@Override
 			public void actionPerformed(ActionEvent e) {
-				renderController.stopRender();
+				renderController.haltRender();
 				startRenderBtn.setText("START");
 				startRenderBtn.repaint();
 			}
@@ -293,7 +293,7 @@ public class RenderControls extends JDialog {
 		
 		sceneNameLbl = new JLabel("Scene name: ");
 		sceneNameField = new JTextField(15); 
-		sceneNameField.setText(renderController.sceneName);
+		sceneNameField.setText(renderController.scene().getSceneName());
 		
 		stillWater = new JCheckBox("still water");
 		stillWater.addActionListener(stillWaterListener);
@@ -408,7 +408,7 @@ public class RenderControls extends JDialog {
 		colorChooser.getSelectionModel().addChangeListener(new ChangeListener() {
 			@Override
 			public void stateChanged(ChangeEvent arg0) {
-				renderController.setSunColor(colorChooser.getColor());
+				renderController.scene().sun().setSunColor(colorChooser.getColor());
 			}
 		});
 		
@@ -980,7 +980,7 @@ public class RenderControls extends JDialog {
 
 	protected void updateFovSlider() {
 		fovSlider.removeChangeListener(fovListener);
-		double value = (renderController.getFov() - Camera.MIN_FOV)
+		double value = (renderController.scene().camera().getFov() - Camera.MIN_FOV)
 				/ (Camera.MAX_FOV - Camera.MIN_FOV);
 		double scale = fovSlider.getMaximum() - fovSlider.getMinimum();
 		fovSlider.setValue((int) (value * scale + fovSlider.getMinimum()));
@@ -989,7 +989,7 @@ public class RenderControls extends JDialog {
 
 	protected void updateGammaSlider() {
 		gammaSlider.removeChangeListener(gammaListener);
-		double value = (renderController.getGamma()
+		double value = (renderController.scene().getGamma()
 				- Scene.MIN_GAMMA)
 				/ (Scene.MAX_GAMMA - Scene.MIN_GAMMA);
 		double scale = gammaSlider.getMaximum() - gammaSlider.getMinimum();
