@@ -27,6 +27,7 @@ import se.llbit.chunky.model.DoorModel;
 import se.llbit.chunky.model.DoubleSlabModel;
 import se.llbit.chunky.model.EnchantmentTableModel;
 import se.llbit.chunky.model.EndPortalFrameModel;
+import se.llbit.chunky.model.EndPortalModel;
 import se.llbit.chunky.model.FarmlandModel;
 import se.llbit.chunky.model.FenceGateModel;
 import se.llbit.chunky.model.FenceModel;
@@ -683,7 +684,12 @@ public enum Block {
 		}
 	},
 	CAULDRON		(0x76, "Cauldron", Texture.cauldronSide, false),
-	ENDPORTAL		(0x77, "End Portal", Texture.endPortal, false),
+	ENDPORTAL		(0x77, "End Portal", Texture.endPortal, false, true) {
+		@Override
+		public boolean intersect(Ray ray) {
+			return EndPortalModel.intersect(ray);
+		}
+	},
 	ENDPORTALFRAME	(0x78, "End Portal Frame", Texture.endPortalFrameTop, false, true) {
 		@Override
 		public boolean intersect(Ray ray) {

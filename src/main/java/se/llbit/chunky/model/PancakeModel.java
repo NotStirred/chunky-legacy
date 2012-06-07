@@ -30,31 +30,24 @@ import se.llbit.math.Vector4d;
  *
  */
 public class PancakeModel {
-	private static Quad[] quads = {
-		new DoubleSidedQuad(new Vector3d(1, 0, 0), new Vector3d(0, 0, 0),
-				new Vector3d(1, 0, 1), new Vector4d(1, 0, 0, 1)),
-	};
+	private static final Quad quad =
+			new DoubleSidedQuad(new Vector3d(1, 0, 0), new Vector3d(0, 0, 0),
+				new Vector3d(1, 0, 1), new Vector4d(1, 0, 0, 1));
 
-	public static boolean intersect(Ray ray, Texture material) {
-		boolean hit = false;
+	public static boolean intersect(Ray ray, Texture texture) {
 		ray.t = Double.POSITIVE_INFINITY;
-		for (Quad quad : quads) {
-			if (quad.intersect(ray)) {
-				int rgb = material.getColor(ray.u, ray.v);
-				int alpha = rgb >>> 24; 
-				if (alpha != 0) {
-					ray.color.w = alpha / 255.;
-					Color.getRGBComponents(rgb, ray.color);
-					ray.t = ray.tNear;
-					ray.n.set(quad.n);
-					ray.n.scale(-Math.signum(ray.d.dot(quad.n)));
-					hit = true;
-				}
+		if (quad.intersect(ray)) {
+			int rgb = texture.getColor(ray.u, ray.v);
+			int alpha = rgb >>> 24; 
+			if (alpha != 0) {
+				ray.color.w = alpha / 255.;
+				Color.getRGBComponents(rgb, ray.color);
+				ray.n.set(quad.n);
+				ray.n.scale(-Math.signum(ray.d.dot(quad.n)));
+				ray.x.scaleAdd(ray.tNear, ray.d, ray.x);
+				return true;
 			}
 		}
-		if (hit) {
-			ray.x.scaleAdd(ray.t, ray.d, ray.x);
-		}
-		return hit;
+		return false;
 	}
 }
