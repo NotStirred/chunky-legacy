@@ -32,7 +32,7 @@ public class Sun {
 	public static final double SUN_WEIGHT =
 		1 - Math.sqrt(1 - ANGLE_SIN*ANGLE_SIN);
 	
-	private static double INTENSITY = 920;
+	private static double INTENSITY = 1500;
 	
 	private double sunYaw = 0;
 	private double sunPitch = Math.PI / 2.5;
