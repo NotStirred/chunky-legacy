@@ -31,11 +31,7 @@ import java.io.FileOutputStream;
 import java.io.IOException;
 import java.io.PrintStream;
 import java.util.Collection;
-import java.util.HashSet;
-import java.util.LinkedList;
-import java.util.Map;
 import java.util.Random;
-import java.util.Set;
 import java.util.logging.Logger;
 import java.util.logging.Level;
 import java.util.logging.FileHandler;
@@ -50,26 +46,13 @@ import se.llbit.chunky.main.Canvas3D;
 import se.llbit.chunky.main.SceneLoadingError;
 import se.llbit.chunky.main.Chunk3DView;
 import se.llbit.chunky.main.Messages;
-import se.llbit.chunky.octree.Octree;
 import se.llbit.chunky.renderer.RenderWorker;
-import se.llbit.chunky.world.Biomes;
 import se.llbit.chunky.world.ChunkPosition;
 import se.llbit.chunky.world.World;
 import se.llbit.math.Color;
-import se.llbit.math.Matrix3d;
 import se.llbit.math.Ray;
 import se.llbit.math.Vector3d;
 import se.llbit.math.Ray.RayPool;
-import se.llbit.nbt.AnyTag;
-import se.llbit.nbt.ByteTag;
-import se.llbit.nbt.CompoundTag;
-import se.llbit.nbt.DoubleTag;
-import se.llbit.nbt.IntTag;
-import se.llbit.nbt.ListTag;
-import se.llbit.nbt.LongTag;
-import se.llbit.nbt.NamedTag;
-import se.llbit.nbt.StringTag;
-import se.llbit.nbt.Tag;
 import se.llbit.resources.ImageLoader;
 import se.llbit.util.VectorPool;
 
@@ -514,8 +497,8 @@ public class RenderController extends Thread {
 					g = Math.min(1, bufferedScene.gamma * samples[jobId][x][y][1]);
 					b = Math.min(1, bufferedScene.gamma * samples[jobId][x][y][2]);
 					
-					if (bufferedScene.saturation < bufferedScene.MAX_SATURATION - Ray.EPSILON) {
-						double sat = 1/(1+bufferedScene.MAX_SATURATION-bufferedScene.saturation);
+					if (bufferedScene.saturation < Scene.MAX_SATURATION - Ray.EPSILON) {
+						double sat = 1/(1+Scene.MAX_SATURATION-bufferedScene.saturation);
 						r = Math.pow(r, sat);
 						g = Math.pow(g, sat);
 						b = Math.pow(b, sat);
@@ -598,8 +581,8 @@ public class RenderController extends Thread {
 						else
 							ox = 1 - Math.sqrt(2 - ox);
 						
-						scene.camera().calcViewRay(ray, d, random[numThreads],
-								aspect,
+						scene.camera().calcViewRay(ray, d, ro,
+								random[numThreads], aspect,
 								(-.5 + (y + yoffset[jobId] + oy) / bufferHeight),
 								(.5 - (x + xoffset[jobId] + ox) / bufferWidth));
 						
@@ -624,9 +607,10 @@ public class RenderController extends Thread {
 		} else {
 			
 
-			boolean needSecond = previewCount > 1;
+			boolean needSecond = scene.previewCount > 1;
 			for (int x = 0; x < width[jobId]; ++x) {
-				double rayx = fovTan * aspect * (.5 - (double) (x + xoffset[jobId]) / bufferWidth);
+				double rayx = bufferedScene.camera().fovTan * aspect *
+						(.5 - (double) (x + xoffset[jobId]) / bufferWidth);
 				for (int y = 0; y < height[jobId]; ++y) {
 					if (!needSecond && ((x+y)%2 == 0)) {
 						continue;
@@ -640,12 +624,13 @@ public class RenderController extends Thread {
 							continue;
 						}
 					} 
-					d.set(fovTan * (-.5 + (double) (y + yoffset[jobId]) / bufferHeight),
+					d.set(bufferedScene.camera().fovTan *
+							(-.5 + (double) (y + yoffset[jobId]) / bufferHeight),
 							-1, rayx);
 					d.normalize();
-					bufferedTransform.transform(d);
+					scene.camera().transform(d);
 					
-					ray.set(bufferedCameraPos, d);
+					ray.set(scene.camera().getPosition(), d);
 					bufferedScene.quickTrace(ray);
 						
 					samples[jobId][x][y][0] = ray.color.x;

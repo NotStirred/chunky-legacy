@@ -43,18 +43,18 @@ public class Camera {
 	private Vector3d d = new Vector3d();
 	private double yaw = - Math.PI / 2;
 	private double pitch = 0;
-	private Matrix3d cameraTransform = new Matrix3d();
+	private Matrix3d transform = new Matrix3d();
 	private Matrix3d tmpTransform = new Matrix3d();
 
 	private double dof = 8;
 	private double fov = 70;
-	private double fovTan;
+	double fovTan;
 	private double focalOffset = 2;
 	private boolean infDof = true;
 
 	public Camera(Scene scene) {
 		this.scene = scene;
-		cameraTransform.setIdentity();
+		transform.setIdentity();
 		calcFovTan();
 		updateTransforms();
 	}
@@ -64,7 +64,7 @@ public class Camera {
 		pos.set(other.pos);
 		yaw = other.yaw;
 		pitch = other.pitch;
-		cameraTransform.set(other.cameraTransform);
+		transform.set(other.transform);
 		dof = other.dof;
 		fov = other.fov;
 		focalOffset = other.focalOffset;
@@ -162,7 +162,7 @@ public class Camera {
 
 	public synchronized void moveForward(double v) {
 		d.set(0, -1, 0);
-		cameraTransform.transform(d);
+		transform.transform(d);
 		pos.scaleAdd(v, d, pos);
 		
 		scene.refresh();
@@ -170,7 +170,7 @@ public class Camera {
 	
 	public synchronized void moveBackward(double v) {
 		d.set(0, -1, 0);
-		cameraTransform.transform(d);
+		transform.transform(d);
 		pos.scaleAdd(-v, d, pos);
 		
 		scene.refresh();
@@ -230,8 +230,8 @@ public class Camera {
 	 */
 	synchronized void updateTransforms() {
 		tmpTransform.rotZ(pitch);
-		cameraTransform.rotY(yaw);
-		cameraTransform.mul(tmpTransform);
+		transform.rotY(yaw);
+		transform.mul(tmpTransform);
 		
 		scene.refresh();
 	}
@@ -257,14 +257,14 @@ public class Camera {
 		if (infDof) {
 			d.set(fovTan * y, -1, aspect * x);
 			d.normalize();
-			cameraTransform.transform(d);
+			transform.transform(d);
 			ray.set(pos, d);
 		} else {
 			// image plane coordinates flipped to account for the flipped image
 			d.set(fovTan * y, -1, aspect * x);
 			doLens(random, d, ro, aspect, - fovTan * y, aspect * fovTan * x);
-			cameraTransform.transform(d);
-			cameraTransform.transform(ro);
+			transform.transform(d);
+			transform.transform(ro);
 			ro.add(pos);
 			ray.set(ro, d);
 		}
@@ -301,5 +301,20 @@ public class Camera {
 		i.set(rx, 0, rz);
 		d.sub(i);
 		d.normalize();
+	}
+
+
+	public double rayX(double aspect, double x) {
+		return fovTan * aspect * x;
+	}
+
+
+	public void transform(Vector3d d) {
+		transform.transform(d);
+	}
+
+
+	public Vector3d getPosition() {
+		return pos;
 	}
 }
