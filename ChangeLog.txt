@@ -1,3 +1,6 @@
+1.0.4 - TBD
+    * Removed tearing artifacts when changing render parameters
+
 1.0.3 - 2012-06-06
     * Added method for changing sun color
     * Implemented sandstone stairs
