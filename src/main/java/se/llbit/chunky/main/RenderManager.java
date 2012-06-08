@@ -41,6 +41,7 @@ import org.jocl.cl_platform_id;
 import org.jocl.cl_program;
 
 import se.llbit.chunky.renderer.RenderController;
+import se.llbit.chunky.renderer.ui.Canvas3D;
 
 import se.llbit.j99.castor.Symbol;
 import se.llbit.j99.fragment.CommentFragmenter;

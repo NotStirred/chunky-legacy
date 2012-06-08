@@ -21,6 +21,8 @@ import java.awt.BorderLayout;
 import javax.swing.JFrame;
 import javax.swing.JPanel;
 
+import se.llbit.chunky.renderer.ui.Canvas3D;
+
 @SuppressWarnings("serial")
 public class TestCL extends JFrame {
 	

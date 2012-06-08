@@ -14,7 +14,7 @@
  * You should have received a copy of the GNU General Public License
  * along with Chunky.  If not, see <http://www.gnu.org/licenses/>.
  */
-package se.llbit.chunky.main;
+package se.llbit.chunky.renderer.ui;
 
 import java.awt.BorderLayout;
 import java.awt.Dialog;
@@ -31,8 +31,9 @@ import java.util.Collection;
 import javax.swing.JDialog;
 import javax.swing.JPanel;
 
+import se.llbit.chunky.main.Chunky;
+import se.llbit.chunky.main.RenderStatusListener;
 import se.llbit.chunky.renderer.RenderController;
-import se.llbit.chunky.renderer.RenderControls;
 import se.llbit.chunky.world.ChunkPosition;
 
 @SuppressWarnings("serial")

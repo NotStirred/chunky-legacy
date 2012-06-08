@@ -49,6 +49,7 @@ import javax.swing.JOptionPane;
 import javax.swing.LayoutStyle;
 
 import se.llbit.chunky.renderer.RenderController;
+import se.llbit.chunky.renderer.ui.Chunk3DView;
 import se.llbit.chunky.world.Block;
 import se.llbit.chunky.world.Chunk;
 import se.llbit.chunky.world.ChunkPosition;

@@ -42,11 +42,11 @@ import javax.swing.JFileChooser;
 import javax.swing.JOptionPane;
 import javax.swing.filechooser.FileNameExtensionFilter;
 
-import se.llbit.chunky.main.Canvas3D;
 import se.llbit.chunky.main.SceneLoadingError;
-import se.llbit.chunky.main.Chunk3DView;
 import se.llbit.chunky.main.Messages;
 import se.llbit.chunky.renderer.RenderWorker;
+import se.llbit.chunky.renderer.ui.Canvas3D;
+import se.llbit.chunky.renderer.ui.Chunk3DView;
 import se.llbit.chunky.world.ChunkPosition;
 import se.llbit.chunky.world.World;
 import se.llbit.math.Color;

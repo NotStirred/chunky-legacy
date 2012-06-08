@@ -14,7 +14,7 @@
  * You should have received a copy of the GNU General Public License
  * along with Chunky.  If not, see <http://www.gnu.org/licenses/>.
  */
-package se.llbit.chunky.renderer;
+package se.llbit.chunky.renderer.ui;
 
 import java.awt.Color;
 import java.awt.Component;
@@ -54,10 +54,12 @@ import javax.swing.event.ChangeEvent;
 import javax.swing.event.ChangeListener;
 import javax.swing.filechooser.FileFilter;
 
-import se.llbit.chunky.main.Chunk3DView;
 import se.llbit.chunky.main.Chunky;
 import se.llbit.chunky.main.Messages;
 import se.llbit.chunky.octree.Octree;
+import se.llbit.chunky.renderer.Camera;
+import se.llbit.chunky.renderer.RenderController;
+import se.llbit.chunky.renderer.Scene;
 import se.llbit.math.Ray;
 
 @SuppressWarnings("serial")
