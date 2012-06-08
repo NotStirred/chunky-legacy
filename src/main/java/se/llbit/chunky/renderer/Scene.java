@@ -30,6 +30,7 @@ import java.util.Random;
 import java.util.Set;
 
 import se.llbit.chunky.main.SceneLoadingError;
+import se.llbit.chunky.model.WaterModel;
 import se.llbit.chunky.octree.Octree;
 import se.llbit.chunky.world.Biomes;
 import se.llbit.chunky.world.Block;
@@ -93,7 +94,6 @@ public class Scene {
 
 	double gamma = 1.2;
 	double saturation = 2.2;
-	private static boolean stillWater = false;
 	private boolean sunEnabled = true;
 	private boolean emittersEnabled = true;
 
@@ -159,7 +159,7 @@ public class Scene {
 		world.addItem("sunEnabled",
 				new ByteTag(sunEnabled ? 1 : 0));
 		world.addItem("stillWater",
-				new ByteTag(stillWater ? 1 : 0));
+				new ByteTag(WaterModel.stillWater ? 1 : 0));
 		world.addItem("biomeColorsEnabled",
 				new ByteTag(getBiomeColorsEnabled() ? 1 : 0));
 		world.addItem("skymapFileName",
@@ -241,7 +241,7 @@ public class Scene {
 			emittersEnabled =
 				tag.get("emittersEnabled").byteValue() != 0;
 			sunEnabled = tag.get("sunEnabled").byteValue() != 0;
-			stillWater = tag.get("stillWater").byteValue() != 0;
+			WaterModel.stillWater = tag.get("stillWater").byteValue() != 0;
 			Biomes.biomeColorsEnabled =
 				tag.get("biomeColorsEnabled").byteValue() != 0;
 			sky.loadSkyMap(tag.get("skymapFileName").stringValue());
@@ -286,8 +286,8 @@ public class Scene {
 	}
 
 	public void setStillWater(boolean value) {
-		if (value != stillWater) {
-			stillWater = value;
+		if (value != WaterModel.stillWater) {
+			WaterModel.stillWater = value;
 			refresh();
 		}
 	}

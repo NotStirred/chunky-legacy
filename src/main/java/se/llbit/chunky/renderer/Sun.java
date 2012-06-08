@@ -93,11 +93,13 @@ public class Sun {
 	public void setSunYaw(double value) {
 		sunYaw = value;
 		initSun();
+		scene.refresh();
 	}
 
 	public void setSunPitch(double value) {
 		sunPitch = value;
 		initSun();
+		scene.refresh();
 	}
 
 	public double getSunPitch() {
