@@ -32,6 +32,8 @@ public class Sun {
 	public static final double SUN_WEIGHT =
 		1 - Math.sqrt(1 - ANGLE_SIN*ANGLE_SIN);
 	
+	private static double INTENSITY = 920;
+	
 	private double sunYaw = 0;
 	private double sunPitch = Math.PI / 2.5;
 	
@@ -39,12 +41,18 @@ public class Sun {
 	Vector3d sv = new Vector3d();
 	Vector3d sw = new Vector3d();
 	
-	private static double sunIntensity = 920;
-	final Vector3d emittance =
-			new Vector3d(sunIntensity, sunIntensity, sunIntensity);
+	final Vector3d emittance;
 	
 	public Sun(Scene scene) {
 		this.scene = scene;
+		emittance = new Vector3d(INTENSITY, INTENSITY, INTENSITY);
+		initSun();
+	}
+	
+	public void set(Sun other) {
+		sunYaw = other.sunYaw;
+		sunPitch = other.sunPitch;
+		emittance.set(other.emittance);
 		initSun();
 	}
 	
@@ -123,14 +131,9 @@ public class Sun {
 	}
 	
 	public void setColor(java.awt.Color color) {
-		emittance.x = sunIntensity * color.getRed() / 255.;
-		emittance.y = sunIntensity * color.getGreen() / 255.;
-		emittance.z = sunIntensity * color.getBlue() / 255.;
+		emittance.x = INTENSITY * color.getRed() / 255.;
+		emittance.y = INTENSITY * color.getGreen() / 255.;
+		emittance.z = INTENSITY * color.getBlue() / 255.;
 		scene.refresh();
-	}
-
-	public void set(Sun sun) {
-		// TODO Auto-generated method stub
-		
 	}
 }

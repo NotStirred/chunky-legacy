@@ -49,6 +49,11 @@ public class Sky {
 		}
 	}
 	
+	public void set(Sky other) {
+		skymapFileName = other.skymapFileName;
+		skymap = other.skymap;
+	}
+	
 	public synchronized void setSkyMap(File selectedFile) throws IOException {
 		skymapFileName = selectedFile.getPath();
 		skymap = ImageIO.read(selectedFile);
@@ -222,10 +227,5 @@ public class Sky {
 			return;
 		else
 			getSkyPanoramaColor(ray);
-	}
-
-	public void set(Sky sky) {
-		// TODO Auto-generated method stub
-		
 	}
 }

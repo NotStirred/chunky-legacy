@@ -136,6 +136,8 @@ public class Scene {
 		// TODO: appendable octrees?
 		octree = other.octree;
 		origin.set(other.origin);
+		
+		loadedChunks = other.loadedChunks;
 
 		gamma = other.gamma;
 		saturation = other.saturation;
@@ -282,8 +284,6 @@ public class Scene {
 		} catch (IOException e) {
 			System.err.println("Warning: Failed to load dump!");
 		}
-		
-		refresh = false;
 		
 		if (result.containsKey(cvf_chunkList)) {
 			ListTag chunkList = (ListTag) result.get(cvf_chunkList);
@@ -890,7 +890,11 @@ public class Scene {
 		int fence = 0;
 		int chunks = 0;
 		
+		// create new octree
+		// TODO: scale to fit chunks
 		octree = new Octree(13);
+		// clone chunk list
+		loadedChunks = new HashSet<ChunkPosition>(loadedChunks);
 
 		if (loadedChunks.isEmpty()) {
 			int xmin = Integer.MAX_VALUE;
@@ -1331,5 +1335,9 @@ public class Scene {
 
 	public int getRayDepth() {
 		return rayDepth;
+	}
+
+	public void setRefreshed() {
+		refresh = false;
 	}
 }

@@ -851,6 +851,8 @@ public class RenderController extends Thread {
 		waitOnWorkers();
 
 		scene.loadSceneDescription(targetFile);
+		scene.setRefreshed();
+		bufferedScene.set(scene);
 	}
 	
 	void loadChunks(Collection<ChunkPosition> chunksToLoad, Scene scene) {

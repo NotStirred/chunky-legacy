@@ -255,6 +255,7 @@ public class Camera {
 
 	public void calcViewRay(Ray ray, Vector3d d, Vector3d ro, Random random,
 			double aspect, double x, double y) {
+		
 		if (infDof) {
 			d.set(fovTan * y, -1, fovTan * aspect * x);
 			d.normalize();
@@ -263,7 +264,7 @@ public class Camera {
 		} else {
 			// image plane coordinates flipped to account for the flipped image
 			d.set(fovTan * y, -1, aspect * x);
-			doLens(random, d, ro, aspect, - fovTan * y, aspect * fovTan * x);
+			doLens(random, d, ro, - fovTan * y, - aspect * fovTan * x);
 			transform.transform(d);
 			transform.transform(ro);
 			ro.add(pos);
@@ -275,11 +276,10 @@ public class Camera {
 	 * Simple lens simulation
 	 * 
 	 * @param d
-	 * @param aspect
 	 * @param x x-coordinate of ray origin
 	 * @param z z-coordinate of ray origin
 	 */
-	private void doLens(Random random, Vector3d d, Vector3d i, double aspect, double x, double z) {
+	private void doLens(Random random, Vector3d d, Vector3d i, double x, double z) {
 		d.set(-x, -1, -z);
 		d.scale(focalOffset);
 		
