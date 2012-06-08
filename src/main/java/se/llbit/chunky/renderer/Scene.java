@@ -365,15 +365,15 @@ public class Scene {
 			y = QuickMath.floor(ray.x.y + ray.d.y * Ray.OFFSET);
 			z = QuickMath.floor(ray.x.z + ray.d.z * Ray.OFFSET);
 			
-			if (Math.abs(x) >= (1<<octree.levels-1)
-					|| Math.abs(y) >= (1<<octree.levels-1)
-					|| Math.abs(z) >= (1<<octree.levels-1) ) {
+			if (Math.abs(x) >= (1<<octree.depth-1)
+					|| Math.abs(y) >= (1<<octree.depth-1)
+					|| Math.abs(z) >= (1<<octree.depth-1) ) {
 				ray.currentMaterial = Block.AIR.id;
 				return false;// outside of octree!
 			}
 			
 			node = octree.root;
-			level = octree.levels;
+			level = octree.depth;
 			lx = x >>> level;
 			ly = y >>> level;
 			lz = z >>> level;
