@@ -14,11 +14,10 @@
  * You should have received a copy of the GNU General Public License
  * along with Chunky.  If not, see <http://www.gnu.org/licenses/>.
  */
-package se.llbit.chunky.octree;
+package se.llbit.math;
 
 /**
- * Octree. Only thread safe if you finish twiddling with it before
- * you start tracing rays in it!
+ * A simple voxel Octree.
  * 
  * @author Jesper Öqvist (jesper@llbit.se)
  */

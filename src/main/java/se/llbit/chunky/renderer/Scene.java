@@ -31,7 +31,6 @@ import java.util.Set;
 
 import se.llbit.chunky.main.SceneLoadingError;
 import se.llbit.chunky.model.WaterModel;
-import se.llbit.chunky.octree.Octree;
 import se.llbit.chunky.world.Biomes;
 import se.llbit.chunky.world.Block;
 import se.llbit.chunky.world.BlockType;
@@ -40,6 +39,7 @@ import se.llbit.chunky.world.ChunkPosition;
 import se.llbit.chunky.world.Texture;
 import se.llbit.chunky.world.World;
 import se.llbit.math.Color;
+import se.llbit.math.Octree;
 import se.llbit.math.QuickMath;
 import se.llbit.math.Ray;
 import se.llbit.math.Ray.RayPool;
