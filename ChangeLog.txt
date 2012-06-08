@@ -5,6 +5,8 @@
     * Fixed error in octree initialization
     * The preview window now does not render completely transparent
       surfaces as black
+    * Full texture pack support (don't just load textures from terrain.png)
+    * Load separate chest textures
 
 1.0.3 - 2012-06-06
     * Added method for changing sun color
