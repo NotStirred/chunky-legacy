@@ -47,7 +47,7 @@ import javax.swing.JOptionPane;
 import javax.swing.filechooser.FileNameExtensionFilter;
 
 import se.llbit.chunky.main.Canvas3D;
-import se.llbit.chunky.main.ChunkViewLoadingError;
+import se.llbit.chunky.main.SceneLoadingError;
 import se.llbit.chunky.main.Chunk3DView;
 import se.llbit.chunky.main.Messages;
 import se.llbit.chunky.octree.Octree;
@@ -109,11 +109,6 @@ public class RenderController extends Thread {
 	private Scene bufferedScene;
 	
 	/**
- 	 * Preview frame interlacing counter.
- 	 */
-	private static int previewCount = 2;
-	
-	/**
 	 * Bitmask for worker threads.
 	 */
 	private long tickets = 0;
@@ -149,8 +144,8 @@ public class RenderController extends Thread {
 			}
 		}
 	};
-	private PrintStream status = new PrintStream(statusBuffer);
 
+	private PrintStream status = new PrintStream(statusBuffer);
 	public RenderController(World world, Chunk3DView view,
 			Canvas3D canvas, Collection<ChunkPosition> selectedChunks,
 			int nRenderThreads) {
@@ -175,7 +170,7 @@ public class RenderController extends Thread {
 		
 		scene.sky().loadSkyMap("sky.jpg");
 
-		loadChunks(selectedChunks);
+		scene.loadChunks(selectedChunks);
 		
 		bufferWidth = canvas.getWidth();
 		bufferHeight = canvas.getHeight();
@@ -205,27 +200,6 @@ public class RenderController extends Thread {
 		}
 	}
 
-	private synchronized void waitOnRefreshRequest() throws InterruptedException {
-		while (!pathTrace && previewCount == 0 && !refresh)
-			wait();
-		refresh = false;
-	}
-	
-	private synchronized boolean shouldRefresh() {
-		boolean value = refresh;
-		refresh = false;
-		return value;
-	}
-	
-	public synchronized void refresh() {
-		refresh = true;
-		if (previewCount > 0)
-			previewCount = 3;
-		else
-			previewCount = 2;
-		notifyAll();
-	}
-	
 	public void run() {
 		long totalSamples = 0;
 		int prevNumSamples;
@@ -243,6 +217,8 @@ public class RenderController extends Thread {
 
 				while (!isInterrupted()) {
 					
+					boolean pathTrace = bufferedScene.pathTrace();
+					
 					if (numSamples == 0) {
 						frameTime = 0;
 
@@ -251,30 +227,27 @@ public class RenderController extends Thread {
 					}
 					
 					waitOnWorkers();
-					previewCount -= 1;
+					scene.previewCount -= 1;// TODO
 					frameTime += System.currentTimeMillis() - frameStart;
 
 					// disable JIT for subsequent frames
 					java.lang.Compiler.disable();
 
-					numSamples += bufferedMonteCarlo ? SPP : 1;
+					numSamples += pathTrace ? SPP : 1;
 					prevNumSamples = numSamples;
 
-					if (bufferedMonteCarlo) {
-						updateBuffers();
-						if (shouldRefresh()) {
+					if (pathTrace) {
+						if (scene.shouldRefresh()) {
+							bufferedScene.set(scene);
 							numSamples = 0;
 						}
 						frameStart = System.currentTimeMillis();
-						if (!pauseRender) {
+						if (!bufferedScene.pauseRender) {
 							giveTickets();
 							updateCanvas();
 						} else {
 							updateCanvas();
-							synchronized (this) {
-								while (pauseRender)
-									wait();
-							}
+							scene.pauseWait();
 							giveTickets();
 						}
 					} else {
@@ -282,7 +255,7 @@ public class RenderController extends Thread {
 						numSamples = 0;
 						updateCanvas();
 						scene.waitOnRefreshRequest();
-						updateBuffers();
+						bufferedScene.set(scene);
 						frameStart = System.currentTimeMillis();
 						giveTickets();
 					}
@@ -396,7 +369,7 @@ public class RenderController extends Thread {
 		}
 	}
 
-	private void saveDump(String fileName) throws IOException {
+	void saveDump(String fileName) throws IOException {
 		status.println("Saving dump " + fileName);
 		status.flush();
 		DataOutputStream out = new DataOutputStream(new FileOutputStream(
@@ -427,7 +400,7 @@ public class RenderController extends Thread {
 		status.flush();
 	}
 	
-	private void loadDump(String fileName) throws IOException {
+	void loadDump(String fileName) throws IOException {
 		status.println("Loading dump " + fileName);
 		status.flush();
 		DataInputStream in = new DataInputStream(new FileInputStream(
@@ -537,12 +510,12 @@ public class RenderController extends Thread {
 					b = Math.min(1.f, samples[jobId][x][y][2]);
 				} else {
 					
-					r = Math.min(1, gamma * samples[jobId][x][y][0]);
-					g = Math.min(1, gamma * samples[jobId][x][y][1]);
-					b = Math.min(1, gamma * samples[jobId][x][y][2]);
+					r = Math.min(1, bufferedScene.gamma * samples[jobId][x][y][0]);
+					g = Math.min(1, bufferedScene.gamma * samples[jobId][x][y][1]);
+					b = Math.min(1, bufferedScene.gamma * samples[jobId][x][y][2]);
 					
-					if (saturation < MAX_SATURATION - Ray.EPSILON) {
-						double sat = 1/(1+MAX_SATURATION-saturation);
+					if (bufferedScene.saturation < bufferedScene.MAX_SATURATION - Ray.EPSILON) {
+						double sat = 1/(1+bufferedScene.MAX_SATURATION-bufferedScene.saturation);
 						r = Math.pow(r, sat);
 						g = Math.pow(g, sat);
 						b = Math.pow(b, sat);
@@ -609,7 +582,7 @@ public class RenderController extends Thread {
 
 		double[] sample = new double[3];
 		
-		if (bufferedMonteCarlo) {
+		if (bufferedScene.pathTrace()) {
 			
 			for (int x = 0; x < width[jobId]; ++x) {
 				for (int y = 0; y < height[jobId]; ++y) {
@@ -643,7 +616,7 @@ public class RenderController extends Thread {
 							ray.set(ro, d);
 						}
 						
-						octree.pathTrace(ray,
+						bufferedScene.pathTrace(ray,
 								rayPool[workerId], vectorPool[workerId],
 								random[workerId]);
 
@@ -686,7 +659,7 @@ public class RenderController extends Thread {
 					bufferedTransform.transform(d);
 					
 					ray.set(bufferedCameraPos, d);
-					octree.quickTrace(ray);
+					bufferedScene.quickTrace(ray);
 						
 					samples[jobId][x][y][0] = ray.color.x;
 					samples[jobId][x][y][1] = ray.color.y;
@@ -913,14 +886,6 @@ public class RenderController extends Thread {
 		vectorPool[0].dispose(d2);
 	}
 	
-	/**
-	 * Toggle Monte Carlo path tracing.
-	 */
-	public synchronized void toggleMonteCarlo() {
-		pathTrace = !pathTrace;
-		refresh();
-	}
-	
 	public synchronized void saveScene(File targetFile)
 		throws IOException, InterruptedException {
 		
@@ -929,41 +894,26 @@ public class RenderController extends Thread {
 		status.println("Saving scene " + targetFile.getName());
 		status.flush();
 
-		scene.saveSceneDescription();
-		status.println("View saved");
+		scene.saveSceneDescription(targetFile);
+		
+		status.println("Scene saved");
 		status.flush();
-		saveDump(sceneName + ".dump");
 	}
 	
 	public synchronized void loadScene(File targetFile)
-			throws IOException, ChunkViewLoadingError, InterruptedException {
+			throws IOException, SceneLoadingError, InterruptedException {
 		
 		waitOnWorkers();
 
-		scene.loadSceneDescription();
-		
-		pathTrace = true;
-		pauseRender = true;
-		updateTransforms();
-		initBuffers();
-		updateBuffers();
-		try {
-			loadDump(sceneName + ".dump");
-			refresh = false;
-		} catch (IOException e) {
-			System.err.println("Warning: Failed to load dump!");
-		}
-		
-		if (result.containsKey(cvf_chunkList)) {
-			ListTag chunkList = (ListTag) result.get(cvf_chunkList);
-			
-			Collection<ChunkPosition> chunksToLoad = new LinkedList<ChunkPosition>();
-			for (int i = 0; i < chunkList.getNumItem(); ++i) {
-				chunksToLoad.add(ChunkPosition.get(chunkList.getItem(i).longValue()));
-			}
-			
-			loadChunks(chunksToLoad);
-		}
+		scene.loadSceneDescription(targetFile);
+	}
+	
+	void loadChunks(Collection<ChunkPosition> chunksToLoad) {
+		canvas.setCursor(Cursor.getPredefinedCursor(Cursor.WAIT_CURSOR));
+		status.println("Loading chunks...");
+		status.flush();
+		scene.loadChunks(chunksToLoad);
+		canvas.setCursor(Cursor.getDefaultCursor());
 	}
 
 	public synchronized void saveFrame() {
@@ -971,7 +921,7 @@ public class RenderController extends Thread {
 		JFileChooser fileChooser = new JFileChooser();
 		fileChooser.setFileFilter(
 				new FileNameExtensionFilter("PNG files", "png"));
-		fileChooser.setSelectedFile(new File(world.getWorldDirectory().getName()+".png"));
+		fileChooser.setSelectedFile(new File(bufferedScene.getSceneName()+".png"));
 		fileChooser.setDialogTitle("Save PNG");
 		fileChooser.setFileSelectionMode(JFileChooser.FILES_ONLY);
 		int result = fileChooser.showSaveDialog(null);
@@ -1021,7 +971,7 @@ public class RenderController extends Thread {
 		initBuffers();
 		canvas.setPreferredSize(new Dimension(width, height));
 		view.pack();
-		refresh();
+		scene.refresh();
 	}
 
 	public synchronized String getStatusText() throws InterruptedException {
@@ -1039,50 +989,41 @@ public class RenderController extends Thread {
 		return bufferHeight;
 	}
 	
-	public synchronized boolean isRendering() {
-		return pathTrace;
+	public boolean isRendering() {
+		return bufferedScene.pathTrace();
 	}
-
-	public synchronized boolean isPaused() {
-		return pauseRender;
+	
+	public boolean isPaused() {
+		return bufferedScene.isPaused();
 	}
 
 	/**
  	 * Start rendering the scene.
  	 */
-	public synchronized void startRender() {
-		if (!pathTrace) {
-			pathTrace = true;
-			pauseRender = false;
-			refresh();
-		}
+	public void startRender() {
+		scene.startRender();
 	}
 	
 	/**
  	 * Pause the renderer.
  	 */
-	public synchronized void pauseRender() {
-		pauseRender = true;
+	public void pauseRender() {
+		scene.pauseRender();
 	}
 	
 	/**
  	 * Resume a paused render.
  	 */
-	public synchronized void resumeRender() {
-		pauseRender = false;
-		notifyAll();
+	public void resumeRender() {
+		scene.resumeRender();
 	}
 
 	/**
  	 * Halt the rendering process.
  	 * Puts the renderer back in preview mode.
  	 */
-	public synchronized void haltRender() {
-		if (pathTrace) {
-			pathTrace = false;
-			pauseRender = false;
-			refresh();
-		}
+	public void haltRender() {
+		scene.haltRender();
 	}
 
 	public Scene scene() {

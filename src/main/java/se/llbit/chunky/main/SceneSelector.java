@@ -144,7 +144,7 @@ public class SceneSelector extends JDialog implements ListSelectionListener {
 		} catch (IOException e) {
 			JOptionPane.showMessageDialog(renderControls,
 					"<html>Could not load scene.<br>Reason: " + e.getMessage());
-		} catch (ChunkViewLoadingError e) {
+		} catch (SceneLoadingError e) {
 			JOptionPane.showMessageDialog(renderControls,
 					"<html>Could not open scene description.<br>Reason: " + e.getMessage());
 		} catch (InterruptedException e) {

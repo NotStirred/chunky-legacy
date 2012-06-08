@@ -67,7 +67,7 @@ public class Camera {
 		updateTransforms();
 	}
 
-	public CompoundTag serialize() {
+	public CompoundTag store() {
 		CompoundTag camera = new CompoundTag();
 		camera.addItem("x", new DoubleTag(pos.x));
 		camera.addItem("y", new DoubleTag(pos.y));
@@ -79,6 +79,20 @@ public class Camera {
 		camera.addItem("infDof", new ByteTag(infDof ? 1 : 0));
 		camera.addItem("focalOffset", new DoubleTag(focalOffset));
 		return camera;
+	}
+	
+	public void load(CompoundTag tag) {
+		double x = tag.get("x").doubleValue();
+		double y = tag.get("y").doubleValue();
+		double z = tag.get("z").doubleValue();
+		pos.set(x, y, z);
+		pitch = tag.get("pitch").doubleValue();
+		yaw = tag.get("yaw").doubleValue();
+		dof = tag.get("dof").doubleValue();
+		fov = tag.get("fov").doubleValue();
+		focalOffset = tag.get("focalOffset").doubleValue();
+		infDof = tag.get("infDof").byteValue() != 0;
+		updateTransforms();
 	}
 
 	public void setPosition(Vector3d v) {

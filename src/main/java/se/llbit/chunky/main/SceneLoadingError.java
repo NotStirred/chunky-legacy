@@ -17,9 +17,9 @@
 package se.llbit.chunky.main;
 
 @SuppressWarnings("serial")
-public class ChunkViewLoadingError extends Exception {
+public class SceneLoadingError extends Exception {
 
-	public ChunkViewLoadingError(String message) {
+	public SceneLoadingError(String message) {
 		super(message);
 	}
 

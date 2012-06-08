@@ -63,7 +63,6 @@ public class Sky {
 	private static BufferedImage front = null;//ImageLoader.get("front"+SKYBOX+".jpg");
 	private static BufferedImage back = null;//ImageLoader.get("back"+SKYBOX+".jpg");
 	
-	@SuppressWarnings("unused")
 	public void getSkyboxColor(Ray ray) {
 		int face = 0;
 		double tNear = Double.POSITIVE_INFINITY;

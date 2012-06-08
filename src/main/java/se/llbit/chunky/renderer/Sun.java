@@ -40,7 +40,7 @@ public class Sun {
 	Vector3d sw = new Vector3d();
 	
 	private static double sunIntensity = 920;
-	static final Vector3d emittance =
+	final Vector3d emittance =
 			new Vector3d(sunIntensity, sunIntensity, sunIntensity);
 	
 	public Sun(Scene scene) {
@@ -66,7 +66,7 @@ public class Sun {
 		sv.cross(sw, su);
 	}
 	
-	public CompoundTag serialize() {
+	public CompoundTag store() {
 		CompoundTag sunTag = new CompoundTag();
 		sunTag.addItem("pitch", new DoubleTag(sunPitch));
 		sunTag.addItem("yaw", new DoubleTag(sunYaw));
@@ -76,6 +76,18 @@ public class Sun {
 		sunEmittanceTag.addItem("blue", new DoubleTag(emittance.z));
 		sunTag.addItem("emittance", sunEmittanceTag);
 		return sunTag;
+	}
+	
+	public void load(CompoundTag tag) {
+		sunPitch = tag.get("pitch").doubleValue();
+		sunYaw = tag.get("yaw").doubleValue();
+
+		if (tag.get("emittance").isCompoundTag()) {
+			CompoundTag emittanceTag = (CompoundTag) tag.get("emittance");
+			emittance.x = emittanceTag.get("red").doubleValue();
+			emittance.y = emittanceTag.get("green").doubleValue();
+			emittance.z = emittanceTag.get("blue").doubleValue();
+		}
 	}
 
 	public void setSunYaw(double value) {
@@ -107,5 +119,4 @@ public class Sun {
 		}
 		return false;
 	}
-
 }

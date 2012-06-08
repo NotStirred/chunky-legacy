@@ -16,17 +16,20 @@
  */
 package se.llbit.chunky.renderer;
 
-import java.awt.Cursor;
+import java.io.DataInputStream;
 import java.io.DataOutputStream;
 import java.io.File;
+import java.io.FileInputStream;
 import java.io.FileOutputStream;
 import java.io.IOException;
 import java.util.Collection;
 import java.util.HashSet;
 import java.util.LinkedList;
+import java.util.Map;
 import java.util.Random;
 import java.util.Set;
 
+import se.llbit.chunky.main.SceneLoadingError;
 import se.llbit.chunky.octree.Octree;
 import se.llbit.chunky.world.Biomes;
 import se.llbit.chunky.world.Block;
@@ -41,9 +44,9 @@ import se.llbit.math.Ray;
 import se.llbit.math.Ray.RayPool;
 import se.llbit.math.Vector3d;
 import se.llbit.math.Vector3i;
+import se.llbit.nbt.AnyTag;
 import se.llbit.nbt.ByteTag;
 import se.llbit.nbt.CompoundTag;
-import se.llbit.nbt.DoubleTag;
 import se.llbit.nbt.IntTag;
 import se.llbit.nbt.ListTag;
 import se.llbit.nbt.LongTag;
@@ -58,7 +61,7 @@ import se.llbit.util.VectorPool;
 public class Scene {
 	public static final double MIN_GAMMA = .5;
 	public static final double MAX_GAMMA = 20;
-	private static final double MAX_SATURATION = 3;
+	public static final double MAX_SATURATION = 3;
 	
 	public static final int CVF_VERSION = 1;
 	
@@ -88,8 +91,8 @@ public class Scene {
  	 */
 	private Octree octree;
 
-	private double gamma = 1.2;
-	private double saturation = 2.2;
+	double gamma = 1.2;
+	double saturation = 2.2;
 	private static boolean stillWater = false;
 	private boolean sunEnabled = true;
 	private boolean emittersEnabled = true;
@@ -103,7 +106,12 @@ public class Scene {
 
 	private boolean refresh = false;
 	private boolean pathTrace = false;
-	private boolean pauseRender = true;
+	boolean pauseRender = true;
+	
+	/**
+ 	 * Preview frame interlacing counter.
+ 	 */
+	int previewCount = 2;
 	
 	private RenderController controller;
 	
@@ -164,20 +172,20 @@ public class Scene {
 		}
 		
 		chunkView.addItem("canvas", canvas);
-		chunkView.addItem("camera", camera.serialize());
-		chunkView.addItem("sun", sun.serialize());
+		chunkView.addItem("camera", camera.store());
+		chunkView.addItem("sun", sun.store());
 		chunkView.addItem("world", world);
 		chunkView.addItem("chunkList", chunkList);
 		
 		NamedTag rootTag = new NamedTag("chunkView", chunkView);
 		rootTag.write(out);
 		out.close();
+		
+		controller.saveDump(sceneName + ".dump");
 	}
 	
 	public void loadSceneDescription(File targetFile)
-			throws IOException, ChunkViewLoadingError, InterruptedException {
-		
-		waitOnWorkers();
+			throws IOException, SceneLoadingError, InterruptedException {
 		
 		DataInputStream in = new DataInputStream(
 				new FileInputStream(targetFile));
@@ -205,11 +213,11 @@ public class Scene {
 			
 			if (result.containsKey(cvf_ver) &&
 					!result.get(cvf_ver).isError())
-				throw new ChunkViewLoadingError("Incorrect CVF version! " +
+				throw new SceneLoadingError("Incorrect CVF version! " +
 						"Expected " + CVF_VERSION + " but fund " +
 						result.get(cvf_ver).intValue() + ".");
 			else
-				throw new ChunkViewLoadingError("Could not read CVF version!");
+				throw new SceneLoadingError("Could not read CVF version!");
 		}
 		
 		sceneName = getFrameName(targetFile.getName());
@@ -217,64 +225,43 @@ public class Scene {
 		if (result.containsKey(cvf_canvas)) {
 			CompoundTag tag = (CompoundTag) result.get(cvf_canvas);
 			
-			bufferWidth = tag.get("width").intValue();
-			bufferHeight = tag.get("height").intValue();
-			canvas.setPreferredSize(new Dimension(bufferWidth, bufferHeight));
-			view.pack();
+			int width = tag.get("width").intValue();
+			int height = tag.get("height").intValue();
+			controller.setCanvasSize(width, height);
 		}
 		
 		if (result.containsKey(cvf_camera))  {
-			CompoundTag tag = (CompoundTag) result.get(cvf_camera);
 			
-			cameraPos.x = tag.get("x").doubleValue();
-			cameraPos.y = tag.get("y").doubleValue();
-			cameraPos.z = tag.get("z").doubleValue();
-			pitch = tag.get("pitch").doubleValue();
-			yaw = tag.get("yaw").doubleValue();
-			dof = tag.get("dof").doubleValue();
-			fov = tag.get("fov").doubleValue();
-			focalOffset = tag.get("focalOffset").doubleValue();
-			infDof = tag.get("infDof").byteValue() != 0;
+			camera.load((CompoundTag) result.get(cvf_camera));
 		}
 		
 		if (result.containsKey(cvf_world))  {
 			CompoundTag tag = (CompoundTag) result.get(cvf_world);
 			
-			octree.emittersEnabled =
+			emittersEnabled =
 				tag.get("emittersEnabled").byteValue() != 0;
-			octree.sunEnabled = tag.get("sunEnabled").byteValue() != 0;
+			sunEnabled = tag.get("sunEnabled").byteValue() != 0;
 			stillWater = tag.get("stillWater").byteValue() != 0;
 			Biomes.biomeColorsEnabled =
 				tag.get("biomeColorsEnabled").byteValue() != 0;
-			loadSkyMap(tag.get("skymapFileName").stringValue());
+			sky.loadSkyMap(tag.get("skymapFileName").stringValue());
 		}
 		
 		if (result.containsKey(cvf_sun))  {
-			CompoundTag tag = (CompoundTag) result.get(cvf_sun);
 			
-			octree.setSunPitch(tag.get("pitch").doubleValue());
-			octree.setSunYaw(tag.get("yaw").doubleValue());
-
-			if (tag.get("emittance").isCompoundTag()) {
-				CompoundTag sunEmittance = (CompoundTag) tag.get("emittance");
-				octree.setSunRedValue(sunEmittance.get("red").doubleValue());
-				octree.setSunGreenValue(
-						sunEmittance.get("green").doubleValue());
-				octree.setSunBlueValue(sunEmittance.get("blue").doubleValue());
-			}
+			sun.load((CompoundTag) result.get(cvf_sun));
 		}
 		
 		pathTrace = true;
 		pauseRender = true;
-		updateTransforms();
-		initBuffers();
-		updateBuffers();
+		
 		try {
-			loadDump(sceneName + ".dump");
-			refresh = false;
+			controller.loadDump(sceneName + ".dump");
 		} catch (IOException e) {
 			System.err.println("Warning: Failed to load dump!");
 		}
+		
+		refresh = false;
 		
 		if (result.containsKey(cvf_chunkList)) {
 			ListTag chunkList = (ListTag) result.get(cvf_chunkList);
@@ -286,21 +273,8 @@ public class Scene {
 							chunkList.getItem(i).longValue()));
 			}
 			
-			loadChunks(chunksToLoad);
+			controller.loadChunks(chunksToLoad);
 		}
-	}
-	
-	private void loadChunks(Collection<ChunkPosition> chunksToLoad) {
-		canvas.setCursor(Cursor.getPredefinedCursor(Cursor.WAIT_CURSOR));
-		status.println("Loading chunks...");
-		status.flush();
-		octree.loadChunks(world, chunksToLoad);
-		canvas.setCursor(Cursor.getDefaultCursor());
-		
-		// Move camera to the center of loaded chunks
-		camera.setPosition(calcCenterCamera());
-		
-		camera.updateTransforms();
 	}
 
 	public void setGamma(double value) {
@@ -889,7 +863,7 @@ public class Scene {
 		return ray.depth >= rayDepth && random.nextDouble() < .5f;
 	}
 
-	public void loadChunks(World world, Collection<ChunkPosition> chunksToLoad) {
+	public void loadChunks(Collection<ChunkPosition> chunksToLoad) {
 		int emitters = 0;
 		int fence = 0;
 		int chunks = 0;
@@ -1213,11 +1187,6 @@ public class Scene {
 	public void centerCamera() {
 		camera.setPosition(calcCenterCamera());
 	}
-	
-	public synchronized void refresh() {
-		refresh = true;
-		notifyAll();
-	}
 
 	public Camera camera() {
 		return camera;
@@ -1237,5 +1206,83 @@ public class Scene {
 
 	public Sun sun() {
 		return sun;
+	}
+	
+	/**
+	 * Toggle Monte Carlo path tracing.
+	 */
+	public synchronized void toggleMonteCarlo() {
+		pathTrace = !pathTrace;
+		refresh();
+	}
+	
+	synchronized void waitOnRefreshRequest() throws InterruptedException {
+		while (!pathTrace && previewCount == 0 && !refresh)
+			wait();
+		refresh = false;
+	}
+	
+	synchronized boolean shouldRefresh() {
+		boolean value = refresh;
+		refresh = false;
+		return value;
+	}
+	
+	public synchronized void refresh() {
+		refresh = true;
+		if (previewCount > 0)
+			previewCount = 3;
+		else
+			previewCount = 2;
+		notifyAll();
+	}
+
+	public synchronized void pauseWait() throws InterruptedException {
+		synchronized (this) {
+			while (pauseRender)
+				wait();
+		}
+	}
+	
+	public synchronized boolean isPaused() {
+		return pauseRender;
+	}
+
+	/**
+ 	 * Start rendering the scene.
+ 	 */
+	public synchronized void startRender() {
+		if (!pathTrace) {
+			pathTrace = true;
+			pauseRender = false;
+			refresh();
+		}
+	}
+	
+	/**
+ 	 * Pause the renderer.
+ 	 */
+	public synchronized void pauseRender() {
+		pauseRender = true;
+	}
+	
+	/**
+ 	 * Resume a paused render.
+ 	 */
+	public synchronized void resumeRender() {
+		pauseRender = false;
+		notifyAll();
+	}
+
+	/**
+ 	 * Halt the rendering process.
+ 	 * Puts the renderer back in preview mode.
+ 	 */
+	public synchronized void haltRender() {
+		if (pathTrace) {
+			pathTrace = false;
+			pauseRender = false;
+			refresh();
+		}
 	}
 }
