@@ -61,6 +61,9 @@ public class RenderController extends Thread {
 	public static final int NUM_RENDER_THREADS_MIN = 1;
 	public static final int NUM_RENDER_THREADS_MAX = 20;
 	public static final int NUM_RENDER_THREADS_DEFAULT = 6;
+	
+	public static final int MIN_CANVAS_WIDTH = 20;
+	public static final int MIN_CANVAS_HEIGHT = 20;
 
 	public static final int SEG_X = 6;
 	public static final int SEG_Y = 6;
@@ -230,7 +233,7 @@ public class RenderController extends Thread {
 							numSamples = 0;
 						}
 						frameStart = System.currentTimeMillis();
-						if (!bufferedScene.pauseRender) {
+						if (!scene.isPaused()) {
 							giveTickets();
 							updateCanvas();
 						} else {
@@ -948,8 +951,8 @@ public class RenderController extends Thread {
 		throws InterruptedException {
 
 		waitOnWorkers();
-		bufferWidth = width;
-		bufferHeight = height;
+		bufferWidth = Math.max(MIN_CANVAS_WIDTH, width);
+		bufferHeight = Math.max(MIN_CANVAS_HEIGHT, height);
 		initBuffers();
 		canvas.setPreferredSize(new Dimension(width, height));
 		view.pack();
@@ -963,7 +966,7 @@ public class RenderController extends Thread {
 		return statusText;
 	}
 
-	public int getBufferWidth() {
+	public int getCanvasWidth() {
 		return bufferWidth;
 	}
 
@@ -971,44 +974,15 @@ public class RenderController extends Thread {
 		return bufferHeight;
 	}
 	
-	public boolean isRendering() {
-		return bufferedScene.pathTrace();
-	}
-	
-	public boolean isPaused() {
-		return bufferedScene.isPaused();
-	}
-
-	/**
- 	 * Start rendering the scene.
- 	 */
-	public void startRender() {
-		scene.startRender();
-	}
-	
-	/**
- 	 * Pause the renderer.
- 	 */
-	public void pauseRender() {
-		scene.pauseRender();
-	}
-	
-	/**
- 	 * Resume a paused render.
- 	 */
-	public void resumeRender() {
-		scene.resumeRender();
-	}
-
-	/**
- 	 * Halt the rendering process.
- 	 * Puts the renderer back in preview mode.
- 	 */
-	public void haltRender() {
-		scene.haltRender();
-	}
-
 	public Scene scene() {
 		return scene;
+	}
+
+	public synchronized void setHalveCanvasSize() throws InterruptedException {
+		setCanvasSize(bufferWidth/2, bufferHeight/2);
+	}
+	
+	public void setDoubleCanvasSize() throws InterruptedException {
+		setCanvasSize(bufferWidth*2, bufferHeight*2);
 	}
 }

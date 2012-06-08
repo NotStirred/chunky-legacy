@@ -79,7 +79,6 @@ public class RenderControls extends JDialog {
 	private JSlider fovSlider;
 	private JSlider gammaSlider;
 	private JButton loadSkymapBtn;
-	private JButton setCanvasSizeBtn;
 	private JTextField widthField;
 	private JTextField heightField;
 	private JSlider dofSlider;
@@ -158,17 +157,17 @@ public class RenderControls extends JDialog {
 		startRenderBtn.addActionListener(new ActionListener() {
 			@Override
 			public void actionPerformed(ActionEvent e) {
-				if (!renderController.isRendering()) {
-					renderController.startRender();
+				if (!renderController.scene().pathTrace()) {
+					renderController.scene().startRender();
 					startRenderBtn.setText("PAUSE");
 					startRenderBtn.repaint();
 				} else {
-					if (renderController.isPaused()) {
-						renderController.resumeRender();
+					if (renderController.scene().isPaused()) {
+						renderController.scene().resumeRender();
 						startRenderBtn.setText("PAUSE");
 						startRenderBtn.repaint();
 					} else {
-						renderController.pauseRender();
+						renderController.scene().pauseRender();
 						startRenderBtn.setText("RESUME");
 						startRenderBtn.repaint();
 					}
@@ -186,7 +185,7 @@ public class RenderControls extends JDialog {
 		stopRenderBtn.addActionListener(new ActionListener() {
 			@Override
 			public void actionPerformed(ActionEvent e) {
-				renderController.haltRender();
+				renderController.scene().haltRender();
 				startRenderBtn.setText("START");
 				startRenderBtn.repaint();
 				stopRenderBtn.setVisible(false);
@@ -289,8 +288,48 @@ public class RenderControls extends JDialog {
 		loadSceneBtn.addActionListener(loadSceneListener);
 		
 		loadSceneBtn.setToolTipText("This replaces the current scene!");
-		setCanvasSizeBtn = new JButton("Set Canvas Size");
-		setCanvasSizeBtn.addActionListener(setCanvasSizeListener);
+		JButton setCanvasSizeBtn = new JButton("Set Canvas Size");
+		setCanvasSizeBtn.addActionListener(new ActionListener() {
+			@Override
+			public void actionPerformed(ActionEvent e) {
+				try {
+					renderController.setCanvasSize(
+							Integer.parseInt(widthField.getText()),
+							Integer.parseInt(heightField.getText()));
+					widthField.setText("" + renderController.getCanvasWidth());
+					heightField.setText("" + renderController.getBufferHeight());
+				} catch (NumberFormatException e1) {
+					System.err.println("Failed to set canvas size: invalid dimensions!");
+				} catch (InterruptedException e1) {
+				}
+			}
+		});
+		JButton halfCanvasSizeBtn = new JButton("Halve");
+		halfCanvasSizeBtn.setToolTipText("Halve the canvas size");
+		halfCanvasSizeBtn.addActionListener(new ActionListener() {
+			@Override
+			public void actionPerformed(ActionEvent e) {
+				try {
+					renderController.setHalveCanvasSize();
+					widthField.setText("" + renderController.getCanvasWidth());
+					heightField.setText("" + renderController.getBufferHeight());
+				} catch (InterruptedException e1) {
+				}
+			}
+		});
+		JButton doubleCanvasSizeBtn = new JButton("Double");
+		halfCanvasSizeBtn.setToolTipText("Double the canvas size");
+		doubleCanvasSizeBtn.addActionListener(new ActionListener() {
+			@Override
+			public void actionPerformed(ActionEvent e) {
+				try {
+					renderController.setDoubleCanvasSize();
+					widthField.setText("" + renderController.getCanvasWidth());
+					heightField.setText("" + renderController.getBufferHeight());
+				} catch (InterruptedException e1) {
+				}
+			}
+		});
 		
 		gammaSlider = new JSlider(1, 100);
 		gammaSlider.addChangeListener(gammaListener);
@@ -356,7 +395,12 @@ public class RenderControls extends JDialog {
 							.addGroup(layout.createParallelGroup()
 								.addComponent(widthField)
 								.addComponent(heightField)))
-						.addComponent(setCanvasSizeBtn)
+						.addGroup(layout.createSequentialGroup()
+							.addComponent(setCanvasSizeBtn)
+							.addPreferredGap(LayoutStyle.ComponentPlacement.RELATED)
+							.addComponent(halfCanvasSizeBtn)
+							.addPreferredGap(LayoutStyle.ComponentPlacement.RELATED)
+							.addComponent(doubleCanvasSizeBtn))
 						.addComponent(sep2)
 						.addGroup(layout.createSequentialGroup()
 							.addComponent(gammaLbl)
@@ -390,7 +434,10 @@ public class RenderControls extends JDialog {
 					.addComponent(heightLbl)
 					.addComponent(heightField, GroupLayout.PREFERRED_SIZE, GroupLayout.PREFERRED_SIZE, GroupLayout.PREFERRED_SIZE))
 				.addPreferredGap(LayoutStyle.ComponentPlacement.RELATED)
-				.addComponent(setCanvasSizeBtn)
+				.addGroup(layout.createParallelGroup()
+					.addComponent(setCanvasSizeBtn)
+					.addComponent(halfCanvasSizeBtn)
+					.addComponent(doubleCanvasSizeBtn))
 				.addPreferredGap(LayoutStyle.ComponentPlacement.UNRELATED)
 				.addComponent(sep2)
 				.addPreferredGap(LayoutStyle.ComponentPlacement.UNRELATED)
@@ -721,19 +768,6 @@ public class RenderControls extends JDialog {
 			}
 		}
 	};
-	ActionListener setCanvasSizeListener = new ActionListener() {
-		@Override
-		public void actionPerformed(ActionEvent e) {
-			try {
-				renderController.setCanvasSize(
-						Integer.parseInt(widthField.getText()),
-						Integer.parseInt(heightField.getText()));
-			} catch (NumberFormatException e1) {
-				System.err.println("Failed to set canvas size: invalid dimensions!");
-			} catch (InterruptedException e1) {
-			}
-		}
-	};
 	ChangeListener rayDepthListener = new ChangeListener() {
 		@Override
 		public void stateChanged(ChangeEvent e) {
@@ -1014,7 +1048,7 @@ public class RenderControls extends JDialog {
 	}
 	
 	protected void updateWidthField() {
-		widthField.setText("" + renderController.getBufferWidth());
+		widthField.setText("" + renderController.getCanvasWidth());
 	}
 	
 	protected void updateHeightField() {

@@ -1287,6 +1287,7 @@ public class Scene {
 	
 	public synchronized void refresh() {
 		refresh = true;
+		pauseRender = false;
 		notifyAll();
 	}
 
