@@ -488,28 +488,33 @@ public class RenderController extends Thread {
 		Raster raster = buffer.getRaster();
 		DataBufferInt dataBuffer = (DataBufferInt) raster.getDataBuffer();
 		int[] data = dataBuffer.getData();
+		double r=0, g=0, b=0;
 		for (int x = 0; x < width[jobId]; ++x) {
 			for (int y = 0; y < height[jobId]; ++y) {
 				int xp = xoffset[jobId] + x;
 				int yp = yoffset[jobId] + y;
-				double r, g, b;
-				if (!bufferedScene.pathTrace()) {
-					r = Math.min(1.f, samples[jobId][x][y][0]);
-					g = Math.min(1.f, samples[jobId][x][y][1]);
-					b = Math.min(1.f, samples[jobId][x][y][2]);
-				} else {
-					
-					r = Math.min(1, bufferedScene.gamma * samples[jobId][x][y][0]);
-					g = Math.min(1, bufferedScene.gamma * samples[jobId][x][y][1]);
-					b = Math.min(1, bufferedScene.gamma * samples[jobId][x][y][2]);
-					
-					if (bufferedScene.saturation < Scene.MAX_SATURATION - Ray.EPSILON) {
-						double sat = 1/(1+Scene.MAX_SATURATION-bufferedScene.saturation);
-						r = Math.pow(r, sat);
-						g = Math.pow(g, sat);
-						b = Math.pow(b, sat);
-					}
+				
+				r = samples[jobId][x][y][0];
+				g = samples[jobId][x][y][1];
+				b = samples[jobId][x][y][2];
+				
+				if (bufferedScene.gamma != 1) {
+					r *= bufferedScene.gamma;
+					g *= bufferedScene.gamma;
+					b *= bufferedScene.gamma;
 				}
+				
+				r = Math.min(1, r);
+				g = Math.min(1, g);
+				b = Math.min(1, b);
+				
+				/*if (bufferedScene.saturation < Scene.MAX_SATURATION - Ray.EPSILON) {
+					double sat = 1/(1+Scene.MAX_SATURATION-bufferedScene.saturation);
+					r = Math.pow(r, sat);
+					g = Math.pow(g, sat);
+					b = Math.pow(b, sat);
+				}*/
+				
 				data[xp + yp * bufferWidth] = Color.getRGB(r, g, b);
 			}
 		}
@@ -534,6 +539,9 @@ public class RenderController extends Thread {
 	}
 	
 	private synchronized void giveTickets() {
+		bufferedScene.gamma = scene.gamma;
+		bufferedScene.saturation = scene.saturation;
+		
 		tickets = (1L<<NUM_JOBS) - 1;
 		done = 0;
 		notifyAll();

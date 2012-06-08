@@ -92,7 +92,7 @@ public class Scene {
  	 */
 	private Octree octree;
 
-	double gamma = 1.2;
+	double gamma = 1;
 	double saturation = 2.2;
 	private boolean stillWater = false;
 	private boolean biomeColors = true;
