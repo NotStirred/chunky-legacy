@@ -304,16 +304,13 @@ public class Camera {
 		d.normalize();
 	}
 
-
 	public double rayX(double aspect, double x) {
 		return fovTan * aspect * x;
 	}
 
-
 	public void transform(Vector3d d) {
 		transform.transform(d);
 	}
-
 
 	public Vector3d getPosition() {
 		return pos;

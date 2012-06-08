@@ -37,7 +37,7 @@ public class Minimap extends Canvas {
 
 	private RenderBuffer renderBuffer;
 	private BufferStrategy strategy;
-	private Font dirFont = new Font("Sans serif", Font.BOLD, 11);
+	private static final Font dirFont = new Font("Sans serif", Font.BOLD, 11);
 	private Chunky chunky;
 
 	public Minimap(Chunky parent) {

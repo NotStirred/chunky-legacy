@@ -509,7 +509,6 @@ public class Scene {
 		ray.x.x -= origin.x;
 		ray.x.y -= origin.y;
 		ray.x.z -= origin.z;
-
 		
 		pathTrace(ray, pool, vectorPool, random, 1);
 
@@ -1369,5 +1368,18 @@ public class Scene {
 
 	public void setRefreshed() {
 		refresh = false;
+	}
+
+	public void trace(Ray ray) {
+		ray.d.set(0, -1, 0);
+		ray.x.set(camera.getPosition());
+		ray.x.x -= origin.x;
+		ray.x.y -= origin.y;
+		ray.x.z -= origin.z;
+		camera.transform(ray.d);
+		while (intersect(ray)) {
+			if (ray.currentMaterial != 0)
+				break;
+		}
 	}
 }

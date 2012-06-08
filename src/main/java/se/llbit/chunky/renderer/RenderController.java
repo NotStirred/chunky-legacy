@@ -18,6 +18,7 @@ package se.llbit.chunky.renderer;
 
 import java.awt.Cursor;
 import java.awt.Dimension;
+import java.awt.Font;
 import java.awt.Graphics;
 import java.awt.image.BufferedImage;
 import java.awt.image.DataBufferInt;
@@ -114,6 +115,8 @@ public class RenderController extends Thread {
 
 	private static BufferedImage watermark = ImageLoader.get("watermark.png");
 	public static boolean useWatermark = false;
+	
+	private static final Font infoFont = new Font("Sans serif", Font.BOLD, 11);
 	
 	ByteArrayOutputStream statusBuffer = new ByteArrayOutputStream() {
 		@Override
@@ -464,18 +467,37 @@ public class RenderController extends Thread {
 	public synchronized void updateCanvas() {
 		if (canvas.isDisplayable()) {
 			try {
-				Graphics g = canvas.getGraphics();
+				Graphics g;
+				if (!bufferedScene.pathTrace()) {
+					g = buffer.getGraphics();
+					int x0 = bufferWidth/2;
+					int y0 = bufferHeight/2;
+					g.setColor(java.awt.Color.white);
+					g.drawLine(x0, y0-4, x0, y0+4);
+					g.drawLine(x0-4, y0, x0+4, y0);
+					Ray ray = rayPool[0].get();
+					bufferedScene.trace(ray);
+					g.setFont(infoFont);
+					g.drawString(String.format("%s [%02X]", ray.getCurrentBlock(),
+							ray.currentMaterial >>> 8), 0, bufferHeight);
+					rayPool[0].dispose(ray);
+					g.dispose();
+				}
+				
+				g = canvas.getGraphics();
 				g.drawImage(buffer,
 						0, 0, canvas.getWidth(), canvas.getHeight(),
 						0, 0, bufferWidth, bufferHeight, null);
-//				doLensTest(g, .5, 0);
-//				doLensTest(g, .3, 0);
-//				doLensTest(g, .2, 0);
-//				doLensTest(g, .1, 0);
-//				doLensTest(g, -.1, 0);
-//				doLensTest(g, -.2, 0);
-//				doLensTest(g, -.3, 0);
-//				doLensTest(g, -.5, 0);
+				
+				/*doLensTest(g, .5, 0);
+				doLensTest(g, .3, 0);
+				doLensTest(g, .2, 0);
+				doLensTest(g, .1, 0);
+				doLensTest(g, -.1, 0);
+				doLensTest(g, -.2, 0);
+				doLensTest(g, -.3, 0);
+				doLensTest(g, -.5, 0);*/
+				
 				g.dispose();
 				canvas.update();
 			} catch (IllegalStateException e) {
@@ -638,13 +660,13 @@ public class RenderController extends Thread {
 							continue;
 						}
 					} 
-					d.set(bufferedScene.camera().fovTan *
+					ray.d.set(bufferedScene.camera().fovTan *
 							(-.5 + (double) (y + yoffset[jobId]) / bufferHeight),
 							-1, rayx);
-					d.normalize();
-					bufferedScene.camera().transform(d);
+					ray.d.normalize();
+					bufferedScene.camera().transform(ray.d);
 					
-					ray.set(bufferedScene.camera().getPosition(), d);
+					ray.x.set(bufferedScene.camera().getPosition());
 					bufferedScene.quickTrace(ray);
 						
 					samples[jobId][x][y][0] = ray.color.x;

@@ -634,7 +634,6 @@ public class World {
 				chunk.setNeighborMask(2);
 			if (chunkMap.containsKey(ChunkPosition.get(position.x+1, position.z+1)))
 				chunk.setNeighborMask(1);
-				
 		}
 		
 		chunkParser = new ChunkParser(this);
