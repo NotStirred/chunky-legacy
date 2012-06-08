@@ -23,7 +23,7 @@ package se.llbit.math;
  */
 public class Octree {
 
-	public class OctNode {
+	public final class OctNode {
 		public int type;
 		public OctNode[] children;
 
@@ -31,7 +31,7 @@ public class Octree {
 			this.type = type;
 		}
 
-		public void subdivide() {
+		public final void subdivide() {
 			children = new OctNode[8];
 			children[0] = new OctNode(type);
 			children[1] = new OctNode(type);
@@ -44,10 +44,9 @@ public class Octree {
 			type = -1;
 		}
 
-		public void merge(int newType) {
+		public final void merge(int newType) {
 			type = newType;
 			children = null;
-
 		}
 	}
 
