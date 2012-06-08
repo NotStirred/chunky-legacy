@@ -25,4 +25,26 @@ public class QuickMath {
 		int i = (int) d;
 		return d > i ? i+1 : i;
 	}
+	/**
+	 * Get the next power of two.
+	 * @param x
+	 * @return The next power of two
+	 */
+	public static int nextPow2(int x) {
+		x--;
+		x |= x >> 1;
+		x |= x >> 2;
+		x |= x >> 4;
+		x |= x >> 8;
+		x |= x >> 16;
+		return x+1;
+	}
+	
+	public static int log2(int x) {
+		int v = 0;
+		while ((x >>>= 1) != 0) {
+			v += 1;
+		}
+		return v;
+	}
 }

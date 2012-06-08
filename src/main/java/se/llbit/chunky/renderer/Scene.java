@@ -120,7 +120,7 @@ public class Scene {
 	public Scene(RenderController controller, World world) {
 		this.controller = controller;
 		this.world = world;
-		octree = new Octree(10);
+		octree = new Octree(1);// empty octree
 	}
 
 	public Scene(Scene other) {
@@ -368,9 +368,10 @@ public class Scene {
 			y = QuickMath.floor(ray.x.y + ray.d.y * Ray.OFFSET);
 			z = QuickMath.floor(ray.x.z + ray.d.z * Ray.OFFSET);
 			
-			if (Math.abs(x) >= (1<<octree.depth-1)
-					|| Math.abs(y) >= (1<<octree.depth-1)
-					|| Math.abs(z) >= (1<<octree.depth-1) ) {
+			if (x < 0 || x > (1<<octree.depth)-1 ||
+					y < 0 || y > (1<<octree.depth)-1 ||
+					z < 0 || z > (1<<octree.depth)-1) {
+				
 				ray.currentMaterial = Block.AIR.id;
 				return false;// outside of octree!
 			}
@@ -493,7 +494,7 @@ public class Scene {
 		ray.x.z -= origin.z;
 
 		while (intersect(ray)) {
-			if (ray.currentMaterial != 0)
+			if (ray.currentMaterial != 0 && ray.color.w > 0)
 				break;
 		}
 		
@@ -893,29 +894,45 @@ public class Scene {
 		int fence = 0;
 		int chunks = 0;
 		
-		// create new octree
-		// TODO: scale to fit chunks
-		octree = new Octree(13);
-		// clone chunk list
-		loadedChunks = new HashSet<ChunkPosition>(loadedChunks);
-
-		if (loadedChunks.isEmpty()) {
-			int xmin = Integer.MAX_VALUE;
-			int xmax = Integer.MIN_VALUE;
-			int zmin = Integer.MAX_VALUE;
-			int zmax = Integer.MIN_VALUE;
-			for (ChunkPosition cp: chunksToLoad) {
-				if (cp.x < xmin)
-					xmin = cp.x;
-				if (cp.x > xmax)
-					xmax = cp.x;
-				if (cp.z < zmin)
-					zmin = cp.z;
-				if (cp.z > zmax)
-					zmax = cp.z;
-			}
-			origin.set((xmin+xmax)/2, 128, (zmin+zmax)/2);
+		if (chunksToLoad.isEmpty()) {
+			return;
 		}
+		
+		loadedChunks = new HashSet<ChunkPosition>();
+		
+		int xmin = Integer.MAX_VALUE;
+		int xmax = Integer.MIN_VALUE;
+		int zmin = Integer.MAX_VALUE;
+		int zmax = Integer.MIN_VALUE;
+		for (ChunkPosition cp: chunksToLoad) {
+			if (cp.x < xmin)
+				xmin = cp.x;
+			if (cp.x > xmax)
+				xmax = cp.x;
+			if (cp.z < zmin)
+				zmin = cp.z;
+			if (cp.z > zmax)
+				zmax = cp.z;
+		}
+		
+		xmax += 1;
+		zmax += 1;
+		xmin *= 16;
+		xmax *= 16;
+		zmin *= 16;
+		zmax *= 16;
+		
+		int maxDimension = Math.max(Chunk.Y_MAX, Math.max(xmax-xmin, zmax-zmin));
+		int requiredDepth = QuickMath.log2(QuickMath.nextPow2(maxDimension));
+		
+		// create new octree to fit all chunks
+		octree = new Octree(requiredDepth);
+		
+		int xroom = (1<<requiredDepth)-(xmax-xmin);
+		int yroom = (1<<requiredDepth)-Chunk.Y_MAX;
+		int zroom = (1<<requiredDepth)-(zmax-zmin);
+		
+		origin.set(xmin - xroom/2, -yroom/2, zmin - zroom/2);
 
 		for (ChunkPosition cp : chunksToLoad) {
 			
@@ -929,7 +946,9 @@ public class Scene {
 			
 			for (int cy = 0; cy < 256; ++cy) {
 				for (int cz = 0; cz < 16; ++cz) {
+					int z = cz + cp.z*16 - origin.z;
 					for (int cx = 0; cx < 16; ++cx) {
+						int x = cx + cp.x*16 - origin.x;
 						int index = Chunk.chunkIndex(cx, cy, cz);
 						Block block = Block.values[0xFF & blocks[index]];
 						
@@ -943,8 +962,7 @@ public class Scene {
 									Block.values[0xFF & blocks[index+Chunk.X_MAX]].isSolid() &&
 									Block.values[0xFF & blocks[index-Chunk.X_MAX*Chunk.Z_MAX]].isSolid() &&
 									Block.values[0xFF & blocks[index+Chunk.X_MAX*Chunk.Z_MAX]].isSolid()) {
-								octree.set(Block.STONE.id, cx + cp.x*16 - origin.x,
-										cy - origin.y, cz + cp.z*16 - origin.z);
+								octree.set(Block.STONE.id, x, cy - origin.y, z);
 								continue;
 							}
 						}
@@ -1187,21 +1205,30 @@ public class Scene {
 	 * @return The calculated camera position
 	 */
 	public Vector3d calcCenterCamera() {
-		double avgx = 0;
-		double avgz = 0;
-		int nchunks = 0;
-		for (ChunkPosition cp : loadedChunks) {
-			avgx += cp.x;
-			avgz += cp.z;
-			nchunks += 1;
-		}
+		if (loadedChunks.isEmpty())
+			return new Vector3d(0, 128, 0);
 		
-		if (nchunks > 0) {
-			avgz /= nchunks;
-			avgx /= nchunks;
+		int xmin = Integer.MAX_VALUE;
+		int xmax = Integer.MIN_VALUE;
+		int zmin = Integer.MAX_VALUE;
+		int zmax = Integer.MIN_VALUE;
+		for (ChunkPosition cp: loadedChunks) {
+			if (cp.x < xmin)
+				xmin = cp.x;
+			if (cp.x > xmax)
+				xmax = cp.x;
+			if (cp.z < zmin)
+				zmin = cp.z;
+			if (cp.z > zmax)
+				zmax = cp.z;
 		}
-		
-		return new Vector3d(avgx * 16, 128, avgz * 16);
+		xmax += 1;
+		zmax += 1;
+		xmin *= 16;
+		xmax *= 16;
+		zmin *= 16;
+		zmax *= 16;
+		return new Vector3d((xmax + xmin)/2, 128, (zmax + zmin)/2);
 	}
 
 	public void setBiomeColorsEnabled(boolean value) {

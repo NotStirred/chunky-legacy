@@ -48,6 +48,17 @@ public class Octree {
 			type = newType;
 			children = null;
 		}
+		
+		private final void copy(OctNode other) {
+			if (other.children == null) {
+				merge(other.type);
+			} else {
+				subdivide();
+				for (int i = 0; i < 8; ++i) {
+					children[i].copy(other);
+				}
+			}
+		}
 	}
 
 	public final int depth;
@@ -160,6 +171,10 @@ public class Octree {
 		cx = 0;
 		cy = 0;
 		cz = 0;
+	}
+
+	public synchronized void copy(Octree other) {
+		root.copy(other.root);
 	}
 
 }
