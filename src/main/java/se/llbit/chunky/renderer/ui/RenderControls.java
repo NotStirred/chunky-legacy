@@ -19,6 +19,7 @@ package se.llbit.chunky.renderer.ui;
 import java.awt.Color;
 import java.awt.Component;
 import java.awt.Dialog;
+import java.awt.Toolkit;
 import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
 import java.awt.event.ComponentEvent;
@@ -131,7 +132,9 @@ public class RenderControls extends JDialog {
 			}
 			@Override
 			public void windowClosed(WindowEvent e) {
-				view.dispose();
+				WindowEvent closeEvent = new WindowEvent(view, WindowEvent.WINDOW_CLOSING);
+				Toolkit.getDefaultToolkit().getSystemEventQueue().postEvent(closeEvent);
+				//view.dispose();
 			}
 			@Override
 			public void windowActivated(WindowEvent e) {
