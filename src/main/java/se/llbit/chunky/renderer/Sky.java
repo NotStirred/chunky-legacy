@@ -223,4 +223,9 @@ public class Sky {
 		else
 			getSkyPanoramaColor(ray);
 	}
+
+	public void set(Sky sky) {
+		// TODO Auto-generated method stub
+		
+	}
 }

@@ -128,4 +128,9 @@ public class Sun {
 		emittance.z = sunIntensity * color.getBlue() / 255.;
 		scene.refresh();
 	}
+
+	public void set(Sun sun) {
+		// TODO Auto-generated method stub
+		
+	}
 }

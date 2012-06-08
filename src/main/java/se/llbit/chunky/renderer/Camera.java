@@ -69,6 +69,7 @@ public class Camera {
 		fov = other.fov;
 		focalOffset = other.focalOffset;
 		infDof = other.infDof;
+		calcFovTan();
 		updateTransforms();
 	}
 
@@ -255,7 +256,7 @@ public class Camera {
 	public void calcViewRay(Ray ray, Vector3d d, Vector3d ro, Random random,
 			double aspect, double x, double y) {
 		if (infDof) {
-			d.set(fovTan * y, -1, aspect * x);
+			d.set(fovTan * y, -1, fovTan * aspect * x);
 			d.normalize();
 			transform.transform(d);
 			ray.set(pos, d);

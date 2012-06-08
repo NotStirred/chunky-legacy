@@ -155,6 +155,7 @@ public class RenderController extends Thread {
 		scene.sky().loadSkyMap("sky.jpg");
 
 		scene.loadChunks(selectedChunks);
+		scene.centerCamera();
 		
 		bufferWidth = canvas.getWidth();
 		bufferHeight = canvas.getHeight();
@@ -211,7 +212,7 @@ public class RenderController extends Thread {
 					}
 					
 					waitOnWorkers();
-					scene.previewCount -= 1;// TODO
+					bufferedScene.previewCount -= 1;// TODO
 					frameTime += System.currentTimeMillis() - frameStart;
 
 					// disable JIT for subsequent frames
@@ -238,8 +239,12 @@ public class RenderController extends Thread {
 						
 						numSamples = 0;
 						updateCanvas();
-						scene.waitOnRefreshRequest();
-						bufferedScene.set(scene);
+						if (bufferedScene.previewCount <= 0) {
+							scene.waitOnRefreshRequest();
+							bufferedScene.set(scene);
+						} else if (scene.shouldRefresh()) {
+							bufferedScene.set(scene);
+						}
 						frameStart = System.currentTimeMillis();
 						giveTickets();
 					}
@@ -488,7 +493,7 @@ public class RenderController extends Thread {
 				int xp = xoffset[jobId] + x;
 				int yp = yoffset[jobId] + y;
 				double r, g, b;
-				if (!scene.pathTrace()) {
+				if (!bufferedScene.pathTrace()) {
 					r = Math.min(1.f, samples[jobId][x][y][0]);
 					g = Math.min(1.f, samples[jobId][x][y][1]);
 					b = Math.min(1.f, samples[jobId][x][y][2]);
@@ -582,10 +587,10 @@ public class RenderController extends Thread {
 						else
 							ox = 1 - Math.sqrt(2 - ox);
 						
-						scene.camera().calcViewRay(ray, d, ro,
+						bufferedScene.camera().calcViewRay(ray, d, ro,
 								random[numThreads], aspect,
-								(-.5 + (y + yoffset[jobId] + oy) / bufferHeight),
-								(.5 - (x + xoffset[jobId] + ox) / bufferWidth));
+								(.5 - (x + xoffset[jobId] + ox) / bufferWidth),
+								(-.5 + (y + yoffset[jobId] + oy) / bufferHeight));
 						
 						bufferedScene.pathTrace(ray,
 								rayPool[workerId], vectorPool[workerId],
@@ -608,7 +613,7 @@ public class RenderController extends Thread {
 		} else {
 			
 
-			boolean needSecond = scene.previewCount > 1;
+			boolean needSecond = bufferedScene.previewCount > 1;
 			for (int x = 0; x < width[jobId]; ++x) {
 				double rayx = bufferedScene.camera().fovTan * aspect *
 						(.5 - (double) (x + xoffset[jobId]) / bufferWidth);
@@ -629,9 +634,9 @@ public class RenderController extends Thread {
 							(-.5 + (double) (y + yoffset[jobId]) / bufferHeight),
 							-1, rayx);
 					d.normalize();
-					scene.camera().transform(d);
+					bufferedScene.camera().transform(d);
 					
-					ray.set(scene.camera().getPosition(), d);
+					ray.set(bufferedScene.camera().getPosition(), d);
 					bufferedScene.quickTrace(ray);
 						
 					samples[jobId][x][y][0] = ray.color.x;
@@ -834,7 +839,7 @@ public class RenderController extends Thread {
 		status.println("Saving scene " + targetFile.getName());
 		status.flush();
 
-		scene.saveSceneDescription(targetFile);
+		bufferedScene.saveSceneDescription(targetFile);
 		
 		status.println("Scene saved");
 		status.flush();
@@ -848,7 +853,7 @@ public class RenderController extends Thread {
 		scene.loadSceneDescription(targetFile);
 	}
 	
-	void loadChunks(Collection<ChunkPosition> chunksToLoad) {
+	void loadChunks(Collection<ChunkPosition> chunksToLoad, Scene scene) {
 		canvas.setCursor(Cursor.getPredefinedCursor(Cursor.WAIT_CURSOR));
 		status.println("Loading chunks...");
 		status.flush();

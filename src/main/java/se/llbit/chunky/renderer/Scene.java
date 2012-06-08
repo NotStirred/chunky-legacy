@@ -135,11 +135,25 @@ public class Scene {
 		// when the other scene is changed it must create a new octree
 		// TODO: appendable octrees?
 		octree = other.octree;
+		origin.set(other.origin);
 
 		gamma = other.gamma;
 		saturation = other.saturation;
 		sceneName = other.sceneName;
 		skymapFileName = other.skymapFileName;
+		
+		stillWater = other.stillWater;
+		biomeColors = other.biomeColors;
+		sunEnabled = other.sunEnabled;
+		emittersEnabled = other.emittersEnabled;
+		
+		previewCount = 2;
+		pathTrace = other.pathTrace;
+		pauseRender = other.pauseRender;
+		
+		camera.set(other.camera);
+		sky.set(other.sky);
+		sun.set(other.sun);
 	}
 	
 	private String getFrameName(String fileName) {
@@ -281,7 +295,7 @@ public class Scene {
 							chunkList.getItem(i).longValue()));
 			}
 			
-			controller.loadChunks(chunksToLoad);
+			controller.loadChunks(chunksToLoad, this);
 		}
 	}
 
@@ -1227,7 +1241,7 @@ public class Scene {
 	}
 	
 	synchronized void waitOnRefreshRequest() throws InterruptedException {
-		while (!pathTrace && previewCount == 0 && !refresh)
+		while (!pathTrace && !refresh)
 			wait();
 		refresh = false;
 	}
@@ -1240,10 +1254,6 @@ public class Scene {
 	
 	public synchronized void refresh() {
 		refresh = true;
-		if (previewCount > 0)
-			previewCount = 3;
-		else
-			previewCount = 2;
 		notifyAll();
 	}
 
