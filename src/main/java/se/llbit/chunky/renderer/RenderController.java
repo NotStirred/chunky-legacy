@@ -576,7 +576,6 @@ public class RenderController extends Thread {
 		Vector3d d = vectorPool[workerId].get();
 		Vector3d ro = vectorPool[workerId].get();
 		double aspect = bufferWidth / (double) bufferHeight;
-		double fovTan = 2 * (Math.tan((fov / 360) * Math.PI));
 		
 		Ray ray = rayPool[workerId].get();
 
@@ -599,22 +598,10 @@ public class RenderController extends Thread {
 						else
 							ox = 1 - Math.sqrt(2 - ox);
 						
-						if (infDof) {
-							d.set(fovTan * (-.5 + (y + yoffset[jobId] + oy) / bufferHeight),
-									-1, aspect * fovTan * (.5 - (x + xoffset[jobId] + ox) / bufferWidth));
-							d.normalize();
-							bufferedTransform.transform(d);
-							ray.set(bufferedCameraPos, d);
-						} else {
-							// image plane coordinates flipped to account for the flipped image
-							doLens(workerId, d, ro, aspect,
-									fovTan * (.5 - (y + yoffset[jobId] + oy) / bufferHeight),
-									aspect * fovTan * (-.5 + (x + xoffset[jobId] + ox) / bufferWidth));
-							bufferedTransform.transform(d);
-							bufferedTransform.transform(ro);
-							ro.add(bufferedCameraPos);
-							ray.set(ro, d);
-						}
+						scene.camera().calcViewRay(ray, d, random[numThreads],
+								aspect,
+								(-.5 + (y + yoffset[jobId] + oy) / bufferHeight),
+								(.5 - (x + xoffset[jobId] + ox) / bufferWidth));
 						
 						bufferedScene.pathTrace(ray,
 								rayPool[workerId], vectorPool[workerId],
@@ -686,39 +673,6 @@ public class RenderController extends Thread {
 		vectorPool[workerId].dispose(ro);
 	}
 
-	/**
-	 * Calculate the ray through a lens
-	 * 
-	 * @param d
-	 * @param aspect
-	 * @param x x-coordinate of ray origin
-	 * @param z z-coordinate of ray origin
-	 */
-	private void doLens(int workerId, Vector3d d, Vector3d i, double aspect, double x, double z) {
-		d.set(-x, -1, -z);
-		d.scale(focalOffset);
-		
-		// at the focal offset we want the distance to a CoC of X to be equal to dof
-		double X = .01;
-		double aperture = Math.sqrt((X / dof) * focalOffset);
-		
-		double rx, rz;
-		while (true) {
-			rx = 2 * random[numThreads].nextDouble() - 1;
-			rz = 2 * random[numThreads].nextDouble() - 1;
-			double s = rx*rx + rz*rz;
-			if (s > Ray.EPSILON && s <= 1) {
-				rx *= aperture;
-				rz *= aperture;
-				break;
-			}
-		}
-
-		i.set(rx, 0, rz);
-		d.sub(i);
-		d.normalize();
-	}
-	
 	@SuppressWarnings("unused")
 	private void doLensTest(Graphics g, double x, double z) {
 		double radius = .05;

@@ -16,8 +16,11 @@
  */
 package se.llbit.chunky.renderer;
 
+import java.util.Random;
+
 import se.llbit.chunky.world.World;
 import se.llbit.math.Matrix3d;
+import se.llbit.math.Ray;
 import se.llbit.math.Vector3d;
 import se.llbit.nbt.ByteTag;
 import se.llbit.nbt.CompoundTag;
@@ -45,12 +48,14 @@ public class Camera {
 
 	private double dof = 8;
 	private double fov = 70;
+	private double fovTan;
 	private double focalOffset = 2;
 	private boolean infDof = true;
 
 	public Camera(Scene scene) {
 		this.scene = scene;
 		cameraTransform.setIdentity();
+		calcFovTan();
 		updateTransforms();
 	}
 	
@@ -92,8 +97,14 @@ public class Camera {
 		fov = tag.get("fov").doubleValue();
 		focalOffset = tag.get("focalOffset").doubleValue();
 		infDof = tag.get("infDof").byteValue() != 0;
+		calcFovTan();
 		updateTransforms();
 	}
+
+	private void calcFovTan() {
+		fovTan = 2 * (Math.tan((fov / 360) * Math.PI));
+	}
+
 
 	public void setPosition(Vector3d v) {
 		pos.set(v);
@@ -132,6 +143,7 @@ public class Camera {
 	 */
 	public synchronized void setFov(double value) {
 		fov = value;
+		calcFovTan();
 		scene.refresh();
 	}
 	
@@ -237,5 +249,57 @@ public class Camera {
 			updateTransforms();
 			scene.refresh();
 		}
+	}
+
+
+	public void calcViewRay(Ray ray, Vector3d d, Vector3d ro, Random random,
+			double aspect, double x, double y) {
+		if (infDof) {
+			d.set(fovTan * y, -1, aspect * x);
+			d.normalize();
+			cameraTransform.transform(d);
+			ray.set(pos, d);
+		} else {
+			// image plane coordinates flipped to account for the flipped image
+			d.set(fovTan * y, -1, aspect * x);
+			doLens(random, d, ro, aspect, - fovTan * y, aspect * fovTan * x);
+			cameraTransform.transform(d);
+			cameraTransform.transform(ro);
+			ro.add(pos);
+			ray.set(ro, d);
+		}
+	}
+	
+	/**
+	 * Simple lens simulation
+	 * 
+	 * @param d
+	 * @param aspect
+	 * @param x x-coordinate of ray origin
+	 * @param z z-coordinate of ray origin
+	 */
+	private void doLens(Random random, Vector3d d, Vector3d i, double aspect, double x, double z) {
+		d.set(-x, -1, -z);
+		d.scale(focalOffset);
+		
+		// at the focal offset we want the distance to a CoC of X to be equal to dof
+		double X = .01;
+		double aperture = Math.sqrt((X / dof) * focalOffset);
+		
+		double rx, rz;
+		while (true) {
+			rx = 2 * random.nextDouble() - 1;
+			rz = 2 * random.nextDouble() - 1;
+			double s = rx*rx + rz*rz;
+			if (s > Ray.EPSILON && s <= 1) {
+				rx *= aperture;
+				rz *= aperture;
+				break;
+			}
+		}
+
+		i.set(rx, 0, rz);
+		d.sub(i);
+		d.normalize();
 	}
 }
