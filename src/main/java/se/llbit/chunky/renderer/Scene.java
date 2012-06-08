@@ -156,6 +156,9 @@ public class Scene {
 		camera.set(other.camera);
 		sky.set(other.sky);
 		sun.set(other.sun);
+		
+		WaterModel.stillWater = stillWater;
+		Biomes.biomeColorsEnabled = biomeColors;
 	}
 	
 	private String getFrameName(String fileName) {
