@@ -3,10 +3,13 @@
     * Fit octree to loaded chunks - improves render performance and
       allows loading an arbitrary number of chunks
     * Fixed error in octree initialization
-    * The preview window now does not render completely transparent
+    * The preview window no longer renders completely transparent
       surfaces as black
-    * Full texture pack support (don't just load textures from terrain.png)
-    * Load separate chest textures
+    * Full texture pack support (Chunky loads chest textures from their own
+      texture rather than using the obsolete terrain.png entries)
+    * Removed the saturation post processing step (this can be done much
+      better in an image editor)
+    * Increased maximum relative sun intensity
 
 1.0.3 - 2012-06-06
     * Added method for changing sun color
