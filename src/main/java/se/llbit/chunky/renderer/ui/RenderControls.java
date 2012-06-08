@@ -173,6 +173,7 @@ public class RenderControls extends JDialog {
 						startRenderBtn.repaint();
 					}
 				}
+				stopRenderBtn.setVisible(true);
 			}
 		});
 		
@@ -181,12 +182,14 @@ public class RenderControls extends JDialog {
 				"current rendered image!<br>Make sure to save your image " +
 				"before stopping the renderer!");
 		stopRenderBtn.setForeground(Color.red);
+		stopRenderBtn.setVisible(false);
 		stopRenderBtn.addActionListener(new ActionListener() {
 			@Override
 			public void actionPerformed(ActionEvent e) {
 				renderController.haltRender();
 				startRenderBtn.setText("START");
 				startRenderBtn.repaint();
+				stopRenderBtn.setVisible(false);
 			}
 		});
 		
@@ -683,6 +686,7 @@ public class RenderControls extends JDialog {
 				enableEmitters.setSelected(renderController.scene().getEmittersEnabled());
 				directLight.setSelected(renderController.scene().getDirectLight());
 				startRenderBtn.setText("RESUME");
+				stopRenderBtn.setVisible(true);
 				addListeners();
 			}
 		}
