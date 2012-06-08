@@ -478,8 +478,10 @@ public class RenderController extends Thread {
 					Ray ray = rayPool[0].get();
 					bufferedScene.trace(ray);
 					g.setFont(infoFont);
-					g.drawString(String.format("%s [%02X]", ray.getCurrentBlock(),
-							ray.currentMaterial >>> 8), 0, bufferHeight);
+					g.drawString(String.format("%dMiB %s [%02X]",
+							(scene.octreeSize()*4*10) / (1<<20) ,
+							ray.getCurrentBlock(),
+							ray.currentMaterial >>> 8), 5, bufferHeight-5);
 					rayPool[0].dispose(ray);
 					g.dispose();
 				}

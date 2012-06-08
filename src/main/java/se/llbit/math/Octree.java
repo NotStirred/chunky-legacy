@@ -32,6 +32,7 @@ public class Octree {
 		}
 
 		public final void subdivide() {
+			size += 8;
 			children = new OctNode[8];
 			children[0] = new OctNode(type);
 			children[1] = new OctNode(type);
@@ -45,19 +46,9 @@ public class Octree {
 		}
 
 		public final void merge(int newType) {
+			size -= 8;
 			type = newType;
 			children = null;
-		}
-		
-		private final void copy(OctNode other) {
-			if (other.children == null) {
-				merge(other.type);
-			} else {
-				subdivide();
-				for (int i = 0; i < 8; ++i) {
-					children[i].copy(other);
-				}
-			}
 		}
 	}
 
@@ -69,6 +60,7 @@ public class Octree {
 	private int cy = 0;
 	private int cz = 0;
 	private int cacheLevel;
+	private int size = 0;
 
 	/**
 	 * Create a new Octree. The dimensions of the Octree
@@ -173,8 +165,8 @@ public class Octree {
 		cz = 0;
 	}
 
-	public synchronized void copy(Octree other) {
-		root.copy(other.root);
+	public int size() {
+		return size;
 	}
 
 }

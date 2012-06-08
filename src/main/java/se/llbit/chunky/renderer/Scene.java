@@ -1382,4 +1382,8 @@ public class Scene {
 				break;
 		}
 	}
+
+	public int octreeSize() {
+		return octree.size();
+	}
 }
