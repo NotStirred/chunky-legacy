@@ -1,0 +1,65 @@
+/* Copyright (c) 2012 Jesper Öqvist <jesper@llbit.se>
+ *
+ * This file is part of Chunky.
+ *
+ * Chunky is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation, either version 3 of the License, or
+ * (at your option) any later version.
+ *
+ * Chunky is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ * GNU General Public License for more details.
+ * You should have received a copy of the GNU General Public License
+ * along with Chunky.  If not, see <http://www.gnu.org/licenses/>.
+ */
+package se.llbit.chunky.model;
+
+import se.llbit.chunky.world.Texture;
+import se.llbit.math.AABB;
+import se.llbit.math.Color;
+import se.llbit.math.Ray;
+
+/**
+ * A block with unique texture on each face.
+ * @author Jesper Öqvist <jesper@llbit.se>
+ */
+public class TexturedBlockModel {
+	protected static AABB block = new AABB(0, 1, 0, 1, 0, 1);
+
+	/**
+	 * 
+	 * @param ray
+	 * @param texture 0 = north, 1 = south, 2 = east, 3 = west,
+	 * 4 = top, 5 = bottom
+	 * @return
+	 */
+	public static boolean intersect(Ray ray, Texture[] texture) {
+		ray.t = Double.POSITIVE_INFINITY;
+		if (block.intersect(ray)) {
+			int rgb;
+			if (ray.n.z < 0)
+				rgb = texture[0].getColor(ray.u, ray.v);
+			else if (ray.n.z > 0)
+				rgb = texture[1].getColor(ray.u, ray.v);
+			else if (ray.n.x > 0)
+				rgb = texture[2].getColor(ray.u, ray.v);
+			else if (ray.n.x < 0)
+				rgb = texture[3].getColor(ray.u, ray.v);
+			else if (ray.n.y > 0)
+				rgb = texture[4].getColor(ray.u, ray.v);
+			else
+				rgb = texture[5].getColor(ray.u, ray.v);
+			
+			int alpha = rgb >>> 24;
+			if (alpha != 0) {
+				ray.color.w = alpha / 255.;
+				Color.getRGBComponents(rgb, ray.color);
+				ray.x.scaleAdd(ray.tNear, ray.d, ray.x);
+				return true;
+			}
+		}
+		return false;
+	}
+}

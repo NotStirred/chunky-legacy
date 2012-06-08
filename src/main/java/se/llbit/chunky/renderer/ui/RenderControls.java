@@ -60,7 +60,6 @@ import se.llbit.chunky.main.Messages;
 import se.llbit.chunky.renderer.Camera;
 import se.llbit.chunky.renderer.RenderController;
 import se.llbit.chunky.renderer.Scene;
-import se.llbit.math.Octree;
 import se.llbit.math.Ray;
 
 @SuppressWarnings("serial")

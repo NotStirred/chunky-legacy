@@ -569,7 +569,7 @@ public class Chunky extends Canvas {
 		Texture.cauldronInside.setTexture(texture[0x8B]);
 		Icon.cake.setTexture(texture[0x8C]);
 		Texture.mushroomStem.setTexture(texture[0x8D]);
-		Texture.mushroomInside.setTexture(texture[0x8E]);
+		Texture.mushroomPores.setTexture(texture[0x8E]);
 		Texture.vines.setTexture(texture[0x8F]);
 
 		Texture.lapislazuliBlock.setTexture(texture[0x90]);

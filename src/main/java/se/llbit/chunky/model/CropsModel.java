@@ -39,13 +39,12 @@ public class CropsModel {
 				new Vector3d(.75, 1, 1), new Vector4d(1, 0, 0, 1)),
 	};
 	
-	public static boolean intersect(Ray ray) {
+	public static boolean intersect(Ray ray, Texture texture) {
 		boolean hit = false;
 		ray.t = Double.POSITIVE_INFINITY;
 		for (Quad quad : quads) {
 			if (quad.intersect(ray)) {
-				int rgb = Texture.wheat[ray.getBlockMetadata() % 8]
-						.getColor(ray.u, ray.v);
+				int rgb = texture.getColor(ray.u, ray.v);
 				int alpha = rgb >>> 24; 
 				if (alpha != 0) {
 					ray.color.w = alpha / 255.;

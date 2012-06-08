@@ -56,6 +56,7 @@ import se.llbit.chunky.model.SnowModel;
 import se.llbit.chunky.model.SpriteModel;
 import se.llbit.chunky.model.StairModel;
 import se.llbit.chunky.model.StoneBrickModel;
+import se.llbit.chunky.model.TexturedBlockModel;
 import se.llbit.chunky.model.TallGrassModel;
 import se.llbit.chunky.model.TntModel;
 import se.llbit.chunky.model.TorchModel;
@@ -370,7 +371,8 @@ public enum Block {
 	CROPS			(0x3B, "Crops", Texture.wheat8, false, true) {
 		@Override
 		public boolean intersect(Ray ray) {
-			return CropsModel.intersect(ray);
+			return CropsModel.intersect(ray,
+					Texture.wheat[ray.getBlockMetadata() % 8]);
 		}
 	},
 	SOIL			(0x3C, "Soil", Texture.farmlandWet, true, true) {
@@ -600,8 +602,174 @@ public enum Block {
 			return StoneBrickModel.intersect(ray);
 		}
 	},
-	HUGEBROWNMUSHROOM(0x63, "Huge Brown Mushroom", Texture.hugeBrownMushroom, true),
-	HUGEREDMUSHROOM	(0x64, "Huge Red Mushroom", Texture.hugeBrownMushroom, true),
+	HUGEBROWNMUSHROOM(0x63, "Huge Brown Mushroom", Texture.hugeBrownMushroom, true, true) {
+		final Texture[][] tex =  {
+				// fleshy
+				{
+					Texture.mushroomPores, Texture.mushroomPores,
+					Texture.mushroomPores, Texture.mushroomPores,
+					Texture.mushroomPores, Texture.mushroomPores
+				},
+				
+				// cap on top, west, north
+				{
+					Texture.hugeBrownMushroom, Texture.mushroomPores,
+					Texture.mushroomPores, Texture.hugeBrownMushroom,
+					Texture.hugeBrownMushroom, Texture.mushroomPores
+				},
+				
+				// cap on top, north
+				{
+					Texture.hugeBrownMushroom, Texture.mushroomPores,
+					Texture.mushroomPores, Texture.mushroomPores,
+					Texture.hugeBrownMushroom, Texture.mushroomPores
+				},
+				
+				// cap on top, east, north
+				{
+					Texture.hugeBrownMushroom, Texture.mushroomPores,
+					Texture.hugeBrownMushroom, Texture.mushroomPores,
+					Texture.hugeBrownMushroom, Texture.mushroomPores
+				},
+				
+				// cap on top, west
+				{
+					Texture.mushroomPores, Texture.mushroomPores,
+					Texture.mushroomPores, Texture.hugeBrownMushroom,
+					Texture.hugeBrownMushroom, Texture.mushroomPores
+				},
+				
+				// cap on top
+				{
+					Texture.mushroomPores, Texture.mushroomPores,
+					Texture.mushroomPores, Texture.mushroomPores,
+					Texture.hugeBrownMushroom, Texture.mushroomPores
+				},
+				
+				// cap on top, east
+				{
+					Texture.mushroomPores, Texture.mushroomPores,
+					Texture.hugeBrownMushroom, Texture.mushroomPores,
+					Texture.hugeBrownMushroom, Texture.mushroomPores
+				},
+				
+				// cap on top, west, south
+				{
+					Texture.mushroomPores, Texture.hugeBrownMushroom,
+					Texture.mushroomPores, Texture.hugeBrownMushroom,
+					Texture.hugeBrownMushroom, Texture.mushroomPores
+				},
+				
+				// cap on top, south
+				{
+					Texture.mushroomPores, Texture.hugeBrownMushroom,
+					Texture.mushroomPores, Texture.mushroomPores,
+					Texture.hugeBrownMushroom, Texture.mushroomPores
+				},
+				
+				// cap on top, east, south
+				{
+					Texture.mushroomPores, Texture.hugeBrownMushroom,
+					Texture.hugeBrownMushroom, Texture.mushroomPores,
+					Texture.hugeBrownMushroom, Texture.mushroomPores
+				},
+				
+				// stem
+				{
+					Texture.mushroomStem, Texture.mushroomStem,
+					Texture.mushroomStem, Texture.mushroomStem,
+					Texture.mushroomPores, Texture.mushroomPores
+				},
+		};
+		@Override
+		public boolean intersect(Ray ray) {
+			return TexturedBlockModel.intersect(ray, tex[ray.getBlockMetadata() % 11]);
+		}
+	},
+	HUGEREDMUSHROOM	(0x64, "Huge Red Mushroom", Texture.hugeRedMushroom, true, true) {
+		final Texture[][] tex =  {
+				// fleshy
+				{
+					Texture.mushroomPores, Texture.mushroomPores,
+					Texture.mushroomPores, Texture.mushroomPores,
+					Texture.mushroomPores, Texture.mushroomPores
+				},
+				
+				// cap on top, west, north
+				{
+					Texture.hugeRedMushroom, Texture.mushroomPores,
+					Texture.mushroomPores, Texture.hugeRedMushroom,
+					Texture.hugeRedMushroom, Texture.mushroomPores
+				},
+				
+				// cap on top, north
+				{
+					Texture.hugeRedMushroom, Texture.mushroomPores,
+					Texture.mushroomPores, Texture.mushroomPores,
+					Texture.hugeRedMushroom, Texture.mushroomPores
+				},
+				
+				// cap on top, east, north
+				{
+					Texture.hugeRedMushroom, Texture.mushroomPores,
+					Texture.hugeRedMushroom, Texture.mushroomPores,
+					Texture.hugeRedMushroom, Texture.mushroomPores
+				},
+				
+				// cap on top, west
+				{
+					Texture.mushroomPores, Texture.mushroomPores,
+					Texture.mushroomPores, Texture.hugeRedMushroom,
+					Texture.hugeRedMushroom, Texture.mushroomPores
+				},
+				
+				// cap on top
+				{
+					Texture.mushroomPores, Texture.mushroomPores,
+					Texture.mushroomPores, Texture.mushroomPores,
+					Texture.hugeRedMushroom, Texture.mushroomPores
+				},
+				
+				// cap on top, east
+				{
+					Texture.mushroomPores, Texture.mushroomPores,
+					Texture.hugeRedMushroom, Texture.mushroomPores,
+					Texture.hugeRedMushroom, Texture.mushroomPores
+				},
+				
+				// cap on top, west, south
+				{
+					Texture.mushroomPores, Texture.hugeRedMushroom,
+					Texture.mushroomPores, Texture.hugeRedMushroom,
+					Texture.hugeRedMushroom, Texture.mushroomPores
+				},
+				
+				// cap on top, south
+				{
+					Texture.mushroomPores, Texture.hugeRedMushroom,
+					Texture.mushroomPores, Texture.mushroomPores,
+					Texture.hugeRedMushroom, Texture.mushroomPores
+				},
+				
+				// cap on top, east, south
+				{
+					Texture.mushroomPores, Texture.hugeRedMushroom,
+					Texture.hugeRedMushroom, Texture.mushroomPores,
+					Texture.hugeRedMushroom, Texture.mushroomPores
+				},
+				
+				// stem
+				{
+					Texture.mushroomStem, Texture.mushroomStem,
+					Texture.mushroomStem, Texture.mushroomStem,
+					Texture.mushroomPores, Texture.mushroomPores
+				},
+		};
+		@Override
+		public boolean intersect(Ray ray) {
+			return TexturedBlockModel.intersect(ray, tex[ray.getBlockMetadata() % 11]);
+		}
+	},
 	IRONBARS		(0x65, "Iron Bars", Texture.ironBars, false, true) {
 		@Override
 		public boolean intersect(Ray ray) {
@@ -671,7 +839,13 @@ public enum Block {
 			return StairModel.intersect(ray, Texture.netherBrick);
 		}
 	},
-	NETHERWART		(0x73, "Nether Wart", Texture.netherWart3, false),
+	NETHERWART		(0x73, "Nether Wart", Texture.netherWart3, false, true) {
+		@Override
+		public boolean intersect(Ray ray) {
+			return CropsModel.intersect(ray,
+					Texture.netherWart[ray.getBlockMetadata() & 3]);
+		}
+	},
 	ENCHNATMENTTABLE(0x74, "Enchantment Table", Texture.enchantmentTableSide, false, true) {
 		@Override
 		public boolean intersect(Ray ray) {

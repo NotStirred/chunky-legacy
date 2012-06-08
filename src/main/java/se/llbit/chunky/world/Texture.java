@@ -193,7 +193,7 @@ public class Texture {
 	public static final Texture hugeBrownMushroom = new Texture();
 	public static final Texture hugeRedMushroom = new Texture();
 	public static final Texture mushroomStem = new Texture();
-	public static final Texture mushroomInside = new Texture();
+	public static final Texture mushroomPores = new Texture();
 	public static final Texture melonSide = new Texture();
 	public static final Texture melonTop = new Texture();
 	public static final Texture melonStem = new Texture();
@@ -259,6 +259,9 @@ public class Texture {
 	
 	public static final Texture[] wheat =
 		{ wheat1, wheat2, wheat3, wheat4, wheat5, wheat6, wheat7, wheat8 };
+	
+	public static final Texture[] netherWart =
+		{ netherWart1, netherWart2, netherWart2, netherWart3 };
 	
 	public static final Texture[] woodenDoor =
 		{ woodenDoorBottom, woodenDoorTop };
