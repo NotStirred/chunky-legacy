@@ -53,6 +53,7 @@ public class Octree {
 
 	public final int levels;
 	public final OctNode root;
+	private final OctNode[] parents;
 	private OctNode cache;
 	private int cx = 0;
 	private int cy = 0;
@@ -62,10 +63,11 @@ public class Octree {
 	/**
 	 * Create a new Octree. The dimensions of the Octree
 	 * are 2^levels.
-	 * @param levels The number of levels in the Octree.
+	 * @param depth The number of levels in the Octree.
 	 */
-	public Octree(int levels) {
-		this.levels = levels;
+	public Octree(int depth) {
+		levels = depth;
+		parents = new OctNode[levels];
 		root = new OctNode(0);
 		flushCache();
 	}
@@ -79,7 +81,6 @@ public class Octree {
 	 * @param z
 	 */
 	public synchronized void set(int type, int x, int y, int z) {
-		final OctNode[] parents = new OctNode[levels];
 		OctNode node = root;
 		int parentLvl = levels-1;
 		int level = parentLvl;
