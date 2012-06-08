@@ -110,7 +110,7 @@ public class RenderControls extends JDialog {
 		
 		this.renderController = renderController;
 		
-		setDefaultCloseOperation(JDialog.DISPOSE_ON_CLOSE);
+		setDefaultCloseOperation(JDialog.DO_NOTHING_ON_CLOSE);
 		setModalityType(Dialog.ModalityType.MODELESS);
 		
 		addWindowListener(new WindowListener() {
@@ -128,12 +128,14 @@ public class RenderControls extends JDialog {
 			}
 			@Override
 			public void windowClosing(WindowEvent e) {
+				RenderControls.this.dispose();
 			}
 			@Override
 			public void windowClosed(WindowEvent e) {
-				WindowEvent closeEvent = new WindowEvent(view, WindowEvent.WINDOW_CLOSING);
-				Toolkit.getDefaultToolkit().getSystemEventQueue().postEvent(closeEvent);
-				//view.dispose();
+				if (!view.isClosed()) {
+					WindowEvent closeEvent = new WindowEvent(view, WindowEvent.WINDOW_CLOSING);
+					Toolkit.getDefaultToolkit().getSystemEventQueue().postEvent(closeEvent);
+				}
 			}
 			@Override
 			public void windowActivated(WindowEvent e) {

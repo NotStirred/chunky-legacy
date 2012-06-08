@@ -43,9 +43,13 @@ public class Chunk3DView extends JDialog {
     
     int x0, y0;
 
-	private RenderControls renderTools;
+	private RenderControls renderControls;
 
 	private RenderStatusListener renderStatusListener;
+
+	private boolean isClosed = false;
+
+	private RenderController renderController;
 
     public Chunk3DView(final Chunky chunky,
 	    Collection<ChunkPosition> collection, int nRenderThreads) {
@@ -58,7 +62,7 @@ public class Chunk3DView extends JDialog {
         canvas = new Canvas3D();
         panel.add(canvas, BorderLayout.CENTER);
         
-        setDefaultCloseOperation(javax.swing.WindowConstants.DISPOSE_ON_CLOSE);
+        setDefaultCloseOperation(JDialog.DO_NOTHING_ON_CLOSE);
         setModalityType(Dialog.ModalityType.MODELESS);
         
         setTitle("3D Chunk View");
@@ -69,18 +73,18 @@ public class Chunk3DView extends JDialog {
         
         canvas.init();
         
-        final RenderController renderController = new RenderController(
+        renderController = new RenderController(
                 chunky.getWorld(), this, canvas, collection, nRenderThreads);
         renderController.start();
         
         try {
 			renderController.waitReady();
-			renderTools = new RenderControls(chunky, renderController, this);
+			renderControls = new RenderControls(chunky, renderController, this);
 			Point loc = getLocation();
-			renderTools.setLocation(loc.x + getWidth(), loc.y);
-	        renderTools.setVisible(true);
-	        renderTools.addListeners();
-	        renderStatusListener = new RenderStatusListener(renderController, renderTools);
+			renderControls.setLocation(loc.x + getWidth(), loc.y);
+	        renderControls.setVisible(true);
+	        renderControls.addListeners();
+	        renderStatusListener = new RenderStatusListener(renderController, renderControls);
 	        renderStatusListener.start();
 		} catch (InterruptedException e1) {
 			e1.printStackTrace();
@@ -188,9 +192,7 @@ public class Chunk3DView extends JDialog {
 			}
 			@Override
 			public void windowClosing(WindowEvent e) {
-				renderController.interrupt();
-				renderTools.dispose();
-				renderStatusListener.interrupt();
+				closeWindow();
 			}
 			@Override
 			public void windowClosed(WindowEvent e) {
@@ -200,4 +202,19 @@ public class Chunk3DView extends JDialog {
 			}
 		});
     }
+
+    public synchronized void closeWindow() {
+    	isClosed = true;
+    	
+    	if (!renderController.isInterrupted())
+			renderController.interrupt();
+		if (!renderStatusListener.isInterrupted())
+			renderStatusListener.interrupt();
+		Chunk3DView.this.dispose();
+		renderControls.dispose();
+    }
+    
+	public synchronized boolean isClosed() {
+		return isClosed;
+	}
 }
