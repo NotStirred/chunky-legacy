@@ -148,6 +148,7 @@ public class RenderController extends Thread {
 		this.view = view;
 		
 		scene = new Scene(this, world);
+		bufferedScene = new Scene(scene);
 		
 		this.canvas = canvas;
 		
@@ -855,6 +856,9 @@ public class RenderController extends Thread {
 		canvas.setCursor(Cursor.getDefaultCursor());
 	}
 
+	/**
+	 * Save the current frame as a PNG image.
+	 */
 	public synchronized void saveFrame() {
 		
 		JFileChooser fileChooser = new JFileChooser();

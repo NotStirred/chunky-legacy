@@ -14,7 +14,7 @@
  * You should have received a copy of the GNU General Public License
  * along with Chunky.  If not, see <http://www.gnu.org/licenses/>.
  */
-package se.llbit.chunky.main;
+package se.llbit.chunky.renderer;
 
 import java.awt.Dialog;
 import java.awt.event.ActionEvent;
@@ -34,8 +34,7 @@ import javax.swing.ListSelectionModel;
 import javax.swing.event.ListSelectionEvent;
 import javax.swing.event.ListSelectionListener;
 
-import se.llbit.chunky.renderer.RenderController;
-import se.llbit.chunky.renderer.RenderControls;
+import se.llbit.chunky.main.SceneLoadingError;
 
 /**
  * @author Jesper Öqvist (jesper@llbit.se)

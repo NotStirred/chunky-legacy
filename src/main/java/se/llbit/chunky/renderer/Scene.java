@@ -94,6 +94,8 @@ public class Scene {
 
 	double gamma = 1.2;
 	double saturation = 2.2;
+	private boolean stillWater = false;
+	private boolean biomeColors = true;
 	private boolean sunEnabled = true;
 	private boolean emittersEnabled = true;
 
@@ -118,6 +120,12 @@ public class Scene {
 	public Scene(RenderController controller, World world) {
 		this.controller = controller;
 		this.world = world;
+		octree = new Octree(10);
+	}
+
+	public Scene(Scene other) {
+		this.controller = other.controller;
+		set(other);
 	}
 
 	public void set(Scene other) {
@@ -159,9 +167,9 @@ public class Scene {
 		world.addItem("sunEnabled",
 				new ByteTag(sunEnabled ? 1 : 0));
 		world.addItem("stillWater",
-				new ByteTag(WaterModel.stillWater ? 1 : 0));
+				new ByteTag(stillWater ? 1 : 0));
 		world.addItem("biomeColorsEnabled",
-				new ByteTag(getBiomeColorsEnabled() ? 1 : 0));
+				new ByteTag(biomeColors ? 1 : 0));
 		world.addItem("skymapFileName",
 				new StringTag(skymapFileName));
 
@@ -241,8 +249,8 @@ public class Scene {
 			emittersEnabled =
 				tag.get("emittersEnabled").byteValue() != 0;
 			sunEnabled = tag.get("sunEnabled").byteValue() != 0;
-			WaterModel.stillWater = tag.get("stillWater").byteValue() != 0;
-			Biomes.biomeColorsEnabled =
+			stillWater = tag.get("stillWater").byteValue() != 0;
+			biomeColors =
 				tag.get("biomeColorsEnabled").byteValue() != 0;
 			sky.loadSkyMap(tag.get("skymapFileName").stringValue());
 		}
@@ -286,8 +294,8 @@ public class Scene {
 	}
 
 	public void setStillWater(boolean value) {
-		if (value != WaterModel.stillWater) {
-			WaterModel.stillWater = value;
+		if (value != stillWater) {
+			stillWater = value;
 			refresh();
 		}
 	}
@@ -867,6 +875,8 @@ public class Scene {
 		int emitters = 0;
 		int fence = 0;
 		int chunks = 0;
+		
+		octree = new Octree(13);
 
 		if (loadedChunks.isEmpty()) {
 			int xmin = Integer.MAX_VALUE;
@@ -1174,8 +1184,8 @@ public class Scene {
 	}
 
 	public void setBiomeColorsEnabled(boolean value) {
-		if (value != Biomes.biomeColorsEnabled) {
-			Biomes.biomeColorsEnabled = value;
+		if (value != biomeColors) {
+			biomeColors = value;
 			refresh();
 		}
 	}
@@ -1284,5 +1294,32 @@ public class Scene {
 			pauseRender = false;
 			refresh();
 		}
+	}
+
+	public World world() {
+		return world;
+	}
+
+	public void moveCameraToPlayer() {
+		camera.moveToPlayer(world);
+	}
+
+	public boolean stillWaterEnabled() {
+		return stillWater;
+	}
+	
+	public boolean biomeColorsEnabled() {
+		return biomeColors;
+	}
+
+	public synchronized void setRayDepth(int value) {
+		if (rayDepth != value) {
+			rayDepth = value;
+			refresh();
+		}
+	}
+
+	public int getRayDepth() {
+		return rayDepth;
 	}
 }

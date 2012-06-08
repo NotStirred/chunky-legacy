@@ -121,4 +121,11 @@ public class Sun {
 		}
 		return false;
 	}
+	
+	public void setColor(java.awt.Color color) {
+		emittance.x = sunIntensity * color.getRed() / 255.;
+		emittance.y = sunIntensity * color.getGreen() / 255.;
+		emittance.z = sunIntensity * color.getBlue() / 255.;
+		scene.refresh();
+	}
 }
