@@ -21,6 +21,7 @@ import se.llbit.math.AABB;
 import se.llbit.math.Color;
 import se.llbit.math.QuickMath;
 import se.llbit.math.Ray;
+import se.llbit.math.Vector3d;
 
 /**
  * A water block. The height of the top water block is slightly
@@ -34,8 +35,30 @@ public class WaterModel {
 	};
 	private static double opacity = .36;
 	public static boolean stillWater = false;
-	private static final Texture waterHeight = new Texture("water-height");
-	private static int h = waterHeight.getWidth();
+	private static final float[][][] normalMap;
+	private static final int normalMapW;
+
+	static {
+		// precompute normal map
+		Texture waterHeight = new Texture("water-height");
+		normalMapW = waterHeight.getWidth();
+		normalMap = new float[normalMapW][normalMapW][3];
+		Vector3d n = new Vector3d();
+		for (int u = 0; u < normalMapW; ++u) {
+			for (int v = 0; v < normalMapW; ++v) {
+				
+				float hx0 = (waterHeight.getColorWrapped(u, v) & 0xFF) / 255.f;
+				float hx1 = (waterHeight.getColorWrapped(u+1, v) & 0xFF) / 255.f;
+				float hz0 = (waterHeight.getColorWrapped(u, v) & 0xFF) / 255.f;
+				float hz1 = (waterHeight.getColorWrapped(u, v+1) & 0xFF) / 255.f;
+				n.set(hx1-hx0, .1f, hz1-hz0);
+				n.normalize();
+				normalMap[u][v][0] = (float) n.x;
+				normalMap[u][v][1] = (float) n.y;
+				normalMap[u][v][2] = (float) n.z;
+			}
+		}
+	}
 
 	public static boolean intersect(Ray ray) {
 		ray.t = Double.POSITIVE_INFINITY;
@@ -59,14 +82,13 @@ public class WaterModel {
 				ray.n.set(dydx, yv, dydz);
 				ray.n.normalize();*/
 
-				int w = (1<<2);
+				int w = (1<<3);
 				double x = ray.x.x/w - QuickMath.floor(ray.x.x/w);
 				double z = ray.x.z/w - QuickMath.floor(ray.x.z/w);
-				double hx0 = (waterHeight.getColorWrapped(x-.5/h, z) & 0xFF) / 255.;
-				double hx1 = (waterHeight.getColorWrapped(x+.5/h, z) & 0xFF) / 255.;
-				double hz0 = (waterHeight.getColorWrapped(x, z-.5/h) & 0xFF) / 255.;
-				double hz1 = (waterHeight.getColorWrapped(x, z+.5/h) & 0xFF) / 255.;
-				ray.n.set(hx1 - hx0, 0.1, hz1 - hz0);
+				int u = (int) (x * normalMapW - Ray.EPSILON);
+				int v = (int) ((1-z) * normalMapW - Ray.EPSILON);
+				ray.n.set(normalMap[u][v][0], normalMap[u][v][1],
+						normalMap[u][v][2]);
 				ray.n.normalize();
 			}
 			

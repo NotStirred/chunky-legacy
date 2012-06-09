@@ -68,7 +68,7 @@ public class Scene {
 	
 	public static final int CVF_VERSION = 1;
 	
-	private static final double WATER_FOG_DEPTH = 4.5;
+	private static final double WATER_FOG_DEPTH = 5.2;
 
 	public static int rayDepth = 5;
 	
@@ -605,8 +605,12 @@ public class Scene {
 			double pSpecular = 0;
 
 			Block currentBlock = ray.getCurrentBlock();
-			if (BlockType.shiny.contains(currentBlock))
-				pSpecular = 0.31f;
+			if (BlockType.shiny.contains(currentBlock)) {
+				if (currentBlock == Block.WATER)
+					pSpecular = 0.46f;
+				else
+					pSpecular = 0.31f;
+			}
 
 			double pDiffuse = ray.color.w;
 			

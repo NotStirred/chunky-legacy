@@ -319,12 +319,10 @@ public class Texture {
 				(int) ((1-v) * image.getHeight() - Ray.EPSILON));
 	}
 	
-	public int getColorWrapped(double u, double v) {
+	public int getColorWrapped(int u, int v) {
 		int width = image.getWidth();
 		int height = image.getHeight();
-		return image.getRGB(
-				((int) (u * width - Ray.EPSILON) + width) % width,
-				((int) ((1-v) * height - Ray.EPSILON) + height) % height);
+		return image.getRGB((u + width) % width, (v + height) % height);
 	}
 	
 	/**
