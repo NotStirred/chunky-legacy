@@ -164,8 +164,11 @@ public class ChestModel {
 	protected static final Quad[][][] variants = new Quad[3][6][];
 	
 	static {
+		variants[0][0] = variants[0][1] = new Quad[0];
 		variants[0][2] = single;
+		variants[1][0] = variants[1][1] = new Quad[0];
 		variants[1][2] = left;
+		variants[2][0] = variants[2][1] = new Quad[0];
 		variants[2][2] = right;
 		rotateFaceY(2, 5);
 		rotateFaceY(5, 3);
