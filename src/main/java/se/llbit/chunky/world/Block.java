@@ -327,6 +327,11 @@ public enum Block {
 					Texture.chestRight,
 					Texture.chestTop,
 					Texture.chestBottom,
+					Texture.chestLock,
+					Texture.chestLock,
+					Texture.chestLock,
+					Texture.chestLock,
+					Texture.chestLock,
 				},
 				
 				// left
@@ -336,6 +341,10 @@ public enum Block {
 					Texture.largeChestLeft,
 					Texture.largeChestTopLeft,
 					Texture.largeChestBottomLeft,
+					Texture.chestLock,
+					Texture.chestLock,
+					Texture.chestLock,
+					Texture.chestLock,
 				},
 				
 				// right
@@ -345,6 +354,10 @@ public enum Block {
 					Texture.largeChestRight,
 					Texture.largeChestTopRight,
 					Texture.largeChestBottomRight,
+					Texture.chestLock,
+					Texture.chestLock,
+					Texture.chestLock,
+					Texture.chestLock,
 				}
 		};
 		@Override
@@ -581,6 +594,11 @@ public enum Block {
 				Texture.chestRight,
 				Texture.chestTop,
 				Texture.chestBottom,
+				Texture.chestLock,
+				Texture.chestLock,
+				Texture.chestLock,
+				Texture.chestLock,
+				Texture.chestLock,
 		};
 		@Override
 		public boolean intersect(Ray ray) {
@@ -922,6 +940,11 @@ public enum Block {
 				Texture.enderChestRight,
 				Texture.enderChestTop,
 				Texture.enderChestBottom,
+				Texture.enderChestLock,
+				Texture.enderChestLock,
+				Texture.enderChestLock,
+				Texture.enderChestLock,
+				Texture.enderChestLock,
 		};
 		@Override
 		public boolean intersect(Ray ray) {

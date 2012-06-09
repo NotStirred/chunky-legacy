@@ -59,12 +59,14 @@ public class Texture {
 	public static final Texture chestRight = new Texture();
 	public static final Texture chestFront = new Texture("chest");
 	public static final Texture chestBack = new Texture();
+	public static final Texture chestLock = new Texture();
 	public static final Texture enderChestTop = new Texture();
 	public static final Texture enderChestBottom = new Texture();
 	public static final Texture enderChestLeft = new Texture();
 	public static final Texture enderChestRight = new Texture();
 	public static final Texture enderChestFront = new Texture();
 	public static final Texture enderChestBack = new Texture();
+	public static final Texture enderChestLock = new Texture();
 	public static final Texture redMushroom = new Texture("red-mushroom");
 	public static final Texture brownMushroom = new Texture("brown-mushroom");
 	public static final Texture goldOre = new Texture("gold-ore");

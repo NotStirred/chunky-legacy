@@ -199,6 +199,7 @@ public class Chunky extends Canvas {
 		int imgW = spritemap.getWidth();
 		int scale = imgW / (16 * 4);
 		
+		Texture.chestLock.setTexture(loadChestTexture(spritemap, scale, 0, 0));
 		Texture.chestTop.setTexture(loadChestTexture(spritemap, scale, 1, 0));
 		Texture.chestBottom.setTexture(loadChestTexture(spritemap, scale, 2, 1));
 		Texture.chestLeft.setTexture(loadChestTexture(spritemap, scale, 0, 2));
@@ -268,7 +269,8 @@ public class Chunky extends Canvas {
 
 		int imgW = spritemap.getWidth();
 		int scale = imgW / (16 * 4);
-		
+
+		Texture.enderChestLock.setTexture(loadChestTexture(spritemap, scale, 0, 0));
 		Texture.enderChestTop.setTexture(loadChestTexture(spritemap, scale, 1, 0));
 		Texture.enderChestBottom.setTexture(loadChestTexture(spritemap, scale, 2, 1));
 		Texture.enderChestLeft.setTexture(loadChestTexture(spritemap, scale, 0, 2));

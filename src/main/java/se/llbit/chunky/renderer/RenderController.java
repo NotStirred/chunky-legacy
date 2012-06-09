@@ -32,6 +32,7 @@ import java.io.FileOutputStream;
 import java.io.IOException;
 import java.io.PrintStream;
 import java.util.Collection;
+import java.util.LinkedList;
 import java.util.Random;
 import java.util.logging.Logger;
 import java.util.logging.Level;
@@ -83,6 +84,8 @@ public class RenderController extends Thread {
 	private int[] height = new int[NUM_JOBS];
 	private int[] xoffset = new int[NUM_JOBS];
 	private int[] yoffset = new int[NUM_JOBS];
+	
+	Collection<RenderStateListener> listeners = new LinkedList<RenderStateListener>();
 
 	/**
  	 * The modifiable scene.
@@ -229,6 +232,7 @@ public class RenderController extends Thread {
 
 					if (pathTrace) {
 						if (scene.shouldRefresh()) {
+							fireRenderStateEvent(scene.pathTrace(), scene.isPaused());
 							bufferedScene.set(scene);
 							numSamples = 0;
 						}
@@ -247,8 +251,10 @@ public class RenderController extends Thread {
 						updateCanvas();
 						if (bufferedScene.previewCount <= 0) {
 							scene.waitOnRefreshRequest();
+							fireRenderStateEvent(scene.pathTrace(), scene.isPaused());
 							bufferedScene.set(scene);
 						} else if (scene.shouldRefresh()) {
+							fireRenderStateEvent(scene.pathTrace(), scene.isPaused());
 							bufferedScene.set(scene);
 						}
 						frameStart = System.currentTimeMillis();
@@ -984,5 +990,19 @@ public class RenderController extends Thread {
 	
 	public void setDoubleCanvasSize() throws InterruptedException {
 		setCanvasSize(bufferWidth*2, bufferHeight*2);
+	}
+	
+	public void addRenderStateListener(RenderStateListener listener) {
+		listeners.add(listener);
+	}
+	
+	public void removeRenderStateListener(RenderStateListener listener) {
+		listeners.remove(listener);
+	}
+	
+	public void fireRenderStateEvent(boolean pathTrace, boolean paused) {
+		for (RenderStateListener listener : listeners) {
+			listener.renderStateChanged(pathTrace, paused);
+		}
 	}
 }

@@ -59,6 +59,7 @@ import se.llbit.chunky.main.Chunky;
 import se.llbit.chunky.main.Messages;
 import se.llbit.chunky.renderer.Camera;
 import se.llbit.chunky.renderer.RenderController;
+import se.llbit.chunky.renderer.RenderStateListener;
 import se.llbit.chunky.renderer.Scene;
 import se.llbit.math.Ray;
 
@@ -189,6 +190,23 @@ public class RenderControls extends JDialog {
 				startRenderBtn.setText("START");
 				startRenderBtn.repaint();
 				stopRenderBtn.setVisible(false);
+			}
+		});
+		
+		renderController.addRenderStateListener(new RenderStateListener() {
+			@Override
+			public void renderStateChanged(boolean pathTrace, boolean paused) {
+				if (pathTrace) {
+					if (paused) {
+						startRenderBtn.setText("RESUME");
+					} else {
+						startRenderBtn.setText("PAUSE");
+					}
+					stopRenderBtn.setVisible(true);
+				} else {
+					startRenderBtn.setText("START");
+					stopRenderBtn.setVisible(false);
+				}
 			}
 		});
 		
@@ -575,7 +593,8 @@ public class RenderControls extends JDialog {
 		focalOffsetField.addActionListener(focalOffsetFieldListener);
 		updateFocalOffsetField();
 		
-		JButton cameraToPlayerBtn = new JButton("Move camera to player");
+		JButton cameraToPlayerBtn = new JButton("Camera to player");
+		cameraToPlayerBtn.setToolTipText("Move camera to player position");
 		cameraToPlayerBtn.addActionListener(new ActionListener() {
 			@Override
 			public void actionPerformed(ActionEvent e) {
@@ -583,7 +602,8 @@ public class RenderControls extends JDialog {
 			}
 		});
 		
-		JButton centerCameraBtn = new JButton("Center camera on loaded chunks");
+		JButton centerCameraBtn = new JButton("Center camera");
+		centerCameraBtn.setToolTipText("Center camera above loaded chunks");
 		centerCameraBtn.addActionListener(new ActionListener() {
 			@Override
 			public void actionPerformed(ActionEvent e) {

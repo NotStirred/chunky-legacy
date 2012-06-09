@@ -209,6 +209,7 @@ public abstract class BlockType {
 			set.add(Block.DIAMONDBLOCK);
 			set.add(Block.WATER);
 			set.add(Block.STATIONARYWATER);
+			set.add(Block.EMERALDBLOCK);
 		}
 		@Override
 		public final boolean contains(Block block) {

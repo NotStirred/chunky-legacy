@@ -54,6 +54,29 @@ public class ChestModel {
 		// bottom
 		new Quad(new Vector3d(.0625, 0, .0625), new Vector3d(.9375, 0, .0625),
 				new Vector3d(.0625, 0, .9375), new Vector4d(.0625, .9375, .0625, .9375)),
+		
+		// -- lock
+
+		// north
+		new Quad(new Vector3d(.5626, .4375, 0), new Vector3d(.4375, .4375, 0),
+				new Vector3d(.5626, .6875, 0), new Vector4d(.25, .125, .625, .875)),
+
+		// west
+		new Quad(new Vector3d(.4375, .4375, 0), new Vector3d(.4375, .4375, .0625),
+				new Vector3d(.4375, .6875, 0), new Vector4d(.25, .3125, .625, .875)),
+
+		// east
+		new Quad(new Vector3d(.5626, .4375, .0625), new Vector3d(.5626, .4375, 0),
+				new Vector3d(.5626, .6875, .0625), new Vector4d(.0625, .125, .625, .875)),
+
+		// top
+		new Quad(new Vector3d(.5626, .6875, 0), new Vector3d(.4375, .6875, 0),
+				new Vector3d(.5626, .6875, .0625), new Vector4d(.125, .25, .875, .9375)),
+		
+		// bottom
+		new Quad(new Vector3d(.4375, .4375, 0), new Vector3d(.5626, .4375, 0),
+			new Vector3d(.4375, .4375, .0625), new Vector4d(.375, .25, .875, .9375)),
+		
 	};
 	
 	// left part of large chest facing north
@@ -77,6 +100,24 @@ public class ChestModel {
 		// bottom
 		new Quad(new Vector3d(.0625, 0, .0625), new Vector3d(1, 0, .0625),
 				new Vector3d(.0625, 0, .9375), new Vector4d(.0625, 1, .0625, .9375)),
+		
+		// -- lock
+		
+		// north
+		new Quad(new Vector3d(1, .4375, 0), new Vector3d(.9375, .4375, 0),
+				new Vector3d(1, .6875, 0), new Vector4d(.1875, .125, .625, .875)),
+
+		// west
+		new Quad(new Vector3d(.9375, .4375, 0), new Vector3d(.9375, .4375, .0625),
+				new Vector3d(.9375, .6875, 0), new Vector4d(.25, .3125, .625, .875)),
+
+		// top
+		new Quad(new Vector3d(1, .6875, 0), new Vector3d(.9375, .6875, 0),
+				new Vector3d(1, .6875, .0625), new Vector4d(.125, .1875, .875, .9375)),
+		
+		// bottom
+		new Quad(new Vector3d(.9375, .4375, 0), new Vector3d(1, .4375, 0),
+			new Vector3d(.9375, .4375, .0625), new Vector4d(.375, .3125, .875, .9375)),
 	};
 	
 	// right part of large chest facing north
@@ -100,6 +141,24 @@ public class ChestModel {
 		// bottom
 		new Quad(new Vector3d(0, 0, .0625), new Vector3d(.9375, 0, .0625),
 				new Vector3d(0, 0, .9375), new Vector4d(0, .9375, .0625, .9375)),
+				
+		// -- lock
+
+		// north
+		new Quad(new Vector3d(.0625, .4375, 0), new Vector3d(0, .4375, 0),
+				new Vector3d(.0625, .6875, 0), new Vector4d(.25, .1875, .625, .875)),
+
+		// east
+		new Quad(new Vector3d(.0625, .4375, .0625), new Vector3d(.0625, .4375, 0),
+				new Vector3d(.0625, .6875, .0625), new Vector4d(.0625, .125, .625, .875)),
+
+		// top
+		new Quad(new Vector3d(.0625, .6875, 0), new Vector3d(0, .6875, 0),
+				new Vector3d(.0625, .6875, .0625), new Vector4d(.1875, .25, .875, .9375)),
+		
+		// bottom
+		new Quad(new Vector3d(0, .4375, 0), new Vector3d(.0625, .4375, 0),
+			new Vector3d(0, .4375, .0625), new Vector4d(.3125, .25, .875, .9375)),
 	};
 	
 	protected static final Quad[][][] variants = new Quad[3][6][];
