@@ -52,6 +52,7 @@ public class LadderModel {
 			ray.color.w = 1;
 			Color.getRGBComponents(rgb, ray.color);
 			ray.n.set(quad.n);
+			ray.distance += ray.tNear;
 			ray.x.scaleAdd(ray.tNear, ray.d, ray.x);
 			return true;
 		}

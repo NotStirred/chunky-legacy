@@ -40,6 +40,7 @@ public class WaterModel {
 			int rgb = Texture.water.getColor();
 			ray.color.w = opacity;
 			Color.getRGBComponents(rgb, ray.color);
+			ray.distance += ray.tNear;
 			ray.x.scaleAdd(ray.tNear, ray.d, ray.x);
 			
 			// Water normal displacement

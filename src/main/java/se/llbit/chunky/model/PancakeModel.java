@@ -44,6 +44,7 @@ public class PancakeModel {
 				Color.getRGBComponents(rgb, ray.color);
 				ray.n.set(quad.n);
 				ray.n.scale(-Math.signum(ray.d.dot(quad.n)));
+				ray.distance += ray.tNear;
 				ray.x.scaleAdd(ray.tNear, ray.d, ray.x);
 				return true;
 			}

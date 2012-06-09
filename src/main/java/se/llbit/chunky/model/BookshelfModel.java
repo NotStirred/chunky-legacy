@@ -17,65 +17,27 @@
 package se.llbit.chunky.model;
 
 import se.llbit.chunky.world.Texture;
+import se.llbit.math.AABB;
 import se.llbit.math.Color;
-import se.llbit.math.Quad;
 import se.llbit.math.Ray;
-import se.llbit.math.Vector3d;
-import se.llbit.math.Vector4d;
 
 public class BookshelfModel {
-	protected static Quad[] sides = {
-		// north
-		new Quad(new Vector3d(1, 0, 0), new Vector3d(0, 0, 0),
-				new Vector3d(1, 1, 0), new Vector4d(1, 0, 0, 1)),
-
-		// south
-		new Quad(new Vector3d(0, 0, 1), new Vector3d(1, 0, 1),
-				new Vector3d(0, 1, 1), new Vector4d(0, 1, 0, 1)),
-		
-		// west
-		new Quad(new Vector3d(0, 0, 0), new Vector3d(0, 0, 1),
-				new Vector3d(0, 1, 0), new Vector4d(0, 1, 0, 1)),
-
-		// east
-		new Quad(new Vector3d(1, 0, 1), new Vector3d(1, 0, 0),
-				new Vector3d(1, 1, 1), new Vector4d(1, 0, 0, 1)),
-
-		// top
-		new Quad(new Vector3d(1, 1, 0), new Vector3d(0, 1, 0),
-				new Vector3d(1, 1, 1), new Vector4d(1, 0, 0, 1)),
-		
-		// bottom
-		new Quad(new Vector3d(0, 0, 0), new Vector3d(1, 0, 0),
-				new Vector3d(0, 0, 1), new Vector4d(0, 1, 0, 1)),
-	};
+	protected static final AABB block = new AABB(0, 1, 0, 1, 0, 1);
 	
-	private static Texture[] texture = {
-		Texture.bookshelf,
-		Texture.bookshelf,
-		Texture.bookshelf,
-		Texture.bookshelf,
-		Texture.oakPlanks,
-		Texture.oakPlanks,
-	};
-
 	public static boolean intersect(Ray ray) {
 		ray.t = Double.POSITIVE_INFINITY;
-		boolean hit = false;
-		for (int i = 0; i < sides.length; ++i) {
-			Quad side = sides[i];
-			if (side.intersect(ray)) {
-				int rgb = texture[i].getColor(ray.u, ray.v);
-				ray.color.w = 1;
-				Color.getRGBComponents(rgb, ray.color);
-				ray.n.set(side.n);
-				ray.t = ray.tNear;
-				hit = true;
-			}
+		if (block.intersect(ray)) {
+			int rgb;
+			if (ray.n.y != 0)
+				rgb = Texture.oakPlanks.getColor(ray.u, ray.v);
+			else
+				rgb = Texture.bookshelf.getColor(ray.u, ray.v);
+			ray.color.w = 1;
+			Color.getRGBComponents(rgb, ray.color);
+			ray.distance += ray.tNear;
+			ray.x.scaleAdd(ray.tNear, ray.d, ray.x);
+			return true;
 		}
-		if (hit) {
-			ray.x.scaleAdd(ray.t, ray.d, ray.x);
-		}
-		return hit;
+		return false;
 	}
 }

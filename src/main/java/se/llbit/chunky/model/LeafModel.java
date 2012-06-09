@@ -34,6 +34,7 @@ public class LeafModel extends BlockModel {
 				ray.color.x *= (0xFF & (biomeColor >>> 16)) / 255.;
 				ray.color.y *= (0xFF & (biomeColor >>> 8)) / 255.;
 				ray.color.z *= (0xFF & biomeColor) / 255.;
+				ray.distance += ray.tNear;
 				ray.x.scaleAdd(ray.tNear, ray.d, ray.x);
 				return true;
 			}

@@ -46,7 +46,8 @@ public class FarmlandModel {
 				rgb = Texture.dirt.getColor(ray.u, ray.v);
 			ray.color.w = 1;
 			Color.getRGBComponents(rgb, ray.color);
-			ray.x.scaleAdd(ray.t, ray.d, ray.x);
+			ray.distance += ray.tNear;
+			ray.x.scaleAdd(ray.tNear, ray.d, ray.x);
 			return true;
 		}
 		return false;

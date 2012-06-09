@@ -48,7 +48,6 @@ import se.llbit.chunky.model.PressurePlateModel;
 import se.llbit.chunky.model.PumpkinModel;
 import se.llbit.chunky.model.RailModel;
 import se.llbit.chunky.model.RedstoneRepeaterModel;
-import se.llbit.chunky.model.SandstoneModel;
 import se.llbit.chunky.model.SaplingModel;
 import se.llbit.chunky.model.SignPostModel;
 import se.llbit.chunky.model.SlabModel;
@@ -151,9 +150,41 @@ public enum Block {
 		}
 	},
 	SANDSTONE		(0x18, "Sandstone", Texture.sandstoneSide, true, true) {
+		final Texture[][] tex = {
+			// normal
+			{
+				Texture.sandstoneSide,
+				Texture.sandstoneSide,
+				Texture.sandstoneSide,
+				Texture.sandstoneSide,
+				Texture.sandstoneTop,
+				Texture.sandstoneBottom,
+			},
+			
+			// decorated
+			{
+				Texture.sandstoneDecorated,
+				Texture.sandstoneDecorated,
+				Texture.sandstoneDecorated,
+				Texture.sandstoneDecorated,
+				Texture.sandstoneTop,
+				Texture.sandstoneBottom,
+			},
+			
+			// smooth
+			{
+				Texture.sandstoneSmooth,
+				Texture.sandstoneSmooth,
+				Texture.sandstoneSmooth,
+				Texture.sandstoneSmooth,
+				Texture.sandstoneTop,
+				Texture.sandstoneBottom,
+			},
+		};
 		@Override
 		public boolean intersect(Ray ray) {
-			return SandstoneModel.intersect(ray);
+			return TexturedBlockModel.intersect(ray,
+					tex[ray.getBlockMetadata() % 3]);
 		}
 	},
 	NOTEBLOCK		(0x19, "Note Block", Icon.noteBlock, Texture.jukeboxSide, true),

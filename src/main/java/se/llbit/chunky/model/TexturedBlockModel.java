@@ -56,6 +56,7 @@ public class TexturedBlockModel {
 			if (alpha != 0) {
 				ray.color.w = alpha / 255.;
 				Color.getRGBComponents(rgb, ray.color);
+				ray.distance += ray.tNear;
 				ray.x.scaleAdd(ray.tNear, ray.d, ray.x);
 				return true;
 			}
