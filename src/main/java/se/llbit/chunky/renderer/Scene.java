@@ -29,6 +29,8 @@ import java.util.Map;
 import java.util.Random;
 import java.util.Set;
 
+import javax.swing.JOptionPane;
+
 import se.llbit.chunky.main.SceneLoadingError;
 import se.llbit.chunky.model.WaterModel;
 import se.llbit.chunky.world.Biomes;
@@ -176,20 +178,24 @@ public class Scene {
 		chunkView.addItem(new NamedTag("version", new IntTag(CVF_VERSION)));
 		
 		CompoundTag canvas = new CompoundTag();
-		CompoundTag world = new CompoundTag();
+		CompoundTag worldTag = new CompoundTag();
 		
 		canvas.addItem("width", new IntTag(controller.bufferWidth));
 		canvas.addItem("height", new IntTag(controller.bufferHeight));
 		
-		world.addItem("emittersEnabled",
+		worldTag.addItem("worldDirectoryPath",
+				new StringTag(world.getWorldDirectory().getAbsolutePath()));
+		worldTag.addItem("dimension",
+				new IntTag(world.currentDimension()));
+		worldTag.addItem("emittersEnabled",
 				new ByteTag(emittersEnabled ? 1 : 0));
-		world.addItem("sunEnabled",
+		worldTag.addItem("sunEnabled",
 				new ByteTag(sunEnabled ? 1 : 0));
-		world.addItem("stillWater",
+		worldTag.addItem("stillWater",
 				new ByteTag(stillWater ? 1 : 0));
-		world.addItem("biomeColorsEnabled",
+		worldTag.addItem("biomeColorsEnabled",
 				new ByteTag(biomeColors ? 1 : 0));
-		world.addItem("skymapFileName",
+		worldTag.addItem("skymapFileName",
 				new StringTag(skymapFileName));
 
 		ListTag chunkList = new ListTag();
@@ -201,7 +207,7 @@ public class Scene {
 		chunkView.addItem("canvas", canvas);
 		chunkView.addItem("camera", camera.store());
 		chunkView.addItem("sun", sun.store());
-		chunkView.addItem("world", world);
+		chunkView.addItem("world", worldTag);
 		chunkView.addItem("chunkList", chunkList);
 		
 		NamedTag rootTag = new NamedTag("chunkView", chunkView);
@@ -265,6 +271,27 @@ public class Scene {
 		if (result.containsKey(cvf_world))  {
 			CompoundTag tag = (CompoundTag) result.get(cvf_world);
 			
+			String worldDirectoryPath = tag.get("worldDirectoryPath").stringValue();
+			int dimension = tag.get("dimension").intValue();
+			if (!worldDirectoryPath.isEmpty()) {
+				File worldDirectory = new File(worldDirectoryPath);
+				if (worldDirectory.exists() && worldDirectory.isDirectory()) {
+					File levelDat = new File(worldDirectory, "level.dat");
+					if (!levelDat.exists()) {
+						JOptionPane.showMessageDialog(null,
+								"Could not load world: " + worldDirectoryPath);
+					} else {
+						if (!world.getWorldDirectory().getAbsolutePath().equals(worldDirectoryPath)) {
+							world = new World(worldDirectory);
+							world.loadWorld(dimension);
+							world.awaitChunkDiscovery();
+						} else if (world.currentDimension() != dimension) {
+							world.loadWorld(dimension);
+							world.awaitChunkDiscovery();
+						}
+					}
+				}
+			}
 			emittersEnabled =
 				tag.get("emittersEnabled").byteValue() != 0;
 			sunEnabled = tag.get("sunEnabled").byteValue() != 0;

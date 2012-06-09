@@ -94,6 +94,7 @@ public class World {
     private int spawnX;
     private int spawnY;
     private int spawnZ;
+	private boolean chunksDiscovered = false;
 	
 	public World(File worldDir) {
 		this.worldDirectory = worldDir;
@@ -640,6 +641,9 @@ public class World {
 		chunkParser.start();
 		topoRenderer = new TopoRenderer(this);
 		topoRenderer.start();
+		
+		chunksDiscovered  = true;
+		notifyAll();
 	}
 
 	public synchronized boolean haveDimension(int i) {
@@ -768,6 +772,11 @@ public class World {
 
 	public synchronized int numChunks() {
 		return chunkMap.size();
+	}
+
+	public synchronized void awaitChunkDiscovery() throws InterruptedException {
+		while (!chunksDiscovered)
+			wait();
 	}
 
 }
