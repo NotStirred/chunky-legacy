@@ -489,10 +489,9 @@ public class RenderController extends Thread {
 					Ray ray = rayPool[0].get();
 					bufferedScene.trace(ray);
 					g.setFont(infoFont);
-					/*long octSize = scene.octreeSize();
-					g.drawString(octSize < (1<<20) ?
-							"Octree: " + (octSize / (1<<10)) + " KiB" :
-								"Octree: " + (octSize / (1<<20)) + " MiB", 5, 11);*/
+					if (ray.hit) {
+						g.drawString(String.format("%.2f m", ray.distance), 5, 11);
+					}
 					g.drawString(String.format("Block: %s [0x%08X]",
 							ray.getCurrentBlock(),
 							ray.currentMaterial), 5, bufferHeight-5);
