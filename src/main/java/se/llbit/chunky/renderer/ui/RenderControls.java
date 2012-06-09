@@ -254,7 +254,7 @@ public class RenderControls extends JDialog {
 	}
 
 	private Component buildAdvancedPane() {
-		JLabel rayDepthLbl = new JLabel("ray depth: ");
+		JLabel rayDepthLbl = new JLabel("Ray depth: ");
 		rayDepthField = new JTextField(5);
 		rayDepthField.addActionListener(rayDepthFieldListener);
 		updateRayDepthField();
