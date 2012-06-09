@@ -1,4 +1,4 @@
-1.0.4 - TBD
+1.0.4 - 2012-06-09
     * Removed tearing artifacts when changing render parameters
     * Fit octree to loaded chunks - improves render performance and
       allows loading an arbitrary number of chunks
@@ -6,13 +6,26 @@
     * The preview window no longer renders completely transparent
       surfaces as black
     * Full texture pack support (Chunky loads chest textures from their own
-      texture rather than using the obsolete terrain.png entries)
-    * Removed the saturation post processing step (this can be done much
-      better in an image editor)
+      texture rather than using the obsolete terrain.png tiles)
     * Increased maximum relative sun intensity
     * Fixed bug that caused render threads to keep rendering after the
       Render Controls dialog had been closed
-    * Added autofocus function in Camera tab
+    * Added Autofocus function in the Camera tab of the Render Controls dialog
+    * Use normal map for water rendering
+    * Tweaked water specular coefficient and visibility depth
+    * Save the current world in the scene description
+    * Implemented correct rendering of chest, ender chest, large chest,
+      huge mushrooms (brown & red), mycelium, end portal frame, emerald
+      block, emerald ore and nether wart
+    * Fixed error causing render threads to not be killed when closing the
+      Render Controls dialog
+    * Postprocessing effects are now turned off by default, but can be enabled
+      using a check box in the General tab of the Render Controls dialog
+    * Crosshairs are now rendered in the 3D view in preview mode
+    * Some debug info is shown in the 3D view in preview mode
+    * Added buttons to halve and double canvas size
+    * Hide the HALT button when it is not needed
+    * Changed layout of Camera tab
 
 1.0.3 - 2012-06-06
     * Added method for changing sun color
