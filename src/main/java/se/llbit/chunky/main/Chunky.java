@@ -198,104 +198,64 @@ public class Chunky extends Canvas {
 
 		int imgW = spritemap.getWidth();
 		int scale = imgW / (16 * 4);
-		int spriteW = 16 * scale;
 		
-		BufferedImage top = new BufferedImage(spriteW, spriteW,
-				BufferedImage.TYPE_INT_ARGB);
-		for (int y = 0; y < 14*scale; ++y) {
-			int sy = y + scale;
-			for (int x = 14*scale; x < 28*scale; ++x) {
-				int sx = x - 14*scale + scale;
-				top.setRGB(sx, sy, spritemap.getRGB(x, y));
-			}
-		}
-		Texture.chestTop.setTexture(top);
-		
-		BufferedImage bottom = new BufferedImage(spriteW, spriteW,
-				BufferedImage.TYPE_INT_ARGB);
-		for (int y = (14+5)*scale; y < (28+5)*scale; ++y) {
-			int sy = y - (14+5)*scale + scale;
-			for (int x = 28*scale; x < 42*scale; ++x) {
-				int sx = x - 28*scale + scale;
-				bottom.setRGB(sx, sy, spritemap.getRGB(x, y));
-			}
-		}
-		Texture.chestBottom.setTexture(bottom);
-		
-		BufferedImage left = new BufferedImage(spriteW, spriteW,
-				BufferedImage.TYPE_INT_ARGB);
-		for (int y = 14*scale; y < (14+5)*scale; ++y) {
-			int sy = y - 14*scale + scale;
-			for (int x = 0; x < 14*scale; ++x) {
-				int sx = x + scale;
-				left.setRGB(sx, sy, spritemap.getRGB(x, y));
-			}
-		}
-		for (int y = 34*scale; y < 43*scale; ++y) {
-			int sy = y - (34-5)*scale + scale;
-			for (int x = 0; x < 14*scale; ++x) {
-				int sx = x + scale;
-				left.setRGB(sx, sy, spritemap.getRGB(x, y));
-			}
-		}
-		Texture.chestLeft.setTexture(left);
-		
-		BufferedImage front = new BufferedImage(spriteW, spriteW,
-				BufferedImage.TYPE_INT_ARGB);
-		for (int y = 14*scale; y < (14+5)*scale; ++y) {
-			int sy = y - 14*scale + scale;
-			for (int x = 14*scale; x < 28*scale; ++x) {
-				int sx = x - 13*scale;
-				front.setRGB(sx, sy, spritemap.getRGB(x, y));
-			}
-		}
-		for (int y = 34*scale; y < 43*scale; ++y) {
-			int sy = y - (34-5)*scale + scale;
-			for (int x = 14*scale; x < 28*scale; ++x) {
-				int sx = x - 13*scale;
-				front.setRGB(sx, sy, spritemap.getRGB(x, y));
-			}
-		}
-		Texture.chestFront.setTexture(front);
-		
-		BufferedImage right = new BufferedImage(spriteW, spriteW,
-				BufferedImage.TYPE_INT_ARGB);
-		for (int y = 14*scale; y < (14+5)*scale; ++y) {
-			int sy = y - 14*scale + scale;
-			for (int x = 28*scale; x < 42*scale; ++x) {
-				int sx = x - 27*scale;
-				right.setRGB(sx, sy, spritemap.getRGB(x, y));
-			}
-		}
-		for (int y = 34*scale; y < 43*scale; ++y) {
-			int sy = y - (34-5)*scale + scale;
-			for (int x = 28*scale; x < 42*scale; ++x) {
-				int sx = x - 27*scale;
-				right.setRGB(sx, sy, spritemap.getRGB(x, y));
-			}
-		}
-		Texture.chestRight.setTexture(right);
-		
-		BufferedImage back = new BufferedImage(spriteW, spriteW,
-				BufferedImage.TYPE_INT_ARGB);
-		for (int y = 14*scale; y < (14+5)*scale; ++y) {
-			int sy = y - 14*scale + scale;
-			for (int x = 42*scale; x < 56*scale; ++x) {
-				int sx = x - 41*scale;
-				back.setRGB(sx, sy, spritemap.getRGB(x, y));
-			}
-		}
-		for (int y = 34*scale; y < 43*scale; ++y) {
-			int sy = y - (34-5)*scale + scale;
-			for (int x = 42*scale; x < 56*scale; ++x) {
-				int sx = x - 41*scale;
-				back.setRGB(sx, sy, spritemap.getRGB(x, y));
-			}
-		}
-		Texture.chestBack.setTexture(back);
-		
+		Texture.chestTop.setTexture(loadChestTexture(spritemap, scale, 1, 0));
+		Texture.chestBottom.setTexture(loadChestTexture(spritemap, scale, 2, 1));
+		Texture.chestLeft.setTexture(loadChestTexture(spritemap, scale, 0, 2));
+		Texture.chestFront.setTexture(loadChestTexture(spritemap, scale, 1, 2));
+		Texture.chestRight.setTexture(loadChestTexture(spritemap, scale, 2, 2));
+		Texture.chestBack.setTexture(loadChestTexture(spritemap, scale, 3, 2));
 	}
 	
+	private BufferedImage loadChestTexture(BufferedImage spritemap, int scale, int u, int v) {
+		BufferedImage img = new BufferedImage(scale*16, scale*16,
+				BufferedImage.TYPE_INT_ARGB);
+		int x0 = 14*u*scale;
+		int x1 = 14*(u+1)*scale;
+		if (v == 0) {
+			int y0 = 0;
+			int y1 = 14*scale;
+			for (int y = y0; y < y1; ++y) {
+				int sy = y - y0 + scale;
+				for (int x = x0; x < x1; ++x) {
+					int sx = x - x0 + scale;
+					img.setRGB(sx, sy, spritemap.getRGB(x, y));
+				}
+			}
+		} else if (v == 1) {
+			int y0 = (14+5)*scale;
+			int y1 = (14*2+5)*scale;
+			for (int y = y0; y < y1; ++y) {
+				int sy = y - y0 + scale;
+				for (int x = x0; x < x1; ++x) {
+					int sx = x - x0 + scale;
+					img.setRGB(sx, sy, spritemap.getRGB(x, y));
+				}
+			}
+		} else /*if (v == 2)*/ {
+			int y0 = 14*scale;
+			int y1 = (14+5)*scale;
+			for (int y = y0; y < y1; ++y) {
+				int sy = y - y0 + scale;
+				for (int x = x0; x < x1; ++x) {
+					int sx = x - x0 + scale;
+					img.setRGB(sx, sy, spritemap.getRGB(x, y));
+				}
+			}
+			y0 = (14*2+6)*scale;
+			y1 = (14*3+1)*scale;
+			for (int y = y0; y < y1; ++y) {
+				int sy = y - y0 + 6*scale;
+				for (int x = x0; x < x1; ++x) {
+					int sx = x - x0 + scale;
+					img.setRGB(sx, sy, spritemap.getRGB(x, y));
+				}
+			}
+			
+		}
+		return img;
+	}
+
 	public void loadEnderChestTextures(InputStream imageStream) throws IOException {
 		if (imageStream == null)
 			return;
@@ -308,108 +268,116 @@ public class Chunky extends Canvas {
 
 		int imgW = spritemap.getWidth();
 		int scale = imgW / (16 * 4);
-		int spriteW = 16 * scale;
 		
-		BufferedImage top = new BufferedImage(spriteW, spriteW,
-				BufferedImage.TYPE_INT_ARGB);
-		for (int y = 0; y < 14*scale; ++y) {
-			int sy = y + scale;
-			for (int x = 14*scale; x < 28*scale; ++x) {
-				int sx = x - 14*scale + scale;
-				top.setRGB(sx, sy, spritemap.getRGB(x, y));
-			}
-		}
-		Texture.enderChestTop.setTexture(top);
-		
-		BufferedImage bottom = new BufferedImage(spriteW, spriteW,
-				BufferedImage.TYPE_INT_ARGB);
-		for (int y = (14+5)*scale; y < (28+5)*scale; ++y) {
-			int sy = y - (14+5)*scale + scale;
-			for (int x = 28*scale; x < 42*scale; ++x) {
-				int sx = x - 28*scale + scale;
-				bottom.setRGB(sx, sy, spritemap.getRGB(x, y));
-			}
-		}
-		Texture.enderChestBottom.setTexture(bottom);
-		
-		BufferedImage left = new BufferedImage(spriteW, spriteW,
-				BufferedImage.TYPE_INT_ARGB);
-		for (int y = 14*scale; y < (14+5)*scale; ++y) {
-			int sy = y - 14*scale + scale;
-			for (int x = 0; x < 14*scale; ++x) {
-				int sx = x + scale;
-				left.setRGB(sx, sy, spritemap.getRGB(x, y));
-			}
-		}
-		for (int y = 34*scale; y < 43*scale; ++y) {
-			int sy = y - (34-5)*scale + scale;
-			for (int x = 0; x < 14*scale; ++x) {
-				int sx = x + scale;
-				left.setRGB(sx, sy, spritemap.getRGB(x, y));
-			}
-		}
-		Texture.enderChestLeft.setTexture(left);
-		
-		BufferedImage front = new BufferedImage(spriteW, spriteW,
-				BufferedImage.TYPE_INT_ARGB);
-		for (int y = 14*scale; y < (14+5)*scale; ++y) {
-			int sy = y - 14*scale + scale;
-			for (int x = 14*scale; x < 28*scale; ++x) {
-				int sx = x - 13*scale;
-				front.setRGB(sx, sy, spritemap.getRGB(x, y));
-			}
-		}
-		for (int y = 34*scale; y < 43*scale; ++y) {
-			int sy = y - (34-5)*scale + scale;
-			for (int x = 14*scale; x < 28*scale; ++x) {
-				int sx = x - 13*scale;
-				front.setRGB(sx, sy, spritemap.getRGB(x, y));
-			}
-		}
-		Texture.enderChestFront.setTexture(front);
-		
-		BufferedImage right = new BufferedImage(spriteW, spriteW,
-				BufferedImage.TYPE_INT_ARGB);
-		for (int y = 14*scale; y < (14+5)*scale; ++y) {
-			int sy = y - 14*scale + scale;
-			for (int x = 28*scale; x < 42*scale; ++x) {
-				int sx = x - 27*scale;
-				right.setRGB(sx, sy, spritemap.getRGB(x, y));
-			}
-		}
-		for (int y = 34*scale; y < 43*scale; ++y) {
-			int sy = y - (34-5)*scale + scale;
-			for (int x = 28*scale; x < 42*scale; ++x) {
-				int sx = x - 27*scale;
-				right.setRGB(sx, sy, spritemap.getRGB(x, y));
-			}
-		}
-		Texture.enderChestRight.setTexture(right);
-		
-		BufferedImage back = new BufferedImage(spriteW, spriteW,
-				BufferedImage.TYPE_INT_ARGB);
-		for (int y = 14*scale; y < (14+5)*scale; ++y) {
-			int sy = y - 14*scale + scale;
-			for (int x = 42*scale; x < 56*scale; ++x) {
-				int sx = x - 41*scale;
-				back.setRGB(sx, sy, spritemap.getRGB(x, y));
-			}
-		}
-		for (int y = 34*scale; y < 43*scale; ++y) {
-			int sy = y - (34-5)*scale + scale;
-			for (int x = 42*scale; x < 56*scale; ++x) {
-				int sx = x - 41*scale;
-				back.setRGB(sx, sy, spritemap.getRGB(x, y));
-			}
-		}
-		Texture.enderChestBack.setTexture(back);
-		
+		Texture.enderChestTop.setTexture(loadChestTexture(spritemap, scale, 1, 0));
+		Texture.enderChestBottom.setTexture(loadChestTexture(spritemap, scale, 2, 1));
+		Texture.enderChestLeft.setTexture(loadChestTexture(spritemap, scale, 0, 2));
+		Texture.enderChestFront.setTexture(loadChestTexture(spritemap, scale, 1, 2));
+		Texture.enderChestRight.setTexture(loadChestTexture(spritemap, scale, 2, 2));
+		Texture.enderChestBack.setTexture(loadChestTexture(spritemap, scale, 3, 2));
 	}
 	
 	public void loadLargeChestTextures(InputStream imageStream) throws IOException {
 		if (imageStream == null)
 			return;
+		BufferedImage spritemap = ImageIO.read(imageStream);
+		if (spritemap.getWidth() % 16 != 0 || spritemap.getHeight() % 16 != 0) {
+			throw new IOException("Error: texture file must have equal width and height, divisible by 16");
+		}
+
+		int imgW = spritemap.getWidth();
+		int scale = imgW / (16 * 8);
+
+		Texture.largeChestLeft.setTexture(loadLargeChestTexture(spritemap, scale, 0, 2));
+		Texture.largeChestTopLeft.setTexture(loadLargeChestTexture(spritemap, scale, 1, 0));
+		Texture.largeChestFrontLeft.setTexture(loadLargeChestTexture(spritemap, scale, 1, 2));
+		Texture.largeChestTopRight.setTexture(loadLargeChestTexture(spritemap, scale, 2, 0));
+		Texture.largeChestFrontRight.setTexture(loadLargeChestTexture(spritemap, scale, 2, 2));
+		Texture.largeChestBottomLeft.setTexture(loadLargeChestTexture(spritemap, scale, 3, 1));
+		Texture.largeChestRight.setTexture(loadLargeChestTexture(spritemap, scale, 3, 2));
+		Texture.largeChestBottomRight.setTexture(loadLargeChestTexture(spritemap, scale, 4, 1));
+		Texture.largeChestBackLeft.setTexture(loadLargeChestTexture(spritemap, scale, 4, 2));
+		Texture.largeChestBackRight.setTexture(loadLargeChestTexture(spritemap, scale, 5, 2));
+	}
+	
+	private BufferedImage loadLargeChestTexture(BufferedImage spritemap, int scale, int u, int v) {
+		BufferedImage img = new BufferedImage(scale*16, scale*16,
+				BufferedImage.TYPE_INT_ARGB);
 		
+		int x0 = 14*u*scale;
+		int x1 = 14*(u+1)*scale;
+		int xo = 0;
+		int[][][] offsets = {
+				// v == 0
+				{
+					{0, 0, 0},
+					{0, 1, 0},
+					{1, 2, -1},
+				},
+				// v == 1
+				{
+					{0, 0, 0},
+					{0, 1, 0},
+					{1, 2, -1},
+					{2, 3, 0},
+					{3, 4, -1},
+				},
+				// v == 2
+				{
+					{0, 0, 0},
+					{0, 1, 0},
+					{1, 2, -1},
+					{2, 2, 0},
+					{2, 3, 0},
+					{3, 4, -1},
+				},
+		};
+		x0 += offsets[v][u][0]*scale;
+		x1 += offsets[v][u][1]*scale;
+		xo += offsets[v][u][2]*scale;
+		
+		if (v == 0) {
+			int y0 = 0;
+			int y1 = 14*scale;
+			for (int y = y0; y < y1; ++y) {
+				int sy = y - y0 + scale;
+				for (int x = x0; x < x1; ++x) {
+					int sx = x - x0 + scale + xo;
+					img.setRGB(sx, sy, spritemap.getRGB(x, y));
+				}
+			}
+		} else if (v == 1) {
+			int y0 = (14+5)*scale;
+			int y1 = (14*2+5)*scale;
+			for (int y = y0; y < y1; ++y) {
+				int sy = y - y0 + scale;
+				for (int x = x0; x < x1; ++x) {
+					int sx = x - x0 + scale + xo;
+					img.setRGB(sx, sy, spritemap.getRGB(x, y));
+				}
+			}
+		} else /*if (v == 2)*/ {
+			int y0 = 14*scale;
+			int y1 = (14+5)*scale;
+			for (int y = y0; y < y1; ++y) {
+				int sy = y - y0 + scale;
+				for (int x = x0; x < x1; ++x) {
+					int sx = x - x0 + scale + xo;
+					img.setRGB(sx, sy, spritemap.getRGB(x, y));
+				}
+			}
+			y0 = (14*2+6)*scale;
+			y1 = (14*3+1)*scale;
+			for (int y = y0; y < y1; ++y) {
+				int sy = y - y0 + 6*scale;
+				for (int x = x0; x < x1; ++x) {
+					int sx = x - x0 + scale + xo;
+					img.setRGB(sx, sy, spritemap.getRGB(x, y));
+				}
+			}
+			
+		}
+		return img;
 	}
 	
 	public void loadTerrainTextures(InputStream imageStream) throws IOException {
@@ -1098,6 +1066,10 @@ public class Chunky extends Canvas {
 
 	public static File getSavesDirectory() {
 		return new File(getMinecraftDirectory(), "saves");
+	}
+	
+	public static File getTexturePacksDirectory() {
+		return new File(getMinecraftDirectory(), "texturepacks");
 	}
 	
 	public Color getHighlightColor() {

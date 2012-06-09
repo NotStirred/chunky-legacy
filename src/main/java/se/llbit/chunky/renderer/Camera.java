@@ -245,7 +245,7 @@ public class Camera {
 			pitch = (Math.PI / 2) * ( (world.playerPitch() / 90) - 1);
 			yaw = (Math.PI / 2) * ( -(world.playerYaw() / 90) + 1);
 			pos.x = world.playerPosX();
-			pos.y = world.playerPosY() + 1.75;
+			pos.y = world.playerPosY() + 1.6;
 			pos.z = world.playerPosZ();
 			updateTransforms();
 			scene.refresh();

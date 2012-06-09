@@ -209,6 +209,12 @@ public class Texture {
 	public static final Texture largeChestFrontRight = new Texture();
 	public static final Texture largeChestBackLeft = new Texture();
 	public static final Texture largeChestBackRight = new Texture();
+	public static final Texture largeChestTopLeft = new Texture();
+	public static final Texture largeChestTopRight = new Texture();
+	public static final Texture largeChestBottomLeft = new Texture();
+	public static final Texture largeChestBottomRight = new Texture();
+	public static final Texture largeChestLeft = new Texture();
+	public static final Texture largeChestRight = new Texture();
 	public static final Texture enchantmentTableSide = new Texture();
 	public static final Texture enchantmentTableTop = new Texture();
 	public static final Texture enchantmentTableBottom = new Texture();

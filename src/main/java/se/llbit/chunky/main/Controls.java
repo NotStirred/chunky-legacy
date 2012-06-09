@@ -262,7 +262,7 @@ public class Controls extends JPanel {
 				fileChooser.setFileFilter(
 					new FileNameExtensionFilter("Minecraft Texture Packs", "zip"));
 				fileChooser.setDialogTitle("Load Texture Pack");
-				fileChooser.setCurrentDirectory(new File(System.getProperty("user.dir")));
+				fileChooser.setCurrentDirectory(Chunky.getTexturePacksDirectory());
 				fileChooser.setFileSelectionMode(JFileChooser.FILES_ONLY);
 				int result = fileChooser.showOpenDialog(null);
 				if (result == JFileChooser.APPROVE_OPTION) {

@@ -29,62 +29,103 @@ import se.llbit.math.Vector4d;
  * @author Jesper Öqvist <jesper@llbit.se>
  */
 public class ChestModel {
-	protected static Quad[][] sides = {
-		{}, {},
+	// single chest facing north
+	protected static final Quad[] single = {
+		// north
+		new Quad(new Vector3d(.9375, 0, .0625), new Vector3d(.0625, 0, .0625),
+				new Vector3d(.9375, .875, .0625), new Vector4d(.9375, .0625, .0625, .9375)),
+
+		// south
+		new Quad(new Vector3d(.0625, 0, .9375), new Vector3d(.9375, 0, .9375),
+				new Vector3d(.0625, .875, .9375), new Vector4d(.0625, .9375, .0625, .9375)),
 		
-		// facing north
-		{
-			// north
-			new Quad(new Vector3d(.9375, 0, .0625), new Vector3d(.0625, 0, .0625),
-					new Vector3d(.9375, .875, .0625), new Vector4d(.9375, .0625, .0625, .9375)),
-	
-			// south
-			new Quad(new Vector3d(.0625, 0, .9375), new Vector3d(.9375, 0, .9375),
-					new Vector3d(.0625, .875, .9375), new Vector4d(.0625, .9375, .0625, .9375)),
-			
-			// west
-			new Quad(new Vector3d(.0625, 0, .0625), new Vector3d(.0625, 0, .9375),
-					new Vector3d(.0625, .875, .0625), new Vector4d(.0625, .9375, .0625, .9375)),
-	
-			// east
-			new Quad(new Vector3d(.9375, 0, .9375), new Vector3d(.9375, 0, .0625),
-					new Vector3d(.9375, .875, .9375), new Vector4d(.9375, .0625, .0625, .9375)),
-	
-			// top
-			new Quad(new Vector3d(.9375, .875, .0625), new Vector3d(.0625, .875, .0625),
-					new Vector3d(.9375, .875, .9375), new Vector4d(.9375, .0625, .0625, .9375)),
-			
-			// bottom
-			new Quad(new Vector3d(.0625, 0, .0625), new Vector3d(.9375, 0, .0625),
-					new Vector3d(.0625, 0, .9375), new Vector4d(.0625, .9375, .0625, .9375)),
-		},
+		// west
+		new Quad(new Vector3d(.0625, 0, .0625), new Vector3d(.0625, 0, .9375),
+				new Vector3d(.0625, .875, .0625), new Vector4d(.0625, .9375, .0625, .9375)),
+
+		// east
+		new Quad(new Vector3d(.9375, 0, .9375), new Vector3d(.9375, 0, .0625),
+				new Vector3d(.9375, .875, .9375), new Vector4d(.9375, .0625, .0625, .9375)),
+
+		// top
+		new Quad(new Vector3d(.9375, .875, .0625), new Vector3d(.0625, .875, .0625),
+				new Vector3d(.9375, .875, .9375), new Vector4d(.9375, .0625, .0625, .9375)),
 		
-		// facing south
-		{},
-		
-		//facing west
-		{},
-		
-		// facing east
-		{},
+		// bottom
+		new Quad(new Vector3d(.0625, 0, .0625), new Vector3d(.9375, 0, .0625),
+				new Vector3d(.0625, 0, .9375), new Vector4d(.0625, .9375, .0625, .9375)),
 	};
 	
+	// left part of large chest facing north
+	protected static final Quad[] left = {
+		// north
+		new Quad(new Vector3d(1, 0, .0625), new Vector3d(.0625, 0, .0625),
+				new Vector3d(1, .875, .0625), new Vector4d(1, .0625, .0625, .9375)),
+
+		// south
+		new Quad(new Vector3d(.0625, 0, .9375), new Vector3d(1, 0, .9375),
+				new Vector3d(.0625, .875, .9375), new Vector4d(.0625, 1, .0625, .9375)),
+		
+		// west
+		new Quad(new Vector3d(.0625, 0, .0625), new Vector3d(.0625, 0, .9375),
+				new Vector3d(.0625, .875, .0625), new Vector4d(.0625, .9375, .0625, .9375)),
+
+		// top
+		new Quad(new Vector3d(1, .875, .0625), new Vector3d(.0625, .875, .0625),
+				new Vector3d(1, .875, .9375), new Vector4d(1, .0625, .0625, .9375)),
+		
+		// bottom
+		new Quad(new Vector3d(.0625, 0, .0625), new Vector3d(1, 0, .0625),
+				new Vector3d(.0625, 0, .9375), new Vector4d(.0625, 1, .0625, .9375)),
+	};
+	
+	// right part of large chest facing north
+	protected static final Quad[] right = {
+		// north
+		new Quad(new Vector3d(.9375, 0, .0625), new Vector3d(0, 0, .0625),
+				new Vector3d(.9375, .875, .0625), new Vector4d(.9375, 0, .0625, .9375)),
+
+		// south
+		new Quad(new Vector3d(0, 0, .9375), new Vector3d(.9375, 0, .9375),
+				new Vector3d(0, .875, .9375), new Vector4d(0, .9375, .0625, .9375)),
+		
+		// east
+		new Quad(new Vector3d(.9375, 0, .9375), new Vector3d(.9375, 0, .0625),
+				new Vector3d(.9375, .875, .9375), new Vector4d(.9375, .0625, .0625, .9375)),
+
+		// top
+		new Quad(new Vector3d(.9375, .875, .0625), new Vector3d(0, .875, .0625),
+				new Vector3d(.9375, .875, .9375), new Vector4d(.9375, 0, .0625, .9375)),
+		
+		// bottom
+		new Quad(new Vector3d(0, 0, .0625), new Vector3d(.9375, 0, .0625),
+				new Vector3d(0, 0, .9375), new Vector4d(0, .9375, .0625, .9375)),
+	};
+	
+	protected static final Quad[][][] variants = new Quad[3][6][];
+	
 	static {
+		variants[0][2] = single;
+		variants[1][2] = left;
+		variants[2][2] = right;
 		rotateFaceY(2, 5);
 		rotateFaceY(5, 3);
 		rotateFaceY(3, 4);
 	}
 	
 	private static void rotateFaceY(int i, int j) {
-		sides[j] = new Quad[sides[i].length];
-		for (int k = 0; k < sides[i].length; ++k) {
-			sides[j][k] = sides[i][k].getYRotated();
+		for (int v = 0; v < 3; ++v) {
+			variants[v][j] = new Quad[variants[v][i].length];
+			for (int k = 0; k < variants[v][i].length; ++k) {
+				variants[v][j][k] = variants[v][i][k].getYRotated();
+			}
 		}
 	}
 
 	public static boolean intersect(Ray ray, Texture[] texture) {
 		boolean hit = false;
-		Quad[] rot = sides[ray.getBlockMetadata() % 6];
+		Quad[] rot = variants[(ray.currentMaterial >> 16) % 3]
+				[ray.getBlockMetadata() % 6];
 		ray.t = Double.POSITIVE_INFINITY;
 		for (int i = 0; i < rot.length; ++i) {
 			Quad side = rot[i];

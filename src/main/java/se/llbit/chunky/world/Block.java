@@ -333,20 +333,18 @@ public enum Block {
 				{
 					Texture.largeChestFrontLeft,
 					Texture.largeChestBackLeft,
-					Texture.chestLeft,
-					Texture.chestRight,
-					Texture.chestTop,
-					Texture.chestBottom,
+					Texture.largeChestLeft,
+					Texture.largeChestTopLeft,
+					Texture.largeChestBottomLeft,
 				},
 				
 				// right
 				{
 					Texture.largeChestFrontRight,
 					Texture.largeChestBackRight,
-					Texture.chestLeft,
-					Texture.chestRight,
-					Texture.chestTop,
-					Texture.chestBottom,
+					Texture.largeChestRight,
+					Texture.largeChestTopRight,
+					Texture.largeChestBottomRight,
 				}
 		};
 		@Override
