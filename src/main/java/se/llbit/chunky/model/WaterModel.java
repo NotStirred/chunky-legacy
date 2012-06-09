@@ -19,6 +19,7 @@ package se.llbit.chunky.model;
 import se.llbit.chunky.world.Texture;
 import se.llbit.math.AABB;
 import se.llbit.math.Color;
+import se.llbit.math.QuickMath;
 import se.llbit.math.Ray;
 
 /**
@@ -33,6 +34,8 @@ public class WaterModel {
 	};
 	private static double opacity = .36;
 	public static boolean stillWater = false;
+	private static final Texture waterHeight = new Texture("water-height");
+	private static int h = waterHeight.getWidth();
 
 	public static boolean intersect(Ray ray) {
 		ray.t = Double.POSITIVE_INFINITY;
@@ -46,7 +49,7 @@ public class WaterModel {
 			// Water normal displacement
 			if (!stillWater && ray.n.y > Ray.EPSILON) {
 				
-				double bx = ray.x.x + .7 * Math.sin(ray.x.z);
+				/*double bx = ray.x.x + .7 * Math.sin(ray.x.z);
 				//double bz = 3 * ray.intersection.z;
 				double scale = .02;
 				double h = scale * Math.sin(bx);
@@ -54,6 +57,16 @@ public class WaterModel {
 				double dydz = 0;
 				double yv = 1 - h;
 				ray.n.set(dydx, yv, dydz);
+				ray.n.normalize();*/
+
+				int w = (1<<2);
+				double x = ray.x.x/w - QuickMath.floor(ray.x.x/w);
+				double z = ray.x.z/w - QuickMath.floor(ray.x.z/w);
+				double hx0 = (waterHeight.getColorWrapped(x-.5/h, z) & 0xFF) / 255.;
+				double hx1 = (waterHeight.getColorWrapped(x+.5/h, z) & 0xFF) / 255.;
+				double hz0 = (waterHeight.getColorWrapped(x, z-.5/h) & 0xFF) / 255.;
+				double hz1 = (waterHeight.getColorWrapped(x, z+.5/h) & 0xFF) / 255.;
+				ray.n.set(hx1 - hx0, 0.1, hz1 - hz0);
 				ray.n.normalize();
 			}
 			

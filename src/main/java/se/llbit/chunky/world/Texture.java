@@ -319,6 +319,14 @@ public class Texture {
 				(int) ((1-v) * image.getHeight() - Ray.EPSILON));
 	}
 	
+	public int getColorWrapped(double u, double v) {
+		int width = image.getWidth();
+		int height = image.getHeight();
+		return image.getRGB(
+				((int) (u * width - Ray.EPSILON) + width) % width,
+				((int) ((1-v) * height - Ray.EPSILON) + height) % height);
+	}
+	
 	/**
 	 * @return The average color of this texture
 	 */
@@ -328,5 +336,9 @@ public class Texture {
 
 	public BufferedImage getImage() {
 		return image;
+	}
+
+	public int getWidth() {
+		return image.getWidth();
 	}
 }
