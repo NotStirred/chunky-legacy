@@ -1014,7 +1014,7 @@ public class RenderController extends Thread {
 		return postprocess;
 	}
 
-	public void setPostProcessEnabled(boolean selected) {
+	public synchronized void setPostProcessEnabled(boolean selected) {
 		postprocess  = selected;
 		if (!scene.pathTrace())
 			scene.refresh();
