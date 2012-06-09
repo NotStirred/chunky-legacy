@@ -12,6 +12,7 @@
     * Increased maximum relative sun intensity
     * Fixed bug that caused render threads to keep rendering after the
       Render Controls dialog had been closed
+    * Added autofocus function in Camera tab
 
 1.0.3 - 2012-06-06
     * Added method for changing sun color

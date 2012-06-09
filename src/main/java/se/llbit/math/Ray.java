@@ -70,7 +70,7 @@ public class Ray {
 	public boolean hit;
 	
 	/**
- 	 * Rays must be constructed using a ray pool.
+ 	 * Rays should be constructed using a ray pool.
  	 */
 	private Ray() { }
 	
@@ -104,6 +104,7 @@ public class Ray {
 		private int limit = 10;
 		private int size = 0;
 		private Ray[] pool = new Ray[limit];
+		private static RayPool defaultInstance;
 	
 		public final Ray get(Ray other) {
 			Ray ray;
@@ -114,6 +115,13 @@ public class Ray {
 			}
 			ray.set(other);
 			return ray;
+		}
+		
+		public static RayPool getDefaultRayPool() {
+			if (defaultInstance == null) {
+				defaultInstance = new RayPool();
+			}
+			return defaultInstance;
 		}
 		
 		public final Ray get() {

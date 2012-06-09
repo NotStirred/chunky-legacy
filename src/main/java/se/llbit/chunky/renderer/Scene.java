@@ -1381,8 +1381,23 @@ public class Scene {
 		ray.x.z -= origin.z;
 		camera.transform(ray.d);
 		while (intersect(ray)) {
-			if (ray.currentMaterial != 0)
+			if (ray.currentMaterial != 0) {
+				ray.hit = true;
 				break;
+			}
 		}
+	}
+
+	public void autoFocus() {
+		Ray ray = RayPool.getDefaultRayPool().get();
+		trace(ray);
+		if (!ray.hit) {
+			camera.setInfDof(true);
+		} else {
+			camera.setFocalOffset(ray.distance);
+			camera.setDof(ray.distance);
+			camera.setInfDof(false);
+		}
+		RayPool.getDefaultRayPool().dispose(ray);
 	}
 }

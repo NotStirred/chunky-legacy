@@ -42,10 +42,11 @@ public class RegionFileCache {
         File regionDir = new File(basePath, "region");
         File file = new File(regionDir, "r." + (chunkX >> 5) + "." + (chunkZ >> 5) + ".mca");
 
+        RegionFile reg;
         Reference<RegionFile> ref = cache.get(file);
 
-        if (ref != null && ref.get() != null) {
-            return ref.get();
+        if (ref != null && (reg = ref.get()) != null) {
+            return reg;
         }
 
         if (!regionDir.exists()) {
@@ -56,7 +57,7 @@ public class RegionFileCache {
             RegionFileCache.clear();
         }
 
-        RegionFile reg = new RegionFile(file);
+        reg = new RegionFile(file);
         cache.put(file, new SoftReference<RegionFile>(reg));
         return reg;
     }

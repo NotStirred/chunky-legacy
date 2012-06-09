@@ -605,6 +605,19 @@ public class RenderControls extends JDialog {
 		focalOffsetField.addActionListener(focalOffsetFieldListener);
 		updateFocalOffsetField();
 		
+		JButton autoFocusBtn = new JButton("Autofocus");
+		autoFocusBtn.setToolTipText("Focuses on the object right in the center, under the crosshairs");
+		autoFocusBtn.addActionListener(new ActionListener() {
+			@Override
+			public void actionPerformed(ActionEvent e) {
+				renderController.scene().autoFocus();
+				updateDofField();
+				updateDofSlider();
+				updateFocalOffsetField();
+				updateFocalOffsetSlider();
+			}
+		});
+		
 		JButton cameraToPlayerBtn = new JButton("Camera to player");
 		cameraToPlayerBtn.setToolTipText("Move camera to player position");
 		cameraToPlayerBtn.addActionListener(new ActionListener() {
@@ -643,6 +656,7 @@ public class RenderControls extends JDialog {
 								.addComponent(fovField)
 								.addComponent(dofField)
 								.addComponent(focalOffsetField)))
+						.addComponent(autoFocusBtn)
 						.addComponent(cameraToPlayerBtn)
 						.addComponent(centerCameraBtn))
 					.addContainerGap());
@@ -661,6 +675,8 @@ public class RenderControls extends JDialog {
 					.addComponent(focalOffsetLbl)
 					.addComponent(focalOffsetSlider)
 					.addComponent(focalOffsetField, GroupLayout.PREFERRED_SIZE, GroupLayout.PREFERRED_SIZE, GroupLayout.PREFERRED_SIZE))
+				.addPreferredGap(ComponentPlacement.UNRELATED)
+				.addComponent(autoFocusBtn)
 				.addPreferredGap(ComponentPlacement.UNRELATED)
 				.addComponent(cameraToPlayerBtn)
 				.addPreferredGap(ComponentPlacement.RELATED)
