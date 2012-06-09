@@ -835,7 +835,18 @@ public enum Block {
 			return StairModel.intersect(ray, Texture.stoneBrick);
 		}
 	},
-	MYCELIUM		(0x6E, "Mycelium", Texture.myceliumSide, Texture.myceliumTop, true),
+	MYCELIUM		(0x6E, "Mycelium", Texture.myceliumSide, Texture.myceliumTop, true, true) {
+		final Texture tex[] = {
+				Texture.myceliumSide, Texture.myceliumSide,
+				Texture.myceliumSide, Texture.myceliumSide,
+				Texture.myceliumTop, Texture.dirt
+		};
+		
+		@Override
+		public boolean intersect(Ray ray) {
+			return TexturedBlockModel.intersect(ray, tex);
+		}
+	},
 	LILYPAD			(0x6F, "Lily Pad", Texture.lilyPad, false, true) {
 		@Override
 		public boolean intersect(Ray ray) {
