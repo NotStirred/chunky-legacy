@@ -42,7 +42,7 @@ public class WaterModel {
 		// precompute normal map
 		Texture waterHeight = new Texture("water-height");
 		normalMapW = waterHeight.getWidth();
-		normalMap = new float[normalMapW][normalMapW][3];
+		normalMap = new float[normalMapW][normalMapW][2];
 		Vector3d n = new Vector3d();
 		for (int u = 0; u < normalMapW; ++u) {
 			for (int v = 0; v < normalMapW; ++v) {
@@ -51,11 +51,13 @@ public class WaterModel {
 				float hx1 = (waterHeight.getColorWrapped(u+1, v) & 0xFF) / 255.f;
 				float hz0 = (waterHeight.getColorWrapped(u, v) & 0xFF) / 255.f;
 				float hz1 = (waterHeight.getColorWrapped(u, v+1) & 0xFF) / 255.f;
-				n.set(hx1-hx0, .1f, hz1-hz0);
+				/*n.set(hx1-hx0, .1f, hz1-hz0);
 				n.normalize();
 				normalMap[u][v][0] = (float) n.x;
 				normalMap[u][v][1] = (float) n.y;
-				normalMap[u][v][2] = (float) n.z;
+				normalMap[u][v][2] = (float) n.z;*/
+				normalMap[u][v][0] = hx1-hx0;
+				normalMap[u][v][1] = hz1-hz0;
 			}
 		}
 	}
@@ -82,13 +84,20 @@ public class WaterModel {
 				ray.n.set(dydx, yv, dydz);
 				ray.n.normalize();*/
 
-				int w = (1<<3);
+				int w = (1<<4);
 				double x = ray.x.x/w - QuickMath.floor(ray.x.x/w);
 				double z = ray.x.z/w - QuickMath.floor(ray.x.z/w);
 				int u = (int) (x * normalMapW - Ray.EPSILON);
 				int v = (int) ((1-z) * normalMapW - Ray.EPSILON);
-				ray.n.set(normalMap[u][v][0], normalMap[u][v][1],
-						normalMap[u][v][2]);
+				ray.n.set(normalMap[u][v][0], .15f,
+						normalMap[u][v][1]);
+				w = (1<<1);
+				x = ray.x.x/w - QuickMath.floor(ray.x.x/w);
+				z = ray.x.z/w - QuickMath.floor(ray.x.z/w);
+				u = (int) (x * normalMapW - Ray.EPSILON);
+				v = (int) ((1-z) * normalMapW - Ray.EPSILON);
+				ray.n.x += normalMap[u][v][0]/2;
+				ray.n.z += normalMap[u][v][1]/2;
 				ray.n.normalize();
 			}
 			
