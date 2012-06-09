@@ -118,6 +118,8 @@ public class RenderController extends Thread {
 	private long frameTime;
 	private boolean statusTextUpdated;
 	private String statusText;
+	
+	private boolean postprocess = false;
 
 	private static BufferedImage watermark = ImageLoader.get("watermark.png");
 	public static boolean useWatermark = false;
@@ -541,12 +543,12 @@ public class RenderController extends Thread {
 				g = Math.min(1, g);
 				b = Math.min(1, b);
 				
-				/*if (bufferedScene.saturation < Scene.MAX_SATURATION - Ray.EPSILON) {
+				if (postprocess) {
 					double sat = 1/(1+Scene.MAX_SATURATION-bufferedScene.saturation);
 					r = Math.pow(r, sat);
 					g = Math.pow(g, sat);
 					b = Math.pow(b, sat);
-				}*/
+				}
 				
 				data[xp + yp * bufferWidth] = Color.getRGB(r, g, b);
 			}
@@ -1004,5 +1006,15 @@ public class RenderController extends Thread {
 		for (RenderStateListener listener : listeners) {
 			listener.renderStateChanged(pathTrace, paused);
 		}
+	}
+
+	public boolean getPostProcessEnabled() {
+		return postprocess;
+	}
+
+	public void setPostProcessEnabled(boolean selected) {
+		postprocess  = selected;
+		if (!scene.pathTrace())
+			scene.refresh();
 	}
 }

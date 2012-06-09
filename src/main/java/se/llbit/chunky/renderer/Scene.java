@@ -93,7 +93,7 @@ public class Scene {
 	private Octree octree;
 
 	double gamma = 1;
-	double saturation = 2.2;
+	double saturation = 2.6;
 	private boolean stillWater = false;
 	private boolean biomeColors = true;
 	private boolean sunEnabled = true;
@@ -302,8 +302,10 @@ public class Scene {
 		}
 	}
 
-	public void setGamma(double value) {
+	public synchronized void setGamma(double value) {
 		gamma = value;
+		if (!pathTrace)
+			refresh();
 	}
 
 	public double getGamma() {

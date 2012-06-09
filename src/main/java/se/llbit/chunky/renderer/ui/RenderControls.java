@@ -367,6 +367,16 @@ public class RenderControls extends JDialog {
 		biomeColorsCB = new JCheckBox("enable biome colors");
 		updateBiomeColorsCB();
 		
+		JCheckBox postProcessCB = new JCheckBox("postprocess");
+		postProcessCB.setSelected(renderController.getPostProcessEnabled());
+		postProcessCB.addActionListener(new ActionListener() {
+			@Override
+			public void actionPerformed(ActionEvent e) {
+				JCheckBox source = (JCheckBox) e.getSource();
+				renderController.setPostProcessEnabled(source.isSelected());
+			}
+		});
+		
 		final JCheckBox saveDumps = new JCheckBox("save dump once every ");
 		saveDumps.setSelected(true);
 		JLabel dumpFrequencyLbl = new JLabel(" frame");
@@ -424,6 +434,7 @@ public class RenderControls extends JDialog {
 							.addComponent(gammaLbl)
 							.addComponent(gammaSlider)
 							.addComponent(gammaField))
+						.addComponent(postProcessCB)
 						.addComponent(stillWater)
 						.addComponent(biomeColorsCB)
 						.addGroup(layout.createSequentialGroup()
@@ -463,6 +474,7 @@ public class RenderControls extends JDialog {
 					.addComponent(gammaLbl)
 					.addComponent(gammaSlider)
 					.addComponent(gammaField, GroupLayout.PREFERRED_SIZE, GroupLayout.PREFERRED_SIZE, GroupLayout.PREFERRED_SIZE))
+				.addComponent(postProcessCB)
 				.addComponent(stillWater)
 				.addComponent(biomeColorsCB)
 				.addGroup(layout.createParallelGroup(Alignment.BASELINE)
