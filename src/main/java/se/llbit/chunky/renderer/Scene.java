@@ -1386,7 +1386,7 @@ public class Scene {
 		}
 	}
 
-	public int octreeSize() {
+	public long octreeSize() {
 		return octree.size();
 	}
 }

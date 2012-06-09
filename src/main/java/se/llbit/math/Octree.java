@@ -28,11 +28,14 @@ public class Octree {
 		public OctNode[] children;
 
 		public OctNode(int type) {
+			// obj size = 16 (8 byte header + 4 byte int + 4 byte reference)
+			size += 16;
 			this.type = type;
 		}
 
 		public final void subdivide() {
-			size += 8;
+			// include child array size
+			size += 8*4;
 			children = new OctNode[8];
 			children[0] = new OctNode(type);
 			children[1] = new OctNode(type);
@@ -46,7 +49,8 @@ public class Octree {
 		}
 
 		public final void merge(int newType) {
-			size -= 8;
+			// remove child array size (8*4 bytes)
+			size -= 8*4;
 			type = newType;
 			children = null;
 		}
@@ -60,7 +64,7 @@ public class Octree {
 	private int cy = 0;
 	private int cz = 0;
 	private int cacheLevel;
-	private int size = 0;
+	private long size = 0;
 
 	/**
 	 * Create a new Octree. The dimensions of the Octree
@@ -165,7 +169,7 @@ public class Octree {
 		cz = 0;
 	}
 
-	public int size() {
+	public long size() {
 		return size;
 	}
 
