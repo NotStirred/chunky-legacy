@@ -17,8 +17,6 @@
     * Implemented correct rendering of chest, ender chest, large chest,
       huge mushrooms (brown & red), mycelium, end portal frame, emerald
       block, emerald ore and nether wart
-    * Fixed error causing render threads to not be killed when closing the
-      Render Controls dialog
     * Postprocessing effects are now turned off by default, but can be enabled
       using a check box in the General tab of the Render Controls dialog
     * Crosshairs are now rendered in the 3D view in preview mode
