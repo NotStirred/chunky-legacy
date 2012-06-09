@@ -49,12 +49,15 @@ public class LadderModel {
 		ray.t = Double.POSITIVE_INFINITY;
 		if (quad.intersect(ray)) {
 			int rgb = Texture.ladder.getColor(ray.u, ray.v);
-			ray.color.w = 1;
-			Color.getRGBComponents(rgb, ray.color);
-			ray.n.set(quad.n);
-			ray.distance += ray.tNear;
-			ray.x.scaleAdd(ray.tNear, ray.d, ray.x);
-			return true;
+			int alpha = rgb >>> 24; 
+			if (alpha != 0) {
+				ray.color.w = alpha / 255.;
+				Color.getRGBComponents(rgb, ray.color);
+				ray.n.set(quad.n);
+				ray.distance += ray.tNear;
+				ray.x.scaleAdd(ray.tNear, ray.d, ray.x);
+				return true;
+			}
 		}
 		return false;
 	}
