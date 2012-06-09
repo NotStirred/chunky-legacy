@@ -149,6 +149,7 @@ public class Chunky extends Canvas {
 		
 		boolean selectedWorld = false;
 		String texturePack = null;
+		File worldDir = null;
 		for (int i = 0; i < args.length; ++i) {
 			if (args[i].equals("-texture") && args.length > i+1) {
 				i += 1;
@@ -156,11 +157,7 @@ public class Chunky extends Canvas {
 			} else if (args[i].equals("-watermark")) {
 				RenderController.useWatermark = true;
 			} else if (!selectedWorld) {
-				File worldDir = new File(args[i]);
-				if (worldDir.exists() && worldDir.isDirectory()) {
-					loadWorld(new World(worldDir));
-					selectedWorld = true;
-				}				
+				worldDir = new File(args[i]);
 			}
 		}
 		
@@ -170,8 +167,14 @@ public class Chunky extends Canvas {
 			loadTexturePack(new File(getMinecraftDirectory(), "bin/minecraft.jar"));
 		}
 		
-		if (!selectedWorld)
+		if (worldDir != null) {
+			if (worldDir.exists() && worldDir.isDirectory()) {
+				loadWorld(new World(worldDir));
+				selectedWorld = true;
+			}
+		} else {
 			controls.openWorldSelector();
+		}
 	}
 	
 	public void loadTexturePack(File tpFile) {
