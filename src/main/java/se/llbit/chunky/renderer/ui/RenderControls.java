@@ -636,6 +636,9 @@ public class RenderControls extends JDialog {
 			}
 		});
 		
+		JSeparator sep1 = new JSeparator();
+		JLabel focalSettingsLbl = new JLabel("Depth of Field");
+		
 		JPanel panel = new JPanel();
 		GroupLayout layout = new GroupLayout(panel);
 		panel.setLayout(layout);
@@ -643,6 +646,10 @@ public class RenderControls extends JDialog {
 				layout.createSequentialGroup()
 					.addContainerGap()
 					.addGroup(layout.createParallelGroup()
+						.addComponent(cameraToPlayerBtn)
+						.addComponent(centerCameraBtn)
+						.addComponent(sep1)
+						.addComponent(focalSettingsLbl)
 						.addGroup(layout.createSequentialGroup()
 							.addGroup(layout.createParallelGroup()
 								.addComponent(fovLbl)
@@ -656,13 +663,19 @@ public class RenderControls extends JDialog {
 								.addComponent(fovField)
 								.addComponent(dofField)
 								.addComponent(focalOffsetField)))
-						.addComponent(autoFocusBtn)
-						.addComponent(cameraToPlayerBtn)
-						.addComponent(centerCameraBtn))
+						.addComponent(autoFocusBtn))
 					.addContainerGap());
 		layout.setVerticalGroup(
 			layout.createSequentialGroup()
 				.addContainerGap()
+				.addComponent(cameraToPlayerBtn)
+				.addPreferredGap(ComponentPlacement.RELATED)
+				.addComponent(centerCameraBtn)
+				.addPreferredGap(ComponentPlacement.UNRELATED)
+				.addComponent(sep1)
+				.addPreferredGap(ComponentPlacement.UNRELATED)
+				.addComponent(focalSettingsLbl)
+				.addPreferredGap(ComponentPlacement.RELATED)
 				.addGroup(layout.createParallelGroup()
 					.addComponent(fovLbl)
 					.addComponent(fovSlider)
@@ -677,10 +690,6 @@ public class RenderControls extends JDialog {
 					.addComponent(focalOffsetField, GroupLayout.PREFERRED_SIZE, GroupLayout.PREFERRED_SIZE, GroupLayout.PREFERRED_SIZE))
 				.addPreferredGap(ComponentPlacement.UNRELATED)
 				.addComponent(autoFocusBtn)
-				.addPreferredGap(ComponentPlacement.UNRELATED)
-				.addComponent(cameraToPlayerBtn)
-				.addPreferredGap(ComponentPlacement.RELATED)
-				.addComponent(centerCameraBtn)
 				.addContainerGap());
 		return panel;
 	}
