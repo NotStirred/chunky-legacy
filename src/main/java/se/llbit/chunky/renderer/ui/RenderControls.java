@@ -18,6 +18,7 @@ package se.llbit.chunky.renderer.ui;
 
 import java.awt.Color;
 import java.awt.Component;
+import java.awt.Cursor;
 import java.awt.Dialog;
 import java.awt.Toolkit;
 import java.awt.event.ActionEvent;
@@ -746,8 +747,10 @@ public class RenderControls extends JDialog {
 				if (n != 1)
 					return;
 			}
+			RenderControls.this.setCursor(Cursor.getPredefinedCursor(Cursor.WAIT_CURSOR));
 			try {
 				renderController.saveScene(sceneFile);
+				updateTitle();
 			} catch (IOException e1) {
 				JOptionPane.showMessageDialog(RenderControls.this,
 						"<html>Could not save scene.<br>Reason: " + e1.getMessage());
@@ -755,7 +758,7 @@ public class RenderControls extends JDialog {
 				JOptionPane.showMessageDialog(RenderControls.this,
 						"Scene saving was interrupted.");
 			}
-			updateTitle();
+			RenderControls.this.setCursor(Cursor.getPredefinedCursor(Cursor.DEFAULT_CURSOR));
 		}
 	};
 	ActionListener saveFrameListener = new ActionListener() {
@@ -767,6 +770,7 @@ public class RenderControls extends JDialog {
 	ActionListener loadSceneListener = new ActionListener() {
 		@Override
 		public void actionPerformed(ActionEvent e) {
+			RenderControls.this.setCursor(Cursor.getPredefinedCursor(Cursor.WAIT_CURSOR));
 			SceneSelector selector =
 				new SceneSelector(RenderControls.this, renderController);
 			if (selector.sceneLoaded) {
@@ -793,6 +797,7 @@ public class RenderControls extends JDialog {
 				stopRenderBtn.setVisible(true);
 				addListeners();
 			}
+			RenderControls.this.setCursor(Cursor.getPredefinedCursor(Cursor.DEFAULT_CURSOR));
 		}
 	};
 	ActionListener loadSkymapListener = new ActionListener() {

@@ -47,4 +47,7 @@ public class QuickMath {
 		}
 		return v;
 	}
+	public static final int signum(double y) {
+		return y < 0 ? -1 : 1;
+	}
 }
