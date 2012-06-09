@@ -353,7 +353,7 @@ public class Scene {
 	public boolean intersect(Ray ray) {
 
 		int level;
-		Octree.OctNode node;
+		Octree.Node node;
 
 		int lx, ly, lz;
 		int x, y, z;
@@ -1384,9 +1384,5 @@ public class Scene {
 			if (ray.currentMaterial != 0)
 				break;
 		}
-	}
-
-	public long octreeSize() {
-		return octree.size();
 	}
 }

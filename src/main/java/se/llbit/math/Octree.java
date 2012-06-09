@@ -23,48 +23,41 @@ package se.llbit.math;
  */
 public class Octree {
 
-	public final class OctNode {
+	public static final class Node {
 		public int type;
-		public OctNode[] children;
+		public Node[] children;
 
-		public OctNode(int type) {
-			// obj size = 16 (8 byte header + 4 byte int + 4 byte reference)
-			size += 16;
+		public Node(int type) {
 			this.type = type;
 		}
 
 		public final void subdivide() {
-			// include child array size
-			size += 8*4;
-			children = new OctNode[8];
-			children[0] = new OctNode(type);
-			children[1] = new OctNode(type);
-			children[2] = new OctNode(type);
-			children[3] = new OctNode(type);
-			children[4] = new OctNode(type);
-			children[5] = new OctNode(type);
-			children[6] = new OctNode(type);
-			children[7] = new OctNode(type);
+			children = new Node[8];
+			children[0] = new Node(type);
+			children[1] = new Node(type);
+			children[2] = new Node(type);
+			children[3] = new Node(type);
+			children[4] = new Node(type);
+			children[5] = new Node(type);
+			children[6] = new Node(type);
+			children[7] = new Node(type);
 			type = -1;
 		}
 
 		public final void merge(int newType) {
-			// remove child array size (8*4 bytes)
-			size -= 8*4;
 			type = newType;
 			children = null;
 		}
 	}
 
 	public final int depth;
-	public final OctNode root;
-	private final OctNode[] parents;
-	private OctNode cache;
+	public final Node root;
+	private final Node[] parents;
+	private Node cache;
 	private int cx = 0;
 	private int cy = 0;
 	private int cz = 0;
 	private int cacheLevel;
-	private long size = 0;
 
 	/**
 	 * Create a new Octree. The dimensions of the Octree
@@ -73,8 +66,8 @@ public class Octree {
 	 */
 	public Octree(int octreeDepth) {
 		depth = octreeDepth;
-		parents = new OctNode[depth];
-		root = new OctNode(0);
+		parents = new Node[depth];
+		root = new Node(0);
 		flushCache();
 	}
 
@@ -87,7 +80,7 @@ public class Octree {
 	 * @param z
 	 */
 	public synchronized void set(int type, int x, int y, int z) {
-		OctNode node = root;
+		Node node = root;
 		int parentLvl = depth-1;
 		int level = parentLvl;
 		for (int i = depth-1; i >= 0; --i) {
@@ -111,10 +104,10 @@ public class Octree {
 
 		// apply changes
 		for (int i = level; i <= parentLvl; ++i) {
-			OctNode parent = parents[i];
+			Node parent = parents[i];
 
 			boolean allSame = true;
-			for (OctNode child: parent.children) {
+			for (Node child: parent.children) {
 				if (child.type != node.type) {
 					allSame = false;
 					break;
@@ -168,9 +161,4 @@ public class Octree {
 		cy = 0;
 		cz = 0;
 	}
-
-	public long size() {
-		return size;
-	}
-
 }
