@@ -232,7 +232,7 @@ public class Ray {
 		}
 		x.scaleAdd(tNear, d, x);
 		n.set(nx, ny, nz);
-		distance = tNear;
+		distance += tNear;
 	}
 
 	/**
