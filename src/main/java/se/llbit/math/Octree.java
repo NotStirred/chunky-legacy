@@ -70,7 +70,7 @@ public class Octree {
 		parents = new Node[depth];
 		cache = new Node[depth+1];
 		cache[depth] = root;
-		cacheLevel = depth-1;
+		cacheLevel = depth;
 	}
 
 	/**
@@ -137,9 +137,6 @@ public class Octree {
 					(y >>> cacheLevel) != cy || (z >>> cacheLevel) != cz))
 			cacheLevel += 1;
 
-		int cx = x >>> cacheLevel;
-		int cy = y >>> cacheLevel;
-		int cz = z >>> cacheLevel;
 		int type;
 		while ((type = cache[cacheLevel].type) == -1) {
 			cacheLevel -= 1;
