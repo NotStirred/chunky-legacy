@@ -475,9 +475,10 @@ public class Scene {
 					ray.x.x > ((lx+1)<<level) - w && (ray.x.y < (ly<<level) + w || ray.x.y > ((ly+1)<<level) - w) ||
 					ray.x.x > ((lx+1)<<level) - w && (ray.x.z < (lz<<level) + w || ray.x.z > ((lz+1)<<level) - w) ||
 					ray.x.y > ((ly+1)<<level) - w && (ray.x.z < (lz<<level) + w || ray.x.z > ((lz+1)<<level) - w)) {
-				ray.color.x = 0;
-				ray.color.y = 0;
-				ray.color.z = 0;
+				ray.color.x = .5;
+				ray.color.y = .5;
+				ray.color.z = .5;
+				ray.color.w = 1;
 				ray.prevMaterial = Block.AIR.id;
 				ray.currentMaterial = 0xFF;
 				return true;
