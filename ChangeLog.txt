@@ -1,5 +1,6 @@
 1.0.5 - TBD
     * Show message in 3D that warns when no chunks have been loaded
+    * Changed default zoom level to 1
 
 1.0.4 - 2012-06-09
     * Removed tearing artifacts when changing render parameters
