@@ -53,7 +53,7 @@ public class Octree {
 	public final int depth;
 	public final Node root;
 	private final Node[] parents;
-	private Node cache;
+	private final Node[] cache;
 	private int cx = 0;
 	private int cy = 0;
 	private int cz = 0;
@@ -66,9 +66,11 @@ public class Octree {
 	 */
 	public Octree(int octreeDepth) {
 		depth = octreeDepth;
-		parents = new Node[depth];
 		root = new Node(0);
-		flushCache();
+		parents = new Node[depth];
+		cache = new Node[depth+1];
+		cache[depth] = root;
+		cacheLevel = depth-1;
 	}
 
 	/**
@@ -102,7 +104,7 @@ public class Octree {
 		}
 		node.type = type;
 
-		// apply changes
+		// merge nodes where all children have been set to the same type
 		for (int i = level; i <= parentLvl; ++i) {
 			Node parent = parents[i];
 
@@ -116,8 +118,7 @@ public class Octree {
 
 			if (allSame) {
 				parent.merge(node.type);
-				if (i > cacheLevel)
-					flushCache();
+				cacheLevel = Math.max(i, cacheLevel);
 			} else {
 				break;
 			}
@@ -132,33 +133,22 @@ public class Octree {
 	 * @return The voxel type at the given coordinates
 	 */
 	public synchronized int get(int x, int y, int z) {
-		if (cache != root && ((x >>> cacheLevel) != cx ||
-					(y >>> cacheLevel) != cy ||
-					(z >>> cacheLevel) != cz))
-			flushCache();
+		while (cacheLevel < depth && ((x >>> cacheLevel) != cx ||
+					(y >>> cacheLevel) != cy || (z >>> cacheLevel) != cz))
+			cacheLevel += 1;
 
-		int level = cacheLevel;
-		for (; level >= 0; --level) {
-			if (cache.type != -1)
-				break;
-
-			int xbit = 0x01 & (x >> level);
-			int ybit = 0x01 & (y >> level);
-			int zbit = 0x01 & (z >> level);
-			cache = cache.children[(xbit<<2) | (ybit<<1) | zbit];
-			cacheLevel = level;
+		int cx = x >>> cacheLevel;
+		int cy = y >>> cacheLevel;
+		int cz = z >>> cacheLevel;
+		int type;
+		while ((type = cache[cacheLevel].type) == -1) {
+			cacheLevel -= 1;
+			cx = x >>> cacheLevel;
+			cy = y >>> cacheLevel;
+			cz = z >>> cacheLevel;
+			cache[cacheLevel] = cache[cacheLevel+1]
+					.children[((cx&1)<<2) | ((cy&1)<<1) | (cz&1)];
 		}
-		cx = x >>> cacheLevel;
-		cy = y >>> cacheLevel;
-		cz = z >>> cacheLevel;
-		return cache.type;
-	}
-
-	private synchronized void flushCache() {
-		cache = root;
-		cacheLevel = depth-1;
-		cx = 0;
-		cy = 0;
-		cz = 0;
+		return type;
 	}
 }

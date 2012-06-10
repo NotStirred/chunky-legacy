@@ -68,7 +68,7 @@ public class Scene {
 	
 	public static final int CVF_VERSION = 1;
 	
-	private static final double WATER_FOG_DEPTH = 5.2;
+	private static final double WATER_FOG_DEPTH = 8.5;
 
 	public static int rayDepth = 5;
 	
