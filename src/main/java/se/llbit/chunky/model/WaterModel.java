@@ -21,7 +21,6 @@ import se.llbit.math.AABB;
 import se.llbit.math.Color;
 import se.llbit.math.QuickMath;
 import se.llbit.math.Ray;
-import se.llbit.math.Vector3d;
 
 /**
  * A water block. The height of the top water block is slightly
@@ -43,7 +42,6 @@ public class WaterModel {
 		Texture waterHeight = new Texture("water-height");
 		normalMapW = waterHeight.getWidth();
 		normalMap = new float[normalMapW][normalMapW][2];
-		Vector3d n = new Vector3d();
 		for (int u = 0; u < normalMapW; ++u) {
 			for (int v = 0; v < normalMapW; ++v) {
 				
@@ -51,11 +49,6 @@ public class WaterModel {
 				float hx1 = (waterHeight.getColorWrapped(u+1, v) & 0xFF) / 255.f;
 				float hz0 = (waterHeight.getColorWrapped(u, v) & 0xFF) / 255.f;
 				float hz1 = (waterHeight.getColorWrapped(u, v+1) & 0xFF) / 255.f;
-				/*n.set(hx1-hx0, .1f, hz1-hz0);
-				n.normalize();
-				normalMap[u][v][0] = (float) n.x;
-				normalMap[u][v][1] = (float) n.y;
-				normalMap[u][v][2] = (float) n.z;*/
 				normalMap[u][v][0] = hx1-hx0;
 				normalMap[u][v][1] = hz1-hz0;
 			}
@@ -73,16 +66,6 @@ public class WaterModel {
 			
 			// Water normal displacement
 			if (!stillWater && ray.n.y > 0) {
-				
-				/*double bx = ray.x.x + .7 * Math.sin(ray.x.z);
-				//double bz = 3 * ray.intersection.z;
-				double scale = .02;
-				double h = scale * Math.sin(bx);
-				double dydx = scale * Math.cos(bx);
-				double dydz = 0;
-				double yv = 1 - h;
-				ray.n.set(dydx, yv, dydz);
-				ray.n.normalize();*/
 
 				int w = (1<<4);
 				double x = ray.x.x/w - QuickMath.floor(ray.x.x/w);

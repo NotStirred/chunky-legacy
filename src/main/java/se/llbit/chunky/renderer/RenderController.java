@@ -19,6 +19,7 @@ package se.llbit.chunky.renderer;
 import java.awt.Cursor;
 import java.awt.Dimension;
 import java.awt.Font;
+import java.awt.FontMetrics;
 import java.awt.Graphics;
 import java.awt.image.BufferedImage;
 import java.awt.image.DataBufferInt;
@@ -125,6 +126,7 @@ public class RenderController extends Thread {
 	public static boolean useWatermark = false;
 	
 	private static final Font infoFont = new Font("Sans serif", Font.BOLD, 11);
+	private static FontMetrics fontMetrics;
 	
 	ByteArrayOutputStream statusBuffer = new ByteArrayOutputStream() {
 		@Override
@@ -479,24 +481,39 @@ public class RenderController extends Thread {
 		if (canvas.isDisplayable()) {
 			try {
 				Graphics g;
-				if (!bufferedScene.pathTrace()) {
+				if (scene.loadedChunks().isEmpty()) {
 					g = buffer.getGraphics();
+					g.setColor(java.awt.Color.red);
 					int x0 = bufferWidth/2;
 					int y0 = bufferHeight/2;
-					g.setColor(java.awt.Color.white);
-					g.drawLine(x0, y0-4, x0, y0+4);
-					g.drawLine(x0-4, y0, x0+4, y0);
-					Ray ray = rayPool[0].get();
-					bufferedScene.trace(ray);
 					g.setFont(infoFont);
-					if (ray.hit) {
-						g.drawString(String.format("%.2f m", ray.distance), 5, 11);
+					if (fontMetrics == null) {
+						fontMetrics = g.getFontMetrics();
 					}
-					g.drawString(String.format("Block: %s [0x%08X]",
-							ray.getCurrentBlock(),
-							ray.currentMaterial), 5, bufferHeight-5);
-					rayPool[0].dispose(ray);
+					String noChunksLoaded = "No chunks loaded!";
+					g.drawString(noChunksLoaded,
+							x0 - fontMetrics.stringWidth(noChunksLoaded)/2, y0);
 					g.dispose();
+				} else {
+					if (!bufferedScene.pathTrace()) {
+						g = buffer.getGraphics();
+						int x0 = bufferWidth/2;
+						int y0 = bufferHeight/2;
+						g.setColor(java.awt.Color.white);
+						g.drawLine(x0, y0-4, x0, y0+4);
+						g.drawLine(x0-4, y0, x0+4, y0);
+						Ray ray = rayPool[0].get();
+						bufferedScene.trace(ray);
+						g.setFont(infoFont);
+						if (ray.hit) {
+							g.drawString(String.format("%.2f m", ray.distance), 5, 11);
+						}
+						g.drawString(String.format("[0x%08X] %s",
+								ray.currentMaterial,
+								ray.getCurrentBlock()), 5, bufferHeight-5);
+						rayPool[0].dispose(ray);
+						g.dispose();
+					}
 				}
 				
 				g = canvas.getGraphics();
