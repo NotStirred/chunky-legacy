@@ -626,17 +626,16 @@ public class RenderController extends Thread {
 
 		Vector3d d = vectorPool[workerId].get();
 		Vector3d ro = vectorPool[workerId].get();
+		Vector3d sample = vectorPool[workerId].get();
 		double aspect = bufferWidth / (double) bufferHeight;
 		
 		Ray ray = rayPool[workerId].get();
 
-		double[] sample = new double[3];
-		
 		if (bufferedScene.pathTrace()) {
 			
 			for (int x = 0; x < width[jobId]; ++x) {
 				for (int y = 0; y < height[jobId]; ++y) {
-					sample[0] = sample[1] = sample[2] = 0;
+					sample.set(0, 0, 0);
 					for (int i = 0; i < SPP; ++i) {
 						double oy = 2 * random[workerId].nextDouble();
 						double ox = 2 * random[workerId].nextDouble();
@@ -658,17 +657,17 @@ public class RenderController extends Thread {
 								rayPool[workerId], vectorPool[workerId],
 								random[workerId]);
 
-						sample[0] += ray.color.x;
-						sample[1] += ray.color.y;
-						sample[2] += ray.color.z;
+						sample.x += ray.color.x;
+						sample.y += ray.color.y;
+						sample.z += ray.color.z;
 					}
 					double sinv = 1.0 / (numSamples + SPP);
 					samples[jobId][x][y][0] = (samples[jobId][x][y][0] *
-							numSamples + sample[0]) * sinv;
+							numSamples + sample.x) * sinv;
 					samples[jobId][x][y][1] = (samples[jobId][x][y][1] *
-							numSamples + sample[1]) * sinv;
+							numSamples + sample.y) * sinv;
 					samples[jobId][x][y][2] = (samples[jobId][x][y][2] *
-							numSamples + sample[2]) * sinv;
+							numSamples + sample.z) * sinv;
 				}
 			}
 				
@@ -692,6 +691,7 @@ public class RenderController extends Thread {
 							continue;
 						}
 					} 
+					ray.setDefault();
 					ray.d.set(bufferedScene.camera().fovTan *
 							(-.5 + (double) (y + yoffset[jobId]) / bufferHeight),
 							-1, rayx);
@@ -724,6 +724,7 @@ public class RenderController extends Thread {
 		rayPool[workerId].dispose(ray);
 		vectorPool[workerId].dispose(d);
 		vectorPool[workerId].dispose(ro);
+		vectorPool[workerId].dispose(sample);
 	}
 
 	@SuppressWarnings("unused")
