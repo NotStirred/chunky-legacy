@@ -43,8 +43,13 @@ public class TestCL extends JFrame {
 		
 		setDefaultCloseOperation(javax.swing.WindowConstants.EXIT_ON_CLOSE);
 		
-		RenderManager manager = new RenderManager(canvas);
-		manager.start();
+		try {
+			RenderManager manager = new RenderManager(canvas);
+			manager.start();
+		} catch (Throwable t) {
+			t.printStackTrace();
+			System.exit(ERROR);
+		}
 	}
 	
 	public static void main(String[] args) {

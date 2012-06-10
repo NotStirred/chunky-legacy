@@ -48,6 +48,32 @@ public class Octree {
 			type = newType;
 			children = null;
 		}
+
+		public int dataSize() {
+			if (type != -1) {
+				return 1;
+			} else {
+				int total = 9;// type plus child indices
+				for (Node child: children)
+					total += child.dataSize();
+				return total;
+			}
+		}
+
+		public int dumpData(int index, int[] data) {
+			if (type != -1) {
+				data[index++] = type;
+			} else {
+				data[index++] = type;
+				int childIndex = index;
+				index += 8;
+				for (int i = 0; i < 8; ++i) {
+					data[childIndex+i] = index;
+					index = children[i].dumpData(index, data);
+				}
+			}
+			return index;
+		}
 	}
 
 	public final int depth;
@@ -147,5 +173,17 @@ public class Octree {
 					.children[((cx&1)<<2) | ((cy&1)<<1) | (cz&1)];
 		}
 		return type;
+	}
+
+	/**
+	 * Create a data buffer containing the octree data
+	 * @return The data buffer representing the full octree data
+	 */
+	public int[] toDataBuffer() {
+		int size = 0;
+		size = root.dataSize();
+		int[] data = new int[size];
+		root.dumpData(0, data);
+		return data;
 	}
 }

@@ -62,11 +62,13 @@ import se.llbit.j99.pp.SourceFile;
 import se.llbit.j99.pp.StringLit;
 import se.llbit.j99.problem.CompileProblem;
 import se.llbit.j99.util.DirectiveParser;
+import se.llbit.math.Octree;
 
 public class RenderManager extends Thread {
 	
 	private cl_kernel kernel;
 	private cl_mem sampleBuffer;
+	private cl_mem octreeBuffer;
 	private cl_command_queue commandQueue;
 	private int bufferWidth;
 	private int bufferHeight;
@@ -80,7 +82,7 @@ public class RenderManager extends Thread {
 		bufferWidth = canvas.getWidth();
 		bufferHeight = canvas.getHeight();
 		buffer = new BufferedImage(bufferWidth, bufferHeight,
-				BufferedImage.TYPE_INT_BGR);
+				BufferedImage.TYPE_INT_ARGB);
 		setupOpenCL();
 	}
 	
@@ -175,9 +177,20 @@ public class RenderManager extends Thread {
 			cl_program program = clCreateProgramWithSource(context, 1,
 					new String[] {kernelSource}, null, null);
 			clBuildProgram(program, 0, null, "-cl-mad-enable", null, null);
-			kernel = clCreateKernel(program, "pathTrace", null);
+			kernel = clCreateKernel(program, "path_trace", null);
 			sampleBuffer = clCreateBuffer(context, CL_MEM_WRITE_ONLY,
 					bufferWidth * bufferHeight * Sizeof.cl_uint, null, null);
+			
+			Octree octree = new Octree(7);
+			octree.set(1, 0, 0, 0);
+			octree.set(1, 1, 0, 0);
+			octree.set(1, 2, 0, 0);
+	        int[] octreeData = octree.toDataBuffer();
+			octreeBuffer = clCreateBuffer(context, CL_MEM_READ_ONLY,
+					octreeData.length * Sizeof.cl_uint, null, null);
+			clEnqueueWriteBuffer(commandQueue, octreeBuffer, CL_TRUE, 0,
+					octreeData.length * Sizeof.cl_int, Pointer.to(octreeData),
+	        		0, null, null);
 		}
 	}
 
@@ -261,7 +274,8 @@ public class RenderManager extends Thread {
 	        clSetKernelArg(kernel, 3, Sizeof.cl_uint, Pointer.to(new int[] {RenderController.SEG_X}));
 	        clSetKernelArg(kernel, 4, Sizeof.cl_uint, Pointer.to(new int[] {RenderController.SEG_Y}));
 	        clSetKernelArg(kernel, 5, Sizeof.cl_ulong, Pointer.to(new long[] {frameTime}));
-	        
+	        clSetKernelArg(kernel, 6, Sizeof.cl_mem, Pointer.to(octreeBuffer));
+
 	        clEnqueueNDRangeKernel(commandQueue, kernel, 2, null, 
 	                globalWorkSize, null, 0, null, null);
 	        
