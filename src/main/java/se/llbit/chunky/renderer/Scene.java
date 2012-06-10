@@ -382,6 +382,7 @@ public class Scene {
 
 		int level;
 		Octree.Node node;
+		boolean first = true;
 
 		int lx, ly, lz;
 		int x, y, z;
@@ -407,57 +408,63 @@ public class Scene {
 			if (lx != 0 || ly != 0 || lz != 0) {
 				
 				// ray origin is outside octree!
-				// test if it is entering the octree
+				ray.currentMaterial = Block.AIR.id;
 				
-				t = -ray.x.x / d.x;
-				if (t > Ray.EPSILON) {
-					tNear = t;
-					nx = 1;
-					ny = nz = 0;
-				}
-				t = ((1<<level) - ray.x.x) / d.x;
-				if (t < tNear && t > Ray.EPSILON) {
-					tNear = t;
-					nx = -1;
-					ny = nz = 0;
-				}
-				t = -ray.x.y / d.y;
-				if (t < tNear && t > Ray.EPSILON) {
-					tNear = t;
-					ny = 1;
-					nx = nz = 0;
-				}
-				t = ((1<<level) - ray.x.y) / d.y;
-				if (t < tNear && t > Ray.EPSILON) {
-					tNear = t;
-					ny = -1;
-					nx = nz = 0;
-				}
-				t = -ray.x.z / d.z;
-				if (t < tNear && t > Ray.EPSILON) {
-					tNear = t;
-					nz = 1;
-					nx = ny = 0;
-				}
-				t = ((1<<level) - ray.x.z) / d.z;
-				if (t < tNear && t > Ray.EPSILON) {
-					tNear = t;
-					nz = -1;
-					nx = ny = 0;
-				}
-				
-				if (tNear < Double.MAX_VALUE) {
-					ray.x.scaleAdd(tNear, d, ray.x);
-					ray.n.set(nx, ny, nz);
-					ray.distance += tNear;
-					tNear = Double.POSITIVE_INFINITY;
-					continue;
+				// only check octree intersection if this is the first iteration
+				if (first) {
+					// test if it is entering the octree
+					t = -ray.x.x / d.x;
+					if (t > Ray.EPSILON) {
+						tNear = t;
+						nx = 1;
+						ny = nz = 0;
+					}
+					t = ((1<<level) - ray.x.x) / d.x;
+					if (t < tNear && t > Ray.EPSILON) {
+						tNear = t;
+						nx = -1;
+						ny = nz = 0;
+					}
+					t = -ray.x.y / d.y;
+					if (t < tNear && t > Ray.EPSILON) {
+						tNear = t;
+						ny = 1;
+						nx = nz = 0;
+					}
+					t = ((1<<level) - ray.x.y) / d.y;
+					if (t < tNear && t > Ray.EPSILON) {
+						tNear = t;
+						ny = -1;
+						nx = nz = 0;
+					}
+					t = -ray.x.z / d.z;
+					if (t < tNear && t > Ray.EPSILON) {
+						tNear = t;
+						nz = 1;
+						nx = ny = 0;
+					}
+					t = ((1<<level) - ray.x.z) / d.z;
+					if (t < tNear && t > Ray.EPSILON) {
+						tNear = t;
+						nz = -1;
+						nx = ny = 0;
+					}
+					
+					if (tNear < Double.MAX_VALUE) {
+						ray.x.scaleAdd(tNear, d, ray.x);
+						ray.n.set(nx, ny, nz);
+						ray.distance += tNear;
+						tNear = Double.POSITIVE_INFINITY;
+						continue;
+					} else {
+						return false;// outside of octree!
+					}
 				} else {
-					// ray is not entering octree
-					ray.currentMaterial = Block.AIR.id;
 					return false;// outside of octree!
 				}
 			}
+			
+			first = false;
 			
 			while (node.type == -1) {
 				level -= 1;
