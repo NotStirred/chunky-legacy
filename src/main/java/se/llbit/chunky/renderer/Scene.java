@@ -281,7 +281,8 @@ public class Scene {
 						JOptionPane.showMessageDialog(null,
 								"Could not load world: " + worldDirectoryPath);
 					} else {
-						if (!world.getWorldDirectory().getAbsolutePath().equals(worldDirectoryPath)) {
+						if (world.getWorldDirectory() == null ||
+								!world.getWorldDirectory().getAbsolutePath().equals(worldDirectoryPath)) {
 							world = new World(worldDirectory);
 							world.loadWorld(dimension);
 							world.awaitChunkDiscovery();

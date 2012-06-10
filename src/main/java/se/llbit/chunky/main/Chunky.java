@@ -39,6 +39,7 @@ import java.io.IOException;
 import java.io.InputStream;
 import java.net.URL;
 import java.util.Collection;
+import java.util.LinkedList;
 import java.util.zip.ZipEntry;
 import java.util.zip.ZipFile;
 
@@ -119,6 +120,53 @@ public class Chunky extends Canvas {
 	public Chunky(String[] args) {
 		chunkSelection.addChunkUpdateListener(chunkUpdateTracker);
 		
+		boolean selectedWorld = false;
+		String sceneName = null;
+		String texturePack = null;
+		int numThreads = 6;
+		File worldDir = null;
+		for (int i = 0; i < args.length; ++i) {
+			if (args[i].equals("-texture") && args.length > i+1) {
+				i += 1;
+				texturePack = args[i];
+			} else if (args[i].equals("-watermark")) {
+				RenderController.useWatermark = true;
+			} else if (args[i].equals("-render")) {
+				i += 1;
+				sceneName = args[i];
+			} else if (args[i].equals("-threads")) {
+				i += 1;
+				numThreads = Math.max(1, Integer.parseInt(args[i]));
+				numThreads = Math.min(1, 20);
+			} else if (!selectedWorld) {
+				worldDir = new File(args[i]);
+			}
+		}
+		
+		if (texturePack != null) {
+			loadTexturePack(new File(texturePack));
+		} else {
+			loadTexturePack(new File(getMinecraftDirectory(), "bin/minecraft.jar"));
+		}
+		
+		if (sceneName != null) {
+			chunk3DView = new Chunk3DView(Chunky.this,
+					new LinkedList<ChunkPosition>(), numThreads);
+			try {
+				chunk3DView.getRenderController().loadScene(new File("Scenes/" + sceneName + ".cvf"));
+			} catch (IOException e) {
+				// TODO Auto-generated catch block
+				e.printStackTrace();
+			} catch (SceneLoadingError e) {
+				// TODO Auto-generated catch block
+				e.printStackTrace();
+			} catch (InterruptedException e) {
+				// TODO Auto-generated catch block
+				e.printStackTrace();
+			}
+			return;
+		}
+		
 		frame = new JFrame(getAppName());
 		minimap = new Minimap(this);
 		controls = new Controls(this, minimap);
@@ -147,26 +195,6 @@ public class Chunky extends Canvas {
 		
 		requestFocus();
 		
-		boolean selectedWorld = false;
-		String texturePack = null;
-		File worldDir = null;
-		for (int i = 0; i < args.length; ++i) {
-			if (args[i].equals("-texture") && args.length > i+1) {
-				i += 1;
-				texturePack = args[i];
-			} else if (args[i].equals("-watermark")) {
-				RenderController.useWatermark = true;
-			} else if (!selectedWorld) {
-				worldDir = new File(args[i]);
-			}
-		}
-		
-		if (texturePack != null) {
-			loadTexturePack(new File(texturePack));
-		} else {
-			loadTexturePack(new File(getMinecraftDirectory(), "bin/minecraft.jar"));
-		}
-		
 		if (worldDir != null) {
 			if (worldDir.exists() && worldDir.isDirectory()) {
 				loadWorld(new World(worldDir));
@@ -175,6 +203,9 @@ public class Chunky extends Canvas {
 		} else {
 			controls.openWorldSelector();
 		}
+		
+		refresh();
+		refreshLoop();
 	}
 	
 	public void loadTexturePack(File tpFile) {
@@ -726,9 +757,7 @@ public class Chunky extends Canvas {
 			// pop up a dialog to ask if a .bat or .sh should be created
 			// to start Chunky with more memory
 		}
-		Chunky thisObj = new Chunky(args);
-		thisObj.refresh();
-		thisObj.refreshLoop();
+		new Chunky(args);
 	}
 
 	/**
@@ -935,7 +964,7 @@ public class Chunky extends Canvas {
 
 	public void open3DView() {
 		if (chunk3DView == null || !chunk3DView.isDisplayable())
-			chunk3DView  = new Chunk3DView(Chunky.this, chunkSelection.getSelection(),
+			chunk3DView = new Chunk3DView(Chunky.this, chunkSelection.getSelection(),
 					controls.getNumThreads());
 	}
 

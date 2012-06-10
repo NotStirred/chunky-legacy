@@ -217,4 +217,8 @@ public class Chunk3DView extends JDialog {
 	public synchronized boolean isClosed() {
 		return isClosed;
 	}
+
+	public RenderController getRenderController() {
+		return renderController;
+	}
 }
