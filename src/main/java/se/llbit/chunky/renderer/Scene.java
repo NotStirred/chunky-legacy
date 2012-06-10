@@ -398,19 +398,67 @@ public class Scene {
 			y = QuickMath.floor(ray.x.y + ray.d.y * Ray.OFFSET);
 			z = QuickMath.floor(ray.x.z + ray.d.z * Ray.OFFSET);
 			
-			if (x < 0 || x > (1<<octree.depth)-1 ||
-					y < 0 || y > (1<<octree.depth)-1 ||
-					z < 0 || z > (1<<octree.depth)-1) {
-				
-				ray.currentMaterial = Block.AIR.id;
-				return false;// outside of octree!
-			}
-			
 			node = octree.root;
 			level = octree.depth;
 			lx = x >>> level;
 			ly = y >>> level;
 			lz = z >>> level;
+			
+			if (lx != 0 || ly != 0 || lz != 0) {
+				
+				// ray origin is outside octree!
+				// test if it is entering the octree
+				
+				t = -ray.x.x / d.x;
+				if (t > Ray.EPSILON) {
+					tNear = t;
+					nx = 1;
+					ny = nz = 0;
+				}
+				t = ((1<<level) - ray.x.x) / d.x;
+				if (t < tNear && t > Ray.EPSILON) {
+					tNear = t;
+					nx = -1;
+					ny = nz = 0;
+				}
+				t = -ray.x.y / d.y;
+				if (t < tNear && t > Ray.EPSILON) {
+					tNear = t;
+					ny = 1;
+					nx = nz = 0;
+				}
+				t = ((1<<level) - ray.x.y) / d.y;
+				if (t < tNear && t > Ray.EPSILON) {
+					tNear = t;
+					ny = -1;
+					nx = nz = 0;
+				}
+				t = -ray.x.z / d.z;
+				if (t < tNear && t > Ray.EPSILON) {
+					tNear = t;
+					nz = 1;
+					nx = ny = 0;
+				}
+				t = ((1<<level) - ray.x.z) / d.z;
+				if (t < tNear && t > Ray.EPSILON) {
+					tNear = t;
+					nz = -1;
+					nx = ny = 0;
+				}
+				
+				if (tNear < Double.MAX_VALUE) {
+					ray.x.scaleAdd(tNear, d, ray.x);
+					ray.n.set(nx, ny, nz);
+					ray.distance += tNear;
+					tNear = Double.POSITIVE_INFINITY;
+					continue;
+				} else {
+					// ray is not entering octree
+					ray.currentMaterial = Block.AIR.id;
+					return false;// outside of octree!
+				}
+			}
+			
 			while (node.type == -1) {
 				level -= 1;
 				lx = x >>> level;
