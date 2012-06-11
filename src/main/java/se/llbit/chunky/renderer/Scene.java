@@ -1039,9 +1039,14 @@ public class Scene {
 		
 		for (int x = 0; x < (1<<octree.depth); ++x) {
 			for (int z = 0; z < (1<<octree.depth); ++z) {
-				for (int y = yroom/2; y < (yroom/2)+64; ++y) {
-					octree.set(Block.WATER.id, x, y, z);
+				for (int y = yroom/2; y < (yroom/2)+63; ++y) {
+					octree.set(Block.WATER.id | (1<<16), x, y, z);
 				}
+			}
+		}
+		for (int x = 0; x < (1<<octree.depth); ++x) {
+			for (int z = 0; z < (1<<octree.depth); ++z) {
+				octree.set(Block.WATER.id, x, (yroom/2)+63, z);
 			}
 		}
 
