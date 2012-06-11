@@ -5,6 +5,7 @@
       inside a block
     * Don't include paused time in total rendering time
     * Display camera coordinates in preview renders
+    * Added sun specular reflection (sun glare)
 
 1.0.4 - 2012-06-09
     * Removed tearing artifacts when changing render parameters
