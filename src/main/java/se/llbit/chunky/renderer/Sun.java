@@ -25,7 +25,8 @@ public class Sun {
 
 	private final Scene scene;
 	
-	public static final double RADIUS = 0.03;
+	public static final double RADIUS = .03;
+	public static final double HALO_COS = Math.cos(RADIUS+.02);
 	public static final double ANGLE_COS = Math.cos(RADIUS);
 	public static final double ANGLE_SIN = Math.sin(RADIUS);
 	public static final double ANGLE_COS_SQ = ANGLE_COS * ANGLE_COS;
@@ -33,7 +34,7 @@ public class Sun {
 		1 - Math.sqrt(1 - ANGLE_SIN*ANGLE_SIN);
 	
 	private static double INTENSITY = 1500;
-	private static double SPEC_INTENSITY = 20.0 / INTENSITY;
+	private static double SPEC_INTENSITY = 15.0 / INTENSITY;
 	
 	private double sunYaw = 0;
 	private double sunPitch = Math.PI / 2.5;
