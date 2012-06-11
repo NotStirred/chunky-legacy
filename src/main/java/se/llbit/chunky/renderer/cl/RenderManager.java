@@ -72,8 +72,8 @@ import se.llbit.math.Vector3i;
 
 public class RenderManager extends Thread {
 	
-	private static final int WORK_X = 8;
-	private static final int WORK_Y = 8;
+	private static final int WORK_X = 30;
+	private static final int WORK_Y = 30;
 	private cl_kernel kernel;
 	private cl_mem sampleBuffer;
 	private cl_mem octreeBuffer;

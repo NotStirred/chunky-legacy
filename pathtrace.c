@@ -1,9 +1,8 @@
 //#pragma OPENCL EXTENSION cl_khr_fp64 : enable
 
 #define PI (3.1415926535897932384626433832795f)
-#define EPSILON (0.000000001f)
+#define EPSILON (0.00000001f)
 #define RAY_OFFSET (0.0001f)
-#define CLOSE_ENOUGH (10000000.0f)
 #define absf(f) (f > 0 ? f : -f)
 #define OCTREE (1)
 
@@ -20,7 +19,7 @@ uint octree_intersect(
 	int lx, ly, lz;
 	int x, y, z;
 	float nx = 0, ny = 0, nz = 0;
-	float tNear = CLOSE_ENOUGH;
+	float tNear = INFINITY;
 	float t;
 	int iter = 0;
 	
@@ -99,7 +98,7 @@ uint octree_intersect(
 		ox += dx * tNear;
 		oy += dy * tNear;
 		oz += dz * tNear;
-		tNear = CLOSE_ENOUGH;
+		tNear = INFINITY;
 		
 		iter = 0xFF;
 	}
@@ -149,11 +148,11 @@ __kernel void path_trace(__global uint* output,
 	float dx, dy, dz;
 	#if OCTREE
 	float ox = oox;
-	float oy = ooy + (time % 10000) / 150.f;
+	float oy = ooy + (time % 10000) / 100.f;
 	float oz = ooz;
 	#else
 	float ox = 0;
-	float oy = 5 + (time % 10000) / 150.f;
+	float oy = 5 + (time % 10000) / 100.f;
 	float oz = 0;
 	#endif
 	float r;
