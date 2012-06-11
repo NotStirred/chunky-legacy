@@ -1,10 +1,11 @@
 //#pragma OPENCL EXTENSION cl_khr_fp64 : enable
 
 #define PI (3.1415926535897932384626433832795f)
-#define EPSILON (0.00000001f)
-#define RAY_OFFSET (0.0001f)
+#define EPSILON (.000001f)
+#define RAY_OFFSET (.0005f)
 #define absf(f) (f > 0 ? f : -f)
 #define OCTREE (1)
+#define FOV (100)
 
 uint octree_intersect(
 	__global int* octree, uint depth,
@@ -151,8 +152,7 @@ __kernel void path_trace(__global uint* output,
 	uint xoff = ix * (buff_w / nx);
 	uint yoff = iy * (buff_h / ny);
 
-	uint fov = 70;
-	float fov_tan = tan((fov / 360.f) * (PI / 2));
+	float fov_tan = tanpi(FOV / 360.f);
 
 	float dx, dy, dz;
 	float r;
@@ -181,11 +181,11 @@ __kernel void path_trace(__global uint* output,
 			dy = -1;
 			dz = fov_tan * (.5f - (float) (x + xoff) / buff_w);
 
-			r = sqrt(dx*dx + dy*dy + dz*dz);
+			r = 1.f / sqrt(dx*dx + dy*dy + dz*dz);
 
-			dx /= r;
-			dy /= r;
-			dz /= r;
+			dx *= r;
+			dy *= r;
+			dz *= r;
 			
 			#if OCTREE
 			output[index] = octree_intersect(octree, depth, transform, dx, dy, dz, ox, oy, oz, sx, sy, sz);
