@@ -57,7 +57,8 @@ public class WaterModel {
 
 	public static boolean intersect(Ray ray) {
 		ray.t = Double.POSITIVE_INFINITY;
-		if (block[(ray.currentMaterial >> 16) & 1].intersect(ray)) {
+		int topBlock = (ray.currentMaterial >> 16) & 1;
+		if (block[topBlock].intersect(ray)) {
 			int rgb = Texture.water.getColor();
 			ray.color.w = opacity;
 			Color.getRGBComponents(rgb, ray.color);
@@ -65,7 +66,7 @@ public class WaterModel {
 			ray.x.scaleAdd(ray.tNear, ray.d, ray.x);
 			
 			// Water normal displacement
-			if (!stillWater && ray.n.y > 0) {
+			if (topBlock == 0 && !stillWater && ray.n.y > 0) {
 
 				int w = (1<<4);
 				double x = ray.x.x/w - QuickMath.floor(ray.x.x/w);

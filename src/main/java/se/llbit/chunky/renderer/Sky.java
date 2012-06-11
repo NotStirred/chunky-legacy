@@ -19,9 +19,11 @@ package se.llbit.chunky.renderer;
 import java.awt.image.BufferedImage;
 import java.io.File;
 import java.io.IOException;
+import java.util.Random;
 
 import javax.imageio.ImageIO;
 
+import se.llbit.chunky.world.BlockType;
 import se.llbit.chunky.world.Texture;
 import se.llbit.math.Color;
 import se.llbit.math.QuickMath;
@@ -150,8 +152,7 @@ public class Sky {
 
 	public void getSkyPanoramaColor(Ray ray) {
 		if (ray.d.y < 0) {
-			Color.getRGBComponents(Texture.water.getColor(), ray.color);
-			ray.color.w = 1;
+			ray.color.set(0, 0, 0, 1);
 			ray.hit = true;
 			return;
 		}
@@ -180,8 +181,7 @@ public class Sky {
 	
 	public void getSkyPanoramaColorInterpolated(Ray ray) {
 		if (ray.d.y < 0) {
-			Color.getRGBComponents(Texture.water.getColor(), ray.color);
-			ray.color.w = 1;
+			ray.color.set(0, 0, 0, 1);
 			ray.hit = true;
 			return;
 		}

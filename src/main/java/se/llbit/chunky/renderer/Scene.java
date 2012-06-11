@@ -62,6 +62,8 @@ import se.llbit.util.VectorPool;
  * Scene description.
  */
 public class Scene {
+	private static final float SPECULAR_COEFF = 0.31f;
+	public static final float WATER_SPECULAR = 0.46f;
 	public static final double MIN_GAMMA = .5;
 	public static final double MAX_GAMMA = 20;
 	public static final double MAX_SATURATION = 3;
@@ -648,17 +650,26 @@ public class Scene {
 		while (true) {
 
 			if (!intersect(ray)) {
-				if (ray.depth == 0) {
-					// direct sky hit
-					sky.getSkyPanoramaColorInterpolated(ray);
-					
-				} else if (ray.specular) {
-					// sky color
-					sky.getSkyColor4(ray);
+				if (ray.d.y < 0 && ray.x.y > 63.875) {
+					ray.t = (63.875-ray.x.y) / ray.d.y;
+					ray.distance += ray.t;
+					ray.x.scaleAdd(ray.t, ray.d, ray.x);
+					ray.currentMaterial = Block.WATER.id;
+					ray.prevMaterial = 0;
+					WaterModel.intersect(ray);
 				} else {
-					sky.getSkyPanoramaColor(ray);
+					if (ray.depth == 0) {
+						// direct sky hit
+						sky.getSkyPanoramaColorInterpolated(ray);
+						
+					} else if (ray.specular) {
+						// sky color
+						sky.getSkyColor4(ray);
+					} else {
+						sky.getSkyPanoramaColor(ray);
+					}
+					break;
 				}
-				break;
 			}
 
 			double pSpecular = 0;
@@ -666,9 +677,9 @@ public class Scene {
 			Block currentBlock = ray.getCurrentBlock();
 			if (BlockType.shiny.contains(currentBlock)) {
 				if (currentBlock == Block.WATER)
-					pSpecular = 0.46f;
+					pSpecular = WATER_SPECULAR;
 				else
-					pSpecular = 0.31f;
+					pSpecular = SPECULAR_COEFF;
 			}
 
 			double pDiffuse = ray.color.w;
@@ -918,7 +929,7 @@ public class Scene {
 		rayPool.dispose(refracted);
 	}
 
-	private void getDiffuseReflectedRay(Ray ray, Ray reflected, Random random) {
+	public static final void getDiffuseReflectedRay(Ray ray, Ray reflected, Random random) {
 		reflected.set(ray);
 
 		Vector3d d = reflected.d;
@@ -968,7 +979,7 @@ public class Scene {
 		reflected.specular = false;
 	}
 
-	private void getSpecularReflectedRay(Ray ray, Ray reflected) {
+	public static final void getSpecularReflectedRay(Ray ray, Ray reflected) {
 		reflected.set(ray);
 		reflected.d.scaleAdd(
 				- 2 * ray.d.dot(ray.n),
@@ -1025,6 +1036,14 @@ public class Scene {
 		int zroom = (1<<requiredDepth)-(zmax-zmin);
 		
 		origin.set(xmin - xroom/2, -yroom/2, zmin - zroom/2);
+		
+		for (int x = 0; x < (1<<octree.depth); ++x) {
+			for (int z = 0; z < (1<<octree.depth); ++z) {
+				for (int y = yroom/2; y < (yroom/2)+64; ++y) {
+					octree.set(Block.WATER.id, x, y, z);
+				}
+			}
+		}
 
 		for (ChunkPosition cp : chunksToLoad) {
 			

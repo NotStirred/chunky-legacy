@@ -34,7 +34,7 @@ public class Sun {
 		1 - Math.sqrt(1 - ANGLE_SIN*ANGLE_SIN);
 	
 	private static double INTENSITY = 1500;
-	private static double SPEC_INTENSITY = 15.0 / INTENSITY;
+	private static double SPEC_INTENSITY = 30.0 / INTENSITY;
 	
 	private double sunYaw = 0;
 	private double sunPitch = Math.PI / 2.5;
