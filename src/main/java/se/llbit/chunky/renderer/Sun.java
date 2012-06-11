@@ -33,6 +33,7 @@ public class Sun {
 		1 - Math.sqrt(1 - ANGLE_SIN*ANGLE_SIN);
 	
 	private static double INTENSITY = 1500;
+	private static double SPEC_INTENSITY = 20.0 / INTENSITY;
 	
 	private double sunYaw = 0;
 	private double sunPitch = Math.PI / 2.5;
@@ -121,9 +122,9 @@ public class Sun {
 	public boolean intersect(Ray ray) {
 		double dot = ray.d.x * sw.x + ray.d.y * sw.y + ray.d.z * sw.z;
 		if (dot >= ANGLE_COS) {
-			ray.color.x = emittance.x;
-			ray.color.y = emittance.y;
-			ray.color.z = emittance.z;
+			ray.color.x = emittance.x * SPEC_INTENSITY;
+			ray.color.y = emittance.y * SPEC_INTENSITY;
+			ray.color.z = emittance.z * SPEC_INTENSITY;
 			ray.hit = true;
 			return true;
 		}

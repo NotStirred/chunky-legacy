@@ -63,6 +63,8 @@ public class Ray {
 	public double tNear;
 
 	public double u, v;
+	
+	public boolean specular;
 
 	/**
  	 * <code>true</code> if the ray has intersected any surface.
@@ -85,6 +87,7 @@ public class Ray {
 		hit = false;
 		color.set(0, 0, 0, 0);
 		emittance.set(0, 0, 0);
+		specular = true;
 	}
 	
 	public void set(Ray other) {
@@ -98,6 +101,7 @@ public class Ray {
 		n.set(other.n);
 		color.set(0, 0, 0, 0);
 		emittance.set(0, 0, 0);
+		specular = other.specular;
 	}
 	
 	public static class RayPool {

@@ -652,8 +652,10 @@ public class Scene {
 					// direct sky hit
 					sky.getSkyPanoramaColorInterpolated(ray);
 					
-				} else {
+				} else if (ray.specular) {
 					// sky color
+					sky.getSkyColor4(ray);
+				} else {
 					sky.getSkyPanoramaColor(ray);
 				}
 				break;
@@ -963,6 +965,7 @@ public class Scene {
 		
 		reflected.x.scaleAdd(Ray.OFFSET, reflected.d, reflected.x);
 		reflected.currentMaterial = reflected.prevMaterial;
+		reflected.specular = false;
 	}
 
 	private void getSpecularReflectedRay(Ray ray, Ray reflected) {
