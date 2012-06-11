@@ -578,9 +578,9 @@ public class RenderControls extends JDialog {
 	
 	private Component buildCameraPane() {
 		
-		JLabel fovLbl = new JLabel("fov: ");
-		JLabel dofLbl = new JLabel("dof: ");
-		JLabel focalOffsetLbl = new JLabel("focal offset: ");
+		JLabel fovLbl = new JLabel("Field of View (zoom): ");
+		JLabel dofLbl = new JLabel("Depth of Field: ");
+		JLabel focalOffsetLbl = new JLabel("Focal Offset: ");
 
 		dofSlider = new JSlider(1, 1000);
 		dofSlider.addChangeListener(dofListener);
@@ -638,7 +638,6 @@ public class RenderControls extends JDialog {
 		});
 		
 		JSeparator sep1 = new JSeparator();
-		JLabel focalSettingsLbl = new JLabel("Depth of Field");
 		
 		JPanel panel = new JPanel();
 		GroupLayout layout = new GroupLayout(panel);
@@ -650,7 +649,6 @@ public class RenderControls extends JDialog {
 						.addComponent(cameraToPlayerBtn)
 						.addComponent(centerCameraBtn)
 						.addComponent(sep1)
-						.addComponent(focalSettingsLbl)
 						.addGroup(layout.createSequentialGroup()
 							.addGroup(layout.createParallelGroup()
 								.addComponent(fovLbl)
@@ -675,8 +673,6 @@ public class RenderControls extends JDialog {
 				.addPreferredGap(ComponentPlacement.UNRELATED)
 				.addComponent(sep1)
 				.addPreferredGap(ComponentPlacement.UNRELATED)
-				.addComponent(focalSettingsLbl)
-				.addPreferredGap(ComponentPlacement.RELATED)
 				.addGroup(layout.createParallelGroup()
 					.addComponent(fovLbl)
 					.addComponent(fovSlider)
@@ -973,14 +969,18 @@ public class RenderControls extends JDialog {
 		@Override
 		public void actionPerformed(ActionEvent e) {
 			JTextField source = (JTextField) e.getSource();
-			try {
-				double value = numberFormat.parse(source.getText()).doubleValue();
-				value = Math.max(value, Camera.MIN_DOF);
-				renderController.scene().camera().setInfDof(value >= (Camera.MAX_DOF - Ray.OFFSET));
-				renderController.scene().camera().setDof(value);
-				updateDofSlider();
-			} catch (NumberFormatException ex) {
-			} catch (ParseException ex) {
+			if (source.getText().equals("inf")) {
+				renderController.scene().camera().setInfDof(true);
+			} else {
+				try {
+					double value = numberFormat.parse(source.getText()).doubleValue();
+					value = Math.max(value, Camera.MIN_DOF);
+					renderController.scene().camera().setInfDof(false);
+					renderController.scene().camera().setDof(value);
+					updateDofSlider();
+				} catch (NumberFormatException ex) {
+				} catch (ParseException ex) {
+				}
 			}
 		}
 	};
@@ -991,7 +991,6 @@ public class RenderControls extends JDialog {
 			try {
 				double value = numberFormat.parse(source.getText()).doubleValue();
 				value = Math.max(value, Camera.MIN_FOCAL_OFFSET);
-				value = Math.min(value, Camera.MAX_FOCAL_OFFSET);
 				renderController.scene().camera().setFocalOffset(value);
 				updateFocalOffsetSlider();
 			} catch (NumberFormatException ex) {

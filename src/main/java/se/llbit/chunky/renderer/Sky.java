@@ -22,6 +22,7 @@ import java.io.IOException;
 
 import javax.imageio.ImageIO;
 
+import se.llbit.chunky.world.Texture;
 import se.llbit.math.Color;
 import se.llbit.math.QuickMath;
 import se.llbit.math.Ray;
@@ -148,6 +149,12 @@ public class Sky {
 	}
 
 	public void getSkyPanoramaColor(Ray ray) {
+		if (ray.d.y < 0) {
+			Color.getRGBComponents(Texture.water.getColor(), ray.color);
+			ray.color.w = 1;
+			ray.hit = true;
+			return;
+		}
 		double r = ray.d.z * ray.d.z + ray.d.x * ray.d.x;
 		double theta = 0;
 		if (r > Ray.EPSILON)
@@ -172,6 +179,12 @@ public class Sky {
 	}
 	
 	public void getSkyPanoramaColorInterpolated(Ray ray) {
+		if (ray.d.y < 0) {
+			Color.getRGBComponents(Texture.water.getColor(), ray.color);
+			ray.color.w = 1;
+			ray.hit = true;
+			return;
+		}
 		double r = ray.d.z * ray.d.z + ray.d.x * ray.d.x;
 		double theta = 0;
 		if (r > Ray.EPSILON)
