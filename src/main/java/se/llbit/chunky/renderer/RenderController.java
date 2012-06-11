@@ -240,13 +240,14 @@ public class RenderController extends Thread {
 							bufferedScene.set(scene);
 							numSamples = 0;
 						}
-						frameStart = System.currentTimeMillis();
 						if (!scene.isPaused()) {
+							frameStart = System.currentTimeMillis();
 							giveTickets();
 							updateCanvas();
 						} else {
 							updateCanvas();
 							scene.pauseWait();
+							frameStart = System.currentTimeMillis();
 							giveTickets();
 						}
 					} else {

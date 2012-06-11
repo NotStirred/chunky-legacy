@@ -42,7 +42,6 @@ import org.jocl.cl_mem;
 import org.jocl.cl_platform_id;
 import org.jocl.cl_program;
 
-import se.llbit.chunky.renderer.RenderController;
 import se.llbit.chunky.renderer.Scene;
 import se.llbit.chunky.renderer.ui.Canvas3D;
 import se.llbit.chunky.world.ChunkPosition;
@@ -72,8 +71,8 @@ import se.llbit.math.Vector3i;
 
 public class RenderManager extends Thread {
 	
-	private static final int WORK_X = 30;
-	private static final int WORK_Y = 30;
+	private static final int WORK_X = 50;
+	private static final int WORK_Y = 50;
 	private cl_kernel kernel;
 	private cl_mem sampleBuffer;
 	private cl_mem octreeBuffer;
