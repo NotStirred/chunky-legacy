@@ -40,4 +40,10 @@ public class Vector3i {
 		y = e;
 		z = f;
 	}
+
+	public void scale(int i) {
+		x *= i;
+		y *= i;
+		z *= i;
+	}
 }

@@ -1,15 +1,17 @@
-#pragma OPENCL EXTENSION cl_khr_fp64 : enable
+//#pragma OPENCL EXTENSION cl_khr_fp64 : enable
 
-#define PI (3.1415926535897932384626433832795)
-#define EPSILON (0.000000001)
-#define RAY_OFFSET (0.0001)
-#define OCTREE_DEPTH (7)
-#define CLOSE_ENOUGH (10000000.0)
+#define PI (3.1415926535897932384626433832795f)
+#define EPSILON (0.000000001f)
+#define RAY_OFFSET (0.0001f)
+#define CLOSE_ENOUGH (10000000.0f)
+#define absf(f) (f > 0 ? f : -f)
+#define OCTREE (1)
 
-uint intersect(
-	__global int* octree,
-	double dx, double dy, double dz,
-	double ox, double oy, double oz) {
+uint octree_intersect(
+	__global int* octree, uint depth,
+	float dx, float dy, float dz,
+	float ox, float oy, float oz,
+	float sx, float sy, float sz) {
 	
 	int node;
 	int level;
@@ -17,9 +19,9 @@ uint intersect(
 	
 	int lx, ly, lz;
 	int x, y, z;
-	int nx = 0, ny = 0, nz = 0;
-	double tNear = CLOSE_ENOUGH;
-	double t;
+	float nx = 0, ny = 0, nz = 0;
+	float tNear = CLOSE_ENOUGH;
+	float t;
 	int iter = 0;
 	
 	while (1) {
@@ -31,7 +33,7 @@ uint intersect(
 		z = floor(oz + dz * RAY_OFFSET);
 		
 		node = 0;
-		level = OCTREE_DEPTH;
+		level = depth;
 		lx = x >> level;
 		ly = y >> level;
 		lz = z >> level;
@@ -51,7 +53,10 @@ uint intersect(
 		}
 
 		if (type != 0) {
-			return 0xFFFFFFFF;
+			float dot = nx*sx + ny*sy + nz*sz;
+			dot = absf(dot);
+			int value = dot * 0xFF;
+			return (0xFF<<24) | (value<<16) | (value<<8) | value;
 		}
 
 		t = ((lx<<level) - ox) / dx;
@@ -100,19 +105,19 @@ uint intersect(
 	}
 }
 
-uint sphere_intersect(double dx, double dy, double dz,
-	double ox, double oy, double oz) {
+uint sphere_intersect(float dx, float dy, float dz,
+	float ox, float oy, float oz) {
 	
-	double sr = 2;
+	float sr = 2;
 	
-	double B = 2 * (dx*ox + dy*oy + dz*oz);
-	double C = (ox*ox + oy*oy + oz*oz) - sr*sr;
-	double radicand = B*B - 4*C;
+	float B = 2 * (dx*ox + dy*oy + dz*oz);
+	float C = (ox*ox + oy*oy + oz*oz) - sr*sr;
+	float radicand = B*B - 4*C;
 	if (radicand <= EPSILON) {
 		return 0xFF << 24;
 	}
-	double discSqrt = sqrt(radicand);
-	double t0;
+	float discSqrt = sqrt(radicand);
+	float t0;
 	if (B < 0)
 		t0 = (-B - discSqrt) / 2;
 	else
@@ -126,10 +131,10 @@ uint sphere_intersect(double dx, double dy, double dz,
 	return (0xFF << 24) | (cv << 16) | (0xFF << 8) | 0xFF;
 }
 
-__kernel void path_trace(__global int* output,
+__kernel void path_trace(__global uint* output,
 		uint buff_w, uint buff_h, uint nx, uint ny,
 		int oox, int ooy, int ooz,
-		ulong time, __global uint* octree) {
+		ulong time, __global int* octree, uint depth) {
 
 	uint ix = get_global_id(0);
 	uint iy = get_global_id(1);
@@ -139,13 +144,25 @@ __kernel void path_trace(__global int* output,
 	uint yoff = iy * (buff_h / ny);
 
 	uint fov = 70;
-	double fov_tan = tan((fov / 360.) * (PI / 2));
+	float fov_tan = tan((fov / 360.f) * (PI / 2));
 
-	double dx, dy, dz;
-	double ox = oox + (time % 10000) / 200.;
-	double oy = ooy + 70;
-	double oz = ooz;
-	double r;
+	float dx, dy, dz;
+	#if OCTREE
+	float ox = oox;
+	float oy = ooy + (time % 10000) / 150.f;
+	float oz = ooz;
+	#else
+	float ox = 0;
+	float oy = 5 + (time % 10000) / 150.f;
+	float oz = 0;
+	#endif
+	float r;
+	
+	float sx = .1f, sy = 1.f, sz = -0.5f;
+	r = 1 / sqrt(sx*sx + sy*sy + sz*sz);
+	sx *= r;
+	sy *= r;
+	sz *= r;
 	
 	if (ix < nx-1)
 		width = buff_w / nx;
@@ -161,9 +178,9 @@ __kernel void path_trace(__global int* output,
 		for (int y = 0; y < height; ++y) {
 			uint index = (yoff + y) * buff_w + (xoff + x);
 
-			dx = fov_tan * (-.5 + (double) (y + yoff) / buff_h);
+			dx = fov_tan * (-.5f + (float) (y + yoff) / buff_h);
 			dy = -1;
-			dz = fov_tan * (.5 - (double) (x + xoff) / buff_w);
+			dz = fov_tan * (.5f - (float) (x + xoff) / buff_w);
 
 			r = sqrt(dx*dx + dy*dy + dz*dz);
 
@@ -171,8 +188,8 @@ __kernel void path_trace(__global int* output,
 			dy /= r;
 			dz /= r;
 			
-			#if 1
-			output[index] = intersect(octree, dx, dy, dz, ox, oy, oz);
+			#if OCTREE
+			output[index] = octree_intersect(octree, depth, dx, dy, dz, ox, oy, oz, sx, sy, sz);
 			#else
 			output[index] = sphere_intersect(dx, dy, dz, ox, oy, oz);
 			#endif

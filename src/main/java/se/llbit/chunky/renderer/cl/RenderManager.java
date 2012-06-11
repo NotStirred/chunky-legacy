@@ -72,6 +72,8 @@ import se.llbit.math.Vector3i;
 
 public class RenderManager extends Thread {
 	
+	private static final int WORK_X = 8;
+	private static final int WORK_Y = 8;
 	private cl_kernel kernel;
 	private cl_mem sampleBuffer;
 	private cl_mem octreeBuffer;
@@ -81,7 +83,7 @@ public class RenderManager extends Thread {
 	private BufferedImage buffer;
 	private Canvas3D canvas;
 	private Octree octree;
-	private Vector3i origin;
+	private Vector3i origin = new Vector3i();
 	
 	public RenderManager(Canvas3D canvas) throws InterruptedException {
 		super("Render Manager");
@@ -197,17 +199,33 @@ public class RenderManager extends Thread {
 			world.awaitChunkDiscovery();
 			scene.loadChunks(chunksToLoad);
 			octree = scene.getOctree();
-			for (int x = 0; x < 256; ++x) {
-				for (int z = 0; z < 256; ++z)
-					octree.set(1, x, 0, z);
-			}
 			origin = scene.getOrigin();
+			origin.scale(-1);
+//			origin.set(0, 10, 0);
+			origin.y = 90;
+			origin.x += 2;
+			origin.z += 8;
+//			octree = new Octree(7);
+			/*octree.set(1, 0, 0, 0);
+			octree.set(1, 1, 0, 0);
+			octree.set(1, 2, 0, 0);
+			octree.set(1, 2, 1, 0);
+			octree.set(1, 1, 0, 4);
+			octree.set(1, 2, 0, 4);
+			octree.set(1, 2, 1, 4);*/
+//			for (int x = 0; x < 64; ++x) {
+//				for (int z = 0; z < 64; ++z) {
+//					octree.set((x+z)%2, x, 0, z);
+//				}
+//			}
+//			origin.set(2, 10, 2);
 	        int[] octreeData = octree.toDataBuffer();
 			octreeBuffer = clCreateBuffer(context, CL_MEM_READ_ONLY,
 					octreeData.length * Sizeof.cl_uint, null, null);
 			clEnqueueWriteBuffer(commandQueue, octreeBuffer, CL_TRUE, 0,
 					octreeData.length * Sizeof.cl_int, Pointer.to(octreeData),
 	        		0, null, null);
+			break;
 		}
 	}
 
@@ -282,19 +300,20 @@ public class RenderManager extends Thread {
 		long nextFrame;
 		while (!isInterrupted()) {
 			long globalWorkSize[] = new long[2];
-	        globalWorkSize[0] = RenderController.SEG_X;
-	        globalWorkSize[1] = RenderController.SEG_Y;
+	        globalWorkSize[0] = WORK_X;
+	        globalWorkSize[1] = WORK_Y;
 	        
 	        clSetKernelArg(kernel, 0, Sizeof.cl_mem, Pointer.to(sampleBuffer));
 	        clSetKernelArg(kernel, 1, Sizeof.cl_uint, Pointer.to(new int[] {bufferWidth}));
 	        clSetKernelArg(kernel, 2, Sizeof.cl_uint, Pointer.to(new int[] {bufferHeight}));
-	        clSetKernelArg(kernel, 3, Sizeof.cl_uint, Pointer.to(new int[] {RenderController.SEG_X}));
-	        clSetKernelArg(kernel, 4, Sizeof.cl_uint, Pointer.to(new int[] {RenderController.SEG_Y}));
-	        clSetKernelArg(kernel, 5, Sizeof.cl_int, Pointer.to(new int[] {-origin.x}));
-	        clSetKernelArg(kernel, 6, Sizeof.cl_int, Pointer.to(new int[] {-origin.y}));
-	        clSetKernelArg(kernel, 7, Sizeof.cl_int, Pointer.to(new int[] {-origin.z}));
+	        clSetKernelArg(kernel, 3, Sizeof.cl_uint, Pointer.to(new int[] {WORK_X}));
+	        clSetKernelArg(kernel, 4, Sizeof.cl_uint, Pointer.to(new int[] {WORK_Y}));
+	        clSetKernelArg(kernel, 5, Sizeof.cl_int, Pointer.to(new int[] {origin.x}));
+	        clSetKernelArg(kernel, 6, Sizeof.cl_int, Pointer.to(new int[] {origin.y}));
+	        clSetKernelArg(kernel, 7, Sizeof.cl_int, Pointer.to(new int[] {origin.z}));
 	        clSetKernelArg(kernel, 8, Sizeof.cl_ulong, Pointer.to(new long[] {frameTime}));
 	        clSetKernelArg(kernel, 9, Sizeof.cl_mem, Pointer.to(octreeBuffer));
+	        clSetKernelArg(kernel, 10, Sizeof.cl_uint, Pointer.to(new int[] {octree.depth}));
 
 	        clEnqueueNDRangeKernel(commandQueue, kernel, 2, null, 
 	                globalWorkSize, null, 0, null, null);
