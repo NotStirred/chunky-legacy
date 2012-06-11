@@ -7,11 +7,9 @@
 #define OCTREE (0)
 #define FOV (100)
 
-bool intersect(
-	__global int* octree, uint depth,
-	float* d,
-	float* o,
-	float* n) {
+bool intersect(__global int* octree, uint depth,
+	float* d, float* o, float* n)
+{
 	
 	int node;
 	int level;
@@ -99,11 +97,17 @@ bool intersect(
 	}
 }
 
+uint to_rgb(float* c)
+{
+	return (uint) (0xFF<<24) | ((0xFF*c[0])<<16) | ((0xFF*c[1])<<8) | (0xFF*c[2]);
+}
+
 __kernel void path_trace(__global uint* output,
 		uint buff_w, uint buff_h, uint nx, uint ny,
 		__global float* origin,
 		__global int* octree, uint depth,
-		__global float* transform) {
+		__global float* transform)
+{
 
 	uint ix = get_global_id(0);
 	uint iy = get_global_id(1);
@@ -128,6 +132,7 @@ __kernel void path_trace(__global uint* output,
 	float o[3];
 	float n[3];
 	float s[3];
+	float c[3];
 	
 	float fov_tan = tanpi(FOV / 360.f);
 
@@ -163,14 +168,15 @@ __kernel void path_trace(__global uint* output,
 			o[1] = origin[1];
 			o[2] = origin[2];
 			
-			if (intersect(octree, depth, d, o, n)) {
+			while (intersect(octree, depth, d, o, n)) {
 				float dot = n[0]*s[0] + n[1]*s[1] + n[2]*s[2];
 				dot = absf(dot);
 				int value = dot * 0xFF;
-				output[index] = (uint) (0xFF<<24) | (value<<16) | (value<<8) | value;
-			} else {
-				output[index] = (uint) (0xFF<<24);
+				c[0] *= value;
+				c[1] *= value;
+				c[2] *= value;
 			}
+			output[index] = to_rgb(c);
 		}
 	}
 }
