@@ -97,4 +97,10 @@ public class Vector3d {
 		y -= a.y;
 		z -= a.z;
 	}
+
+	public void set(Vector3i a) {
+		x = a.x;
+		y = a.y;
+		z = a.z;
+	}
 }

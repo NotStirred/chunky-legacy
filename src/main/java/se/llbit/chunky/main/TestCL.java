@@ -17,7 +17,10 @@
 package se.llbit.chunky.main;
 
 import java.awt.BorderLayout;
+import java.awt.event.KeyEvent;
+import java.awt.event.KeyListener;
 import java.awt.event.MouseEvent;
+import java.awt.event.MouseListener;
 import java.awt.event.MouseMotionListener;
 
 import javax.swing.JFrame;
@@ -27,11 +30,15 @@ import se.llbit.chunky.renderer.cl.RenderManager;
 import se.llbit.chunky.renderer.ui.Canvas3D;
 
 @SuppressWarnings("serial")
-public class TestCL extends JFrame {
+public class TestCL extends JFrame implements MouseListener,
+	MouseMotionListener, KeyListener {
 	
 	private Canvas3D canvas;
 	private RenderManager manager;
-
+	
+	private int x0 = 0;
+	private int y0 = 0;
+	
 	public TestCL(String[] args) {
 		super("OpenCL Test");
 		
@@ -54,24 +61,86 @@ public class TestCL extends JFrame {
 			System.exit(ERROR);
 		}
 		
-		canvas.addMouseMotionListener(new MouseMotionListener() {
-			int x0 = 0;
-			int y0 = 0;
-            @Override
-            public void mouseMoved(MouseEvent e) {
-            }
-            @Override
-            public void mouseDragged(MouseEvent e) {
-                int dx = e.getX() - x0;
-                int dy = e.getY() - y0;
-                manager.rotateView(
-                        - (Math.PI / 250) * dx,
-                        (Math.PI / 250) * dy);
-                x0 = e.getX();
-                y0 = e.getY();
-            }
-        });
+		canvas.addMouseMotionListener(this);
+		canvas.addMouseListener(this);
+		canvas.addKeyListener(this);
 	}
+	
+	@Override
+    public void mouseMoved(MouseEvent e) {
+    }
+    @Override
+    public void mouseDragged(MouseEvent e) {
+        int dx = e.getX() - x0;
+        int dy = e.getY() - y0;
+        manager.rotateView(
+                - (Math.PI / 250) * dx,
+                (Math.PI / 250) * dy);
+        x0 = e.getX();
+        y0 = e.getY();
+    }
+    
+    @Override
+    public void mouseReleased(MouseEvent e) {
+    }
+    @Override
+    public void mousePressed(MouseEvent e) {
+        x0 = e.getX();
+        y0 = e.getY();
+    }
+    @Override
+    public void mouseExited(MouseEvent e) {
+    }
+    @Override
+    public void mouseEntered(MouseEvent e) {
+    }
+    @Override
+    public void mouseClicked(MouseEvent e) {
+    }
+    
+    @Override
+    public void keyTyped(KeyEvent e) {
+        onKeyDown(e);
+    }
+    @Override
+    public void keyReleased(KeyEvent e) {
+    }
+    @Override
+    public void keyPressed(KeyEvent e) {
+        onKeyDown(e);
+    }
+    private void onKeyDown(KeyEvent e) {
+        switch (e.getKeyCode()) {
+        case KeyEvent.VK_A:
+        case KeyEvent.VK_LEFT:
+        	manager.strafeLeft(1);
+            break;
+        case KeyEvent.VK_D:
+        case KeyEvent.VK_RIGHT:
+        	manager.strafeRight(1);
+            break;
+        case KeyEvent.VK_W:
+        case KeyEvent.VK_UP:
+        	manager.moveForward(1);
+            break;
+        case KeyEvent.VK_S:
+        case KeyEvent.VK_DOWN:
+        	manager.moveBackward(1);
+            break;
+        case KeyEvent.VK_K:
+        	manager.moveForward(100);
+            break;
+        case KeyEvent.VK_J:
+        	manager.moveBackward(100);
+            break;
+        case KeyEvent.VK_R:
+        	manager.moveUp(1);
+            break;
+        case KeyEvent.VK_F:
+        	manager.moveDown(1);
+            break;
+        }
+    }
 	
 	public static void main(String[] args) {
 		new TestCL(args).setVisible(true);

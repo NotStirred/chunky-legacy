@@ -68,7 +68,7 @@ import se.llbit.j99.problem.CompileProblem;
 import se.llbit.j99.util.DirectiveParser;
 import se.llbit.math.Matrix3d;
 import se.llbit.math.Octree;
-import se.llbit.math.Vector3i;
+import se.llbit.math.Vector3d;
 
 public class RenderManager extends Thread {
 	
@@ -84,9 +84,12 @@ public class RenderManager extends Thread {
 	private BufferedImage buffer;
 	private Canvas3D canvas;
 	private Octree octree;
-	private Vector3i origin = new Vector3i();
+	private final Vector3d origin = new Vector3d();
+	private final Vector3d up = new Vector3d(0, 1, 0);
 	private double pitch = 0;
 	private double yaw = - Math.PI / 2;
+	private final Matrix3d transform = new Matrix3d();
+	private final Matrix3d tmpTransform = new Matrix3d();
 	
 	public RenderManager(Canvas3D canvas, String[] args) throws InterruptedException {
 		super("Render Manager");
@@ -202,7 +205,7 @@ public class RenderManager extends Thread {
 			world.awaitChunkDiscovery();
 			scene.loadChunks(chunksToLoad);
 			octree = scene.getOctree();
-			origin = scene.getOrigin();
+			origin.set(scene.getOrigin());
 			origin.scale(-1);
 //			origin.set(0, 10, 0);
 			origin.y = 90;
@@ -316,13 +319,12 @@ public class RenderManager extends Thread {
 		        clSetKernelArg(kernel, 2, Sizeof.cl_uint, Pointer.to(new int[] {bufferHeight}));
 		        clSetKernelArg(kernel, 3, Sizeof.cl_uint, Pointer.to(new int[] {WORK_X}));
 		        clSetKernelArg(kernel, 4, Sizeof.cl_uint, Pointer.to(new int[] {WORK_Y}));
-		        clSetKernelArg(kernel, 5, Sizeof.cl_int, Pointer.to(new int[] {origin.x}));
-		        clSetKernelArg(kernel, 6, Sizeof.cl_int, Pointer.to(new int[] {origin.y}));
-		        clSetKernelArg(kernel, 7, Sizeof.cl_int, Pointer.to(new int[] {origin.z}));
-		        clSetKernelArg(kernel, 8, Sizeof.cl_ulong, Pointer.to(new long[] {frameTime}));
-		        clSetKernelArg(kernel, 9, Sizeof.cl_mem, Pointer.to(octreeBuffer));
-		        clSetKernelArg(kernel, 10, Sizeof.cl_uint, Pointer.to(new int[] {octree.depth}));
-		        clSetKernelArg(kernel, 11, Sizeof.cl_mem, Pointer.to(transformBuffer));
+		        clSetKernelArg(kernel, 5, Sizeof.cl_float, Pointer.to(new float[] {(float) origin.x}));
+		        clSetKernelArg(kernel, 6, Sizeof.cl_float, Pointer.to(new float[] {(float) origin.y}));
+		        clSetKernelArg(kernel, 7, Sizeof.cl_float, Pointer.to(new float[] {(float) origin.z}));
+		        clSetKernelArg(kernel, 8, Sizeof.cl_mem, Pointer.to(octreeBuffer));
+		        clSetKernelArg(kernel, 9, Sizeof.cl_uint, Pointer.to(new int[] {octree.depth}));
+		        clSetKernelArg(kernel, 10, Sizeof.cl_mem, Pointer.to(transformBuffer));
 	
 		        clEnqueueNDRangeKernel(commandQueue, kernel, 2, null, 
 		                globalWorkSize, null, 0, null, null);
@@ -359,10 +361,8 @@ public class RenderManager extends Thread {
 	}
 	
 	public synchronized void updateTransform() {
-		Matrix3d transform = new Matrix3d();
-		Matrix3d tmpTransform = new Matrix3d();
-		tmpTransform.rotZ(pitch);
-		transform.rotY(yaw );
+		tmpTransform  .rotZ(pitch);
+		transform.rotY(yaw);
 		transform.mul(tmpTransform);
 		float[] mat = new float[9];
 		mat[0] = (float) transform.m11;
@@ -392,5 +392,43 @@ public class RenderManager extends Thread {
 				
 			}
 		}
+	}
+
+	public synchronized void moveForward(double v) {
+		Vector3d d = new Vector3d(0, -1, 0);
+		transform.transform(d);
+		origin.scaleAdd(v, d, origin);
+	}
+	
+	public synchronized void moveBackward(double v) {
+		Vector3d d = new Vector3d(0, -1, 0);
+		transform.transform(d);
+		origin.scaleAdd(-v, d, origin);
+	}
+	
+	public synchronized void moveUp(double v) {
+		origin.scaleAdd(v, up, origin);
+	}
+	
+	public synchronized void moveDown(double v) {
+		origin.scaleAdd(-v, up, origin);
+	}
+	
+	public synchronized void strafeLeft(double v) {
+		Vector3d d = new Vector3d(1, 0, 0);
+		tmpTransform.rotY(yaw);
+		tmpTransform.transform(d);
+		Vector3d right = new Vector3d();
+		right.cross(up, d);
+		origin.scaleAdd(-v, right, origin);
+	}
+	
+	public synchronized void strafeRight(double v) {
+		Vector3d d = new Vector3d(1, 0, 0);
+		tmpTransform.rotY(yaw);
+		tmpTransform.transform(d);
+		Vector3d right = new Vector3d();
+		right.cross(up, d);
+		origin.scaleAdd(v, right, origin);
 	}
 }

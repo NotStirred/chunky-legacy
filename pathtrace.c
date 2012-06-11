@@ -140,8 +140,8 @@ uint sphere_intersect(float dx, float dy, float dz,
 
 __kernel void path_trace(__global uint* output,
 		uint buff_w, uint buff_h, uint nx, uint ny,
-		int oox, int ooy, int ooz,
-		ulong time, __global int* octree, uint depth,
+		float ox, float oy, float oz,
+		__global int* octree, uint depth,
 		__global float* transform) {
 
 	uint ix = get_global_id(0);
@@ -155,15 +155,6 @@ __kernel void path_trace(__global uint* output,
 	float fov_tan = tan((fov / 360.f) * (PI / 2));
 
 	float dx, dy, dz;
-	#if OCTREE
-	float ox = oox;
-	float oy = ooy + (time % 10000) / 100.f;
-	float oz = ooz;
-	#else
-	float ox = 0;
-	float oy = 5 + (time % 10000) / 100.f;
-	float oz = 0;
-	#endif
 	float r;
 	
 	float sx = .1f, sy = 1.f, sz = -0.5f;
