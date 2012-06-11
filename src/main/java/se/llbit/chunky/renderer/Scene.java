@@ -588,6 +588,8 @@ public class Scene {
 		
 		if (ray.currentMaterial == 0) {
 			sky.getSkyColor4(ray);
+		} else {
+			sun.flatShading(ray);
 		}
 	}
 

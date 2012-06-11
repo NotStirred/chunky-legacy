@@ -32,6 +32,8 @@ public class Sun {
 	public static final double ANGLE_COS_SQ = ANGLE_COS * ANGLE_COS;
 	public static final double SUN_WEIGHT =
 		1 - Math.sqrt(1 - ANGLE_SIN*ANGLE_SIN);
+
+	private static final double AMBIENT = .3;
 	
 	private static double INTENSITY = 1500;
 	private static double SPEC_INTENSITY = 30.0 / INTENSITY;
@@ -130,6 +132,12 @@ public class Sun {
 			return true;
 		}
 		return false;
+	}
+	
+	public void flatShading(Ray ray) {
+		double dot = ray.n.x * sw.x + ray.n.y * sw.y + ray.n.z * sw.z;
+		dot = Math.max(AMBIENT, dot);
+		ray.color.scale(dot);
 	}
 	
 	public void setColor(java.awt.Color color) {

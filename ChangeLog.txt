@@ -8,6 +8,7 @@
     * Added sun specular reflection (sun glare)
     * Allow DoF and Focal Offset to be set to values greater than their maximum
       slider stops
+    * Use flat shading in preview render
 
 1.0.4 - 2012-06-09
     * Removed tearing artifacts when changing render parameters

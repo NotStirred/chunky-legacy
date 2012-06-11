@@ -43,4 +43,11 @@ public class Vector4d {
 		z = k;
 		w = l;
 	}
+
+	public void scale(double d) {
+		x *= d;
+		y *= d;
+		z *= d;
+		w *= d;
+	}
 }
