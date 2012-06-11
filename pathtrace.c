@@ -8,6 +8,7 @@
 
 uint octree_intersect(
 	__global int* octree, uint depth,
+	__global float* transform,
 	float dx, float dy, float dz,
 	float ox, float oy, float oz,
 	float sx, float sy, float sz) {
@@ -22,6 +23,13 @@ uint octree_intersect(
 	float tNear = INFINITY;
 	float t;
 	int iter = 0;
+	
+	float tx = dx*transform[0] + dy*transform[1] + dz*transform[2];
+	float ty = dx*transform[3] + dy*transform[4] + dz*transform[5];
+	float tz = dx*transform[6] + dy*transform[7] + dz*transform[8];
+	dx = tx;
+	dy = ty;
+	dz = tz;
 	
 	while (1) {
 		
@@ -133,7 +141,8 @@ uint sphere_intersect(float dx, float dy, float dz,
 __kernel void path_trace(__global uint* output,
 		uint buff_w, uint buff_h, uint nx, uint ny,
 		int oox, int ooy, int ooz,
-		ulong time, __global int* octree, uint depth) {
+		ulong time, __global int* octree, uint depth,
+		__global float* transform) {
 
 	uint ix = get_global_id(0);
 	uint iy = get_global_id(1);
@@ -162,7 +171,7 @@ __kernel void path_trace(__global uint* output,
 	sx *= r;
 	sy *= r;
 	sz *= r;
-	
+		
 	if (ix < nx-1)
 		width = buff_w / nx;
 	else
@@ -188,7 +197,7 @@ __kernel void path_trace(__global uint* output,
 			dz /= r;
 			
 			#if OCTREE
-			output[index] = octree_intersect(octree, depth, dx, dy, dz, ox, oy, oz, sx, sy, sz);
+			output[index] = octree_intersect(octree, depth, transform, dx, dy, dz, ox, oy, oz, sx, sy, sz);
 			#else
 			output[index] = sphere_intersect(dx, dy, dz, ox, oy, oz);
 			#endif

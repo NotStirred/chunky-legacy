@@ -17,6 +17,8 @@
 package se.llbit.chunky.main;
 
 import java.awt.BorderLayout;
+import java.awt.event.MouseEvent;
+import java.awt.event.MouseMotionListener;
 
 import javax.swing.JFrame;
 import javax.swing.JPanel;
@@ -28,6 +30,7 @@ import se.llbit.chunky.renderer.ui.Canvas3D;
 public class TestCL extends JFrame {
 	
 	private Canvas3D canvas;
+	private RenderManager manager;
 
 	public TestCL() {
 		super("OpenCL Test");
@@ -44,12 +47,30 @@ public class TestCL extends JFrame {
 		setDefaultCloseOperation(javax.swing.WindowConstants.EXIT_ON_CLOSE);
 		
 		try {
-			RenderManager manager = new RenderManager(canvas);
+			manager = new RenderManager(canvas);
 			manager.start();
 		} catch (Throwable t) {
 			t.printStackTrace();
 			System.exit(ERROR);
 		}
+		
+		canvas.addMouseMotionListener(new MouseMotionListener() {
+			int x0 = 0;
+			int y0 = 0;
+            @Override
+            public void mouseMoved(MouseEvent e) {
+            }
+            @Override
+            public void mouseDragged(MouseEvent e) {
+                int dx = e.getX() - x0;
+                int dy = e.getY() - y0;
+                manager.rotateView(
+                        - (Math.PI / 250) * dx,
+                        (Math.PI / 250) * dy);
+                x0 = e.getX();
+                y0 = e.getY();
+            }
+        });
 	}
 	
 	public static void main(String[] args) {

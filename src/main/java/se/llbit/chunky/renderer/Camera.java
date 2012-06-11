@@ -56,7 +56,7 @@ public class Camera {
 		this.scene = scene;
 		transform.setIdentity();
 		calcFovTan();
-		updateTransforms();
+		updateTransform();
 	}
 	
 
@@ -70,7 +70,7 @@ public class Camera {
 		focalOffset = other.focalOffset;
 		infDof = other.infDof;
 		calcFovTan();
-		updateTransforms();
+		updateTransform();
 	}
 
 	public CompoundTag store() {
@@ -99,7 +99,7 @@ public class Camera {
 		focalOffset = tag.get("focalOffset").doubleValue();
 		infDof = tag.get("infDof").byteValue() != 0;
 		calcFovTan();
-		updateTransforms();
+		updateTransform();
 	}
 
 	private void calcFovTan() {
@@ -222,14 +222,14 @@ public class Camera {
 		else if (this.yaw < -Math.PI * 2)
 			this.yaw += Math.PI * 2;
 		
-		updateTransforms();
+		updateTransform();
 	}
 
 
 	/**
 	 * Update the camera transformation matrix.
 	 */
-	synchronized void updateTransforms() {
+	synchronized void updateTransform() {
 		tmpTransform.rotZ(pitch);
 		transform.rotY(yaw);
 		transform.mul(tmpTransform);
@@ -247,7 +247,7 @@ public class Camera {
 			pos.x = world.playerPosX();
 			pos.y = world.playerPosY() + 1.6;
 			pos.z = world.playerPosZ();
-			updateTransforms();
+			updateTransform();
 			scene.refresh();
 		}
 	}
@@ -262,7 +262,8 @@ public class Camera {
 			transform.transform(d);
 			ray.set(pos, d);
 		} else {
-			// image plane coordinates flipped to account for the flipped image
+			// image plane coordinates flipped to account for
+			// the flipped image through lens simulation
 			d.set(fovTan * y, -1, aspect * x);
 			doLens(random, d, ro, - fovTan * y, - aspect * fovTan * x);
 			transform.transform(d);

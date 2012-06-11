@@ -17,9 +17,9 @@
 package se.llbit.math;
 
 public class Matrix3d {
-	double m11, m12, m13;
-	double m21, m22, m23;
-	double m31, m32, m33;
+	public double m11, m12, m13;
+	public double m21, m22, m23;
+	public double m31, m32, m33;
 	
 	public final void rotX(double theta) {
 		double cost = Math.cos(theta);

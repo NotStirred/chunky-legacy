@@ -66,6 +66,7 @@ import se.llbit.j99.pp.SourceFile;
 import se.llbit.j99.pp.StringLit;
 import se.llbit.j99.problem.CompileProblem;
 import se.llbit.j99.util.DirectiveParser;
+import se.llbit.math.Matrix3d;
 import se.llbit.math.Octree;
 import se.llbit.math.Vector3i;
 
@@ -76,6 +77,7 @@ public class RenderManager extends Thread {
 	private cl_kernel kernel;
 	private cl_mem sampleBuffer;
 	private cl_mem octreeBuffer;
+	private cl_mem transformBuffer;
 	private cl_command_queue commandQueue;
 	private int bufferWidth;
 	private int bufferHeight;
@@ -83,6 +85,8 @@ public class RenderManager extends Thread {
 	private Canvas3D canvas;
 	private Octree octree;
 	private Vector3i origin = new Vector3i();
+	private double pitch = 0;
+	private double yaw = - Math.PI / 2;
 	
 	public RenderManager(Canvas3D canvas) throws InterruptedException {
 		super("Render Manager");
@@ -224,6 +228,9 @@ public class RenderManager extends Thread {
 			clEnqueueWriteBuffer(commandQueue, octreeBuffer, CL_TRUE, 0,
 					octreeData.length * Sizeof.cl_int, Pointer.to(octreeData),
 	        		0, null, null);
+			transformBuffer = clCreateBuffer(context, CL_MEM_READ_ONLY,
+					9 * Sizeof.cl_float, null, null);
+			updateTransform();
 			break;
 		}
 	}
@@ -302,20 +309,24 @@ public class RenderManager extends Thread {
 	        globalWorkSize[0] = WORK_X;
 	        globalWorkSize[1] = WORK_Y;
 	        
-	        clSetKernelArg(kernel, 0, Sizeof.cl_mem, Pointer.to(sampleBuffer));
-	        clSetKernelArg(kernel, 1, Sizeof.cl_uint, Pointer.to(new int[] {bufferWidth}));
-	        clSetKernelArg(kernel, 2, Sizeof.cl_uint, Pointer.to(new int[] {bufferHeight}));
-	        clSetKernelArg(kernel, 3, Sizeof.cl_uint, Pointer.to(new int[] {WORK_X}));
-	        clSetKernelArg(kernel, 4, Sizeof.cl_uint, Pointer.to(new int[] {WORK_Y}));
-	        clSetKernelArg(kernel, 5, Sizeof.cl_int, Pointer.to(new int[] {origin.x}));
-	        clSetKernelArg(kernel, 6, Sizeof.cl_int, Pointer.to(new int[] {origin.y}));
-	        clSetKernelArg(kernel, 7, Sizeof.cl_int, Pointer.to(new int[] {origin.z}));
-	        clSetKernelArg(kernel, 8, Sizeof.cl_ulong, Pointer.to(new long[] {frameTime}));
-	        clSetKernelArg(kernel, 9, Sizeof.cl_mem, Pointer.to(octreeBuffer));
-	        clSetKernelArg(kernel, 10, Sizeof.cl_uint, Pointer.to(new int[] {octree.depth}));
-
-	        clEnqueueNDRangeKernel(commandQueue, kernel, 2, null, 
-	                globalWorkSize, null, 0, null, null);
+	        synchronized (this) {
+	        
+		        clSetKernelArg(kernel, 0, Sizeof.cl_mem, Pointer.to(sampleBuffer));
+		        clSetKernelArg(kernel, 1, Sizeof.cl_uint, Pointer.to(new int[] {bufferWidth}));
+		        clSetKernelArg(kernel, 2, Sizeof.cl_uint, Pointer.to(new int[] {bufferHeight}));
+		        clSetKernelArg(kernel, 3, Sizeof.cl_uint, Pointer.to(new int[] {WORK_X}));
+		        clSetKernelArg(kernel, 4, Sizeof.cl_uint, Pointer.to(new int[] {WORK_Y}));
+		        clSetKernelArg(kernel, 5, Sizeof.cl_int, Pointer.to(new int[] {origin.x}));
+		        clSetKernelArg(kernel, 6, Sizeof.cl_int, Pointer.to(new int[] {origin.y}));
+		        clSetKernelArg(kernel, 7, Sizeof.cl_int, Pointer.to(new int[] {origin.z}));
+		        clSetKernelArg(kernel, 8, Sizeof.cl_ulong, Pointer.to(new long[] {frameTime}));
+		        clSetKernelArg(kernel, 9, Sizeof.cl_mem, Pointer.to(octreeBuffer));
+		        clSetKernelArg(kernel, 10, Sizeof.cl_uint, Pointer.to(new int[] {octree.depth}));
+		        clSetKernelArg(kernel, 11, Sizeof.cl_mem, Pointer.to(transformBuffer));
+	
+		        clEnqueueNDRangeKernel(commandQueue, kernel, 2, null, 
+		                globalWorkSize, null, 0, null, null);
+	        }
 	        
 	        DataBufferInt dataBuffer = (DataBufferInt) buffer.getRaster().getDataBuffer();
 	        int[] data = dataBuffer.getData();
@@ -330,6 +341,44 @@ public class RenderManager extends Thread {
 		}
 	}
 	
+	public synchronized void rotateView(double yaw, double pitch) {
+		double fov = 70;
+		double fovRad = (fov / 360) * Math.PI;
+		this.yaw += yaw * fovRad;
+		this.pitch += pitch * fovRad;
+		
+		this.pitch = Math.min(0, this.pitch);
+		this.pitch = Math.max(-Math.PI, this.pitch);
+		
+		if (this.yaw > Math.PI * 2)
+			this.yaw -= Math.PI * 2;
+		else if (this.yaw < -Math.PI * 2)
+			this.yaw += Math.PI * 2;
+		
+		updateTransform();
+	}
+	
+	public synchronized void updateTransform() {
+		Matrix3d transform = new Matrix3d();
+		Matrix3d tmpTransform = new Matrix3d();
+		tmpTransform.rotZ(pitch);
+		transform.rotY(yaw );
+		transform.mul(tmpTransform);
+		float[] mat = new float[9];
+		mat[0] = (float) transform.m11;
+		mat[1] = (float) transform.m12;
+		mat[2] = (float) transform.m13;
+		mat[3] = (float) transform.m21;
+		mat[4] = (float) transform.m22;
+		mat[5] = (float) transform.m23;
+		mat[6] = (float) transform.m31;
+		mat[7] = (float) transform.m32;
+		mat[8] = (float) transform.m33;
+		clEnqueueWriteBuffer(commandQueue, transformBuffer, CL_TRUE, 0,
+				mat.length * Sizeof.cl_float, Pointer.to(mat),
+        		0, null, null);
+	}
+
 	private void updateCanvas() {
 		if (canvas.isDisplayable()) {
 			try {
