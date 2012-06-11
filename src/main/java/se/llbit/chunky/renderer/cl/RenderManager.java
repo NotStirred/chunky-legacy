@@ -78,6 +78,7 @@ public class RenderManager extends Thread {
 	private cl_mem sampleBuffer;
 	private cl_mem octreeBuffer;
 	private cl_mem transformBuffer;
+	private cl_mem originBuffer;
 	private cl_command_queue commandQueue;
 	private int bufferWidth;
 	private int bufferHeight;
@@ -233,7 +234,10 @@ public class RenderManager extends Thread {
 	        		0, null, null);
 			transformBuffer = clCreateBuffer(context, CL_MEM_READ_ONLY,
 					9 * Sizeof.cl_float, null, null);
+			originBuffer = clCreateBuffer(context, CL_MEM_READ_ONLY,
+					3 * Sizeof.cl_float, null, null);
 			updateTransform();
+			updateOrigin();
 			break;
 		}
 	}
@@ -319,12 +323,10 @@ public class RenderManager extends Thread {
 		        clSetKernelArg(kernel, 2, Sizeof.cl_uint, Pointer.to(new int[] {bufferHeight}));
 		        clSetKernelArg(kernel, 3, Sizeof.cl_uint, Pointer.to(new int[] {WORK_X}));
 		        clSetKernelArg(kernel, 4, Sizeof.cl_uint, Pointer.to(new int[] {WORK_Y}));
-		        clSetKernelArg(kernel, 5, Sizeof.cl_float, Pointer.to(new float[] {(float) origin.x}));
-		        clSetKernelArg(kernel, 6, Sizeof.cl_float, Pointer.to(new float[] {(float) origin.y}));
-		        clSetKernelArg(kernel, 7, Sizeof.cl_float, Pointer.to(new float[] {(float) origin.z}));
-		        clSetKernelArg(kernel, 8, Sizeof.cl_mem, Pointer.to(octreeBuffer));
-		        clSetKernelArg(kernel, 9, Sizeof.cl_uint, Pointer.to(new int[] {octree.depth}));
-		        clSetKernelArg(kernel, 10, Sizeof.cl_mem, Pointer.to(transformBuffer));
+		        clSetKernelArg(kernel, 5, Sizeof.cl_mem, Pointer.to(originBuffer));
+		        clSetKernelArg(kernel, 6, Sizeof.cl_mem, Pointer.to(octreeBuffer));
+		        clSetKernelArg(kernel, 7, Sizeof.cl_uint, Pointer.to(new int[] {octree.depth}));
+		        clSetKernelArg(kernel, 8, Sizeof.cl_mem, Pointer.to(transformBuffer));
 	
 		        clEnqueueNDRangeKernel(commandQueue, kernel, 2, null, 
 		                globalWorkSize, null, 0, null, null);
@@ -361,7 +363,7 @@ public class RenderManager extends Thread {
 	}
 	
 	public synchronized void updateTransform() {
-		tmpTransform  .rotZ(pitch);
+		tmpTransform.rotZ(pitch);
 		transform.rotY(yaw);
 		transform.mul(tmpTransform);
 		float[] mat = new float[9];
@@ -376,6 +378,16 @@ public class RenderManager extends Thread {
 		mat[8] = (float) transform.m33;
 		clEnqueueWriteBuffer(commandQueue, transformBuffer, CL_TRUE, 0,
 				mat.length * Sizeof.cl_float, Pointer.to(mat),
+        		0, null, null);
+	}
+	
+	public synchronized void updateOrigin() {
+		float[] o = new float[3];
+		o[0] = (float) origin.x;
+		o[1] = (float) origin.y;
+		o[2] = (float) origin.z;
+		clEnqueueWriteBuffer(commandQueue, originBuffer, CL_TRUE, 0,
+				o.length * Sizeof.cl_float, Pointer.to(o),
         		0, null, null);
 	}
 
@@ -398,20 +410,24 @@ public class RenderManager extends Thread {
 		Vector3d d = new Vector3d(0, -1, 0);
 		transform.transform(d);
 		origin.scaleAdd(v, d, origin);
+		updateOrigin();
 	}
 	
 	public synchronized void moveBackward(double v) {
 		Vector3d d = new Vector3d(0, -1, 0);
 		transform.transform(d);
 		origin.scaleAdd(-v, d, origin);
+		updateOrigin();
 	}
 	
 	public synchronized void moveUp(double v) {
 		origin.scaleAdd(v, up, origin);
+		updateOrigin();
 	}
 	
 	public synchronized void moveDown(double v) {
 		origin.scaleAdd(-v, up, origin);
+		updateOrigin();
 	}
 	
 	public synchronized void strafeLeft(double v) {
@@ -421,6 +437,7 @@ public class RenderManager extends Thread {
 		Vector3d right = new Vector3d();
 		right.cross(up, d);
 		origin.scaleAdd(-v, right, origin);
+		updateOrigin();
 	}
 	
 	public synchronized void strafeRight(double v) {
@@ -430,5 +447,6 @@ public class RenderManager extends Thread {
 		Vector3d right = new Vector3d();
 		right.cross(up, d);
 		origin.scaleAdd(v, right, origin);
+		updateOrigin();
 	}
 }

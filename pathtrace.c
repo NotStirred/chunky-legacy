@@ -4,15 +4,14 @@
 #define EPSILON (.000001f)
 #define RAY_OFFSET (.0005f)
 #define absf(f) (f > 0 ? f : -f)
-#define OCTREE (1)
+#define OCTREE (0)
 #define FOV (100)
 
-uint octree_intersect(
+bool intersect(
 	__global int* octree, uint depth,
-	__global float* transform,
-	float dx, float dy, float dz,
-	float ox, float oy, float oz,
-	float sx, float sy, float sz) {
+	float* d,
+	float* o,
+	float* n) {
 	
 	int node;
 	int level;
@@ -20,25 +19,16 @@ uint octree_intersect(
 	
 	int lx, ly, lz;
 	int x, y, z;
-	float nx = 0, ny = 0, nz = 0;
 	float tNear = INFINITY;
 	float t;
-	int iter = 0;
-	
-	float tx = dx*transform[0] + dy*transform[1] + dz*transform[2];
-	float ty = dx*transform[3] + dy*transform[4] + dz*transform[5];
-	float tz = dx*transform[6] + dy*transform[7] + dz*transform[8];
-	dx = tx;
-	dy = ty;
-	dz = tz;
 	
 	while (1) {
 		
 		// add small offset past the intersection to avoid
 		// recursion to the same octree node!
-		x = floor(ox + dx * RAY_OFFSET);
-		y = floor(oy + dy * RAY_OFFSET);
-		z = floor(oz + dz * RAY_OFFSET);
+		x = floor(o[0] + d[0] * RAY_OFFSET);
+		y = floor(o[1] + d[1] * RAY_OFFSET);
+		z = floor(o[2] + d[2] * RAY_OFFSET);
 		
 		node = 0;
 		level = depth;
@@ -47,7 +37,8 @@ uint octree_intersect(
 		lz = z >> level;
 		
 		if (lx != 0 || ly != 0 || lz != 0) {
-			return 0xFF << 24;
+			// outside octree!
+			return false;
 		}
 		
 		type = octree[node];
@@ -61,87 +52,56 @@ uint octree_intersect(
 		}
 
 		if (type != 0) {
-			float dot = nx*sx + ny*sy + nz*sz;
-			dot = absf(dot);
-			int value = dot * 0xFF;
-			return (0xFF<<24) | (value<<16) | (value<<8) | value;
+			return true;
 		}
 
-		t = ((lx<<level) - ox) / dx;
+		t = ((lx<<level) - o[0]) / d[0];
 		if (t > EPSILON) {
 			tNear = t;
-			nx = 1;
-			ny = nz = 0;
+			n[0] = 1;
+			n[1] = n[2] = 0;
 		}
-		t = (((lx+1)<<level) - ox) / dx;
+		t = (((lx+1)<<level) - o[0]) / d[0];
 		if (t < tNear && t > EPSILON) {
 			tNear = t;
-			nx = -1;
-			ny = nz = 0;
+			n[0] = -1;
+			n[1] = n[2] = 0;
 		}
-		t = ((ly<<level) - oy) / dy;
+		t = ((ly<<level) - o[1]) / d[1];
 		if (t < tNear && t > EPSILON) {
 			tNear = t;
-			ny = 1;
-			nx = nz = 0;
+			n[1] = 1;
+			n[0] = n[2] = 0;
 		}
-		t = (((ly+1)<<level) - oy) / dy;
+		t = (((ly+1)<<level) - o[1]) / d[1];
 		if (t < tNear && t > EPSILON) {
 			tNear = t;
-			ny = -1;
-			nx = nz = 0;
+			n[1] = -1;
+			n[0] = n[2] = 0;
 		}
-		t = ((lz<<level) - oz) / dz;
+		t = ((lz<<level) - o[2]) / d[2];
 		if (t < tNear && t > EPSILON) {
 			tNear = t;
-			nz = 1;
-			nx = ny = 0;
+			n[2] = 1;
+			n[0] = n[1] = 0;
 		}
-		t = (((lz+1)<<level) - oz) / dz;
+		t = (((lz+1)<<level) - o[2]) / d[2];
 		if (t < tNear && t > EPSILON) {
 			tNear = t;
-			nz = -1;
-			nx = ny = 0;
+			n[2] = -1;
+			n[0] = n[1] = 0;
 		}
 
-		ox += dx * tNear;
-		oy += dy * tNear;
-		oz += dz * tNear;
+		o[0] += d[0] * tNear;
+		o[1] += d[1] * tNear;
+		o[2] += d[2] * tNear;
 		tNear = INFINITY;
-		
-		iter = 0xFF;
 	}
-}
-
-uint sphere_intersect(float dx, float dy, float dz,
-	float ox, float oy, float oz) {
-	
-	float sr = 2;
-	
-	float B = 2 * (dx*ox + dy*oy + dz*oz);
-	float C = (ox*ox + oy*oy + oz*oz) - sr*sr;
-	float radicand = B*B - 4*C;
-	if (radicand <= EPSILON) {
-		return 0xFF << 24;
-	}
-	float discSqrt = sqrt(radicand);
-	float t0;
-	if (B < 0)
-		t0 = (-B - discSqrt) / 2;
-	else
-		t0 = (-B + discSqrt) / 2;
-
-	if (t0 <= EPSILON) {
-		return 0xFF << 24;
-	}
-
-	int cv = ((oy - t0) / sr) * 255;
-	return (0xFF << 24) | (cv << 16) | (0xFF << 8) | 0xFF;
 }
 
 __kernel void path_trace(__global uint* output,
 		uint buff_w, uint buff_h, uint nx, uint ny,
-		float ox, float oy, float oz,
+		__global float* origin,
 		__global int* octree, uint depth,
 		__global float* transform) {
 
@@ -151,27 +111,36 @@ __kernel void path_trace(__global uint* output,
 	uint height;
 	uint xoff = ix * (buff_w / nx);
 	uint yoff = iy * (buff_h / ny);
-
-	float fov_tan = tanpi(FOV / 360.f);
-
-	float dx, dy, dz;
-	float r;
 	
-	float sx = .1f, sy = 1.f, sz = -0.5f;
-	r = 1 / sqrt(sx*sx + sy*sy + sz*sz);
-	sx *= r;
-	sy *= r;
-	sz *= r;
-		
+	// calculate buffer width
 	if (ix < nx-1)
 		width = buff_w / nx;
 	else
 		width = buff_w - (buff_w / nx) * (nx-1);
 
+	// calculate buffer height
 	if (iy < ny-1)
 		height = buff_h / ny;
 	else
 		height = buff_h - (buff_h / ny) * (ny-1);
+		
+	float d[3];
+	float o[3];
+	float n[3];
+	float s[3];
+	
+	float fov_tan = tanpi(FOV / 360.f);
+
+	float dx, dy, dz;
+	float r;
+	
+	s[0] = .1f;
+	s[1] = 1.f;
+	s[2] = -0.5f;
+	r = 1 / sqrt(s[0]*s[0] + s[1]*s[1] + s[2]*s[2]);
+	s[0] *= r;
+	s[1] *= r;
+	s[2] *= r;
 
 	for (int x = 0; x < width; ++x) {
 		for (int y = 0; y < height; ++y) {
@@ -187,11 +156,21 @@ __kernel void path_trace(__global uint* output,
 			dy *= r;
 			dz *= r;
 			
-			#if OCTREE
-			output[index] = octree_intersect(octree, depth, transform, dx, dy, dz, ox, oy, oz, sx, sy, sz);
-			#else
-			output[index] = sphere_intersect(dx, dy, dz, ox, oy, oz);
-			#endif
+			d[0] = dx*transform[0] + dy*transform[1] + dz*transform[2];
+			d[1] = dx*transform[3] + dy*transform[4] + dz*transform[5];
+			d[2] = dx*transform[6] + dy*transform[7] + dz*transform[8];
+			o[0] = origin[0];
+			o[1] = origin[1];
+			o[2] = origin[2];
+			
+			if (intersect(octree, depth, d, o, n)) {
+				float dot = n[0]*s[0] + n[1]*s[1] + n[2]*s[2];
+				dot = absf(dot);
+				int value = dot * 0xFF;
+				output[index] = (uint) (0xFF<<24) | (value<<16) | (value<<8) | value;
+			} else {
+				output[index] = (uint) (0xFF<<24);
+			}
 		}
 	}
 }
