@@ -509,6 +509,9 @@ public class RenderController extends Thread {
 						if (ray.hit) {
 							g.drawString(String.format("%.2f m", ray.distance), 5, 11);
 						}
+						Vector3d pos = scene.camera().getPosition();
+						g.drawString(String.format("(%.1f, %.1f, %.1f)",
+								pos.x, pos.y, pos.z), 5, bufferHeight-18);
 						g.drawString(String.format("[0x%08X] %s",
 								ray.currentMaterial,
 								ray.getCurrentBlock()), 5, bufferHeight-5);
