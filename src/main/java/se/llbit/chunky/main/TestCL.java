@@ -32,7 +32,7 @@ public class TestCL extends JFrame {
 	private Canvas3D canvas;
 	private RenderManager manager;
 
-	public TestCL() {
+	public TestCL(String[] args) {
 		super("OpenCL Test");
 		
 		JPanel panel = new JPanel(new BorderLayout());
@@ -47,7 +47,7 @@ public class TestCL extends JFrame {
 		setDefaultCloseOperation(javax.swing.WindowConstants.EXIT_ON_CLOSE);
 		
 		try {
-			manager = new RenderManager(canvas);
+			manager = new RenderManager(canvas, args);
 			manager.start();
 		} catch (Throwable t) {
 			t.printStackTrace();
@@ -74,7 +74,7 @@ public class TestCL extends JFrame {
 	}
 	
 	public static void main(String[] args) {
-		new TestCL().setVisible(true);
+		new TestCL(args).setVisible(true);
 	}
 
 }

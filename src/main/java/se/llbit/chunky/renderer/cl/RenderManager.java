@@ -88,7 +88,7 @@ public class RenderManager extends Thread {
 	private double pitch = 0;
 	private double yaw = - Math.PI / 2;
 	
-	public RenderManager(Canvas3D canvas) throws InterruptedException {
+	public RenderManager(Canvas3D canvas, String[] args) throws InterruptedException {
 		super("Render Manager");
 		
 		this.canvas = canvas;
@@ -96,10 +96,10 @@ public class RenderManager extends Thread {
 		bufferHeight = canvas.getHeight();
 		buffer = new BufferedImage(bufferWidth, bufferHeight,
 				BufferedImage.TYPE_INT_ARGB);
-		setupOpenCL();
+		setupOpenCL(args);
 	}
 	
-	private void setupOpenCL() throws InterruptedException {
+	private void setupOpenCL(String[] args) throws InterruptedException {
 		// don't want to do error checks
 		setExceptionsEnabled(true);
 		
@@ -194,7 +194,7 @@ public class RenderManager extends Thread {
 			sampleBuffer = clCreateBuffer(context, CL_MEM_WRITE_ONLY,
 					bufferWidth * bufferHeight * Sizeof.cl_uint, null, null);
 			
-			World world = new World(new File("C:\\Users\\Jesper\\AppData\\Roaming\\.minecraft\\saves\\World1"));
+			World world = new World(new File(args[0]));
 			Scene scene = new Scene(null, world);
 			Collection<ChunkPosition> chunksToLoad = new LinkedList<ChunkPosition>();
 			chunksToLoad.add(ChunkPosition.get(0, 0));
