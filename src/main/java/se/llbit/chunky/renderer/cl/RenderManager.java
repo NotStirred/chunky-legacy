@@ -22,11 +22,13 @@ import java.awt.Graphics;
 import java.awt.image.BufferedImage;
 import java.awt.image.DataBufferInt;
 import java.io.ByteArrayOutputStream;
+import java.io.File;
 import java.io.FileInputStream;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.Reader;
 import java.util.ArrayList;
+import java.util.Collection;
 import java.util.LinkedList;
 
 import org.jocl.Pointer;
@@ -41,7 +43,10 @@ import org.jocl.cl_platform_id;
 import org.jocl.cl_program;
 
 import se.llbit.chunky.renderer.RenderController;
+import se.llbit.chunky.renderer.Scene;
 import se.llbit.chunky.renderer.ui.Canvas3D;
+import se.llbit.chunky.world.ChunkPosition;
+import se.llbit.chunky.world.World;
 
 import se.llbit.j99.castor.Symbol;
 import se.llbit.j99.fragment.CommentFragmenter;
@@ -63,6 +68,7 @@ import se.llbit.j99.pp.StringLit;
 import se.llbit.j99.problem.CompileProblem;
 import se.llbit.j99.util.DirectiveParser;
 import se.llbit.math.Octree;
+import se.llbit.math.Vector3i;
 
 public class RenderManager extends Thread {
 	
@@ -74,8 +80,10 @@ public class RenderManager extends Thread {
 	private int bufferHeight;
 	private BufferedImage buffer;
 	private Canvas3D canvas;
+	private Octree octree;
+	private Vector3i origin;
 	
-	public RenderManager(Canvas3D canvas) {
+	public RenderManager(Canvas3D canvas) throws InterruptedException {
 		super("Render Manager");
 		
 		this.canvas = canvas;
@@ -86,7 +94,7 @@ public class RenderManager extends Thread {
 		setupOpenCL();
 	}
 	
-	private void setupOpenCL() {
+	private void setupOpenCL() throws InterruptedException {
 		// don't want to do error checks
 		setExceptionsEnabled(true);
 		
@@ -181,10 +189,19 @@ public class RenderManager extends Thread {
 			sampleBuffer = clCreateBuffer(context, CL_MEM_WRITE_ONLY,
 					bufferWidth * bufferHeight * Sizeof.cl_uint, null, null);
 			
-			Octree octree = new Octree(7);
-			octree.set(1, 0, 0, 0);
-			octree.set(1, 1, 0, 0);
-			octree.set(1, 2, 0, 0);
+			World world = new World(new File("C:\\Users\\Jesper\\AppData\\Roaming\\.minecraft\\saves\\World1"));
+			Scene scene = new Scene(null, world);
+			Collection<ChunkPosition> chunksToLoad = new LinkedList<ChunkPosition>();
+			chunksToLoad.add(ChunkPosition.get(0, 0));
+			world.loadWorld(0);
+			world.awaitChunkDiscovery();
+			scene.loadChunks(chunksToLoad);
+			octree = scene.getOctree();
+			for (int x = 0; x < 256; ++x) {
+				for (int z = 0; z < 256; ++z)
+					octree.set(1, x, 0, z);
+			}
+			origin = scene.getOrigin();
 	        int[] octreeData = octree.toDataBuffer();
 			octreeBuffer = clCreateBuffer(context, CL_MEM_READ_ONLY,
 					octreeData.length * Sizeof.cl_uint, null, null);
@@ -273,8 +290,11 @@ public class RenderManager extends Thread {
 	        clSetKernelArg(kernel, 2, Sizeof.cl_uint, Pointer.to(new int[] {bufferHeight}));
 	        clSetKernelArg(kernel, 3, Sizeof.cl_uint, Pointer.to(new int[] {RenderController.SEG_X}));
 	        clSetKernelArg(kernel, 4, Sizeof.cl_uint, Pointer.to(new int[] {RenderController.SEG_Y}));
-	        clSetKernelArg(kernel, 5, Sizeof.cl_ulong, Pointer.to(new long[] {frameTime}));
-	        clSetKernelArg(kernel, 6, Sizeof.cl_mem, Pointer.to(octreeBuffer));
+	        clSetKernelArg(kernel, 5, Sizeof.cl_int, Pointer.to(new int[] {-origin.x}));
+	        clSetKernelArg(kernel, 6, Sizeof.cl_int, Pointer.to(new int[] {-origin.y}));
+	        clSetKernelArg(kernel, 7, Sizeof.cl_int, Pointer.to(new int[] {-origin.z}));
+	        clSetKernelArg(kernel, 8, Sizeof.cl_ulong, Pointer.to(new long[] {frameTime}));
+	        clSetKernelArg(kernel, 9, Sizeof.cl_mem, Pointer.to(octreeBuffer));
 
 	        clEnqueueNDRangeKernel(commandQueue, kernel, 2, null, 
 	                globalWorkSize, null, 0, null, null);

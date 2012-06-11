@@ -1033,7 +1033,7 @@ public class Scene {
 			world.getChunk(cp).getBlockData(world.getDataDirectory(), blocks, data, biomes);
 			chunks += 1;
 			
-			for (int cy = 0; cy < 13; ++cy) {
+			for (int cy = 0; cy < 256; ++cy) {
 				for (int cz = 0; cz < 16; ++cz) {
 					int z = cz + cp.z*16 - origin.z;
 					for (int cx = 0; cx < 16; ++cx) {
@@ -1487,5 +1487,13 @@ public class Scene {
 			camera.setInfDof(false);
 		}
 		RayPool.getDefaultRayPool().dispose(ray);
+	}
+
+	public Octree getOctree() {
+		return octree;
+	}
+
+	public Vector3i getOrigin() {
+		return origin;
 	}
 }

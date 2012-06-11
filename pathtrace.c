@@ -127,7 +127,8 @@ uint sphere_intersect(double dx, double dy, double dz,
 }
 
 __kernel void path_trace(__global int* output,
-		int buff_w, int buff_h, int nx, int ny,
+		uint buff_w, uint buff_h, uint nx, uint ny,
+		int oox, int ooy, int ooz,
 		ulong time, __global uint* octree) {
 
 	uint ix = get_global_id(0);
@@ -141,9 +142,9 @@ __kernel void path_trace(__global int* output,
 	double fov_tan = tan((fov / 360.) * (PI / 2));
 
 	double dx, dy, dz;
-	double ox = .1;
-	double oy = 5 + (time % 10000) / 200.;
-	double oz = .1;
+	double ox = oox + (time % 10000) / 200.;
+	double oy = ooy + 70;
+	double oz = ooz;
 	double r;
 	
 	if (ix < nx-1)
