@@ -3,7 +3,7 @@
     * Changed default zoom level to 4
     * Fixed rendering error in preview rendering mode when the camera was
       inside a block
-    * Don't add the paused time to total rendering time
+    * Don't include paused time in total rendering time
 
 1.0.4 - 2012-06-09
     * Removed tearing artifacts when changing render parameters
