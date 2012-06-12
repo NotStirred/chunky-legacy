@@ -727,11 +727,11 @@ public class Chunky extends Canvas {
 		x0 = ORIGIN_X;
 		z0 = ORIGIN_Z;
 		world.loadWorld(currentDimension);
-		controls.setLayer(world.currentLayer());
 		if (world.havePlayerPos()) {
 			x0 = world.playerPosX() / 16;
 			z0 = world.playerPosZ() / 16;
 		}
+		controls.setPosition(x0, world.currentLayer(), z0);
 		renderBuffer.flushCache();
 		minimap.flushCache();
 		updateView();
@@ -844,8 +844,6 @@ public class Chunky extends Canvas {
 				dragging = true;
 				setOrigin(e);
 				adjustWorldOrigin(dx, dy);
-				updateView();
-				refresh();
 			}
 		}
 		@Override
@@ -1019,8 +1017,19 @@ public class Chunky extends Canvas {
 	 * @param dy
 	 */
 	public synchronized void adjustWorldOrigin(int dx, int dy) {
-		x0 += dy / (double)(blockScale*16);
-		z0 -= dx / (double)(blockScale*16);
+		x0 += dy / (double) (blockScale*16);
+		z0 -= dx / (double) (blockScale*16);
+		controls.setPosition(x0, getLayer(), z0);
+		updateView();
+		refresh();
+	}
+	
+	public synchronized void setWorldOrigin(double cx, double cz) {
+		x0 = cx;
+		z0 = cz;
+		controls.setPosition(x0, getLayer(), z0);
+		updateView();
+		refresh();
 	}
 
 	public synchronized void setScale(int value) {
