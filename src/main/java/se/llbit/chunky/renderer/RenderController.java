@@ -172,8 +172,6 @@ public class RenderController extends Thread {
 		
 		scene.sky().loadSkyMap("sky.jpg");
 
-		scene.centerCamera();
-		
 		bufferWidth = canvas.getWidth();
 		bufferHeight = canvas.getHeight();
 		initBuffers();
@@ -194,6 +192,7 @@ public class RenderController extends Thread {
 		
 		updateCanvas("Loading chunks...");
 		scene.loadChunks(selectedChunks);
+		scene.centerCamera();
 
 		// start worker threads
 		workers = new Thread[numThreads];
