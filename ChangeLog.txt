@@ -1,6 +1,6 @@
-1.0.5 - TBD
-    * Show message in 3D that warns when no chunks have been loaded
-    * Changed default zoom level to 4
+1.0.5 - 2012-06-13
+    * Show message in 3D view that warns when no chunks have been loaded
+    * Changed default 2D zoom level to 4
     * Fixed rendering error in preview rendering mode when the camera was
       inside a block
     * Don't include paused time in total rendering time
@@ -11,14 +11,15 @@
     * Use flat shading in preview render
     * Render dumps are GZipped
     * Added Water World Mode option in the Render tab
-    * Fixed lily pad rendering with incorrect color and offset from
+    * Fixed lily pad rendering with incorrect color and removed offset from
       the water surface
-    * Added coordinate fields to View tab that can be used to move the map view
-    * Made sky rotation adjustable
+    * Added coordinate fields to View tab that can be used to move
+      the 2D map view
+    * Made skymap orientation adjustable with a new slider in the Sky tab
     * Added "clear water" option to disable the water fog effect in
       the General tab of the Render Controls dialog
     * Render sky color using a physically based skylight model if no skymap
-      has been loaded
+      has been loaded (this replaces the previous default skymap)
 
 1.0.4 - 2012-06-09
     * Removed tearing artifacts when changing render parameters
