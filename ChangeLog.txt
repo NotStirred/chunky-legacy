@@ -10,6 +10,7 @@
       slider stops
     * Use flat shading in preview render
     * Render dumps are GZipped
+    * Added Water World Mode option in the Render tab
 
 1.0.4 - 2012-06-09
     * Removed tearing artifacts when changing render parameters

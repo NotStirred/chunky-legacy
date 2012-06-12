@@ -123,6 +123,8 @@ public class RenderController extends Thread {
 	private String statusText;
 	
 	private boolean postprocess = false;
+	
+	public final boolean waterWorld;
 
 	private static BufferedImage watermark = ImageLoader.get("watermark.png");
 	public static boolean useWatermark = false;
@@ -146,8 +148,10 @@ public class RenderController extends Thread {
 	private PrintStream status = new PrintStream(statusBuffer);
 	public RenderController(World world, Chunk3DView view,
 			Canvas3D canvas, Collection<ChunkPosition> selectedChunks,
-			int nRenderThreads) {
+			int nRenderThreads, boolean waterWorld) {
 		super("Render Controller");
+		
+		this.waterWorld = waterWorld;
 		
 		// setup logger
 		Logger logger = Logger.getLogger("renderer");

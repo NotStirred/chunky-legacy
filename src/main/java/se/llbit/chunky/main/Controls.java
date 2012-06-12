@@ -89,6 +89,8 @@ public class Controls extends JPanel {
 	private JTextField numThreadsField;
 
 	private WorldSelector worldSelector = null;
+
+	private JCheckBox waterWorldCB;
 	
 	public Controls(Chunky chunky, Minimap minimap) {
 		this.chunky = chunky;
@@ -316,6 +318,9 @@ public class Controls extends JPanel {
 			}
 		});
 		
+		waterWorldCB = new JCheckBox("Water World Mode");
+		waterWorldCB.setSelected(false);
+		
 		GroupLayout layout = new GroupLayout(renderPanel);
 		renderPanel.setLayout(layout);
 		layout.setHorizontalGroup(layout.createSequentialGroup()
@@ -326,11 +331,14 @@ public class Controls extends JPanel {
 					.addGroup(layout.createSequentialGroup()
 						.addComponent(numThreadsLbl)
 						.addGap(0, 0, Short.MAX_VALUE)
-						.addComponent(numThreadsField, GroupLayout.PREFERRED_SIZE, GroupLayout.PREFERRED_SIZE, GroupLayout.PREFERRED_SIZE)))
+						.addComponent(numThreadsField, GroupLayout.PREFERRED_SIZE, GroupLayout.PREFERRED_SIZE, GroupLayout.PREFERRED_SIZE))
+					.addComponent(waterWorldCB))
 			.addContainerGap());
 		layout.setVerticalGroup(layout.createSequentialGroup()
 				.addContainerGap()
 				.addComponent(loadTexturePackBtn, GroupLayout.PREFERRED_SIZE, GroupLayout.PREFERRED_SIZE, GroupLayout.PREFERRED_SIZE)
+				.addPreferredGap(ComponentPlacement.UNRELATED)
+				.addComponent(waterWorldCB)
 				.addPreferredGap(ComponentPlacement.UNRELATED)
 				.addGroup(layout.createParallelGroup()
 					.addComponent(numThreadsLbl, GroupLayout.PREFERRED_SIZE, GroupLayout.PREFERRED_SIZE, GroupLayout.PREFERRED_SIZE)
@@ -830,5 +838,9 @@ public class Controls extends JPanel {
 			worldSelector = new WorldSelector(chunky);
 		else if (worldSelector != null)
 			worldSelector.requestFocus();
+	}
+
+	public boolean getWaterWorld() {
+		return waterWorldCB.isSelected();
 	}
 }

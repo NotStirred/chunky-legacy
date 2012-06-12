@@ -52,7 +52,8 @@ public class Chunk3DView extends JDialog {
 	private RenderController renderController;
 
     public Chunk3DView(final Chunky chunky,
-	    Collection<ChunkPosition> collection, int nRenderThreads) {
+	    Collection<ChunkPosition> collection,
+	    int nRenderThreads, boolean waterWorld) {
     	
         super(chunky.frame);
         
@@ -74,7 +75,8 @@ public class Chunk3DView extends JDialog {
         canvas.init();
         
         renderController = new RenderController(
-                chunky.getWorld(), this, canvas, collection, nRenderThreads);
+                chunky.getWorld(), this, canvas, collection,
+                nRenderThreads, waterWorld);
         renderController.start();
         
         try {
