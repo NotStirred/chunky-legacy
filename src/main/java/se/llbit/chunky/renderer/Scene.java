@@ -961,11 +961,11 @@ public class Scene {
 		uy = tz * n.x - tx * n.z;
 		uz = tx * n.y - ty * n.x;
 		
-		double r = Math.sqrt(ux*ux + uy*uy + uz*uz);
+		double r = 1/Math.sqrt(ux*ux + uy*uy + uz*uz);
 		
-		ux /= r;
-		uy /= r;
-		uz /= r;
+		ux *= r;
+		uy *= r;
+		uz *= r;
 		
 		vx = uy * n.z - uz * n.y;
 		vy = uz * n.x - ux * n.z;

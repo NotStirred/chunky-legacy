@@ -30,6 +30,7 @@ import java.io.Reader;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.LinkedList;
+import java.util.Random;
 
 import org.jocl.Pointer;
 import org.jocl.Sizeof;
@@ -66,6 +67,7 @@ import se.llbit.j99.pp.SourceFile;
 import se.llbit.j99.pp.StringLit;
 import se.llbit.j99.problem.CompileProblem;
 import se.llbit.j99.util.DirectiveParser;
+import se.llbit.math.Color;
 import se.llbit.math.Matrix3d;
 import se.llbit.math.Octree;
 import se.llbit.math.Vector3d;
@@ -74,11 +76,13 @@ public class RenderManager extends Thread {
 	
 	private static final int WORK_X = 50;
 	private static final int WORK_Y = 50;
+	private static final int WORK_SIZE = WORK_X*WORK_Y;
 	private cl_kernel kernel;
 	private cl_mem sampleBuffer;
 	private cl_mem octreeBuffer;
 	private cl_mem transformBuffer;
 	private cl_mem originBuffer;
+	private cl_mem seedBuffer;
 	private cl_command_queue commandQueue;
 	private int bufferWidth;
 	private int bufferHeight;
@@ -91,6 +95,9 @@ public class RenderManager extends Thread {
 	private double yaw = - Math.PI / 2;
 	private final Matrix3d transform = new Matrix3d();
 	private final Matrix3d tmpTransform = new Matrix3d();
+	private int numSamples = 0;
+	private DataBufferInt dataBuffer;
+	private int[] imgData;
 	
 	public RenderManager(Canvas3D canvas, String[] args) throws InterruptedException {
 		super("Render Manager");
@@ -100,6 +107,8 @@ public class RenderManager extends Thread {
 		bufferHeight = canvas.getHeight();
 		buffer = new BufferedImage(bufferWidth, bufferHeight,
 				BufferedImage.TYPE_INT_ARGB);
+		dataBuffer = (DataBufferInt) buffer.getRaster().getDataBuffer();
+        imgData = dataBuffer.getData();
 		setupOpenCL(args);
 	}
 	
@@ -195,8 +204,8 @@ public class RenderManager extends Thread {
 					new String[] {kernelSource}, null, null);
 			clBuildProgram(program, 0, null, "-cl-mad-enable", null, null);
 			kernel = clCreateKernel(program, "path_trace", null);
-			sampleBuffer = clCreateBuffer(context, CL_MEM_WRITE_ONLY,
-					bufferWidth * bufferHeight * Sizeof.cl_uint, null, null);
+			sampleBuffer = clCreateBuffer(context, CL_MEM_READ_WRITE,
+					3 * bufferWidth * bufferHeight * Sizeof.cl_float, null, null);
 			
 			World world = new World(new File(args[0]));
 			Scene scene = new Scene(null, world);
@@ -208,24 +217,9 @@ public class RenderManager extends Thread {
 			octree = scene.getOctree();
 			origin.set(scene.getOrigin());
 			origin.scale(-1);
-//			origin.set(0, 10, 0);
 			origin.y = 90;
 			origin.x += 2;
 			origin.z += 8;
-//			octree = new Octree(7);
-			/*octree.set(1, 0, 0, 0);
-			octree.set(1, 1, 0, 0);
-			octree.set(1, 2, 0, 0);
-			octree.set(1, 2, 1, 0);
-			octree.set(1, 1, 0, 4);
-			octree.set(1, 2, 0, 4);
-			octree.set(1, 2, 1, 4);*/
-//			for (int x = 0; x < 64; ++x) {
-//				for (int z = 0; z < 64; ++z) {
-//					octree.set((x+z)%2, x, 0, z);
-//				}
-//			}
-//			origin.set(2, 10, 2);
 	        int[] octreeData = octree.toDataBuffer();
 			octreeBuffer = clCreateBuffer(context, CL_MEM_READ_ONLY,
 					octreeData.length * Sizeof.cl_uint, null, null);
@@ -236,6 +230,22 @@ public class RenderManager extends Thread {
 					9 * Sizeof.cl_float, null, null);
 			originBuffer = clCreateBuffer(context, CL_MEM_READ_ONLY,
 					3 * Sizeof.cl_float, null, null);
+			seedBuffer = clCreateBuffer(context, CL_MEM_READ_WRITE,
+					WORK_SIZE * Sizeof.cl_uint2, null, null);
+			
+			Random random = new Random(System.currentTimeMillis());
+			// seed the RNGs
+	        int[] buf = new int[WORK_SIZE*2];
+	        for (int y = 0; y < WORK_Y; ++y) {
+	        	for (int x = 0; x < WORK_X; ++x) {
+	        		buf[(x + y*WORK_X)*2] = random.nextInt();
+	        		buf[(x + y*WORK_X)*2 + 1] = random.nextInt();
+	        	}
+	        }
+	        
+	        clEnqueueWriteBuffer(commandQueue, seedBuffer, CL_TRUE, 0,
+	        		WORK_SIZE * Sizeof.cl_uint2, Pointer.to(buf),
+	        		0, null, null);
 			updateTransform();
 			updateOrigin();
 			break;
@@ -308,9 +318,7 @@ public class RenderManager extends Thread {
 	}
 	
 	public void run() {
-		long frameTime = 0;
-		long frameStart = System.currentTimeMillis();
-		long nextFrame;
+
 		while (!isInterrupted()) {
 			long globalWorkSize[] = new long[2];
 	        globalWorkSize[0] = WORK_X;
@@ -327,39 +335,21 @@ public class RenderManager extends Thread {
 		        clSetKernelArg(kernel, 6, Sizeof.cl_mem, Pointer.to(octreeBuffer));
 		        clSetKernelArg(kernel, 7, Sizeof.cl_uint, Pointer.to(new int[] {octree.depth}));
 		        clSetKernelArg(kernel, 8, Sizeof.cl_mem, Pointer.to(transformBuffer));
+		        clSetKernelArg(kernel, 9, Sizeof.cl_mem, Pointer.to(seedBuffer));
+		        clSetKernelArg(kernel, 10, Sizeof.cl_uint, Pointer.to(new int[] {numSamples}));
 	
 		        clEnqueueNDRangeKernel(commandQueue, kernel, 2, null, 
 		                globalWorkSize, null, 0, null, null);
+		        
+		        numSamples += 1;
 	        }
 	        
-	        DataBufferInt dataBuffer = (DataBufferInt) buffer.getRaster().getDataBuffer();
-	        int[] data = dataBuffer.getData();
-	        clEnqueueReadBuffer(commandQueue, sampleBuffer, CL_TRUE, 0,
-	        		Sizeof.cl_int * bufferWidth * bufferHeight, Pointer.to(data),
-	        		0, null, null);
-	        
 	        updateCanvas();
-	        nextFrame = System.currentTimeMillis();
-	        frameTime += nextFrame - frameStart;
-	        frameStart = nextFrame;
 		}
 	}
 	
-	public synchronized void rotateView(double yaw, double pitch) {
-		double fov = 70;
-		double fovRad = (fov / 360) * Math.PI;
-		this.yaw += yaw * fovRad;
-		this.pitch += pitch * fovRad;
-		
-		this.pitch = Math.min(0, this.pitch);
-		this.pitch = Math.max(-Math.PI, this.pitch);
-		
-		if (this.yaw > Math.PI * 2)
-			this.yaw -= Math.PI * 2;
-		else if (this.yaw < -Math.PI * 2)
-			this.yaw += Math.PI * 2;
-		
-		updateTransform();
+	public synchronized void refresh() {
+		numSamples = 0;
 	}
 	
 	public synchronized void updateTransform() {
@@ -394,6 +384,17 @@ public class RenderManager extends Thread {
 	private void updateCanvas() {
 		if (canvas.isDisplayable()) {
 			try {
+		        float[] samples = new float[bufferWidth*bufferHeight*3];
+		        clEnqueueReadBuffer(commandQueue, sampleBuffer, CL_TRUE, 0,
+		        		3 * bufferWidth * bufferHeight * Sizeof.cl_float, Pointer.to(samples),
+		        		0, null, null);
+		        for (int i = 0; i < bufferWidth*bufferHeight; ++i) {
+		        	imgData[i] = Color.getRGB(
+		        			Math.min(1, samples[i*3]),
+		        			Math.min(1, samples[i*3+1]),
+        					Math.min(1, samples[i*3+2]));
+		        }
+		        
 				Graphics g = canvas.getGraphics();
 				g.drawImage(buffer,
 						0, 0, canvas.getWidth(), canvas.getHeight(),
@@ -411,6 +412,7 @@ public class RenderManager extends Thread {
 		transform.transform(d);
 		origin.scaleAdd(v, d, origin);
 		updateOrigin();
+		refresh();
 	}
 	
 	public synchronized void moveBackward(double v) {
@@ -418,16 +420,19 @@ public class RenderManager extends Thread {
 		transform.transform(d);
 		origin.scaleAdd(-v, d, origin);
 		updateOrigin();
+		refresh();
 	}
 	
 	public synchronized void moveUp(double v) {
 		origin.scaleAdd(v, up, origin);
 		updateOrigin();
+		refresh();
 	}
 	
 	public synchronized void moveDown(double v) {
 		origin.scaleAdd(-v, up, origin);
 		updateOrigin();
+		refresh();
 	}
 	
 	public synchronized void strafeLeft(double v) {
@@ -438,6 +443,7 @@ public class RenderManager extends Thread {
 		right.cross(up, d);
 		origin.scaleAdd(-v, right, origin);
 		updateOrigin();
+		refresh();
 	}
 	
 	public synchronized void strafeRight(double v) {
@@ -448,5 +454,24 @@ public class RenderManager extends Thread {
 		right.cross(up, d);
 		origin.scaleAdd(v, right, origin);
 		updateOrigin();
+		refresh();
+	}
+	
+	public synchronized void rotateView(double yaw, double pitch) {
+		double fov = 70;
+		double fovRad = (fov / 360) * Math.PI;
+		this.yaw += yaw * fovRad;
+		this.pitch += pitch * fovRad;
+		
+		this.pitch = Math.min(0, this.pitch);
+		this.pitch = Math.max(-Math.PI, this.pitch);
+		
+		if (this.yaw > Math.PI * 2)
+			this.yaw -= Math.PI * 2;
+		else if (this.yaw < -Math.PI * 2)
+			this.yaw += Math.PI * 2;
+		
+		updateTransform();
+		refresh();
 	}
 }
