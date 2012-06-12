@@ -35,6 +35,8 @@ import java.io.PrintStream;
 import java.util.Collection;
 import java.util.LinkedList;
 import java.util.Random;
+import java.util.concurrent.locks.Lock;
+import java.util.concurrent.locks.ReentrantLock;
 import java.util.logging.Logger;
 import java.util.logging.Level;
 import java.util.logging.FileHandler;
@@ -52,6 +54,7 @@ import se.llbit.chunky.main.Messages;
 import se.llbit.chunky.renderer.RenderWorker;
 import se.llbit.chunky.renderer.ui.Canvas3D;
 import se.llbit.chunky.renderer.ui.Chunk3DView;
+import se.llbit.chunky.renderer.ui.RenderControls;
 import se.llbit.chunky.world.ChunkPosition;
 import se.llbit.chunky.world.World;
 import se.llbit.math.Color;
@@ -146,6 +149,9 @@ public class RenderController extends Thread {
 	};
 
 	private PrintStream status = new PrintStream(statusBuffer);
+	
+	private final Lock sceneLock = new ReentrantLock();
+	
 	public RenderController(World world, Chunk3DView view,
 			Canvas3D canvas, Collection<ChunkPosition> selectedChunks,
 			int nRenderThreads, boolean waterWorld) {
@@ -456,7 +462,6 @@ public class RenderController extends Thread {
 			for (int jobId = 0; jobId < NUM_JOBS; ++jobId) {
 				finalizeJob(jobId);
 			}
-			updateCanvas("Loading chunks...");
 		} catch (IOException e) {
 			status.println("Could not load dump: Missing file or incorrect format!");
 			status.flush();
@@ -468,6 +473,8 @@ public class RenderController extends Thread {
 				}
 			}
 		}
+		
+		updateCanvas("Loading chunks...");
 	}
 
 	private void initBuffers() {
@@ -917,32 +924,41 @@ public class RenderController extends Thread {
 		vectorPool[0].dispose(d2);
 	}
 	
-	public synchronized void saveScene(File targetFile)
+	public void saveScene(File targetFile)
 		throws IOException, InterruptedException {
 		
-		waitOnWorkers();
-		
-		status.println("Saving scene " + targetFile.getName());
-		status.flush();
-
-		bufferedScene.saveSceneDescription(targetFile);
-		
-		status.println("Scene saved");
-		status.flush();
+		sceneLock.lock();
+		synchronized (this) {
+			waitOnWorkers();
+			
+			status.println("Saving scene " + targetFile.getName());
+			status.flush();
+	
+			bufferedScene.saveSceneDescription(targetFile);
+			
+			status.println("Scene saved");
+			status.flush();
+		}
+		sceneLock.unlock();
 	}
 	
-	public synchronized void loadScene(File targetFile)
+	public void loadScene(RenderControls controls, File targetFile)
 			throws IOException, SceneLoadingError, InterruptedException {
 		
-		waitOnWorkers();
-
-		updateCanvas("Loading saved dump...");
-		scene.loadSceneDescription(targetFile);
-		bufferedScene.set(scene);
-		updateCanvas("");
+		sceneLock.lock();
+		synchronized (this) {
+			waitOnWorkers();
+	
+			statusBuffer.reset();
+			updateCanvas("Loading saved dump...");
+			scene.loadSceneDescription(controls, targetFile);
+			bufferedScene.set(scene);
+			updateCanvas();
+		}
+		sceneLock.unlock();
 	}
 	
-	void loadChunks(Collection<ChunkPosition> chunksToLoad, Scene scene) {
+	public synchronized void loadChunks(Collection<ChunkPosition> chunksToLoad, Scene scene) {
 		canvas.setCursor(Cursor.getPredefinedCursor(Cursor.WAIT_CURSOR));
 		status.println("Loading chunks...");
 		status.flush();
@@ -1063,7 +1079,12 @@ public class RenderController extends Thread {
 	}
 
 	public void updateCanvas() {
-		updateCanvas(scene.loadedChunks().isEmpty() ? "No chunks loaded!" : "");
+		if (sceneLock.tryLock()) {
+			synchronized (this) {
+				updateCanvas(scene.loadedChunks().isEmpty() ? "No chunks loaded!" : "");
+			}
+			sceneLock.unlock();
+		}
 	}
 
 	public void appendStatusText(String text) {

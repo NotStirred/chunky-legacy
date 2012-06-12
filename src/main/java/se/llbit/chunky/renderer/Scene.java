@@ -33,6 +33,7 @@ import javax.swing.JOptionPane;
 
 import se.llbit.chunky.main.SceneLoadingError;
 import se.llbit.chunky.model.WaterModel;
+import se.llbit.chunky.renderer.ui.RenderControls;
 import se.llbit.chunky.world.Biomes;
 import se.llbit.chunky.world.Block;
 import se.llbit.chunky.world.BlockType;
@@ -222,7 +223,7 @@ public class Scene {
 		controller.saveDump(sceneName + ".dump");
 	}
 	
-	public synchronized void loadSceneDescription(File targetFile)
+	public synchronized void loadSceneDescription(RenderControls controls, File targetFile)
 			throws IOException, SceneLoadingError, InterruptedException {
 		
 		DataInputStream in = new DataInputStream(
@@ -314,6 +315,9 @@ public class Scene {
 		}
 		
 		controller.loadDump(sceneName + ".dump");
+		
+		if (controls != null)
+			controls.sceneDescriptionLoaded();
 		
 		if (result.containsKey(cvf_chunkList)) {
 			ListTag chunkList = (ListTag) result.get(cvf_chunkList);

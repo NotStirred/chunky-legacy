@@ -18,7 +18,6 @@ package se.llbit.chunky.renderer.ui;
 
 import java.awt.Color;
 import java.awt.Component;
-import java.awt.Cursor;
 import java.awt.Dialog;
 import java.awt.Toolkit;
 import java.awt.event.ActionEvent;
@@ -38,7 +37,6 @@ import javax.swing.JComboBox;
 import javax.swing.JLabel;
 import javax.swing.JDialog;
 import javax.swing.JFileChooser;
-import javax.swing.JOptionPane;
 import javax.swing.JPanel;
 import javax.swing.JScrollPane;
 import javax.swing.JSeparator;
@@ -55,16 +53,17 @@ import javax.swing.event.ChangeListener;
 import javax.swing.filechooser.FileFilter;
 
 import se.llbit.chunky.main.Chunky;
-import se.llbit.chunky.main.Messages;
 import se.llbit.chunky.renderer.Camera;
 import se.llbit.chunky.renderer.RenderController;
 import se.llbit.chunky.renderer.RenderStateListener;
 import se.llbit.chunky.renderer.Scene;
+import se.llbit.chunky.renderer.SceneManager;
 
 @SuppressWarnings("serial")
 public class RenderControls extends JDialog {
 
-	private RenderController renderController;
+	private final RenderController controller;
+	private final SceneManager sceneManager;
 	
 	/**
 	 * Number format for current locale.
@@ -109,7 +108,9 @@ public class RenderControls extends JDialog {
 			final Chunk3DView view) {
 		super(parent.frame);
 		
-		this.renderController = renderController;
+		this.controller = renderController;
+		sceneManager = new SceneManager(this, renderController);
+		sceneManager.start();
 		
 		setDefaultCloseOperation(JDialog.DO_NOTHING_ON_CLOSE);
 		setModalityType(Dialog.ModalityType.MODELESS);
@@ -129,6 +130,7 @@ public class RenderControls extends JDialog {
 			}
 			@Override
 			public void windowClosing(WindowEvent e) {
+				sceneManager.interrupt();
 				RenderControls.this.dispose();
 			}
 			@Override
@@ -312,11 +314,11 @@ public class RenderControls extends JDialog {
 			@Override
 			public void actionPerformed(ActionEvent e) {
 				try {
-					renderController.setCanvasSize(
+					controller.setCanvasSize(
 							Integer.parseInt(widthField.getText()),
 							Integer.parseInt(heightField.getText()));
-					widthField.setText("" + renderController.getCanvasWidth());
-					heightField.setText("" + renderController.getBufferHeight());
+					widthField.setText("" + controller.getCanvasWidth());
+					heightField.setText("" + controller.getBufferHeight());
 				} catch (NumberFormatException e1) {
 					System.err.println("Failed to set canvas size: invalid dimensions!");
 				} catch (InterruptedException e1) {
@@ -329,9 +331,9 @@ public class RenderControls extends JDialog {
 			@Override
 			public void actionPerformed(ActionEvent e) {
 				try {
-					renderController.setHalveCanvasSize();
-					widthField.setText("" + renderController.getCanvasWidth());
-					heightField.setText("" + renderController.getBufferHeight());
+					controller.setHalveCanvasSize();
+					widthField.setText("" + controller.getCanvasWidth());
+					heightField.setText("" + controller.getBufferHeight());
 				} catch (InterruptedException e1) {
 				}
 			}
@@ -342,9 +344,9 @@ public class RenderControls extends JDialog {
 			@Override
 			public void actionPerformed(ActionEvent e) {
 				try {
-					renderController.setDoubleCanvasSize();
-					widthField.setText("" + renderController.getCanvasWidth());
-					heightField.setText("" + renderController.getBufferHeight());
+					controller.setDoubleCanvasSize();
+					widthField.setText("" + controller.getCanvasWidth());
+					heightField.setText("" + controller.getBufferHeight());
 				} catch (InterruptedException e1) {
 				}
 			}
@@ -359,7 +361,7 @@ public class RenderControls extends JDialog {
 		
 		sceneNameLbl = new JLabel("Scene name: ");
 		sceneNameField = new JTextField(15); 
-		sceneNameField.setText(renderController.scene().getSceneName());
+		sceneNameField.setText(controller.scene().getSceneName());
 		
 		stillWaterCB = new JCheckBox("still water");
 		stillWaterCB.addActionListener(stillWaterListener);
@@ -373,12 +375,12 @@ public class RenderControls extends JDialog {
 		updateBiomeColorsCB();
 		
 		JCheckBox postProcessCB = new JCheckBox("postprocess");
-		postProcessCB.setSelected(renderController.getPostProcessEnabled());
+		postProcessCB.setSelected(controller.getPostProcessEnabled());
 		postProcessCB.addActionListener(new ActionListener() {
 			@Override
 			public void actionPerformed(ActionEvent e) {
 				JCheckBox source = (JCheckBox) e.getSource();
-				renderController.setPostProcessEnabled(source.isSelected());
+				controller.setPostProcessEnabled(source.isSelected());
 			}
 		});
 		
@@ -397,14 +399,14 @@ public class RenderControls extends JDialog {
 				int index = dumpFrequency.getSelectedIndex();
 				index = Math.max(0, index);
 				index = Math.min(frequencies.length, index);
-				renderController.dumpInterval = frequencies[index];
+				controller.dumpInterval = frequencies[index];
 			}
 		});
 		saveDumps.addActionListener(new ActionListener() {
 			@Override
 			public void actionPerformed(ActionEvent e) {
-				renderController.saveDumps = saveDumps.isSelected();
-				dumpFrequency.setEnabled(renderController.saveDumps);
+				controller.saveDumps = saveDumps.isSelected();
+				dumpFrequency.setEnabled(controller.saveDumps);
 			}
 		});
 		
@@ -500,16 +502,16 @@ public class RenderControls extends JDialog {
 		colorChooser.getSelectionModel().addChangeListener(new ChangeListener() {
 			@Override
 			public void stateChanged(ChangeEvent arg0) {
-				renderController.scene().sun().setColor(colorChooser.getColor());
+				controller.scene().sun().setColor(colorChooser.getColor());
 			}
 		});
 		
 		directLight = new JCheckBox("enable sunlight");
-		directLight.setSelected(renderController.scene().getDirectLight());
+		directLight.setSelected(controller.scene().getDirectLight());
 		directLight.addActionListener(directLightListener);
 		
 		enableEmitters = new JCheckBox("enable emitters");
-		enableEmitters.setSelected(renderController.scene().getEmittersEnabled());
+		enableEmitters.setSelected(controller.scene().getEmittersEnabled());
 		enableEmitters.addActionListener(emittersListener);
 		
 		JLabel sunYawLbl = new JLabel("sun yaw: ");
@@ -629,7 +631,7 @@ public class RenderControls extends JDialog {
 		autoFocusBtn.addActionListener(new ActionListener() {
 			@Override
 			public void actionPerformed(ActionEvent e) {
-				renderController.scene().autoFocus();
+				controller.scene().autoFocus();
 				updateDofField();
 				updateDofSlider();
 				updateFocalOffsetField();
@@ -642,7 +644,7 @@ public class RenderControls extends JDialog {
 		cameraToPlayerBtn.addActionListener(new ActionListener() {
 			@Override
 			public void actionPerformed(ActionEvent e) {
-				renderController.scene().moveCameraToPlayer();
+				controller.scene().moveCameraToPlayer();
 			}
 		});
 		
@@ -651,7 +653,7 @@ public class RenderControls extends JDialog {
 		centerCameraBtn.addActionListener(new ActionListener() {
 			@Override
 			public void actionPerformed(ActionEvent e) {
-				renderController.scene().centerCamera();
+				controller.scene().centerCamera();
 			}
 		});
 		
@@ -711,99 +713,42 @@ public class RenderControls extends JDialog {
 
 	protected void updateStillWater() {
 		stillWaterCB.removeActionListener(stillWaterListener);
-		stillWaterCB.setSelected(renderController.scene().stillWaterEnabled());
+		stillWaterCB.setSelected(controller.scene().stillWaterEnabled());
 		stillWaterCB.addActionListener(stillWaterListener);
 	}
 	
 	protected void updateClearWater() {
 		clearWaterCB.removeActionListener(clearWaterListener);
-		clearWaterCB.setSelected(renderController.scene().getClearWater());
+		clearWaterCB.setSelected(controller.scene().getClearWater());
 		clearWaterCB.addActionListener(clearWaterListener);
 	}
 	
 	protected void updateBiomeColorsCB() {
 		biomeColorsCB.removeActionListener(biomeColorsCBListener);
-		biomeColorsCB.setSelected(renderController.scene().biomeColorsEnabled());
+		biomeColorsCB.setSelected(controller.scene().biomeColorsEnabled());
 		biomeColorsCB.addActionListener(biomeColorsCBListener);
 	}
 
 	private void updateTitle() {
-		setTitle("Render Controls - " + renderController.scene().getSceneName());
+		setTitle("Render Controls - " + controller.scene().getSceneName());
 	}
 
 	ActionListener saveSceneListener = new ActionListener() {
 		@Override
 		public void actionPerformed(ActionEvent e) {
-			File sceneFile = new File(RenderController.createScenesDirectory(),
-					sceneNameField.getText() + ".cvf");
-			if (sceneFile.exists()) {
-				Object[] options = {Messages.getString("Chunky.Cancel_lbl"), //$NON-NLS-1$
-						Messages.getString("Chunky.AcceptOverwrite_lbl")}; //$NON-NLS-1$
-				int n = JOptionPane.showOptionDialog(null,
-						String.format("A scene with this name (%s) already exists, are you sure you want to overwrite it?",
-								sceneNameField.getText()),
-						Messages.getString("Chunky.Confirm_overwrite_title"), //$NON-NLS-1$
-						JOptionPane.YES_NO_OPTION,
-						JOptionPane.WARNING_MESSAGE,
-						null,
-						options,
-						options[0]);
-				if (n != 1)
-					return;
-			}
-			RenderControls.this.setCursor(Cursor.getPredefinedCursor(Cursor.WAIT_CURSOR));
-			try {
-				renderController.saveScene(sceneFile);
-				updateTitle();
-			} catch (IOException e1) {
-				JOptionPane.showMessageDialog(RenderControls.this,
-						"<html>Could not save scene.<br>Reason: " + e1.getMessage());
-			} catch (InterruptedException e1) {
-				JOptionPane.showMessageDialog(RenderControls.this,
-						"Scene saving was interrupted.");
-			}
-			RenderControls.this.setCursor(Cursor.getPredefinedCursor(Cursor.DEFAULT_CURSOR));
+			sceneManager.saveScene(sceneNameField.getText());
 		}
 	};
 	ActionListener saveFrameListener = new ActionListener() {
 		@Override
 		public void actionPerformed(ActionEvent e) {
-			renderController.saveFrame();
+			controller.saveFrame();
 		}
 	};
 	ActionListener loadSceneListener = new ActionListener() {
 		@Override
 		public void actionPerformed(ActionEvent e) {
-			RenderControls.this.setCursor(Cursor.getPredefinedCursor(Cursor.WAIT_CURSOR));
-			SceneSelector selector =
-				new SceneSelector(RenderControls.this, renderController);
-			if (selector.sceneLoaded) {
-				removeListeners();
-				updateDofField();
-				updateFovField();
-				updateGammaField();
-				updateFocalOffsetField();
-				updateDofSlider();
-				updateFovSlider();
-				updateGammaSlider();
-				updateFocalOffsetSlider();
-				updateWidthField();
-				updateHeightField();
-				updateYawSlider();
-				updatePitchSlider();
-				updateStillWater();
-				updateClearWater();
-				updateSkyRotation();
-				updateBiomeColorsCB();
-				updateTitle();
-				sceneNameField.setText(renderController.scene().getSceneName());
-				enableEmitters.setSelected(renderController.scene().getEmittersEnabled());
-				directLight.setSelected(renderController.scene().getDirectLight());
-				startRenderBtn.setText("RESUME");
-				stopRenderBtn.setVisible(true);
-				addListeners();
-			}
-			RenderControls.this.setCursor(Cursor.getPredefinedCursor(Cursor.DEFAULT_CURSOR));
+			new SceneSelector(RenderControls.this);
 		}
 	};
 	ActionListener loadSkymapListener = new ActionListener() {
@@ -828,7 +773,7 @@ public class RenderControls extends JDialog {
 			int result = fileChooser.showOpenDialog(null);
 			if (result == JFileChooser.APPROVE_OPTION) {
 				try {
-					renderController.scene().sky().setSkyMap(fileChooser.getSelectedFile());
+					controller.scene().sky().setSkyMap(fileChooser.getSelectedFile());
 				} catch (IOException e1) {
 					// TODO Auto-generated catch block
 					e1.printStackTrace();
@@ -840,7 +785,7 @@ public class RenderControls extends JDialog {
 		@Override
 		public void stateChanged(ChangeEvent e) {
 			JSlider source = (JSlider) e.getSource();
-			renderController.scene().setRayDepth(source.getValue());
+			controller.scene().setRayDepth(source.getValue());
 			updateRayDepthField();
 		}
 	};
@@ -850,7 +795,7 @@ public class RenderControls extends JDialog {
 			JTextField source = (JTextField) e.getSource();
 			try {
 				int value = Integer.parseInt(source.getText());
-				renderController.scene().setRayDepth(Math.max(1, value));
+				controller.scene().setRayDepth(Math.max(1, value));
 				updateRayDepthSlider();
 			} catch (NumberFormatException ex) {
 			}
@@ -860,14 +805,14 @@ public class RenderControls extends JDialog {
 		@Override
 		public void stateChanged(ChangeEvent e) {
 			JSlider source = (JSlider) e.getSource();
-			renderController.scene().sun().setSunYaw(source.getValue() * Math.PI / 50);
+			controller.scene().sun().setSunYaw(source.getValue() * Math.PI / 50);
 		}
 	};
 	ChangeListener sunPitchListener = new ChangeListener() {
 		@Override
 		public void stateChanged(ChangeEvent e) {
 			JSlider source = (JSlider) e.getSource();
-			renderController.scene().sun().setSunPitch(source.getValue() * Math.PI / 200);
+			controller.scene().sun().setSunPitch(source.getValue() * Math.PI / 200);
 		}
 	};
 	ChangeListener dofListener = new ChangeListener() {
@@ -875,13 +820,13 @@ public class RenderControls extends JDialog {
 		public void stateChanged(ChangeEvent e) {
 			JSlider source = (JSlider) e.getSource();
 			if (source.getValue() == source.getMaximum()) {
-				renderController.scene().camera().setInfDof(true);
+				controller.scene().camera().setInfDof(true);
 			} else {
-				renderController.scene().camera().setInfDof(false);
+				controller.scene().camera().setInfDof(false);
 				double value = (double) (source.getValue() - source.getMinimum())
 						/ (source.getMaximum() - source.getMinimum());
 				double scale = Camera.MAX_DOF - Camera.MIN_DOF;
-				renderController.scene().camera().setDof(value * scale + Camera.MIN_DOF);
+				controller.scene().camera().setDof(value * scale + Camera.MIN_DOF);
 			}
 			updateDofField();
 		}
@@ -892,7 +837,7 @@ public class RenderControls extends JDialog {
 			JSlider source = (JSlider) e.getSource();
 			double value = (double) (source.getValue() - source.getMinimum())
 					/ (source.getMaximum() - source.getMinimum());
-			renderController.scene().sky().setRotation(value * 2 * Math.PI);
+			controller.scene().sky().setRotation(value * 2 * Math.PI);
 			updateDofField();
 		}
 	};
@@ -903,7 +848,7 @@ public class RenderControls extends JDialog {
 			double value = (double) (source.getValue() - source.getMinimum())
 					/ (source.getMaximum() - source.getMinimum());
 			double scale = Camera.MAX_FOV - Camera.MIN_FOV;
-			renderController.scene().camera().setFov(value * scale + Camera.MIN_FOV);
+			controller.scene().camera().setFov(value * scale + Camera.MIN_FOV);
 			updateFovField();
 		}
 	};
@@ -915,7 +860,7 @@ public class RenderControls extends JDialog {
 					/ (source.getMaximum() - source.getMinimum());
 			double scale = Scene.MAX_GAMMA
 				- Scene.MIN_GAMMA;
-			renderController.scene().setGamma(
+			controller.scene().setGamma(
 					value * scale + Scene.MIN_GAMMA);
 			updateGammaField();
 		}
@@ -927,38 +872,38 @@ public class RenderControls extends JDialog {
 			double value = (double) (source.getValue() - source.getMinimum())
 					/ (source.getMaximum() - source.getMinimum());
 			double scale = Camera.MAX_FOCAL_OFFSET - Camera.MIN_FOCAL_OFFSET;
-			renderController.scene().camera().setFocalOffset(value * scale + Camera.MIN_FOCAL_OFFSET);
+			controller.scene().camera().setFocalOffset(value * scale + Camera.MIN_FOCAL_OFFSET);
 			updateFocalOffsetField();
 		}
 	};
 	ActionListener stillWaterListener = new ActionListener() {
 		@Override
 		public void actionPerformed(ActionEvent e) {
-			renderController.scene().setStillWater(stillWaterCB.isSelected());
+			controller.scene().setStillWater(stillWaterCB.isSelected());
 		}
 	};
 	ActionListener clearWaterListener = new ActionListener() {
 		@Override
 		public void actionPerformed(ActionEvent e) {
-			renderController.scene().setClearWater(clearWaterCB.isSelected());
+			controller.scene().setClearWater(clearWaterCB.isSelected());
 		}
 	};
 	ActionListener biomeColorsCBListener = new ActionListener() {
 		@Override
 		public void actionPerformed(ActionEvent e) {
-			renderController.scene().setBiomeColorsEnabled(biomeColorsCB.isSelected());
+			controller.scene().setBiomeColorsEnabled(biomeColorsCB.isSelected());
 		}
 	};
 	ActionListener emittersListener = new ActionListener() {
 		@Override
 		public void actionPerformed(ActionEvent e) {
-			renderController.scene().setEmitters(enableEmitters.isSelected());
+			controller.scene().setEmitters(enableEmitters.isSelected());
 		}
 	};
 	ActionListener directLightListener = new ActionListener() {
 		@Override
 		public void actionPerformed(ActionEvent e) {
-			renderController.scene().setDirectLight(directLight.isSelected());
+			controller.scene().setDirectLight(directLight.isSelected());
 		}
 	};
 	ActionListener fovFieldListener = new ActionListener() {
@@ -969,7 +914,7 @@ public class RenderControls extends JDialog {
 				double value = numberFormat.parse(source.getText()).doubleValue();
 				value = Math.max(value, Camera.MIN_FOV);
 				value = Math.min(value, Camera.MAX_FOV);
-				renderController.scene().camera().setFov(value);
+				controller.scene().camera().setFov(value);
 				updateFovSlider();
 			} catch (NumberFormatException ex) {
 			} catch (ParseException ex) {
@@ -984,7 +929,7 @@ public class RenderControls extends JDialog {
 				double value = numberFormat.parse(source.getText()).doubleValue();
 				value = Math.max(value, Scene.MIN_GAMMA);
 				value = Math.min(value, Scene.MAX_GAMMA);
-				renderController.scene().setGamma(value);
+				controller.scene().setGamma(value);
 				updateGammaSlider();
 			} catch (NumberFormatException ex) {
 			} catch (ParseException ex) {
@@ -996,13 +941,13 @@ public class RenderControls extends JDialog {
 		public void actionPerformed(ActionEvent e) {
 			JTextField source = (JTextField) e.getSource();
 			if (source.getText().equals("inf")) {
-				renderController.scene().camera().setInfDof(true);
+				controller.scene().camera().setInfDof(true);
 			} else {
 				try {
 					double value = numberFormat.parse(source.getText()).doubleValue();
 					value = Math.max(value, Camera.MIN_DOF);
-					renderController.scene().camera().setInfDof(false);
-					renderController.scene().camera().setDof(value);
+					controller.scene().camera().setInfDof(false);
+					controller.scene().camera().setDof(value);
 					updateDofSlider();
 				} catch (NumberFormatException ex) {
 				} catch (ParseException ex) {
@@ -1017,7 +962,7 @@ public class RenderControls extends JDialog {
 			try {
 				double value = numberFormat.parse(source.getText()).doubleValue();
 				value = Math.max(value, Camera.MIN_FOCAL_OFFSET);
-				renderController.scene().camera().setFocalOffset(value);
+				controller.scene().camera().setFocalOffset(value);
 				updateFocalOffsetSlider();
 			} catch (NumberFormatException ex) {
 			} catch (ParseException ex) {
@@ -1025,76 +970,70 @@ public class RenderControls extends JDialog {
 		}
 	};
 	
-	public void removeListeners() {
-	}
-	
-	public void addListeners() {
-	}
-	
 	protected void updateRayDepthSlider() {
 		rayDepthSlider.removeChangeListener(rayDepthListener);
-		rayDepthSlider.setValue(renderController.scene().getRayDepth());
+		rayDepthSlider.setValue(controller.scene().getRayDepth());
 		rayDepthSlider.addChangeListener(rayDepthListener);
 	}
 	
 	protected void updateRayDepthField() {
 		rayDepthField.removeActionListener(rayDepthFieldListener);
-		rayDepthField.setText("" + renderController.scene().getRayDepth());
+		rayDepthField.setText("" + controller.scene().getRayDepth());
 		rayDepthField.addActionListener(rayDepthFieldListener);
 	}
 	
 	protected void updateDofField() {
 		dofField.removeActionListener(dofFieldListener);
-		if (renderController.scene().camera().getInfDof())
+		if (controller.scene().camera().getInfDof())
 			dofField.setText("inf");
 		else
-			dofField.setText(String.format("%.2f", renderController.scene().camera().getDof()));
+			dofField.setText(String.format("%.2f", controller.scene().camera().getDof()));
 		dofField.addActionListener(dofFieldListener);
 	}
 	
 	protected void updateFocalOffsetField() {
 		focalOffsetField.removeActionListener(focalOffsetFieldListener);
-		focalOffsetField.setText(String.format("%.2f", renderController.scene().camera().getFocalOffset()));
+		focalOffsetField.setText(String.format("%.2f", controller.scene().camera().getFocalOffset()));
 		focalOffsetField.addActionListener(focalOffsetFieldListener);
 	}
 
 	protected void updateFovField() {
 		fovField.removeActionListener(fovFieldListener);
-		fovField.setText(String.format("%.2f", renderController.scene().camera().getFov()));
+		fovField.setText(String.format("%.2f", controller.scene().camera().getFov()));
 		fovField.addActionListener(fovFieldListener);
 	}
 	
 	protected void updateSkyRotation() {
 		skyRotation.removeChangeListener(skyRotationListener);
 		skyRotation.setValue((int) Math.round(
-				100 * renderController.scene().sky().getRotation() / (2 * Math.PI)));
+				100 * controller.scene().sky().getRotation() / (2 * Math.PI)));
 		skyRotation.addChangeListener(skyRotationListener);
 	}
 	
 	protected void updateGammaField() {
 		gammaField.removeActionListener(gammaFieldListener);
-		gammaField.setText(String.format("%.2f", renderController.scene().getGamma()));
+		gammaField.setText(String.format("%.2f", controller.scene().getGamma()));
 		gammaField.addActionListener(gammaFieldListener);
 	}
 	
 	protected void updatePitchSlider() {
 		sunPitchSlider.removeChangeListener(sunPitchListener);
-		sunPitchSlider.setValue((int) (renderController.scene().sun().getSunPitch() * 200 / Math.PI));
+		sunPitchSlider.setValue((int) (controller.scene().sun().getSunPitch() * 200 / Math.PI));
 		sunPitchSlider.addChangeListener(sunPitchListener);
 	}
 	
 	protected void updateYawSlider() {
 		sunYawSlider.removeChangeListener(sunYawListener);
-		sunYawSlider.setValue((int) (renderController.scene().sun().getSunYaw() * 50 / Math.PI));
+		sunYawSlider.setValue((int) (controller.scene().sun().getSunYaw() * 50 / Math.PI));
 		sunYawSlider.addChangeListener(sunYawListener);
 	}
 	
 	protected void updateDofSlider() {
 		dofSlider.removeChangeListener(dofListener);
-		if (renderController.scene().camera().getInfDof()) {
+		if (controller.scene().camera().getInfDof()) {
 			dofSlider.setValue(dofSlider.getMaximum());
 		} else {
-			double value = (renderController.scene().camera().getDof() - Camera.MIN_DOF)
+			double value = (controller.scene().camera().getDof() - Camera.MIN_DOF)
 					/ (Camera.MAX_DOF - Camera.MIN_DOF);
 			double scale = dofSlider.getMaximum() - dofSlider.getMinimum();
 			dofSlider.setValue((int) (value * scale + dofSlider.getMinimum()));
@@ -1104,7 +1043,7 @@ public class RenderControls extends JDialog {
 	
 	protected void updateFocalOffsetSlider() {
 		focalOffsetSlider.removeChangeListener(focalOffsetListener);
-		double value = (renderController.scene().camera().getFocalOffset() - Camera.MIN_FOCAL_OFFSET)
+		double value = (controller.scene().camera().getFocalOffset() - Camera.MIN_FOCAL_OFFSET)
 				/ (Camera.MAX_FOCAL_OFFSET - Camera.MIN_FOCAL_OFFSET);
 		double scale = focalOffsetSlider.getMaximum() - focalOffsetSlider.getMinimum();
 		focalOffsetSlider.setValue((int) (value * scale + focalOffsetSlider.getMinimum()));
@@ -1113,7 +1052,7 @@ public class RenderControls extends JDialog {
 
 	protected void updateFovSlider() {
 		fovSlider.removeChangeListener(fovListener);
-		double value = (renderController.scene().camera().getFov() - Camera.MIN_FOV)
+		double value = (controller.scene().camera().getFov() - Camera.MIN_FOV)
 				/ (Camera.MAX_FOV - Camera.MIN_FOV);
 		double scale = fovSlider.getMaximum() - fovSlider.getMinimum();
 		fovSlider.setValue((int) (value * scale + fovSlider.getMinimum()));
@@ -1122,7 +1061,7 @@ public class RenderControls extends JDialog {
 
 	protected void updateGammaSlider() {
 		gammaSlider.removeChangeListener(gammaListener);
-		double value = (renderController.scene().getGamma()
+		double value = (controller.scene().getGamma()
 				- Scene.MIN_GAMMA)
 				/ (Scene.MAX_GAMMA - Scene.MIN_GAMMA);
 		double scale = gammaSlider.getMaximum() - gammaSlider.getMinimum();
@@ -1140,10 +1079,43 @@ public class RenderControls extends JDialog {
 	}
 	
 	protected void updateWidthField() {
-		widthField.setText("" + renderController.getCanvasWidth());
+		widthField.setText("" + controller.getCanvasWidth());
 	}
 	
 	protected void updateHeightField() {
-		heightField.setText("" + renderController.getBufferHeight());
+		heightField.setText("" + controller.getBufferHeight());
+	}
+
+	public void loadScene(String sceneName) {
+		sceneManager.loadScene(sceneName);
+	}
+	
+	public void sceneDescriptionLoaded() {
+		updateDofField();
+		updateFovField();
+		updateGammaField();
+		updateFocalOffsetField();
+		updateDofSlider();
+		updateFovSlider();
+		updateGammaSlider();
+		updateFocalOffsetSlider();
+		updateWidthField();
+		updateHeightField();
+		updateYawSlider();
+		updatePitchSlider();
+		updateStillWater();
+		updateClearWater();
+		updateSkyRotation();
+		updateBiomeColorsCB();
+		updateTitle();
+		sceneNameField.setText(controller.scene().getSceneName());
+		enableEmitters.setSelected(controller.scene().getEmittersEnabled());
+		directLight.setSelected(controller.scene().getDirectLight());
+		startRenderBtn.setText("RESUME");
+		stopRenderBtn.setVisible(true);
+	}
+	
+	public void sceneSaved() {
+		updateTitle();
 	}
 }

@@ -153,7 +153,7 @@ public class Chunky extends Canvas {
 			chunk3DView = new Chunk3DView(Chunky.this,
 					new LinkedList<ChunkPosition>(), numThreads, false);
 			try {
-				chunk3DView.getRenderController().loadScene(new File("Scenes/" + sceneName + ".cvf"));
+				chunk3DView.getRenderController().loadScene(null, new File("Scenes/" + sceneName + ".cvf"));
 			} catch (IOException e) {
 				// TODO Auto-generated catch block
 				e.printStackTrace();

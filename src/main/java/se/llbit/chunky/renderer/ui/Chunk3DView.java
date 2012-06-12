@@ -87,7 +87,6 @@ public class Chunk3DView extends JDialog {
 			Point loc = getLocation();
 			renderControls.setLocation(loc.x + getWidth(), loc.y);
 	        renderControls.setVisible(true);
-	        renderControls.addListeners();
 	        renderStatusListener = new RenderStatusListener(renderController, renderControls);
 	        renderStatusListener.start();
 		} catch (InterruptedException e1) {

@@ -27,6 +27,8 @@ public class RenderStatusListener extends Thread {
 	public RenderStatusListener(RenderController renderController,
 			RenderControls renderTools) {
 		
+		super("Render Status Listener");
+		
 		this.renderManager = renderController;
 		this.renderControls = renderTools;
 	}

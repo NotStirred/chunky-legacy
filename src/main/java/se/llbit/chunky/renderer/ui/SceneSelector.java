@@ -21,20 +21,17 @@ import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
 import java.io.File;
 import java.io.FilenameFilter;
-import java.io.IOException;
 
 import javax.swing.DefaultListModel;
 import javax.swing.JButton;
 import javax.swing.JDialog;
 import javax.swing.JLabel;
 import javax.swing.JList;
-import javax.swing.JOptionPane;
 import javax.swing.JScrollPane;
 import javax.swing.ListSelectionModel;
 import javax.swing.event.ListSelectionEvent;
 import javax.swing.event.ListSelectionListener;
 
-import se.llbit.chunky.main.SceneLoadingError;
 import se.llbit.chunky.renderer.RenderController;
 
 /**
@@ -45,22 +42,15 @@ public class SceneSelector extends JDialog implements ListSelectionListener {
 
 	private DefaultListModel listModel;
 	private JList worldList;
-	private RenderController rc;
-	private File scenesDir;
-	private RenderControls renderControls;
+	private RenderControls controls;
 	protected boolean sceneLoaded = false;
 
 	/**
 	 * Creates new form WorldSelector 
 	 * @param chunky
 	 */
-	public SceneSelector(RenderControls controls, RenderController rc) {
-		super(controls);
-		
-		this.renderControls = controls;
-		this.rc = rc;
-		
-		scenesDir = RenderController.createScenesDirectory();
+	public SceneSelector(RenderControls controls) {
+		this.controls = controls;
 		
 		initComponents();
 
@@ -83,14 +73,16 @@ public class SceneSelector extends JDialog implements ListSelectionListener {
 		worldList = new JList(listModel);
 		worldList.setSelectionMode(ListSelectionModel.SINGLE_SELECTION);
 		worldList.addListSelectionListener(this);
-		File[] sceneFiles = scenesDir.listFiles(new FilenameFilter() {
+		File[] sceneFiles = RenderController.createScenesDirectory()
+				.listFiles(new FilenameFilter() {
 			@Override
 			public boolean accept(File dir, String name) {
 				return name.endsWith(".cvf");
 			}
 		});
 		for (File sceneFile : sceneFiles) {
-			listModel.addElement(sceneFile.getName());
+			String name = sceneFile.getName();
+			listModel.addElement(name.substring(0, name.length()-4));
 		}
 		JScrollPane scrollPane = new JScrollPane(worldList);
 		
@@ -133,24 +125,8 @@ public class SceneSelector extends JDialog implements ListSelectionListener {
 	@Override
 	public void valueChanged(ListSelectionEvent event) {
 		int selected = event.getFirstIndex();
-		String sceneFileName = (String) listModel.get(selected);
-		try {
-			// attempt to load scene
-			SceneSelector.this.dispose();
-
-			rc.loadScene(new File(scenesDir, sceneFileName));
-			sceneLoaded = true;
-			return;
-		} catch (IOException e) {
-			JOptionPane.showMessageDialog(renderControls,
-					"<html>Could not load scene.<br>Reason: " + e.getMessage());
-		} catch (SceneLoadingError e) {
-			JOptionPane.showMessageDialog(renderControls,
-					"<html>Could not open scene description.<br>Reason: " + e.getMessage());
-		} catch (InterruptedException e) {
-			JOptionPane.showMessageDialog(renderControls,
-					"Scene loading was interrupted.");
-		}
-		sceneLoaded = false;
+		String sceneName = (String) listModel.get(selected);
+		dispose();
+		controls.loadScene(sceneName);
 	}
 }
