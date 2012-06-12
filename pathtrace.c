@@ -97,9 +97,23 @@ bool intersect(__global int* octree, uint depth,
 	}
 }
 
+void reflect(float* o, float* d, float* n)
+{
+	float dot = d[0]*n[0] + d[1]*n[1] + d[2]*n[2];
+	d[0] -= 2 * dot * n[0];
+	d[1] -= 2 * dot * n[1];
+	d[2] -= 2 * dot * n[2];
+	o[0] = mad(RAY_OFFSET, d[0], o[0]);
+	o[1] = mad(RAY_OFFSET, d[1], o[1]);
+	o[2] = mad(RAY_OFFSET, d[2], o[2]);
+}
+
 uint to_rgb(float* c)
 {
-	return (uint) (0xFF<<24) | ((0xFF*c[0])<<16) | ((0xFF*c[1])<<8) | (0xFF*c[2]);
+	c[0] = max(1.f, c[0]);
+	c[1] = max(1.f, c[1]);
+	c[2] = max(1.f, c[2]);
+	return (uint) (0xFF<<24) | ((0xFF*(uint)c[0])<<16) | ((0xFF*(uint)c[1])<<8) | (0xFF*(uint)c[2]);
 }
 
 __kernel void path_trace(__global uint* output,
@@ -146,6 +160,8 @@ __kernel void path_trace(__global uint* output,
 	s[0] *= r;
 	s[1] *= r;
 	s[2] *= r;
+	
+	uint ray_depth;
 
 	for (int x = 0; x < width; ++x) {
 		for (int y = 0; y < height; ++y) {
@@ -168,13 +184,18 @@ __kernel void path_trace(__global uint* output,
 			o[1] = origin[1];
 			o[2] = origin[2];
 			
+			ray_depth = 0;
+			c[0] = c[1] = c[2] = 1;
 			while (intersect(octree, depth, d, o, n)) {
+				ray_depth += 1;
+				if (ray_depth >= 5) break;
 				float dot = n[0]*s[0] + n[1]*s[1] + n[2]*s[2];
 				dot = absf(dot);
 				int value = dot * 0xFF;
 				c[0] *= value;
 				c[1] *= value;
 				c[2] *= value;
+				reflect(o, d, n);
 			}
 			output[index] = to_rgb(c);
 		}
