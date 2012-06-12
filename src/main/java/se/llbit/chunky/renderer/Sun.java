@@ -18,15 +18,78 @@ package se.llbit.chunky.renderer;
 
 import se.llbit.math.Ray;
 import se.llbit.math.Vector3d;
+import se.llbit.math.Vector4d;
 import se.llbit.nbt.CompoundTag;
 import se.llbit.nbt.DoubleTag;
 
 public class Sun {
+	
+	private static final double xZenithChroma[][] = {
+		{0.00166, -0.00375, 0.00209, 0},
+		{-0.02903, 0.06377, -0.03203, 0.00394},
+		{0.11693, -0.21196, 0.06052, 0.25886},
+	};
+	private static final double yZenithChroma[][] = {
+		{ 0.00275, -0.00610, 0.00317, 0},
+		{-0.04214, 0.08970, -0.04153, 0.00516},
+		{0.15346, -0.26756, 0.06670, 0.26688},
+	};
+	private static final double mdx[][] = {
+		{ -0.0193, -0.2592 },
+		{ -0.0665,  0.0008 },
+		{ -0.0004,  0.2125 },
+		{ -0.0641, -0.8989 },
+		{ -0.0033,  0.0452 } };
+	private static final double mdy[][] = {
+		{ -0.0167, -0.2608 },
+		{ -0.0950,  0.0092 },
+		{ -0.0079,  0.2102 },
+		{ -0.0441, -1.6537 },
+		{ -0.0109,  0.0529 } };
+	private static final double mdY[][] = {
+		{  0.1787, -1.4630 },
+		{ -0.3554,  0.4275 },
+		{ -0.0227,  5.3251 },
+		{  0.1206, -2.5771 },
+		{ -0.0670,  0.3703 } };
+	
+	private static double turb = 2.5;
+	private static double turb2 = turb*turb;
+	private static Vector3d A = new Vector3d();
+	private static Vector3d B = new Vector3d();
+	private static Vector3d C = new Vector3d();
+	private static Vector3d D = new Vector3d();
+	private static Vector3d E = new Vector3d();
+	static {
+		A.x = mdx[0][0] * turb + mdx[0][1];
+		B.x = mdx[1][0] * turb + mdx[1][1];
+		C.x = mdx[2][0] * turb + mdx[2][1];
+		D.x = mdx[3][0] * turb + mdx[3][1];
+		E.x = mdx[4][0] * turb + mdx[4][1];
+		
+		A.y = mdy[0][0] * turb + mdy[0][1];
+		B.y = mdy[1][0] * turb + mdy[1][1];
+		C.y = mdy[2][0] * turb + mdy[2][1];
+		D.y = mdy[3][0] * turb + mdy[3][1];
+		E.y = mdy[4][0] * turb + mdy[4][1];
+		
+		A.z = mdY[0][0] * turb + mdY[0][1];
+		B.z = mdY[1][0] * turb + mdY[1][1];
+		C.z = mdY[2][0] * turb + mdY[2][1];
+		D.z = mdY[3][0] * turb + mdY[3][1];
+		E.z = mdY[4][0] * turb + mdY[4][1];
+	}
+	
+	private double zenith_Y;
+	private double zenith_x;
+	private double zenith_y;
+	private double f0_Y;
+	private double f0_x;
+	private double f0_y;
 
 	private final Scene scene;
 	
 	public static final double RADIUS = .03;
-	public static final double HALO_COS = Math.cos(RADIUS+.02);
 	public static final double ANGLE_COS = Math.cos(RADIUS);
 	public static final double ANGLE_SIN = Math.sin(RADIUS);
 	public static final double ANGLE_COS_SQ = ANGLE_COS * ANGLE_COS;
@@ -45,7 +108,55 @@ public class Sun {
 	Vector3d sv = new Vector3d();
 	Vector3d sw = new Vector3d();
 	
+	private static final Vector3d upVector = new Vector3d(0, 1, 0);
+	
 	final Vector3d emittance;
+	
+	/**
+	 * Calculate skylight for ray
+	 * @param ray
+	 */
+	public void skylight(Ray ray) {
+		Vector4d c = ray.color;
+		
+		if (ray.d.y < 0)
+			ray.d.y = -ray.d.y;
+		double theta = Math.acos(ray.d.dot(upVector));
+		double gamma = Math.acos(ray.d.dot(sw));
+		c.x = zenith_x * perezF(theta, gamma, A.x, B.x, C.x, D.x, E.x) * f0_x;
+		c.y = zenith_y * perezF(theta, gamma, A.y, B.y, C.y, D.y, E.y) * f0_y;
+		c.z = zenith_Y * perezF(theta, gamma, A.z, B.z, C.z, D.z, E.z) * f0_Y;
+		c.z = 1 - Math.exp(-(1.0/5.0) * c.z);
+		if (c.y <= Ray.EPSILON) {
+    		c.set(0, 0, 0, 1);
+    	} else {
+    		double f = (c.z / c.y);
+    		c.set(c.x * f, c.z, (1 - c.x - c.y) * f, 1);
+    	}
+		c.set(3.2410*c.x - 1.5374*c.y - 0.4986*c.z,
+				c.y = -0.9692*c.x + 1.8760*c.y + 0.0416*c.z,
+				0.0556*c.x - 0.2040*c.y + 1.0570*c.z, 1);
+	}
+	
+	private double chroma(double turb, double turb2, double sunTheta,
+			double[][] matrix) {
+		
+		double t1 = sunTheta;
+		double t2 = t1*t1;
+		double t3 = t1*t2;
+		
+		return turb2 * (matrix[0][0]*t3 + matrix[0][1]*t2 + matrix[0][2]*t1 + matrix[0][3]) +
+				turb * (matrix[1][0]*t3 + matrix[1][1]*t2 + matrix[1][2]*t1 + matrix[1][3]) +
+				(matrix[2][0]*t3 + matrix[2][1]*t2 + matrix[2][2]*t1 + matrix[2][3]);
+	}
+
+	private static double perezF(double theta, double gamma,
+			double A, double B, double C, double D, double E) {
+		
+		double cos2Gamma = Math.cos(gamma);
+		cos2Gamma *= cos2Gamma;
+		return (1 + A * Math.exp(B / Math.cos(theta))) * (1 + C * Math.exp(D*gamma) + E * cos2Gamma);
+	}
 	
 	public Sun(Scene scene) {
 		this.scene = scene;
@@ -76,6 +187,8 @@ public class Sun {
 		else
 			su.set(1, 0, 0);
 		sv.cross(sw, su);
+		
+		updateSkylightValues();
 	}
 	
 	public CompoundTag store() {
@@ -145,5 +258,17 @@ public class Sun {
 		emittance.y = INTENSITY * color.getGreen() / 255.;
 		emittance.z = INTENSITY * color.getBlue() / 255.;
 		scene.refresh();
+	}
+	
+	private void updateSkylightValues() {
+		double sunTheta = Math.PI/2 - sunPitch;
+		double chi = (4.0/9.0 - turb/120.0)*(Math.PI - 2*sunTheta);
+		zenith_Y = (4.0453*turb - 4.9710)*Math.tan(chi) - 0.2155*turb + 2.4192;
+		if (zenith_Y < 0.0) zenith_Y = -zenith_Y;
+		zenith_x = chroma(turb, turb2, sunTheta, xZenithChroma);
+		zenith_y = chroma(turb, turb2, sunTheta, yZenithChroma);
+		f0_x = 1 / perezF(0, sunTheta, A.x, B.x, C.x, D.x, E.x);
+		f0_y = 1 / perezF(0, sunTheta, A.y, B.y, C.y, D.y, E.y);
+		f0_Y = 1 / perezF(0, sunTheta, A.z, B.z, C.z, D.z, E.z);
 	}
 }

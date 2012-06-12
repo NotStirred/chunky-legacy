@@ -29,13 +29,12 @@ import se.llbit.nbt.AnyTag;
 import se.llbit.nbt.CompoundTag;
 import se.llbit.nbt.DoubleTag;
 import se.llbit.nbt.StringTag;
-import se.llbit.resources.ImageLoader;
 
 public class Sky {
-	private BufferedImage skymap = ImageLoader.get("textures/sky.png");
+	private BufferedImage skymap = null;
 	private String skymapFileName;
 	private Scene scene;
-	private double rotation = Math.PI / 2;
+	private double rotation = 0;
 	
 	public Sky(Scene scene) {
 		this.scene = scene;
@@ -158,6 +157,10 @@ public class Sky {
 			ray.color.set(0, 0, 0, 1);
 			ray.hit = true;
 			return;
+		} else if (skymap == null) {
+			scene.sun().skylight(ray);
+			ray.hit = true;
+			return;
 		}
 		double r = ray.d.z * ray.d.z + ray.d.x * ray.d.x;
 		double theta = 0;
@@ -185,6 +188,10 @@ public class Sky {
 	public void getSkyPanoramaColorInterpolated(Ray ray, boolean blackBelowHorizon) {
 		if (blackBelowHorizon && ray.d.y < 0) {
 			ray.color.set(0, 0, 0, 1);
+			ray.hit = true;
+			return;
+		} else if (skymap == null) {
+			scene.sun().skylight(ray);
 			ray.hit = true;
 			return;
 		}

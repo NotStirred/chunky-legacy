@@ -17,6 +17,8 @@
     * Made sky rotation adjustable
     * Added "clear water" option to disable the water fog effect in
       the General tab of the Render Controls dialog
+    * Render sky color using a physically based skylight model if no skymap
+      has been loaded
 
 1.0.4 - 2012-06-09
     * Removed tearing artifacts when changing render parameters

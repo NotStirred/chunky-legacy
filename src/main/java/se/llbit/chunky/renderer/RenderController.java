@@ -176,8 +176,6 @@ public class RenderController extends Thread {
 		scene = new Scene(this, world);
 		bufferedScene = new Scene(scene);
 		
-		scene.sky().loadSkyMap("sky.jpg");
-
 		bufferWidth = canvas.getWidth();
 		bufferHeight = canvas.getHeight();
 		initBuffers();

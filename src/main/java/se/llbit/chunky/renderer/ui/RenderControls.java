@@ -564,7 +564,7 @@ public class RenderControls extends JDialog {
 	
 	private Component buildSkyPane() {
 		
-		JLabel skyRotationLbl = new JLabel("Sky rotation:");
+		JLabel skyRotationLbl = new JLabel("Skymap rotation:");
 		skyRotation = new JSlider(0, 100);
 		skyRotation.addChangeListener(skyRotationListener);
 		updateSkyRotation();
@@ -587,11 +587,11 @@ public class RenderControls extends JDialog {
 		layout.setVerticalGroup(
 			layout.createSequentialGroup()
 				.addContainerGap()
+				.addComponent(loadSkymapBtn)
+				.addPreferredGap(ComponentPlacement.UNRELATED)
 				.addGroup(layout.createParallelGroup(Alignment.BASELINE)
 					.addComponent(skyRotationLbl)
 					.addComponent(skyRotation))
-				.addPreferredGap(ComponentPlacement.UNRELATED)
-				.addComponent(loadSkymapBtn)
 				.addContainerGap());
 		return panel;
 	}

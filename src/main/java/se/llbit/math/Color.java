@@ -19,6 +19,13 @@ package se.llbit.math;
 public final class Color {
     
     private Color() { }
+    
+    public static final int getRGB(Vector3d c) {
+        return (0xFF<<24) |
+        		((int)(255 * c.x + .5) << 16) |
+                ((int)(255 * c.y + .5) << 8) |
+                (int)(255 * c.z + .5);
+    }
 
     public static final int getRGB(float r, float g, float b) {
         return 0xFF000000 |
@@ -100,4 +107,26 @@ public final class Color {
             ((int)(255 * frgb[1] + .5) << 8) |
             (int)(255 * frgb[2] + .5);
     }
+
+    public static void xyYtoXYZ(Vector3d in, Vector3d out) {
+    	if (in.y <= Ray.EPSILON) {
+    		out.set(0, 0, 0);
+    		return;
+    	}
+    	double f = (in.z / in.y);
+    	out.x = in.x * f;
+    	out.z = (1 - in.x - in.y) * f;
+    	out.y = in.z;
+    }
+    
+    /**
+     * http://www.w3.org/Graphics/Color/sRGB
+     * @param in
+     * @param out
+     */
+	public static void XYZtoRGB(Vector3d in, Vector3d out) {
+		out.x = 3.2410*in.x - 1.5374*in.y - 0.4986*in.z;
+	    out.y = -0.9692*in.x + 1.8760*in.y + 0.0416*in.z;
+	    out.z = 0.0556*in.x - 0.2040*in.y + 1.0570*in.z;
+	}
 }
