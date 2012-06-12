@@ -159,7 +159,7 @@ public class RenderController extends Thread {
 		// setup logger
 		Logger logger = Logger.getLogger("renderer");
 		try {
-			FileHandler handler = new FileHandler("renderer%g.log", true);
+			FileHandler handler = new FileHandler("renderer.log", true);
 			handler.setFormatter(new SimpleFormatter());
 			handler.setLevel(Level.WARNING);
 			logger.addHandler(handler);
