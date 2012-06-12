@@ -83,6 +83,7 @@
 				<include name="ChangeLog.txt"/>
 				<include name="LICENSE.txt"/>
 				<include name="JOCL.txt"/>
+				<include name="MWC64X.txt"/>
 				<include name="Chunky.bat"/>
 				<include name="Chunky.sh"/>
 			</zipfileset>

@@ -98,10 +98,10 @@ bool intersect(__global int* octree, uint depth,
 	}
 }
 
-/* MWC64X algrithm is Copyright (c) 2011, David Thomas
+/* The MWC64X function is Copyright (c) 2011, David Thomas
  * Found at:
  * http://cas.ee.ic.ac.uk/people/dt10/research/rngs-gpu-mwc64x.html
- * See MWC64X.txt for full license text
+ * See MWC64X.txt for the license terms affecting this function.
  */
 uint MWC64X(uint2 *state)
 {
