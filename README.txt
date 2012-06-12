@@ -8,6 +8,9 @@ the GPLv3 license (see the file LICENSE.txt).
 Chunky uses the library JOCL.
 JOCL is covered by the MIT/X11 license (see the file JOCL.txt)
 
+Chunky uses the MWC64X RNG by David Thomas.
+See the MWC64X license in the file MWC64X.txt
+
 BUILDING:
 =========
 There is an Apache Ant script provided with Chunky that can be used to build
