@@ -374,7 +374,7 @@ public class RenderControls extends JDialog {
 		biomeColorsCB = new JCheckBox("enable biome colors");
 		updateBiomeColorsCB();
 		
-		JCheckBox postProcessCB = new JCheckBox("postprocess");
+		JCheckBox postProcessCB = new JCheckBox("enable gamma correction");
 		postProcessCB.setSelected(controller.getPostProcessEnabled());
 		postProcessCB.addActionListener(new ActionListener() {
 			@Override

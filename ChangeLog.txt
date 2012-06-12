@@ -1,5 +1,6 @@
 1.0.6 - TBD
     * Use native LAF. Makes Chunky look more native.
+    * Do proper gamma correction
 
 1.0.5 - 2012-06-13
     * Render dumps are now compressed. NB: render dumps saved with

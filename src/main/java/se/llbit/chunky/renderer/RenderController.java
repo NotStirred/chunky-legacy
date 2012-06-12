@@ -580,21 +580,15 @@ public class RenderController extends Thread {
 				g = samples[jobId][x][y][1];
 				b = samples[jobId][x][y][2];
 				
-				if (bufferedScene.gamma != 1) {
-					r *= bufferedScene.gamma;
-					g *= bufferedScene.gamma;
-					b *= bufferedScene.gamma;
-				}
-				
 				r = Math.min(1, r);
 				g = Math.min(1, g);
 				b = Math.min(1, b);
 				
 				if (postprocess) {
-					double sat = 1/(1+Scene.MAX_SATURATION-bufferedScene.saturation);
-					r = Math.pow(r, sat);
-					g = Math.pow(g, sat);
-					b = Math.pow(b, sat);
+					double corr = 1/bufferedScene.gamma;
+					r = Math.pow(r, corr);
+					g = Math.pow(g, corr);
+					b = Math.pow(b, corr);
 				}
 				
 				data[xp + yp * bufferWidth] = Color.getRGB(r, g, b);
@@ -622,7 +616,6 @@ public class RenderController extends Thread {
 	
 	private synchronized void giveTickets() {
 		bufferedScene.gamma = scene.gamma;
-		bufferedScene.saturation = scene.saturation;
 		
 		tickets = (1L<<NUM_JOBS) - 1;
 		done = 0;

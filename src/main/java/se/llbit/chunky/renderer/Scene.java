@@ -65,9 +65,8 @@ import se.llbit.util.VectorPool;
 public class Scene {
 	private static final float SPECULAR_COEFF = 0.31f;
 	public static final float WATER_SPECULAR = 0.46f;
-	public static final double MIN_GAMMA = .5;
-	public static final double MAX_GAMMA = 20;
-	public static final double MAX_SATURATION = 3;
+	public static final double MIN_GAMMA = .1;
+	public static final double MAX_GAMMA = 4;
 	
 	public static final int CVF_VERSION = 1;
 	
@@ -97,8 +96,7 @@ public class Scene {
  	 */
 	private Octree octree;
 
-	double gamma = 1;
-	double saturation = 2.6;
+	double gamma = 1.4;
 	private boolean stillWater = false;
 	private boolean biomeColors = true;
 	private boolean sunEnabled = true;
@@ -146,7 +144,6 @@ public class Scene {
 		loadedChunks = other.loadedChunks;
 
 		gamma = other.gamma;
-		saturation = other.saturation;
 		sceneName = other.sceneName;
 		skymapFileName = other.skymapFileName;
 		
