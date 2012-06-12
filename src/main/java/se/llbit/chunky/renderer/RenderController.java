@@ -278,13 +278,14 @@ public class RenderController extends Thread {
 					int hours = (int) (frameTime / 3600000);
 					
 					StringBuffer buf = new StringBuffer();
-					buf.append(String.format("rendered for %d hours, %d minutes, %d seconds\n",
+					buf.append(String.format("canvas size: %dx%d%n", bufferWidth, bufferHeight));
+					buf.append(String.format("rendered for %d hours, %d minutes, %d seconds%n",
 							hours, minutes, seconds));
-					buf.append(String.format("%d samples per second\n",
+					buf.append(String.format("%d samples per second%n",
 							(int) (totalSamples / (frameTime / 1000.0))));
-					buf.append(String.format("%dk total samples\n",
+					buf.append(String.format("%dk total samples%n",
 							totalSamples / 1000));
-					buf.append(String.format("%d samples per pixel\n", prevNumSamples));
+					buf.append(String.format("%d samples per pixel%n", prevNumSamples));
 					
 					statusBuffer.reset();
 					status.print(buf);
@@ -1063,5 +1064,10 @@ public class RenderController extends Thread {
 
 	public void updateCanvas() {
 		updateCanvas(scene.loadedChunks().isEmpty() ? "No chunks loaded!" : "");
+	}
+
+	public void appendStatusText(String text) {
+		status.append(text);
+		status.flush();
 	}
 }

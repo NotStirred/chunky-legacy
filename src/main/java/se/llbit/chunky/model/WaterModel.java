@@ -39,7 +39,7 @@ public class WaterModel {
 		new AABB(0, 1, 0, 4/16., 0, 1),
 		new AABB(0, 1, 0, 2/16., 0, 1),
 	};
-	private static double opacity = .36;
+	private static double opacity = .3;
 	public static boolean stillWater = false;
 	private static final float[][][] normalMap;
 	private static final int normalMapW;

@@ -120,6 +120,7 @@ public class Scene {
 	int previewCount = 2;
 	
 	private RenderController controller;
+	private boolean clearWater = false;
 	
 	public Scene(RenderController controller, World world) {
 		this.controller = controller;
@@ -149,6 +150,7 @@ public class Scene {
 		skymapFileName = other.skymapFileName;
 		
 		stillWater = other.stillWater;
+		clearWater = other.clearWater;
 		biomeColors = other.biomeColors;
 		sunEnabled = other.sunEnabled;
 		emittersEnabled = other.emittersEnabled;
@@ -195,6 +197,8 @@ public class Scene {
 				new ByteTag(sunEnabled ? 1 : 0));
 		worldTag.addItem("stillWater",
 				new ByteTag(stillWater ? 1 : 0));
+		worldTag.addItem("clearWater",
+				new ByteTag(clearWater ? 1 : 0));
 		worldTag.addItem("biomeColorsEnabled",
 				new ByteTag(biomeColors ? 1 : 0));
 		sky.save(worldTag);
@@ -270,10 +274,10 @@ public class Scene {
 		}
 		
 		if (result.containsKey(cvf_world))  {
-			CompoundTag tag = (CompoundTag) result.get(cvf_world);
+			CompoundTag worldTag = (CompoundTag) result.get(cvf_world);
 			
-			String worldDirectoryPath = tag.get("worldDirectoryPath").stringValue();
-			int dimension = tag.get("dimension").intValue();
+			String worldDirectoryPath = worldTag.get("worldDirectoryPath").stringValue();
+			int dimension = worldTag.get("dimension").intValue();
 			if (!worldDirectoryPath.isEmpty()) {
 				File worldDirectory = new File(worldDirectoryPath);
 				if (worldDirectory.exists() && worldDirectory.isDirectory()) {
@@ -295,12 +299,13 @@ public class Scene {
 				}
 			}
 			emittersEnabled =
-				tag.get("emittersEnabled").byteValue() != 0;
-			sunEnabled = tag.get("sunEnabled").byteValue() != 0;
-			stillWater = tag.get("stillWater").byteValue() != 0;
+				worldTag.get("emittersEnabled").byteValue() != 0;
+			sunEnabled = worldTag.get("sunEnabled").byteValue() != 0;
+			stillWater = worldTag.get("stillWater").byteValue() != 0;
+			clearWater = worldTag.get("clearWater").byteValue() != 0;
 			biomeColors =
-				tag.get("biomeColorsEnabled").byteValue() != 0;
-			sky.load(tag);
+				worldTag.get("biomeColorsEnabled").byteValue() != 0;
+			sky.load(worldTag);
 		}
 		
 		if (result.containsKey(cvf_sun))  {
@@ -905,7 +910,7 @@ public class Scene {
 			}
 			
 			// do fog
-			if (ray.hit && ray.getPrevBlock() == Block.WATER) {
+			if (!clearWater && ray.hit && ray.getPrevBlock() == Block.WATER) {
 				double a = ray.distance / WATER_FOG_DEPTH;
 				double attenuation = 1 - Math.min(1, a*a);
 				ray.color.x *= attenuation;
@@ -1319,7 +1324,8 @@ public class Scene {
 			}
 		}
 		
-		System.out.println(String.format("Loaded %d chunks, %d emitters, %d fence posts",
+		controller.appendStatusText(
+				String.format("Loaded %d chunks, %d emitters, %d fence posts%n",
 				chunks, emitters, fence));
 	}
 
@@ -1533,5 +1539,16 @@ public class Scene {
 
 	public Vector3i getOrigin() {
 		return origin;
+	}
+
+	public void setClearWater(boolean value) {
+		if (value != clearWater) {
+			clearWater  = value;
+			refresh();
+		}
+	}
+	
+	public boolean getClearWater() {
+		return clearWater;
 	}
 }

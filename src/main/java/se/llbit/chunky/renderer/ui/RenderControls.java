@@ -93,7 +93,7 @@ public class RenderControls extends JDialog {
 	private JButton loadSceneBtn;
 	private JTextArea statusText;
 	private JButton saveFrameBtn;
-	private JCheckBox stillWater;
+	private JCheckBox stillWaterCB;
 	private JTextField sceneNameField;
 	private JTextField rayDepthField;
 	private JSlider rayDepthSlider;
@@ -102,6 +102,8 @@ public class RenderControls extends JDialog {
 	private JCheckBox biomeColorsCB;
 
 	private JButton stopRenderBtn;
+
+	private JCheckBox clearWaterCB;
 
 	public RenderControls(Chunky parent, final RenderController renderController,
 			final Chunk3DView view) {
@@ -359,9 +361,13 @@ public class RenderControls extends JDialog {
 		sceneNameField = new JTextField(15); 
 		sceneNameField.setText(renderController.scene().getSceneName());
 		
-		stillWater = new JCheckBox("still water");
-		stillWater.addActionListener(stillWaterListener);
+		stillWaterCB = new JCheckBox("still water");
+		stillWaterCB.addActionListener(stillWaterListener);
 		updateStillWater();
+		
+		clearWaterCB = new JCheckBox("clear water");
+		stillWaterCB.addActionListener(clearWaterListener);
+		updateClearWater();
 		
 		biomeColorsCB = new JCheckBox("enable biome colors");
 		updateBiomeColorsCB();
@@ -434,7 +440,8 @@ public class RenderControls extends JDialog {
 							.addComponent(gammaSlider)
 							.addComponent(gammaField))
 						.addComponent(postProcessCB)
-						.addComponent(stillWater)
+						.addComponent(stillWaterCB)
+						.addComponent(clearWaterCB)
 						.addComponent(biomeColorsCB)
 						.addGroup(layout.createSequentialGroup()
 							.addComponent(saveDumps)
@@ -474,7 +481,8 @@ public class RenderControls extends JDialog {
 					.addComponent(gammaSlider)
 					.addComponent(gammaField, GroupLayout.PREFERRED_SIZE, GroupLayout.PREFERRED_SIZE, GroupLayout.PREFERRED_SIZE))
 				.addComponent(postProcessCB)
-				.addComponent(stillWater)
+				.addComponent(stillWaterCB)
+				.addComponent(clearWaterCB)
 				.addComponent(biomeColorsCB)
 				.addGroup(layout.createParallelGroup(Alignment.BASELINE)
 					.addComponent(saveDumps)
@@ -702,9 +710,15 @@ public class RenderControls extends JDialog {
 	}
 
 	protected void updateStillWater() {
-		stillWater.removeActionListener(stillWaterListener);
-		stillWater.setSelected(renderController.scene().stillWaterEnabled());
-		stillWater.addActionListener(stillWaterListener);
+		stillWaterCB.removeActionListener(stillWaterListener);
+		stillWaterCB.setSelected(renderController.scene().stillWaterEnabled());
+		stillWaterCB.addActionListener(stillWaterListener);
+	}
+	
+	protected void updateClearWater() {
+		clearWaterCB.removeActionListener(clearWaterListener);
+		clearWaterCB.setSelected(renderController.scene().getClearWater());
+		clearWaterCB.addActionListener(clearWaterListener);
 	}
 	
 	protected void updateBiomeColorsCB() {
@@ -778,6 +792,8 @@ public class RenderControls extends JDialog {
 				updateYawSlider();
 				updatePitchSlider();
 				updateStillWater();
+				updateClearWater();
+				updateSkyRotation();
 				updateBiomeColorsCB();
 				updateTitle();
 				sceneNameField.setText(renderController.scene().getSceneName());
@@ -918,7 +934,13 @@ public class RenderControls extends JDialog {
 	ActionListener stillWaterListener = new ActionListener() {
 		@Override
 		public void actionPerformed(ActionEvent e) {
-			renderController.scene().setStillWater(stillWater.isSelected());
+			renderController.scene().setStillWater(stillWaterCB.isSelected());
+		}
+	};
+	ActionListener clearWaterListener = new ActionListener() {
+		@Override
+		public void actionPerformed(ActionEvent e) {
+			renderController.scene().setClearWater(clearWaterCB.isSelected());
 		}
 	};
 	ActionListener biomeColorsCBListener = new ActionListener() {
