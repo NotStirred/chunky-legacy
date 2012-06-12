@@ -48,6 +48,7 @@ import javax.swing.GroupLayout;
 import javax.swing.JFrame;
 import javax.swing.JOptionPane;
 import javax.swing.LayoutStyle;
+import javax.swing.UIManager;
 
 import se.llbit.chunky.renderer.RenderController;
 import se.llbit.chunky.renderer.ui.Chunk3DView;
@@ -756,6 +757,10 @@ public class Chunky extends Canvas {
 			// TODO: Warn user about low heap limit!
 			// pop up a dialog to ask if a .bat or .sh should be created
 			// to start Chunky with more memory
+		}
+		try {
+			UIManager.setLookAndFeel(UIManager.getSystemLookAndFeelClassName());
+		} catch (Exception e) {
 		}
 		new Chunky(args);
 	}

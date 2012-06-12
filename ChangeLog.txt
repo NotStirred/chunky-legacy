@@ -1,3 +1,6 @@
+1.0.6 - TBD
+    * Use native LAF. Makes Chunky look more native.
+
 1.0.5 - 2012-06-13
     * Render dumps are now compressed. NB: render dumps saved with
       version 1.0.4 or earlier can no longer be loaded!
