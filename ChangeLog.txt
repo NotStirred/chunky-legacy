@@ -1,4 +1,6 @@
 1.0.5 - 2012-06-13
+    * Render dumps are now compressed. NB: render dumps saved with
+      version 1.0.4 or earlier can no longer be loaded!
     * Show message in 3D view that warns when no chunks have been loaded
     * Changed default 2D zoom level to 4
     * Fixed rendering error in preview rendering mode when the camera was
@@ -9,7 +11,6 @@
     * Allow DoF and Focal Offset to be set to values greater than their maximum
       slider stops
     * Use flat shading in preview render
-    * Render dumps are GZipped
     * Added Water World Mode option in the Render tab
     * Fixed lily pad rendering with incorrect color and removed offset from
       the water surface
