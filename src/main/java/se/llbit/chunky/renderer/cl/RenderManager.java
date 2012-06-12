@@ -210,7 +210,11 @@ public class RenderManager extends Thread {
 			World world = new World(new File(args[0]));
 			Scene scene = new Scene(null, world);
 			Collection<ChunkPosition> chunksToLoad = new LinkedList<ChunkPosition>();
-			chunksToLoad.add(ChunkPosition.get(0, 0));
+			for (int x = 0; x < 10; ++x) {
+				for (int y = 0; y < 10; ++y) {
+					chunksToLoad.add(ChunkPosition.get(x, y));
+				}
+			}
 			world.loadWorld(0);
 			world.awaitChunkDiscovery();
 			scene.loadChunks(chunksToLoad);
