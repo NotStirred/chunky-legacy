@@ -309,11 +309,7 @@ public class Scene {
 			sun.load((CompoundTag) result.get(cvf_sun));
 		}
 		
-		try {
-			controller.loadDump(sceneName + ".dump");
-		} catch (IOException e) {
-			System.err.println("Warning: Failed to load dump!");
-		}
+		controller.loadDump(sceneName + ".dump");
 		
 		if (result.containsKey(cvf_chunkList)) {
 			ListTag chunkList = (ListTag) result.get(cvf_chunkList);

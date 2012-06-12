@@ -19,6 +19,8 @@ package se.llbit.chunky.renderer.ui;
 import java.awt.BorderLayout;
 import java.awt.Dialog;
 import java.awt.Point;
+import java.awt.event.ComponentEvent;
+import java.awt.event.ComponentListener;
 import java.awt.event.KeyEvent;
 import java.awt.event.KeyListener;
 import java.awt.event.MouseEvent;
@@ -91,6 +93,22 @@ public class Chunk3DView extends JDialog {
 		} catch (InterruptedException e1) {
 			e1.printStackTrace();
 		}
+        
+        addComponentListener(new ComponentListener() {
+			@Override
+			public void componentShown(ComponentEvent e) {
+			}
+			@Override
+			public void componentResized(ComponentEvent e) {
+				renderController.updateCanvas();
+			}
+			@Override
+			public void componentMoved(ComponentEvent e) {
+			}
+			@Override
+			public void componentHidden(ComponentEvent e) {
+			}
+		});
         
         canvas.addKeyListener(new KeyListener() {
             @Override

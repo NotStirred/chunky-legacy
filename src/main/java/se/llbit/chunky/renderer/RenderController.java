@@ -152,6 +152,9 @@ public class RenderController extends Thread {
 		super("Render Controller");
 		
 		this.waterWorld = waterWorld;
+		this.view = view;
+		this.numThreads = nRenderThreads;
+		this.canvas = canvas;
 		
 		// setup logger
 		Logger logger = Logger.getLogger("renderer");
@@ -164,24 +167,17 @@ public class RenderController extends Thread {
 			logger.log(Level.WARNING, "Could not add file handler for logger");
 		}
 
-		this.view = view;
-		
 		scene = new Scene(this, world);
 		bufferedScene = new Scene(scene);
 		
-		this.canvas = canvas;
-		
 		scene.sky().loadSkyMap("sky.jpg");
 
-		scene.loadChunks(selectedChunks);
 		scene.centerCamera();
 		
 		bufferWidth = canvas.getWidth();
 		bufferHeight = canvas.getHeight();
 		initBuffers();
-
-		this.numThreads = nRenderThreads;
-
+		
 		// init worker data pools
 		rayPool = new RayPool[numThreads];
 		vectorPool = new VectorPool[numThreads+1];
@@ -196,6 +192,9 @@ public class RenderController extends Thread {
 		vectorPool[numThreads] = new VectorPool();
 		random[numThreads] = new Random(seed + numThreads);
 		
+		updateCanvas("Loading chunks...");
+		scene.loadChunks(selectedChunks);
+
 		// start worker threads
 		workers = new Thread[numThreads];
 		for (int i = 0; i < numThreads; ++i) {
@@ -381,71 +380,94 @@ public class RenderController extends Thread {
 		}
 	}
 
-	void saveDump(String fileName) throws IOException {
-		status.println("Saving dump " + fileName);
-		status.flush();
-		DataOutputStream out = new DataOutputStream(
-				new GZIPOutputStream(new FileOutputStream(
-				new File(createScenesDirectory(), fileName))));
-		out.writeInt(bufferWidth);
-		out.writeInt(bufferHeight);
-		out.writeInt(numSamples);
-		out.writeLong(frameTime);
-		int jobW = bufferWidth / SEG_X;
-		int jobH = bufferHeight / SEG_Y;
-		for (int y = 0; y < bufferHeight; ++y) {
-			int jobOffset = SEG_X * Math.min(SEG_Y-1, y/jobH);
-			for (int x = 0; x < bufferWidth; ++x) {
-				int jobId = jobOffset + Math.min(SEG_X-1, x/jobW);
-				int xo = xoffset[jobId];
-				int yo = yoffset[jobId];
-				for (int i = 0; i < 3; ++i) {
-					out.writeDouble(samples[jobId][x-xo][y-yo][i]);
+	void saveDump(String fileName) {
+		DataOutputStream out = null;
+		try {
+			status.println("Saving dump " + fileName);
+			status.flush();
+			out = new DataOutputStream(
+					new GZIPOutputStream(new FileOutputStream(
+					new File(createScenesDirectory(), fileName))));
+			out.writeInt(bufferWidth);
+			out.writeInt(bufferHeight);
+			out.writeInt(numSamples);
+			out.writeLong(frameTime);
+			int jobW = bufferWidth / SEG_X;
+			int jobH = bufferHeight / SEG_Y;
+			for (int y = 0; y < bufferHeight; ++y) {
+				int jobOffset = SEG_X * Math.min(SEG_Y-1, y/jobH);
+				for (int x = 0; x < bufferWidth; ++x) {
+					int jobId = jobOffset + Math.min(SEG_X-1, x/jobW);
+					int xo = xoffset[jobId];
+					int yo = yoffset[jobId];
+					for (int i = 0; i < 3; ++i) {
+						out.writeDouble(samples[jobId][x-xo][y-yo][i]);
+					}
+				}
+			}
+			status.println("Dump saved");
+			status.flush();
+		} catch (IOException e) {
+			status.println("IO exception while saving dump!");
+			status.flush();
+		} finally {
+			if (out != null) {
+				try {
+					out.close();
+				} catch (IOException e) {
 				}
 			}
 		}
-		out.close();
-		status.println("Dump saved");
-		status.flush();
 	}
 	
-	void loadDump(String fileName) throws IOException {
-		status.println("Loading dump " + fileName);
-		status.flush();
-		DataInputStream in = new DataInputStream(
-				new GZIPInputStream(new FileInputStream(
-				new File(createScenesDirectory(), fileName))));
-		int dumpWidth = in.readInt();
-		int dumpHeight= in.readInt();
-		if (dumpWidth != bufferWidth || dumpHeight != bufferHeight) {
-			status.println("Dump discarded! Incorrect widht/height.");
+	void loadDump(String fileName) {
+		DataInputStream in = null;
+		try {
+			status.println("Loading dump " + fileName);
 			status.flush();
-			in.close();
-			return;
-		}
-		numSamples = in.readInt();
-		frameTime = in.readLong();
-		int jobW = bufferWidth / SEG_X;
-		int jobH = bufferHeight / SEG_Y;
-		for (int y = 0; y < bufferHeight; ++y) {
-			int jobOffset = SEG_X * Math.min(SEG_Y-1, y/jobH);
-			for (int x = 0; x < bufferWidth; ++x) {
-				int jobId = jobOffset + Math.min(SEG_X-1, x/jobW);
-				int xo = xoffset[jobId];
-				int yo = yoffset[jobId];
-				for (int i = 0; i < 3; ++i) {
-					samples[jobId][x-xo][y-yo][i] = in.readDouble();
+			in = new DataInputStream(
+					new GZIPInputStream(new FileInputStream(
+					new File(createScenesDirectory(), fileName))));
+			int dumpWidth = in.readInt();
+			int dumpHeight= in.readInt();
+			if (dumpWidth != bufferWidth || dumpHeight != bufferHeight) {
+				status.println("Dump discarded! Incorrect widht/height.");
+				status.flush();
+				in.close();
+				return;
+			}
+			numSamples = in.readInt();
+			frameTime = in.readLong();
+			int jobW = bufferWidth / SEG_X;
+			int jobH = bufferHeight / SEG_Y;
+			for (int y = 0; y < bufferHeight; ++y) {
+				int jobOffset = SEG_X * Math.min(SEG_Y-1, y/jobH);
+				for (int x = 0; x < bufferWidth; ++x) {
+					int jobId = jobOffset + Math.min(SEG_X-1, x/jobW);
+					int xo = xoffset[jobId];
+					int yo = yoffset[jobId];
+					for (int i = 0; i < 3; ++i) {
+						samples[jobId][x-xo][y-yo][i] = in.readDouble();
+					}
+				}
+			}
+			status.println("Dump loaded");
+			status.flush();
+			for (int jobId = 0; jobId < NUM_JOBS; ++jobId) {
+				finalizeJob(jobId);
+			}
+			updateCanvas("Loading chunks...");
+		} catch (IOException e) {
+			status.println("Could not load dump: Missing file or incorrect format!");
+			status.flush();
+		} finally {
+			if (in != null) {
+				try {
+					in.close();
+				} catch (IOException e) {
 				}
 			}
 		}
-		in.close();
-		giveTickets();
-		for (int jobId = 0; jobId < NUM_JOBS; ++jobId) {
-			finalizeJob(jobId);
-		}
-		updateCanvas();
-		status.println("Dump loaded");
-		status.flush();
 	}
 
 	private void initBuffers() {
@@ -478,28 +500,31 @@ public class RenderController extends Thread {
 				BufferedImage.TYPE_INT_RGB);
 	}
 	
-	public synchronized void updateCanvas() {
+	public synchronized void updateCanvas(String warningText) {
 		if (canvas.isDisplayable()) {
 			try {
-				Graphics g;
-				if (scene.loadedChunks().isEmpty()) {
-					g = buffer.getGraphics();
+				Graphics g = canvas.getGraphics();
+				g.drawImage(buffer,
+						0, 0, canvas.getWidth(), canvas.getHeight(),
+						0, 0, bufferWidth, bufferHeight, null);
+
+				int width = canvas.getWidth();
+				int height = canvas.getHeight();
+				if (!warningText.isEmpty()) {
 					g.setColor(java.awt.Color.red);
-					int x0 = bufferWidth/2;
-					int y0 = bufferHeight/2;
+					int x0 = width/2;
+					int y0 = height/2;
 					g.setFont(infoFont);
 					if (fontMetrics == null) {
 						fontMetrics = g.getFontMetrics();
 					}
-					String noChunksLoaded = "No chunks loaded!";
-					g.drawString(noChunksLoaded,
-							x0 - fontMetrics.stringWidth(noChunksLoaded)/2, y0);
-					g.dispose();
+					g.drawString(warningText,
+							x0 - fontMetrics.stringWidth(warningText)/2, y0);
 				} else {
+				
 					if (!bufferedScene.pathTrace()) {
-						g = buffer.getGraphics();
-						int x0 = bufferWidth/2;
-						int y0 = bufferHeight/2;
+						int x0 = width/2;
+						int y0 = height/2;
 						g.setColor(java.awt.Color.white);
 						g.drawLine(x0, y0-4, x0, y0+4);
 						g.drawLine(x0-4, y0, x0+4, y0);
@@ -507,23 +532,17 @@ public class RenderController extends Thread {
 						bufferedScene.trace(ray);
 						g.setFont(infoFont);
 						if (ray.hit) {
-							g.drawString(String.format("target: %.2f m", ray.distance), 5, bufferHeight-18);
+							g.drawString(String.format("target: %.2f m", ray.distance), 5, height-18);
 							g.drawString(String.format("[0x%08X] %s",
 									ray.currentMaterial,
-									ray.getCurrentBlock()), 5, bufferHeight-5);
+									ray.getCurrentBlock()), 5, height-5);
 						}
 						Vector3d pos = scene.camera().getPosition();
 						g.drawString(String.format("(%.1f, %.1f, %.1f)",
 								pos.x, pos.y, pos.z), 5, 11);
 						rayPool[0].dispose(ray);
-						g.dispose();
 					}
 				}
-				
-				g = canvas.getGraphics();
-				g.drawImage(buffer,
-						0, 0, canvas.getWidth(), canvas.getHeight(),
-						0, 0, bufferWidth, bufferHeight, null);
 				
 				/*doLensTest(g, .5, 0);
 				doLensTest(g, .3, 0);
@@ -917,8 +936,10 @@ public class RenderController extends Thread {
 		
 		waitOnWorkers();
 
+		updateCanvas("Loading saved dump...");
 		scene.loadSceneDescription(targetFile);
 		bufferedScene.set(scene);
+		updateCanvas("");
 	}
 	
 	void loadChunks(Collection<ChunkPosition> chunksToLoad, Scene scene) {
@@ -1039,5 +1060,9 @@ public class RenderController extends Thread {
 		postprocess  = selected;
 		if (!scene.pathTrace())
 			scene.refresh();
+	}
+
+	public void updateCanvas() {
+		updateCanvas(scene.loadedChunks().isEmpty() ? "No chunks loaded!" : "");
 	}
 }

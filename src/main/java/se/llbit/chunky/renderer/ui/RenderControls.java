@@ -706,22 +706,6 @@ public class RenderControls extends JDialog {
 		setTitle("Render Controls - " + renderController.scene().getSceneName());
 	}
 
-	ComponentListener componentListener = new ComponentListener() {
-		@Override
-		public void componentShown(ComponentEvent e) {
-		}
-		@Override
-		public void componentResized(ComponentEvent e) {
-			renderController.updateCanvas();
-		}
-		@Override
-		public void componentMoved(ComponentEvent e) {
-		}
-		@Override
-		public void componentHidden(ComponentEvent e) {
-		}
-	};
-
 	ActionListener saveSceneListener = new ActionListener() {
 		@Override
 		public void actionPerformed(ActionEvent e) {
@@ -999,11 +983,9 @@ public class RenderControls extends JDialog {
 	};
 	
 	public void removeListeners() {
-		removeComponentListener(componentListener);
 	}
 	
 	public void addListeners() {
-		addComponentListener(componentListener);
 	}
 	
 	protected void updateRayDepthSlider() {
