@@ -66,9 +66,31 @@ public class WaterModel {
 		ray.t = Double.POSITIVE_INFINITY;
 		
 		int waterAbove = (ray.currentMaterial >> 16) & 1;
-		int level = (ray.currentMaterial >> 8) % 8;
+		int level = ray.currentMaterial >> 8;
 		
 		if (waterAbove != 0) {
+			if ((level&8) != 0) {
+				if (fullBlock.intersect(ray)) {
+					if (ray.n.y != 0)
+						return false;
+					int rgb = Texture.water.getColor();
+					ray.color.w = opacity;
+					Color.getRGBComponents(rgb, ray.color);
+					ray.distance += ray.tNear;
+					ray.x.scaleAdd(ray.tNear, ray.d, ray.x);
+					if (ray.n.x != 0) {
+						double n = ray.n.x;
+						doWaterDisplacement(ray);
+						ray.n.set(n, ray.n.x, ray.n.z);
+					} else {
+						double n = ray.n.z;
+						doWaterDisplacement(ray);
+						ray.n.set(ray.n.x, ray.n.z, n);
+					}
+					return true;
+				}
+				return false;
+			}
 			if (fullBlock.intersect(ray)) {
 				int rgb = Texture.water.getColor();
 				ray.color.w = opacity;
@@ -84,7 +106,7 @@ public class WaterModel {
 			if (LilyPadModel.intersect(ray))
 				return true;
 		}
-		if (block[level].intersect(ray)) {
+		if (block[level%8].intersect(ray)) {
 			int rgb = Texture.water.getColor();
 			ray.color.w = opacity;
 			Color.getRGBComponents(rgb, ray.color);
@@ -93,26 +115,29 @@ public class WaterModel {
 			
 			// Water normal displacement
 			if (waterAbove == 0 && !stillWater && ray.n.y > 0) {
-
-				int w = (1<<4);
-				double x = ray.x.x/w - QuickMath.floor(ray.x.x/w);
-				double z = ray.x.z/w - QuickMath.floor(ray.x.z/w);
-				int u = (int) (x * normalMapW - Ray.EPSILON);
-				int v = (int) ((1-z) * normalMapW - Ray.EPSILON);
-				ray.n.set(normalMap[u][v][0], .15f,
-						normalMap[u][v][1]);
-				w = (1<<1);
-				x = ray.x.x/w - QuickMath.floor(ray.x.x/w);
-				z = ray.x.z/w - QuickMath.floor(ray.x.z/w);
-				u = (int) (x * normalMapW - Ray.EPSILON);
-				v = (int) ((1-z) * normalMapW - Ray.EPSILON);
-				ray.n.x += normalMap[u][v][0]/2;
-				ray.n.z += normalMap[u][v][1]/2;
-				ray.n.normalize();
+				doWaterDisplacement(ray);
 			}
 			
 			return true;
 		}
 		return false;
+	}
+
+	private final static void doWaterDisplacement(Ray ray) {
+		int w = (1<<4);
+		double x = ray.x.x/w - QuickMath.floor(ray.x.x/w);
+		double z = ray.x.z/w - QuickMath.floor(ray.x.z/w);
+		int u = (int) (x * normalMapW - Ray.EPSILON);
+		int v = (int) ((1-z) * normalMapW - Ray.EPSILON);
+		ray.n.set(normalMap[u][v][0], .15f,
+				normalMap[u][v][1]);
+		w = (1<<1);
+		x = ray.x.x/w - QuickMath.floor(ray.x.x/w);
+		z = ray.x.z/w - QuickMath.floor(ray.x.z/w);
+		u = (int) (x * normalMapW - Ray.EPSILON);
+		v = (int) ((1-z) * normalMapW - Ray.EPSILON);
+		ray.n.x += normalMap[u][v][0]/2;
+		ray.n.z += normalMap[u][v][1]/2;
+		ray.n.normalize();
 	}
 }
