@@ -1102,12 +1102,19 @@ public class Scene {
 						int type = block.id;
 						// store metadata
 						switch (block) {
+						case LILYPAD:
+							type = 0;
+							break;
+							
 						case WATER:
 							if (cy < 255) {
 								// is there water above?
 								index = Chunk.chunkIndex(cx, cy+1, cz);
-								if (BlockType.water.contains(Block.values[0xFF & blocks[index]])) {
-									type = type | (1 << 16);
+								Block above = Block.values[0xFF & blocks[index]];
+								if (BlockType.water.contains(above)) {
+									type = type | (1<<16);
+								} else if (above == Block.LILYPAD) {
+									type = type | (1<<17);
 								}
 							}
 							break;

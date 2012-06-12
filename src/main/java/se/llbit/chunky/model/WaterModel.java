@@ -57,6 +57,10 @@ public class WaterModel {
 
 	public static boolean intersect(Ray ray) {
 		ray.t = Double.POSITIVE_INFINITY;
+		if (((ray.currentMaterial >> 17) & 1) != 0) {
+			if (LilyPadModel.intersect(ray))
+				return true;
+		}
 		int topBlock = (ray.currentMaterial >> 16) & 1;
 		if (block[topBlock].intersect(ray)) {
 			int rgb = Texture.water.getColor();

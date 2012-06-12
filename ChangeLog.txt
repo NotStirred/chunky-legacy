@@ -11,6 +11,8 @@
     * Use flat shading in preview render
     * Render dumps are GZipped
     * Added Water World Mode option in the Render tab
+    * Fixed lily pad rendering with incorrect color and offset from
+      the water surface
 
 1.0.4 - 2012-06-09
     * Removed tearing artifacts when changing render parameters

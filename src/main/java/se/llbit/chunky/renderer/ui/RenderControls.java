@@ -62,7 +62,6 @@ import se.llbit.chunky.renderer.Camera;
 import se.llbit.chunky.renderer.RenderController;
 import se.llbit.chunky.renderer.RenderStateListener;
 import se.llbit.chunky.renderer.Scene;
-import se.llbit.math.Ray;
 
 @SuppressWarnings("serial")
 public class RenderControls extends JDialog {

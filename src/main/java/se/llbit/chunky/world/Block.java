@@ -881,7 +881,7 @@ public enum Block {
 	LILYPAD			(0x6F, "Lily Pad", Texture.lilyPad, false, true) {
 		@Override
 		public boolean intersect(Ray ray) {
-			return PancakeModel.intersect(ray, Texture.lilyPad);
+			return false;
 		}
 	},
 	NETHERBRICK		(0x70, "Nether Brick", Texture.netherBrick, true),

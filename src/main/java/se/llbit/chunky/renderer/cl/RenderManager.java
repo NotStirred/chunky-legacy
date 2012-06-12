@@ -112,6 +112,7 @@ public class RenderManager extends Thread {
 		setupOpenCL(args);
 	}
 	
+	@SuppressWarnings("unused")
 	private void setupOpenCL(String[] args) throws InterruptedException {
 		// don't want to do error checks
 		setExceptionsEnabled(true);
