@@ -47,7 +47,7 @@ public class SceneManager extends Thread {
 						}
 					} else {
 						try {
-							controller.saveScene(new File(scenesDir, sceneName));
+							controller.saveScene(new File(scenesDir, sceneName + ".cvf"));
 							controls.sceneSaved();
 							sceneName = "";
 						} catch (IOException e1) {

@@ -190,6 +190,8 @@ public class Sky {
 			ray.color.set(0, 0, 0, 1);
 			ray.hit = true;
 			return;
+		} else if (scene.sun().intersect(ray)) {
+			return;
 		} else if (skymap == null) {
 			scene.sun().skylight(ray);
 			ray.hit = true;
