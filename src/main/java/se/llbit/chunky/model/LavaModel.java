@@ -27,14 +27,36 @@ import se.llbit.math.Ray;
  * @author Jesper Öqvist <jesper@llbit.se>
  */
 public class LavaModel {
+	private static AABB fullBlock = new AABB(0, 1, 0, .875, 0, 1);
 	private static AABB[] block = {
 		new AABB(0, 1, 0, .875, 0, 1),
-		new AABB(0, 1, 0, 1, 0, 1)
+		new AABB(0, 1, 0, 14/16., 0, 1),
+		new AABB(0, 1, 0, 12/16., 0, 1),
+		new AABB(0, 1, 0, 10/16., 0, 1),
+		new AABB(0, 1, 0, 8/16., 0, 1),
+		new AABB(0, 1, 0, 6/16., 0, 1),
+		new AABB(0, 1, 0, 4/16., 0, 1),
+		new AABB(0, 1, 0, 2/16., 0, 1),
 	};
 
 	public static boolean intersect(Ray ray) {
 		ray.t = Double.POSITIVE_INFINITY;
-		if (block[(ray.currentMaterial >> 16) & 1].intersect(ray)) {
+		int lavaAbove = (ray.currentMaterial >> 16) & 1;
+		int level = (ray.currentMaterial >> 8) % 8;
+		
+		if (lavaAbove != 0) {
+			if (fullBlock.intersect(ray)) {
+				int rgb = Texture.lava.getColor(ray.u, ray.v);
+				ray.color.w = 1;
+				Color.getRGBComponents(rgb, ray.color);
+				ray.distance += ray.tNear;
+				ray.x.scaleAdd(ray.tNear, ray.d, ray.x);
+				return true;
+			}
+			return false;
+		}
+		
+		if (block[level].intersect(ray)) {
 			int rgb = Texture.lava.getColor(ray.u, ray.v);
 			ray.color.w = 1;
 			Color.getRGBComponents(rgb, ray.color);

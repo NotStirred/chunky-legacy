@@ -1116,6 +1116,7 @@ public class Scene {
 								} else if (above == Block.LILYPAD) {
 									type = type | (1<<17);
 								}
+								type |= metadata << 8;
 							}
 							break;
 							
@@ -1126,6 +1127,7 @@ public class Scene {
 								if (BlockType.lava.contains(Block.values[0xFF & blocks[index]])) {
 									type = type | (1 << 16);
 								}
+								type |= metadata << 8;
 							}
 							break;
 							
