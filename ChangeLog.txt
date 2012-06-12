@@ -14,6 +14,7 @@
     * Fixed lily pad rendering with incorrect color and offset from
       the water surface
     * Added coordinate fields to View tab that can be used to move the map view
+    * Made sky rotation adjustable
 
 1.0.4 - 2012-06-09
     * Removed tearing artifacts when changing render parameters

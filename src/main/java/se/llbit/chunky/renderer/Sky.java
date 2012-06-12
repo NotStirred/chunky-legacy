@@ -25,12 +25,17 @@ import javax.imageio.ImageIO;
 import se.llbit.math.Color;
 import se.llbit.math.QuickMath;
 import se.llbit.math.Ray;
+import se.llbit.nbt.AnyTag;
+import se.llbit.nbt.CompoundTag;
+import se.llbit.nbt.DoubleTag;
+import se.llbit.nbt.StringTag;
 import se.llbit.resources.ImageLoader;
 
 public class Sky {
 	private BufferedImage skymap = ImageLoader.get("textures/sky.png");
 	private String skymapFileName;
 	private Scene scene;
+	private double rotation = Math.PI / 2;
 	
 	public Sky(Scene scene) {
 		this.scene = scene;
@@ -52,6 +57,7 @@ public class Sky {
 	public void set(Sky other) {
 		skymapFileName = other.skymapFileName;
 		skymap = other.skymap;
+		rotation = other.rotation;
 	}
 	
 	public synchronized void setSkyMap(File selectedFile) throws IOException {
@@ -159,7 +165,7 @@ public class Sky {
 			theta = Math.asin(ray.d.z / Math.sqrt(r));
 		if (ray.d.x < 0)
 			theta = Math.PI - theta;
-		theta += (Math.PI / 2);
+		theta += rotation;
 		if (theta > 2 * Math.PI || theta < 0) {
 			theta = theta % (2 * Math.PI);
 			if (theta < 0)
@@ -188,7 +194,7 @@ public class Sky {
 			theta = Math.asin(ray.d.z / Math.sqrt(r));
 		if (ray.d.x < 0)
 			theta = Math.PI - theta;
-		theta += (Math.PI / 2);
+		theta += rotation;
 		if (theta > 2 * Math.PI || theta < 0) {
 			theta = theta % (2 * Math.PI);
 			if (theta < 0)
@@ -237,5 +243,35 @@ public class Sky {
 			return;
 		else
 			getSkyPanoramaColor(ray, blackBelowHorizon);
+	}
+
+	public void setRotation(double value) {
+		rotation = value;
+		scene.refresh();
+	}
+	
+	public double getRotation() {
+		return rotation;
+	}
+
+	/**
+	 * Load sky description from world tag
+	 * @param worldTag
+	 */
+	public void load(CompoundTag worldTag) {
+		loadSkyMap(worldTag.get("skymapFileName").stringValue());
+		AnyTag rotationTag = worldTag.get("skyYaw");
+		if (!rotationTag.isError()) {
+			rotation = rotationTag.doubleValue();;
+		}
+	}
+
+	/**
+	 * Save sky description to world tag
+	 * @param worldTag
+	 */
+	public void save(CompoundTag worldTag) {
+		worldTag.addItem("skymapFileName", new StringTag(skymapFileName));
+		worldTag.addItem("skyYaw", new DoubleTag(rotation));
 	}
 }

@@ -23,8 +23,6 @@ import java.awt.Dialog;
 import java.awt.Toolkit;
 import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
-import java.awt.event.ComponentEvent;
-import java.awt.event.ComponentListener;
 import java.awt.event.WindowEvent;
 import java.awt.event.WindowListener;
 import java.io.File;
@@ -75,6 +73,7 @@ public class RenderControls extends JDialog {
 			NumberFormat.getInstance();
 	
 	private JSlider sunYawSlider;
+	private JSlider skyRotation;
 	private JSlider sunPitchSlider;
 	private JSlider focalOffsetSlider;
 	private JSlider fovSlider;
@@ -555,6 +554,11 @@ public class RenderControls extends JDialog {
 	
 	private Component buildSkyPane() {
 		
+		JLabel skyRotationLbl = new JLabel("Sky rotation:");
+		skyRotation = new JSlider(0, 100);
+		skyRotation.addChangeListener(skyRotationListener);
+		updateSkyRotation();
+		
 		loadSkymapBtn = new JButton("Load Skymap");
 		loadSkymapBtn.addActionListener(loadSkymapListener);
 		
@@ -565,11 +569,18 @@ public class RenderControls extends JDialog {
 				layout.createSequentialGroup()
 					.addContainerGap()
 					.addGroup(layout.createParallelGroup()
+						.addGroup(layout.createSequentialGroup()
+							.addComponent(skyRotationLbl)
+							.addComponent(skyRotation))
 						.addComponent(loadSkymapBtn))
 					.addContainerGap());
 		layout.setVerticalGroup(
 			layout.createSequentialGroup()
 				.addContainerGap()
+				.addGroup(layout.createParallelGroup(Alignment.BASELINE)
+					.addComponent(skyRotationLbl)
+					.addComponent(skyRotation))
+				.addPreferredGap(ComponentPlacement.UNRELATED)
 				.addComponent(loadSkymapBtn)
 				.addContainerGap());
 		return panel;
@@ -859,6 +870,16 @@ public class RenderControls extends JDialog {
 			updateDofField();
 		}
 	};
+	ChangeListener skyRotationListener = new ChangeListener() {
+		@Override
+		public void stateChanged(ChangeEvent e) {
+			JSlider source = (JSlider) e.getSource();
+			double value = (double) (source.getValue() - source.getMinimum())
+					/ (source.getMaximum() - source.getMinimum());
+			renderController.scene().sky().setRotation(value * 2 * Math.PI);
+			updateDofField();
+		}
+	};
 	ChangeListener fovListener = new ChangeListener() {
 		@Override
 		public void stateChanged(ChangeEvent e) {
@@ -1019,6 +1040,13 @@ public class RenderControls extends JDialog {
 		fovField.removeActionListener(fovFieldListener);
 		fovField.setText(String.format("%.2f", renderController.scene().camera().getFov()));
 		fovField.addActionListener(fovFieldListener);
+	}
+	
+	protected void updateSkyRotation() {
+		skyRotation.removeChangeListener(skyRotationListener);
+		skyRotation.setValue((int) Math.round(
+				100 * renderController.scene().sky().getRotation() / (2 * Math.PI)));
+		skyRotation.addChangeListener(skyRotationListener);
 	}
 	
 	protected void updateGammaField() {

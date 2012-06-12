@@ -197,8 +197,7 @@ public class Scene {
 				new ByteTag(stillWater ? 1 : 0));
 		worldTag.addItem("biomeColorsEnabled",
 				new ByteTag(biomeColors ? 1 : 0));
-		worldTag.addItem("skymapFileName",
-				new StringTag(skymapFileName));
+		sky.save(worldTag);
 
 		ListTag chunkList = new ListTag();
 		chunkList.setType(Tag.TAG_LONG);
@@ -301,7 +300,7 @@ public class Scene {
 			stillWater = tag.get("stillWater").byteValue() != 0;
 			biomeColors =
 				tag.get("biomeColorsEnabled").byteValue() != 0;
-			sky.loadSkyMap(tag.get("skymapFileName").stringValue());
+			sky.load(tag);
 		}
 		
 		if (result.containsKey(cvf_sun))  {
