@@ -39,6 +39,8 @@ import java.util.logging.Logger;
 import java.util.logging.Level;
 import java.util.logging.FileHandler;
 import java.util.logging.SimpleFormatter;
+import java.util.zip.GZIPInputStream;
+import java.util.zip.GZIPOutputStream;
 
 import javax.imageio.ImageIO;
 import javax.swing.JFileChooser;
@@ -378,26 +380,23 @@ public class RenderController extends Thread {
 	void saveDump(String fileName) throws IOException {
 		status.println("Saving dump " + fileName);
 		status.flush();
-		DataOutputStream out = new DataOutputStream(new FileOutputStream(
-				new File(createScenesDirectory(), fileName)));
+		DataOutputStream out = new DataOutputStream(
+				new GZIPOutputStream(new FileOutputStream(
+				new File(createScenesDirectory(), fileName))));
 		out.writeInt(bufferWidth);
 		out.writeInt(bufferHeight);
 		out.writeInt(numSamples);
 		out.writeLong(frameTime);
-		double[][][] sampleBuffer = new double[bufferWidth][bufferHeight][3];
-		for (int jobId = 0; jobId < NUM_JOBS; ++jobId) {
-			for (int x = 0; x < width[jobId]; ++x) {
-				for (int y = 0; y < height[jobId]; ++y) {
-					for (int i = 0; i < 3; ++i)
-						sampleBuffer[x + xoffset[jobId]][y + yoffset[jobId]][i] =
-							samples[jobId][x][y][i];
-				}
-			}
-		}
-		for (int x = 0; x < bufferWidth; ++x) {
-			for (int y = 0; y < bufferHeight; ++y) {
+		int jobW = bufferWidth / SEG_X;
+		int jobH = bufferHeight / SEG_Y;
+		for (int y = 0; y < bufferHeight; ++y) {
+			int jobOffset = SEG_X * Math.min(SEG_Y-1, y/jobH);
+			for (int x = 0; x < bufferWidth; ++x) {
+				int jobId = jobOffset + Math.min(SEG_X-1, x/jobW);
+				int xo = xoffset[jobId];
+				int yo = yoffset[jobId];
 				for (int i = 0; i < 3; ++i) {
-					out.writeDouble(sampleBuffer[x][y][i]);
+					out.writeDouble(samples[jobId][x-xo][y-yo][i]);
 				}
 			}
 		}
@@ -409,32 +408,29 @@ public class RenderController extends Thread {
 	void loadDump(String fileName) throws IOException {
 		status.println("Loading dump " + fileName);
 		status.flush();
-		DataInputStream in = new DataInputStream(new FileInputStream(
-				new File(createScenesDirectory(), fileName)));
+		DataInputStream in = new DataInputStream(
+				new GZIPInputStream(new FileInputStream(
+				new File(createScenesDirectory(), fileName))));
 		int dumpWidth = in.readInt();
 		int dumpHeight= in.readInt();
 		if (dumpWidth != bufferWidth || dumpHeight != bufferHeight) {
-			status.println("Dump discarded!");
+			status.println("Dump discarded! Incorrect widht/height.");
 			status.flush();
 			in.close();
 			return;
 		}
 		numSamples = in.readInt();
 		frameTime = in.readLong();
-		double[][][] sampleBuffer = new double[bufferWidth][bufferHeight][3];
-		for (int x = 0; x < bufferWidth; ++x) {
-			for (int y = 0; y < bufferHeight; ++y) {
+		int jobW = bufferWidth / SEG_X;
+		int jobH = bufferHeight / SEG_Y;
+		for (int y = 0; y < bufferHeight; ++y) {
+			int jobOffset = SEG_X * Math.min(SEG_Y-1, y/jobH);
+			for (int x = 0; x < bufferWidth; ++x) {
+				int jobId = jobOffset + Math.min(SEG_X-1, x/jobW);
+				int xo = xoffset[jobId];
+				int yo = yoffset[jobId];
 				for (int i = 0; i < 3; ++i) {
-					sampleBuffer[x][y][i] = in.readDouble();
-				}
-			}
-		}
-		for (int jobId = 0; jobId < NUM_JOBS; ++jobId) {
-			for (int x = 0; x < width[jobId]; ++x) {
-				for (int y = 0; y < height[jobId]; ++y) {
-					for (int i = 0; i < 3; ++i)
-						samples[jobId][x][y][i] =
-							sampleBuffer[x + xoffset[jobId]][y + yoffset[jobId]][i];
+					samples[jobId][x-xo][y-yo][i] = in.readDouble();
 				}
 			}
 		}
@@ -918,7 +914,6 @@ public class RenderController extends Thread {
 		waitOnWorkers();
 
 		scene.loadSceneDescription(targetFile);
-		scene.setRefreshed();
 		bufferedScene.set(scene);
 	}
 	

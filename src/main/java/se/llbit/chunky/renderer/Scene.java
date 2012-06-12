@@ -169,7 +169,7 @@ public class Scene {
 		return fileName.split("\\.")[0];
 	}
 
-	public void saveSceneDescription(File targetFile)
+	public synchronized void saveSceneDescription(File targetFile)
 		throws IOException, InterruptedException {
 		
 		sceneName = getFrameName(targetFile.getName());
@@ -219,7 +219,7 @@ public class Scene {
 		controller.saveDump(sceneName + ".dump");
 	}
 	
-	public void loadSceneDescription(File targetFile)
+	public synchronized void loadSceneDescription(File targetFile)
 			throws IOException, SceneLoadingError, InterruptedException {
 		
 		DataInputStream in = new DataInputStream(
@@ -309,9 +309,6 @@ public class Scene {
 			sun.load((CompoundTag) result.get(cvf_sun));
 		}
 		
-		pathTrace = true;
-		pauseRender = true;
-		
 		try {
 			controller.loadDump(sceneName + ".dump");
 		} catch (IOException e) {
@@ -330,6 +327,10 @@ public class Scene {
 			
 			controller.loadChunks(chunksToLoad, this);
 		}
+		
+		pathTrace = true;
+		pauseRender = true;
+		refresh = false;
 	}
 
 	public synchronized void setGamma(double value) {
@@ -994,7 +995,7 @@ public class Scene {
 		return ray.depth >= rayDepth && random.nextDouble() < .5f;
 	}
 
-	public void loadChunks(Collection<ChunkPosition> chunksToLoad) {
+	public synchronized void loadChunks(Collection<ChunkPosition> chunksToLoad) {
 		int emitters = 0;
 		int fence = 0;
 		int chunks = 0;
@@ -1393,7 +1394,7 @@ public class Scene {
 	}
 	
 	synchronized void waitOnRefreshRequest() throws InterruptedException {
-		while (!pathTrace && !refresh)
+		while ((!pathTrace || pauseRender) && !refresh)
 			wait();
 		refresh = false;
 	}
