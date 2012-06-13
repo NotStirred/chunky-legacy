@@ -19,9 +19,11 @@ package se.llbit.chunky.main;
 import java.awt.Color;
 import java.awt.Desktop;
 import java.awt.Dimension;
+import java.awt.FileDialog;
 import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
 import java.io.File;
+import java.io.FilenameFilter;
 import java.io.IOException;
 import java.net.URI;
 import java.net.URISyntaxException;
@@ -264,15 +266,22 @@ public class Controls extends JPanel {
 		loadTexturePackBtn.addActionListener(new ActionListener() {
 			@Override
 			public void actionPerformed(ActionEvent e) {
-				JFileChooser fileChooser = new JFileChooser();
-				fileChooser.setFileFilter(
-					new FileNameExtensionFilter("Minecraft Texture Packs", "zip"));
-				fileChooser.setDialogTitle("Load Texture Pack");
-				fileChooser.setCurrentDirectory(Chunky.getTexturePacksDirectory());
-				fileChooser.setFileSelectionMode(JFileChooser.FILES_ONLY);
-				int result = fileChooser.showOpenDialog(null);
-				if (result == JFileChooser.APPROVE_OPTION) {
-					chunky.loadTexturePack(fileChooser.getSelectedFile());
+				FileDialog fileDialog = new MyFileDialog(chunky.frame, "Load Texture Pack", FileDialog.LOAD);
+				fileDialog.setDirectory(Chunky.getTexturePacksDirectory().getAbsolutePath());
+				fileDialog.setFilenameFilter(
+						new FilenameFilter() {
+							@Override
+							public boolean accept(File dir, String name) {
+								return name.toLowerCase().endsWith(".zip");
+							}
+						});
+				fileDialog.setVisible(true);
+				String selectedFile = fileDialog.getFile();
+				if (selectedFile != null) {
+					if (fileDialog.getDirectory() != null)
+						chunky.loadTexturePack(new File(fileDialog.getDirectory(), selectedFile));
+					else
+						chunky.loadTexturePack(new File(selectedFile));
 				}
 			}
 		});
