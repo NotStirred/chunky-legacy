@@ -51,6 +51,7 @@ import se.llbit.math.Vector3i;
 import se.llbit.nbt.AnyTag;
 import se.llbit.nbt.ByteTag;
 import se.llbit.nbt.CompoundTag;
+import se.llbit.nbt.DoubleTag;
 import se.llbit.nbt.IntTag;
 import se.llbit.nbt.ListTag;
 import se.llbit.nbt.LongTag;
@@ -67,6 +68,7 @@ public class Scene {
 	public static final float WATER_SPECULAR = 0.46f;
 	public static final double MIN_GAMMA = .1;
 	public static final double MAX_GAMMA = 4;
+	public static final double DEFAULT_GAMMA = 1.4;
 	
 	public static final int CVF_VERSION = 1;
 	
@@ -96,7 +98,7 @@ public class Scene {
  	 */
 	private Octree octree;
 
-	double gamma = 1.4;
+	double gamma = DEFAULT_GAMMA;
 	private boolean stillWater = false;
 	private boolean biomeColors = true;
 	private boolean sunEnabled = true;
@@ -184,6 +186,7 @@ public class Scene {
 		
 		canvas.addItem("width", new IntTag(controller.bufferWidth));
 		canvas.addItem("height", new IntTag(controller.bufferHeight));
+		canvas.addItem("gamma", new DoubleTag(gamma));
 		
 		worldTag.addItem("worldDirectoryPath",
 				new StringTag(world.getWorldDirectory().getAbsolutePath()));
@@ -264,6 +267,7 @@ public class Scene {
 			int width = tag.get("width").intValue();
 			int height = tag.get("height").intValue();
 			controller.setCanvasSize(width, height);
+			gamma = tag.get("gamma").doubleValue(DEFAULT_GAMMA);
 		}
 		
 		if (result.containsKey(cvf_camera))  {
