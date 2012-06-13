@@ -267,6 +267,7 @@ public class Sun {
 		double cos2Theta = cosTheta*cosTheta;
 		double chi = (4.0/9.0 - turb/120.0)*(Math.PI - 2*sunTheta);
 		zenith_Y = (4.0453*turb - 4.9710)*Math.tan(chi) - 0.2155*turb + 2.4192;
+		zenith_Y = (zenith_Y < 0) ? -zenith_Y : zenith_Y;
 		zenith_x = chroma(turb, turb2, sunTheta, xZenithChroma);
 		zenith_y = chroma(turb, turb2, sunTheta, yZenithChroma);
 		f0_x = 1 / perezF(1, sunTheta, cos2Theta, A.x, B.x, C.x, D.x, E.x);
