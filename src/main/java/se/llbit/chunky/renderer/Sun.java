@@ -121,11 +121,13 @@ public class Sun {
 		
 		if (ray.d.y < 0)
 			ray.d.y = -ray.d.y;
-		double theta = Math.acos(ray.d.dot(upVector));
-		double gamma = Math.acos(ray.d.dot(sw));
-		c.x = zenith_x * perezF(theta, gamma, A.x, B.x, C.x, D.x, E.x) * f0_x;
-		c.y = zenith_y * perezF(theta, gamma, A.y, B.y, C.y, D.y, E.y) * f0_y;
-		c.z = zenith_Y * perezF(theta, gamma, A.z, B.z, C.z, D.z, E.z) * f0_Y;
+		double cosTheta = ray.d.dot(upVector);
+		double cosGamma = ray.d.dot(sw);
+		double gamma = Math.acos(cosGamma);
+		double cos2Gamma = cosGamma * cosGamma;
+		c.x = zenith_x * perezF(cosTheta, gamma, cos2Gamma, A.x, B.x, C.x, D.x, E.x) * f0_x;
+		c.y = zenith_y * perezF(cosTheta, gamma, cos2Gamma, A.y, B.y, C.y, D.y, E.y) * f0_y;
+		c.z = zenith_Y * perezF(cosTheta, gamma, cos2Gamma, A.z, B.z, C.z, D.z, E.z) * f0_Y;
 		c.z = 1 - Math.exp(-(1.0/5.0) * c.z);
 		if (c.y <= Ray.EPSILON) {
     		c.set(0, 0, 0, 1);
@@ -150,12 +152,10 @@ public class Sun {
 				(matrix[2][0]*t3 + matrix[2][1]*t2 + matrix[2][2]*t1 + matrix[2][3]);
 	}
 
-	private static double perezF(double theta, double gamma,
+	private static double perezF(double cosTheta, double gamma, double cos2Gamma,
 			double A, double B, double C, double D, double E) {
 		
-		double cos2Gamma = Math.cos(gamma);
-		cos2Gamma *= cos2Gamma;
-		return (1 + A * Math.exp(B / Math.cos(theta))) * (1 + C * Math.exp(D*gamma) + E * cos2Gamma);
+		return (1 + A * Math.exp(B / cosTheta)) * (1 + C * Math.exp(D*gamma) + E * cos2Gamma);
 	}
 	
 	public Sun(Scene scene) {
@@ -262,13 +262,15 @@ public class Sun {
 	
 	private void updateSkylightValues() {
 		double sunTheta = Math.PI/2 - sunPitch;
+		double cosTheta = Math.acos(sunTheta);
+		double cos2Theta = cosTheta*cosTheta;
 		double chi = (4.0/9.0 - turb/120.0)*(Math.PI - 2*sunTheta);
 		zenith_Y = (4.0453*turb - 4.9710)*Math.tan(chi) - 0.2155*turb + 2.4192;
 		if (zenith_Y < 0.0) zenith_Y = -zenith_Y;
 		zenith_x = chroma(turb, turb2, sunTheta, xZenithChroma);
 		zenith_y = chroma(turb, turb2, sunTheta, yZenithChroma);
-		f0_x = 1 / perezF(0, sunTheta, A.x, B.x, C.x, D.x, E.x);
-		f0_y = 1 / perezF(0, sunTheta, A.y, B.y, C.y, D.y, E.y);
-		f0_Y = 1 / perezF(0, sunTheta, A.z, B.z, C.z, D.z, E.z);
+		f0_x = 1 / perezF(1, sunTheta, cos2Theta, A.x, B.x, C.x, D.x, E.x);
+		f0_y = 1 / perezF(1, sunTheta, cos2Theta, A.y, B.y, C.y, D.y, E.y);
+		f0_Y = 1 / perezF(1, sunTheta, cos2Theta, A.z, B.z, C.z, D.z, E.z);
 	}
 }
