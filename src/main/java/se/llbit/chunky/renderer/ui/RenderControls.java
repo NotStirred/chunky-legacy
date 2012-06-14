@@ -109,6 +109,7 @@ public class RenderControls extends JDialog {
 
 	private JCheckBox clearWaterCB;
 	private JSlider sunIntensitySlider;
+	private JSlider emitterIntensitySlider;
 
 	public RenderControls(Chunky parent, final RenderController renderController,
 			final Chunk3DView view) {
@@ -531,12 +532,18 @@ public class RenderControls extends JDialog {
 		enableEmitters.setSelected(controller.scene().getEmittersEnabled());
 		enableEmitters.addActionListener(emittersListener);
 		
-		JLabel sunIntensityLbl = new JLabel("Sun intensity: ");
 		JLabel sunYawLbl = new JLabel("Sun yaw: ");
 		JLabel sunPitchLbl = new JLabel("Sun pitch: ");
+
+		JLabel emitterIntensityLbl = new JLabel("Emitter intensity: ");
+		emitterIntensitySlider = new JSlider(1, 100);
+		emitterIntensitySlider.addChangeListener(emitterIntensityListener);
+		updateEmitterIntensitySlider();
 		
+		JLabel sunIntensityLbl = new JLabel("Sun intensity: ");
 		sunIntensitySlider = new JSlider(0, 100);
 		sunIntensitySlider.addChangeListener(sunIntensityListener);
+		updateSunIntensitySlider();
 		
 		sunYawSlider = new JSlider(0, 100);
 		sunYawSlider.addChangeListener(sunYawListener);
@@ -544,7 +551,6 @@ public class RenderControls extends JDialog {
 		sunPitchSlider = new JSlider(0, 100);
 		sunPitchSlider.addChangeListener(sunPitchListener);
 		
-		updateSunIntensitySlider();
 		updateSunYawSlider();
 		updateSunPitchSlider();
 		
@@ -559,10 +565,12 @@ public class RenderControls extends JDialog {
 						.addComponent(enableEmitters)
 						.addGroup(layout.createSequentialGroup()
 							.addGroup(layout.createParallelGroup()
+								.addComponent(emitterIntensityLbl)
 								.addComponent(sunIntensityLbl)
 								.addComponent(sunYawLbl)
 								.addComponent(sunPitchLbl))
 							.addGroup(layout.createParallelGroup()
+								.addComponent(emitterIntensitySlider)
 								.addComponent(sunIntensitySlider)
 								.addComponent(sunYawSlider)
 								.addComponent(sunPitchSlider)))
@@ -570,9 +578,14 @@ public class RenderControls extends JDialog {
 		layout.setVerticalGroup(
 			layout.createSequentialGroup()
 				.addContainerGap()
-				.addComponent(directLight)
 				.addComponent(enableEmitters)
+				.addPreferredGap(LayoutStyle.ComponentPlacement.RELATED)
+				.addGroup(layout.createParallelGroup()
+					.addComponent(emitterIntensityLbl)
+					.addComponent(emitterIntensitySlider))
 				.addPreferredGap(LayoutStyle.ComponentPlacement.UNRELATED)
+				.addComponent(directLight)
+				.addPreferredGap(LayoutStyle.ComponentPlacement.RELATED)
 				.addGroup(layout.createParallelGroup()
 					.addComponent(sunIntensityLbl)
 					.addComponent(sunIntensitySlider))
@@ -840,6 +853,13 @@ public class RenderControls extends JDialog {
 			}
 		}
 	};
+	ChangeListener emitterIntensityListener = new ChangeListener() {
+		@Override
+		public void stateChanged(ChangeEvent e) {
+			JSlider source = (JSlider) e.getSource();
+			controller.scene().setEmitterIntensity(source.getValue());
+		}
+	};
 	ChangeListener sunIntensityListener = new ChangeListener() {
 		@Override
 		public void stateChanged(ChangeEvent e) {
@@ -943,7 +963,7 @@ public class RenderControls extends JDialog {
 	ActionListener emittersListener = new ActionListener() {
 		@Override
 		public void actionPerformed(ActionEvent e) {
-			controller.scene().setEmitters(enableEmitters.isSelected());
+			controller.scene().setEmittersEnabled(enableEmitters.isSelected());
 		}
 	};
 	ActionListener directLightListener = new ActionListener() {
@@ -1068,10 +1088,16 @@ public class RenderControls extends JDialog {
 		sunPitchSlider.addChangeListener(sunPitchListener);
 	}
 	
+	protected void updateEmitterIntensitySlider() {
+		emitterIntensitySlider.removeChangeListener(emitterIntensityListener);
+		emitterIntensitySlider.setValue((int) controller.scene().getEmitterIntensity());
+		emitterIntensitySlider.addChangeListener(emitterIntensityListener);
+	}
+	
 	protected void updateSunIntensitySlider() {
-		sunYawSlider.removeChangeListener(sunYawListener);
-		sunYawSlider.setValue((int) (controller.scene().sun().getIntensity() * 25));
-		sunYawSlider.addChangeListener(sunYawListener);
+		sunIntensitySlider.removeChangeListener(sunIntensityListener);
+		sunIntensitySlider.setValue((int) (controller.scene().sun().getIntensity() * 25));
+		sunIntensitySlider.addChangeListener(sunIntensityListener);
 	}
 	
 	protected void updateSunYawSlider() {

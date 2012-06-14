@@ -68,6 +68,7 @@ public class Scene {
 	public static final double MIN_GAMMA = 1;
 	public static final double MAX_GAMMA = 4;
 	public static final double DEFAULT_GAMMA = 2.2;
+	public static final double DEFAULT_EMITTER_INTENSITY = 13;
 	
 	public static final int CVF_VERSION = 1;
 	
@@ -122,6 +123,7 @@ public class Scene {
 	private RenderController controller;
 	private boolean clearWater = false;
 	public boolean gammaCorrection = true;
+	private double emitterIntensity = DEFAULT_EMITTER_INTENSITY;
 	
 	public Scene(RenderController controller, World world) {
 		this.controller = controller;
@@ -155,6 +157,7 @@ public class Scene {
 		biomeColors = other.biomeColors;
 		sunEnabled = other.sunEnabled;
 		emittersEnabled = other.emittersEnabled;
+		emitterIntensity = other.emitterIntensity;
 		
 		previewCount = 2;
 		pathTrace = other.pathTrace;
@@ -203,6 +206,7 @@ public class Scene {
 				new ByteTag(clearWater ? 1 : 0));
 		worldTag.addItem("biomeColorsEnabled",
 				new ByteTag(biomeColors ? 1 : 0));
+		worldTag.addItem("emitterIntensity", new DoubleTag(emitterIntensity));
 		sky.save(worldTag);
 
 		ListTag chunkList = new ListTag();
@@ -308,6 +312,7 @@ public class Scene {
 			clearWater = worldTag.get("clearWater").byteValue() != 0;
 			biomeColors =
 				worldTag.get("biomeColorsEnabled").byteValue() != 0;
+			emitterIntensity = worldTag.get("emitterIntensity").doubleValue(DEFAULT_EMITTER_INTENSITY);
 			sky.load(worldTag);
 		}
 		
@@ -364,7 +369,7 @@ public class Scene {
 		return sunEnabled;
 	}
 
-	public synchronized void setEmitters(boolean value) {
+	public synchronized void setEmittersEnabled(boolean value) {
 		if (value != emittersEnabled) {
 			emittersEnabled = value;
 			refresh();
@@ -723,9 +728,9 @@ public class Scene {
 						if (emittersEnabled && BlockType.emitter.contains(currentBlock)) {
 
 							emittance = addEmitted;
-							ray.emittance.x = ray.color.x * ray.color.x * 13;
-							ray.emittance.y = ray.color.y * ray.color.y * 13;
-							ray.emittance.z = ray.color.z * ray.color.z * 13;
+							ray.emittance.x = ray.color.x * ray.color.x * emitterIntensity;
+							ray.emittance.y = ray.color.y * ray.color.y * emitterIntensity;
+							ray.emittance.z = ray.color.z * ray.color.z * emitterIntensity;
 							ray.hit = true;
 						}
 
@@ -1563,5 +1568,14 @@ public class Scene {
 		gammaCorrection  = value;
 		if (!pathTrace)
 			refresh();
+	}
+
+	public double getEmitterIntensity() {
+		return emitterIntensity;
+	}
+	
+	public void setEmitterIntensity(double value) {
+		emitterIntensity  = value;
+		refresh();
 	}
 }

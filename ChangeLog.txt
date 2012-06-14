@@ -1,6 +1,7 @@
 1.0.7 - TBD
     * Default number of render threads is set equal to the number of
       available CPU cores
+    * Added slider to control emitter intensity
 
 1.0.6 - 2012-06-14
     * Implemented proper gamma correction (textures are decoded from
