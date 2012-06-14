@@ -50,7 +50,11 @@ import javax.swing.GroupLayout.Alignment;
 import javax.swing.LayoutStyle.ComponentPlacement;
 import javax.swing.event.ChangeEvent;
 import javax.swing.event.ChangeListener;
+import javax.swing.event.DocumentEvent;
+import javax.swing.event.DocumentListener;
 import javax.swing.filechooser.FileFilter;
+import javax.swing.text.BadLocationException;
+import javax.swing.text.Document;
 
 import se.llbit.chunky.main.Chunky;
 import se.llbit.chunky.renderer.Camera;
@@ -350,6 +354,29 @@ public class RenderControls extends JDialog {
 		sceneNameLbl = new JLabel("Scene name: ");
 		sceneNameField = new JTextField(15); 
 		sceneNameField.setText(controller.scene().getSceneName());
+		sceneNameField.getDocument().addDocumentListener(new DocumentListener() {
+			@Override
+			public void removeUpdate(DocumentEvent e) {
+				updateName(e);
+			}
+			@Override
+			public void insertUpdate(DocumentEvent e) {
+				updateName(e);
+			}
+			@Override
+			public void changedUpdate(DocumentEvent e) {
+				updateName(e);
+			}
+			private void updateName(DocumentEvent e) {
+				try {
+					Document d = e.getDocument();
+					controller.scene().setName(d.getText(0, d.getLength()));
+					updateTitle();
+				} catch (BadLocationException e1) {
+					e1.printStackTrace();
+				}
+			}
+		});
 		
 		stillWaterCB = new JCheckBox("still water");
 		stillWaterCB.addActionListener(stillWaterListener);

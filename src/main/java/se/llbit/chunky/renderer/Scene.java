@@ -76,7 +76,7 @@ public class Scene {
 
 	public static int rayDepth = 5;
 	
-	private String sceneName = "default";
+	private String name = "default";
 	private String skymapFileName;
 
 	private final Sky sky = new Sky(this);
@@ -146,7 +146,7 @@ public class Scene {
 		loadedChunks = other.loadedChunks;
 
 		gamma = other.gamma;
-		sceneName = other.sceneName;
+		name = other.name;
 		skymapFileName = other.skymapFileName;
 		
 		stillWater = other.stillWater;
@@ -174,7 +174,7 @@ public class Scene {
 	public synchronized void saveSceneDescription(File targetFile)
 		throws IOException, InterruptedException {
 		
-		sceneName = getFrameName(targetFile.getName());
+		name = getFrameName(targetFile.getName());
 		DataOutputStream out = new DataOutputStream(
 				new FileOutputStream(targetFile));
 		
@@ -220,7 +220,7 @@ public class Scene {
 		rootTag.write(out);
 		out.close();
 		
-		controller.saveDump(sceneName + ".dump");
+		controller.saveDump(name + ".dump");
 	}
 	
 	public synchronized void loadSceneDescription(RenderControls controls, File targetFile)
@@ -259,7 +259,7 @@ public class Scene {
 				throw new SceneLoadingError("Could not read CVF version!");
 		}
 		
-		sceneName = getFrameName(targetFile.getName());
+		name = getFrameName(targetFile.getName());
 		
 		if (result.containsKey(cvf_canvas)) {
 			CompoundTag tag = (CompoundTag) result.get(cvf_canvas);
@@ -315,7 +315,7 @@ public class Scene {
 			sun.load((CompoundTag) result.get(cvf_sun));
 		}
 		
-		controller.loadDump(sceneName + ".dump");
+		controller.loadDump(name + ".dump");
 		
 		if (controls != null)
 			controls.sceneDescriptionLoaded();
@@ -356,7 +356,7 @@ public class Scene {
 	}
 
 	public String getSceneName() {
-		return sceneName;
+		return name;
 	}
 
 	public boolean getDirectLight() {
@@ -1389,7 +1389,7 @@ public class Scene {
 	}
 
 	public String name() {
-		return sceneName;
+		return name;
 	}
 	
 	public boolean pathTrace() {
@@ -1555,5 +1555,10 @@ public class Scene {
 	
 	public boolean getClearWater() {
 		return clearWater;
+	}
+
+	public void setName(String text) {
+		if (text.length() > 0)
+			name = text;
 	}
 }
