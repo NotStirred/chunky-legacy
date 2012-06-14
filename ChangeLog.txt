@@ -1,7 +1,8 @@
 1.0.6 - TBD
-    * Use native LAF. Makes Chunky look more native.
-    * Do proper gamma correction
-    * Fixed corrupt normal causing "dead pixels" in rendering code for
+    * Implemented proper gamma correction (transform textures to linear
+      color space rendering, then transform back to sRGB)
+    * Use the system look and feel. Makes Chunky look more native.
+    * Fixed corrupt normal causing "dead pixels" - bug in rendering code for
       falling water
     * Pressing enter when editing either canvas width or height will instantly
       update the canvas size

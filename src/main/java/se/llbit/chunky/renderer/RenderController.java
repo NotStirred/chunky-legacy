@@ -125,7 +125,7 @@ public class RenderController extends Thread {
 	private boolean statusTextUpdated;
 	private String statusText;
 	
-	private boolean postprocess = false;
+	private boolean gammaCorrection = true;
 	
 	public final boolean waterWorld;
 
@@ -584,7 +584,7 @@ public class RenderController extends Thread {
 				g = Math.min(1, g);
 				b = Math.min(1, b);
 				
-				if (postprocess) {
+				if (gammaCorrection) {
 					double corr = 1/bufferedScene.gamma;
 					r = Math.pow(r, corr);
 					g = Math.pow(g, corr);
@@ -1060,11 +1060,11 @@ public class RenderController extends Thread {
 	}
 
 	public boolean getPostProcessEnabled() {
-		return postprocess;
+		return gammaCorrection;
 	}
 
 	public synchronized void setPostProcessEnabled(boolean selected) {
-		postprocess  = selected;
+		gammaCorrection  = selected;
 		if (!scene.pathTrace())
 			scene.refresh();
 	}

@@ -59,12 +59,12 @@ public class VineModel {
 					int rgb = Texture.vines.getColor(ray.u, ray.v);
 					int alpha = rgb >>> 24;
 					if (alpha != 0) {
-						int biomeColor = ray.getBiomeColor();
+						double[] biomeColor = ray.getBiomeColor();
 						ray.color.w = alpha / 255.;
 						Color.getRGBComponents(rgb, ray.color);
-						ray.color.x *= (0xFF & (biomeColor >>> 16)) / 255.;
-						ray.color.y *= (0xFF & (biomeColor >>> 8)) / 255.;
-						ray.color.z *= (0xFF & biomeColor) / 255.;
+						ray.color.x *= biomeColor[0];
+						ray.color.y *= biomeColor[1];
+						ray.color.z *= biomeColor[2];
 						ray.t = ray.tNear;
 						ray.n.set(quad.n);
 						ray.n.scale(Math.signum(-ray.d.dot(quad.n)));

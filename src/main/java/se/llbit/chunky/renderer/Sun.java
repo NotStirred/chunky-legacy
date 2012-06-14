@@ -99,10 +99,10 @@ public class Sun {
 	private static final double AMBIENT = .3;
 	
 	private static double INTENSITY = 1500;
-	private static double SPEC_INTENSITY = 30.0 / INTENSITY;
+	private static double SPEC_INTENSITY = 40.0 / INTENSITY;
 	
-	private double sunYaw = 0;
-	private double sunPitch = Math.PI / 2.5;
+	private double sunYaw = Math.PI / 2.5;
+	private double sunPitch = Math.PI / 3;
 	
 	Vector3d su = new Vector3d();
 	Vector3d sv = new Vector3d();
@@ -128,7 +128,7 @@ public class Sun {
 		c.x = zenith_x * perezF(cosTheta, gamma, cos2Gamma, A.x, B.x, C.x, D.x, E.x) * f0_x;
 		c.y = zenith_y * perezF(cosTheta, gamma, cos2Gamma, A.y, B.y, C.y, D.y, E.y) * f0_y;
 		c.z = zenith_Y * perezF(cosTheta, gamma, cos2Gamma, A.z, B.z, C.z, D.z, E.z) * f0_Y;
-		c.z = 1 - Math.exp(-(1.0/10.0) * c.z);
+		c.z = 1 - Math.exp(-(1/17.) * c.z);
 		//c.z /= 20;
 		if (c.y <= Ray.EPSILON) {
     		c.set(0, 0, 0, 1);
@@ -139,6 +139,7 @@ public class Sun {
 		c.set(3.2410*c.x - 1.5374*c.y - 0.4986*c.z,
 				c.y = -0.9692*c.x + 1.8760*c.y + 0.0416*c.z,
 				0.0556*c.x - 0.2040*c.y + 1.0570*c.z, 1);
+		c.set(c.x*c.x, c.y*c.y, c.z*c.z, 1);
 	}
 	
 	private double chroma(double turb, double turb2, double sunTheta,

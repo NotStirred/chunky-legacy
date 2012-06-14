@@ -68,7 +68,7 @@ public class Scene {
 	public static final float WATER_SPECULAR = 0.46f;
 	public static final double MIN_GAMMA = .1;
 	public static final double MAX_GAMMA = 4;
-	public static final double DEFAULT_GAMMA = 1.4;
+	public static final double DEFAULT_GAMMA = 2.2;
 	
 	public static final int CVF_VERSION = 1;
 	

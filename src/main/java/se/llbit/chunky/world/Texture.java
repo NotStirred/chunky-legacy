@@ -18,6 +18,7 @@ package se.llbit.chunky.world;
 
 import java.awt.image.BufferedImage;
 
+import se.llbit.math.Color;
 import se.llbit.math.Ray;
 import se.llbit.resources.ImageLoader;
 import se.llbit.util.ImageTools;
@@ -309,6 +310,16 @@ public class Texture {
 	}
 	
 	public void setTexture(BufferedImage newImg) {
+		image = new BufferedImage(newImg.getWidth(), newImg.getHeight(), BufferedImage.TYPE_INT_ARGB);
+		// gamma correct the texture
+		float[] frgba = new float[4];
+		for (int y = 0; y < image.getHeight(); ++y) {
+			for (int x = 0; x < image.getWidth(); ++x) {
+				int rgb = image.getRGB(x, y);
+				Color.getRGBAComponents(rgb, frgba);
+				image.setRGB(x, y, Color.getRGB(Math.pow(frgba[0], 2.2), Math.pow(frgba[1], 2.2), Math.pow(frgba[2], 2.2)));
+			}
+		}
 		image = newImg;
 		avgColor = ImageTools.calcAvgColor(image);
 	}

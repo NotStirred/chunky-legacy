@@ -178,9 +178,9 @@ public class Ray {
 		this.d.set(d);
 	}
 
-	public final int getBiomeColor() {
+	public final double[] getBiomeColor() {
 		int biomeId = 0xFF & (currentMaterial >> 24);
-		return Biomes.getColor(biomeId);
+		return Biomes.getColorCorrected(biomeId);
 	}
 
 	public final int getBiomeId() {
