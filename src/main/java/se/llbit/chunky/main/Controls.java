@@ -268,7 +268,8 @@ public class Controls extends JPanel {
 		loadTexturePackBtn.addActionListener(new ActionListener() {
 			@Override
 			public void actionPerformed(ActionEvent e) {
-				FileDialog fileDialog = new MyFileDialog(chunky.frame, "Load Texture Pack", FileDialog.LOAD);
+				CenteredFileDialog fileDialog =
+						new CenteredFileDialog(chunky.frame, "Load Texture Pack", FileDialog.LOAD);
 				fileDialog.setDirectory(Chunky.getTexturePacksDirectory().getAbsolutePath());
 				fileDialog.setFilenameFilter(
 						new FilenameFilter() {
@@ -278,13 +279,9 @@ public class Controls extends JPanel {
 							}
 						});
 				fileDialog.setVisible(true);
-				String selectedFile = fileDialog.getFile();
-				if (selectedFile != null) {
-					if (fileDialog.getDirectory() != null)
-						chunky.loadTexturePack(new File(fileDialog.getDirectory(), selectedFile));
-					else
-						chunky.loadTexturePack(new File(selectedFile));
-				}
+				File selectedFile = fileDialog.getSelectedFile();
+				if (selectedFile != null)
+					chunky.loadTexturePack(selectedFile);
 			}
 		});
 		
@@ -696,19 +693,25 @@ public class Controls extends JPanel {
 		progressPanel = new ProgressPanel(chunky.frame);
 		
 		exportZipBtn.setText("Export ZIP");
+		exportZipBtn.setToolTipText("Export selected chunks or the entire world to a Zip file");
 		exportZipBtn.addActionListener(new ActionListener() {
 			@Override
 			public void actionPerformed(ActionEvent e) {
-				JFileChooser fileChooser = new JFileChooser();
-				fileChooser.setFileFilter(
-					new FileNameExtensionFilter("Zip files", "zip"));
-				fileChooser.setSelectedFile(new File(chunky.getWorldDirectory().getName()+".zip"));
-				fileChooser.setDialogTitle("Export ZIP");
-				fileChooser.setFileSelectionMode(JFileChooser.FILES_ONLY);
-				int result = fileChooser.showSaveDialog(null);
-				if (result == JFileChooser.APPROVE_OPTION) {
-					chunky.exportZip(fileChooser.getSelectedFile(), progressPanel);
-				}
+				CenteredFileDialog fileDialog =
+						new CenteredFileDialog(chunky.frame, "Export ZIP", FileDialog.SAVE);
+				fileDialog.setDirectory(System.getProperty("user.dir"));
+				fileDialog.setFile(chunky.getWorldDirectory().getName()+".zip");
+				fileDialog.setFilenameFilter(
+						new FilenameFilter() {
+							@Override
+							public boolean accept(File dir, String name) {
+								return name.toLowerCase().endsWith(".zip");
+							}
+						});
+				fileDialog.setVisible(true);
+				File selectedFile = fileDialog.getSelectedFile(".zip");
+				if (selectedFile != null)
+					chunky.exportZip(selectedFile, progressPanel);
 			}
 		});
 		
