@@ -152,7 +152,7 @@ public class Chunky extends Canvas {
 		
 		if (sceneName != null) {
 			chunk3DView = new Chunk3DView(Chunky.this,
-					new LinkedList<ChunkPosition>(), numThreads, false);
+					new LinkedList<ChunkPosition>(), numThreads, 0);
 			try {
 				chunk3DView.getRenderController().loadScene(null, new File("Scenes/" + sceneName + ".cvf"));
 			} catch (IOException e) {
@@ -969,7 +969,7 @@ public class Chunky extends Canvas {
 		if (chunk3DView == null || !chunk3DView.isDisplayable())
 			chunk3DView = new Chunk3DView(Chunky.this, chunkSelection.getSelection(),
 					controls.getNumThreads(),
-					controls.getWaterWorld());
+					controls.getWaterWorld() ? controls.getWaterHeight() : 0);
 	}
 
 	public synchronized void selectWithinRect() {

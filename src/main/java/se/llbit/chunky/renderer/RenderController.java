@@ -127,7 +127,7 @@ public class RenderController extends Thread {
 	
 	private boolean gammaCorrection = true;
 	
-	public final boolean waterWorld;
+	public final int waterHeight;
 
 	private static BufferedImage watermark = ImageLoader.get("watermark.png");
 	public static boolean useWatermark = false;
@@ -154,10 +154,10 @@ public class RenderController extends Thread {
 	
 	public RenderController(World world, Chunk3DView view,
 			Canvas3D canvas, Collection<ChunkPosition> selectedChunks,
-			int nRenderThreads, boolean waterWorld) {
+			int nRenderThreads, int waterHeight) {
 		super("Render Controller");
 		
-		this.waterWorld = waterWorld;
+		this.waterHeight = waterHeight;
 		this.view = view;
 		this.numThreads = nRenderThreads;
 		this.canvas = canvas;

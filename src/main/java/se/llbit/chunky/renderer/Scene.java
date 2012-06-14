@@ -654,10 +654,10 @@ public class Scene {
 		while (true) {
 
 			if (!intersect(ray)) {
-				if (controller.waterWorld &&
-						ray.d.y < 0 && ray.x.y > 63.875) {
+				if (controller.waterHeight > 0 &&
+						ray.d.y < 0 && ray.x.y > controller.waterHeight-.125) {
 					
-					ray.t = (63.875-ray.x.y) / ray.d.y;
+					ray.t = (controller.waterHeight-.125-ray.x.y) / ray.d.y;
 					ray.distance += ray.t;
 					ray.x.scaleAdd(ray.t, ray.d, ray.x);
 					ray.currentMaterial = Block.WATER.id;
@@ -666,13 +666,13 @@ public class Scene {
 				} else {
 					if (ray.depth == 0) {
 						// direct sky hit
-						sky.getSkyPanoramaColorInterpolated(ray, controller.waterWorld);
+						sky.getSkyPanoramaColorInterpolated(ray, controller.waterHeight > 0);
 						
 					} else if (ray.specular) {
 						// sky color
-						sky.getSkyColor4(ray, controller.waterWorld);
+						sky.getSkyColor4(ray, controller.waterHeight > 0);
 					} else {
-						sky.getSkyPanoramaColor(ray, controller.waterWorld);
+						sky.getSkyPanoramaColor(ray, controller.waterHeight > 0);
 					}
 					break;
 				}
@@ -1040,17 +1040,17 @@ public class Scene {
 		
 		origin.set(xmin - xroom/2, -yroom/2, zmin - zroom/2);
 		
-		if (controller.waterWorld) {
+		if (controller.waterHeight > 0) {
 			for (int x = 0; x < (1<<octree.depth); ++x) {
 				for (int z = 0; z < (1<<octree.depth); ++z) {
-					for (int y = yroom/2; y < (yroom/2)+63; ++y) {
+					for (int y = yroom/2; y < (yroom/2)+controller.waterHeight-1; ++y) {
 						octree.set(Block.WATER.id | (1<<16), x, y, z);
 					}
 				}
 			}
 			for (int x = 0; x < (1<<octree.depth); ++x) {
 				for (int z = 0; z < (1<<octree.depth); ++z) {
-					octree.set(Block.WATER.id, x, (yroom/2)+63, z);
+					octree.set(Block.WATER.id, x, (yroom/2)+controller.waterHeight-1, z);
 				}
 			}
 		}

@@ -97,6 +97,8 @@ public class Controls extends JPanel {
 	private JTextField xField;
 
 	private JTextField zField;
+
+	private JTextField waterHeightField;
 	
 	public Controls(Chunky chunky, Minimap minimap) {
 		this.chunky = chunky;
@@ -311,17 +313,26 @@ public class Controls extends JPanel {
 		
 		JComponent renderPanel = new JPanel();
 		
-		JButton loadTexturePackBtn = new JButton();
-		loadTexturePackBtn.setText("Open 3D View");
-		loadTexturePackBtn.addActionListener(new ActionListener() {
+		JButton open3DViewBtn = new JButton();
+		open3DViewBtn.setText("Open 3D View");
+		open3DViewBtn.addActionListener(new ActionListener() {
 			@Override
 			public void actionPerformed(ActionEvent e) {
 				chunky.open3DView();
 			}
 		});
 		
-		JLabel numThreadsLbl = new JLabel("Render threads: ");
+		JLabel waterHeightLbl = new JLabel("Water height: ");
+		waterHeightField = new JTextField(5);
+		waterHeightField.setText("63");
+		waterHeightField.addActionListener(new ActionListener() {
+			@Override
+			public void actionPerformed(ActionEvent e) {
+				waterHeightField.setText("" + getWaterHeight());
+			}
+		});
 		
+		JLabel numThreadsLbl = new JLabel("Render threads: ");
 		numThreadsField = new JTextField(5);
 		numThreadsField.setText("" + RenderController.NUM_RENDER_THREADS_DEFAULT);
 		numThreadsField.addActionListener(new ActionListener() {
@@ -340,18 +351,26 @@ public class Controls extends JPanel {
 			.addContainerGap()
 			.addGroup(
 				layout.createParallelGroup()
-					.addComponent(loadTexturePackBtn)
+					.addComponent(open3DViewBtn)
+					.addComponent(waterWorldCB)
+					.addGroup(layout.createSequentialGroup()
+						.addComponent(waterHeightLbl)
+						.addGap(0, 0, Short.MAX_VALUE)
+						.addComponent(waterHeightField, GroupLayout.PREFERRED_SIZE, GroupLayout.PREFERRED_SIZE, GroupLayout.PREFERRED_SIZE))
 					.addGroup(layout.createSequentialGroup()
 						.addComponent(numThreadsLbl)
 						.addGap(0, 0, Short.MAX_VALUE)
-						.addComponent(numThreadsField, GroupLayout.PREFERRED_SIZE, GroupLayout.PREFERRED_SIZE, GroupLayout.PREFERRED_SIZE))
-					.addComponent(waterWorldCB))
+						.addComponent(numThreadsField, GroupLayout.PREFERRED_SIZE, GroupLayout.PREFERRED_SIZE, GroupLayout.PREFERRED_SIZE)))
 			.addContainerGap());
 		layout.setVerticalGroup(layout.createSequentialGroup()
 				.addContainerGap()
-				.addComponent(loadTexturePackBtn, GroupLayout.PREFERRED_SIZE, GroupLayout.PREFERRED_SIZE, GroupLayout.PREFERRED_SIZE)
+				.addComponent(open3DViewBtn, GroupLayout.PREFERRED_SIZE, GroupLayout.PREFERRED_SIZE, GroupLayout.PREFERRED_SIZE)
 				.addPreferredGap(ComponentPlacement.UNRELATED)
 				.addComponent(waterWorldCB)
+				.addPreferredGap(ComponentPlacement.RELATED)
+				.addGroup(layout.createParallelGroup()
+					.addComponent(waterHeightLbl, GroupLayout.PREFERRED_SIZE, GroupLayout.PREFERRED_SIZE, GroupLayout.PREFERRED_SIZE)
+					.addComponent(waterHeightField, GroupLayout.PREFERRED_SIZE, GroupLayout.PREFERRED_SIZE, GroupLayout.PREFERRED_SIZE))
 				.addPreferredGap(ComponentPlacement.UNRELATED)
 				.addGroup(layout.createParallelGroup()
 					.addComponent(numThreadsLbl, GroupLayout.PREFERRED_SIZE, GroupLayout.PREFERRED_SIZE, GroupLayout.PREFERRED_SIZE)
@@ -873,6 +892,17 @@ public class Controls extends JPanel {
 			return nThreads;
 		} catch (NumberFormatException e) {
 			return RenderController.NUM_RENDER_THREADS_DEFAULT;
+		}
+	}
+	
+	public int getWaterHeight() {
+		try {
+			int height = Integer.parseInt(waterHeightField.getText());
+			height = Math.max(0, height);
+			height = Math.min(256, height);
+			return height;
+		} catch (NumberFormatException e) {
+			return 63;
 		}
 	}
 
