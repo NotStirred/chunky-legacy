@@ -1179,6 +1179,8 @@ public class RenderControls extends JDialog {
 		updateFocalOffsetSlider();
 		updateWidthField();
 		updateHeightField();
+		updateEmitterIntensitySlider();
+		updateSunIntensitySlider();
 		updateSunYawSlider();
 		updateSunPitchSlider();
 		updateStillWater();
