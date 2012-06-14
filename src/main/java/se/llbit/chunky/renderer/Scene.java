@@ -127,6 +127,7 @@ public class Scene {
 		this.controller = controller;
 		this.world = world;
 		octree = new Octree(1);// empty octree
+		name = world.levelName();
 	}
 
 	public Scene(Scene other) {

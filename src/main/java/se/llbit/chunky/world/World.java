@@ -566,6 +566,9 @@ public class World {
 	    return levelName  + " (" + worldDirectory.getName() + ")";
 	}
 	
+	/**
+	 * @return The name of the world, not the actual world directory
+	 */
 	public String levelName() {
 	    return levelName;
 	}

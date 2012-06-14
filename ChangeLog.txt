@@ -7,6 +7,7 @@
       update the canvas size
     * Changing the scene name field now directly updates the scene name,
       without requiring the scene to be manually saved
+    * The default scene name is now the same as the current world's name
 
 1.0.5 - 2012-06-13
     * Render dumps are now compressed. NB: render dumps saved with
