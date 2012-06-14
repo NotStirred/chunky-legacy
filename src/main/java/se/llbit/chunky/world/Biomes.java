@@ -16,6 +16,7 @@
  */
 package se.llbit.chunky.world;
 
+import se.llbit.chunky.renderer.Scene;
 import se.llbit.math.Color;
 
 public class Biomes {
@@ -53,14 +54,14 @@ public class Biomes {
 		float[] frgb = new float[3];
 		for (int i = 0; i < grassColor.length; ++i) {
 			Color.getRGBComponents(grassColor[i], frgb);
-			gammaCorrected[i][0] = (float) Math.pow(frgb[0], 2.2);
-			gammaCorrected[i][1] = (float) Math.pow(frgb[1], 2.2);
-			gammaCorrected[i][2] = (float) Math.pow(frgb[2], 2.2);
+			gammaCorrected[i][0] = (float) Math.pow(frgb[0], Scene.DEFAULT_GAMMA);
+			gammaCorrected[i][1] = (float) Math.pow(frgb[1], Scene.DEFAULT_GAMMA);
+			gammaCorrected[i][2] = (float) Math.pow(frgb[2], Scene.DEFAULT_GAMMA);
 		}
 		Color.getRGBComponents(UNKNOWN_COLOR, frgb);
-		UNKNOWN_COLOR_CORRECTED[0] = (float) Math.pow(frgb[0], 2.2);
-		UNKNOWN_COLOR_CORRECTED[1] = (float) Math.pow(frgb[1], 2.2);
-		UNKNOWN_COLOR_CORRECTED[2] = (float) Math.pow(frgb[2], 2.2);
+		UNKNOWN_COLOR_CORRECTED[0] = (float) Math.pow(frgb[0], Scene.DEFAULT_GAMMA);
+		UNKNOWN_COLOR_CORRECTED[1] = (float) Math.pow(frgb[1], Scene.DEFAULT_GAMMA);
+		UNKNOWN_COLOR_CORRECTED[2] = (float) Math.pow(frgb[2], Scene.DEFAULT_GAMMA);
 	}
 	
 	public static final int getColor(int biomeId) {

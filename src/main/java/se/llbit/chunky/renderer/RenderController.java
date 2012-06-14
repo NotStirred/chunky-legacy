@@ -126,8 +126,6 @@ public class RenderController extends Thread {
 	private boolean statusTextUpdated;
 	private String statusText;
 	
-	private boolean gammaCorrection = true;
-	
 	public final int waterHeight;
 
 	private static BufferedImage watermark = ImageLoader.get("watermark.png");
@@ -581,16 +579,22 @@ public class RenderController extends Thread {
 				g = samples[jobId][x][y][1];
 				b = samples[jobId][x][y][2];
 				
+				if (bufferedScene.pathTrace()) {
+					if (bufferedScene.gammaCorrection) {
+						double corr = 1/bufferedScene.gamma;
+						r = Math.pow(r, corr);
+						g = Math.pow(g, corr);
+						b = Math.pow(b, corr);
+					}
+				} else {
+					r *= 1.5;
+					g *= 1.5;
+					b *= 1.5;
+				}
+				
 				r = Math.min(1, r);
 				g = Math.min(1, g);
 				b = Math.min(1, b);
-				
-				if (gammaCorrection) {
-					double corr = 1/bufferedScene.gamma;
-					r = Math.pow(r, corr);
-					g = Math.pow(g, corr);
-					b = Math.pow(b, corr);
-				}
 				
 				data[xp + yp * bufferWidth] = Color.getRGB(r, g, b);
 			}
@@ -616,6 +620,7 @@ public class RenderController extends Thread {
 	}
 	
 	private synchronized void giveTickets() {
+		bufferedScene.gammaCorrection = scene.gammaCorrection;
 		bufferedScene.gamma = scene.gamma;
 		
 		tickets = (1L<<NUM_JOBS) - 1;
@@ -1063,16 +1068,6 @@ public class RenderController extends Thread {
 		for (RenderStateListener listener : listeners) {
 			listener.renderStateChanged(pathTrace, paused);
 		}
-	}
-
-	public boolean getPostProcessEnabled() {
-		return gammaCorrection;
-	}
-
-	public synchronized void setPostProcessEnabled(boolean selected) {
-		gammaCorrection  = selected;
-		if (!scene.pathTrace())
-			scene.refresh();
 	}
 
 	public void updateCanvas() {

@@ -100,7 +100,7 @@ public class Sun {
 
 	private static final double AMBIENT = .3;
 	
-	private static double intensity = DEFAULT_INTENSITY;
+	private double intensity = DEFAULT_INTENSITY;
 	
 	private double sunYaw = Math.PI / 2.5;
 	private double sunPitch = Math.PI / 3;
@@ -270,9 +270,9 @@ public class Sun {
 	}
 	
 	public void setColor(java.awt.Color color) {
-		this.color.x = Math.pow(color.getRed() / 255., 2.2);
-		this.color.y = Math.pow(color.getGreen() / 255., 2.2);
-		this.color.z = Math.pow(color.getBlue() / 255., 2.2);
+		this.color.x = Math.pow(color.getRed() / 255., Scene.DEFAULT_GAMMA);
+		this.color.y = Math.pow(color.getGreen() / 255., Scene.DEFAULT_GAMMA);
+		this.color.z = Math.pow(color.getBlue() / 255., Scene.DEFAULT_GAMMA);
 		initSun();
 		scene.refresh();
 	}

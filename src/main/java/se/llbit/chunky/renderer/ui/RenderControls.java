@@ -296,7 +296,7 @@ public class RenderControls extends JDialog {
 	private Component buildGeneralPane() {
 		JLabel widthLbl = new JLabel("Canvas width: ");
 		JLabel heightLbl = new JLabel("Canvas height: ");
-		JLabel gammaLbl = new JLabel("gamma correction: ");
+		//JLabel gammaLbl = new JLabel("gamma correction: ");
 		
 		widthField = new JTextField(10);
 		widthField.addActionListener(canvasSizeListener);
@@ -392,12 +392,12 @@ public class RenderControls extends JDialog {
 		updateBiomeColorsCB();
 		
 		JCheckBox postProcessCB = new JCheckBox("enable gamma correction");
-		postProcessCB.setSelected(controller.getPostProcessEnabled());
+		postProcessCB.setSelected(controller.scene().getGammaCorrectionEnabled());
 		postProcessCB.addActionListener(new ActionListener() {
 			@Override
 			public void actionPerformed(ActionEvent e) {
 				JCheckBox source = (JCheckBox) e.getSource();
-				controller.setPostProcessEnabled(source.isSelected());
+				controller.scene().setGammaCorrectionEnabled(source.isSelected());
 			}
 		});
 		

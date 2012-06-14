@@ -41,7 +41,6 @@ import se.llbit.chunky.world.Chunk;
 import se.llbit.chunky.world.ChunkPosition;
 import se.llbit.chunky.world.Texture;
 import se.llbit.chunky.world.World;
-import se.llbit.math.Color;
 import se.llbit.math.Octree;
 import se.llbit.math.QuickMath;
 import se.llbit.math.Ray;
@@ -122,6 +121,7 @@ public class Scene {
 	
 	private RenderController controller;
 	private boolean clearWater = false;
+	public boolean gammaCorrection = true;
 	
 	public Scene(RenderController controller, World world) {
 		this.controller = controller;
@@ -1553,5 +1553,15 @@ public class Scene {
 	public void setName(String text) {
 		if (text.length() > 0)
 			name = text;
+	}
+	
+	public boolean getGammaCorrectionEnabled() {
+		return gammaCorrection;
+	}
+
+	public synchronized void setGammaCorrectionEnabled(boolean value) {
+		gammaCorrection  = value;
+		if (!pathTrace)
+			refresh();
 	}
 }

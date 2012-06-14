@@ -19,6 +19,7 @@ package se.llbit.chunky.world;
 import java.awt.image.BufferedImage;
 import java.awt.image.DataBufferInt;
 
+import se.llbit.chunky.renderer.Scene;
 import se.llbit.math.Color;
 import se.llbit.math.Ray;
 import se.llbit.math.Vector4d;
@@ -330,9 +331,9 @@ public class Texture {
 			for (int x = 0; x < width; ++x) {
 				int index =  width*y + x;
 				Color.getRGBAComponents(data[index], linear[index]);
-				linear[index][0] = (float) Math.pow(linear[index][0], 2.2);
-				linear[index][1] = (float) Math.pow(linear[index][1], 2.2);
-				linear[index][2] = (float) Math.pow(linear[index][2], 2.2);
+				linear[index][0] = (float) Math.pow(linear[index][0], Scene.DEFAULT_GAMMA);
+				linear[index][1] = (float) Math.pow(linear[index][1], Scene.DEFAULT_GAMMA);
+				linear[index][2] = (float) Math.pow(linear[index][2], Scene.DEFAULT_GAMMA);
 				avgColorLinear[0] += linear[index][3] * linear[index][0];
 				avgColorLinear[1] += linear[index][3] * linear[index][1];
 				avgColorLinear[2] += linear[index][3] * linear[index][2];
@@ -345,9 +346,9 @@ public class Texture {
 		avgColorLinear[2] /= width*height;
 		avgColorLinear[3] /= width*height;
 		
-		avgColor = Color.getRGBA(Math.pow(avgColorLinear[0], 1/2.2),
-				Math.pow(avgColorLinear[1], 1/2.2),
-				Math.pow(avgColorLinear[2], 1/2.2), avgColorLinear[3]);
+		avgColor = Color.getRGBA(Math.pow(avgColorLinear[0], 1/Scene.DEFAULT_GAMMA),
+				Math.pow(avgColorLinear[1], 1/Scene.DEFAULT_GAMMA),
+				Math.pow(avgColorLinear[2], 1/Scene.DEFAULT_GAMMA), avgColorLinear[3]);
 	}
 
 	/**
