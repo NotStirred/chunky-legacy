@@ -613,6 +613,14 @@ public class RenderControls extends JDialog {
 		loadSkymapBtn = new JButton("Load Skymap");
 		loadSkymapBtn.addActionListener(loadSkymapListener);
 		
+		JButton unloadSkymapBtn = new JButton("Unload Skymap");
+		unloadSkymapBtn.addActionListener(new ActionListener() {
+			@Override
+			public void actionPerformed(ActionEvent e) {
+				controller.scene().sky().unsetSkymap();
+			}
+		});
+		
 		JPanel panel = new JPanel();
 		GroupLayout layout = new GroupLayout(panel);
 		panel.setLayout(layout);
@@ -623,12 +631,17 @@ public class RenderControls extends JDialog {
 						.addGroup(layout.createSequentialGroup()
 							.addComponent(skyRotationLbl)
 							.addComponent(skyRotation))
-						.addComponent(loadSkymapBtn))
+						.addGroup(layout.createSequentialGroup()
+							.addComponent(loadSkymapBtn)
+							.addPreferredGap(ComponentPlacement.RELATED)
+							.addComponent(unloadSkymapBtn)))
 					.addContainerGap());
 		layout.setVerticalGroup(
 			layout.createSequentialGroup()
 				.addContainerGap()
-				.addComponent(loadSkymapBtn)
+				.addGroup(layout.createParallelGroup()
+					.addComponent(loadSkymapBtn)
+					.addComponent(unloadSkymapBtn))
 				.addPreferredGap(ComponentPlacement.UNRELATED)
 				.addGroup(layout.createParallelGroup(Alignment.BASELINE)
 					.addComponent(skyRotationLbl)

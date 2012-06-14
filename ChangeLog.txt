@@ -4,6 +4,8 @@
     * Added slider to control emitter intensity
     * When saving a dump the saved frame PNG file is named using the
       scene name and the current number of samples per pixel
+    * Added button to unload current skymap under the Sky tab in the
+      Render Controls dialog
 
 1.0.6 - 2012-06-14
     * Implemented proper gamma correction (textures are decoded from

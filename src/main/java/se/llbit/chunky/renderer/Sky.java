@@ -32,7 +32,7 @@ import se.llbit.nbt.StringTag;
 
 public class Sky {
 	private BufferedImage skymap = null;
-	private String skymapFileName;
+	private String skymapFileName = "";
 	private Scene scene;
 	private double rotation = 0;
 	
@@ -57,6 +57,12 @@ public class Sky {
 		skymapFileName = other.skymapFileName;
 		skymap = other.skymap;
 		rotation = other.rotation;
+	}
+	
+	public synchronized void unsetSkymap() {
+		skymapFileName = "";
+		skymap = null;
+		scene.refresh();
 	}
 	
 	public synchronized void setSkyMap(File selectedFile) throws IOException {
