@@ -65,7 +65,7 @@ import se.llbit.util.VectorPool;
 public class Scene {
 	private static final float SPECULAR_COEFF = 0.31f;
 	public static final float WATER_SPECULAR = 0.46f;
-	public static final double MIN_GAMMA = .1;
+	public static final double MIN_GAMMA = 1;
 	public static final double MAX_GAMMA = 4;
 	public static final double DEFAULT_GAMMA = 2.2;
 	

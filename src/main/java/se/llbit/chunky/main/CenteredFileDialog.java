@@ -20,6 +20,7 @@ import java.awt.FileDialog;
 import java.awt.Frame;
 import java.io.File;
 
+@SuppressWarnings("serial")
 public class CenteredFileDialog extends FileDialog {
 
 	public CenteredFileDialog(Frame parent, String title, int mode) {

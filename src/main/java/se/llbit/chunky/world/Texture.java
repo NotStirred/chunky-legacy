@@ -24,7 +24,6 @@ import se.llbit.math.Color;
 import se.llbit.math.Ray;
 import se.llbit.math.Vector4d;
 import se.llbit.resources.ImageLoader;
-import se.llbit.util.ImageTools;
 
 public class Texture {
 
