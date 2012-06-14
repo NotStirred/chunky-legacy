@@ -19,12 +19,14 @@ package se.llbit.chunky.renderer.ui;
 import java.awt.Color;
 import java.awt.Component;
 import java.awt.Dialog;
+import java.awt.FileDialog;
 import java.awt.Toolkit;
 import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
 import java.awt.event.WindowEvent;
 import java.awt.event.WindowListener;
 import java.io.File;
+import java.io.FilenameFilter;
 import java.io.IOException;
 import java.text.NumberFormat;
 import java.text.ParseException;
@@ -36,7 +38,6 @@ import javax.swing.JColorChooser;
 import javax.swing.JComboBox;
 import javax.swing.JLabel;
 import javax.swing.JDialog;
-import javax.swing.JFileChooser;
 import javax.swing.JPanel;
 import javax.swing.JScrollPane;
 import javax.swing.JSeparator;
@@ -52,10 +53,10 @@ import javax.swing.event.ChangeEvent;
 import javax.swing.event.ChangeListener;
 import javax.swing.event.DocumentEvent;
 import javax.swing.event.DocumentListener;
-import javax.swing.filechooser.FileFilter;
 import javax.swing.text.BadLocationException;
 import javax.swing.text.Document;
 
+import se.llbit.chunky.main.CenteredFileDialog;
 import se.llbit.chunky.main.Chunky;
 import se.llbit.chunky.renderer.Camera;
 import se.llbit.chunky.renderer.RenderController;
@@ -796,26 +797,22 @@ public class RenderControls extends JDialog {
 	ActionListener loadSkymapListener = new ActionListener() {
 		@Override
 		public void actionPerformed(ActionEvent e) {
-			JFileChooser fileChooser = new JFileChooser();
-			fileChooser.setFileFilter(new FileFilter() {
-				@Override
-				public String getDescription() {
-					return "Skymap images (*.png, *.jpg)";
-				}
-				@Override
-				public boolean accept(File file) {
-					return file.isDirectory()
-							|| file.getName().endsWith(".png")
-							|| file.getName().endsWith(".jpg");
-				}
-			});
-			fileChooser.setDialogTitle("Open Skymap");
-			fileChooser.setFileSelectionMode(JFileChooser.FILES_ONLY);
-			fileChooser.setCurrentDirectory(new File(System.getProperty("user.dir")));
-			int result = fileChooser.showOpenDialog(null);
-			if (result == JFileChooser.APPROVE_OPTION) {
+			CenteredFileDialog fileDialog =
+					new CenteredFileDialog(null, "Open Skymap", FileDialog.LOAD);
+			fileDialog.setDirectory(System.getProperty("user.dir"));
+			fileDialog.setFilenameFilter(
+					new FilenameFilter() {
+						@Override
+						public boolean accept(File dir, String name) {
+							return name.toLowerCase().endsWith(".png")
+									|| name.toLowerCase().endsWith(".jpg");
+						}
+					});
+			fileDialog.setVisible(true);
+			File selectedFile = fileDialog.getSelectedFile();
+			if (selectedFile != null) {
 				try {
-					controller.scene().sky().setSkyMap(fileChooser.getSelectedFile());
+					controller.scene().sky().setSkyMap(selectedFile);
 				} catch (IOException e1) {
 					// TODO Auto-generated catch block
 					e1.printStackTrace();

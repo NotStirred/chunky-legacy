@@ -39,7 +39,6 @@ import javax.swing.JCheckBox;
 import javax.swing.JColorChooser;
 import javax.swing.JComboBox;
 import javax.swing.JComponent;
-import javax.swing.JFileChooser;
 import javax.swing.JFormattedTextField;
 import javax.swing.JLabel;
 import javax.swing.JPanel;
@@ -51,7 +50,6 @@ import javax.swing.JTextField;
 import javax.swing.LayoutStyle.ComponentPlacement;
 import javax.swing.event.ChangeEvent;
 import javax.swing.event.ChangeListener;
-import javax.swing.filechooser.FileNameExtensionFilter;
 
 import se.llbit.chunky.renderer.RenderController;
 import se.llbit.chunky.resources.MiscImages;
@@ -716,42 +714,52 @@ public class Controls extends JPanel {
 		});
 		
 		JButton renderViewBtn = new JButton();
-		renderViewBtn.setText("Export View to PNG");
+		renderViewBtn.setText("Render View to PNG");
 		renderViewBtn.setToolTipText(
 				"Saves the current view as a PNG image");
 		renderViewBtn.addActionListener(new ActionListener() {
 			@Override
 			public void actionPerformed(ActionEvent arg0) {
-				JFileChooser fileChooser = new JFileChooser();
-				fileChooser.setFileFilter(
-					new FileNameExtensionFilter("PNG image files", "png"));
-				fileChooser.setSelectedFile(new File(chunky.getWorldDirectory().getName()+".png"));
-				fileChooser.setDialogTitle("Export View");
-				fileChooser.setFileSelectionMode(JFileChooser.FILES_ONLY);
-				int result = fileChooser.showSaveDialog(null);
-				if (result == JFileChooser.APPROVE_OPTION) {
-					chunky.renderView(fileChooser.getSelectedFile(), progressPanel);
-				}
+				CenteredFileDialog fileDialog =
+						new CenteredFileDialog(chunky.frame, "Render View", FileDialog.SAVE);
+				fileDialog.setDirectory(System.getProperty("user.dir"));
+				fileDialog.setFile(chunky.getWorldDirectory().getName()+".png");
+				fileDialog.setFilenameFilter(
+						new FilenameFilter() {
+							@Override
+							public boolean accept(File dir, String name) {
+								return name.toLowerCase().endsWith(".png");
+							}
+						});
+				fileDialog.setVisible(true);
+				File selectedFile = fileDialog.getSelectedFile(".png");
+				if (selectedFile != null)
+					chunky.renderView(selectedFile, progressPanel);
 			}
 		});
 		
 		JButton renderDimensionBtn = new JButton();
-		renderDimensionBtn.setText("Export Dimension to PNG");
+		renderDimensionBtn.setText("Render Dimension to PNG");
 		renderDimensionBtn.setToolTipText(
 				"Exports the map for the current dimension as a PNG image");
 		renderDimensionBtn.addActionListener(new ActionListener() {
 			@Override
 			public void actionPerformed(ActionEvent arg0) {
-				JFileChooser fileChooser = new JFileChooser();
-				fileChooser.setFileFilter(
-					new FileNameExtensionFilter("PNG files", "png"));
-				fileChooser.setSelectedFile(new File(chunky.getWorldDirectory().getName()+".png"));
-				fileChooser.setDialogTitle("Export Dimension");
-				fileChooser.setFileSelectionMode(JFileChooser.FILES_ONLY);
-				int result = fileChooser.showSaveDialog(null);
-				if (result == JFileChooser.APPROVE_OPTION) {
-					chunky.renderDimension(fileChooser.getSelectedFile(), progressPanel);
-				}
+				CenteredFileDialog fileDialog =
+						new CenteredFileDialog(chunky.frame, "Render Dimension", FileDialog.SAVE);
+				fileDialog.setDirectory(System.getProperty("user.dir"));
+				fileDialog.setFile(chunky.getWorldDirectory().getName()+".png");
+				fileDialog.setFilenameFilter(
+						new FilenameFilter() {
+							@Override
+							public boolean accept(File dir, String name) {
+								return name.toLowerCase().endsWith(".png");
+							}
+						});
+				fileDialog.setVisible(true);
+				File selectedFile = fileDialog.getSelectedFile(".png");
+				if (selectedFile != null)
+					chunky.renderDimension(selectedFile, progressPanel);
 			}
 		});
 		

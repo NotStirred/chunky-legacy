@@ -18,6 +18,7 @@ package se.llbit.chunky.renderer;
 
 import java.awt.Cursor;
 import java.awt.Dimension;
+import java.awt.FileDialog;
 import java.awt.Font;
 import java.awt.FontMetrics;
 import java.awt.Graphics;
@@ -30,6 +31,7 @@ import java.io.DataOutputStream;
 import java.io.File;
 import java.io.FileInputStream;
 import java.io.FileOutputStream;
+import java.io.FilenameFilter;
 import java.io.IOException;
 import java.io.PrintStream;
 import java.util.Collection;
@@ -45,10 +47,9 @@ import java.util.zip.GZIPInputStream;
 import java.util.zip.GZIPOutputStream;
 
 import javax.imageio.ImageIO;
-import javax.swing.JFileChooser;
 import javax.swing.JOptionPane;
-import javax.swing.filechooser.FileNameExtensionFilter;
 
+import se.llbit.chunky.main.CenteredFileDialog;
 import se.llbit.chunky.main.SceneLoadingError;
 import se.llbit.chunky.main.Messages;
 import se.llbit.chunky.renderer.RenderWorker;
@@ -962,15 +963,20 @@ public class RenderController extends Thread {
 	 */
 	public synchronized void saveFrame() {
 		
-		JFileChooser fileChooser = new JFileChooser();
-		fileChooser.setFileFilter(
-				new FileNameExtensionFilter("PNG files", "png"));
-		fileChooser.setSelectedFile(new File(bufferedScene.getSceneName()+".png"));
-		fileChooser.setDialogTitle("Save PNG");
-		fileChooser.setFileSelectionMode(JFileChooser.FILES_ONLY);
-		int result = fileChooser.showSaveDialog(null);
-		if (result == JFileChooser.APPROVE_OPTION) {
-			File targetFile = fileChooser.getSelectedFile();
+		CenteredFileDialog fileDialog =
+				new CenteredFileDialog(null, "Save Current Frame", FileDialog.SAVE);
+		fileDialog.setDirectory(System.getProperty("user.dir"));
+		fileDialog.setFile(bufferedScene.getSceneName()+".png");
+		fileDialog.setFilenameFilter(
+				new FilenameFilter() {
+					@Override
+					public boolean accept(File dir, String name) {
+						return name.toLowerCase().endsWith(".png");
+					}
+				});
+		fileDialog.setVisible(true);
+		File targetFile = fileDialog.getSelectedFile(".png");
+		if (targetFile != null) {
 			if (!targetFile.getName().endsWith(".png"))
 				targetFile = new File(targetFile.getPath()+".png");
 			if (targetFile.exists()) {
