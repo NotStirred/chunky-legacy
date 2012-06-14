@@ -632,20 +632,15 @@ public class Scene {
 		Block block = ray.getCurrentBlock();
 		switch (block) {
 		case WOODENPLANKS:
-			int woodColor = Texture.woodPlank[ray.getBlockMetadata() % 4].
-				getColor(ray.u, ray.v);
-			Color.getRGBComponents(woodColor, ray.color);
-			ray.color.w = 1;
+			Texture.woodPlank[ray.getBlockMetadata() % 4].
+				getColor(ray.u, ray.v, ray.color);
 			break;
 		case WOOL:
-			int woolColor = Texture.wool[ray.getBlockMetadata()].
-				getColor(ray.u, ray.v);
-			Color.getRGBComponents(woolColor, ray.color);
-			ray.color.w = 1;
+			Texture.wool[ray.getBlockMetadata()].
+				getColor(ray.u, ray.v, ray.color);
 			break;
 		default:
-			int rgb = block.getColor(ray.u, ray.v);
-			Color.getRGBAComponents(rgb, ray.color);
+			block.getTexture().getColor(ray.u, ray.v, ray.color);
 		}
 	}
 	
@@ -774,10 +769,7 @@ public class Scene {
 								}
 								
 								if (attenuation > 0) {
-									directLight =
-											Sun.SUN_WEIGHT
-											* attenuation
-											* reflected.d.dot(ray.n);
+									directLight = attenuation * reflected.d.dot(ray.n);
 									ray.hit = true;
 								}
 							}

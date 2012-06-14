@@ -69,9 +69,7 @@ public class WorkbenchModel {
 		for (int i = 0; i < sides.length; ++i) {
 			Quad side = sides[i];
 			if (side.intersect(ray)) {
-				int rgb = texture[i].getColor(ray.u, ray.v);
-				ray.color.w = 1;
-				Color.getRGBComponents(rgb, ray.color);
+				texture[i].getColor(ray);
 				ray.n.set(side.n);
 				ray.t = ray.tNear;
 				hit = true;

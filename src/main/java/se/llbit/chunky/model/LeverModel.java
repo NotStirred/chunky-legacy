@@ -69,19 +69,15 @@ public class LeverModel {
 		boolean hit = false;
 		ray.t = Double.POSITIVE_INFINITY;
 		if (block.intersect(ray)) {
-			int rgb = Texture.cobblestone.getColor(ray.u, ray.v);
-			ray.color.w = 1;
-			Color.getRGBComponents(rgb, ray.color);
+			Texture.cobblestone.getColor(ray);
 			ray.t = ray.tNear;
 			hit = true;
 		}
 		for (Quad quad : rot[0]) {
 			if (quad.intersect(ray)) {
-				int rgb = Texture.lever.getColor(ray.u, ray.v);
-				int alpha = rgb >>> 24;
-				if (alpha != 0) {
-					ray.color.w = alpha / 255.;
-					Color.getRGBComponents(rgb, ray.color);
+				float[] color = Texture.lever.getColor(ray.u, ray.v);
+				if (color[3] > Ray.EPSILON) {
+					ray.color.set(color);
 					ray.n.set(quad.n);
 					ray.t = ray.tNear;
 					hit = true;

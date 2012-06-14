@@ -29,26 +29,20 @@ public class EndPortalFrameModel {
 		boolean hit = false;
 		ray.t = Double.POSITIVE_INFINITY;
 		if (frame.intersect(ray)) {
-			int rgb;
 			if (ray.n.y > 0)
-				rgb = Texture.endPortalFrameTop.getColor(ray.u, ray.v);
+				Texture.endPortalFrameTop.getColor(ray);
 			else if (ray.n.y < 0)
-				rgb = Texture.endStone.getColor(ray.u, ray.v);
+				Texture.endStone.getColor(ray);
 			else
-				rgb = Texture.endPortalFrameSide.getColor(ray.u, ray.v);
-			ray.color.w = 1;
-			Color.getRGBComponents(rgb, ray.color);
+				Texture.endPortalFrameSide.getColor(ray);
 			ray.t = ray.tNear;
 			hit = true;
 		}
 		if ((ray.getBlockMetadata() & 4) != 0 && eyeOfTheEnder.intersect(ray)) {
-			int rgb;
 			if (ray.n.y > 0)
-				rgb = Texture.eyeOfTheEnder.getColor(ray.u, ray.v);
+				Texture.eyeOfTheEnder.getColor(ray);
 			else
-				rgb = Texture.eyeOfTheEnder.getColor(ray.u, ray.v);
-			ray.color.w = 1;
-			Color.getRGBComponents(rgb, ray.color);
+				Texture.eyeOfTheEnder.getColor(ray);
 			ray.t = ray.tNear;
 			hit = true;
 		}

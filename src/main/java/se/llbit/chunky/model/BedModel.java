@@ -92,30 +92,28 @@ public class BedModel {
 
 		for (Quad quad : rot[isHead][angle]) {
 			if (quad.intersect(ray)) {
-				int rgb;
+				float[] color;
 				if (isHead == 1) {
 					if (quad == rot[isHead][angle][3])
-						rgb = Texture.bedHeadTop.getColor(ray.v, ray.u);
+						color = Texture.bedHeadTop.getColor(ray.v, ray.u);
 					else if (quad == rot[isHead][angle][4])
-						rgb = Texture.oakPlanks.getColor(ray.u, ray.v);
+						color = Texture.oakPlanks.getColor(ray.u, ray.v);
 					else if (quad == rot[isHead][angle][0])
-						rgb = Texture.bedHeadEnd.getColor(ray.u, ray.v);
+						color = Texture.bedHeadEnd.getColor(ray.u, ray.v);
 					else
-						rgb = Texture.bedHeadSide.getColor(ray.u, ray.v);
+						color = Texture.bedHeadSide.getColor(ray.u, ray.v);
 				} else {
 					if (quad == rot[isHead][angle][3])
-						rgb = Texture.bedFootTop.getColor(ray.v, ray.u);
+						color = Texture.bedFootTop.getColor(ray.v, ray.u);
 					else if (quad == rot[isHead][angle][4])
-						rgb = Texture.oakPlanks.getColor(ray.u, ray.v);
+						color = Texture.oakPlanks.getColor(ray.u, ray.v);
 					else if (quad == rot[isHead][angle][0])
-						rgb = Texture.bedFootEnd.getColor(ray.u, ray.v);
+						color = Texture.bedFootEnd.getColor(ray.u, ray.v);
 					else
-						rgb = Texture.bedFootSide.getColor(ray.u, ray.v);
+						color = Texture.bedFootSide.getColor(ray.u, ray.v);
 				}
-				int alpha = rgb >>> 24; 
-				if (alpha != 0) {
-					ray.color.w = alpha / 255.;
-					Color.getRGBComponents(rgb, ray.color);
+				if (color[3] > Ray.EPSILON) {
+					ray.color.set(color);
 					ray.n.set(quad.n);
 					ray.t = ray.tNear;
 					hit = true;

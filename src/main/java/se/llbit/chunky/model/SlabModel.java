@@ -34,13 +34,10 @@ public class SlabModel {
 		int which = (ray.getBlockMetadata() & 0x8) >> 3;
 		ray.t = Double.POSITIVE_INFINITY;
 		if (aabb[which].intersect(ray)) {
-			int rgb;
 			if (ray.n.y != 0)
-				rgb = topTexture.getColor(ray.u, ray.v);
+				topTexture.getColor(ray);
 			else
-				rgb = sideTexture.getColor(ray.u, ray.v);
-			ray.color.w = 1;
-			Color.getRGBComponents(rgb, ray.color);
+				sideTexture.getColor(ray);
 			ray.distance += ray.tNear;
 			ray.x.scaleAdd(ray.tNear, ray.d, ray.x);
 			return true;

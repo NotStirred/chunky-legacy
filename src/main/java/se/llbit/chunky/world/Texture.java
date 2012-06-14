@@ -17,9 +17,11 @@
 package se.llbit.chunky.world;
 
 import java.awt.image.BufferedImage;
+import java.awt.image.DataBufferInt;
 
 import se.llbit.math.Color;
 import se.llbit.math.Ray;
+import se.llbit.math.Vector4d;
 import se.llbit.resources.ImageLoader;
 import se.llbit.util.ImageTools;
 
@@ -295,7 +297,11 @@ public class Texture {
 		{ stoneBrick, mossyStoneBrick, crackedStoneBrick, circleStoneBrick };
 	
 	private BufferedImage image;
+	private float[][] linear;
+	private int width;
+	private int height;
 	private int avgColor;
+	private float[] avgColorLinear;
 	
 	public Texture() {
 		this(ImageLoader.get("missing-image"));
@@ -310,37 +316,86 @@ public class Texture {
 	}
 	
 	public void setTexture(BufferedImage newImg) {
-		image = new BufferedImage(newImg.getWidth(), newImg.getHeight(), BufferedImage.TYPE_INT_ARGB);
+		image = newImg;
+		
 		// gamma correct the texture
-		float[] frgba = new float[4];
-		for (int y = 0; y < image.getHeight(); ++y) {
-			for (int x = 0; x < image.getWidth(); ++x) {
-				int rgb = image.getRGB(x, y);
-				Color.getRGBAComponents(rgb, frgba);
-				image.setRGB(x, y, Color.getRGB(Math.pow(frgba[0], 2.2), Math.pow(frgba[1], 2.2), Math.pow(frgba[2], 2.2)));
+		avgColorLinear = new float[] { 0, 0, 0, 0 };
+		
+		DataBufferInt dataBuffer = (DataBufferInt) image.getRaster().getDataBuffer();
+		int[] data = dataBuffer.getData();
+		width = image.getWidth();
+		height = image.getHeight();
+		linear = new float[width*height][4];
+		for (int y = 0; y < height; ++y) {
+			for (int x = 0; x < width; ++x) {
+				int index =  width*y + x;
+				Color.getRGBAComponents(data[index], linear[index]);
+				linear[index][0] = (float) Math.pow(linear[index][0], 2.2);
+				linear[index][1] = (float) Math.pow(linear[index][1], 2.2);
+				linear[index][2] = (float) Math.pow(linear[index][2], 2.2);
+				avgColorLinear[0] += linear[index][3] * linear[index][0];
+				avgColorLinear[1] += linear[index][3] * linear[index][1];
+				avgColorLinear[2] += linear[index][3] * linear[index][2];
+				avgColorLinear[3] += linear[index][3];
 			}
 		}
-		image = newImg;
-		avgColor = ImageTools.calcAvgColor(image);
+		
+		avgColorLinear[0] /= width*height;
+		avgColorLinear[1] /= width*height;
+		avgColorLinear[2] /= width*height;
+		avgColorLinear[3] /= width*height;
+		
+		avgColor = Color.getRGBA(Math.pow(avgColorLinear[0], 1/2.2),
+				Math.pow(avgColorLinear[1], 1/2.2),
+				Math.pow(avgColorLinear[2], 1/2.2), avgColorLinear[3]);
 	}
 
-	public int getColor(double u, double v) {
-		return image.getRGB(
-				(int) (u * image.getWidth() - Ray.EPSILON),
-				(int) ((1-v) * image.getHeight() - Ray.EPSILON));
+	/**
+	 * Get linear color values
+	 * @param u
+	 * @param v
+	 * @param c
+	 */
+	public void getColor(double u, double v, Vector4d c) {
+		int index = width * ((int) ((1-v) * height - Ray.EPSILON))
+				+ (int) (u * width - Ray.EPSILON); 
+		c.set(linear[index]);
+	}
+	
+	/**
+	 * Get linear color values
+	 * @param u
+	 * @param v
+	 * @param c
+	 */
+	public void getColor(Ray ray) {
+		int index = width * ((int) ((1-ray.v) * height - Ray.EPSILON))
+				+ (int) (ray.u * width - Ray.EPSILON); 
+		ray.color.set(linear[index]);
+	}
+	
+	public float[] getColor(double u, double v) {
+		int index = width * ((int) ((1-v) * height - Ray.EPSILON))
+				+ (int) (u * width - Ray.EPSILON); 
+		return linear[index];
 	}
 	
 	public int getColorWrapped(int u, int v) {
-		int width = image.getWidth();
-		int height = image.getHeight();
 		return image.getRGB((u + width) % width, (v + height) % height);
 	}
 	
 	/**
 	 * @return The average color of this texture
 	 */
-	public int getColor() {
+	public int getAvgColor() {
 		return avgColor;
+	}
+	
+	/**
+	 * @return The average color of this texture
+	 */
+	public void getAvgColorLinear(Vector4d c) {
+		c.set(avgColorLinear);
 	}
 
 	public BufferedImage getImage() {

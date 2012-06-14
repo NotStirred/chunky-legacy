@@ -31,11 +31,9 @@ public class BlockModel {
 	public static boolean intersect(Ray ray, Texture texture) {
 		ray.t = Double.POSITIVE_INFINITY;
 		if (block.intersect(ray)) {
-			int rgb = texture.getColor(ray.u, ray.v);
-			int alpha = rgb >>> 24;
-			if (alpha != 0) {
-				ray.color.w = alpha / 255.;
-				Color.getRGBComponents(rgb, ray.color);
+			float[] color = texture.getColor(ray.u, ray.v);
+			if (color[3] > Ray.EPSILON) {
+				ray.color.set(color);
 				ray.distance += ray.tNear;
 				ray.x.scaleAdd(ray.tNear, ray.d, ray.x);
 				return true;

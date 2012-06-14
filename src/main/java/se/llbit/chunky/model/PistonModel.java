@@ -235,9 +235,7 @@ public class PistonModel {
 		for (int i = 0; i < rot.length; ++i) {
 			Quad side = rot[i];
 			if (side.intersect(ray)) {
-				int rgb = texture[isExtended][isSticky][i].getColor(ray.u, ray.v);
-				ray.color.w = 1;
-				Color.getRGBComponents(rgb, ray.color);
+				texture[isExtended][isSticky][i].getColor(ray);
 				ray.n.set(side.n);
 				ray.t = ray.tNear;
 				hit = true;

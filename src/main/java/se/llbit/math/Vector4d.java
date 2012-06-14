@@ -50,4 +50,11 @@ public class Vector4d {
 		z *= d;
 		w *= d;
 	}
+
+	public void set(float[] v) {
+		x = v[0];
+		y = v[1];
+		z = v[2];
+		w = v[3];
+	}
 }

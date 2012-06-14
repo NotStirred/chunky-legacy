@@ -73,9 +73,8 @@ public class WaterModel {
 				if (fullBlock.intersect(ray)) {
 					if (ray.n.y != 0)
 						return false;
-					int rgb = Texture.water.getColor();
+					Texture.water.getAvgColorLinear(ray.color);
 					ray.color.w = opacity;
-					Color.getRGBComponents(rgb, ray.color);
 					ray.distance += ray.tNear;
 					ray.x.scaleAdd(ray.tNear, ray.d, ray.x);
 					if (ray.n.x != 0) {
@@ -92,9 +91,8 @@ public class WaterModel {
 				return false;
 			}
 			if (fullBlock.intersect(ray)) {
-				int rgb = Texture.water.getColor();
+				Texture.water.getAvgColorLinear(ray.color);
 				ray.color.w = opacity;
-				Color.getRGBComponents(rgb, ray.color);
 				ray.distance += ray.tNear;
 				ray.x.scaleAdd(ray.tNear, ray.d, ray.x);
 				return true;
@@ -107,9 +105,8 @@ public class WaterModel {
 				return true;
 		}
 		if (block[level%8].intersect(ray)) {
-			int rgb = Texture.water.getColor();
+			Texture.water.getAvgColorLinear(ray.color);
 			ray.color.w = opacity;
-			Color.getRGBComponents(rgb, ray.color);
 			ray.distance += ray.tNear;
 			ray.x.scaleAdd(ray.tNear, ray.d, ray.x);
 			

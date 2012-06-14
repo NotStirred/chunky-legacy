@@ -86,9 +86,7 @@ public class WallSignModel {
 		ray.t = Double.POSITIVE_INFINITY;
 		for (Quad face : faces[ray.getBlockMetadata() % 6]) {
 			if (face.intersect(ray)) {
-				int rgb = Texture.oakPlanks.getColor(ray.u, ray.v);
-				ray.color.w = 1;
-				Color.getRGBComponents(rgb, ray.color);
+				Texture.oakPlanks.getColor(ray);
 				ray.n.set(face.n);
 				ray.t = ray.tNear;
 				hit = true;

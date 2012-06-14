@@ -39,13 +39,10 @@ public class FarmlandModel {
 	public static boolean intersect(Ray ray) {
 		ray.t = Double.POSITIVE_INFINITY;
 		if (block.intersect(ray)) {
-			int rgb;
 			if (ray.n.y == 1)
-				rgb = tex[ray.getBlockMetadata() % 9].getColor(ray.u, ray.v);
+				tex[ray.getBlockMetadata() % 9].getColor(ray);
 			else
-				rgb = Texture.dirt.getColor(ray.u, ray.v);
-			ray.color.w = 1;
-			Color.getRGBComponents(rgb, ray.color);
+				Texture.dirt.getColor(ray);
 			ray.distance += ray.tNear;
 			ray.x.scaleAdd(ray.tNear, ray.d, ray.x);
 			return true;

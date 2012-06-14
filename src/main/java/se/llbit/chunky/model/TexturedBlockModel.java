@@ -38,24 +38,22 @@ public class TexturedBlockModel {
 	public static boolean intersect(Ray ray, Texture[] texture) {
 		ray.t = Double.POSITIVE_INFINITY;
 		if (block.intersect(ray)) {
-			int rgb;
+			float[] color;
 			if (ray.n.z < 0)
-				rgb = texture[0].getColor(ray.u, ray.v);
+				color = texture[0].getColor(ray.u, ray.v);
 			else if (ray.n.z > 0)
-				rgb = texture[1].getColor(ray.u, ray.v);
+				color = texture[1].getColor(ray.u, ray.v);
 			else if (ray.n.x > 0)
-				rgb = texture[2].getColor(ray.u, ray.v);
+				color = texture[2].getColor(ray.u, ray.v);
 			else if (ray.n.x < 0)
-				rgb = texture[3].getColor(ray.u, ray.v);
+				color = texture[3].getColor(ray.u, ray.v);
 			else if (ray.n.y > 0)
-				rgb = texture[4].getColor(ray.u, ray.v);
+				color = texture[4].getColor(ray.u, ray.v);
 			else
-				rgb = texture[5].getColor(ray.u, ray.v);
+				color = texture[5].getColor(ray.u, ray.v);
 			
-			int alpha = rgb >>> 24;
-			if (alpha != 0) {
-				ray.color.w = alpha / 255.;
-				Color.getRGBComponents(rgb, ray.color);
+			if (color[3] > Ray.EPSILON) {
+				ray.color.set(color);
 				ray.distance += ray.tNear;
 				ray.x.scaleAdd(ray.tNear, ray.d, ray.x);
 				return true;

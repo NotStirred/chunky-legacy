@@ -55,9 +55,7 @@ public class RedstoneRepeaterModel {
 		ray.t = Double.POSITIVE_INFINITY;
 		for (Quad face : faces) {
 			if (face.intersect(ray)) {
-				int rgb = texture.getColor(ray.u, ray.v);
-				ray.color.w = 1;
-				Color.getRGBComponents(rgb, ray.color);
+				texture.getColor(ray);
 				ray.n.set(face.n);
 				ray.t = ray.tNear;
 				hit = true;

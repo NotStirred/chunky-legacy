@@ -24,6 +24,8 @@ import se.llbit.nbt.DoubleTag;
 
 public class Sun {
 	
+	public static final double DEFAULT_INTENSITY = 2;
+	
 	private static final double xZenithChroma[][] = {
 		{0.00166, -0.00375, 0.00209, 0},
 		{-0.02903, 0.06377, -0.03203, 0.00394},
@@ -98,8 +100,7 @@ public class Sun {
 
 	private static final double AMBIENT = .3;
 	
-	private static double INTENSITY = 1500;
-	private static double SPEC_INTENSITY = 40.0 / INTENSITY;
+	private static double intensity = DEFAULT_INTENSITY;
 	
 	private double sunYaw = Math.PI / 2.5;
 	private double sunPitch = Math.PI / 3;
@@ -110,7 +111,8 @@ public class Sun {
 	
 	private static final Vector3d upVector = new Vector3d(0, 1, 0);
 	
-	final Vector3d emittance;
+	final Vector3d emittance = new Vector3d(1, 1, 1);
+	private final Vector3d color = new Vector3d(1, 1, 1);
 	
 	/**
 	 * Calculate skylight for ray
@@ -162,14 +164,14 @@ public class Sun {
 	
 	public Sun(Scene scene) {
 		this.scene = scene;
-		emittance = new Vector3d(INTENSITY, INTENSITY, INTENSITY);
 		initSun();
 	}
 	
 	public void set(Sun other) {
 		sunYaw = other.sunYaw;
 		sunPitch = other.sunPitch;
-		emittance.set(other.emittance);
+		color.set(other.color);
+		intensity = other.intensity;
 		initSun();
 	}
 	
@@ -190,6 +192,9 @@ public class Sun {
 			su.set(1, 0, 0);
 		sv.cross(sw, su);
 		
+		emittance.set(color);
+		emittance.scale(intensity);
+		
 		updateSkylightValues();
 	}
 	
@@ -197,24 +202,28 @@ public class Sun {
 		CompoundTag sunTag = new CompoundTag();
 		sunTag.addItem("pitch", new DoubleTag(sunPitch));
 		sunTag.addItem("yaw", new DoubleTag(sunYaw));
-		CompoundTag sunEmittanceTag = new CompoundTag();
-		sunEmittanceTag.addItem("red", new DoubleTag(emittance.x));
-		sunEmittanceTag.addItem("green", new DoubleTag(emittance.y));
-		sunEmittanceTag.addItem("blue", new DoubleTag(emittance.z));
-		sunTag.addItem("emittance", sunEmittanceTag);
+		sunTag.addItem("intensity", new DoubleTag(intensity));
+		CompoundTag colorTag = new CompoundTag();
+		colorTag.addItem("red", new DoubleTag(color.x));
+		colorTag.addItem("green", new DoubleTag(color.y));
+		colorTag.addItem("blue", new DoubleTag(color.z));
+		sunTag.addItem("color", colorTag);
 		return sunTag;
 	}
 	
 	public void load(CompoundTag tag) {
 		sunPitch = tag.get("pitch").doubleValue();
 		sunYaw = tag.get("yaw").doubleValue();
+		intensity = tag.get("intensity").doubleValue(DEFAULT_INTENSITY);
 
-		if (tag.get("emittance").isCompoundTag()) {
-			CompoundTag emittanceTag = (CompoundTag) tag.get("emittance");
-			emittance.x = emittanceTag.get("red").doubleValue();
-			emittance.y = emittanceTag.get("green").doubleValue();
-			emittance.z = emittanceTag.get("blue").doubleValue();
+		if (tag.get("color").isCompoundTag()) {
+			CompoundTag colorTag = (CompoundTag) tag.get("color");
+			color.x = colorTag.get("red").doubleValue(1);
+			color.y = colorTag.get("green").doubleValue(1);
+			color.z = colorTag.get("blue").doubleValue(1);
 		}
+		
+		initSun();
 	}
 
 	public void setSunYaw(double value) {
@@ -240,25 +249,32 @@ public class Sun {
 	public boolean intersect(Ray ray) {
 		double dot = ray.d.x * sw.x + ray.d.y * sw.y + ray.d.z * sw.z;
 		if (dot >= ANGLE_COS) {
-			ray.color.x = emittance.x * SPEC_INTENSITY;
-			ray.color.y = emittance.y * SPEC_INTENSITY;
-			ray.color.z = emittance.z * SPEC_INTENSITY;
+			ray.color.x = emittance.x * intensity * 3;
+			ray.color.y = emittance.y * intensity * 3;
+			ray.color.z = emittance.z * intensity * 3;
 			ray.hit = true;
 			return true;
 		}
 		return false;
 	}
 	
+	/**
+	 * Calculate flat shading for ray
+	 * @param ray
+	 */
 	public void flatShading(Ray ray) {
-		double dot = ray.n.x * sw.x + ray.n.y * sw.y + ray.n.z * sw.z;
-		dot = Math.max(AMBIENT, dot);
-		ray.color.scale(dot);
+		double shading = ray.n.x * sw.x + ray.n.y * sw.y + ray.n.z * sw.z;
+		shading = Math.max(AMBIENT, shading);
+		ray.color.x *= emittance.x * shading;
+		ray.color.y *= emittance.y * shading;
+		ray.color.z *= emittance.z * shading;
 	}
 	
 	public void setColor(java.awt.Color color) {
-		emittance.x = INTENSITY * color.getRed() / 255.;
-		emittance.y = INTENSITY * color.getGreen() / 255.;
-		emittance.z = INTENSITY * color.getBlue() / 255.;
+		this.color.x = Math.pow(color.getRed() / 255., 2.2);
+		this.color.y = Math.pow(color.getGreen() / 255., 2.2);
+		this.color.z = Math.pow(color.getBlue() / 255., 2.2);
+		initSun();
 		scene.refresh();
 	}
 	
@@ -274,5 +290,15 @@ public class Sun {
 		f0_x = 1 / perezF(1, sunTheta, cos2Theta, A.x, B.x, C.x, D.x, E.x);
 		f0_y = 1 / perezF(1, sunTheta, cos2Theta, A.y, B.y, C.y, D.y, E.y);
 		f0_Y = 1 / perezF(1, sunTheta, cos2Theta, A.z, B.z, C.z, D.z, E.z);
+	}
+
+	public void setIntensity(double value) {
+		intensity = value;
+		initSun();
+		scene.refresh();
+	}
+
+	public double getIntensity() {
+		return intensity;
 	}
 }

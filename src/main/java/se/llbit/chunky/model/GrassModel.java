@@ -56,12 +56,9 @@ public class GrassModel {
 		ray.t = Double.POSITIVE_INFINITY;
 		for (Quad quad : quads) {
 			if (quad.intersect(ray)) {
-				int rgb;
 				if (quad.n.y == -1) {
 					// bottom texture
-					rgb = Texture.dirt.getColor(ray.u, ray.v);
-					ray.color.w = 1;
-					Color.getRGBComponents(rgb, ray.color);
+					Texture.dirt.getColor(ray);
 					ray.n.set(quad.n);
 					ray.t = ray.tNear;
 					hit = true;
@@ -70,23 +67,20 @@ public class GrassModel {
 						(ray.currentMaterial & (1<<8)) != 0) {
 					
 					// snow side texture
-					rgb = Texture.snowSide.getColor(ray.u, ray.v);
-					ray.color.w = 1;
-					Color.getRGBComponents(rgb, ray.color);
+					Texture.snowSide.getColor(ray);
 					ray.n.set(quad.n);
 					ray.t = ray.tNear;
 					hit = true;
 					continue;
 				}
+				float[] color;
 				if (quad.n.y > 0)
-					rgb = Texture.grassTop.getColor(ray.u, ray.v);
+					color = Texture.grassTop.getColor(ray.u, ray.v);
 				else
-					rgb = Texture.grassSide.getColor(ray.u, ray.v);
-				int alpha = rgb >>> 24; 
-				if (alpha != 0) {
-					double[] biomeColor = ray.getBiomeColor();
-					ray.color.w = alpha / 255.;
-					Color.getRGBComponents(rgb, ray.color);
+					color = Texture.grassSide.getColor(ray.u, ray.v);
+				if (color[3] > Ray.EPSILON) {
+					ray.color.set(color);
+					float[] biomeColor = ray.getBiomeColor();
 					ray.color.x *= biomeColor[0];
 					ray.color.y *= biomeColor[1];
 					ray.color.z *= biomeColor[2];
@@ -94,9 +88,7 @@ public class GrassModel {
 					ray.t = ray.tNear;
 					hit = true;
 				} else {
-					rgb = Texture.grassSideSaturated.getColor(ray.u, ray.v);
-					ray.color.w = 1;
-					Color.getRGBComponents(rgb, ray.color);
+					Texture.grassSideSaturated.getColor(ray);
 					ray.n.set(quad.n);
 					ray.t = ray.tNear;
 					hit = true;

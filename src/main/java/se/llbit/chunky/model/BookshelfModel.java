@@ -27,13 +27,10 @@ public class BookshelfModel {
 	public static boolean intersect(Ray ray) {
 		ray.t = Double.POSITIVE_INFINITY;
 		if (block.intersect(ray)) {
-			int rgb;
 			if (ray.n.y != 0)
-				rgb = Texture.oakPlanks.getColor(ray.u, ray.v);
+				Texture.oakPlanks.getColor(ray);
 			else
-				rgb = Texture.bookshelf.getColor(ray.u, ray.v);
-			ray.color.w = 1;
-			Color.getRGBComponents(rgb, ray.color);
+				Texture.bookshelf.getColor(ray);
 			ray.distance += ray.tNear;
 			ray.x.scaleAdd(ray.tNear, ray.d, ray.x);
 			return true;

@@ -83,9 +83,7 @@ public class ButtonModel {
 		ray.t = Double.POSITIVE_INFINITY;
 		for (Quad quad : rotated) {
 			if (quad.intersect(ray)) {
-				int rgb = Texture.stone.getColor(ray.u, ray.v);
-				ray.color.w = 1;
-				Color.getRGBComponents(rgb, ray.color);
+				Texture.stone.getColor(ray);
 				ray.n.set(quad.n);
 				ray.t = ray.tNear;
 				hit = true;

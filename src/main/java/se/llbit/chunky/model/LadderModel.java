@@ -48,11 +48,9 @@ public class LadderModel {
 		Quad quad = quads[ray.getBlockMetadata() % 4];
 		ray.t = Double.POSITIVE_INFINITY;
 		if (quad.intersect(ray)) {
-			int rgb = Texture.ladder.getColor(ray.u, ray.v);
-			int alpha = rgb >>> 24; 
-			if (alpha != 0) {
-				ray.color.w = alpha / 255.;
-				Color.getRGBComponents(rgb, ray.color);
+			float[] color = Texture.ladder.getColor(ray.u, ray.v);
+			if (color[3] > Ray.EPSILON) {
+				ray.color.set(color);
 				ray.n.set(quad.n);
 				ray.distance += ray.tNear;
 				ray.x.scaleAdd(ray.tNear, ray.d, ray.x);

@@ -60,10 +60,7 @@ public class StoneBrickModel {
 		ray.t = Double.POSITIVE_INFINITY;
 		for (Quad side : sides) {
 			if (side.intersect(ray)) {
-				int rgb = Texture.stoneBrickType[(ray.currentMaterial>>8)&3]
-					.getColor(ray.u, ray.v);
-				ray.color.w = 1;
-				Color.getRGBComponents(rgb, ray.color);
+				Texture.stoneBrickType[(ray.currentMaterial>>8)&3].getColor(ray);
 				ray.n.set(side.n);
 				ray.t = ray.tNear;
 				hit = true;

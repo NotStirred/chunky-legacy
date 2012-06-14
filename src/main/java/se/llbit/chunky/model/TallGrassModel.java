@@ -32,13 +32,11 @@ public class TallGrassModel extends SpriteModel {
 		for (Quad quad : quads) {
 			if (quad.intersect(ray)) {
 				int kind = ray.getBlockMetadata() % 3;
-				int rgb = tex[kind].getColor(ray.u, ray.v);
-				int alpha = rgb >>> 24;
-				if (alpha != 0) {
-					ray.color.w = alpha / 255.;
-					Color.getRGBComponents(rgb, ray.color);
+				float[] color = tex[kind].getColor(ray.u, ray.v);
+				if (color[3] > Ray.EPSILON) {
+					ray.color.set(color);
 					if (kind != 0) {
-						double[] biomeColor = ray.getBiomeColor();
+						float[] biomeColor = ray.getBiomeColor();
 						ray.color.x *= biomeColor[0];
 						ray.color.y *= biomeColor[1];
 						ray.color.z *= biomeColor[2];

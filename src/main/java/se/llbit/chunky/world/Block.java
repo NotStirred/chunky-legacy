@@ -57,7 +57,6 @@ import se.llbit.chunky.model.StairModel;
 import se.llbit.chunky.model.StoneBrickModel;
 import se.llbit.chunky.model.TexturedBlockModel;
 import se.llbit.chunky.model.TallGrassModel;
-import se.llbit.chunky.model.TntModel;
 import se.llbit.chunky.model.TorchModel;
 import se.llbit.chunky.model.TrapdoorModel;
 import se.llbit.chunky.model.VineModel;
@@ -316,9 +315,17 @@ public enum Block {
 	},
 	BRICKS			(0x2D, "Bricks", Texture.brick, true),
 	TNT				(0x2E, "TNT", Texture.tntSide, true, true) {
+		final Texture[] tex = {
+			Texture.tntSide,
+			Texture.tntSide,
+			Texture.tntSide,
+			Texture.tntSide,
+			Texture.tntTop,
+			Texture.tntBottom,
+		};
 		@Override
 		public boolean intersect(Ray ray) {
-			return TntModel.intersect(ray);
+			return TexturedBlockModel.intersect(ray, tex);
 		}
 	},
 	BOOKSHELF		(0x2F, "Bookshelf", Texture.bookshelf, true, true) {
@@ -1193,7 +1200,7 @@ public enum Block {
 	 * @return average color (RGB)
 	 */
 	public int getAvgRGB() {
-		return frontTexture.getColor();
+		return frontTexture.getAvgColor();
 	}
 	
 	/**
@@ -1203,7 +1210,7 @@ public enum Block {
 	 * @return average color (RGB)
 	 */
 	public int getAvgTopRGB() {
-		return icon.getColor();
+		return icon.getAvgColor();
 	}
 	
 	@Override
@@ -1211,10 +1218,6 @@ public enum Block {
 		return getBlockName();
 	}
 
-	public int getColor(double u, double v) {
-		return frontTexture.getColor(u, v);
-	}
-	
 	public static final Block[] values = values();
 
 	public void setTexture(Texture newTexture) {

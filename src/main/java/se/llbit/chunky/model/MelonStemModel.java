@@ -41,7 +41,7 @@ public class MelonStemModel {
 		new DoubleSidedQuad(new Vector3d(.5, 0, 0), new Vector3d(.5, 0, 1),
 				new Vector3d(.5, 1, 0), new Vector4d(1, 0, 0, 1)),
 	};
-	private static final double[][] color = {
+	private static final double[][] stemColor = {
 		{ 0, 0xE2 / 255., 0x10 / 255. },
 		{ 0, 0xE2 / 255., 0x10 / 255. },
 		{ 0, 0xE2 / 255., 0x10 / 255. },
@@ -73,14 +73,12 @@ public class MelonStemModel {
 			int height = ray.getBlockMetadata() & 7;
 			for (Quad quad : growth[height]) {
 				if (quad.intersect(ray)) {
-					int rgb = Texture.melonStem.getColor(ray.u, ray.v);
-					int alpha = rgb >>> 24; 
-					if (alpha != 0) {
-						ray.color.w = alpha / 255.;
-						Color.getRGBComponents(rgb, ray.color);
-						ray.color.x *= color[height][0];
-						ray.color.y *= color[height][1];
-						ray.color.z *= color[height][2];
+					float[] color = Texture.melonStem.getColor(ray.u, ray.v);
+					if (color[3] > Ray.EPSILON) {
+						ray.color.set(color);
+						ray.color.x *= stemColor[height][0];
+						ray.color.y *= stemColor[height][1];
+						ray.color.z *= stemColor[height][2];
 						ray.t = ray.tNear;
 						ray.n.set(quad.n);
 						ray.n.scale(-Math.signum(ray.d.dot(quad.n)));
@@ -91,14 +89,12 @@ public class MelonStemModel {
 		} else {
 			for (Quad quad : growth[3]) {
 				if (quad.intersect(ray)) {
-					int rgb = Texture.melonStem.getColor(ray.u, ray.v);
-					int alpha = rgb >>> 24; 
-					if (alpha != 0) {
-						ray.color.w = alpha / 255.;
-						Color.getRGBComponents(rgb, ray.color);
-						ray.color.x *= color[7][0];
-						ray.color.y *= color[7][1];
-						ray.color.z *= color[7][2];
+					float[] color = Texture.melonStem.getColor(ray.u, ray.v);
+					if (color[3] > Ray.EPSILON) {
+						ray.color.set(color);
+						ray.color.x *= stemColor[7][0];
+						ray.color.y *= stemColor[7][1];
+						ray.color.z *= stemColor[7][2];
 						ray.t = ray.tNear;
 						ray.n.set(quad.n);
 						ray.n.scale(-Math.signum(ray.d.dot(quad.n)));
@@ -108,14 +104,12 @@ public class MelonStemModel {
 			}
 			Quad quad = ripe[connected-1];
 			if (quad.intersect(ray)) {
-				int rgb = Texture.stemWithMelon.getColor(ray.u, ray.v);
-				int alpha = rgb >>> 24; 
-				if (alpha != 0) {
-					ray.color.w = alpha / 255.;
-					Color.getRGBComponents(rgb, ray.color);
-					ray.color.x *= color[7][0];
-					ray.color.y *= color[7][1];
-					ray.color.z *= color[7][2];
+				float[] color = Texture.stemWithMelon.getColor(ray.u, ray.v);
+				if (color[3] > Ray.EPSILON) {
+					ray.color.set(color);
+					ray.color.x *= stemColor[7][0];
+					ray.color.y *= stemColor[7][1];
+					ray.color.z *= stemColor[7][2];
 					ray.t = ray.tNear;
 					ray.n.set(quad.n);
 					ray.n.scale(-Math.signum(ray.d.dot(quad.n)));

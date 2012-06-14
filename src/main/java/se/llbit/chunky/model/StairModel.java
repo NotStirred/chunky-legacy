@@ -97,9 +97,7 @@ public class StairModel {
 		ray.t = Double.POSITIVE_INFINITY;
 		for (Quad quad : rotated) {
 			if (quad.intersect(ray)) {
-				int rgb = texture.getColor(ray.u, ray.v);
-				ray.color.w = 1;
-				Color.getRGBComponents(rgb, ray.color);
+				texture.getColor(ray);
 				ray.n.set(quad.n);
 				ray.t = ray.tNear;
 				hit = true;
@@ -135,15 +133,12 @@ public class StairModel {
 		ray.t = Double.POSITIVE_INFINITY;
 		for (Quad quad : rotated) {
 			if (quad.intersect(ray)) {
-				int rgb;
 				if (quad.n.y > 0)
-					rgb = textureTop.getColor(ray.u, ray.v);
+					textureTop.getColor(ray);
 				else if (quad.n.y < 0)
-					rgb = textureBottom.getColor(ray.u, ray.v);
+					textureBottom.getColor(ray);
 				else
-					rgb = texture.getColor(ray.u, ray.v);
-				ray.color.w = 1;
-				Color.getRGBComponents(rgb, ray.color);
+					texture.getColor(ray);
 				ray.n.set(quad.n);
 				ray.t = ray.tNear;
 				hit = true;

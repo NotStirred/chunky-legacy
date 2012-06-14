@@ -68,9 +68,7 @@ public class FenceGateModel {
 		ray.t = Double.POSITIVE_INFINITY;
 		for (AABB box : rot[isOpen][direction]) {
 			if (box.intersect(ray)) {
-				int rgb = Texture.oakPlanks.getColor(ray.u, ray.v);
-				ray.color.w = 1;
-				Color.getRGBComponents(rgb, ray.color);
+				Texture.oakPlanks.getColor(ray);
 				ray.t = ray.tNear;
 				hit = true;
 			}

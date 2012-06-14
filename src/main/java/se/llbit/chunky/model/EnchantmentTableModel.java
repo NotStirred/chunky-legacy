@@ -27,15 +27,12 @@ public class EnchantmentTableModel {
 	public static boolean intersect(Ray ray) {
 		ray.t = Double.POSITIVE_INFINITY;
 		if (aabb.intersect(ray)) {
-			int rgb;
 			if (ray.n.y > 0)
-				rgb = Texture.enchantmentTableTop.getColor(ray.u, ray.v);
+				Texture.enchantmentTableTop.getColor(ray);
 			else if (ray.n.y < 0)
-				rgb = Texture.enchantmentTableBottom.getColor(ray.u, ray.v);
+				Texture.enchantmentTableBottom.getColor(ray);
 			else
-				rgb = Texture.enchantmentTableSide.getColor(ray.u, ray.v);
-			ray.color.w = 1;
-			Color.getRGBComponents(rgb, ray.color);
+				Texture.enchantmentTableSide.getColor(ray);
 			ray.distance += ray.tNear;
 			ray.x.scaleAdd(ray.tNear, ray.d, ray.x);
 			return true;

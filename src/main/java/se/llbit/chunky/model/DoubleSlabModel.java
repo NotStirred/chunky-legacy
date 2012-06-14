@@ -27,13 +27,10 @@ public class DoubleSlabModel {
 	public static boolean intersect(Ray ray, Texture sideTexture, Texture topTexture) {
 		ray.t = Double.POSITIVE_INFINITY;
 		if (aabb.intersect(ray)) {
-			int rgb;
 			if (ray.n.y != 0)
-				rgb = topTexture.getColor(ray.u, ray.v);
+				topTexture.getColor(ray);
 			else
-				rgb = sideTexture.getColor(ray.u, ray.v);
-			ray.color.w = 1;
-			Color.getRGBComponents(rgb, ray.color);
+				sideTexture.getColor(ray);
 			ray.distance += ray.tNear;
 			ray.x.scaleAdd(ray.tNear, ray.d, ray.x);
 			return true;

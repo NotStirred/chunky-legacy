@@ -60,13 +60,10 @@ public class WoodModel {
 		ray.t = Double.POSITIVE_INFINITY;
 		for (Quad side : sides) {
 			if (side.intersect(ray)) {
-				int rgb;
 				if (side.n.y != 0)
-					rgb = Texture.woodTop.getColor(ray.u, ray.v);
+					Texture.woodTop.getColor(ray.u, ray.v, ray.color);
 				else
-					rgb = Texture.wood[ray.getBlockMetadata() & 3].getColor(ray.u, ray.v);
-				ray.color.w = 1;
-				Color.getRGBComponents(rgb, ray.color);
+					Texture.wood[ray.getBlockMetadata() & 3].getColor(ray.u, ray.v, ray.color);
 				ray.n.set(side.n);
 				ray.t = ray.tNear;
 				hit = true;

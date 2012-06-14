@@ -454,7 +454,7 @@ public class Layer {
 						woolType >>= (x % 2) * 4;
 						woolType &= 0xF;
 						
-						Color.getRGBComponents(Texture.wool[woolType].getColor(), blockColor);
+						Color.getRGBComponents(Texture.wool[woolType].getAvgColor(), blockColor);
 						blockColor[3] = 1.f;// wool colors don't include alpha
 						
 						y -= 1;

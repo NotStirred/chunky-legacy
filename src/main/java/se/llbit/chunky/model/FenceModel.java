@@ -123,9 +123,7 @@ public class FenceModel {
 		boolean hit = false;
 		ray.t = Double.POSITIVE_INFINITY;
 		if (post.intersect(ray)) {
-			int rgb = texture.getColor(ray.u, ray.v);
-			ray.color.w = 1;
-			Color.getRGBComponents(rgb, ray.color);
+			texture.getColor(ray);
 			ray.t = ray.tNear;
 			hit = true;
 		}
@@ -133,9 +131,7 @@ public class FenceModel {
 			if ((ray.getBlockMetadata() & (1 << i)) != 0) {
 				for (Quad quad : rotPlank[i]) {
 					if (quad.intersect(ray)) {
-						int rgb = texture.getColor(ray.u, ray.v);
-						ray.color.w = 1;
-						Color.getRGBComponents(rgb, ray.color);
+						texture.getColor(ray);
 						ray.n.set(quad.n);
 						ray.t = ray.tNear;
 						hit = true;

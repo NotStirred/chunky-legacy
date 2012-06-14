@@ -56,9 +56,7 @@ public class PressurePlateModel {
 		ray.t = Double.POSITIVE_INFINITY;
 		for (Quad quad : quads) {
 			if (quad.intersect(ray)) {
-				int rgb = texture.getColor(ray.u, ray.v);
-				ray.color.w = 1;
-				Color.getRGBComponents(rgb, ray.color);
+				texture.getColor(ray);
 				ray.n.set(quad.n);
 				ray.t = ray.tNear;
 				hit = true;

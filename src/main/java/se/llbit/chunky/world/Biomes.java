@@ -45,22 +45,22 @@ public class Biomes {
 			0x3A8B25,// jungle hills
 	};
 	private static final int UNKNOWN_COLOR = 0x7E7E7E;
-	private static final double[] UNKNOWN_COLOR_CORRECTED = new double[3];
+	private static final float[] UNKNOWN_COLOR_CORRECTED = new float[3];
 	public static boolean biomeColorsEnabled = true;
 	
-	private static final double[][] gammaCorrected = new double[grassColor.length][3];
+	private static final float[][] gammaCorrected = new float[grassColor.length][3];
 	static {
-		double[] frgb = new double[3];
+		float[] frgb = new float[3];
 		for (int i = 0; i < grassColor.length; ++i) {
 			Color.getRGBComponents(grassColor[i], frgb);
-			gammaCorrected[i][0] = Math.pow(frgb[0], 2.2);
-			gammaCorrected[i][1] = Math.pow(frgb[1], 2.2);
-			gammaCorrected[i][2] = Math.pow(frgb[2], 2.2);
+			gammaCorrected[i][0] = (float) Math.pow(frgb[0], 2.2);
+			gammaCorrected[i][1] = (float) Math.pow(frgb[1], 2.2);
+			gammaCorrected[i][2] = (float) Math.pow(frgb[2], 2.2);
 		}
 		Color.getRGBComponents(UNKNOWN_COLOR, frgb);
-		UNKNOWN_COLOR_CORRECTED[0] = Math.pow(frgb[0], 2.2);
-		UNKNOWN_COLOR_CORRECTED[1] = Math.pow(frgb[1], 2.2);
-		UNKNOWN_COLOR_CORRECTED[2] = Math.pow(frgb[2], 2.2);
+		UNKNOWN_COLOR_CORRECTED[0] = (float) Math.pow(frgb[0], 2.2);
+		UNKNOWN_COLOR_CORRECTED[1] = (float) Math.pow(frgb[1], 2.2);
+		UNKNOWN_COLOR_CORRECTED[2] = (float) Math.pow(frgb[2], 2.2);
 	}
 	
 	public static final int getColor(int biomeId) {
@@ -69,7 +69,7 @@ public class Biomes {
 		return grassColor[biomeId];
 	}
 	
-	public static final double[] getColorCorrected(int biomeId) {
+	public static final float[] getColorCorrected(int biomeId) {
 		if (!biomeColorsEnabled)
 			return gammaCorrected[0];
 		if (biomeId > gammaCorrected.length)

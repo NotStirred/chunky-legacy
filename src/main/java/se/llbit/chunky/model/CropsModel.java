@@ -44,11 +44,9 @@ public class CropsModel {
 		ray.t = Double.POSITIVE_INFINITY;
 		for (Quad quad : quads) {
 			if (quad.intersect(ray)) {
-				int rgb = texture.getColor(ray.u, ray.v);
-				int alpha = rgb >>> 24; 
-				if (alpha != 0) {
-					ray.color.w = alpha / 255.;
-					Color.getRGBComponents(rgb, ray.color);
+				float[] color = texture.getColor(ray.u, ray.v);
+				if (color[3] > Ray.EPSILON) {
+					ray.color.set(color);
 					ray.t = ray.tNear;
 					ray.n.set(quad.n);
 					ray.n.scale(Math.signum(-ray.d.dot(quad.n)));

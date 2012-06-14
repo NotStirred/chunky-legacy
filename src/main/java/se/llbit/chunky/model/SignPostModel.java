@@ -60,9 +60,7 @@ public class SignPostModel {
 		ray.t = Double.POSITIVE_INFINITY;
 		for (Quad side : sides) {
 			if (side.intersect(ray)) {
-				int rgb = Texture.oakPlanks.getColor(ray.u, ray.v);
-				ray.color.w = 1;
-				Color.getRGBComponents(rgb, ray.color);
+				Texture.oakPlanks.getColor(ray);
 				ray.n.set(side.n);
 				ray.t = ray.tNear;
 				hit = true;

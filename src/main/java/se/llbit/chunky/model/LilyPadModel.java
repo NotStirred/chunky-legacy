@@ -42,11 +42,9 @@ public class LilyPadModel {
 	public static boolean intersect(Ray ray) {
 		ray.t = Double.POSITIVE_INFINITY;
 		if (quad.intersect(ray)) {
-			int rgb = Texture.lilyPad.getColor(ray.u, ray.v);
-			int alpha = rgb >>> 24; 
-			if (alpha != 0) {
-				ray.color.w = alpha / 255.;
-				Color.getRGBComponents(rgb, ray.color);
+			float[] color = Texture.lilyPad.getColor(ray.u, ray.v);
+			if (color[3] > Ray.EPSILON) {
+				ray.color.set(color);
 				ray.color.x *= color[0];
 				ray.color.y *= color[1];
 				ray.color.z *= color[2];

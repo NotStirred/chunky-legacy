@@ -46,9 +46,7 @@ public class LavaModel {
 		
 		if (lavaAbove != 0) {
 			if (fullBlock.intersect(ray)) {
-				int rgb = Texture.lava.getColor(ray.u, ray.v);
-				ray.color.w = 1;
-				Color.getRGBComponents(rgb, ray.color);
+				Texture.lava.getColor(ray);
 				ray.distance += ray.tNear;
 				ray.x.scaleAdd(ray.tNear, ray.d, ray.x);
 				return true;
@@ -57,9 +55,7 @@ public class LavaModel {
 		}
 		
 		if (block[level].intersect(ray)) {
-			int rgb = Texture.lava.getColor(ray.u, ray.v);
-			ray.color.w = 1;
-			Color.getRGBComponents(rgb, ray.color);
+			Texture.lava.getColor(ray);
 			ray.distance += ray.tNear;
 			ray.x.scaleAdd(ray.tNear, ray.d, ray.x);
 			return true;

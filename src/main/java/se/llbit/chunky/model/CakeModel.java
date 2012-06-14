@@ -55,15 +55,12 @@ public class CakeModel {
 		ray.t = Double.POSITIVE_INFINITY;
 		for (Quad quad : quads) {
 			if (quad.intersect(ray)) {
-				int rgb;
 				if (quad.n.y > 0)
-					rgb = Texture.cakeTop.getColor(ray.u, ray.v);
+					Texture.cakeTop.getColor(ray);
 				else if (quad.n.y < 0)
-					rgb = Texture.cakeBottom.getColor(ray.u, ray.v);
+					Texture.cakeBottom.getColor(ray);
 				else
-					rgb = Texture.cakeSide.getColor(ray.u, ray.v);
-				ray.color.w = 1;
-				Color.getRGBComponents(rgb, ray.color);
+					Texture.cakeSide.getColor(ray);
 				ray.n.set(quad.n);
 				ray.t = ray.tNear;
 				hit = true;

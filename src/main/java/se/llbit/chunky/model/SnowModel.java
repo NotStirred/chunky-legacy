@@ -61,9 +61,7 @@ public class SnowModel {
 		ray.t = Double.POSITIVE_INFINITY;
 		for (Quad quad : quads[ray.getBlockMetadata() & 7]) {
 			if (quad.intersect(ray)) {
-				int rgb = Texture.snowBlock.getColor(ray.u, ray.v);
-				ray.color.w = 1;
-				Color.getRGBComponents(rgb, ray.color);
+				Texture.snowBlock.getColor(ray);
 				ray.n.set(quad.n);
 				ray.t = ray.tNear;
 				hit = true;
