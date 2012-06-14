@@ -79,13 +79,13 @@ public class WaterModel {
 					ray.distance += ray.tNear;
 					ray.x.scaleAdd(ray.tNear, ray.d, ray.x);
 					if (ray.n.x != 0) {
-						double n = ray.n.x;
+						double sign = Math.signum(ray.n.x);
 						doWaterDisplacement(ray);
-						ray.n.set(n, ray.n.x, ray.n.z);
+						ray.n.set(ray.n.y*sign, ray.n.x, ray.n.z);
 					} else {
-						double n = ray.n.z;
+						double sign = Math.signum(ray.n.z);
 						doWaterDisplacement(ray);
-						ray.n.set(ray.n.x, ray.n.z, n);
+						ray.n.set(ray.n.x, ray.n.z, ray.n.y*sign);
 					}
 					return true;
 				}
