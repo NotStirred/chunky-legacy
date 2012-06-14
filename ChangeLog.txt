@@ -3,6 +3,8 @@
     * Do proper gamma correction
     * Fixed corrupt normal causing "dead pixels" in rendering code for
       falling water
+    * Pressing enter when editing either canvas width or height will instantly
+      update the canvas size
 
 1.0.5 - 2012-06-13
     * Render dumps are now compressed. NB: render dumps saved with

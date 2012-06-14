@@ -293,7 +293,9 @@ public class RenderControls extends JDialog {
 		JLabel gammaLbl = new JLabel("gamma correction: ");
 		
 		widthField = new JTextField(10);
+		widthField.addActionListener(canvasSizeListener);
 		heightField = new JTextField(10);
+		heightField.addActionListener(canvasSizeListener);
 		
 		updateWidthField();
 		updateHeightField();
@@ -310,21 +312,7 @@ public class RenderControls extends JDialog {
 		
 		loadSceneBtn.setToolTipText("This replaces the current scene!");
 		JButton setCanvasSizeBtn = new JButton("Set Canvas Size");
-		setCanvasSizeBtn.addActionListener(new ActionListener() {
-			@Override
-			public void actionPerformed(ActionEvent e) {
-				try {
-					controller.setCanvasSize(
-							Integer.parseInt(widthField.getText()),
-							Integer.parseInt(heightField.getText()));
-					widthField.setText("" + controller.getCanvasWidth());
-					heightField.setText("" + controller.getBufferHeight());
-				} catch (NumberFormatException e1) {
-					System.err.println("Failed to set canvas size: invalid dimensions!");
-				} catch (InterruptedException e1) {
-				}
-			}
-		});
+		setCanvasSizeBtn.addActionListener(canvasSizeListener);
 		JButton halfCanvasSizeBtn = new JButton("Halve");
 		halfCanvasSizeBtn.setToolTipText("Halve the canvas size");
 		halfCanvasSizeBtn.addActionListener(new ActionListener() {
@@ -733,6 +721,21 @@ public class RenderControls extends JDialog {
 		setTitle("Render Controls - " + controller.scene().getSceneName());
 	}
 
+	ActionListener canvasSizeListener = new ActionListener() {
+		@Override
+		public void actionPerformed(ActionEvent e) {
+			try {
+				controller.setCanvasSize(
+						Integer.parseInt(widthField.getText()),
+						Integer.parseInt(heightField.getText()));
+				widthField.setText("" + controller.getCanvasWidth());
+				heightField.setText("" + controller.getBufferHeight());
+			} catch (NumberFormatException e1) {
+				System.err.println("Failed to set canvas size: invalid dimensions!");
+			} catch (InterruptedException e1) {
+			}
+		}
+	};
 	ActionListener saveSceneListener = new ActionListener() {
 		@Override
 		public void actionPerformed(ActionEvent e) {
