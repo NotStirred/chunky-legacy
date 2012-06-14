@@ -1,6 +1,7 @@
 1.0.6 - 2012-06-14
-    * Implemented proper gamma correction (encode textures in linear
-      color space for rendering, then decode back to sRGB)
+    * Implemented proper gamma correction (textures are decoded from
+      sRGB to a linear color space for rendering, then encode back to sRGB
+      using gamma correction)
     * Use the system look and feel. Makes Chunky look more native.
     * Fixed corrupt normal causing "dead pixels" - bug in rendering code for
       falling water
