@@ -24,7 +24,7 @@ import se.llbit.nbt.DoubleTag;
 
 public class Sun {
 	
-	public static final double DEFAULT_INTENSITY = 2;
+	public static final double DEFAULT_INTENSITY = 1.5;
 	
 	private static final double xZenithChroma[][] = {
 		{0.00166, -0.00375, 0.00209, 0},
@@ -141,7 +141,6 @@ public class Sun {
 		c.set(3.2410*c.x - 1.5374*c.y - 0.4986*c.z,
 				c.y = -0.9692*c.x + 1.8760*c.y + 0.0416*c.z,
 				0.0556*c.x - 0.2040*c.y + 1.0570*c.z, 1);
-		c.set(c.x*c.x, c.y*c.y, c.z*c.z, 1);
 	}
 	
 	private double chroma(double turb, double turb2, double sunTheta,
