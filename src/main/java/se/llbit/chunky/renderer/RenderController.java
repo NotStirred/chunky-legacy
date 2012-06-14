@@ -68,7 +68,7 @@ import se.llbit.util.VectorPool;
 public class RenderController extends Thread {
 	public static final int NUM_RENDER_THREADS_MIN = 1;
 	public static final int NUM_RENDER_THREADS_MAX = 20;
-	public static final int NUM_RENDER_THREADS_DEFAULT = 6;
+	public static final int NUM_RENDER_THREADS_DEFAULT = Runtime.getRuntime().availableProcessors();
 	
 	public static final int MIN_CANVAS_WIDTH = 20;
 	public static final int MIN_CANVAS_HEIGHT = 20;
