@@ -1,4 +1,4 @@
-1.0.6 - TBD
+1.0.6 - 2012-06-14
     * Implemented proper gamma correction (transform textures to linear
       color space rendering, then transform back to sRGB)
     * Use the system look and feel. Makes Chunky look more native.
