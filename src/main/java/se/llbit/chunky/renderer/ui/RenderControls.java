@@ -857,7 +857,7 @@ public class RenderControls extends JDialog {
 		@Override
 		public void stateChanged(ChangeEvent e) {
 			JSlider source = (JSlider) e.getSource();
-			controller.scene().setEmitterIntensity(source.getValue());
+			controller.scene().setEmitterIntensity(source.getValue()*2);
 		}
 	};
 	ChangeListener sunIntensityListener = new ChangeListener() {
@@ -1090,7 +1090,7 @@ public class RenderControls extends JDialog {
 	
 	protected void updateEmitterIntensitySlider() {
 		emitterIntensitySlider.removeChangeListener(emitterIntensityListener);
-		emitterIntensitySlider.setValue((int) controller.scene().getEmitterIntensity());
+		emitterIntensitySlider.setValue((int) (controller.scene().getEmitterIntensity()/2));
 		emitterIntensitySlider.addChangeListener(emitterIntensityListener);
 	}
 	

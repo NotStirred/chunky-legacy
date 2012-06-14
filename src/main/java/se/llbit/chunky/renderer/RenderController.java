@@ -297,8 +297,7 @@ public class RenderController extends Thread {
 					if (saveDumps && (prevNumSamples % dumpInterval == 0)) {
 						frameTime += System.currentTimeMillis() - frameStart;
 						try {
-							backupFile(scene.name() + ".png");
-							saveFrame(scene.name() + ".png");
+							saveFrame(prevNumSamples);
 
 							backupFile(scene.name() + ".txt");
 							PrintStream out = new PrintStream(
@@ -362,7 +361,8 @@ public class RenderController extends Thread {
 		return scenesDir;
 	}
 
-	private void saveFrame(String fileName) throws IOException {
+	private void saveFrame(int sampleCount) throws IOException {
+		String fileName = scene.getSceneName() + "-" + sampleCount + ".png";
 		status.println("Saving frame " + fileName);
 		status.flush();
 		addWatermark();
