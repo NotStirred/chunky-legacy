@@ -11,6 +11,8 @@
     * The default scene name is now the same as the current world's name
     * Added water height option to Render tab which affects the water generated
       in "Water World" mode
+    * Added a slider for sun intensity under the Sun tab in the Render Controls
+      dialog
 
 1.0.5 - 2012-06-13
     * Render dumps are now compressed. NB: render dumps saved with
