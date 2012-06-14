@@ -296,7 +296,7 @@ public class RenderControls extends JDialog {
 	private Component buildGeneralPane() {
 		JLabel widthLbl = new JLabel("Canvas width: ");
 		JLabel heightLbl = new JLabel("Canvas height: ");
-		//JLabel gammaLbl = new JLabel("gamma correction: ");
+		JLabel gammaLbl = new JLabel("gamma correction: ");
 		
 		widthField = new JTextField(10);
 		widthField.addActionListener(canvasSizeListener);
@@ -454,10 +454,10 @@ public class RenderControls extends JDialog {
 							.addPreferredGap(LayoutStyle.ComponentPlacement.RELATED)
 							.addComponent(doubleCanvasSizeBtn))
 						.addComponent(sep2)
-						/*.addGroup(layout.createSequentialGroup()
+						.addGroup(layout.createSequentialGroup()
 							.addComponent(gammaLbl)
 							.addComponent(gammaSlider)
-							.addComponent(gammaField))*/
+							.addComponent(gammaField))
 						.addComponent(postProcessCB)
 						.addComponent(stillWaterCB)
 						.addComponent(clearWaterCB)
@@ -495,10 +495,10 @@ public class RenderControls extends JDialog {
 				.addPreferredGap(LayoutStyle.ComponentPlacement.UNRELATED)
 				.addComponent(sep2)
 				.addPreferredGap(LayoutStyle.ComponentPlacement.UNRELATED)
-				/*.addGroup(layout.createParallelGroup()
+				.addGroup(layout.createParallelGroup()
 					.addComponent(gammaLbl)
 					.addComponent(gammaSlider)
-					.addComponent(gammaField, GroupLayout.PREFERRED_SIZE, GroupLayout.PREFERRED_SIZE, GroupLayout.PREFERRED_SIZE))*/
+					.addComponent(gammaField, GroupLayout.PREFERRED_SIZE, GroupLayout.PREFERRED_SIZE, GroupLayout.PREFERRED_SIZE))
 				.addComponent(postProcessCB)
 				.addComponent(stillWaterCB)
 				.addComponent(clearWaterCB)

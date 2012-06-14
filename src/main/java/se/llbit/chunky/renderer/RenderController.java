@@ -581,7 +581,7 @@ public class RenderController extends Thread {
 				
 				if (bufferedScene.pathTrace()) {
 					if (bufferedScene.gammaCorrection) {
-						double corr = 1/Scene.DEFAULT_GAMMA;
+						double corr = 1/bufferedScene.gamma;
 						r = Math.pow(r, corr);
 						g = Math.pow(g, corr);
 						b = Math.pow(b, corr);
