@@ -781,7 +781,10 @@ public class Scene {
 											reflected.d, reflected.x);
 									if (!intersect(reflected))
 										break;
-									if (reflected.currentMaterial != 0)
+									if (!clearWater && ray.getPrevBlock() == Block.WATER) {
+										double a = reflected.distance / WATER_FOG_DEPTH;
+										attenuation *= 1 - Math.min(1, a*a);
+									} else if (reflected.currentMaterial != 0)
 										attenuation *= 1 - reflected.color.w;
 								}
 								
