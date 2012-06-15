@@ -21,6 +21,7 @@ import java.awt.Graphics;
 import java.awt.Graphics2D;
 import java.awt.RenderingHints;
 import java.awt.image.BufferedImage;
+import java.awt.image.DataBufferInt;
 import java.io.File;
 import java.io.IOException;
 import java.util.HashSet;
@@ -52,13 +53,16 @@ public class RenderBuffer {
 	private Set<ChunkPosition> buffered = new HashSet<ChunkPosition>();
 	private int x_offset = 0;
 	private int y_offset = 0;
+	private int[] data;
 	
 	public RenderBuffer(ChunkView view) {
 		this.view = view;
 		buffW = (int) (view.scale * 16 * (view.iz1 - view.iz0 + 1));
 		buffH = (int) (view.scale * 16 * (view.ix1 - view.ix0 + 1));
 		buffer = new BufferedImage(buffW, buffH,
-				BufferedImage.TYPE_INT_ARGB);
+				BufferedImage.TYPE_INT_RGB);
+		DataBufferInt dataBuffer = (DataBufferInt) buffer.getRaster().getDataBuffer();
+		data = dataBuffer.getData();
 		setHints(buffer);
 	}
 	
@@ -80,17 +84,19 @@ public class RenderBuffer {
 			buffW = (int) (newView.scale * (newView.iz1 - newView.iz0 + 1));
 			buffH = (int) (newView.scale * (newView.ix1 - newView.ix0 + 1));
 			buffer = new BufferedImage(buffW, buffH,
-					BufferedImage.TYPE_INT_ARGB);
+					BufferedImage.TYPE_INT_RGB);
+			DataBufferInt dataBuffer = (DataBufferInt) buffer.getRaster().getDataBuffer();
+			data = dataBuffer.getData();
 			setHints(buffer);
 
 			int ix0 = newView.scale * (view.ix0 - newView.ix0);
 			int iz0 = newView.scale * (view.iz1 - newView.iz1);
 
 			if (newView.scale == view.scale)
-				/*buffer.getGraphics().drawImage(prev, -iz0, ix0,
+				buffer.getGraphics().drawImage(prev, -iz0, ix0,
 						(int) (newView.scale * (view.iz1 - view.iz0 + 1)),
 						(int) (newView.scale * (view.ix1 - view.ix0 + 1)), null);
-			else*/
+			else
 				buffer.getGraphics().drawImage(prev, -iz0, ix0, null);
 			
 			flushHidden(newView);
@@ -171,13 +177,17 @@ public class RenderBuffer {
 	public synchronized void renderPng(File targetFile) {
 		try {
 			BufferedImage crop = new BufferedImage(view.width, view.height,
-					BufferedImage.TYPE_INT_ARGB);
+					BufferedImage.TYPE_INT_RGB);
 			crop.getGraphics().drawImage(buffer, x_offset, y_offset, null);
 			ImageIO.write(crop, "png", targetFile);
 		} catch (IOException e) {
 			// TODO Auto-generated catch block
 			e.printStackTrace();
 		}
+	}
+
+	public int[] getData() {
+		return data;
 	}
 
 }

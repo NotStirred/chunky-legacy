@@ -17,6 +17,7 @@
 package se.llbit.chunky.world;
 
 import java.awt.Graphics;
+import java.awt.image.DataBufferInt;
 import java.io.IOException;
 import java.io.OutputStream;
 
@@ -325,10 +326,13 @@ public class Layer {
 					if (block == Block.AIR.id)
 						continue;
 					
-					g.drawImage(
-							Block.values[block & 0xFF].getTexture().getScaledImage(scale),
-							xp0, yp0,
-							null);
+					int[] tex = ((DataBufferInt) Block.values[block & 0xFF].getTexture().getScaledImage(scale).getRaster().getDataBuffer()).getData();
+					int[] data = rbuff.getData();
+					for (int i = 0; i < scale; ++i) {
+						for (int j = 0; j < scale; ++j) {
+							data[xp0 + j + width * (yp0 + i)] = tex[j + scale * i]; 
+						}
+					}
 				}
 			}
 		}
