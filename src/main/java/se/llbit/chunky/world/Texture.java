@@ -16,6 +16,7 @@
  */
 package se.llbit.chunky.world;
 
+import java.awt.Graphics;
 import java.awt.image.BufferedImage;
 import java.awt.image.DataBufferInt;
 
@@ -302,6 +303,8 @@ public class Texture {
 	private int height;
 	private int avgColor;
 	private float[] avgColorLinear;
+	private BufferedImage prescaled;
+	private int bufferedScale = -1;
 	
 	public Texture() {
 		this(ImageLoader.get("missing-image"));
@@ -400,6 +403,24 @@ public class Texture {
 
 	public BufferedImage getImage() {
 		return image;
+	}
+	
+	/**
+	 * Get a scaled version of the texture
+	 * @param scale
+	 * @return
+	 */
+	public BufferedImage getScaledImage(int scale) {
+		if (bufferedScale == scale) {
+			return prescaled;
+		} else {
+			prescaled = new BufferedImage(scale, scale, BufferedImage.TYPE_INT_ARGB);
+			Graphics g = prescaled.getGraphics();
+			g.drawImage(image, 0, 0, scale, scale, null);
+			g.dispose();
+			bufferedScale = scale;
+			return prescaled;
+		}
 	}
 
 	public int getWidth() {

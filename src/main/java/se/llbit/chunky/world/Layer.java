@@ -326,10 +326,9 @@ public class Layer {
 					if (block == Block.AIR.id)
 						continue;
 					
-					BufferedImage texture = Block.values[block & 0xFF].getTexture().getImage();
-					g.drawImage(texture,
-							xp0, yp0, xp1, yp1,
-							0, 0, texture.getWidth(), texture.getHeight(),
+					g.drawImage(
+							Block.values[block & 0xFF].getTexture().getScaledImage(scale),
+							xp0, yp0,
 							null);
 				}
 			}
