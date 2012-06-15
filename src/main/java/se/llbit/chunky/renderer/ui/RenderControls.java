@@ -611,9 +611,11 @@ public class RenderControls extends JDialog {
 		updateSkyRotation();
 		
 		loadSkymapBtn = new JButton("Load Skymap");
+		loadSkymapBtn.setToolTipText("Use a panoramic skymap");
 		loadSkymapBtn.addActionListener(loadSkymapListener);
 		
 		JButton unloadSkymapBtn = new JButton("Unload Skymap");
+		unloadSkymapBtn.setToolTipText("Use the default sky");
 		unloadSkymapBtn.addActionListener(new ActionListener() {
 			@Override
 			public void actionPerformed(ActionEvent e) {
