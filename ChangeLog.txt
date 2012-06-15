@@ -1,4 +1,4 @@
-1.0.7 - TBD
+1.0.7 - 2012-06-15
     * Default number of render threads is set equal to the number of
       available CPU cores
     * Added slider to control emitter intensity
@@ -6,6 +6,7 @@
       scene name and the current number of samples per pixel
     * Added button to unload current skymap under the Sky tab in the
       Render Controls dialog
+    * Render the full water world ocean in preview render mode
 
 1.0.6 - 2012-06-14
     * Implemented proper gamma correction (textures are decoded from

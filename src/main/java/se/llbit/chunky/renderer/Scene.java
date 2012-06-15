@@ -593,8 +593,20 @@ public class Scene {
 		ray.x.y -= origin.y;
 		ray.x.z -= origin.z;
 
-		while (intersect(ray)) {
-			if (ray.currentMaterial != 0 && ray.color.w > 0)
+		while (true) {
+			if (!intersect(ray)) {
+				if (controller.waterHeight > 0 &&
+						ray.d.y < 0 && ray.x.y > controller.waterHeight-.125) {
+					
+					ray.t = (controller.waterHeight-.125-ray.x.y) / ray.d.y;
+					ray.distance += ray.t;
+					ray.x.scaleAdd(ray.t, ray.d, ray.x);
+					ray.currentMaterial = Block.WATER.id;
+					ray.prevMaterial = 0;
+					WaterModel.intersect(ray);
+				}
+				break;
+			} else if (ray.currentMaterial != 0 && ray.color.w > 0)
 				break;
 		}
 		
