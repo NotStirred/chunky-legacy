@@ -533,7 +533,7 @@ public class Scene {
 				}
 			}
 
-			if ((0xFF & node.type) != (0xFF & ray.currentMaterial)) {
+			if (currentBlock != prevBlock) {
 				ray.prevMaterial = ray.currentMaterial;
 				ray.currentMaterial = node.type;
 				getIntersectionColor(ray);
@@ -935,14 +935,14 @@ public class Scene {
 				ray.color.y *= attenuation;
 				ray.color.z *= attenuation;
 				ray.color.w = attenuation;
-			}/* else {
+			} else {
 				double a = ray.distance / 100;
 				double attenuation = 1 - Math.min(1, a*a);
 				ray.color.x = ray.color.x * attenuation + (1-attenuation);
 				ray.color.y = ray.color.y * attenuation + (1-attenuation);
 				ray.color.z = ray.color.z * attenuation + (1-attenuation);
 				ray.color.w = attenuation;
-			}*/
+			}
 			
 			break;
 		}
