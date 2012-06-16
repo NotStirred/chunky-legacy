@@ -67,6 +67,8 @@ import se.llbit.chunky.world.Chunk;
 public class Controls extends JPanel {
 	
 	private static final int WIDTH_BIG = 300;
+
+	private static final int EDIT_TAB_INDEX = 1;
 	
 	private Chunky chunky;
 	private JTextField scaleField;
@@ -97,6 +99,8 @@ public class Controls extends JPanel {
 	private JTextField zField;
 
 	private JTextField waterHeightField;
+
+	private JTabbedPane tabbedPane;
 	
 	public Controls(Chunky chunky, Minimap minimap) {
 		this.chunky = chunky;
@@ -113,7 +117,7 @@ public class Controls extends JPanel {
 	private void initComponents() {
 		setMinimumSize(new Dimension(257, 500));
 		
-		JTabbedPane tabbedPane = new JTabbedPane();
+		tabbedPane = new JTabbedPane();
 		
 		tabbedPane.addTab("View", buildViewPanel());
 		tabbedPane.addTab("Edit", buildEditPanel());
@@ -122,9 +126,9 @@ public class Controls extends JPanel {
 		tabbedPane.addTab("Render", buildRenderPanel());
 		tabbedPane.addTab("About", buildAboutPanel());
 		
-		JButton loaderingBtn = new JButton();
-		loaderingBtn.setText(Messages.getString("Controls.SelectWorld_lbl")); //$NON-NLS-1$
-		loaderingBtn.addActionListener(new ActionListener() {
+		JButton selectWorldBtn = new JButton();
+		selectWorldBtn.setText(Messages.getString("Controls.SelectWorld_lbl")); //$NON-NLS-1$
+		selectWorldBtn.addActionListener(new ActionListener() {
 			@Override
 			public void actionPerformed(ActionEvent arg0) {
 				openWorldSelector();
@@ -139,7 +143,7 @@ public class Controls extends JPanel {
 					.addContainerGap()
 					.addGroup(layout.createParallelGroup(Alignment.LEADING)
 						.addComponent(minimap, GroupLayout.DEFAULT_SIZE, WIDTH_BIG, Short.MAX_VALUE)
-						.addComponent(loaderingBtn, GroupLayout.DEFAULT_SIZE, WIDTH_BIG, Short.MAX_VALUE)
+						.addComponent(selectWorldBtn, GroupLayout.DEFAULT_SIZE, WIDTH_BIG, Short.MAX_VALUE)
 						.addComponent(tabbedPane, GroupLayout.DEFAULT_SIZE, WIDTH_BIG, Short.MAX_VALUE))
 					.addContainerGap())
 			);
@@ -148,7 +152,7 @@ public class Controls extends JPanel {
 				.addGroup(layout.createSequentialGroup()
 					.addContainerGap()
 					.addComponent(minimap, GroupLayout.PREFERRED_SIZE, GroupLayout.PREFERRED_SIZE, GroupLayout.PREFERRED_SIZE)
-					.addComponent(loaderingBtn, GroupLayout.PREFERRED_SIZE, 33, 33)
+					.addComponent(selectWorldBtn, GroupLayout.PREFERRED_SIZE, 33, 33)
 					.addPreferredGap(ComponentPlacement.RELATED)
 					.addComponent(tabbedPane, GroupLayout.PREFERRED_SIZE, GroupLayout.PREFERRED_SIZE, Short.MAX_VALUE)
 					.addPreferredGap(ComponentPlacement.RELATED)
@@ -859,10 +863,12 @@ public class Controls extends JPanel {
 		scaleSlider.setValue(scale);
 	}
 	
-	public void setChunksSelected(boolean value) {
-		deleteChunksBtn.setEnabled(value);
-		selectNoneBtn.setEnabled(value);
-		selectionInvertBtn.setEnabled(value);
+	public void setChunksSelected(boolean selected) {
+		deleteChunksBtn.setEnabled(selected);
+		selectNoneBtn.setEnabled(selected);
+		selectionInvertBtn.setEnabled(selected);
+		if (selected)
+			tabbedPane.setSelectedIndex(EDIT_TAB_INDEX);
 	}
 	
 	public void setPlayerY(int layer) {
