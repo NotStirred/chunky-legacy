@@ -521,7 +521,12 @@ public class Scene {
 				
 				if (currentBlock.intersect(ray)) {
 
-					return true;
+					if ((currentBlock != Block.WATER || prevBlock != Block.WATER))
+						return true;
+					else {
+						ray.x.scaleAdd(Ray.OFFSET, ray.d, ray.x);
+						continue;
+					}
 
 				} else {
 					// exit ray from this local block
