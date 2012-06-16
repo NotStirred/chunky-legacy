@@ -111,7 +111,9 @@ public class WaterModel {
 			
 			// Water normal displacement
 			if (waterAbove == 0 && !stillWater && ray.n.y > 0) {
+				double sign = Math.signum(ray.n.y);
 				doWaterDisplacement(ray);
+				ray.n.y *= sign;
 			}
 			
 			return true;
@@ -121,7 +123,6 @@ public class WaterModel {
 
 	private final static void doWaterDisplacement(Ray ray) {
 		int w = (1<<4);
-		double sign = Math.signum(ray.n.y);
 		double x = ray.x.x/w - QuickMath.floor(ray.x.x/w);
 		double z = ray.x.z/w - QuickMath.floor(ray.x.z/w);
 		int u = (int) (x * normalMapW - Ray.EPSILON);
@@ -136,6 +137,5 @@ public class WaterModel {
 		ray.n.x += normalMap[u][v][0]/2;
 		ray.n.z += normalMap[u][v][1]/2;
 		ray.n.normalize();
-		ray.n.y *= sign;
 	}
 }
