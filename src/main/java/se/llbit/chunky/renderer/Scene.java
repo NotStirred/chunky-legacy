@@ -513,8 +513,7 @@ public class Scene {
 			Block currentBlock = Block.values[node.type & 0xFF];
 			Block prevBlock = Block.values[ray.currentMaterial & 0xFF];
 
-			if ((currentBlock != Block.WATER || prevBlock != Block.WATER) &&
-					(currentBlock != Block.LAVA || prevBlock != Block.LAVA) &&
+			if ((currentBlock != Block.LAVA || prevBlock != Block.LAVA) &&
 					currentBlock.localIntersect) {
 
 				ray.prevMaterial = ray.currentMaterial;
@@ -935,14 +934,14 @@ public class Scene {
 				ray.color.y *= attenuation;
 				ray.color.z *= attenuation;
 				ray.color.w = attenuation;
-			} else {
+			}/* else {
 				double a = ray.distance / 100;
 				double attenuation = 1 - Math.min(1, a*a);
 				ray.color.x = ray.color.x * attenuation + (1-attenuation);
 				ray.color.y = ray.color.y * attenuation + (1-attenuation);
 				ray.color.z = ray.color.z * attenuation + (1-attenuation);
 				ray.color.w = attenuation;
-			}
+			}*/
 			
 			break;
 		}
