@@ -41,41 +41,43 @@ public class TorchModel {
 				new Vector3d(.4375, .625, .4375), new Vector4d(.4375, .5625, .5, .625)),
 	};
 	
-	private static Quad[][] rot = new Quad[5][];
+	private static Quad[][] rot = new Quad[6][];
 	
 	static {
+		rot[0] = new Quad[0];
+
 		// on ground
-		rot[4] = faces;
+		rot[5] = faces;
 		
 		// pointing east
-		rot[0] = new Quad[faces.length];
+		rot[1] = new Quad[faces.length];
 		for (int i = 0; i < faces.length; ++i) {
-			rot[0][i] = faces[i].getZRotated(- Math.PI / 4);
+			rot[1][i] = faces[i].getZRotated(- Math.PI / 4);
 		}
 		
 		// pointing west
-		rot[1] = new Quad[faces.length];
+		rot[2] = new Quad[faces.length];
 		for (int i = 0; i < faces.length; ++i) {
-			rot[1][i] = faces[i].getZRotated(Math.PI / 4);
+			rot[2][i] = faces[i].getZRotated(Math.PI / 4);
 		}
 		
 		// pointing south
-		rot[2] = new Quad[faces.length];
+		rot[3] = new Quad[faces.length];
 		for (int i = 0; i < faces.length; ++i) {
-			rot[2][i] = faces[i].getXRotated(Math.PI / 4);
+			rot[3][i] = faces[i].getXRotated(Math.PI / 4);
 		}
 		
 		// pointing north
-		rot[3] = new Quad[faces.length];
+		rot[4] = new Quad[faces.length];
 		for (int i = 0; i < faces.length; ++i) {
-			rot[3][i] = faces[i].getXRotated(- Math.PI / 4);
+			rot[4][i] = faces[i].getXRotated(- Math.PI / 4);
 		}
 	}
 
 	public static boolean intersect(Ray ray, Texture texture) {
 		boolean hit = false;
 		ray.t = Double.POSITIVE_INFINITY;
-		for (Quad quad : rot[ray.getBlockMetadata() - 1]) {
+		for (Quad quad : rot[ray.getBlockMetadata() % 6]) {
 			if (quad.intersect(ray)) {
 				float[] color = texture.getColor(ray.u, ray.v);
 				if (color[3] > Ray.EPSILON) {
