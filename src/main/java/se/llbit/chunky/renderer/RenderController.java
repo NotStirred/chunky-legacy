@@ -39,9 +39,9 @@ import java.util.LinkedList;
 import java.util.Random;
 import java.util.concurrent.locks.Lock;
 import java.util.concurrent.locks.ReentrantLock;
+import java.util.logging.FileHandler;
 import java.util.logging.Logger;
 import java.util.logging.Level;
-import java.util.logging.FileHandler;
 import java.util.logging.SimpleFormatter;
 import java.util.zip.GZIPInputStream;
 import java.util.zip.GZIPOutputStream;
@@ -91,6 +91,19 @@ public class RenderController extends Thread {
 	private int[] height = new int[NUM_JOBS];
 	private int[] xoffset = new int[NUM_JOBS];
 	private int[] yoffset = new int[NUM_JOBS];
+	
+	static {
+		// setup logger
+		Logger logger = Logger.getLogger("renderer");
+		try {
+			FileHandler handler = new FileHandler("renderer%g.log", true);
+			handler.setFormatter(new SimpleFormatter());
+			handler.setLevel(Level.WARNING);
+			logger.addHandler(handler);
+		} catch (IOException e) {
+			logger.log(Level.WARNING, "Could not add file handler for logger");
+		}
+	}
 	
 	Collection<RenderStateListener> listeners = new LinkedList<RenderStateListener>();
 
@@ -161,17 +174,6 @@ public class RenderController extends Thread {
 		this.numThreads = nRenderThreads;
 		this.canvas = canvas;
 		
-		// setup logger
-		Logger logger = Logger.getLogger("renderer");
-		try {
-			FileHandler handler = new FileHandler("renderer.log", true);
-			handler.setFormatter(new SimpleFormatter());
-			handler.setLevel(Level.WARNING);
-			logger.addHandler(handler);
-		} catch (IOException e) {
-			logger.log(Level.WARNING, "Could not add file handler for logger");
-		}
-
 		scene = new Scene(this, world);
 		bufferedScene = new Scene(scene);
 		
@@ -456,6 +458,7 @@ public class RenderController extends Thread {
 			}
 			status.println("Dump loaded");
 			status.flush();
+			bufferedScene.set(scene);
 			for (int jobId = 0; jobId < NUM_JOBS; ++jobId) {
 				finalizeJob(jobId);
 			}

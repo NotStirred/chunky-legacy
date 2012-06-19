@@ -320,6 +320,10 @@ public class Scene {
 			
 			sun.load((CompoundTag) result.get(cvf_sun));
 		}
+
+		pathTrace = true;
+		pauseRender = true;
+		refresh = false;
 		
 		controller.loadDump(name + ".dump");
 		
@@ -338,10 +342,6 @@ public class Scene {
 			
 			controller.loadChunks(chunksToLoad, this);
 		}
-		
-		pathTrace = true;
-		pauseRender = true;
-		refresh = false;
 	}
 
 	public synchronized void setGamma(double value) {
@@ -1493,7 +1493,7 @@ public class Scene {
 			refresh();
 		}
 	}
-
+	
 	public World world() {
 		return world;
 	}
