@@ -169,8 +169,8 @@ public class RenderBuffer {
 		return buffH;
 	}
 	
-	public synchronized void setRGB(int xp, int yp, int rgb) {
-		buffer.setRGB(xp, yp, rgb);
+	public synchronized void setRGB(int x, int y, int rgb) {
+		data[x + buffW * y] = rgb;
 	}
 
 	public synchronized int getRGB(int x, int y) {
@@ -195,6 +195,14 @@ public class RenderBuffer {
 
 	public int[] getData() {
 		return data;
+	}
+
+	public void fillRect(int x0, int y0, int w, int h, int rgb) {
+		for (int y = 0; y < h; ++y) {
+			for (int x = 0; x < w; ++x) {
+				data[x0 + x + buffW * (y0 + y)] = rgb;
+			}
+		}
 	}
 
 }
