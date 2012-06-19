@@ -91,6 +91,7 @@ public class RenderController extends Thread {
 	private int[] height = new int[NUM_JOBS];
 	private int[] xoffset = new int[NUM_JOBS];
 	private int[] yoffset = new int[NUM_JOBS];
+	private Logger logger = Logger.getLogger("renderer");
 	
 	static {
 		// setup logger
@@ -323,7 +324,6 @@ public class RenderController extends Thread {
 			} catch (InterruptedException e) {
 			}
 		} catch (Throwable e) {
-			Logger logger = Logger.getLogger("renderer");
 			logger.log(Level.SEVERE,
 					"Uncaught exception in render controller", e);
 		}
