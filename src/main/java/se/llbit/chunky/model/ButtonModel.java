@@ -51,6 +51,7 @@ public class ButtonModel {
 	};
 	
 	private static Quad[][] rot = new Quad[4][];
+	private static final int[] index = { 0, 1, 3, 2 };
 	
 	static {
 		rot[0] = quads;
@@ -64,21 +65,7 @@ public class ButtonModel {
 
 	public static boolean intersect(Ray ray) {
 		boolean hit = false;
-		Quad[] rotated = null;
-		switch (ray.getBlockMetadata() & 3) {
-		case 0:
-			rotated = rot[0];
-			break;
-		case 1:
-			rotated = rot[1];
-			break;
-		case 2:
-			rotated = rot[3];
-			break;
-		case 3:
-			rotated = rot[2];
-			break;
-		}
+		Quad[] rotated = rot[index[ray.getBlockMetadata() & 3]];
 		ray.t = Double.POSITIVE_INFINITY;
 		for (Quad quad : rotated) {
 			if (quad.intersect(ray)) {
