@@ -111,9 +111,7 @@ public class WaterModel {
 			
 			// Water normal displacement
 			if (waterAbove == 0 && !stillWater && ray.n.y > 0) {
-				double sign = Math.signum(ray.n.y);
 				doWaterDisplacement(ray);
-				ray.n.y *= sign;
 			}
 			
 			return true;
