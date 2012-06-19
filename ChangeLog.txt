@@ -1,7 +1,8 @@
 1.0.8 - TBD
     * Fixed error causing submerged objects to be too well lit by sunlight
-    * When loading a scene the correct gamma correction setting is used to
+    * When loading a scene the correct gamma setting is used to
       display the saved dump
+    * Fixed lava rendering error
 
 1.0.7 - 2012-06-15
     * Default number of render threads is set equal to the number of

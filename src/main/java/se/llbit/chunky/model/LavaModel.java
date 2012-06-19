@@ -26,7 +26,7 @@ import se.llbit.math.Ray;
  * @author Jesper Öqvist <jesper@llbit.se>
  */
 public class LavaModel {
-	private static AABB fullBlock = new AABB(0, 1, 0, .875, 0, 1);
+	private static AABB fullBlock = new AABB(0, 1, 0, 1, 0, 1);
 	private static AABB[] block = {
 		new AABB(0, 1, 0, .875, 0, 1),
 		new AABB(0, 1, 0, 14/16., 0, 1),
