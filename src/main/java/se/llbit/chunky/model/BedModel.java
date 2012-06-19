@@ -84,7 +84,7 @@ public class BedModel {
 
 	public static boolean intersect(Ray ray) {
 		boolean hit = false;
-		int isHead = (ray.getBlockMetadata() & 8) != 0 ? 1 : 0;
+		int isHead = (ray.getBlockMetadata() >> 3) & 1;
 		int angle = ray.getBlockMetadata() & 3;
 
 		ray.t = Double.POSITIVE_INFINITY;
