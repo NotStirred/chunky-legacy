@@ -56,6 +56,7 @@ public class Layer {
 			int z0 = view.scale * (cz - view.iz0);
 			
 			Graphics g = rbuff.getGraphics();
+			g.setColor(java.awt.Color.white);
 			g.fillRect(width-z0-view.scale, x0, view.scale, view.scale);
 			
 			g.drawImage(MiscImages.emptyLayer,
@@ -88,6 +89,7 @@ public class Layer {
 			int z0 = view.scale * (cz - view.iz0);
 			
 			Graphics g = rbuff.getGraphics();
+			g.setColor(java.awt.Color.white);
 			g.fillRect(width-z0-16*scale, x0, 16*scale, 16*scale);
 			
 			g.drawImage(MiscImages.load,
@@ -118,6 +120,7 @@ public class Layer {
 			int z0 = view.scale * (cz - view.iz0);
 			
 			Graphics g = rbuff.getGraphics();
+			g.setColor(java.awt.Color.white);
 			g.fillRect(width-z0-16*scale, x0, 16*scale, 16*scale);
 			
 			if (this == corruptLayer) {
@@ -231,8 +234,12 @@ public class Layer {
 		int x0 = view.scale * (cx - view.ix0);
 		int z0 = view.scale * (cz - view.iz0);
 		
-		Graphics g = rbuff.getGraphics();
-		g.fillRect(width-z0-16*scale, x0, 16*scale, 16*scale);
+		int[] data = rbuff.getData();
+		for (int i = 0; i < 16*scale; ++i) {
+			for (int j = 0; j < 16*scale; ++j) {
+				data[width-z0-16*scale + j + width * (x0 + j)] = 0xFFFFFFFF; 
+			}
+		}
 		
 		if (blocks != null) {
 			renderTiles(rbuff, x0, z0, width, height, scale, cx, cz);
@@ -268,7 +275,6 @@ public class Layer {
 				}
 			}
 		} else if (scale < 12) {
-			Graphics g = rbuff.getGraphics();
 			
 			for (int x = 0; x < 16; ++x) {
 				int yp0 = x0 + x * scale;
@@ -299,13 +305,16 @@ public class Layer {
 					if (yp1 > height)
 						yp1 = height;
 					
-					g.setColor(new java.awt.Color(Block.values[block & 0xFF].getAvgRGB()));
-					g.fillRect(xp0, yp0, xp1 - xp0, yp1 - yp0);
+					int rgb = Block.values[block & 0xFF].getAvgRGB();
+					int[] data = rbuff.getData();
+					for (int i = yp0; i < yp1; ++i) {
+						for (int j = xp0; j < xp1; ++j) {
+							data[j + width * i] = rgb; 
+						}
+					}
 				}
 			}
 		} else {
-			Graphics g = rbuff.getGraphics();
-			
 			for (int x = 0; x < 16; ++x) {
 				int yp0 = x0 + x * scale;
 				if (yp0 >= height)

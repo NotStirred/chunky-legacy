@@ -54,6 +54,7 @@ public class RenderBuffer {
 	private int x_offset = 0;
 	private int y_offset = 0;
 	private int[] data;
+	private Graphics graphics;
 	
 	public RenderBuffer(ChunkView view) {
 		this.view = view;
@@ -61,14 +62,15 @@ public class RenderBuffer {
 		buffH = (int) (view.scale * 16 * (view.ix1 - view.ix0 + 1));
 		buffer = new BufferedImage(buffW, buffH,
 				BufferedImage.TYPE_INT_RGB);
+		graphics = buffer.getGraphics();
 		DataBufferInt dataBuffer = (DataBufferInt) buffer.getRaster().getDataBuffer();
 		data = dataBuffer.getData();
 		setHints(buffer);
 	}
 	
 	public void flushCache() {
-		buffer.getGraphics().setColor(Color.white);
-		buffer.getGraphics().fillRect(0, 0, buffW, buffH);
+		graphics.setColor(Color.white);
+		graphics.fillRect(0, 0, buffW, buffH);
 		buffered.clear();
 	}
 	
@@ -85,6 +87,7 @@ public class RenderBuffer {
 			buffH = (int) (newView.scale * (newView.ix1 - newView.ix0 + 1));
 			buffer = new BufferedImage(buffW, buffH,
 					BufferedImage.TYPE_INT_RGB);
+			graphics = buffer.getGraphics();
 			DataBufferInt dataBuffer = (DataBufferInt) buffer.getRaster().getDataBuffer();
 			data = dataBuffer.getData();
 			setHints(buffer);
@@ -93,11 +96,11 @@ public class RenderBuffer {
 			int iz0 = newView.scale * (view.iz1 - newView.iz1);
 
 			if (newView.scale == view.scale)
-				buffer.getGraphics().drawImage(prev, -iz0, ix0,
+				graphics.drawImage(prev, -iz0, ix0,
 						(int) (newView.scale * (view.iz1 - view.iz0 + 1)),
 						(int) (newView.scale * (view.ix1 - view.ix0 + 1)), null);
 			else
-				buffer.getGraphics().drawImage(prev, -iz0, ix0, null);
+				graphics.drawImage(prev, -iz0, ix0, null);
 			
 			flushHidden(newView);
 			
@@ -146,12 +149,16 @@ public class RenderBuffer {
 	}
 	
 	public synchronized void renderBuffered(Graphics g) {
-		if (buffer != null)
+		if (buffer != null) {
+			graphics.dispose();
 			g.drawImage(buffer, x_offset, y_offset, null);
+			graphics = buffer.getGraphics();
+			graphics.setColor(java.awt.Color.white);
+		}
 	}
 
 	public synchronized Graphics getGraphics() {
-		return buffer.getGraphics();
+		return graphics;
 	}
 
 	public synchronized int getWidth() {
