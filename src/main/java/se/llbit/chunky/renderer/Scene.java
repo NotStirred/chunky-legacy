@@ -795,34 +795,32 @@ public class Scene {
 							}
 	
 							getDiffuseReflectedRay(ray, reflected, random);
-							double weight = reflected.d.dot(ray.n);
 							
 							pathTrace(reflected, rayPool, vectorPool, random, 0);
 							ray.hit = ray.hit || reflected.hit;
 							if (ray.hit) {
 								ray.color.x = ray.color.x
 									* (emittance + directLight * sun.emittance.x
-										+ weight * (reflected.color.x + reflected.emittance.x));
+										+ (reflected.color.x + reflected.emittance.x));
 								ray.color.y = ray.color.y
 									* (emittance + directLight * sun.emittance.y
-										+ weight * (reflected.color.y + reflected.emittance.y));
+										+ (reflected.color.y + reflected.emittance.y));
 								ray.color.z = ray.color.z
 									* (emittance + directLight * sun.emittance.z
-										+ weight * (reflected.color.z + reflected.emittance.z));
+										+ (reflected.color.z + reflected.emittance.z));
 							}
 						} else {
 							getDiffuseReflectedRay(ray, reflected, random);
-							double weight = reflected.d.dot(ray.n);
 							
 							pathTrace(reflected, rayPool, vectorPool, random, 0);
 							ray.hit = ray.hit || reflected.hit;
 							if (ray.hit) {
 								ray.color.x = ray.color.x
-									* weight * (emittance + (reflected.color.x + reflected.emittance.x));
+									* (emittance + (reflected.color.x + reflected.emittance.x));
 								ray.color.y = ray.color.y
-									* weight * (emittance + (reflected.color.y + reflected.emittance.y));
+									* (emittance + (reflected.color.y + reflected.emittance.y));
 								ray.color.z = ray.color.z
-									* weight * (emittance + (reflected.color.z + reflected.emittance.z));
+									* (emittance + (reflected.color.z + reflected.emittance.z));
 							}
 						}
 					}
@@ -950,75 +948,24 @@ public class Scene {
 		rayPool.dispose(refracted);
 	}
 	
-	public static final void getUniformReflectedRay(Ray ray, Ray reflected, Random random) {
-		reflected.set(ray);
-
-		Vector3d d = reflected.d;
-		Vector3d n = reflected.n;
-		double r1 = 2 * Math.PI * random.nextDouble();
-		double r2 = random.nextDouble();
-		double r2s = Math.sqrt(r2);
-		double uw = Math.cos(r1) * r2s;
-		double vw = Math.sin(r1) * r2s;
-		double ww = Math.sqrt(1 - r2);
-		
-		double tx, ty, tz;
-		double ux, uy, uz;
-		double vx, vy, vz;
-		
-		if (Math.abs(n.x) > .1) {
-			tx = 0;
-			ty = 1;
-			tz = 0;
-		} else {
-			tx = 1;
-			ty = 0;
-			tz = 0;
-		}
-		
-		ux = ty * n.z - tz * n.y;
-		uy = tz * n.x - tx * n.z;
-		uz = tx * n.y - ty * n.x;
-		
-		double r = 1/Math.sqrt(ux*ux + uy*uy + uz*uz);
-		
-		ux *= r;
-		uy *= r;
-		uz *= r;
-		
-		vx = uy * n.z - uz * n.y;
-		vy = uz * n.x - ux * n.z;
-		vz = ux * n.y - uy * n.x;
-		
-		d.x = ux * uw + vx * vw + n.x * ww;
-		d.y = uy * uw + vy * vw + n.y * ww;
-		d.z = uz * uw + vz * vw + n.z * ww;
-		d.normalize();
-		
-		reflected.x.scaleAdd(Ray.OFFSET, reflected.d, reflected.x);
-		reflected.currentMaterial = reflected.prevMaterial;
-		reflected.specular = false;
-	}
-
 	public static final void getDiffuseReflectedRay(Ray ray, Ray reflected, Random random) {
 		reflected.set(ray);
 
 		Vector3d d = reflected.d;
 		Vector3d n = reflected.n;
-		double r1 = random.nextDouble();
-		double r2 = random.nextDouble();
 		
 		// get random point on unit disk
-		double u1 = random.nextDouble();
-		double r = Math.sqrt(u1);
-		double theta = 2 * Math.PI * random.nextDouble();
+		double x1 = random.nextDouble();
+		double x2 = random.nextDouble();
+		double r = Math.sqrt(x1);
+		double theta = 2 * Math.PI * x2;
 		
-		// transform point on disk to point on hemisphere
+		// project to point on hemisphere in tangent space
 		double tx = r * Math.cos(theta);
 		double ty = r * Math.sin(theta);
-		double tz = Math.sqrt(Math.max(0, 1 - u1));
+		double tz = Math.sqrt(1 - x1);
 		
-		// transform tangent space to world space
+		// transform from tangent space to world space
 		double xx, xy, xz;
 		double ux, uy, uz;
 		double vx, vy, vz;
@@ -1037,11 +984,11 @@ public class Scene {
 		uy = xz * n.x - xx * n.z;
 		uz = xx * n.y - xy * n.x;
 		
-		double s = 1/Math.sqrt(ux*ux + uy*uy + uz*uz);
+		r = 1/Math.sqrt(ux*ux + uy*uy + uz*uz);
 		
-		ux *= s;
-		uy *= s;
-		uz *= s;
+		ux *= r;
+		uy *= r;
+		uz *= r;
 		
 		vx = uy * n.z - uz * n.y;
 		vy = uz * n.x - ux * n.z;
