@@ -1062,7 +1062,7 @@ public class Scene {
 		
 		origin.set(xmin - xroom/2, -yroom/2, zmin - zroom/2);
 		
-		if (controller.waterHeight > 0) {
+		if (controller != null && controller.waterHeight > 0) {
 			for (int x = 0; x < (1<<octree.depth); ++x) {
 				for (int z = 0; z < (1<<octree.depth); ++z) {
 					for (int y = yroom/2; y < (yroom/2)+controller.waterHeight-1; ++y) {
@@ -1344,7 +1344,8 @@ public class Scene {
 			}
 		}
 		
-		controller.appendStatusText(
+		if (controller != null)
+			controller.appendStatusText(
 				String.format("Loaded %d chunks, %d emitters, %d fence posts%n",
 				chunks, emitters, fence));
 	}
