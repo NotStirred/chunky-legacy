@@ -54,7 +54,6 @@ import se.llbit.chunky.model.SlabModel;
 import se.llbit.chunky.model.SnowModel;
 import se.llbit.chunky.model.SpriteModel;
 import se.llbit.chunky.model.StairModel;
-import se.llbit.chunky.model.StoneBrickModel;
 import se.llbit.chunky.model.TexturedBlockModel;
 import se.llbit.chunky.model.TallGrassModel;
 import se.llbit.chunky.model.TorchModel;
@@ -653,7 +652,7 @@ public enum Block {
 	STONEBRICKS		(0x62, "Stone Bricks", Texture.stoneBrick, true, true) {
 		@Override
 		public boolean intersect(Ray ray) {
-			return StoneBrickModel.intersect(ray);
+			return BlockModel.intersect(ray, Texture.stoneBrickType[(ray.currentMaterial>>8)&3]);
 		}
 	},
 	HUGEBROWNMUSHROOM(0x63, "Huge Brown Mushroom", Texture.hugeBrownMushroom, true, true) {
