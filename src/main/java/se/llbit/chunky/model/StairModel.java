@@ -108,26 +108,14 @@ public class StairModel {
 		return hit;
 	}
 	
+	private static final int[] index = { 3, 1, 0, 2 };
+	
 	public static boolean intersect(Ray ray, Texture texture,
 			Texture textureTop, Texture textureBottom) {
 		
 		boolean hit = false;
-		Quad[] rotated = null;
 		int flipped = (ray.getBlockMetadata() & 4) >> 2;
-		switch (ray.getBlockMetadata() & 3) {
-		case 0:
-			rotated = rot[flipped][3];
-			break;
-		case 1:
-			rotated = rot[flipped][1];
-			break;
-		case 2:
-			rotated = rot[flipped][0];
-			break;
-		case 3:
-			rotated = rot[flipped][2];
-			break;
-		}
+		Quad[] rotated = rot[flipped][index[ray.getBlockMetadata() & 3]];
 
 		ray.t = Double.POSITIVE_INFINITY;
 		for (Quad quad : rotated) {
