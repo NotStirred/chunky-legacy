@@ -35,6 +35,7 @@ public class ChunkView {
 	public final int height;
 	public final int scale;
 	private final List<List<ChunkPosition>> visible;
+	private final List<List<ChunkPosition>> preloaded;
 
 	
 	public ChunkView() {
@@ -52,10 +53,14 @@ public class ChunkView {
 		this.z1 = z1;
 		this.width = width;
 		this.height = height;
-		ix0 = (int) QuickMath.floor(x0-2);
-		ix1 = (int) QuickMath.ceil(x1+1);
-		iz0 = (int) QuickMath.floor(z0-1);
-		iz1 = (int) QuickMath.ceil(z1+2);
+		ix0 = (int) QuickMath.floor(x0);
+		ix1 = (int) QuickMath.floor(x1);
+		iz0 = (int) QuickMath.ceil(z0);
+		iz1 = (int) QuickMath.ceil(z1);
+		int px0 = (int) QuickMath.floor(x0-2);
+		int px1 = (int) QuickMath.floor(x1+2);
+		int pz0 = (int) QuickMath.ceil(z0-2);
+		int pz1 = (int) QuickMath.ceil(z1+2);
 		this.scale = scale;
 		
 		visible = new ArrayList<List<ChunkPosition>>(ix1 - ix0 + 1);
@@ -65,6 +70,15 @@ public class ChunkView {
 				sublist.add(ChunkPosition.get(x, z));
 			}
 			visible.add(sublist);
+		}
+		
+		preloaded = new ArrayList<List<ChunkPosition>>(px1 - px0 + 1);
+		for (int x = px0; x <= px1; ++x) {
+			List<ChunkPosition> sublist = new ArrayList<ChunkPosition>(pz1 - pz0 + 1);
+			for (int z = pz0; z <= pz1; ++z) {
+				sublist.add(ChunkPosition.get(x, z));
+			}
+			preloaded.add(sublist);
 		}
 	}
 
@@ -79,6 +93,13 @@ public class ChunkView {
 	 */
 	public List<List<ChunkPosition>> visibleChunks() {
 		return visible;
+	}
+	
+	/**
+	 * @return Collection of chunks to be preloaded
+	 */
+	public List<List<ChunkPosition>> preloadedChunks() {
+		return preloaded;
 	}
 
 	@Override

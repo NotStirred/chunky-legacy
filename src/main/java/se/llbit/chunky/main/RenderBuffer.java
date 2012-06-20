@@ -149,6 +149,28 @@ public class RenderBuffer {
 	}
 	
 	public synchronized void renderBuffered(Graphics g) {
+		renderBuffered1(g);
+	}
+	
+	public synchronized void renderBuffered2(Graphics g) {
+		if (buffer != null) {
+			graphics.dispose();
+			int margin = 200;
+			double iw = view.scale * (view.z1 - view.z0);
+			double ih = view.scale * (view.x1 - view.x0);
+			double xscale = (view.width-margin*2) / iw;
+			double yscale = (view.height-margin*2) / ih;
+			g.drawImage(buffer, (int) (margin + x_offset*xscale),
+					(int) (margin + y_offset*yscale),
+					(int) (buffW*xscale), (int) (buffH*yscale), null);
+			g.setColor(java.awt.Color.red);
+			g.drawRect(margin, margin, view.width-margin*2, view.height-margin*2);
+			graphics = buffer.getGraphics();
+			graphics.setColor(java.awt.Color.white);
+		}
+	}
+	
+	public synchronized void renderBuffered1(Graphics g) {
 		if (buffer != null) {
 			graphics.dispose();
 			g.drawImage(buffer, x_offset, y_offset, null);
