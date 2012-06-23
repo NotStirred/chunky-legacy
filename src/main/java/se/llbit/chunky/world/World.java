@@ -59,8 +59,8 @@ import se.llbit.util.Tuple;
 public class World {
 
     public static final int[] OTHER_DIMENSIONS = new int[] {-1, 1};
-	private static final int DEFAULT_LAYER = 63;
-	public static final int SEA_LEVEL = 64;
+    public static final int SEA_LEVEL = 63;
+	private static final int DEFAULT_LAYER = SEA_LEVEL;
 	private static final int PIXELS_PER_IDAT_CHUNK = 10000;
 	
 	private HashMap<ChunkPosition, Chunk> chunkMap = new HashMap<ChunkPosition, Chunk>();

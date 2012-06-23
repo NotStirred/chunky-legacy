@@ -55,6 +55,7 @@ import se.llbit.chunky.renderer.RenderManager;
 import se.llbit.chunky.resources.MiscImages;
 import se.llbit.chunky.world.Block;
 import se.llbit.chunky.world.Chunk;
+import se.llbit.chunky.world.World;
 
 /**
  * This is the toolbox that's shown in the left part of the main Chunky GUI.
@@ -323,7 +324,7 @@ public class Controls extends JPanel {
 		
 		JLabel waterHeightLbl = new JLabel("Water height: ");
 		waterHeightField = new JTextField(5);
-		waterHeightField.setText("63");
+		waterHeightField.setText("" + World.SEA_LEVEL);
 		waterHeightField.addActionListener(new ActionListener() {
 			@Override
 			public void actionPerformed(ActionEvent e) {
