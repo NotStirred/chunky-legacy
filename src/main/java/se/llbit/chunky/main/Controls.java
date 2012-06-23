@@ -121,10 +121,10 @@ public class Controls extends JPanel {
 		tabbedPane = new JTabbedPane();
 		
 		tabbedPane.addTab("View", buildViewPanel());
-		tabbedPane.addTab("Edit", buildEditPanel());
+		tabbedPane.addTab("Chunks", buildEditPanel());
 		tabbedPane.addTab("Highlight", buildHighlightPanel());
 		tabbedPane.addTab("Options", buildOptionsPanel());
-		tabbedPane.addTab("Render", buildRenderPanel());
+		tabbedPane.addTab("3D Render", buildRenderPanel());
 		tabbedPane.addTab("About", buildAboutPanel());
 		
 		JButton selectWorldBtn = new JButton();
