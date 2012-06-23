@@ -485,7 +485,7 @@ public class Layer {
 						}
 
 						Color.getRGBAComponents(Block.WATER.getAvgTopRGB(), blockColor);
-						blockColor[3] = Math.max(0, 1.f - depth/32.f);
+						blockColor[3] = Math.max(.5f, 1.f - depth/32.f);
 						break;
 						
 					default:
