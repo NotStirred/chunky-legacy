@@ -848,7 +848,7 @@ public class Chunky extends Canvas {
 					return;
 				dragging = true;
 				setOrigin(e);
-				adjustWorldOrigin(dx, dy);
+				moveView(dy / (double) (blockScale*16), -dx / (double) (blockScale*16));
 			}
 		}
 		@Override
@@ -1015,20 +1015,6 @@ public class Chunky extends Canvas {
 	}
 	
 
-	/**
-	 * Adjust the world origin according to a change in pixel space of dx, dy.
-	 * 
-	 * @param dx
-	 * @param dy
-	 */
-	public synchronized void adjustWorldOrigin(int dx, int dy) {
-		x0 += dy / (double) (blockScale*16);
-		z0 -= dx / (double) (blockScale*16);
-		controls.setPosition(x0, getLayer(), z0);
-		updateView();
-		refresh();
-	}
-	
 	public synchronized void setWorldOrigin(double cx, double cz) {
 		x0 = cx;
 		z0 = cz;
@@ -1153,9 +1139,15 @@ public class Chunky extends Canvas {
 		refresh();
 	}
 
-	public synchronized void moveView(int dx, int dz) {
+	/**
+	 * Move the map view
+	 * @param dx
+	 * @param dz
+	 */
+	public synchronized void moveView(double dx, double dz) {
 		x0 += dx;
 		z0 += dz;
+		controls.setPosition(x0, getLayer(), z0);
 		updateView();
 		refresh();
 	}
