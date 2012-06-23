@@ -59,7 +59,7 @@ import javax.swing.text.Document;
 import se.llbit.chunky.main.CenteredFileDialog;
 import se.llbit.chunky.main.Chunky;
 import se.llbit.chunky.renderer.Camera;
-import se.llbit.chunky.renderer.RenderController;
+import se.llbit.chunky.renderer.RenderManager;
 import se.llbit.chunky.renderer.RenderStateListener;
 import se.llbit.chunky.renderer.Scene;
 import se.llbit.chunky.renderer.SceneManager;
@@ -67,7 +67,7 @@ import se.llbit.chunky.renderer.SceneManager;
 @SuppressWarnings("serial")
 public class RenderControls extends JDialog {
 
-	private final RenderController controller;
+	private final RenderManager controller;
 	private final SceneManager sceneManager;
 	
 	/**
@@ -111,7 +111,7 @@ public class RenderControls extends JDialog {
 	private JSlider sunIntensitySlider;
 	private JSlider emitterIntensitySlider;
 
-	public RenderControls(Chunky parent, final RenderController renderController,
+	public RenderControls(Chunky parent, final RenderManager renderController,
 			final Chunk3DView view) {
 		super(parent.frame);
 		

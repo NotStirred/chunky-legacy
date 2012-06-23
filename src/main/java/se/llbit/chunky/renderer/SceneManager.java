@@ -10,19 +10,19 @@ import se.llbit.chunky.renderer.ui.RenderControls;
 
 public class SceneManager extends Thread {
 	
-	private final RenderController controller;
+	private final RenderManager controller;
 	private final File scenesDir;
 	private String sceneName = "";
 	private boolean load;
 	private RenderControls controls;
 	
-	public SceneManager(RenderControls controls, RenderController controller) {
+	public SceneManager(RenderControls controls, RenderManager controller) {
 		
 		super("Scene Manager");
 		
 		this.controller = controller;
 		this.controls = controls;
-		scenesDir = RenderController.createScenesDirectory();
+		scenesDir = RenderManager.createScenesDirectory();
 	}
 	
 	public void run() {

@@ -32,7 +32,7 @@ import javax.swing.ListSelectionModel;
 import javax.swing.event.ListSelectionEvent;
 import javax.swing.event.ListSelectionListener;
 
-import se.llbit.chunky.renderer.RenderController;
+import se.llbit.chunky.renderer.RenderManager;
 
 /**
  * @author Jesper Öqvist (jesper@llbit.se)
@@ -73,7 +73,7 @@ public class SceneSelector extends JDialog implements ListSelectionListener {
 		worldList = new JList(listModel);
 		worldList.setSelectionMode(ListSelectionModel.SINGLE_SELECTION);
 		worldList.addListSelectionListener(this);
-		File[] sceneFiles = RenderController.createScenesDirectory()
+		File[] sceneFiles = RenderManager.createScenesDirectory()
 				.listFiles(new FilenameFilter() {
 			@Override
 			public boolean accept(File dir, String name) {

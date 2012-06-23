@@ -51,7 +51,7 @@ import javax.swing.LayoutStyle.ComponentPlacement;
 import javax.swing.event.ChangeEvent;
 import javax.swing.event.ChangeListener;
 
-import se.llbit.chunky.renderer.RenderController;
+import se.llbit.chunky.renderer.RenderManager;
 import se.llbit.chunky.resources.MiscImages;
 import se.llbit.chunky.world.Block;
 import se.llbit.chunky.world.Chunk;
@@ -333,7 +333,7 @@ public class Controls extends JPanel {
 		
 		JLabel numThreadsLbl = new JLabel("Render threads: ");
 		numThreadsField = new JTextField(5);
-		numThreadsField.setText("" + RenderController.NUM_RENDER_THREADS_DEFAULT);
+		numThreadsField.setText("" + RenderManager.NUM_RENDER_THREADS_DEFAULT);
 		numThreadsField.addActionListener(new ActionListener() {
 			@Override
 			public void actionPerformed(ActionEvent e) {
@@ -904,11 +904,11 @@ public class Controls extends JPanel {
 	public int getNumThreads() {
 		try {
 			int nThreads = Integer.parseInt(numThreadsField.getText());
-			nThreads = Math.max(RenderController.NUM_RENDER_THREADS_MIN, nThreads);
-			nThreads = Math.min(RenderController.NUM_RENDER_THREADS_MAX, nThreads);
+			nThreads = Math.max(RenderManager.NUM_RENDER_THREADS_MIN, nThreads);
+			nThreads = Math.min(RenderManager.NUM_RENDER_THREADS_MAX, nThreads);
 			return nThreads;
 		} catch (NumberFormatException e) {
-			return RenderController.NUM_RENDER_THREADS_DEFAULT;
+			return RenderManager.NUM_RENDER_THREADS_DEFAULT;
 		}
 	}
 	

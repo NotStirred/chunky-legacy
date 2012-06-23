@@ -50,7 +50,7 @@ import javax.swing.JOptionPane;
 import javax.swing.LayoutStyle;
 import javax.swing.UIManager;
 
-import se.llbit.chunky.renderer.RenderController;
+import se.llbit.chunky.renderer.RenderManager;
 import se.llbit.chunky.renderer.ui.Chunk3DView;
 import se.llbit.chunky.world.Block;
 import se.llbit.chunky.world.Chunk;
@@ -131,7 +131,7 @@ public class Chunky extends Canvas {
 				i += 1;
 				texturePack = args[i];
 			} else if (args[i].equals("-watermark")) {
-				RenderController.useWatermark = true;
+				RenderManager.useWatermark = true;
 			} else if (args[i].equals("-render")) {
 				i += 1;
 				sceneName = args[i];
@@ -862,12 +862,9 @@ public class Chunky extends Canvas {
 		}
 		@Override
 		public void mousePressed(MouseEvent e) {
-			if (e.getButton() == MouseEvent.BUTTON3) {
-//				int cx = (int) Math.floor(x0 + (e.getY() - getHeight()/2) / (double)(blockScale*16));
-//				int cz = (int) Math.ceil(z0 - (e.getX() - getWidth()/2) / (double)(blockScale*16));
-//				System.out.println("" + (cx * 16) + ", " + (cz * 16));
+			if (e.getButton() == MouseEvent.BUTTON3)
 				open3DView();
-			} else
+			else
 				setOrigin(e);
 		}
 		@Override

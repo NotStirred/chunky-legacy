@@ -120,12 +120,12 @@ public class Scene {
  	 */
 	int previewCount = 2;
 	
-	private RenderController controller;
+	private RenderManager controller;
 	private boolean clearWater = false;
 	public boolean gammaCorrection = true;
 	private double emitterIntensity = DEFAULT_EMITTER_INTENSITY;
 	
-	public Scene(RenderController controller, World world) {
+	public Scene(RenderManager controller, World world) {
 		this.controller = controller;
 		this.world = world;
 		octree = new Octree(1);// empty octree

@@ -65,7 +65,7 @@ import se.llbit.math.Ray.RayPool;
 import se.llbit.resources.ImageLoader;
 import se.llbit.util.VectorPool;
 
-public class RenderController extends Thread {
+public class RenderManager extends Thread {
 	public static final int NUM_RENDER_THREADS_MIN = 1;
 	public static final int NUM_RENDER_THREADS_MAX = 20;
 	public static final int NUM_RENDER_THREADS_DEFAULT = Runtime.getRuntime().availableProcessors();
@@ -153,10 +153,10 @@ public class RenderController extends Thread {
 		public void flush() throws IOException {
 			super.flush();
 			
-			synchronized (RenderController.this) {
+			synchronized (RenderManager.this) {
 				statusText = toString();
 				statusTextUpdated = true;
-				RenderController.this.notifyAll();
+				RenderManager.this.notifyAll();
 			}
 		}
 	};
@@ -165,7 +165,7 @@ public class RenderController extends Thread {
 	
 	private final Lock sceneLock = new ReentrantLock();
 	
-	public RenderController(World world, Chunk3DView view,
+	public RenderManager(World world, Chunk3DView view,
 			Canvas3D canvas, Collection<ChunkPosition> selectedChunks,
 			int nRenderThreads, int waterHeight) {
 		super("Render Controller");

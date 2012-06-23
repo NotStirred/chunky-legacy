@@ -16,15 +16,15 @@
  */
 package se.llbit.chunky.main;
 
-import se.llbit.chunky.renderer.RenderController;
+import se.llbit.chunky.renderer.RenderManager;
 import se.llbit.chunky.renderer.ui.RenderControls;
 
 public class RenderStatusListener extends Thread {
 
-	private RenderController renderManager;
+	private RenderManager renderManager;
 	private RenderControls renderControls;
 
-	public RenderStatusListener(RenderController renderController,
+	public RenderStatusListener(RenderManager renderController,
 			RenderControls renderTools) {
 		
 		super("Render Status Listener");

@@ -22,9 +22,9 @@ import java.util.logging.Logger;
 public class RenderWorker extends Thread {
 	
 	private int id;
-	private RenderController controller;
+	private RenderManager controller;
 
-	public RenderWorker(RenderController controller, int id) {
+	public RenderWorker(RenderManager controller, int id) {
 		super("3D Render Worker " + id);
 		
 		this.controller = controller;

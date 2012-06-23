@@ -35,7 +35,7 @@ import javax.swing.JPanel;
 
 import se.llbit.chunky.main.Chunky;
 import se.llbit.chunky.main.RenderStatusListener;
-import se.llbit.chunky.renderer.RenderController;
+import se.llbit.chunky.renderer.RenderManager;
 import se.llbit.chunky.world.ChunkPosition;
 
 @SuppressWarnings("serial")
@@ -51,7 +51,7 @@ public class Chunk3DView extends JDialog {
 
 	private boolean isClosed = false;
 
-	private RenderController renderController;
+	private RenderManager renderController;
 
     public Chunk3DView(final Chunky chunky,
 	    Collection<ChunkPosition> collection,
@@ -76,7 +76,7 @@ public class Chunk3DView extends JDialog {
         
         canvas.init();
         
-        renderController = new RenderController(
+        renderController = new RenderManager(
                 chunky.getWorld(), this, canvas, collection,
                 nRenderThreads, waterHeight);
         renderController.start();
@@ -237,7 +237,7 @@ public class Chunk3DView extends JDialog {
 		return isClosed;
 	}
 
-	public RenderController getRenderController() {
+	public RenderManager getRenderController() {
 		return renderController;
 	}
 }
