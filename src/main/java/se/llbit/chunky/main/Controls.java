@@ -694,7 +694,7 @@ public class Controls extends JPanel {
 		exportZipBtn = new JButton();
 		progressPanel = new ProgressPanel(chunky.frame);
 		
-		exportZipBtn.setText("Export ZIP");
+		exportZipBtn.setText("Export Chunks to ZIP");
 		exportZipBtn.setToolTipText("Export selected chunks or the entire world to a Zip file");
 		exportZipBtn.addActionListener(new ActionListener() {
 			@Override
