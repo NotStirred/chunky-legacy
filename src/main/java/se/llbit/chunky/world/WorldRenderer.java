@@ -76,7 +76,7 @@ public class WorldRenderer {
 			    Chunk chunk = world.getChunk(pos);
 				if (!chunk.isNullChunk()) {
 					if (selection.isSelected(pos)) {
-						se.llbit.math.Color.getRGBAComponents(chunk.avgColor(),
+						se.llbit.math.Color.getRGBComponents(chunk.avgColor(),
 								color);
 						color[0] = color[0] * (1-selectionColor[3]) + selectionColor[0] * selectionColor[3];
 						color[1] = color[1] * (1-selectionColor[3]) + selectionColor[1] * selectionColor[3];
@@ -92,7 +92,7 @@ public class WorldRenderer {
 	}
 
 	public void render(World world, RenderBuffer renderBuffer,
-			Chunk.Renderer renderer) {
+			Chunk.Renderer renderer, ChunkSelectionTracker selection) {
 		
 		int width = renderBuffer.getWidth();
 		int height = renderBuffer.getHeight();
@@ -106,6 +106,8 @@ public class WorldRenderer {
 			renderEmpty(g, width, height);
 			return;
 		}
+		
+		ChunkView view = renderBuffer.getView();
 
 		List<ChunkPosition> renderedChunks = new LinkedList<ChunkPosition>();
 		for (List<ChunkPosition> sublist : visible) {
@@ -119,6 +121,11 @@ public class WorldRenderer {
 					if (highlightEnabled)
 						chunk.renderHighlight(renderBuffer, pos.x, pos.z,
 								hlBlock, hlColor);
+					if (selection.isSelected(pos)) {
+						renderBuffer.fillRectAlpha(width - view.scale * (pos.z - view.iz0 + 1),
+								view.scale * (pos.x - view.ix0), view.scale, view.scale,
+								Layer.selectionColor);
+					}
 					renderedChunks.add(pos);
 					renderBuffer.setBuffered(pos);
 				}
@@ -130,23 +137,6 @@ public class WorldRenderer {
 			Graphics g, RenderBuffer renderBuffer,
 			Chunk.Renderer renderer, boolean loadIndicator) {
 		ChunkView view = renderBuffer.getView();
-		
-		Collection<List<ChunkPosition>> visible =
-				renderBuffer.getView().visibleChunks();
-		
-		int ix0 = (int) Math.round(view.scale * view.x0);
-		int iz0 = (int) Math.round(view.scale * view.z0);
-		
-		for (List<ChunkPosition> sublist : visible) {
-			for (ChunkPosition pos : sublist) {
-				
-				if (selection.isSelected(pos))
-					Layer.renderSelection(g,
-							pos.x * view.scale - ix0,
-							pos.z * view.scale - iz0,
-							view.width, view.height, view.scale / 16);
-			}
-		}
 		
 		if (loadIndicator && world.loadingChunks()) {
 			g.drawImage(MiscImages.clock, view.width-32, 0, 32, 32, null);

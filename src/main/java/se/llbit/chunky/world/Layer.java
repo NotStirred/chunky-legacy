@@ -377,13 +377,6 @@ public class Layer {
 		return new Layer(data);
 	}
 
-	public static void renderSelection(Graphics g, int x0,	int z0,
-			int width, int height, int scale) {
-
-		g.setColor(new java.awt.Color(selectionColor, true));
-		g.fillRect(width-z0, x0, scale*16, scale*16);
-	}
-
 	/**
 	 * Generate the surface bitmap.
 	 * 

@@ -219,10 +219,42 @@ public class RenderBuffer {
 		return data;
 	}
 
+	/**
+	 * Fill rect
+	 * @param x0
+	 * @param y0
+	 * @param w
+	 * @param h
+	 * @param rgb
+	 */
 	public void fillRect(int x0, int y0, int w, int h, int rgb) {
 		for (int y = 0; y < h; ++y) {
 			for (int x = 0; x < w; ++x) {
 				data[x0 + x + buffW * (y0 + y)] = rgb;
+			}
+		}
+	}
+	
+	/**
+	 * Fill rect with alpha blending
+	 * @param x0
+	 * @param y0
+	 * @param w
+	 * @param h
+	 * @param rgb
+	 */
+	public void fillRectAlpha(int x0, int y0, int w, int h, int rgb) {
+		float[] src = new float[4];
+		float[] dst = new float[4];
+		se.llbit.math.Color.getRGBAComponents(rgb, src);
+		for (int y = 0; y < h; ++y) {
+			for (int x = 0; x < w; ++x) {
+				se.llbit.math.Color.getRGBComponents(data[x0 + x + buffW * (y0 + y)], dst);
+				dst[0] = dst[0] * (1-src[3]) + src[0] * src[3];
+				dst[1] = dst[1] * (1-src[3]) + src[1] * src[3];
+				dst[2] = dst[2] * (1-src[3]) + src[2] * src[3];
+				dst[3] = 1;
+				data[x0 + x + buffW * (y0 + y)] = se.llbit.math.Color.getRGB(dst);
 			}
 		}
 	}

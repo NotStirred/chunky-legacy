@@ -834,7 +834,7 @@ public class Chunky extends Canvas {
 		
 		Graphics g = strategy.getDrawGraphics();
 		renderBuffer.setView(view,chunkRenderer, world.currentLayer());
-		worldRenderer.render(world, renderBuffer, chunkRenderer);
+		worldRenderer.render(world, renderBuffer, chunkRenderer, chunkSelection);
 		g.clearRect(0, 0, view.width, view.height);
 		renderBuffer.renderBuffered(g);
 		worldRenderer.renderHUD(world, chunkSelection, g, renderBuffer,
@@ -1024,6 +1024,7 @@ public class Chunky extends Canvas {
 			int cx1 = (int) Math.floor(x0 + (ry - height/2 + rh) / (blockScale * 16.0));
 			int cz1 = (int) Math.ceil(z0 + (width/2 - rx) / (blockScale * 16.0));
 			chunkSelection.selectChunks(world, cx0, cz0, cx1, cz1);
+			renderBuffer.flushCache();
 			controls.setChunksSelected(chunkSelection.numSelectedChunks() > 0);
 		}
 	}
@@ -1048,6 +1049,7 @@ public class Chunky extends Canvas {
 		int cz = (int) Math.ceil(z0 - (x - getWidth()/2) / (double)(blockScale*16));
 		chunkSelection.selectChunk(world, cx, cz);
 		controls.setChunksSelected(chunkSelection.numSelectedChunks() > 0);
+		renderBuffer.flushCache();
 	}
 	
 	public synchronized void getChunkInfo(int x, int y) {
@@ -1122,6 +1124,7 @@ public class Chunky extends Canvas {
 
 	public synchronized void clearSelectedChunks() {
 		chunkSelection.clearSelection();
+		renderBuffer.flushCache();
 		controls.setChunksSelected(chunkSelection.numSelectedChunks() > 0);
 	}
 	
@@ -1197,12 +1200,14 @@ public class Chunky extends Canvas {
 
 	public void selectAll() {
 		chunkSelection.selectAll(world);
+		renderBuffer.flushCache();
 		controls.setChunksSelected(chunkSelection.numSelectedChunks() > 0);
 		refresh();
 	}
 
 	public void invertSelection() {
 		chunkSelection.invertSelection(world);
+		renderBuffer.flushCache();
 		controls.setChunksSelected(chunkSelection.numSelectedChunks() > 0);
 		refresh();
 	}
