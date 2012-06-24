@@ -1,6 +1,6 @@
 1.0.8 - TBD
     * Fixed error causing submerged objects to be too well lit by sunlight
-    * When loading a scene the correct gamma setting is used to
+    * When loading a scene the saved gamma setting is used to
       display the saved render dump
     * Fixed error causing all objects to receive too little light at low
       incident angles
