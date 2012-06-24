@@ -49,7 +49,8 @@ public class WorldRenderer {
 		g.setFont(new Font("Sans serif", Font.BOLD, 11)); //$NON-NLS-1$
 	}
 
-	public void renderMinimap(World world, RenderBuffer renderBuffer) {
+	public void renderMinimap(World world, RenderBuffer renderBuffer,
+			ChunkSelectionTracker selection) {
 		ChunkView view = renderBuffer.getView();
 		int width = view.width;
 		int height = view.height;
@@ -65,12 +66,26 @@ public class WorldRenderer {
 
 		int x0 = view.ix0;
 		int cz = view.iz0 + width;
+		float[] selectionColor = new float[4];
+		float[] color = new float[4];
+		se.llbit.math.Color.getRGBAComponents(Layer.selectionColor, selectionColor);
 		for (int x = 0; x < width; x++, cz--) {
 			int cx = x0;
 			for (int y = 0; y < height; y++, cx++) {
-			    Chunk chunk = world.getChunk(ChunkPosition.get(cx, cz));
+				ChunkPosition pos = ChunkPosition.get(cx, cz);
+			    Chunk chunk = world.getChunk(pos);
 				if (!chunk.isNullChunk()) {
-					renderBuffer.setRGB(x, y, chunk.avgColor());
+					if (selection.isSelected(pos)) {
+						se.llbit.math.Color.getRGBAComponents(chunk.avgColor(),
+								color);
+						color[0] = color[0] * (1-selectionColor[3]) + selectionColor[0] * selectionColor[3];
+						color[1] = color[1] * (1-selectionColor[3]) + selectionColor[1] * selectionColor[3];
+						color[2] = color[2] * (1-selectionColor[3]) + selectionColor[2] * selectionColor[3];
+						color[3] = 1;
+						renderBuffer.setRGB(x, y, se.llbit.math.Color.getRGB(color));
+					} else {
+						renderBuffer.setRGB(x, y, chunk.avgColor());
+					}
 				}
 			}
 		}

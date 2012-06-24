@@ -25,6 +25,7 @@ import java.awt.event.MouseEvent;
 import java.awt.event.MouseListener;
 import java.awt.image.BufferStrategy;
 
+import se.llbit.chunky.world.ChunkSelectionTracker;
 import se.llbit.chunky.world.ChunkView;
 import se.llbit.chunky.world.World;
 import se.llbit.chunky.world.WorldRenderer;
@@ -37,7 +38,7 @@ public class Minimap extends Canvas {
 
 	private RenderBuffer renderBuffer;
 	private BufferStrategy strategy;
-	private static final Font dirFont = new Font("Sans serif", Font.BOLD, 11);
+	private static final Font font = new Font("Sans serif", Font.BOLD, 11);
 	private Chunky chunky;
 
 	public Minimap(Chunky parent) {
@@ -82,7 +83,9 @@ public class Minimap extends Canvas {
 		strategy = getBufferStrategy();
 	}
 	
-	public void refresh(WorldRenderer renderer, World world, double x0, double z0, ChunkView mainView) {
+	public void refresh(WorldRenderer renderer, World world,
+			double x0, double z0, ChunkView mainView,
+			ChunkSelectionTracker selection) {
 		
 		ChunkView mapView = getView(x0, z0);
 		
@@ -90,7 +93,7 @@ public class Minimap extends Canvas {
 		g.clearRect(0, 0, mapView.width, mapView.height);
 		
 		renderBuffer.setView(mapView, null, 0);
-		renderer.renderMinimap(world, renderBuffer);
+		renderer.renderMinimap(world, renderBuffer, selection);
 		renderBuffer.renderBuffered(g);
 		
 		g.setColor(Color.orange);
@@ -99,7 +102,7 @@ public class Minimap extends Canvas {
 				(int) Math.round(mainView.x0 - mapView.x0),
 				(int) Math.round(mainView.width / (float) mainView.scale),
 				(int) Math.round(mainView.height / (float) mainView.scale));
-		g.setFont(dirFont);
+		g.setFont(font);
 		g.setColor(Color.red);
 		g.drawString("N", mapView.width - 10, mapView.height / 2);
 		

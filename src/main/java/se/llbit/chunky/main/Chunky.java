@@ -36,7 +36,6 @@ import java.awt.image.BufferStrategy;
 import java.awt.image.BufferedImage;
 import java.io.File;
 import java.io.FileInputStream;
-import java.io.FileNotFoundException;
 import java.io.FileOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
@@ -838,7 +837,8 @@ public class Chunky extends Canvas {
 		worldRenderer.render(world, renderBuffer, chunkRenderer);
 		g.clearRect(0, 0, view.width, view.height);
 		renderBuffer.renderBuffered(g);
-		worldRenderer.renderHUD(world, chunkSelection, g, renderBuffer, chunkRenderer, true);
+		worldRenderer.renderHUD(world, chunkSelection, g, renderBuffer,
+				chunkRenderer, true);
 		drawSelectionRect(g);
 		g.dispose();
 		strategy.show();
@@ -854,7 +854,8 @@ public class Chunky extends Canvas {
 	}
 
 	private void refreshMinimap() {
-		minimap.refresh(worldRenderer, world, x0, z0, renderBuffer.getView());
+		minimap.refresh(worldRenderer, world, x0, z0,
+				renderBuffer.getView(), chunkSelection);
 	}
 
 	private void drawSelectionRect(Graphics g) {

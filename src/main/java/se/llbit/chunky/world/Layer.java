@@ -39,7 +39,7 @@ public class Layer {
 	private byte[] blocks = null;
 	private int[] bitmap = null;
 	private int avgColor = 0xFF;
-	private static int selectionColor = 0x75FF0000;
+	static int selectionColor = 0x75FF0000;
 	
 	public static Layer emptyLayer = new Layer() {
 		
