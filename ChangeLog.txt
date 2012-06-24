@@ -1,9 +1,15 @@
 1.0.8 - TBD
     * Fixed error causing submerged objects to be too well lit by sunlight
     * When loading a scene the correct gamma setting is used to
-      display the saved dump
+      display the saved render dump
+    * Fixed error causing all objects to receive too little light at low
+      incident angles
     * Fixed lava rendering error
-    * X/Z coordinates now update when clicking the Minimap
+    * X/Z coordinates now update when clicking in the Minimap
+    * A smaller buffer is used to cache the map view. This improves map
+      view responsiveness at large zoom values.
+    * Some minor minimap rendering issues were fixed
+    * Chunky now saves a file (settings.cfg) with user preferences
 
 1.0.7 - 2012-06-15
     * Default number of render threads is set equal to the number of

@@ -328,7 +328,7 @@ public class RenderControls extends JDialog {
 				try {
 					controller.setHalveCanvasSize();
 					widthField.setText("" + controller.getCanvasWidth());
-					heightField.setText("" + controller.getBufferHeight());
+					heightField.setText("" + controller.getCanvasHeight());
 				} catch (InterruptedException e1) {
 				}
 			}
@@ -341,7 +341,7 @@ public class RenderControls extends JDialog {
 				try {
 					controller.setDoubleCanvasSize();
 					widthField.setText("" + controller.getCanvasWidth());
-					heightField.setText("" + controller.getBufferHeight());
+					heightField.setText("" + controller.getCanvasHeight());
 				} catch (InterruptedException e1) {
 				}
 			}
@@ -797,7 +797,9 @@ public class RenderControls extends JDialog {
 						Integer.parseInt(widthField.getText()),
 						Integer.parseInt(heightField.getText()));
 				widthField.setText("" + controller.getCanvasWidth());
-				heightField.setText("" + controller.getBufferHeight());
+				heightField.setText("" + controller.getCanvasHeight());
+				Chunky.setProperty("3dcanvas.width", "" + controller.getCanvasWidth());
+				Chunky.setProperty("3dcanvas.height", "" + controller.getCanvasHeight());
 			} catch (NumberFormatException e1) {
 				System.err.println("Failed to set canvas size: invalid dimensions!");
 			} catch (InterruptedException e1) {
@@ -1176,7 +1178,7 @@ public class RenderControls extends JDialog {
 	}
 	
 	protected void updateHeightField() {
-		heightField.setText("" + controller.getBufferHeight());
+		heightField.setText("" + controller.getCanvasHeight());
 	}
 
 	public void loadScene(String sceneName) {

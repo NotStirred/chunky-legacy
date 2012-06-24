@@ -1043,7 +1043,7 @@ public class RenderManager extends Thread {
 		return bufferWidth;
 	}
 
-	public int getBufferHeight() {
+	public int getCanvasHeight() {
 		return bufferHeight;
 	}
 	

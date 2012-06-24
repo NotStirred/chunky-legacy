@@ -35,11 +35,16 @@ import java.awt.event.MouseWheelListener;
 import java.awt.image.BufferStrategy;
 import java.awt.image.BufferedImage;
 import java.io.File;
+import java.io.FileInputStream;
+import java.io.FileNotFoundException;
+import java.io.FileOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
+import java.io.OutputStream;
 import java.net.URL;
 import java.util.Collection;
 import java.util.LinkedList;
+import java.util.Properties;
 import java.util.zip.ZipEntry;
 import java.util.zip.ZipFile;
 
@@ -106,12 +111,30 @@ public class Chunky extends Canvas {
 
 	private Chunk3DView chunk3DView = null;
 
+	private static final Properties props = new Properties();
 
 	public static final String getAppName() {
 		return String.format("%s %s (%s)", //$NON-NLS-1$
 			Messages.getString("Chunky.appname"), //$NON-NLS-1$
 			Messages.getString("Chunky.version"), //$NON-NLS-1$
 			Messages.getString("Chunky.revision")); //$NON-NLS-1$
+	}
+	
+	public static String getProperty(String name, String defValue) {
+		return props.getProperty(name, defValue);
+	}
+	
+	public static int getIntProperty(String name, int defValue) {
+		try {
+			return Integer.parseInt(props.getProperty(name, ""+defValue));
+		} catch (NumberFormatException e) {
+			return defValue;
+		}
+	}
+	
+	public static void setProperty(String name, String value) {
+		props.setProperty(name, value);
+		saveProperties();
 	}
 
 	/**
@@ -209,6 +232,28 @@ public class Chunky extends Canvas {
 		refreshLoop();
 	}
 	
+	static {
+		loadProperties();
+	}
+	
+	private static void loadProperties() {
+		try {
+			InputStream in = new FileInputStream("settings.cfg");
+			props.load(in);
+		} catch (IOException e) {
+			// no settings available - defaults will be used
+		}
+	}
+	
+	private static void saveProperties() {
+		try {
+			OutputStream out = new FileOutputStream("settings.cfg");
+			props.store(out, "Chunky preferences");
+		} catch (IOException e1) {
+			e1.printStackTrace();
+		}
+	}
+
 	public void loadTexturePack(File tpFile) {
 		try {
 			ZipFile tpZip = new ZipFile(tpFile);
