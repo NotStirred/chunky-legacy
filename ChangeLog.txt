@@ -10,7 +10,7 @@
       view responsiveness at large zoom values.
     * Some minor minimap rendering issues were fixed
     * Chunky now saves a file (settings.cfg) with user preferences
-    * Selected chunks are now highlighted in the minimap too
+    * Selected chunks are now also highlighted in the minimap
 
 1.0.7 - 2012-06-15
     * Default number of render threads is set equal to the number of
