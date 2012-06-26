@@ -88,6 +88,12 @@ public class WorldRenderer {
 				}
 			}
 		}
+		
+		if (world.havePlayerPos())
+			renderPlayer(world, g, view, true);
+		
+		if (world.haveSpawnPos())
+			renderSpawn(world, g, view, true);
 	}
 
 	public void render(World world, RenderBuffer renderBuffer,
@@ -153,10 +159,10 @@ public class WorldRenderer {
 	}
 
 	private void renderPlayer(World world, Graphics g, ChunkView view, boolean sameLayer) {
-		int scale = view.scale / 16;
-		int ppx = (int) Math.round(((world.playerPosX() - view.x0 * 16) * scale));
+		double scale = view.scale / 16.;
+		int ppx = (int) Math.round((world.playerPosX() - view.x0 * 16) * scale);
 		int ppy = (int) Math.round((world.playerPosZ() - view.z0 * 16) * scale);
-		int pw = Math.max(8, Math.min(16, scale * 2));
+		int pw = (int) Math.max(8, Math.min(16, scale * 2));
 		ppx = Math.min(view.width-pw, Math.max(0, ppx-pw/2));
 		ppy = Math.min(view.height-pw, Math.max(0, ppy-pw/2));
 		
@@ -168,10 +174,10 @@ public class WorldRenderer {
 	}
 
 	private void renderSpawn(World world, Graphics g, ChunkView view, boolean sameLayer) {
-        int scale = view.scale / 16;
-        int ppx = (int) Math.round(((world.spawnPosX() - view.x0 * 16) * scale));
+        double scale = view.scale / 16.;
+        int ppx = (int) Math.round((world.spawnPosX() - view.x0 * 16) * scale);
 		int ppy = (int) Math.round((world.spawnPosZ() - view.z0 * 16) * scale);
-        int pw = Math.max(8, Math.min(16, scale * 2));
+        int pw = (int) Math.max(8, Math.min(16, scale * 2));
         ppx = Math.min(view.width-pw, Math.max(0, ppx-pw/2));
 		ppy = Math.min(view.height-pw, Math.max(0, ppy-pw/2));
         
