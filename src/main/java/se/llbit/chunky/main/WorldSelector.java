@@ -147,6 +147,7 @@ public class WorldSelector extends JDialog implements ListSelectionListener {
 		int selected = event.getFirstIndex();
 		World world = (World) listModel.get(selected);
 		chunky.loadWorld(world);
+		Chunky.setProperty("lastWorld", world.getWorldDirectory().getAbsolutePath());
 		WorldSelector.this.dispose();
 	}
 }

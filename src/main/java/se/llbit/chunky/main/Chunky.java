@@ -218,13 +218,16 @@ public class Chunky extends Canvas {
 		
 		requestFocus();
 		
-		if (worldDir != null) {
-			if (worldDir.exists() && worldDir.isDirectory()) {
-				loadWorld(new World(worldDir));
-				selectedWorld = true;
-			}
+		if (worldDir != null && World.isWorldDir(worldDir)) {
+			loadWorld(new World(worldDir));
 		} else {
-			controls.openWorldSelector();
+			String lastWorld = props.getProperty("lastWorld");
+			File lastWorldDir = lastWorld != null ? new File(lastWorld) : null;
+			if (lastWorldDir != null && World.isWorldDir(lastWorldDir)) {
+				loadWorld(new World(lastWorldDir));
+			} else {
+				controls.openWorldSelector();
+			}
 		}
 		
 		refresh();

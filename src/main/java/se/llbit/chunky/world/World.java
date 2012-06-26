@@ -782,4 +782,12 @@ public class World {
 			wait();
 	}
 
+	public static boolean isWorldDir(File worldDir) {
+		if (worldDir.exists() && worldDir.isDirectory()) {
+			File levelDat = new File(worldDir, "level.dat");
+			return levelDat.exists() && levelDat.isFile();
+		}
+		return false;
+	}
+
 }

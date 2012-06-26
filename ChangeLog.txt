@@ -13,6 +13,8 @@
     * Selected chunks are now also highlighted in the minimap
     * Changed orientation of map view so that north is up
     * Display player and spawn position in minimap
+    * Chunky remembers the last loaded world and will attempt to load the
+      same world next time it starts
 
 1.0.7 - 2012-06-15
     * Default number of render threads is set equal to the number of
