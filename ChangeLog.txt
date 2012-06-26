@@ -17,6 +17,7 @@
       same world next time it starts
     * Chunky remembers the last used texture pack
     * Chunky remembers the last used canvas size
+    * Made status text field non-editable
 
 1.0.7 - 2012-06-15
     * Default number of render threads is set equal to the number of

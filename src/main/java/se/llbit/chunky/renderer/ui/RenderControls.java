@@ -224,6 +224,7 @@ public class RenderControls extends JDialog {
 		saveFrameBtn.addActionListener(saveFrameListener);
 		
 		statusText = new JTextArea(7, 30);
+		statusText.setEditable(false);
 		JScrollPane statusTextScrollPane = new JScrollPane(statusText);
 		
 		JPanel panel = new JPanel();
