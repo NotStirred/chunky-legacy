@@ -285,15 +285,6 @@ public class Layer {
 					if (block == Block.AIR.id)
 						continue;
 					
-					if (xp0 < 0)
-						xp0 = 0;
-					if (yp0 < 0)
-						yp0 = 0;
-					if (xp1 > width)
-						xp1 = width;
-					if (yp1 > height)
-						yp1 = height;
-					
 					int rgb = Block.values[block & 0xFF].getAvgRGB();
 					int[] data = rbuff.getData();
 					for (int i = yp0; i < yp1; ++i) {
@@ -313,7 +304,7 @@ public class Layer {
 					continue;
 
 				for (int z = 0; z < 16; ++z) {
-					int xp0 = width - z0 - z * scale - scale;
+					int xp0 = width - z0 - (z+1) * scale;
 					if (xp0 >= width)
 						continue;
 					int xp1 = xp0 + scale;
