@@ -169,7 +169,12 @@ public class Chunky extends Canvas {
 		if (texturePack != null) {
 			loadTexturePack(new File(texturePack));
 		} else {
-			loadTexturePack(new File(getMinecraftDirectory(), "bin/minecraft.jar"));
+			String lastTexturePack = props.getProperty("lastTexturePack");
+			if (lastTexturePack != null)
+				loadTexturePack(new File(lastTexturePack));
+			else
+				loadTexturePack(new File(getMinecraftDirectory(),
+						"bin/minecraft.jar"));
 		}
 		
 		if (sceneName != null) {
@@ -1303,5 +1308,4 @@ public class Chunky extends Canvas {
 	public boolean getCtrlModifier() {
 		return ctrlModifier;
 	}
-
 }

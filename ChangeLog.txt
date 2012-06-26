@@ -15,6 +15,7 @@
     * Display player and spawn position in minimap
     * Chunky remembers the last loaded world and will attempt to load the
       same world next time it starts
+    * Chunky remembers the last used texture pack
 
 1.0.7 - 2012-06-15
     * Default number of render threads is set equal to the number of

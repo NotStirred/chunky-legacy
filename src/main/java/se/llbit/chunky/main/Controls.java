@@ -283,8 +283,10 @@ public class Controls extends JPanel {
 						});
 				fileDialog.setVisible(true);
 				File selectedFile = fileDialog.getSelectedFile();
-				if (selectedFile != null)
+				if (selectedFile != null) {
 					chunky.loadTexturePack(selectedFile);
+					Chunky.setProperty("lastTexturePack", selectedFile.getAbsolutePath());
+				}
 			}
 		});
 		
