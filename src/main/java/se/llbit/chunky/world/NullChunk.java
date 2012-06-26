@@ -72,20 +72,16 @@ public class NullChunk extends Chunk {
 	private void renderEmpty(RenderBuffer rbuff, int cx, int cz) {
 		ChunkView view = rbuff.getView();
 		int scale = view.scale / 16;
-		int width = rbuff.getWidth();
 		int x0 = view.scale * (cx - view.ix0);
 		int z0 = view.scale * (cz - view.iz0);
 		
-		rbuff.fillRect(width-z0-view.scale, x0, view.scale, view.scale, 0xFFFFFFFF);
-		
-		int lx0 = width-z0-view.scale;
-		int ly0 = x0;
+		rbuff.fillRect(x0, z0, view.scale, view.scale, 0xFFFFFFFF);
 		
 		Graphics g = rbuff.getGraphics();
 		g.setColor(Color.black);
-		g.drawLine(lx0, ly0+8*scale, lx0+8*scale, ly0+view.scale);
-		g.drawLine(lx0, ly0, lx0+view.scale, ly0+view.scale);
-		g.drawLine(lx0+8*scale, ly0, lx0+view.scale, ly0+8*scale);
+		g.drawLine(x0, z0+8*scale, x0+8*scale, z0+view.scale);
+		g.drawLine(x0, z0, x0+view.scale, z0+view.scale);
+		g.drawLine(x0+8*scale, z0, x0+view.scale, z0+8*scale);
 		g.setColor(Color.white);
 	}
 }

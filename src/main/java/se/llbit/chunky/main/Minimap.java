@@ -75,7 +75,7 @@ public class Minimap extends Canvas {
 		int height = getHeight();
 		double mw = width / 2.0;
 		double mh = height/ 2.0;
-		return new ChunkView(x0 - mh, x0 + mh, z0 - mw, z0 + mw, width, height, 1);
+		return new ChunkView(x0 - mw, x0 + mw, z0 - mh, z0 + mh, width, height, 1);
 	}
 
 	public void init() {
@@ -98,13 +98,15 @@ public class Minimap extends Canvas {
 		
 		g.setColor(Color.orange);
 		g.drawRect(
-				(int) Math.round(mainView.z0 - mapView.z0),
 				(int) Math.round(mainView.x0 - mapView.x0),
+				(int) Math.round(mainView.z0 - mapView.z0),
 				(int) Math.round(mainView.width / (float) mainView.scale),
 				(int) Math.round(mainView.height / (float) mainView.scale));
+		
+		// draw North indicator
 		g.setFont(font);
 		g.setColor(Color.red);
-		g.drawString("N", mapView.width - 10, mapView.height / 2);
+		g.drawString("N", mapView.width/2-4, 12);
 		
 		g.setColor(Color.black);
 		g.drawString(world.levelName(), 10, mapView.height-10);

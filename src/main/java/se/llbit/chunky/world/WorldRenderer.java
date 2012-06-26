@@ -64,14 +64,13 @@ public class WorldRenderer {
 		g.setColor(Color.white);
 		g.fillRect(0, 0, width, height);
 
-		int x0 = view.ix0;
-		int cz = view.iz0 + width;
 		float[] selectionColor = new float[4];
 		float[] color = new float[4];
 		se.llbit.math.Color.getRGBAComponents(Layer.selectionColor, selectionColor);
-		for (int x = 0; x < width; x++, cz--) {
-			int cx = x0;
-			for (int y = 0; y < height; y++, cx++) {
+		for (int y = 0; y < height; y++) {
+			int cz = y + view.iz0;
+			for (int x = 0; x < width; x++) {
+				int cx = x + view.ix0;
 				ChunkPosition pos = ChunkPosition.get(cx, cz);
 			    Chunk chunk = world.getChunk(pos);
 				if (!chunk.isNullChunk()) {
@@ -122,8 +121,8 @@ public class WorldRenderer {
 						chunk.renderHighlight(renderBuffer, pos.x, pos.z,
 								hlBlock, hlColor);
 					if (selection.isSelected(pos)) {
-						renderBuffer.fillRectAlpha(width - view.scale * (pos.z - view.iz0 + 1),
-								view.scale * (pos.x - view.ix0), view.scale, view.scale,
+						renderBuffer.fillRectAlpha(view.scale * (pos.x - view.ix0),
+								view.scale * (pos.z - view.iz0), view.scale, view.scale,
 								Layer.selectionColor);
 					}
 					renderedChunks.add(pos);
@@ -155,31 +154,31 @@ public class WorldRenderer {
 
 	private void renderPlayer(World world, Graphics g, ChunkView view, boolean sameLayer) {
 		int scale = view.scale / 16;
-		int ppx = (int) Math.round(view.width - (((world.playerPosZ()) - (view.z0+1) * 16) * scale));
-		int ppy = (int) Math.round(((world.playerPosX() - .5) - view.x0 * 16) * scale);
+		int ppx = (int) Math.round(((world.playerPosX() - view.x0 * 16) * scale));
+		int ppy = (int) Math.round((world.playerPosZ() - view.z0 * 16) * scale);
 		int pw = Math.max(8, Math.min(16, scale * 2));
-		ppx = Math.min(view.width-pw, Math.max(0, ppx));
-		ppy = Math.min(view.height-pw, Math.max(0, ppy));
+		ppx = Math.min(view.width-pw, Math.max(0, ppx-pw/2));
+		ppy = Math.min(view.height-pw, Math.max(0, ppy-pw/2));
 		
 		if (sameLayer)
-			g.drawImage(MiscImages.face, ppx, ppy, ppx + pw, ppy + pw, 0, 0, 8, 8, null);
+			g.drawImage(MiscImages.face, ppx, ppy, pw, pw, null);
 		else
-			g.drawImage(MiscImages.face_t, ppx, ppy, ppx + pw, ppy + pw, 0, 0, 8, 8, null);
+			g.drawImage(MiscImages.face_t, ppx, ppy, pw, pw, null);
 		g.setColor(Color.red);
 	}
 
 	private void renderSpawn(World world, Graphics g, ChunkView view, boolean sameLayer) {
         int scale = view.scale / 16;
-        int ppx = (int) Math.round(view.width - (((world.spawnPosZ()) - (view.z0+1) * 16) * scale));
-        int ppy = (int) Math.round(((world.spawnPosX() - .5) - view.x0 * 16) * scale);
+        int ppx = (int) Math.round(((world.spawnPosX() - view.x0 * 16) * scale));
+		int ppy = (int) Math.round((world.spawnPosZ() - view.z0 * 16) * scale);
         int pw = Math.max(8, Math.min(16, scale * 2));
-        ppx = Math.min(view.width-pw, Math.max(0, ppx));
-        ppy = Math.min(view.height-pw, Math.max(0, ppy));
+        ppx = Math.min(view.width-pw, Math.max(0, ppx-pw/2));
+		ppy = Math.min(view.height-pw, Math.max(0, ppy-pw/2));
         
         if (sameLayer)
-            g.drawImage(MiscImages.home, ppx, ppy, ppx + pw, ppy + pw, 0, 0, 8, 8, null);
+            g.drawImage(MiscImages.home, ppx, ppy, pw, pw, null);
         else
-            g.drawImage(MiscImages.home_t, ppx, ppy, ppx + pw, ppy + pw, 0, 0, 8, 8, null);
+            g.drawImage(MiscImages.home_t, ppx, ppy, pw, pw, null);
         g.setColor(Color.red);
     }
 

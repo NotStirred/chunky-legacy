@@ -58,8 +58,8 @@ public class RenderBuffer {
 	
 	public RenderBuffer(ChunkView view) {
 		this.view = view;
-		buffW = (int) (view.scale * 16 * (view.iz1 - view.iz0 + 1));
-		buffH = (int) (view.scale * 16 * (view.ix1 - view.ix0 + 1));
+		buffW = (int) (view.scale * 16 * (view.ix1 - view.ix0 + 1));
+		buffH = (int) (view.scale * 16 * (view.iz1 - view.iz0 + 1));
 		buffer = new BufferedImage(buffW, buffH,
 				BufferedImage.TYPE_INT_RGB);
 		graphics = buffer.getGraphics();
@@ -83,8 +83,8 @@ public class RenderBuffer {
 		if (!newView.equals(view) || !bufferedMode) {
 			
 			BufferedImage prev = buffer;
-			buffW = (int) (newView.scale * (newView.iz1 - newView.iz0 + 1));
-			buffH = (int) (newView.scale * (newView.ix1 - newView.ix0 + 1));
+			buffW = (int) (newView.scale * (newView.ix1 - newView.ix0 + 1));
+			buffH = (int) (newView.scale * (newView.iz1 - newView.iz0 + 1));
 			buffer = new BufferedImage(buffW, buffH,
 					BufferedImage.TYPE_INT_RGB);
 			graphics = buffer.getGraphics();
@@ -93,14 +93,14 @@ public class RenderBuffer {
 			setHints(buffer);
 
 			int ix0 = newView.scale * (view.ix0 - newView.ix0);
-			int iz0 = newView.scale * (view.iz1 - newView.iz1);
+			int iz0 = newView.scale * (view.iz0 - newView.iz0);
 
 			if (newView.scale == view.scale)
-				graphics.drawImage(prev, -iz0, ix0,
-						(int) (newView.scale * (view.iz1 - view.iz0 + 1)),
-						(int) (newView.scale * (view.ix1 - view.ix0 + 1)), null);
+				graphics.drawImage(prev, ix0, iz0,
+						(int) (newView.scale * (view.ix1 - view.ix0 + 1)),
+						(int) (newView.scale * (view.iz1 - view.iz0 + 1)), null);
 			else
-				graphics.drawImage(prev, -iz0, ix0, null);
+				graphics.drawImage(prev, ix0, iz0, null);
 			
 			flushHidden(newView);
 			
@@ -112,8 +112,8 @@ public class RenderBuffer {
 		buffLayer = layer;
 		
 		view = newView;
-		x_offset = - (int) (view.scale * (view.iz1 - view.z1));
-		y_offset = (int) (view.scale * (view.ix0 - view.x0));
+		x_offset = (int) (view.scale * (view.ix0 - view.x0));
+		y_offset = (int) (view.scale * (view.iz0 - view.z0));
 	}
 	
 	/**
@@ -156,10 +156,12 @@ public class RenderBuffer {
 		if (buffer != null) {
 			graphics.dispose();
 			int margin = 200;
-			double iw = view.scale * (view.z1 - view.z0);
-			double ih = view.scale * (view.x1 - view.x0);
+			double iw = view.scale * (view.x1 - view.x0);
+			double ih = view.scale * (view.z1 - view.z0);
 			double xscale = (view.width-margin*2) / iw;
 			double yscale = (view.height-margin*2) / ih;
+			g.setColor(java.awt.Color.gray);
+			g.fillRect(0, 0, view.width, view.height);
 			g.drawImage(buffer, (int) (margin + x_offset*xscale),
 					(int) (margin + y_offset*yscale),
 					(int) (buffW*xscale), (int) (buffH*yscale), null);
@@ -213,10 +215,6 @@ public class RenderBuffer {
 			// TODO Auto-generated catch block
 			e.printStackTrace();
 		}
-	}
-
-	public int[] getData() {
-		return data;
 	}
 
 	/**

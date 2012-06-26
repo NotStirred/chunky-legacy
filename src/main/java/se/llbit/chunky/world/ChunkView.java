@@ -55,12 +55,12 @@ public class ChunkView {
 		this.height = height;
 		ix0 = (int) QuickMath.floor(x0);
 		ix1 = (int) QuickMath.floor(x1);
-		iz0 = (int) QuickMath.ceil(z0);
-		iz1 = (int) QuickMath.ceil(z1);
-		int px0 = (int) QuickMath.floor(x0-2);
-		int px1 = (int) QuickMath.floor(x1+2);
-		int pz0 = (int) QuickMath.ceil(z0-2);
-		int pz1 = (int) QuickMath.ceil(z1+2);
+		iz0 = (int) QuickMath.floor(z0);
+		iz1 = (int) QuickMath.floor(z1);
+		int px0 = (int) QuickMath.floor(x0-1);
+		int px1 = (int) QuickMath.floor(x1+1);
+		int pz0 = (int) QuickMath.floor(z0-1);
+		int pz1 = (int) QuickMath.floor(z1+1);
 		this.scale = scale;
 		
 		visible = new ArrayList<List<ChunkPosition>>(ix1 - ix0 + 1);

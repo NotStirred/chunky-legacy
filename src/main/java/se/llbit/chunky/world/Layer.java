@@ -82,16 +82,13 @@ public class Layer {
 		@Override
 		public synchronized void render(RenderBuffer rbuff, int cx, int cz) {
 			ChunkView view = rbuff.getView();
-			int scale = view.scale / 16;
-			int width = rbuff.getWidth();
 			int x0 = view.scale * (cx - view.ix0);
 			int z0 = view.scale * (cz - view.iz0);
 			
-			rbuff.fillRect(width-z0-16*scale, x0, 16*scale, 16*scale, 0xFFFFFFFF);
+			rbuff.fillRect(x0, z0, view.scale, view.scale, 0xFFFFFFFF);
 
 			Graphics g = rbuff.getGraphics();
-			g.drawImage(MiscImages.load,
-					width - z0 - view.scale, x0,
+			g.drawImage(MiscImages.load, x0, z0,
 					view.scale, view.scale, null);
 		}
 		
@@ -112,19 +109,15 @@ public class Layer {
 		@Override
 		public synchronized void render(RenderBuffer rbuff, int cx, int cz) {
 			ChunkView view = rbuff.getView();
-			int scale = view.scale / 16;
-			int width = rbuff.getWidth();
 			int x0 = view.scale * (cx - view.ix0);
 			int z0 = view.scale * (cz - view.iz0);
 			
-			rbuff.fillRect(width-z0-16*scale, x0, 16*scale, 16*scale, 0xFFFFFFFF);
+			rbuff.fillRect(x0, z0, view.scale, view.scale, 0xFFFFFFFF);
 
 			Graphics g = rbuff.getGraphics();
 			if (this == corruptLayer) {
-				int lx0 = width - z0 - view.scale;
-				int ly0 = x0;
 				g.drawImage(MiscImages.corruptLayer,
-						lx0, ly0, view.scale, view.scale, null);
+						x0, z0, view.scale, view.scale, null);
 			}
 		}
 		
@@ -154,7 +147,6 @@ public class Layer {
 			Block hlBlock, java.awt.Color highlight) {
 		
 		ChunkView view = rbuff.getView();
-		int scale = view.scale / 16;
 		int width = rbuff.getWidth();
 		int height = rbuff.getHeight();
 		int x0 = view.scale * (cx - view.ix0);
@@ -165,9 +157,9 @@ public class Layer {
 		
 		Graphics g = rbuff.getGraphics();
 		g.setColor(new java.awt.Color(1,1,1,0.35f));
-		g.fillRect(width-z0-16*scale, x0, scale*16, scale*16);
+		g.fillRect(x0, z0, view.scale, view.scale);
 		
-		if (scale == 1) {
+		if (view.scale == 16) {
 			
 			for (int x = 0; x < 16; ++x) {
 				int yp = x0 + x;
@@ -189,20 +181,21 @@ public class Layer {
 				}
 			}
 		} else {
+			int blockScale = view.scale / 16;
 			
 			for (int x = 0; x < 16; ++x) {
-				int yp0 = x0 + x * scale;
+				int yp0 = x0 + x * blockScale;
 				if (yp0 >= height)
 					break;
-				int yp1 = yp0 + scale;
+				int yp1 = yp0 + blockScale;
 				if (yp1 < 0)
 					continue;
 
 				for (int z = 0; z < 16; ++z) {
-					int xp0 = width - z0 - (z+1) * scale;
+					int xp0 = width - z0 - (z+1) * blockScale;
 					if (xp0 >= width)
 						continue;
-					int xp1 = xp0 + scale;
+					int xp1 = xp0 + blockScale;
 					if (xp1 < 0)
 						break;
 
@@ -234,92 +227,61 @@ public class Layer {
 	private void renderTiles(RenderBuffer rbuff, int cx, int cz) {
 
 		ChunkView view = rbuff.getView();
-		int scale = view.scale / 16;
-		int width = rbuff.getWidth();
-		int height = rbuff.getHeight();
+		int blockScale = view.scale / 16;
 		int x0 = view.scale * (cx - view.ix0);
 		int z0 = view.scale * (cz - view.iz0);
 		
-		if (scale == 1) {
+		if (blockScale == 1) {
 			
-			for (int x = 0; x < 16; ++x) {
-				int yp = x0 + x;
-				if (yp < 0)
-					continue;
-				if (yp >= height)
-					break;
+			for (int z = 0; z < 16; ++z) {
+				int yp = z0 + z;
 
-				for (int z = 0; z < 16; ++z) {
-					int xp = width - z0 - (z+1);
-					if (xp < 0)
-						break;
-					if (xp >= width)
-						continue;
+				for (int x = 0; x < 16; ++x) {
+					int xp = x0 + x;
 					
 					byte block = blocks[x * 16 + z];
-					if (block == Block.AIR.id)
-						continue;
-					
-					rbuff.setRGB(xp, yp, Block.values[block & 0xFF].getAvgRGB());
+					if (block == Block.AIR.id) {
+						rbuff.setRGB(xp, yp, 0xFFFFFFFF);
+					} else {
+						rbuff.setRGB(xp, yp, Block.values[block & 0xFF].getAvgRGB());
+					}
 				}
 			}
-		} else if (scale < 12) {
+		} else if (blockScale < 12) {
 			
-			for (int x = 0; x < 16; ++x) {
-				int yp0 = x0 + x * scale;
-				if (yp0 >= height)
-					break;
-				int yp1 = yp0 + scale;
-				if (yp1 < 0)
-					continue;
 
-				for (int z = 0; z < 16; ++z) {
-					int xp0 = width - z0 - (z+1) * scale;
-					if (xp0 >= width)
-						continue;
-					int xp1 = xp0 + scale;
-					if (xp1 < 0)
-						break;
+			for (int z = 0; z < 16; ++z) {
+				int yp0 = z0 + z * blockScale;
+
+				for (int x = 0; x < 16; ++x) {
+					int xp0 = x0 + x * blockScale;
 
 					byte block = blocks[x * 16 + z];
-					if (block == Block.AIR.id)
-						continue;
-					
-					int rgb = Block.values[block & 0xFF].getAvgRGB();
-					int[] data = rbuff.getData();
-					for (int i = yp0; i < yp1; ++i) {
-						for (int j = xp0; j < xp1; ++j) {
-							data[j + width * i] = rgb; 
-						}
+					if (block == Block.AIR.id) {
+						rbuff.fillRect(xp0, yp0, blockScale, blockScale, 0xFFFFFFFF);
+					} else {
+						rbuff.fillRect(xp0, yp0, blockScale, blockScale,
+								Block.values[block & 0xFF].getAvgRGB());
 					}
 				}
 			}
 		} else {
-			for (int x = 0; x < 16; ++x) {
-				int yp0 = x0 + x * scale;
-				if (yp0 >= height)
-					break;
-				int yp1 = yp0 + scale;
-				if (yp1 < 0)
-					continue;
+			for (int z = 0; z < 16; ++z) {
+				int yp0 = z0 + z * blockScale;
 
-				for (int z = 0; z < 16; ++z) {
-					int xp0 = width - z0 - (z+1) * scale;
-					if (xp0 >= width)
-						continue;
-					int xp1 = xp0 + scale;
-					if (xp1 < 0)
-						break;
+				for (int x = 0; x < 16; ++x) {
+					int xp0 = x0 + x * blockScale;
 
 					byte block = blocks[x * 16 + z];
-					if (block == Block.AIR.id)
+					if (block == Block.AIR.id) {
+						rbuff.fillRect(xp0, yp0, blockScale, blockScale, 0xFFFFFFFF);
 						continue;
+					}
 					
-					int[] tex = ((DataBufferInt) Block.values[block & 0xFF].getTexture().getScaledImage(scale).getRaster().getDataBuffer()).getData();
-					int[] data = rbuff.getData();
-					for (int i = 0; i < scale; ++i) {
-						for (int j = 0; j < scale; ++j) {
-							data[xp0 + j + width * (yp0 + i)] = tex[j + scale * i]; 
+					int[] tex = ((DataBufferInt) Block.values[block & 0xFF].getTexture().getScaledImage(blockScale).getRaster().getDataBuffer()).getData();
+					for (int i = 0; i < blockScale; ++i) {
+						for (int j = 0; j < blockScale; ++j) {
+							rbuff.setRGB(xp0 + j, yp0 + i, tex[j + blockScale * i]); 
 						}
 					}
 				}
@@ -330,31 +292,27 @@ public class Layer {
 	private void renderBitmap(RenderBuffer rbuff, int cx, int cz) {
 		
 		ChunkView view = rbuff.getView();
-		int scale = view.scale / 16;
-		int width = rbuff.getWidth();
 		int x0 = view.scale * (cx - view.ix0);
 		int z0 = view.scale * (cz - view.iz0);
 
-		if (scale == 1) {
+		if (view.scale == 16) {
 			
-			for (int x = 0; x < 16; ++x) {
-				int yp = x0 + x;
-
-				for (int z = 0; z < 16; ++z) {
-					int xp = width - z0 - (z+1);
-
-					rbuff.setRGB(xp, yp, bitmap[x*16+z]);
+			for (int z = 0; z < 16; ++z) {
+				for (int x = 0; x < 16; ++x) {
+					rbuff.setRGB(x0 + x, z0 + z, bitmap[z + x*16]);
 				}
 			}
 		} else {
 			
-			for (int x = 0; x < 16; ++x) {
-				int yp0 = x0 + x * scale;
+			int blockScale = view.scale / 16;
+			
+			for (int z = 0; z < 16; ++z) {
+				int yp0 = z0 + z * blockScale;
+				
+				for (int x = 0; x < 16; ++x) {
+					int xp0 = x0 + x * blockScale;
 	
-				for (int z = 0; z < 16; ++z) {
-					int xp0 = width - z0 - z * scale - scale;
-	
-					rbuff.fillRect(xp0, yp0, scale, scale, bitmap[x * 16 + z]);
+					rbuff.fillRect(xp0, yp0, blockScale, blockScale, bitmap[z + x*16]);
 				}
 			}
 		}
