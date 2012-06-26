@@ -224,6 +224,15 @@ public class Layer {
 	 */
 	public synchronized void render(RenderBuffer rbuff, int cx, int cz) {
 		
+		if (blocks != null) {
+			renderTiles(rbuff, cx, cz);
+		} else if (bitmap != null) {
+			renderBitmap(rbuff, cx, cz);
+		}
+	}
+
+	private void renderTiles(RenderBuffer rbuff, int cx, int cz) {
+
 		ChunkView view = rbuff.getView();
 		int scale = view.scale / 16;
 		int width = rbuff.getWidth();
@@ -231,18 +240,6 @@ public class Layer {
 		int x0 = view.scale * (cx - view.ix0);
 		int z0 = view.scale * (cz - view.iz0);
 		
-		rbuff.fillRect(width-z0-16*scale, x0, 16*scale, 16*scale, 0xFFFFFFFF);
-		
-		if (blocks != null) {
-			renderTiles(rbuff, x0, z0, width, height, scale, cx, cz);
-		} else if (bitmap != null) {
-			renderBitmap(rbuff, x0, z0, width, height, scale, cx, cz);
-		}
-	}
-
-	private void renderTiles(RenderBuffer rbuff, int x0, int z0, int width,
-			int height, int scale, int cx, int cz) {
-
 		if (scale == 1) {
 			
 			for (int x = 0; x < 16; ++x) {
@@ -339,8 +336,13 @@ public class Layer {
 		}
 	}
 
-	private void renderBitmap(RenderBuffer rbuff, int x0, int z0, int width,
-			int height, int scale, int cx, int cz) {
+	private void renderBitmap(RenderBuffer rbuff, int cx, int cz) {
+		
+		ChunkView view = rbuff.getView();
+		int scale = view.scale / 16;
+		int width = rbuff.getWidth();
+		int x0 = view.scale * (cx - view.ix0);
+		int z0 = view.scale * (cz - view.iz0);
 
 		if (scale == 1) {
 			
