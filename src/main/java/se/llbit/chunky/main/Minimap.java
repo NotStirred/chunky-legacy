@@ -56,7 +56,8 @@ public class Minimap extends Canvas {
 			}
 			@Override
 			public void mousePressed(MouseEvent e) {
-				chunky.moveView(e.getY()-getHeight()/2, -e.getX()+getWidth()/2);
+				chunky.moveView(e.getX()-getWidth()/2,
+					e.getY()-getHeight()/2);
 			}
 			@Override
 			public void mouseExited(MouseEvent e) {
