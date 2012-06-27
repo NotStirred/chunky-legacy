@@ -79,4 +79,12 @@ public final class ChunkPosition {
 	public static ChunkPosition get(long longValue) {
 		return get((int) (longValue >>> 32), (int) longValue);
 	}
+
+	public int getInt() {
+		return (((int) x) << 16) | (0xFFFF & z);
+	}
+	
+	public static final int getInt(int x, int z) {
+		return (((int) x) << 16) | (0xFFFF & z);
+	}
 }
