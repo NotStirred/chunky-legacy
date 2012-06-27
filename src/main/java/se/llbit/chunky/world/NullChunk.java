@@ -85,7 +85,6 @@ public class NullChunk extends Chunk {
 			g.drawLine(x0, z0+8*blockScale, x0+8*blockScale, z0+view.scale);
 			g.drawLine(x0, z0, x0+view.scale, z0+view.scale);
 			g.drawLine(x0+8*blockScale, z0, x0+view.scale, z0+8*blockScale);
-			g.setColor(Color.white);
 		}
 	}
 }

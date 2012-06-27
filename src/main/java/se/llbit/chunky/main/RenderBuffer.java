@@ -166,7 +166,6 @@ public class RenderBuffer implements ChunkUpdateListener {
 			g.setColor(java.awt.Color.red);
 			g.drawRect(margin, margin, view.width-margin*2, view.height-margin*2);
 			graphics = buffer.getGraphics();
-			graphics.setColor(java.awt.Color.white);
 		}
 	}
 	
@@ -175,7 +174,6 @@ public class RenderBuffer implements ChunkUpdateListener {
 			graphics.dispose();
 			g.drawImage(buffer, x_offset, y_offset, null);
 			graphics = buffer.getGraphics();
-			graphics.setColor(java.awt.Color.white);
 		}
 	}
 

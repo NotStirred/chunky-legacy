@@ -155,7 +155,6 @@ public class WorldRenderer {
 			g.drawImage(MiscImages.face, ppx, ppy, pw, pw, null);
 		else
 			g.drawImage(MiscImages.face_t, ppx, ppy, pw, pw, null);
-		g.setColor(Color.red);
 	}
 
 	private void renderSpawn(World world, Graphics g, ChunkView view, boolean sameLayer) {
@@ -170,7 +169,6 @@ public class WorldRenderer {
             g.drawImage(MiscImages.home, ppx, ppy, pw, pw, null);
         else
             g.drawImage(MiscImages.home_t, ppx, ppy, pw, pw, null);
-        g.setColor(Color.red);
     }
 
 	public synchronized void setHighlightEnabled(boolean value) {
