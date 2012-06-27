@@ -76,7 +76,7 @@ public class ChunkSelectionTracker implements ChunkDeletionListener {
         if (selected.contains(chunk)) {
             selected.remove(chunk);
             fireChunkUpdated(chunk);
-        } else if (!world.getChunk(chunk).isNullChunk()) {
+        } else if (!world.getChunk(chunk.x, chunk.z).isNullChunk()) {
             selected.add(chunk);
             fireChunkUpdated(chunk);
         }
@@ -87,15 +87,32 @@ public class ChunkSelectionTracker implements ChunkDeletionListener {
     }
     
     public synchronized void selectChunks(World world, int cx0, int cz0, int cx1, int cz1) {
+    	Collection<ChunkPosition> updated = new LinkedList<ChunkPosition>();
         for (int cx = cx0; cx <= cx1; ++cx) {
             for (int cz = cz0; cz <= cz1; ++cz) {
                 ChunkPosition chunk = ChunkPosition.get(cx, cz);
-                if (!selected.contains(chunk) && !world.getChunk(chunk).isNullChunk()) {
+                if (!selected.contains(chunk) &&
+                		!world.getChunk(chunk.x, chunk.z).isNullChunk()) {
                     selected.add(chunk);
-                    fireChunkUpdated(chunk);
+                    updated.add(chunk);
                 }
             }
         }
+        fireChunksUpdated(updated);
+    }
+    
+    public synchronized void deselectChunks(World world, int cx0, int cz0, int cx1, int cz1) {
+    	Collection<ChunkPosition> updated = new LinkedList<ChunkPosition>();
+        for (int cx = cx0; cx <= cx1; ++cx) {
+            for (int cz = cz0; cz <= cz1; ++cz) {
+                ChunkPosition chunk = ChunkPosition.get(cx, cz);
+                if (selected.contains(chunk)) {
+                    selected.remove(chunk);
+                    updated.add(chunk);
+                }
+            }
+        }
+        fireChunksUpdated(updated);
     }
 
     public synchronized void clearSelection() {
@@ -107,19 +124,6 @@ public class ChunkSelectionTracker implements ChunkDeletionListener {
 
     public boolean isSelected(ChunkPosition chunk) {
         return selected.contains(chunk);
-    }
-
-    public synchronized void selectAll(World world) {
-        selected.addAll(world.chunkPositions());
-    }
-
-    public synchronized void invertSelection(World world) {
-        Set<ChunkPosition> prev = selected;
-        selected = new HashSet<ChunkPosition>();
-        for (ChunkPosition chunk : world.chunkPositions()) {
-            if (!prev.contains(chunk))
-                selected.add(chunk);
-        }
     }
 
     public synchronized Collection<ChunkPosition> getSelection() {

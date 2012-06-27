@@ -60,7 +60,6 @@ import se.llbit.chunky.world.Block;
 import se.llbit.chunky.world.Chunk;
 import se.llbit.chunky.world.ChunkPosition;
 import se.llbit.chunky.world.ChunkSelectionTracker;
-import se.llbit.chunky.world.ChunkUpdateTracker;
 import se.llbit.chunky.world.ChunkView;
 import se.llbit.chunky.world.DeleteChunksJob;
 import se.llbit.chunky.world.Icon;
@@ -103,8 +102,7 @@ public class Chunky extends Canvas {
 	private boolean selectRect = false;
 	private RenderBuffer renderBuffer;
 	private Chunk.Renderer chunkRenderer = Chunk.surfaceRenderer;
-	private ChunkUpdateTracker chunkUpdateTracker = new ChunkUpdateTracker();
-	private WorldRenderer worldRenderer = new WorldRenderer(chunkUpdateTracker);
+	private WorldRenderer worldRenderer = new WorldRenderer();
 	protected ChunkSelectionTracker chunkSelection = new ChunkSelectionTracker();
 
 	protected boolean ctrlModifier = false;
@@ -143,8 +141,6 @@ public class Chunky extends Canvas {
 	 * @param args 
 	 */
 	public Chunky(String[] args) {
-		chunkSelection.addChunkUpdateListener(chunkUpdateTracker);
-		
 		boolean selectedWorld = false;
 		String sceneName = null;
 		String texturePack = null;
@@ -185,13 +181,10 @@ public class Chunky extends Canvas {
 			try {
 				chunk3DView.getRenderController().loadScene(null, new File("Scenes/" + sceneName + ".cvf"));
 			} catch (IOException e) {
-				// TODO Auto-generated catch block
 				e.printStackTrace();
 			} catch (SceneLoadingError e) {
-				// TODO Auto-generated catch block
 				e.printStackTrace();
 			} catch (InterruptedException e) {
-				// TODO Auto-generated catch block
 				e.printStackTrace();
 			}
 			return;
@@ -761,6 +754,7 @@ public class Chunky extends Canvas {
 		
 		ChunkView view = new ChunkView();
 		renderBuffer = new RenderBuffer(view);
+		chunkSelection.addChunkUpdateListener(renderBuffer);
 		
 		frame.setResizable(true);
 		frame.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
@@ -771,11 +765,11 @@ public class Chunky extends Canvas {
 	public synchronized void loadWorld(World newWorld) {
 		world.dispose();
 		world.removeChunkDeletionListener(chunkSelection);
-		world.removeChunkUpdateListener(chunkUpdateTracker);
+		world.removeChunkUpdateListener(renderBuffer);
 		
 		world = newWorld;
 		world.addChunkDeletionListener(chunkSelection);
-		world.addChunkUpdateListener(chunkUpdateTracker);
+		world.addChunkUpdateListener(renderBuffer);
 		
 		chunkSelection.clearSelection();
 		
@@ -806,12 +800,6 @@ public class Chunky extends Canvas {
 	}
 
 	public static void main(String[] args) {
-		long max = Runtime.getRuntime().maxMemory();
-		if (max / (1024*1024) < 900) {
-			// TODO: Warn user about low heap limit!
-			// pop up a dialog to ask if a .bat or .sh should be created
-			// to start Chunky with more memory
-		}
 		try {
 			UIManager.setLookAndFeel(UIManager.getSystemLookAndFeelClassName());
 		} catch (Exception e) {
@@ -826,7 +814,7 @@ public class Chunky extends Canvas {
 	private void refreshLoop() {
 		try {
 			while (true) {
-				if (chunkUpdateTracker.haveUpdatedChunks())
+				if (renderBuffer.haveUpdatedChunks())
 					refresh();
 				else if (world.mapUpdated())
 					refreshMinimap();
@@ -896,7 +884,7 @@ public class Chunky extends Canvas {
 			if (dx == 0 && dy == 0)
 				return;
 			
-			if (shiftModifier) {
+			if (selectRect || !dragging && shiftModifier) {
 				setSelectionRect(ox, oy, -dx, -dy);
 				updateView();
 				refresh();
@@ -929,7 +917,7 @@ public class Chunky extends Canvas {
 			if (e.getButton() == MouseEvent.BUTTON3)
 				return;
 			
-			if (!shiftModifier) {
+			if (!selectRect) {
 				if (!dragging)
 					selectChunk(e.getX(), e.getY());
 				
@@ -993,7 +981,6 @@ public class Chunky extends Canvas {
 				break;
 			case KeyEvent.VK_SHIFT:
 				shiftModifier = false;
-				clearSelectionRect();
 				break;
 			}
 		}
@@ -1034,8 +1021,12 @@ public class Chunky extends Canvas {
 			int cz0 = (int) Math.floor(z0 + (ry - height/2) / (double) chunkScale);
 			int cx1 = (int) Math.floor(x0 + (rx - width/2 + rw) / (double) chunkScale);
 			int cz1 = (int) Math.floor(z0 + (ry - height/2 + rh) / (double) chunkScale);
-			chunkSelection.selectChunks(world, cx0, cz0, cx1, cz1);
-			renderBuffer.flushCache();
+			
+			if (!ctrlModifier)
+				chunkSelection.selectChunks(world, cx0, cz0, cx1, cz1);
+			else
+				chunkSelection.deselectChunks(world, cx0, cz0, cx1, cz1);
+			renderBuffer.updateChunks(cx0, cx1, cz0, cz1);
 			controls.setChunksSelected(chunkSelection.numSelectedChunks() > 0);
 		}
 	}
@@ -1060,7 +1051,7 @@ public class Chunky extends Canvas {
 		int cz = (int) Math.floor(z0 + (y - getHeight()/2) / (double) chunkScale);
 		chunkSelection.selectChunk(world, cx, cz);
 		controls.setChunksSelected(chunkSelection.numSelectedChunks() > 0);
-		renderBuffer.flushCache();
+		renderBuffer.updateChunk(cx, cz);
 	}
 	
 	public synchronized void setWorldOrigin(double cx, double cz) {
@@ -1127,8 +1118,8 @@ public class Chunky extends Canvas {
 	}
 
 	public synchronized void clearSelectedChunks() {
+		renderBuffer.updateChunks(chunkSelection.getSelection());
 		chunkSelection.clearSelection();
-		renderBuffer.flushCache();
 		controls.setChunksSelected(chunkSelection.numSelectedChunks() > 0);
 	}
 	
@@ -1177,14 +1168,12 @@ public class Chunky extends Canvas {
 
 	public void highlightBlock(Block hlBlock) {
 		worldRenderer.highlightBlock(hlBlock);
-		// TODO: make change sensitive
 		renderBuffer.flushCache();
 		refresh();
 	}
 
 	public void setHighlightColor(Color newColor) {
 		worldRenderer.setHighlightColor(newColor);
-		// TODO: make change sensitive
 		renderBuffer.flushCache();
 		refresh();
 	}
@@ -1199,20 +1188,6 @@ public class Chunky extends Canvas {
 		z0 += dz;
 		controls.setPosition(x0, getLayer(), z0);
 		updateView();
-		refresh();
-	}
-
-	public void selectAll() {
-		chunkSelection.selectAll(world);
-		renderBuffer.flushCache();
-		controls.setChunksSelected(chunkSelection.numSelectedChunks() > 0);
-		refresh();
-	}
-
-	public void invertSelection() {
-		chunkSelection.invertSelection(world);
-		renderBuffer.flushCache();
-		controls.setChunksSelected(chunkSelection.numSelectedChunks() > 0);
 		refresh();
 	}
 

@@ -19,9 +19,6 @@ package se.llbit.chunky.world;
 import java.awt.Color;
 import java.awt.Font;
 import java.awt.Graphics;
-import java.util.Collection;
-import java.util.LinkedList;
-import java.util.List;
 
 import se.llbit.chunky.main.RenderBuffer;
 import se.llbit.chunky.resources.MiscImages;
@@ -36,12 +33,6 @@ public class WorldRenderer {
 	private Color hlColor = Color.red;
 	
 	private boolean mapUpdated = false;
-
-    private ChunkUpdateTracker updateTracker;
-    
-	public WorldRenderer(ChunkUpdateTracker updateTracker) {
-		this.updateTracker = updateTracker;
-	}
 
 	private void renderEmpty(Graphics g, int width, int height) {
 		g.setColor(Color.white);
@@ -72,7 +63,7 @@ public class WorldRenderer {
 			for (int x = 0; x < width; x++) {
 				int cx = x + view.ix0;
 				ChunkPosition pos = ChunkPosition.get(cx, cz);
-			    Chunk chunk = world.getChunk(pos);
+			    Chunk chunk = world.getChunk(cx, cz);
 				if (!chunk.isNullChunk()) {
 					if (selection.isSelected(pos)) {
 						se.llbit.math.Color.getRGBComponents(chunk.avgColor(),
@@ -102,8 +93,6 @@ public class WorldRenderer {
 		int width = renderBuffer.getWidth();
 		int height = renderBuffer.getHeight();
 		
-		Collection<ChunkPosition> updated = updateTracker.pollUpdatedChunks();
-
 		Graphics g = renderBuffer.getGraphics();
 		if (world.isNullWorld()) {
 			renderEmpty(g, width, height);
@@ -111,26 +100,25 @@ public class WorldRenderer {
 		}
 		
 		ChunkView view = renderBuffer.getView();
-
-		List<ChunkPosition> renderedChunks = new LinkedList<ChunkPosition>();
-		for (int x = view.ix0; x <= view.ix1; ++x) {
-			for (int z = view.iz0; z <= view.iz1; ++z) {
-				ChunkPosition pos = ChunkPosition.get(x, z);
-				if (updated.contains(pos) || !renderBuffer.isBuffered(pos)) {
-					
-					Chunk chunk = world.getChunk(pos);
-					renderer.render(chunk, renderBuffer, pos.x, pos.z);
-					if (highlightEnabled)
-						chunk.renderHighlight(renderBuffer, pos.x, pos.z,
-								hlBlock, hlColor);
-					if (selection.isSelected(pos)) {
-						renderBuffer.fillRectAlpha(view.scale * (pos.x - view.ix0),
-								view.scale * (pos.z - view.iz0), view.scale, view.scale,
-								Layer.selectionColor);
-					}
-					renderedChunks.add(pos);
-					renderBuffer.setBuffered(pos);
-				}
+		
+		ChunkIterator iter = renderBuffer.getChunkIterator();
+		while (iter.hasNext()) {
+			ChunkPosition pos = iter.next();
+			int x = pos.x;
+			int z = pos.z;
+			if (!view.isVisible(x, z))
+				continue;
+			
+			Chunk chunk = world.getChunk(x, z);
+			
+			renderer.render(chunk, renderBuffer, x, z);
+			if (highlightEnabled)
+				chunk.renderHighlight(renderBuffer, pos.x, pos.z,
+						hlBlock, hlColor);
+			if (selection.isSelected(pos)) {
+				renderBuffer.fillRectAlpha(view.scale * (pos.x - view.ix0),
+						view.scale * (pos.z - view.iz0), view.scale, view.scale,
+						Layer.selectionColor);
 			}
 		}
 	}

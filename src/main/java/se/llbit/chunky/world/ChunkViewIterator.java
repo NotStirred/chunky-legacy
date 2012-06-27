@@ -16,30 +16,37 @@
  */
 package se.llbit.chunky.world;
 
-import java.util.Collection;
-import java.util.HashSet;
-import java.util.LinkedList;
-import java.util.Set;
+public class ChunkViewIterator implements ChunkIterator {
+	
+	private ChunkView view;
+	private int x;
+	private int z;
 
-import se.llbit.chunky.world.listeners.ChunkUpdateListener;
+	public ChunkViewIterator(ChunkView view) {
+		this.view = view;
+		x = view.ix0;
+		z = view.iz0;
+	}
 
-public class ChunkUpdateTracker implements ChunkUpdateListener {
-    
-    private Set<ChunkPosition> updated = new HashSet<ChunkPosition>();
+	@Override
+	public boolean hasNext() {
+		return x <= view.ix1 && z <= view.iz1;
+	}
 
-    @Override
-    public synchronized void chunksUpdated(Collection<ChunkPosition> chunks) {
-        updated.addAll(chunks);
-    }
-    
-    public synchronized Collection<ChunkPosition> pollUpdatedChunks() {
-        Collection<ChunkPosition> chunks = new LinkedList<ChunkPosition>(updated);
-        updated.clear();
-        return chunks;
-    }
+	@Override
+	public ChunkPosition next() {
+		ChunkPosition pos = ChunkPosition.get(x, z);
+		x += 1;
+		if (x > view.ix1) {
+			x = view.ix0;
+			z += 1;
+		}
+		return pos;
+	}
 
-    public synchronized boolean haveUpdatedChunks() {
-        return !updated.isEmpty();
-    }
+	@Override
+	public void addChunk(ChunkPosition chunk) {
+		// do nothing
+	}
 
 }

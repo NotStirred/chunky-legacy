@@ -64,8 +64,7 @@ public class ChunkView {
 	}
 
 	public boolean isVisible(ChunkPosition pos) {
-		return ix0 <= pos.x && ix1 >= pos.x &&
-			iz0 <= pos.z && iz1 >= pos.z;
+		return isVisible(pos.x, pos.z);
 	}
 
 	@Override
@@ -83,5 +82,10 @@ public class ChunkView {
 		}
 		
 		return false;
+	}
+
+	public boolean isVisible(int x, int z) {
+		return ix0 <= x && ix1 >= x &&
+				iz0 <= z && iz1 >= z;
 	}
 }

@@ -219,8 +219,8 @@ public class World {
 		return parseQueue.poll();
 	}
 
-	public synchronized Chunk getChunk(ChunkPosition pos) {
-		int key = pos.getInt();
+	public synchronized Chunk getChunk(int x, int z) {
+		int key = ChunkPosition.getInt(x, z);
 		if (chunkMap.containsKey(key))
 			return chunkMap.get(key);
 		return nullChunk;
@@ -766,7 +766,7 @@ public class World {
 	                        idatOut.reset();
 	                    }
 					    
-						Chunk chunk = getChunk(ChunkPosition.get(x, z));
+						Chunk chunk = getChunk(x, z);
 						chunk.writePngLine(line, idatOut);
 						
 						pixels += 1;

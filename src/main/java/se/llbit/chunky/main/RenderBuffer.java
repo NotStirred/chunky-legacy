@@ -24,16 +24,18 @@ import java.awt.image.BufferedImage;
 import java.awt.image.DataBufferInt;
 import java.io.File;
 import java.io.IOException;
-import java.util.HashSet;
-import java.util.Iterator;
-import java.util.Set;
+import java.util.Collection;
 
 import javax.imageio.ImageIO;
 
 import se.llbit.chunky.world.Chunk;
 import se.llbit.chunky.world.Chunk.Renderer;
+import se.llbit.chunky.world.listeners.ChunkUpdateListener;
+import se.llbit.chunky.world.ChunkIterator;
+import se.llbit.chunky.world.ChunkListIterator;
 import se.llbit.chunky.world.ChunkPosition;
 import se.llbit.chunky.world.ChunkView;
+import se.llbit.chunky.world.ChunkViewIterator;
 
 /**
  * Keeps a buffered image of rendered chunks. Only re-render chunks when
@@ -42,7 +44,7 @@ import se.llbit.chunky.world.ChunkView;
  * 
  * @author Jesper Öqvist (jesper@llbit.se)
  */
-public class RenderBuffer {
+public class RenderBuffer implements ChunkUpdateListener {
 	
 	private BufferedImage buffer;
 	private int buffW;
@@ -50,11 +52,11 @@ public class RenderBuffer {
 	private Chunk.Renderer buffMode;
 	private int buffLayer;
 	private ChunkView view;
-	private Set<ChunkPosition> buffered = new HashSet<ChunkPosition>();
 	private int x_offset = 0;
 	private int y_offset = 0;
 	private int[] data;
 	private Graphics graphics;
+	private ChunkIterator iterator = new ChunkListIterator();
 	
 	public RenderBuffer(ChunkView view) {
 		this.view = view;
@@ -71,7 +73,7 @@ public class RenderBuffer {
 	public void flushCache() {
 		graphics.setColor(Color.white);
 		graphics.fillRect(0, 0, buffW, buffH);
-		buffered.clear();
+		updateView(view);
 	}
 	
 	public synchronized void setView(ChunkView newView, Renderer renderer,
@@ -102,10 +104,10 @@ public class RenderBuffer {
 			else
 				graphics.drawImage(prev, ix0, iz0, null);
 			
-			flushHidden(newView);
-			
 			if (!bufferedMode || view.scale != newView.scale)
-				buffered.clear();
+				updateView(newView);
+			else
+				updateChunks(newView);
 		}
 		
 		buffMode = renderer;
@@ -116,6 +118,10 @@ public class RenderBuffer {
 		y_offset = (int) (view.scale * (view.iz0 - view.z0));
 	}
 	
+	private synchronized void updateView(ChunkView newView) {
+		iterator = new ChunkViewIterator(newView);
+	}
+
 	/**
 	 * Set the antialiasing=off hint.
 	 * @param buffer
@@ -130,24 +136,16 @@ public class RenderBuffer {
 		}
 	}
 
-	private void flushHidden(ChunkView view) {
-		Iterator<ChunkPosition> iter = buffered.iterator();
-		while (iter.hasNext()) {
-			ChunkPosition next = iter.next();
-			if (!view.isVisible(next))
-				iter.remove();
+	private synchronized void updateChunks(ChunkView newView) {
+		for (int x = newView.ix0; x <= newView.ix1; ++x) {
+			for (int z = newView.iz0; z <= newView.iz1; ++z) {
+				if (!view.isVisible(x, z)) {
+					iterator.addChunk(ChunkPosition.get(x, z));
+				}
+			}
 		}
 	}
 
-	public synchronized boolean isBuffered(ChunkPosition chunk) {
-		return buffered.contains(chunk);
-	}
-	
-	public synchronized void setBuffered(ChunkPosition chunk) {
-		if (view.isVisible(chunk))
-			buffered.add(chunk);
-	}
-	
 	public synchronized void renderBuffered(Graphics g) {
 		renderBuffered1(g);
 	}
@@ -216,6 +214,12 @@ public class RenderBuffer {
 			e.printStackTrace();
 		}
 	}
+	
+	public synchronized ChunkIterator getChunkIterator() {
+		ChunkIterator iter = iterator;
+		iterator = new ChunkListIterator();
+		return iter;
+	}
 
 	/**
 	 * Fill rect
@@ -254,6 +258,35 @@ public class RenderBuffer {
 				dst[3] = 1;
 				data[x0 + x + buffW * (y0 + y)] = se.llbit.math.Color.getRGB(dst);
 			}
+		}
+	}
+
+	@Override
+	public synchronized void chunksUpdated(Collection<ChunkPosition> chunks) {
+		for (ChunkPosition chunk: chunks) {
+			if (view.isVisible(chunk))
+				iterator.addChunk(chunk);
+		}
+	}
+
+	public synchronized boolean haveUpdatedChunks() {
+		return iterator.hasNext();
+	}
+
+	public synchronized void updateChunks(Collection<ChunkPosition> chunks) {
+		for (ChunkPosition chunk: chunks) {
+			iterator.addChunk(chunk);
+		}
+	}
+
+	public synchronized void updateChunk(int cx, int cz) {
+		iterator.addChunk(ChunkPosition.get(cx, cz));
+	}
+
+	public synchronized void updateChunks(int x0, int x1, int z0, int z1) {
+		for (int x = x0; x <= x1; ++x) {
+			for (int z = z0; z <= z1; ++z)
+				iterator.addChunk(ChunkPosition.get(x, z));
 		}
 	}
 

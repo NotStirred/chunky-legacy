@@ -82,8 +82,6 @@ public class Controls extends JPanel {
 	private ProgressPanel progressPanel;
 	private Minimap minimap;
 	//private JColorChooser colorChooser;
-	private JButton selectAllBtn;
-	private JButton selectionInvertBtn;
 	private JButton exportZipBtn;
 	private JRadioButton earthBtn;
 	private JRadioButton netherBtn;
@@ -692,9 +690,6 @@ public class Controls extends JPanel {
 	 */
 	private JComponent buildEditPanel() {
 		JComponent editPanel = new JPanel();
-		JLabel selectLbl = new JLabel("Select: ");
-		selectAllBtn = new JButton();
-		selectionInvertBtn = new JButton();
 		deleteChunksBtn = new JButton();
 		selectNoneBtn = new JButton();
 		exportZipBtn = new JButton();
@@ -773,24 +768,6 @@ public class Controls extends JPanel {
 			}
 		});
 		
-		selectAllBtn.setText("All");
-		selectAllBtn.setEnabled(true);
-		selectAllBtn.addActionListener(new ActionListener() {
-			@Override
-			public void actionPerformed(ActionEvent arg0) {
-				chunky.selectAll();
-			}
-		});
-		
-		selectionInvertBtn.setText("Invert");
-		selectionInvertBtn.setEnabled(false);
-		selectionInvertBtn.addActionListener(new ActionListener() {
-			@Override
-			public void actionPerformed(ActionEvent e) {
-				chunky.invertSelection();
-			}
-		});
-		
 		deleteChunksBtn.setText(Messages.getString("Controls.DeleteSelected_lbl")); //$NON-NLS-1$
 		deleteChunksBtn.setEnabled(false);
 		deleteChunksBtn.addActionListener(new ActionListener() {
@@ -816,11 +793,7 @@ public class Controls extends JPanel {
 				.addGroup(layout.createSequentialGroup()
 					.addContainerGap()
 					.addGroup(layout.createParallelGroup(Alignment.LEADING)
-						.addGroup(layout.createSequentialGroup()
-							.addComponent(selectLbl)
-							.addComponent(selectAllBtn)
-							.addComponent(selectionInvertBtn)
-							.addComponent(selectNoneBtn))
+						.addComponent(selectNoneBtn)
 						.addComponent(deleteChunksBtn, GroupLayout.DEFAULT_SIZE, WIDTH_BIG, Short.MAX_VALUE)
 						.addComponent(progressPanel, GroupLayout.DEFAULT_SIZE, WIDTH_BIG, Short.MAX_VALUE)
 						.addComponent(exportZipBtn, GroupLayout.DEFAULT_SIZE, WIDTH_BIG, Short.MAX_VALUE)
@@ -832,11 +805,7 @@ public class Controls extends JPanel {
 			layout.createParallelGroup(Alignment.LEADING)
 			.addGroup(layout.createSequentialGroup()
 				.addContainerGap()
-				.addGroup(layout.createParallelGroup(Alignment.BASELINE)
-						.addComponent(selectLbl)
-						.addComponent(selectAllBtn)
-						.addComponent(selectionInvertBtn)
-						.addComponent(selectNoneBtn))
+				.addComponent(selectNoneBtn)
 				.addPreferredGap(ComponentPlacement.RELATED)
 				.addComponent(deleteChunksBtn, GroupLayout.PREFERRED_SIZE, 33, GroupLayout.PREFERRED_SIZE)
 				.addPreferredGap(ComponentPlacement.UNRELATED)
@@ -872,7 +841,6 @@ public class Controls extends JPanel {
 	public void setChunksSelected(boolean selected) {
 		deleteChunksBtn.setEnabled(selected);
 		selectNoneBtn.setEnabled(selected);
-		selectionInvertBtn.setEnabled(selected);
 		if (selected)
 			tabbedPane.setSelectedIndex(EDIT_TAB_INDEX);
 	}

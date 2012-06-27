@@ -1084,7 +1084,8 @@ public class Scene {
 
 			loadedChunks.add(cp);
 
-			world.getChunk(cp).getBlockData(world.getDataDirectory(), blocks, data, biomes);
+			world.getChunk(cp.x, cp.z).getBlockData(
+					world.getDataDirectory(), blocks, data, biomes);
 			chunks += 1;
 			
 			for (int cy = 0; cy < 256; ++cy) {
