@@ -231,7 +231,9 @@ public class Layer {
 		int x0 = view.scale * (cx - view.ix0);
 		int z0 = view.scale * (cz - view.iz0);
 		
-		if (blockScale == 1) {
+		if (view.scale == 1) {
+			
+		} else if (blockScale == 1) {
 			
 			for (int z = 0; z < 16; ++z) {
 				int yp = z0 + z;
@@ -295,7 +297,9 @@ public class Layer {
 		int x0 = view.scale * (cx - view.ix0);
 		int z0 = view.scale * (cz - view.iz0);
 
-		if (view.scale == 16) {
+		if (view.scale == 1) {
+			rbuff.setRGB(x0, z0, avgColor);
+		} else if (view.scale == 16) {
 			
 			for (int z = 0; z < 16; ++z) {
 				for (int x = 0; x < 16; ++x) {

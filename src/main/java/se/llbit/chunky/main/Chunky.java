@@ -77,7 +77,9 @@ import se.llbit.chunky.world.WorldRenderer;
 @SuppressWarnings("serial")
 public class Chunky extends Canvas {
 	
-	public static final int DEFAULT_SCALE = 4;
+	public static final int CHUNK_SCALE_MIN = 1;
+	public static final int CHUNK_SCALE_MAX = 32*16;
+	public static final int DEFAULT_CHUNK_SCALE = 4*16;
 	
 	private BufferStrategy strategy;
 	private World world = new NullWorld();
@@ -90,7 +92,7 @@ public class Chunky extends Canvas {
 
 	private Minimap minimap;
 
-	private int blockScale = DEFAULT_SCALE;
+	private int chunkScale = DEFAULT_CHUNK_SCALE;
 
 	private Controls controls;
 	private int currentDimension = 0;
@@ -796,7 +798,7 @@ public class Chunky extends Canvas {
 	}
 	
 	public synchronized int getScale() {
-		return blockScale;
+		return chunkScale;
 	}
 	
 	public synchronized void updateView() {
@@ -856,7 +858,6 @@ public class Chunky extends Canvas {
 	private ChunkView getView() {
 		int width = getWidth();
 		int height = getHeight();
-		int chunkScale = 16 * blockScale;
 		double mw = width / (2. * chunkScale);
 		double mh = height / (2. * chunkScale);
 		return new ChunkView(x0 - mw, x0 + mw, z0 - mh, z0 + mh,
@@ -904,7 +905,7 @@ public class Chunky extends Canvas {
 					return;
 				dragging = true;
 				setOrigin(e);
-				moveView(dx / (blockScale*16.), dy / (blockScale*16.));
+				moveView(dx / (double) chunkScale, dy / (double) chunkScale);
 			}
 		}
 		@Override
@@ -1029,10 +1030,10 @@ public class Chunky extends Canvas {
 		if (selectRect) {
 			int width = getWidth();
 			int height = getHeight();
-			int cx0 = (int) Math.floor(x0 + (rx - width/2) / (blockScale * 16.0));
-			int cz0 = (int) Math.floor(z0 + (ry - height/2) / (blockScale * 16.0));
-			int cx1 = (int) Math.floor(x0 + (rx - width/2 + rw) / (blockScale * 16.0));
-			int cz1 = (int) Math.floor(z0 + (ry - height/2 + rh) / (blockScale * 16.0));
+			int cx0 = (int) Math.floor(x0 + (rx - width/2) / (double) chunkScale);
+			int cz0 = (int) Math.floor(z0 + (ry - height/2) / (double) chunkScale);
+			int cx1 = (int) Math.floor(x0 + (rx - width/2 + rw) / (double) chunkScale);
+			int cz1 = (int) Math.floor(z0 + (ry - height/2 + rh) / (double) chunkScale);
 			chunkSelection.selectChunks(world, cx0, cz0, cx1, cz1);
 			renderBuffer.flushCache();
 			controls.setChunksSelected(chunkSelection.numSelectedChunks() > 0);
@@ -1055,8 +1056,8 @@ public class Chunky extends Canvas {
 	}
 
 	public synchronized void selectChunk(int x, int y) {
-		int cx = (int) Math.floor(x0 + (x - getWidth()/2) / (blockScale*16.));
-		int cz = (int) Math.floor(z0 + (y - getHeight()/2) / (blockScale*16.));
+		int cx = (int) Math.floor(x0 + (x - getWidth()/2) / (double) chunkScale);
+		int cz = (int) Math.floor(z0 + (y - getHeight()/2) / (double) chunkScale);
 		chunkSelection.selectChunk(world, cx, cz);
 		controls.setChunksSelected(chunkSelection.numSelectedChunks() > 0);
 		renderBuffer.flushCache();
@@ -1071,9 +1072,9 @@ public class Chunky extends Canvas {
 	}
 
 	public synchronized void setScale(int value) {
-		int scaleNew = Math.max(1, Math.min(32, value));
-		if (scaleNew != blockScale) {
-			blockScale = scaleNew;
+		int scaleNew = Math.max(CHUNK_SCALE_MIN, Math.min(CHUNK_SCALE_MAX, value));
+		if (scaleNew != chunkScale) {
+			chunkScale = scaleNew;
 			updateView();
 			refresh();
 		}
