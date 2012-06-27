@@ -77,9 +77,9 @@ import se.llbit.chunky.world.WorldRenderer;
 @SuppressWarnings("serial")
 public class Chunky extends Canvas {
 	
-	public static final int CHUNK_SCALE_MIN = 1;
-	public static final int CHUNK_SCALE_MAX = 32*16;
-	public static final int DEFAULT_CHUNK_SCALE = 4*16;
+	public static final int BLOCK_SCALE_MIN = 0;
+	public static final int BLOCK_SCALE_MAX = 32;
+	public static final int DEFAULT_BLOCK_SCALE = 4;
 	
 	private BufferStrategy strategy;
 	private World world = new NullWorld();
@@ -92,7 +92,7 @@ public class Chunky extends Canvas {
 
 	private Minimap minimap;
 
-	private int chunkScale = DEFAULT_CHUNK_SCALE;
+	private int chunkScale = DEFAULT_BLOCK_SCALE*16;
 
 	private Controls controls;
 	private int currentDimension = 0;
@@ -798,7 +798,7 @@ public class Chunky extends Canvas {
 	}
 	
 	public synchronized int getScale() {
-		return chunkScale;
+		return chunkScale/16;
 	}
 	
 	public synchronized void updateView() {
@@ -1072,7 +1072,8 @@ public class Chunky extends Canvas {
 	}
 
 	public synchronized void setScale(int value) {
-		int scaleNew = Math.max(CHUNK_SCALE_MIN, Math.min(CHUNK_SCALE_MAX, value));
+		int scaleNew = Math.max(BLOCK_SCALE_MIN, Math.min(BLOCK_SCALE_MAX, value));
+		scaleNew = scaleNew == 0 ? 1 : scaleNew*16;
 		if (scaleNew != chunkScale) {
 			chunkScale = scaleNew;
 			updateView();

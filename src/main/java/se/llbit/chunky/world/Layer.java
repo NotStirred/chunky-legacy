@@ -51,19 +51,17 @@ public class Layer {
 		@Override
 		public synchronized void render(RenderBuffer rbuff, int cx, int cz) {
 			ChunkView view = rbuff.getView();
-			int width = rbuff.getWidth();
 			int x0 = view.scale * (cx - view.ix0);
 			int z0 = view.scale * (cz - view.iz0);
 			
-			rbuff.fillRect(width-z0-view.scale, x0, view.scale, view.scale, 0xFFFFFFFF);
-
-			Graphics g = rbuff.getGraphics();
-			g.drawImage(MiscImages.emptyLayer,
-					width - z0 - view.scale, x0,
-					view.scale, view.scale, null);
+			if (view.scale == 1) {
+				rbuff.setRGB(x0, z0, averageColor);
+			} else {
+				rbuff.fillRect(x0, z0, view.scale, view.scale, averageColor);
+			}
 		}
 		
-		private int averageColor = ImageTools.calcAvgColor(MiscImages.emptyLayer);
+		private int averageColor = 0xFF000000;
 		
 		@Override
 		public int getAvgColor() {
@@ -84,12 +82,14 @@ public class Layer {
 			ChunkView view = rbuff.getView();
 			int x0 = view.scale * (cx - view.ix0);
 			int z0 = view.scale * (cz - view.iz0);
-			
-			rbuff.fillRect(x0, z0, view.scale, view.scale, 0xFFFFFFFF);
 
-			Graphics g = rbuff.getGraphics();
-			g.drawImage(MiscImages.load, x0, z0,
-					view.scale, view.scale, null);
+			if (view.scale == 1) {
+				rbuff.setRGB(x0, z0, averageColor);
+			} else {
+				Graphics g = rbuff.getGraphics();
+				g.drawImage(MiscImages.load, x0, z0,
+						view.scale, view.scale, null);
+			}
 		}
 		
 		private int averageColor = ImageTools.calcAvgColor(MiscImages.load);
@@ -111,13 +111,15 @@ public class Layer {
 			ChunkView view = rbuff.getView();
 			int x0 = view.scale * (cx - view.ix0);
 			int z0 = view.scale * (cz - view.iz0);
-			
-			rbuff.fillRect(x0, z0, view.scale, view.scale, 0xFFFFFFFF);
 
-			Graphics g = rbuff.getGraphics();
-			if (this == corruptLayer) {
-				g.drawImage(MiscImages.corruptLayer,
-						x0, z0, view.scale, view.scale, null);
+			if (view.scale == 1) {
+				rbuff.setRGB(x0, z0, averageColor);
+			} else {
+				Graphics g = rbuff.getGraphics();
+				if (this == corruptLayer) {
+					g.drawImage(MiscImages.corruptLayer,
+							x0, z0, view.scale, view.scale, null);
+				}
 			}
 		}
 		

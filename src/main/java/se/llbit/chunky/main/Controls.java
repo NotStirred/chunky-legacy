@@ -464,7 +464,7 @@ public class Controls extends JPanel {
 		JSeparator sep1 = new JSeparator();
 		JLabel scaleLabel = new JLabel();
 		scaleField = new JFormattedTextField(NumberFormat.getInstance());
-		scaleSlider = new JSlider(0, 32);
+		scaleSlider = new JSlider(Chunky.BLOCK_SCALE_MIN, Chunky.BLOCK_SCALE_MAX);
 		scaleSlider.setValue(chunky.getScale());
 		JLabel layerLabel = new JLabel();
 		layerField = new JFormattedTextField(NumberFormat.getInstance());
@@ -547,8 +547,10 @@ public class Controls extends JPanel {
 			@Override
 			public void actionPerformed(ActionEvent e) {
 				String text = scaleField.getText();
-				int value = Integer.parseInt(text);
-				chunky.setScale(value == 0 ? 1 : value * 16);
+				try {
+					chunky.setScale(Integer.parseInt(text));
+				} catch (NumberFormatException e1) {
+				}
 				setScale(chunky.getScale());
 			}
 		});
@@ -557,8 +559,7 @@ public class Controls extends JPanel {
 			@Override
 			public void stateChanged(ChangeEvent e) {
 				JSlider source = (JSlider) e.getSource();
-				int value = source.getValue();
-				chunky.setScale(value == 0 ? 1 : value * 16);
+				chunky.setScale(source.getValue());
 				setScale(chunky.getScale());
 			}
 		});
@@ -864,8 +865,8 @@ public class Controls extends JPanel {
 	}
 	
 	public void setScale(int scale) {
-		scaleField.setText(""+(scale/16)); 
-		scaleSlider.setValue(scale == 1 ? 0 : scale/16);
+		scaleField.setText(""+scale); 
+		scaleSlider.setValue(scale);
 	}
 	
 	public void setChunksSelected(boolean selected) {

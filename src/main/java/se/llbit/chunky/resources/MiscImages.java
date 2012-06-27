@@ -33,6 +33,5 @@ public interface MiscImages {
 	BufferedImage home_t = ImageLoader.get(Messages.getString("MiscImages.3")); //$NON-NLS-1$
 	BufferedImage clock = ImageLoader.get(Messages.getString("MiscImages.4")); //$NON-NLS-1$
 	BufferedImage load = ImageLoader.get(Messages.getString("MiscImages.5")); //$NON-NLS-1$
-	BufferedImage emptyLayer = ImageLoader.get(Messages.getString("MiscImages.6")); //$NON-NLS-1$
 	BufferedImage corruptLayer = ImageLoader.get(Messages.getString("MiscImages.Corrupt_Layer")); //$NON-NLS-1$
 }
