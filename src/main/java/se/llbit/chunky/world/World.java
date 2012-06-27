@@ -47,7 +47,8 @@ import se.llbit.png.IDAT.IDATOutputStream;
 import se.llbit.png.IEND;
 import se.llbit.png.IHDR;
 import se.llbit.png.PngFileWriter;
-import se.llbit.util.Tuple;
+import se.llbit.util.IntMap;
+import se.llbit.util.Pair;
 
 /**
  * The World class contains information about the currently viewed world.
@@ -63,6 +64,7 @@ public class World {
 	private static final int DEFAULT_LAYER = SEA_LEVEL;
 	private static final int PIXELS_PER_IDAT_CHUNK = 10000;
 	
+	private IntMap<Region> regionMap = new IntMap<Region>();
 	private HashMap<ChunkPosition, Chunk> chunkMap = new HashMap<ChunkPosition, Chunk>();
 	private Queue<Chunk> parseQueue = new LinkedList<Chunk>();
     private Queue<Chunk> topoQueue = new LinkedList<Chunk>();
@@ -478,14 +480,14 @@ public class World {
 	    
 	    System.out.println("exporting all dimensions to " + target.getName());
 
-	    final Collection<Tuple<File, ChunkPosition>> regions =
-                new LinkedList<Tuple<File, ChunkPosition>>();
+	    final Collection<Pair<File, ChunkPosition>> regions =
+                new LinkedList<Pair<File, ChunkPosition>>();
 	    regions.clear();
 	    
 	    WorldScanner.Operator operator = new WorldScanner.Operator() {
             @Override
             public void foundRegion(File worldDirectory, int x, int z) {
-                regions.add(new Tuple<File, ChunkPosition>(
+                regions.add(new Pair<File, ChunkPosition>(
                         worldDirectory, ChunkPosition.get(x, z)));
             }
         };
@@ -503,7 +505,7 @@ public class World {
             writeLevelDatToZip(zout);
             progress.setProgress(++work);
 
-            for (Tuple<File, ChunkPosition> region : regions) {
+            for (Pair<File, ChunkPosition> region : regions) {
             	
             	if (progress.isInterrupted())
             		break;
