@@ -63,7 +63,7 @@ public class WorldRenderer {
 			for (int x = 0; x < width; x++) {
 				int cx = x + view.ix0;
 				ChunkPosition pos = ChunkPosition.get(cx, cz);
-			    Chunk chunk = world.getChunk(cx, cz);
+			    Chunk chunk = world.getChunk(pos);
 				if (!chunk.isNullChunk()) {
 					if (selection.isSelected(pos)) {
 						se.llbit.math.Color.getRGBComponents(chunk.avgColor(),
@@ -109,15 +109,15 @@ public class WorldRenderer {
 			if (!view.isVisible(x, z))
 				continue;
 			
-			Chunk chunk = world.getChunk(x, z);
+			Chunk chunk = world.getChunk(pos);
 			
 			renderer.render(chunk, renderBuffer, x, z);
 			if (highlightEnabled)
-				chunk.renderHighlight(renderBuffer, pos.x, pos.z,
+				chunk.renderHighlight(renderBuffer, x, z,
 						hlBlock, hlColor);
 			if (selection.isSelected(pos)) {
-				renderBuffer.fillRectAlpha(view.scale * (pos.x - view.ix0),
-						view.scale * (pos.z - view.iz0), view.scale, view.scale,
+				renderBuffer.fillRectAlpha(view.scale * (x - view.ix0),
+						view.scale * (z - view.iz0), view.scale, view.scale,
 						Layer.selectionColor);
 			}
 		}

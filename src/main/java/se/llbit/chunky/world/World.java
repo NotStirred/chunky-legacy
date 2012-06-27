@@ -47,7 +47,6 @@ import se.llbit.png.IDAT.IDATOutputStream;
 import se.llbit.png.IEND;
 import se.llbit.png.IHDR;
 import se.llbit.png.PngFileWriter;
-import se.llbit.util.IntMap;
 import se.llbit.util.Pair;
 
 /**
@@ -64,8 +63,7 @@ public class World {
 	private static final int DEFAULT_LAYER = SEA_LEVEL;
 	private static final int PIXELS_PER_IDAT_CHUNK = 10000;
 	
-	private IntMap<Region> regionMap = new IntMap<Region>();
-	private IntMap<Chunk> chunkMap = new IntMap<Chunk>();
+	private Map<ChunkPosition, Chunk> chunkMap = new HashMap<ChunkPosition, Chunk>();
 	private Queue<Chunk> parseQueue = new LinkedList<Chunk>();
     private Queue<Chunk> topoQueue = new LinkedList<Chunk>();
     
@@ -219,19 +217,17 @@ public class World {
 		return parseQueue.poll();
 	}
 
-	public synchronized Chunk getChunk(int x, int z) {
-		int key = ChunkPosition.getInt(x, z);
-		if (chunkMap.containsKey(key))
-			return chunkMap.get(key);
+	public synchronized Chunk getChunk(ChunkPosition pos) {
+		if (chunkMap.containsKey(pos))
+			return chunkMap.get(pos);
 		return nullChunk;
 	}
 
 	private synchronized void updateChunk(ChunkPosition pos) {
-		int key = pos.getInt();
-		if (!chunkMap.containsKey(key))
+		if (!chunkMap.containsKey(pos))
 			return;
 		
-		Chunk chunk = chunkMap.get(key);
+		Chunk chunk = chunkMap.get(pos);
 		if (chunk.getLoadedLayer() != currentLayer()) {
 			parseQueue.add(chunk);
 			notifyAll();
@@ -332,8 +328,7 @@ public class World {
 	
 	public synchronized void addExistingChunk(ChunkPosition pos) {
 		Chunk newChunk = new Chunk(pos);
-		int key = pos.getInt();
-		chunkMap.put(key, newChunk);
+		chunkMap.put(pos, newChunk);
 		if (isVisible(pos))
 			updateChunk(pos);
 		mapUpdated	= true;
@@ -344,10 +339,9 @@ public class World {
 	}
 
 	public synchronized void deleteChunk(ChunkPosition pos) {
-		int key = pos.getInt();
-		if (chunkMap.containsKey(key)) {
-			chunkMap.get(key).delete(getDataDirectory());
-			chunkMap.remove(key);
+		if (chunkMap.containsKey(pos)) {
+			chunkMap.get(pos).delete(getDataDirectory());
+			chunkMap.remove(pos);
 			mapUpdated = true;
 			fireChunkDeleted(pos);
 		}
@@ -372,9 +366,8 @@ public class World {
 				if (RegionFileCache.chunkExists(getDataDirectory(), chunkX, chunkZ)) {
 					ChunkPosition chunkPos = ChunkPosition.get(chunkX, chunkZ);
 					
-					int key = chunkPos.getInt();
-					if (!chunkMap.containsKey(key))
-						chunkMap.put(key, new Chunk(chunkPos));
+					if (!chunkMap.containsKey(chunkPos))
+						chunkMap.put(chunkPos, new Chunk(chunkPos));
 					
 					if (isVisible(chunkPos))
 						updateChunk(chunkPos);
@@ -564,12 +557,6 @@ public class World {
         zout.closeEntry();
     }
 
-    public synchronized Set<ChunkPosition> chunkPositions() {
-    	// TODO
-	    //return chunkMap.keySet();
-    	return new HashSet<ChunkPosition>();
-	}
-
 	public boolean isNullWorld() {
 	    return false;
 	}
@@ -595,14 +582,14 @@ public class World {
 			if (chunk.allNeighborsParsed())
 				topoQueue.add(chunk);
 			
-			setNeighbor(1, chunkMap.get(ChunkPosition.getInt(position.x-1, position.z-1)));
-			setNeighbor(2, chunkMap.get(ChunkPosition.getInt(position.x-1, position.z  )));
-			setNeighbor(3, chunkMap.get(ChunkPosition.getInt(position.x-1, position.z+1)));
-			setNeighbor(4, chunkMap.get(ChunkPosition.getInt(position.x,   position.z-1)));
-			setNeighbor(5, chunkMap.get(ChunkPosition.getInt(position.x,   position.z+1)));
-			setNeighbor(6, chunkMap.get(ChunkPosition.getInt(position.x+1, position.z-1)));
-			setNeighbor(7, chunkMap.get(ChunkPosition.getInt(position.x+1, position.z  )));
-			setNeighbor(8, chunkMap.get(ChunkPosition.getInt(position.x+1, position.z+1)));
+			setNeighbor(1, chunkMap.get(ChunkPosition.get(position.x-1, position.z-1)));
+			setNeighbor(2, chunkMap.get(ChunkPosition.get(position.x-1, position.z  )));
+			setNeighbor(3, chunkMap.get(ChunkPosition.get(position.x-1, position.z+1)));
+			setNeighbor(4, chunkMap.get(ChunkPosition.get(position.x,   position.z-1)));
+			setNeighbor(5, chunkMap.get(ChunkPosition.get(position.x,   position.z+1)));
+			setNeighbor(6, chunkMap.get(ChunkPosition.get(position.x+1, position.z-1)));
+			setNeighbor(7, chunkMap.get(ChunkPosition.get(position.x+1, position.z  )));
+			setNeighbor(8, chunkMap.get(ChunkPosition.get(position.x+1, position.z+1)));
 		}
 		
 		fireChunkUpdated(position);
@@ -633,23 +620,23 @@ public class World {
 
 	public synchronized void finalizeChunkDiscovery() {
 		
-		for (Chunk chunk : chunkMap) {
+		for (Chunk chunk : chunkMap.values()) {
 			ChunkPosition position = chunk.getPosition();
-			if (chunkMap.containsKey(ChunkPosition.getInt(position.x-1, position.z-1)))
+			if (chunkMap.containsKey(ChunkPosition.get(position.x-1, position.z-1)))
 				chunk.setNeighborMask(8);
-			if (chunkMap.containsKey(ChunkPosition.getInt(position.x-1, position.z  )))
+			if (chunkMap.containsKey(ChunkPosition.get(position.x-1, position.z  )))
 				chunk.setNeighborMask(7);
-			if (chunkMap.containsKey(ChunkPosition.getInt(position.x-1, position.z+1)))
+			if (chunkMap.containsKey(ChunkPosition.get(position.x-1, position.z+1)))
 				chunk.setNeighborMask(6);
-			if (chunkMap.containsKey(ChunkPosition.getInt(position.x  , position.z-1)))
+			if (chunkMap.containsKey(ChunkPosition.get(position.x  , position.z-1)))
 				chunk.setNeighborMask(5);
-			if (chunkMap.containsKey(ChunkPosition.getInt(position.x  , position.z+1)))
+			if (chunkMap.containsKey(ChunkPosition.get(position.x  , position.z+1)))
 				chunk.setNeighborMask(4);
-			if (chunkMap.containsKey(ChunkPosition.getInt(position.x+1, position.z-1)))
+			if (chunkMap.containsKey(ChunkPosition.get(position.x+1, position.z-1)))
 				chunk.setNeighborMask(3);
-			if (chunkMap.containsKey(ChunkPosition.getInt(position.x+1, position.z  )))
+			if (chunkMap.containsKey(ChunkPosition.get(position.x+1, position.z  )))
 				chunk.setNeighborMask(2);
-			if (chunkMap.containsKey(ChunkPosition.getInt(position.x+1, position.z+1)))
+			if (chunkMap.containsKey(ChunkPosition.get(position.x+1, position.z+1)))
 				chunk.setNeighborMask(1);
 		}
 		
@@ -689,8 +676,7 @@ public class World {
 		int x1 = Integer.MIN_VALUE;// top chunk
 		int z0 = Integer.MAX_VALUE;// right chunk
 		int z1 = Integer.MIN_VALUE;// left chunk
-		// TODO
-		/*for (Map.Entry<ChunkPosition, Chunk> entry : chunkMap.entrySet()) {
+		for (Map.Entry<ChunkPosition, Chunk> entry : chunkMap.entrySet()) {
 		    ChunkPosition pos = entry.getKey();
 		    
 			if (pos.x < x0)
@@ -705,7 +691,7 @@ public class World {
 			if (!entry.getValue().haveTopography()) {
 			    needRefresh.add(pos.regionPosition());
 			}
-		}*/
+		}
 		int width = (z1-z0+1) * 16;
 		int height = (x1-x0+1) * 16;
 		
@@ -713,8 +699,9 @@ public class World {
 		for (ChunkPosition region : needRefresh) {
 		    for (int x = 0; x < 32; ++x) {
 		        for (int z = 0; z < 32; ++z) {
-		            int key = ChunkPosition.getInt(region.x * 32 + x, region.z * 32 + z);
-		            Chunk chunk = chunkMap.get(key);
+		        	ChunkPosition pos = ChunkPosition.get(
+		        			region.x * 32 + x, region.z * 32 + z);
+		            Chunk chunk = chunkMap.get(pos);
 		            if (chunk != null && !chunk.haveTopography()) {
 		                parseQueue.add(chunk);
 		                numRefresh++;
@@ -766,7 +753,7 @@ public class World {
 	                        idatOut.reset();
 	                    }
 					    
-						Chunk chunk = getChunk(x, z);
+						Chunk chunk = getChunk(ChunkPosition.get(x, z));
 						chunk.writePngLine(line, idatOut);
 						
 						pixels += 1;

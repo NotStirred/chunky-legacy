@@ -76,7 +76,7 @@ public class ChunkSelectionTracker implements ChunkDeletionListener {
         if (selected.contains(chunk)) {
             selected.remove(chunk);
             fireChunkUpdated(chunk);
-        } else if (!world.getChunk(chunk.x, chunk.z).isNullChunk()) {
+        } else if (!world.getChunk(chunk).isNullChunk()) {
             selected.add(chunk);
             fireChunkUpdated(chunk);
         }
@@ -92,7 +92,7 @@ public class ChunkSelectionTracker implements ChunkDeletionListener {
             for (int cz = cz0; cz <= cz1; ++cz) {
                 ChunkPosition chunk = ChunkPosition.get(cx, cz);
                 if (!selected.contains(chunk) &&
-                		!world.getChunk(chunk.x, chunk.z).isNullChunk()) {
+                		!world.getChunk(chunk).isNullChunk()) {
                     selected.add(chunk);
                     updated.add(chunk);
                 }
