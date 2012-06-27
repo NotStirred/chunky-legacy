@@ -102,8 +102,6 @@ public class WorldRenderer {
 		int width = renderBuffer.getWidth();
 		int height = renderBuffer.getHeight();
 		
-		Collection<List<ChunkPosition>> visible =
-				renderBuffer.getView().visibleChunks();
 		Collection<ChunkPosition> updated = updateTracker.pollUpdatedChunks();
 
 		Graphics g = renderBuffer.getGraphics();
@@ -115,10 +113,9 @@ public class WorldRenderer {
 		ChunkView view = renderBuffer.getView();
 
 		List<ChunkPosition> renderedChunks = new LinkedList<ChunkPosition>();
-		for (List<ChunkPosition> sublist : visible) {
-
-			for (ChunkPosition pos : sublist) {
-				
+		for (int x = view.ix0; x <= view.ix1; ++x) {
+			for (int z = view.iz0; z <= view.iz1; ++z) {
+				ChunkPosition pos = ChunkPosition.get(x, z);
 				if (updated.contains(pos) || !renderBuffer.isBuffered(pos)) {
 					
 					Chunk chunk = world.getChunk(pos);

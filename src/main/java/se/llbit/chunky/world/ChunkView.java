@@ -16,9 +16,6 @@
  */
 package se.llbit.chunky.world;
 
-import java.util.ArrayList;
-import java.util.List;
-
 import se.llbit.math.QuickMath;
 
 public class ChunkView {
@@ -31,11 +28,13 @@ public class ChunkView {
 	public final int iz0;
 	public final int ix1;
 	public final int iz1;
+	public final int px0;
+	public final int pz0;
+	public final int px1;
+	public final int pz1;
 	public final int width;
 	public final int height;
 	public final int scale;
-	private final List<List<ChunkPosition>> visible;
-	private final List<List<ChunkPosition>> preloaded;
 
 	
 	public ChunkView() {
@@ -57,49 +56,16 @@ public class ChunkView {
 		ix1 = (int) QuickMath.floor(x1);
 		iz0 = (int) QuickMath.floor(z0);
 		iz1 = (int) QuickMath.floor(z1);
-		int px0 = (int) QuickMath.floor(x0-1);
-		int px1 = (int) QuickMath.floor(x1+1);
-		int pz0 = (int) QuickMath.floor(z0-1);
-		int pz1 = (int) QuickMath.floor(z1+1);
+		px0 = (int) QuickMath.floor(x0-1);
+		px1 = (int) QuickMath.floor(x1+1);
+		pz0 = (int) QuickMath.floor(z0-1);
+		pz1 = (int) QuickMath.floor(z1+1);
 		this.scale = scale;
-		
-		visible = new ArrayList<List<ChunkPosition>>(ix1 - ix0 + 1);
-		for (int x = ix0; x <= ix1; ++x) {
-			List<ChunkPosition> sublist = new ArrayList<ChunkPosition>(iz1 - iz0 + 1);
-			for (int z = iz0; z <= iz1; ++z) {
-				sublist.add(ChunkPosition.get(x, z));
-			}
-			visible.add(sublist);
-		}
-		
-		preloaded = new ArrayList<List<ChunkPosition>>(px1 - px0 + 1);
-		for (int x = px0; x <= px1; ++x) {
-			List<ChunkPosition> sublist = new ArrayList<ChunkPosition>(pz1 - pz0 + 1);
-			for (int z = pz0; z <= pz1; ++z) {
-				sublist.add(ChunkPosition.get(x, z));
-			}
-			preloaded.add(sublist);
-		}
 	}
 
 	public boolean isVisible(ChunkPosition pos) {
 		return ix0 <= pos.x && ix1 >= pos.x &&
 			iz0 <= pos.z && iz1 >= pos.z;
-	}
-
-	/**
-	 * Get the chunk positions for chunks that are (fully and partially) visible in this view.
-	 * @return a collection of the visible chunk positions
-	 */
-	public List<List<ChunkPosition>> visibleChunks() {
-		return visible;
-	}
-	
-	/**
-	 * @return Collection of chunks to be preloaded
-	 */
-	public List<List<ChunkPosition>> preloadedChunks() {
-		return preloaded;
 	}
 
 	@Override

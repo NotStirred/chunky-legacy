@@ -251,7 +251,11 @@ public class World {
 	
 	public synchronized void setView(ChunkView cv) {
 		view = cv;
-		updateChunks(view.preloadedChunks());
+		for (int x = cv.px0; x <= cv.px1; ++x) {
+			for (int z = cv.pz0; z <= cv.pz1; ++z) {
+				updateChunk(ChunkPosition.get(x, z));
+			}
+		}
 	}
 
 	public synchronized int currentLayer() {
