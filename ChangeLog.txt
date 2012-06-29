@@ -21,6 +21,9 @@
     * Pressing Ctrl while dragging a selection rectangle causes the chunks
       within the rectangle to be deselected
     * Added zoom level 0 (same as minimap) to 2d map view
+    * Removed buttons to select all chunks and invert selection (this will
+      no longer be supported since future versions of Chunky will avoid
+      scanning all chunks in the map - it takes too long time!)
 
 1.0.7 - 2012-06-15
     * Default number of render threads is set equal to the number of
