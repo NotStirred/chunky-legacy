@@ -23,6 +23,7 @@ import java.awt.Graphics;
 import java.awt.image.BufferStrategy;
 
 import se.llbit.chunky.main.Chunky;
+import se.llbit.util.ProgramProperties;
 
 @SuppressWarnings("serial")
 public class Canvas3D extends Canvas {
@@ -32,8 +33,8 @@ public class Canvas3D extends Canvas {
     public Canvas3D() {
         setBackground(Color.white);
         setPreferredSize(new Dimension(
-        		Chunky.getIntProperty("3dcanvas.width", 400),
-        		Chunky.getIntProperty("3dcanvas.height", 400)));
+        		ProgramProperties.getIntProperty("3dcanvas.width", 400),
+        		ProgramProperties.getIntProperty("3dcanvas.height", 400)));
         setMinimumSize(new Dimension(100, 100));
         setIgnoreRepaint(true);
     }

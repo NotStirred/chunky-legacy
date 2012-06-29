@@ -63,6 +63,7 @@ import se.llbit.chunky.renderer.RenderManager;
 import se.llbit.chunky.renderer.RenderStateListener;
 import se.llbit.chunky.renderer.Scene;
 import se.llbit.chunky.renderer.SceneManager;
+import se.llbit.util.ProgramProperties;
 
 @SuppressWarnings("serial")
 public class RenderControls extends JDialog {
@@ -799,8 +800,8 @@ public class RenderControls extends JDialog {
 						Integer.parseInt(heightField.getText()));
 				widthField.setText("" + controller.getCanvasWidth());
 				heightField.setText("" + controller.getCanvasHeight());
-				Chunky.setProperty("3dcanvas.width", "" + controller.getCanvasWidth());
-				Chunky.setProperty("3dcanvas.height", "" + controller.getCanvasHeight());
+				ProgramProperties.setProperty("3dcanvas.width", "" + controller.getCanvasWidth());
+				ProgramProperties.setProperty("3dcanvas.height", "" + controller.getCanvasHeight());
 			} catch (NumberFormatException e1) {
 				System.err.println("Failed to set canvas size: invalid dimensions!");
 			} catch (InterruptedException e1) {

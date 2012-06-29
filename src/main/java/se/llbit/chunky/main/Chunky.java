@@ -35,15 +35,11 @@ import java.awt.event.MouseWheelListener;
 import java.awt.image.BufferStrategy;
 import java.awt.image.BufferedImage;
 import java.io.File;
-import java.io.FileInputStream;
-import java.io.FileOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
-import java.io.OutputStream;
 import java.net.URL;
 import java.util.Collection;
 import java.util.LinkedList;
-import java.util.Properties;
 import java.util.zip.ZipEntry;
 import java.util.zip.ZipFile;
 
@@ -67,6 +63,7 @@ import se.llbit.chunky.world.NullWorld;
 import se.llbit.chunky.world.Texture;
 import se.llbit.chunky.world.World;
 import se.llbit.chunky.world.WorldRenderer;
+import se.llbit.util.ProgramProperties;
 
 /**
  * This class is a bit messy and should be split into a monitor/viewer/controller.
@@ -110,8 +107,6 @@ public class Chunky extends Canvas {
 
 	private Chunk3DView chunk3DView = null;
 
-	private static final Properties props = new Properties();
-
 	public static final String getAppName() {
 		return String.format("%s %s (%s)", //$NON-NLS-1$
 			Messages.getString("Chunky.appname"), //$NON-NLS-1$
@@ -119,23 +114,6 @@ public class Chunky extends Canvas {
 			Messages.getString("Chunky.revision")); //$NON-NLS-1$
 	}
 	
-	public static String getProperty(String name, String defValue) {
-		return props.getProperty(name, defValue);
-	}
-	
-	public static int getIntProperty(String name, int defValue) {
-		try {
-			return Integer.parseInt(props.getProperty(name, ""+defValue));
-		} catch (NumberFormatException e) {
-			return defValue;
-		}
-	}
-	
-	public static void setProperty(String name, String value) {
-		props.setProperty(name, value);
-		saveProperties();
-	}
-
 	/**
 	 * Create a new instance of the application GUI.
 	 * @param args 
@@ -167,7 +145,7 @@ public class Chunky extends Canvas {
 		if (texturePack != null) {
 			loadTexturePack(new File(texturePack));
 		} else {
-			String lastTexturePack = props.getProperty("lastTexturePack");
+			String lastTexturePack = ProgramProperties.getProperty("lastTexturePack");
 			if (lastTexturePack != null)
 				loadTexturePack(new File(lastTexturePack));
 			else
@@ -221,7 +199,7 @@ public class Chunky extends Canvas {
 		if (worldDir != null && World.isWorldDir(worldDir)) {
 			loadWorld(new World(worldDir));
 		} else {
-			String lastWorld = props.getProperty("lastWorld");
+			String lastWorld = ProgramProperties.getProperty("lastWorld");
 			File lastWorldDir = lastWorld != null ? new File(lastWorld) : null;
 			if (lastWorldDir != null && World.isWorldDir(lastWorldDir)) {
 				loadWorld(new World(lastWorldDir));
@@ -234,28 +212,6 @@ public class Chunky extends Canvas {
 		refreshLoop();
 	}
 	
-	static {
-		loadProperties();
-	}
-	
-	private static void loadProperties() {
-		try {
-			InputStream in = new FileInputStream("settings.cfg");
-			props.load(in);
-		} catch (IOException e) {
-			// no settings available - defaults will be used
-		}
-	}
-	
-	private static void saveProperties() {
-		try {
-			OutputStream out = new FileOutputStream("settings.cfg");
-			props.store(out, "Chunky preferences");
-		} catch (IOException e1) {
-			e1.printStackTrace();
-		}
-	}
-
 	public void loadTexturePack(File tpFile) {
 		try {
 			ZipFile tpZip = new ZipFile(tpFile);
@@ -264,6 +220,8 @@ public class Chunky extends Canvas {
 			loadLargeChestTextures(tpZip.getInputStream(new ZipEntry("item/largechest.png")));
 			loadEnderChestTextures(tpZip.getInputStream(new ZipEntry("item/enderchest.png")));
 			tpZip.close();
+			
+			ProgramProperties.setProperty("lastTexturePack", tpFile.getAbsolutePath());
 		} catch (IOException e) {
 			System.err.println("Could not load texture pack: " + tpFile.getPath());
 		}
@@ -789,6 +747,9 @@ public class Chunky extends Canvas {
 		controls.enableDimension(0, world.haveDimension(0));
 		controls.enableDimension(-1, world.haveDimension(-1));
 		controls.enableDimension(1, world.haveDimension(1));
+		
+		ProgramProperties.setProperty("lastWorld",
+				world.getWorldDirectory().getAbsolutePath());
 	}
 	
 	public synchronized int getScale() {
