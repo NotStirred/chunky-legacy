@@ -39,6 +39,7 @@ public class RenderWorker extends Thread {
 					jobId = controller.getTicket();
 					controller.work(id, jobId);
 					controller.jobDone(jobId);
+					throw new ArrayIndexOutOfBoundsException();
 				}
 			} catch (InterruptedException e) {
 			}
