@@ -17,9 +17,10 @@
       same world next time it starts
     * Chunky remembers the last used texture pack
     * Chunky remembers the last used canvas size
-    * Made status text field non-editable
+    * Made render status text field non-editable
     * Pressing Ctrl while dragging a selection rectangle causes the chunks
       within the rectangle to be deselected
+    * Added zoom level 0 (same as minimap) to 2d map view
 
 1.0.7 - 2012-06-15
     * Default number of render threads is set equal to the number of
