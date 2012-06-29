@@ -606,8 +606,12 @@ public class Scene {
 					WaterModel.intersect(ray);
 				}
 				break;
-			} else if (ray.currentMaterial != 0 && ray.color.w > 0)
+			} else if (ray.currentMaterial != 0 && ray.color.w > 0) {
 				break;
+			} else {
+				ray.t += Ray.OFFSET;
+				ray.x.scaleAdd(Ray.OFFSET, ray.d, ray.x);
+			}
 		}
 		
 		if (ray.currentMaterial == 0) {
