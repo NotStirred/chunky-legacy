@@ -6,6 +6,8 @@ import java.util.logging.LogRecord;
 import javax.swing.JOptionPane;
 
 public class ChunkyErrorHandler extends Handler {
+	
+	ChunkyErrorDialog errorDialog = new ChunkyErrorDialog();
 
 	@Override
 	public void close() throws SecurityException {
@@ -24,8 +26,7 @@ public class ChunkyErrorHandler extends Handler {
 		
 		Throwable thrown = record.getThrown();
 		
-		JOptionPane.showMessageDialog(null,
-				record.getMessage(), "An error occurred!", JOptionPane.ERROR_MESSAGE);
+		errorDialog.addRecord(record);
 	}
 
 }
