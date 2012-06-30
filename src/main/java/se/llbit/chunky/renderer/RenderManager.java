@@ -39,16 +39,13 @@ import java.util.LinkedList;
 import java.util.Random;
 import java.util.concurrent.locks.Lock;
 import java.util.concurrent.locks.ReentrantLock;
-import java.util.logging.FileHandler;
 import java.util.logging.Logger;
 import java.util.logging.Level;
-import java.util.logging.SimpleFormatter;
 import java.util.zip.GZIPInputStream;
 import java.util.zip.GZIPOutputStream;
 
 import javax.imageio.ImageIO;
 import javax.swing.JOptionPane;
-import javax.swing.UIManager;
 
 import se.llbit.chunky.main.CenteredFileDialog;
 import se.llbit.chunky.main.SceneLoadingError;

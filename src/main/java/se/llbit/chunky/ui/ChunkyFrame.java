@@ -17,53 +17,21 @@
 package se.llbit.chunky.ui;
 
 import java.awt.AWTEvent;
-import java.awt.Color;
-import java.awt.Component;
 import java.awt.Toolkit;
 import java.awt.event.AWTEventListener;
 import java.awt.event.KeyEvent;
-import java.awt.event.MouseEvent;
 import java.awt.event.WindowEvent;
 import java.awt.event.WindowListener;
-import java.awt.image.BufferedImage;
-import java.io.File;
-import java.io.IOException;
-import java.io.InputStream;
-import java.lang.reflect.InvocationTargetException;
 import java.net.URL;
-import java.util.Collection;
-import java.util.LinkedList;
-import java.util.zip.ZipEntry;
-import java.util.zip.ZipFile;
 
-import javax.imageio.ImageIO;
 import javax.swing.GroupLayout;
 import javax.swing.JFrame;
-import javax.swing.JOptionPane;
 import javax.swing.LayoutStyle;
-import javax.swing.SwingUtilities;
-import javax.swing.UIManager;
 
 import se.llbit.chunky.main.Chunky;
 import se.llbit.chunky.main.Messages;
 import se.llbit.chunky.main.Minimap;
-import se.llbit.chunky.main.ProgressPanel;
-import se.llbit.chunky.main.RenderDimensionJob;
-import se.llbit.chunky.main.SceneLoadingError;
-import se.llbit.chunky.main.ZipExportJob;
-import se.llbit.chunky.renderer.RenderManager;
-import se.llbit.chunky.renderer.ui.Chunk3DView;
-import se.llbit.chunky.world.Block;
-import se.llbit.chunky.world.Chunk;
-import se.llbit.chunky.world.ChunkPosition;
-import se.llbit.chunky.world.ChunkSelectionTracker;
-import se.llbit.chunky.world.ChunkView;
-import se.llbit.chunky.world.DeleteChunksJob;
-import se.llbit.chunky.world.Icon;
-import se.llbit.chunky.world.NullWorld;
-import se.llbit.chunky.world.Texture;
 import se.llbit.chunky.world.World;
-import se.llbit.chunky.world.WorldRenderer;
 import se.llbit.util.ProgramProperties;
 
 @SuppressWarnings("serial")

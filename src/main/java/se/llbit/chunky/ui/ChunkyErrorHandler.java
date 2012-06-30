@@ -38,8 +38,6 @@ public class ChunkyErrorHandler extends Handler {
 		if (!isLoggable(record))
 			return;
 		
-		Throwable thrown = record.getThrown();
-		
 		errorDialog.addRecord(record);
 	}
 
