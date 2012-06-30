@@ -19,6 +19,8 @@ package se.llbit.chunky.ui;
 import java.awt.Color;
 import java.awt.Dimension;
 import java.awt.Graphics;
+import java.awt.event.ComponentEvent;
+import java.awt.event.ComponentListener;
 import java.awt.event.MouseEvent;
 import java.awt.event.MouseListener;
 import java.awt.event.MouseMotionListener;
@@ -162,7 +164,7 @@ public class ChunkMap extends JPanel implements ChunkUpdateListener {
 		}
 	}
 
-	public ChunkMap(Chunky chunky) {
+	public ChunkMap(final Chunky chunky) {
 		this.chunky = chunky;
 
 		setMinimumSize(new Dimension(10, 10));
@@ -174,6 +176,22 @@ public class ChunkMap extends JPanel implements ChunkUpdateListener {
 		addMouseListener(listener);
 		addMouseMotionListener(listener);
 		addMouseWheelListener(listener);
+		addComponentListener(new ComponentListener() {
+			@Override
+			public void componentShown(ComponentEvent e) {
+			}
+			@Override
+			public void componentResized(ComponentEvent e) {
+				chunky.setView(getView());
+				repaint();
+			}
+			@Override
+			public void componentMoved(ComponentEvent e) {
+			}
+			@Override
+			public void componentHidden(ComponentEvent e) {
+			}
+		});
 		
 		renderBuffer = new RenderBuffer(getView());
 	}
