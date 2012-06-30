@@ -14,7 +14,7 @@
  * You should have received a copy of the GNU General Public License
  * along with Chunky.  If not, see <http://www.gnu.org/licenses/>.
  */
-package se.llbit.chunky.main;
+package se.llbit.chunky.ui;
 
 import java.awt.Color;
 import java.awt.Desktop;
@@ -51,6 +51,13 @@ import javax.swing.LayoutStyle.ComponentPlacement;
 import javax.swing.event.ChangeEvent;
 import javax.swing.event.ChangeListener;
 
+import se.llbit.chunky.main.BlockTypeListCellRenderer;
+import se.llbit.chunky.main.CenteredFileDialog;
+import se.llbit.chunky.main.Chunky;
+import se.llbit.chunky.main.Messages;
+import se.llbit.chunky.main.Minimap;
+import se.llbit.chunky.main.ProgressPanel;
+import se.llbit.chunky.main.WorldSelector;
 import se.llbit.chunky.renderer.RenderManager;
 import se.llbit.chunky.resources.MiscImages;
 import se.llbit.chunky.world.Block;
@@ -189,7 +196,7 @@ public class Controls extends JPanel {
 		colorChooserBtn.addActionListener(new ActionListener() {
 			@Override
 			public void actionPerformed(ActionEvent e) {
-				Color color = JColorChooser.showDialog(chunky.frame,
+				Color color = JColorChooser.showDialog(chunky.getFrame(),
 						"Choose Highlight Color", chunky.getHighlightColor());
 				if (color != null)
 					chunky.setHighlightColor(color);
@@ -270,7 +277,8 @@ public class Controls extends JPanel {
 			@Override
 			public void actionPerformed(ActionEvent e) {
 				CenteredFileDialog fileDialog =
-						new CenteredFileDialog(chunky.frame, "Load Texture Pack", FileDialog.LOAD);
+						new CenteredFileDialog(chunky.getFrame(),
+								"Load Texture Pack", FileDialog.LOAD);
 				fileDialog.setDirectory(Chunky.getTexturePacksDirectory().getAbsolutePath());
 				fileDialog.setFilenameFilter(
 						new FilenameFilter() {
@@ -461,7 +469,7 @@ public class Controls extends JPanel {
 		JSeparator sep1 = new JSeparator();
 		JLabel scaleLabel = new JLabel();
 		scaleField = new JFormattedTextField(NumberFormat.getInstance());
-		scaleSlider = new JSlider(Chunky.BLOCK_SCALE_MIN, Chunky.BLOCK_SCALE_MAX);
+		scaleSlider = new JSlider(ChunkMap.BLOCK_SCALE_MIN, ChunkMap.BLOCK_SCALE_MAX);
 		scaleSlider.setValue(chunky.getScale());
 		JLabel layerLabel = new JLabel();
 		layerField = new JFormattedTextField(NumberFormat.getInstance());
@@ -548,7 +556,6 @@ public class Controls extends JPanel {
 					chunky.setScale(Integer.parseInt(text));
 				} catch (NumberFormatException e1) {
 				}
-				setScale(chunky.getScale());
 			}
 		});
 		
@@ -557,7 +564,6 @@ public class Controls extends JPanel {
 			public void stateChanged(ChangeEvent e) {
 				JSlider source = (JSlider) e.getSource();
 				chunky.setScale(source.getValue());
-				setScale(chunky.getScale());
 			}
 		});
 
@@ -569,7 +575,6 @@ public class Controls extends JPanel {
 			public void actionPerformed(ActionEvent e) {
 				String text = layerField.getText();
 				chunky.setLayer(Integer.parseInt(text));
-				setLayer(chunky.getLayer());
 			}
 		});
 		
@@ -578,7 +583,6 @@ public class Controls extends JPanel {
 			public void stateChanged(ChangeEvent e) {
 				JSlider source = (JSlider) e.getSource();
 				chunky.setLayer(source.getValue());
-				setLayer(chunky.getLayer());
 			}
 		});
 		
@@ -692,7 +696,7 @@ public class Controls extends JPanel {
 		deleteChunksBtn = new JButton();
 		selectNoneBtn = new JButton();
 		exportZipBtn = new JButton();
-		progressPanel = new ProgressPanel(chunky.frame);
+		progressPanel = new ProgressPanel(chunky.getFrame());
 		
 		exportZipBtn.setText("Export Chunks to ZIP");
 		exportZipBtn.setToolTipText("Export selected chunks or the entire world to a Zip file");
@@ -700,7 +704,7 @@ public class Controls extends JPanel {
 			@Override
 			public void actionPerformed(ActionEvent e) {
 				CenteredFileDialog fileDialog =
-						new CenteredFileDialog(chunky.frame, "Export ZIP", FileDialog.SAVE);
+						new CenteredFileDialog(chunky.getFrame(), "Export ZIP", FileDialog.SAVE);
 				fileDialog.setDirectory(System.getProperty("user.dir"));
 				fileDialog.setFile(chunky.getWorldDirectory().getName()+".zip");
 				fileDialog.setFilenameFilter(
@@ -725,7 +729,8 @@ public class Controls extends JPanel {
 			@Override
 			public void actionPerformed(ActionEvent arg0) {
 				CenteredFileDialog fileDialog =
-						new CenteredFileDialog(chunky.frame, "Render View", FileDialog.SAVE);
+						new CenteredFileDialog(chunky.getFrame(),
+								"Render View", FileDialog.SAVE);
 				fileDialog.setDirectory(System.getProperty("user.dir"));
 				fileDialog.setFile(chunky.getWorldDirectory().getName()+".png");
 				fileDialog.setFilenameFilter(
@@ -750,7 +755,8 @@ public class Controls extends JPanel {
 			@Override
 			public void actionPerformed(ActionEvent arg0) {
 				CenteredFileDialog fileDialog =
-						new CenteredFileDialog(chunky.frame, "Render Dimension", FileDialog.SAVE);
+						new CenteredFileDialog(chunky.getFrame(),
+								"Render Dimension", FileDialog.SAVE);
 				fileDialog.setDirectory(System.getProperty("user.dir"));
 				fileDialog.setFile(chunky.getWorldDirectory().getName()+".png");
 				fileDialog.setFilenameFilter(

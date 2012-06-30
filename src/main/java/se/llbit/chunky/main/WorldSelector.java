@@ -52,7 +52,7 @@ public class WorldSelector extends JDialog implements ListSelectionListener {
 	 * @param chunky
 	 */
 	public WorldSelector(Chunky chunky) {
-		super(chunky.frame);
+		super(chunky.getFrame());
 		this.chunky = chunky;
 		
 		initComponents();
@@ -62,7 +62,7 @@ public class WorldSelector extends JDialog implements ListSelectionListener {
 		
 		setTitle(Messages.getString("WorldSelector.0")); //$NON-NLS-1$
 		pack();
-		setLocationRelativeTo(chunky.frame);
+		setLocationRelativeTo(chunky.getFrame());
 		setVisible(true);
 		requestFocus();
 	}

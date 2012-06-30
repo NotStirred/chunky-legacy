@@ -791,4 +791,8 @@ public class World {
 		return false;
 	}
 
+	public void removeChunkUpdateListeners() {
+		chunkUpdateListeners.clear();
+	}
+
 }

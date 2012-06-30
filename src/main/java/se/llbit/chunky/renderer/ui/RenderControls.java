@@ -114,7 +114,7 @@ public class RenderControls extends JDialog {
 
 	public RenderControls(Chunky parent, final RenderManager renderController,
 			final Chunk3DView view) {
-		super(parent.frame);
+		super(parent.getFrame());
 		
 		this.controller = renderController;
 		sceneManager = new SceneManager(this, renderController);

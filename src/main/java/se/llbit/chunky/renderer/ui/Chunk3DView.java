@@ -57,7 +57,7 @@ public class Chunk3DView extends JDialog {
 	    Collection<ChunkPosition> collection,
 	    int nRenderThreads, int waterHeight) {
     	
-        super(chunky.frame);
+        super(chunky.getFrame());
         
         JPanel panel = new JPanel(new BorderLayout());
         getContentPane().add(panel);
@@ -70,7 +70,7 @@ public class Chunk3DView extends JDialog {
         
         setTitle("3D Chunk View");
         pack();
-        setLocationRelativeTo(chunky);
+        setLocationRelativeTo(chunky.getFrame());
         setVisible(true);
         requestFocus();
         
