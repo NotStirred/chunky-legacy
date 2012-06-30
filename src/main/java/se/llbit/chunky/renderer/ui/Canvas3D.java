@@ -22,7 +22,6 @@ import java.awt.Dimension;
 import java.awt.Graphics;
 import java.awt.image.BufferStrategy;
 
-import se.llbit.chunky.main.Chunky;
 import se.llbit.util.ProgramProperties;
 
 @SuppressWarnings("serial")

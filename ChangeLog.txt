@@ -25,6 +25,8 @@
       no longer be supported since future versions of Chunky will avoid
       scanning all chunks in the map - it takes too long time!)
     * Fixed rare bug that caused preview rendering to hang
+    * Fixed crash due to corrupt metadata in pumpkin blocks
+    * Fixed incorrect top/bottom texture for melon blocks
 
 1.0.7 - 2012-06-15
     * Default number of render threads is set equal to the number of

@@ -835,7 +835,18 @@ public enum Block {
 			return GlassPaneModel.intersect(ray, Texture.glass, Texture.glassPaneSide);
 		}
 	},
-	MELON			(0x67, "Melon", Texture.melonSide, true),
+	MELON			(0x67, "Melon", Texture.melonSide, true, true) {
+		final Texture tex[] = {
+				Texture.melonSide, Texture.melonSide,
+				Texture.melonSide, Texture.melonSide,
+				Texture.melonTop, Texture.melonTop
+		};
+		
+		@Override
+		public boolean intersect(Ray ray) {
+			return TexturedBlockModel.intersect(ray, tex);
+		}
+	},
 	PUMPKINSTEM		(0x68, "Pumpkin Stem", Texture.melonStem, false, true) {
 		@Override
 		public boolean intersect(Ray ray) {
