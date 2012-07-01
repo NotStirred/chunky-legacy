@@ -70,7 +70,7 @@ public class EmptyChunk extends Chunk {
 		int z0 = view.scale * (cz - view.iz0);
 
 		if (view.scale == 1) {
-			rbuff.setRGB(x0, z0, 0xFFBBBBBB);
+			rbuff.setRGB(x0, z0, 0xFFFFFFFF);
 		} else {
 			int blockScale = view.scale / 16;
 			rbuff.fillRect(x0, z0, view.scale, view.scale, 0xFFFFFFFF);

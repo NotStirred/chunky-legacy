@@ -629,6 +629,13 @@ public class World {
 
 	public synchronized void chunksDiscovered(Collection<Chunk> chunks) {
 		fireChunksDiscovered(chunks);
+		fireChunksUpdated(chunks);
+	}
+
+	private void fireChunksUpdated(Collection<Chunk> chunks) {
+		for (Chunk chunk: chunks) {
+			fireChunkUpdated(chunk.getPosition());
+		}
 	}
 
 	private synchronized void fireChunksDiscovered(Collection<Chunk> chunks) {

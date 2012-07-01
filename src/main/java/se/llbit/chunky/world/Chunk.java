@@ -51,8 +51,6 @@ public class Chunk {
 	private static final int SECTION_BYTES = X_MAX*SECTION_Y_MAX*Z_MAX;
 	private static final int SECTION_HALF_BYTES = SECTION_BYTES / 2;
 	
-	private int neighbors = 0;
-	
 	private final ChunkPosition position;
     private int loadedLayer = -1;
     protected Layer layer = Layer.unknownLayer;
@@ -216,10 +214,6 @@ public class Chunk {
 		surface.addTopography(position, world.heightmap());
 	}
 	
-	public synchronized void setNeighbor(int i) {
-		neighbors |= 1 << i;
-	}
-
 	public synchronized int avgColor() {
 		return surface.getAvgColor();
 	}

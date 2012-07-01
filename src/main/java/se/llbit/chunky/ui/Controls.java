@@ -748,7 +748,7 @@ public class Controls extends JPanel {
 			}
 		});
 		
-		JButton renderDimensionBtn = new JButton();
+		/*JButton renderDimensionBtn = new JButton();
 		renderDimensionBtn.setText("Render Dimension to PNG");
 		renderDimensionBtn.setToolTipText(
 				"Exports the map for the current dimension as a PNG image");
@@ -772,7 +772,7 @@ public class Controls extends JPanel {
 				if (selectedFile != null)
 					chunky.renderDimension(selectedFile, progressPanel);
 			}
-		});
+		});*/
 		
 		deleteChunksBtn.setText(Messages.getString("Controls.DeleteSelected_lbl")); //$NON-NLS-1$
 		deleteChunksBtn.setEnabled(false);
@@ -804,7 +804,7 @@ public class Controls extends JPanel {
 						.addComponent(progressPanel, GroupLayout.DEFAULT_SIZE, WIDTH_BIG, Short.MAX_VALUE)
 						.addComponent(exportZipBtn, GroupLayout.DEFAULT_SIZE, WIDTH_BIG, Short.MAX_VALUE)
 						.addComponent(renderViewBtn, GroupLayout.DEFAULT_SIZE, WIDTH_BIG, Short.MAX_VALUE)
-						.addComponent(renderDimensionBtn, GroupLayout.DEFAULT_SIZE, WIDTH_BIG, Short.MAX_VALUE))
+						/*.addComponent(renderDimensionBtn, GroupLayout.DEFAULT_SIZE, WIDTH_BIG, Short.MAX_VALUE)*/)
 					.addContainerGap())
 			);
 		layout.setVerticalGroup(
@@ -818,8 +818,8 @@ public class Controls extends JPanel {
 				.addComponent(exportZipBtn, GroupLayout.PREFERRED_SIZE, 33, GroupLayout.PREFERRED_SIZE)
 				.addPreferredGap(ComponentPlacement.UNRELATED)
 				.addComponent(renderViewBtn, GroupLayout.PREFERRED_SIZE, 33, GroupLayout.PREFERRED_SIZE)
-				.addPreferredGap(ComponentPlacement.UNRELATED)
-				.addComponent(renderDimensionBtn, GroupLayout.PREFERRED_SIZE, 33, GroupLayout.PREFERRED_SIZE)
+				/*.addPreferredGap(ComponentPlacement.UNRELATED)
+				.addComponent(renderDimensionBtn, GroupLayout.PREFERRED_SIZE, 33, GroupLayout.PREFERRED_SIZE)*/
 				.addPreferredGap(ComponentPlacement.RELATED, 18, Short.MAX_VALUE)
 				.addComponent(progressPanel, GroupLayout.PREFERRED_SIZE, GroupLayout.PREFERRED_SIZE, GroupLayout.PREFERRED_SIZE)
 				.addContainerGap(10, 10))

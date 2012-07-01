@@ -88,9 +88,14 @@ public class Chunky implements ChunkDiscoveryListener,
 	private Chunk3DView chunk3DView = null;
 	private ChunkyFrame frame;
 
-	private ChunkView view = EmptyChunkView.instance;
+	private ChunkView map = EmptyChunkView.instance;
+	private ChunkView minimap = EmptyChunkView.instance;
+	
 	private int mapWidth = ChunkMap.DEFAULT_WIDTH;
 	private int mapHeight = ChunkMap.DEFAULT_HEIGHT;
+	
+	private int minimapWidth = Minimap.DEFAULT_WIDTH;
+	private int minimapHeight = Minimap.DEFAULT_HEIGHT;
 	
 	public static Logger logger;
 
@@ -248,29 +253,22 @@ public class Chunky implements ChunkDiscoveryListener,
 	 * Called when the map view has changed.
 	 */
 	public synchronized void viewUpdated() {
-		ChunkView minimap = view;
+		minimap = new ChunkView(map.x, map.z, minimapWidth, minimapHeight, 1);
 		
-		if (frame != null) {
-			frame.getMinimap().mainViewChanged(view);
-		
-			// parse regions visible in the minimap or main view
-			minimap = frame.getMinimap().getView();
-		}
-		
-		for (int rx = Math.min(minimap.rx0, view.rx0);
-				rx <= Math.max(minimap.rx1, view.rx1); ++rx) {
+		for (int rx = Math.min(minimap.rx0, map.rx0);
+				rx <= Math.max(minimap.rx1, map.rx1); ++rx) {
 			
-			for (int rz = Math.min(minimap.rz0, view.rz0);
-					rz <= Math.max(minimap.rz1, view.rz1); ++rz) {
+			for (int rz = Math.min(minimap.rz0, map.rz0);
+					rz <= Math.max(minimap.rz1, map.rz1); ++rz) {
 				
 				Region region = world.getRegion(ChunkPosition.get(rx, rz));
 				if (!region.isEmpty()
-						&& (view.isVisible(region) || minimap.isVisible(region))) {
+						&& (map.isVisible(region) || minimap.isVisible(region))) {
 					if (!region.isParsed()) {
 						regionParser.addRegion(region);
 					} else {
 						// parse visible chunks
-						region.parseVisibleChunks(view, chunkParser);
+						region.parseVisibleChunks(map, chunkParser);
 					}
 				}
 			}
@@ -323,7 +321,7 @@ public class Chunky implements ChunkDiscoveryListener,
 	}
 	
 	public synchronized void setView(final double cx, final double cz) {
-		view = new ChunkView(cx, cz, mapWidth, mapHeight, chunkScale);
+		map = new ChunkView(cx, cz, mapWidth, mapHeight, chunkScale);
 		if (frame != null) {
 			SwingUtilities.invokeLater(new Runnable() {
 				@Override
@@ -582,7 +580,7 @@ public class Chunky implements ChunkDiscoveryListener,
 	
 	@Override
 	public synchronized void regionDiscovered(Region region) {
-		if (view.isVisible(region)) {
+		if (map.isVisible(region) || minimap.isVisible(region)) {
 			regionParser.addRegion(region);
 		}
 	}
@@ -590,7 +588,7 @@ public class Chunky implements ChunkDiscoveryListener,
 	@Override
 	public void chunksDiscovered(Collection<Chunk> chunks) {
 		for (Chunk chunk: chunks) {
-			if (view.isVisible(chunk))
+			if (map.isVisible(chunk))
 				chunkParser.addChunk(chunk);
 		}
 	}
@@ -607,7 +605,7 @@ public class Chunky implements ChunkDiscoveryListener,
 		if (scaleNew != chunkScale) {
 			chunkScale = scaleNew;
 			getControls().setScale(getScale());
-			setView(view.x, view.z);
+			setView(map.x, map.z);
 		}
 	}
 
@@ -633,17 +631,19 @@ public class Chunky implements ChunkDiscoveryListener,
 	 * @param dz
 	 */
 	public synchronized void moveView(double dx, double dz) {
-		setView(view.x + dx, view.z + dz);
+		setView(map.x + dx, map.z + dz);
 	}
 
 	public ChunkView getMapView() {
-		return view;
+		return map;
 	}
 
 	public void mapResized(int width, int height) {
-		mapWidth = width;
-		mapHeight = height;
-		setView(view.x, view.z);
+		if (width != mapWidth || height != mapHeight) {
+			mapWidth = width;
+			mapHeight = height;
+			setView(map.x, map.z);
+		}
 	}
 
 	public synchronized void onMouseWheelMotion(int diff) {
@@ -651,6 +651,18 @@ public class Chunky implements ChunkDiscoveryListener,
 			setLayer(getLayer() + diff);
 		} else {
 			setScale(getScale() - diff);
+		}
+	}
+
+	public ChunkView getMinimapView() {
+		return minimap;
+	}
+
+	public void minimapResized(int width, int height) {
+		if (width != minimapWidth || height != minimapHeight) {
+			minimapWidth = width;
+			minimapHeight = height;
+			viewUpdated();
 		}
 	}
 }

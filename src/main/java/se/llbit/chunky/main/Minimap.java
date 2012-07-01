@@ -20,6 +20,8 @@ import java.awt.Color;
 import java.awt.Dimension;
 import java.awt.Font;
 import java.awt.Graphics;
+import java.awt.event.ComponentEvent;
+import java.awt.event.ComponentListener;
 import java.awt.event.MouseEvent;
 import java.awt.event.MouseListener;
 import java.util.Collection;
@@ -39,21 +41,22 @@ import se.llbit.chunky.world.listeners.ChunkUpdateListener;
 @SuppressWarnings("serial")
 public class Minimap extends JPanel implements ChunkUpdateListener {
 
-	private RenderBuffer renderBuffer;
+	public static final int DEFAULT_WIDTH = 300;
+	public static final int DEFAULT_HEIGHT = 150;
+
 	private static final Font font = new Font("Sans serif", Font.BOLD, 11);
+	
+	private RenderBuffer renderBuffer;
 	private Chunky chunky;
-	private ChunkView mainView = new ChunkView();
-	private ChunkView mapView = new ChunkView();
 
 	public Minimap(Chunky parent) {
 		this.chunky = parent;
 		setBackground(Color.white);
-		setPreferredSize(new Dimension(150, 150));
+		setPreferredSize(new Dimension(DEFAULT_WIDTH, DEFAULT_HEIGHT));
 		setMinimumSize(new Dimension(100, 100));
 		setIgnoreRepaint(false);
 		
-		mapView = new ChunkView(0, 0, 150, 150, 1);
-		renderBuffer = new RenderBuffer(mapView);
+		renderBuffer = new RenderBuffer(chunky.getMinimapView());
 		
 		addMouseListener(new MouseListener() {
 			@Override
@@ -74,50 +77,60 @@ public class Minimap extends JPanel implements ChunkUpdateListener {
 			public void mouseClicked(MouseEvent e) {
 			}
 		});
+		
+		addComponentListener(new ComponentListener() {
+			@Override
+			public void componentShown(ComponentEvent e) {
+			}
+			@Override
+			public void componentResized(ComponentEvent e) {
+				chunky.minimapResized(getWidth(), getHeight());
+			}
+			@Override
+			public void componentMoved(ComponentEvent e) {
+			}
+			@Override
+			public void componentHidden(ComponentEvent e) {
+			}
+		});
 	}
 	
 	@Override
 	public void paintComponent(Graphics g) {
 		super.paintComponent(g);
 		
+		ChunkView minimapView = chunky.getMinimapView();
+		ChunkView mapView = chunky.getMapView();
+		
 		WorldRenderer renderer = chunky.getWorldRenderer();
 		World world = chunky.getWorld();
 		ChunkSelectionTracker selection = chunky.getChunkSelection();
 		
-		renderBuffer.setView(mapView, null, 0);
+		renderBuffer.setView(minimapView, null, 0);
 		renderer.renderMinimap(world, renderBuffer, selection);
 		renderBuffer.renderBuffered(g);
 		
+		// draw view rectangle
 		g.setColor(Color.orange);
 		g.drawRect(
-				(int) Math.round(mainView.x0 - mapView.x0),
-				(int) Math.round(mainView.z0 - mapView.z0),
-				(int) Math.round(mainView.width / (float) mainView.scale),
-				(int) Math.round(mainView.height / (float) mainView.scale));
+				(int) Math.round(mapView.x0 - minimapView.x0),
+				(int) Math.round(mapView.z0 - minimapView.z0),
+				(int) Math.round(mapView.width / (float) mapView.scale),
+				(int) Math.round(mapView.height / (float) mapView.scale));
 		
 		// draw North indicator
 		g.setFont(font);
 		g.setColor(Color.red);
-		g.drawString("N", mapView.width/2-4, 12);
+		g.drawString("N", minimapView.width/2-4, 12);
 		
 		g.setColor(Color.black);
-		g.drawString(world.levelName(), 10, mapView.height-10);
+		g.drawString(world.levelName(), 10, minimapView.height-10);
 	}
 
 	public synchronized void flushCache() {
 		renderBuffer.flushCache();
 	}
 	
-	public void mainViewChanged(ChunkView view) {
-		mainView = view;
-		mapView = new ChunkView(view.x, view.z, getWidth(), getHeight(), 1);
-		repaint();
-	}
-
-	public ChunkView getView() {
-		return mapView;
-	}
-
 	public boolean haveUpdatedChunks() {
 		return renderBuffer.haveUpdatedChunks();
 	}
