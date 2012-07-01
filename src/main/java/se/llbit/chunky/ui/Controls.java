@@ -921,7 +921,7 @@ public class Controls extends JPanel {
 			try {
 				int x = Integer.parseInt(xField.getText());
 				int z = Integer.parseInt(zField.getText());
-				chunky.setWorldOrigin(x/16.0, z/16.0);
+				chunky.setView(x/16.0, z/16.0);
 			} catch (NumberFormatException e1) {
 			}
 		}

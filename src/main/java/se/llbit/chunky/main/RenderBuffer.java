@@ -66,14 +66,13 @@ public class RenderBuffer implements ChunkUpdateListener {
 		graphics = buffer.getGraphics();
 		DataBufferInt dataBuffer = (DataBufferInt) buffer.getRaster().getDataBuffer();
 		data = dataBuffer.getData();
-		setHints(buffer);
 		flushCache();
 	}
 	
 	public void flushCache() {
 		graphics.setColor(java.awt.Color.white);
 		graphics.fillRect(0, 0, buffW, buffH);
-		updateView(view);
+		updateAllChunks(view);
 	}
 	
 	public synchronized void setView(ChunkView newView, Renderer renderer,
@@ -94,7 +93,6 @@ public class RenderBuffer implements ChunkUpdateListener {
 			graphics.fillRect(0, 0, buffW, buffH);
 			DataBufferInt dataBuffer = (DataBufferInt) buffer.getRaster().getDataBuffer();
 			data = dataBuffer.getData();
-			setHints(buffer);
 
 			int ix0 = newView.scale * (view.ix0 - newView.ix0);
 			int iz0 = newView.scale * (view.iz0 - newView.iz0);
@@ -107,9 +105,9 @@ public class RenderBuffer implements ChunkUpdateListener {
 				graphics.drawImage(prev, ix0, iz0, null);
 			
 			if (!bufferedMode || view.scale != newView.scale)
-				updateView(newView);
+				updateAllChunks(newView);
 			else
-				updateChunks(newView);
+				updateNewChunks(newView);
 		}
 		
 		buffMode = renderer;
@@ -120,25 +118,11 @@ public class RenderBuffer implements ChunkUpdateListener {
 		y_offset = (int) (view.scale * (view.iz0 - view.z0));
 	}
 	
-	private synchronized void updateView(ChunkView newView) {
+	private synchronized void updateAllChunks(ChunkView newView) {
 		iterator = new ChunkViewIterator(newView);
 	}
 
-	/**
-	 * Set the antialiasing=off hint.
-	 * @param buffer
-	 */
-	private void setHints(BufferedImage buffer) {
-		if (buffer.getGraphics() instanceof Graphics2D) {
-			
-			Graphics2D g2d = (Graphics2D) buffer.getGraphics();
-			g2d.addRenderingHints(new RenderingHints(
-					RenderingHints.KEY_ANTIALIASING,
-					RenderingHints.VALUE_ANTIALIAS_OFF));
-		}
-	}
-
-	private synchronized void updateChunks(ChunkView newView) {
+	private synchronized void updateNewChunks(ChunkView newView) {
 		for (int x = newView.ix0; x <= newView.ix1; ++x) {
 			for (int z = newView.iz0; z <= newView.iz1; ++z) {
 				if (!view.isChunkVisible(x, z)) {

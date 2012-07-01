@@ -223,11 +223,11 @@ public class Chunky implements ChunkDiscoveryListener,
 		world.setDimension(currentDimension);
 		
 		if (world.havePlayerPos()) {
-			setWorldOrigin(
+			setView(
 					world.playerPosX() / 16,
 					world.playerPosZ() / 16);
 		} else {
-			setWorldOrigin(Chunky.ORIGIN_X, Chunky.ORIGIN_Z);
+			setView(Chunky.ORIGIN_X, Chunky.ORIGIN_Z);
 		}
 		
 		worldScanner = new WorldScanner(world);
@@ -240,14 +240,14 @@ public class Chunky implements ChunkDiscoveryListener,
 		
 		if (frame != null) {
 			frame.worldLoaded(world);
-			updateView();
+			viewUpdated();
 		}
 	}
 	
 	/**
 	 * Called when the map view has changed.
 	 */
-	public synchronized void updateView() {
+	public synchronized void viewUpdated() {
 		ChunkView minimap = view;
 		
 		if (frame != null) {
@@ -276,7 +276,7 @@ public class Chunky implements ChunkDiscoveryListener,
 			}
 		}
 		
-		redrawMap();
+		repaintMaps();
 	}
 
 	public static void main(final String[] args) {
@@ -322,11 +322,11 @@ public class Chunky implements ChunkDiscoveryListener,
 		getControls().setChunksSelected(chunkSelection.numSelectedChunks() > 0);
 	}
 	
-	public synchronized void setWorldOrigin(double cx, double cz) {
+	public synchronized void setView(double cx, double cz) {
 		view = new ChunkView(cx, cz, mapWidth, mapHeight, chunkScale);
 		if (frame != null)
 			getControls().setPosition(cx, getLayer(), cz);
-		updateView();
+		viewUpdated();
 	}
 
 	public synchronized void setLayer(int value) {
@@ -338,7 +338,7 @@ public class Chunky implements ChunkDiscoveryListener,
 				getMap().redraw();
 			
 			// force the chunks to redraw
-			updateView();
+			viewUpdated();
 		}
 		getControls().setLayer(world.currentLayer());
 	}
@@ -601,14 +601,14 @@ public class Chunky implements ChunkDiscoveryListener,
 		if (scaleNew != chunkScale) {
 			chunkScale = scaleNew;
 			getControls().setScale(getScale());
-			setWorldOrigin(view.x, view.z);
+			setView(view.x, view.z);
 		}
 	}
 
-	private void redrawMap() {
+	private void repaintMaps() {
 		if (frame != null) {
-			frame.getMap().redraw();
-			frame.getMinimap().redraw();
+			frame.getMap().repaint();
+			frame.getMinimap().repaint();
 		}
 	}
 
@@ -627,7 +627,7 @@ public class Chunky implements ChunkDiscoveryListener,
 	 * @param dz
 	 */
 	public synchronized void moveView(double dx, double dz) {
-		setWorldOrigin(view.x + dx, view.z + dz);
+		setView(view.x + dx, view.z + dz);
 	}
 
 	public ChunkView getMapView() {
@@ -637,7 +637,7 @@ public class Chunky implements ChunkDiscoveryListener,
 	public void mapResized(int width, int height) {
 		mapWidth = width;
 		mapHeight = height;
-		setWorldOrigin(view.x, view.z);
+		setView(view.x, view.z);
 	}
 
 	public synchronized void onMouseWheelMotion(int diff) {
