@@ -34,6 +34,7 @@ import javax.swing.JPanel;
 import javax.swing.JScrollPane;
 import javax.swing.JTabbedPane;
 import javax.swing.JTextArea;
+import javax.swing.GroupLayout.Alignment;
 import javax.swing.LayoutStyle.ComponentPlacement;
 import javax.swing.text.DefaultCaret;
 import javax.swing.text.DefaultEditorKit;
@@ -55,8 +56,7 @@ public class ChunkyErrorDialog extends JDialog {
 		tabbedPane = new JTabbedPane();
 		JPanel panel = new JPanel();
 		JLabel lbl = new JLabel("<html>Oops! An unexpected error occurred.<br><br>" +
-				"Please report this error to jesper@llbit.se.<br>" +
-				"Include the text below, and a description of how to reproduce the error.");
+				"Below is a detailed description of what went wrong.");
 		
 		GroupLayout layout = new GroupLayout(panel);
 		panel.setLayout(layout);
@@ -143,7 +143,7 @@ public class ChunkyErrorDialog extends JDialog {
 		layout.setHorizontalGroup(
 				layout.createSequentialGroup()
 					.addContainerGap()
-					.addGroup(layout.createParallelGroup()
+					.addGroup(layout.createParallelGroup(Alignment.TRAILING)
 							.addComponent(textScrollPane)
 							.addComponent(dismissBtn))
 					.addContainerGap());
