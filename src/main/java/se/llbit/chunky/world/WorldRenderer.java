@@ -47,7 +47,7 @@ public class WorldRenderer {
 		int height = view.height;
 		Graphics g = renderBuffer.getGraphics();
 
-		if (world.isEmpty()) {
+		if (world.isEmptyWorld()) {
 			renderEmpty(g, width, height);
 			return;
 		}
@@ -94,7 +94,7 @@ public class WorldRenderer {
 		int height = renderBuffer.getHeight();
 		
 		Graphics g = renderBuffer.getGraphics();
-		if (world.isEmpty()) {
+		if (world.isEmptyWorld()) {
 			renderEmpty(g, width, height);
 			return;
 		}

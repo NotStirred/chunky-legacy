@@ -115,7 +115,7 @@ public class World {
     	regionDiscoveryListeners.add(listener);
     }
     
-    private void fireChunkDeleted(ChunkPosition chunk) {
+    private synchronized void fireChunkDeleted(ChunkPosition chunk) {
         for (ChunkDeletionListener listener : chunkDeletionListeners)
             listener.chunkDeleted(chunk);
     }
@@ -124,7 +124,7 @@ public class World {
      * Notify the chunk update listeners that a chunk has been updated.
      * @param chunk the updated chunk
      */
-    private void fireChunkUpdated(ChunkPosition chunk) {
+    private synchronized void fireChunkUpdated(ChunkPosition chunk) {
         Collection<ChunkPosition> chunkList = new LinkedList<ChunkPosition>();
         chunkList.add(chunk);
         for (ChunkUpdateListener listener : chunkUpdateListeners)
@@ -463,7 +463,7 @@ public class World {
         zout.closeEntry();
     }
 
-	public boolean isEmpty() {
+	public boolean isEmptyWorld() {
 	    return false;
 	}
 
@@ -635,7 +635,7 @@ public class World {
 		}
 	}
 
-	public void chunkDeleted(ChunkPosition pos) {
+	public synchronized void chunkDeleted(ChunkPosition pos) {
 		fireChunkDeleted(pos);
 	}
 }

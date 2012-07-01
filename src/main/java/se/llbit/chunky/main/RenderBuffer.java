@@ -90,6 +90,8 @@ public class RenderBuffer implements ChunkUpdateListener {
 			buffer = new BufferedImage(buffW, buffH,
 					BufferedImage.TYPE_INT_RGB);
 			graphics = buffer.getGraphics();
+			graphics.setColor(java.awt.Color.white);
+			graphics.fillRect(0, 0, buffW, buffH);
 			DataBufferInt dataBuffer = (DataBufferInt) buffer.getRaster().getDataBuffer();
 			data = dataBuffer.getData();
 			setHints(buffer);

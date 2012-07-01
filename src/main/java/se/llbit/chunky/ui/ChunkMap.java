@@ -46,18 +46,13 @@ import se.llbit.chunky.world.listeners.ChunkUpdateListener;
 @SuppressWarnings("serial")
 public class ChunkMap extends JPanel implements ChunkUpdateListener {
 
-	private static final double ORIGIN_X = 0.5;
-	private static final double ORIGIN_Z = 0.5;
-	private double x0 = ORIGIN_X;
-	private double z0 = ORIGIN_Z;
-	
-	public static final int BLOCK_SCALE_MIN = 0;
-	public static final int BLOCK_SCALE_MAX = 32;
-	public static final int DEFAULT_BLOCK_SCALE = 4;
-	private int chunkScale = DEFAULT_BLOCK_SCALE*16;
+	public static final int DEFAULT_WIDTH = 800;
+	public static final int DEFAULT_HEIGHT = 600;
 	
 	private Chunky chunky;
 	private boolean selectRect = false;
+	
+	// selection rectangle
 	private int rx;
 	private int ry;
 	private int rw;
@@ -75,7 +70,7 @@ public class ChunkMap extends JPanel implements ChunkUpdateListener {
 		public MapMouseListener() {
 		}
 
-		private void setOrigin(MouseEvent e) {
+		private void setMotionOrigin(MouseEvent e) {
 			ox = e.getX();
 			oy = e.getY();
 		}
@@ -89,15 +84,13 @@ public class ChunkMap extends JPanel implements ChunkUpdateListener {
 
 			if (selectRect || !dragging && chunky.getShiftModifier()) {
 				setSelectionRect(ox, oy, -dx, -dy);
-				chunky.setView(getView());
 				repaint();
 			} else {
 				if (!dragging && Math.abs(dx) < 5 && Math.abs(dy) < 5)
 					return;
 				dragging = true;
-				setOrigin(e);
-				moveView(dx / (double) chunkScale,
-						dy / (double) chunkScale);
+				setMotionOrigin(e);
+				chunky.viewDragged(dx, dy);
 			}
 		}
 
@@ -118,7 +111,7 @@ public class ChunkMap extends JPanel implements ChunkUpdateListener {
 			if (e.getButton() == MouseEvent.BUTTON3)
 				chunky.open3DView();
 			else
-				setOrigin(e);
+				setMotionOrigin(e);
 		}
 
 		@Override
@@ -130,8 +123,10 @@ public class ChunkMap extends JPanel implements ChunkUpdateListener {
 				if (!dragging) {
 					int x = e.getX();
 					int y = e.getY();
-					int cx = (int) Math.floor(x0 + (x - getWidth()/2) / (double) chunkScale);
-					int cz = (int) Math.floor(z0 + (y - getHeight()/2) / (double) chunkScale);
+					ChunkView view = chunky.getMapView();
+					double scale = (double) view.scale;
+					int cx = (int) Math.floor(view.x + (x - getWidth()/2) / scale);
+					int cz = (int) Math.floor(view.z + (y - getHeight()/2) / scale);
 					chunky.selectChunk(e.getX(), e.getY());
 					renderBuffer.updateChunk(cx, cz);
 				}
@@ -156,11 +151,7 @@ public class ChunkMap extends JPanel implements ChunkUpdateListener {
 		public void mouseWheelMoved(MouseWheelEvent e) {
 			int diff = e.getWheelRotation();
 
-			if (!chunky.getCtrlModifier()) {
-				chunky.setLayer(chunky.getLayer() + diff);
-			} else {
-				chunky.setScale(getScale() - diff);
-			}
+			chunky.onMouseWheelMotion(diff);
 		}
 	}
 
@@ -168,7 +159,7 @@ public class ChunkMap extends JPanel implements ChunkUpdateListener {
 		this.chunky = chunky;
 
 		setMinimumSize(new Dimension(10, 10));
-		setPreferredSize(new Dimension(800, 600));
+		setPreferredSize(new Dimension(DEFAULT_WIDTH, DEFAULT_HEIGHT));
 		setBackground(Color.white);
 		setIgnoreRepaint(false);
 
@@ -182,8 +173,7 @@ public class ChunkMap extends JPanel implements ChunkUpdateListener {
 			}
 			@Override
 			public void componentResized(ComponentEvent e) {
-				chunky.setView(getView());
-				repaint();
+				chunky.mapResized(getWidth(), getHeight());
 			}
 			@Override
 			public void componentMoved(ComponentEvent e) {
@@ -193,7 +183,7 @@ public class ChunkMap extends JPanel implements ChunkUpdateListener {
 			}
 		});
 		
-		renderBuffer = new RenderBuffer(getView());
+		renderBuffer = new RenderBuffer(chunky.getMapView());
 	}
 
 	/**
@@ -203,17 +193,13 @@ public class ChunkMap extends JPanel implements ChunkUpdateListener {
 
 		super.paintComponent(g);
 
-		g.setColor(java.awt.Color.red);
-		g.drawRect(0, 0, 100, 100);
-
 		World world = chunky.getWorld();
 		
-		ChunkView view = getView();
+		ChunkView view = chunky.getMapView();
 		renderBuffer.setView(view, chunky.getChunkRenderer(),
 				world.currentLayer());
 		chunky.getWorldRenderer().render(world, renderBuffer,
 						chunky.getChunkRenderer(), chunky.getChunkSelection());
-		g.clearRect(0, 0, view.width, view.height);
 		renderBuffer.renderBuffered(g);
 		chunky.getWorldRenderer().renderHUD(world,
 				chunky.getChunkSelection(), g, renderBuffer,
@@ -231,12 +217,14 @@ public class ChunkMap extends JPanel implements ChunkUpdateListener {
 	
 	protected synchronized void selectWithinRect() {
 		if (selectRect) {
+			ChunkView view = chunky.getMapView();
 			int width = getWidth();
 			int height = getHeight();
-			int cx0 = (int) Math.floor(x0 + (rx - width/2) / (double) chunkScale);
-			int cz0 = (int) Math.floor(z0 + (ry - height/2) / (double) chunkScale);
-			int cx1 = (int) Math.floor(x0 + (rx - width/2 + rw) / (double) chunkScale);
-			int cz1 = (int) Math.floor(z0 + (ry - height/2 + rh) / (double) chunkScale);
+			double scale = (double) view.scale;
+			int cx0 = (int) Math.floor(view.x + (rx - width/2) / scale);
+			int cx1 = (int) Math.floor(view.x + (rx - width/2 + rw) / scale);
+			int cz0 = (int) Math.floor(view.z + (ry - height/2) / scale);
+			int cz1 = (int) Math.floor(view.z + (ry - height/2 + rh) / scale);
 			
 			chunky.selectChunks(cx0, cx1, cz0, cz1);
 			renderBuffer.updateChunks(cx0, cx1, cz0, cz1);
@@ -248,23 +236,6 @@ public class ChunkMap extends JPanel implements ChunkUpdateListener {
 			selectRect = false;
 			repaint();
 		}
-	}
-	
-	public synchronized ChunkView getView() {
-		return new ChunkView(x0, z0, getWidth(), getHeight(), chunkScale);
-	}
-	
-	/**
-	 * Move the map view
-	 * @param dx
-	 * @param dz
-	 */
-	public synchronized void moveView(double dx, double dz) {
-		x0 += dx;
-		z0 += dz;
-		chunky.getControls().setPosition(x0, chunky.getLayer(), z0);
-		chunky.setView(getView());
-		repaint();
 	}
 	
 	/**
@@ -280,17 +251,6 @@ public class ChunkMap extends JPanel implements ChunkUpdateListener {
 
 	public void worldLoaded(World world) {
 		world.addChunkUpdateListener(renderBuffer);
-		
-		x0 = ORIGIN_X;
-		z0 = ORIGIN_Z;
-		if (world.havePlayerPos()) {
-			x0 = world.playerPosX() / 16;
-			z0 = world.playerPosZ() / 16;
-		}
-		chunky.getControls().setPosition(x0, world.currentLayer(), z0);
-		renderBuffer.flushCache();
-		chunky.setView(getView());
-		repaint();
 	}
 
 	public void renderPng(File targetFile) {
@@ -302,32 +262,9 @@ public class ChunkMap extends JPanel implements ChunkUpdateListener {
 		renderBuffer.chunksUpdated(chunks);
 	}
 
-	public synchronized void setWorldOrigin(double cx, double cz) {
-		x0 = cx;
-		z0 = cz;
-		repaint();
-	}
-
 	public void redraw() {
 		renderBuffer.flushCache();
 		repaint();
-		chunky.getMinimap().repaint();
-	}
-
-	public boolean setScale(int value) {
-		int scaleNew = Math.max(ChunkMap.BLOCK_SCALE_MIN,
-				Math.min(ChunkMap.BLOCK_SCALE_MAX, value));
-		scaleNew = scaleNew == 0 ? 1 : scaleNew*16;
-		if (scaleNew != chunkScale) {
-			chunkScale = scaleNew;
-			repaint();
-			return true;
-		}
-		return false;
-	}
-
-	public int getScale() {
-		return chunkScale/16;
 	}
 
 	public boolean haveUpdatedChunks() {

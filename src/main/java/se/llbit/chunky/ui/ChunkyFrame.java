@@ -27,6 +27,7 @@ import java.net.URL;
 import javax.swing.GroupLayout;
 import javax.swing.JFrame;
 import javax.swing.LayoutStyle;
+import javax.swing.SwingUtilities;
 
 import se.llbit.chunky.main.Chunky;
 import se.llbit.chunky.main.Messages;
@@ -53,10 +54,11 @@ public class ChunkyFrame extends JFrame {
 	}
 	
 	public void initComponents() {
-		map = new ChunkMap(chunky);
 		minimap = new Minimap(chunky);
+		map = new ChunkMap(chunky);
 		controls = new Controls(chunky, minimap);
 		chunky.getChunkSelection().addChunkUpdateListener(map);
+		chunky.getChunkSelection().addChunkUpdateListener(minimap);
 		
 		GroupLayout layout = new GroupLayout(getContentPane());
 		getContentPane().setLayout(layout);
@@ -116,7 +118,7 @@ public class ChunkyFrame extends JFrame {
 		
 		requestFocus();
 
-		if (chunky.getWorld().isEmpty())
+		if (chunky.getWorld().isEmptyWorld())
 			controls.openWorldSelector();
 		
 		worldLoaded(chunky.getWorld());
@@ -174,15 +176,18 @@ public class ChunkyFrame extends JFrame {
 			minimap.repaint();
 	}
 
-	public void worldLoaded(World world) {
+	public void worldLoaded(final World world) {
+		minimap.worldLoaded(world);
 		map.worldLoaded(world);
 		
-		minimap.flushCache();
-		
-		controls.setPlayerY(world.playerLocY());
-		controls.enableDimension(0, world.haveDimension(0));
-		controls.enableDimension(-1, world.haveDimension(-1));
-		controls.enableDimension(1, world.haveDimension(1));
+		SwingUtilities.invokeLater(new Runnable() {
+			public void run() {
+				controls.setPlayerY(world.playerLocY());
+				controls.enableDimension(0, world.haveDimension(0));
+				controls.enableDimension(-1, world.haveDimension(-1));
+				controls.enableDimension(1, world.haveDimension(1));
+			}
+		});
 	}
 
 	public ChunkMap getMap() {

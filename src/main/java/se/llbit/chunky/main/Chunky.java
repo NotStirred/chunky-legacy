@@ -44,6 +44,7 @@ import se.llbit.chunky.world.ChunkPosition;
 import se.llbit.chunky.world.ChunkSelectionTracker;
 import se.llbit.chunky.world.ChunkView;
 import se.llbit.chunky.world.DeleteChunksJob;
+import se.llbit.chunky.world.EmptyChunkView;
 import se.llbit.chunky.world.EmptyWorld;
 import se.llbit.chunky.world.Region;
 import se.llbit.chunky.world.RegionParser;
@@ -60,6 +61,14 @@ import se.llbit.util.ProgramProperties;
  */
 public class Chunky implements ChunkDiscoveryListener,
 		RegionDiscoveryListener {
+	
+	public static final double ORIGIN_X = 0;
+	public static final double ORIGIN_Z = 0;
+	public static final int BLOCK_SCALE_MIN = 0;
+	public static final int BLOCK_SCALE_MAX = 32;
+	public static final int DEFAULT_BLOCK_SCALE = 4;
+	
+	private int chunkScale = DEFAULT_BLOCK_SCALE*16;
 	
 	private World world = new EmptyWorld();
 	
@@ -79,7 +88,9 @@ public class Chunky implements ChunkDiscoveryListener,
 	private Chunk3DView chunk3DView = null;
 	private ChunkyFrame frame;
 
-	private ChunkView view = new ChunkView();
+	private ChunkView view = EmptyChunkView.instance;
+	private int mapWidth = ChunkMap.DEFAULT_WIDTH;
+	private int mapHeight = ChunkMap.DEFAULT_HEIGHT;
 	
 	public static Logger logger;
 
@@ -211,38 +222,50 @@ public class Chunky implements ChunkDiscoveryListener,
 		// dimension must be set before chunks are loaded
 		world.setDimension(currentDimension);
 		
+		if (world.havePlayerPos()) {
+			setWorldOrigin(
+					world.playerPosX() / 16,
+					world.playerPosZ() / 16);
+		} else {
+			setWorldOrigin(Chunky.ORIGIN_X, Chunky.ORIGIN_Z);
+		}
+		
 		worldScanner = new WorldScanner(world);
 		worldScanner.start();
 		
 		chunkSelection.clearSelection();
 	
-		if (frame != null) {
-			frame.worldLoaded(world);
-		}
-		
 		ProgramProperties.setProperty("lastWorld",
 				world.getWorldDirectory().getAbsolutePath());
+		
+		if (frame != null) {
+			frame.worldLoaded(world);
+			updateView();
+		}
 	}
 	
 	/**
-	 * Change the map view
-	 * @param newView The new view
+	 * Called when the map view has changed.
 	 */
-	public synchronized void setView(ChunkView newView) {
-		view = newView;
+	public synchronized void updateView() {
+		ChunkView minimap = view;
 		
-		frame.getMinimap().mainViewChanged(newView);
+		if (frame != null) {
+			frame.getMinimap().mainViewChanged(view);
 		
-		// parse regions visible in the minimap or main view
-		ChunkView minimap = frame.getMinimap().getView();
-		for (int rx = Math.min(minimap.rx0, newView.rx0);
-				rx <= Math.max(minimap.rx1, newView.rx1); ++rx) {
+			// parse regions visible in the minimap or main view
+			minimap = frame.getMinimap().getView();
+		}
+		
+		for (int rx = Math.min(minimap.rx0, view.rx0);
+				rx <= Math.max(minimap.rx1, view.rx1); ++rx) {
 			
-			for (int rz = Math.min(minimap.rz0, newView.rz0);
-					rz <= Math.max(minimap.rz1, newView.rz1); ++rz) {
+			for (int rz = Math.min(minimap.rz0, view.rz0);
+					rz <= Math.max(minimap.rz1, view.rz1); ++rz) {
 				
 				Region region = world.getRegion(ChunkPosition.get(rx, rz));
-				if (!region.isEmpty()) {
+				if (!region.isEmpty()
+						&& (view.isVisible(region) || minimap.isVisible(region))) {
 					if (!region.isParsed()) {
 						regionParser.addRegion(region);
 					} else {
@@ -252,6 +275,8 @@ public class Chunky implements ChunkDiscoveryListener,
 				}
 			}
 		}
+		
+		redrawMap();
 	}
 
 	public static void main(final String[] args) {
@@ -298,17 +323,12 @@ public class Chunky implements ChunkDiscoveryListener,
 	}
 	
 	public synchronized void setWorldOrigin(double cx, double cz) {
-		getMap().setWorldOrigin(cx, cz);
-		getControls().setPosition(cx, getLayer(), cz);
+		view = new ChunkView(cx, cz, mapWidth, mapHeight, chunkScale);
+		if (frame != null)
+			getControls().setPosition(cx, getLayer(), cz);
+		updateView();
 	}
 
-	public synchronized void setScale(int value) {
-		if (getMap().setScale(value)) {
-			setView(getMap().getView());
-			getControls().setScale(getMap().getScale());
-		}
-	}
-	
 	public synchronized void setLayer(int value) {
 		int layerNew = Math.max(0, Math.min(Chunk.Y_MAX-1, value));
 		if (layerNew != world.currentLayer()) {
@@ -318,7 +338,7 @@ public class Chunky implements ChunkDiscoveryListener,
 				getMap().redraw();
 			
 			// force the chunks to redraw
-			setView(view);
+			updateView();
 		}
 		getControls().setLayer(world.currentLayer());
 	}
@@ -531,7 +551,7 @@ public class Chunky implements ChunkDiscoveryListener,
 
 	public void setCtrlModifier(boolean value) {
 		ctrlModifier = value;
-		logger.severe("Oops");
+		//logger.severe("Oops");
 	}
 
 	public void setShiftModifier(boolean value) {
@@ -542,14 +562,6 @@ public class Chunky implements ChunkDiscoveryListener,
 		return frame;
 	}
 
-	public int getScale() {
-		return getMap().getScale();
-	}
-
-	public void moveView(double dx, double dz) {
-		getMap().moveView(dx, dz);
-	}
-	
 	public ChunkMap getMap() {
 		return frame.getMap();
 	}
@@ -580,5 +592,59 @@ public class Chunky implements ChunkDiscoveryListener,
 	public boolean isLoading() {
 		return chunkParser.isWorking() || regionParser.isWorking()
 				|| topoRenderer.isWorking();
+	}
+	
+	public synchronized void setScale(int value) {
+		int scaleNew = Math.max(BLOCK_SCALE_MIN,
+				Math.min(BLOCK_SCALE_MAX, value));
+		scaleNew = scaleNew == 0 ? 1 : scaleNew*16;
+		if (scaleNew != chunkScale) {
+			chunkScale = scaleNew;
+			getControls().setScale(getScale());
+			setWorldOrigin(view.x, view.z);
+		}
+	}
+
+	private void redrawMap() {
+		if (frame != null) {
+			frame.getMap().redraw();
+			frame.getMinimap().redraw();
+		}
+	}
+
+	public int getScale() {
+		return chunkScale/16;
+	}
+
+	public void viewDragged(int dx, int dy) {
+		moveView(dx / (double) chunkScale,
+				dy / (double) chunkScale);
+	}
+	
+	/**
+	 * Move the map view
+	 * @param dx
+	 * @param dz
+	 */
+	public synchronized void moveView(double dx, double dz) {
+		setWorldOrigin(view.x + dx, view.z + dz);
+	}
+
+	public ChunkView getMapView() {
+		return view;
+	}
+
+	public void mapResized(int width, int height) {
+		mapWidth = width;
+		mapHeight = height;
+		setWorldOrigin(view.x, view.z);
+	}
+
+	public synchronized void onMouseWheelMotion(int diff) {
+		if (!ctrlModifier) {
+			setLayer(getLayer() + diff);
+		} else {
+			setScale(getScale() - diff);
+		}
 	}
 }

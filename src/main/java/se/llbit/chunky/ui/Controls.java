@@ -470,7 +470,7 @@ public class Controls extends JPanel {
 		JSeparator sep1 = new JSeparator();
 		JLabel scaleLabel = new JLabel();
 		scaleField = new JFormattedTextField(NumberFormat.getInstance());
-		scaleSlider = new JSlider(ChunkMap.BLOCK_SCALE_MIN, ChunkMap.BLOCK_SCALE_MAX);
+		scaleSlider = new JSlider(Chunky.BLOCK_SCALE_MIN, Chunky.BLOCK_SCALE_MAX);
 		scaleSlider.setValue(chunky.getScale());
 		JLabel layerLabel = new JLabel();
 		layerField = new JFormattedTextField(NumberFormat.getInstance());

@@ -25,7 +25,7 @@ public class EmptyWorld extends World {
 	}
 
 	@Override
-	public boolean isEmpty() {
+	public boolean isEmptyWorld() {
 		return true;
 	}
 

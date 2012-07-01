@@ -22,19 +22,22 @@ import java.awt.Font;
 import java.awt.Graphics;
 import java.awt.event.MouseEvent;
 import java.awt.event.MouseListener;
+import java.util.Collection;
 
 import javax.swing.JPanel;
 
+import se.llbit.chunky.world.ChunkPosition;
 import se.llbit.chunky.world.ChunkSelectionTracker;
 import se.llbit.chunky.world.ChunkView;
 import se.llbit.chunky.world.World;
 import se.llbit.chunky.world.WorldRenderer;
+import se.llbit.chunky.world.listeners.ChunkUpdateListener;
 
 /**
  * @author Jesper Öqvist (jesper@llbit.se)
  */
 @SuppressWarnings("serial")
-public class Minimap extends JPanel {
+public class Minimap extends JPanel implements ChunkUpdateListener {
 
 	private RenderBuffer renderBuffer;
 	private static final Font font = new Font("Sans serif", Font.BOLD, 11);
@@ -117,6 +120,20 @@ public class Minimap extends JPanel {
 
 	public boolean haveUpdatedChunks() {
 		return renderBuffer.haveUpdatedChunks();
+	}
+
+	public void redraw() {
+		renderBuffer.flushCache();
+		repaint();
+	}
+
+	public void worldLoaded(World world) {
+		world.addChunkUpdateListener(renderBuffer);
+	}
+	
+	@Override
+	public void chunksUpdated(Collection<ChunkPosition> chunks) {
+		renderBuffer.chunksUpdated(chunks);
 	}
 
 }
