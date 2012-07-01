@@ -136,6 +136,10 @@ public class RenderBuffer implements ChunkUpdateListener {
 		renderBuffered1(g);
 	}
 	
+	/**
+	 * Debug method
+	 * @param g
+	 */
 	public synchronized void renderBuffered2(Graphics g) {
 		if (buffer != null) {
 			graphics.dispose();
