@@ -142,6 +142,14 @@ public class Controls extends JPanel {
 			}
 		});
 		
+		JButton reloadWorldBtn = new JButton("Reload");
+		reloadWorldBtn.addActionListener(new ActionListener() {
+			@Override
+			public void actionPerformed(ActionEvent e) {
+				chunky.reloadWorld();
+			}
+		});
+		
 		GroupLayout layout = new GroupLayout(this);
 		setLayout(layout);
 		layout.setHorizontalGroup(
@@ -150,7 +158,9 @@ public class Controls extends JPanel {
 					.addContainerGap()
 					.addGroup(layout.createParallelGroup(Alignment.LEADING)
 						.addComponent(minimap, GroupLayout.DEFAULT_SIZE, WIDTH_BIG, Short.MAX_VALUE)
-						.addComponent(selectWorldBtn, GroupLayout.DEFAULT_SIZE, WIDTH_BIG, Short.MAX_VALUE)
+						.addGroup(layout.createSequentialGroup()
+								.addComponent(selectWorldBtn, GroupLayout.DEFAULT_SIZE, WIDTH_BIG/2, Short.MAX_VALUE)
+								.addComponent(reloadWorldBtn, GroupLayout.DEFAULT_SIZE, WIDTH_BIG/2, Short.MAX_VALUE))
 						.addComponent(tabbedPane, GroupLayout.DEFAULT_SIZE, WIDTH_BIG, Short.MAX_VALUE))
 					.addContainerGap())
 			);
@@ -159,7 +169,9 @@ public class Controls extends JPanel {
 				.addGroup(layout.createSequentialGroup()
 					.addContainerGap()
 					.addComponent(minimap, GroupLayout.PREFERRED_SIZE, GroupLayout.PREFERRED_SIZE, GroupLayout.PREFERRED_SIZE)
-					.addComponent(selectWorldBtn, GroupLayout.PREFERRED_SIZE, 33, 33)
+					.addGroup(layout.createParallelGroup()
+						.addComponent(selectWorldBtn, GroupLayout.PREFERRED_SIZE, 33, 33)
+						.addComponent(reloadWorldBtn, GroupLayout.PREFERRED_SIZE, 33, 33))
 					.addPreferredGap(ComponentPlacement.RELATED)
 					.addComponent(tabbedPane, GroupLayout.PREFERRED_SIZE, GroupLayout.PREFERRED_SIZE, Short.MAX_VALUE)
 					.addPreferredGap(ComponentPlacement.RELATED)
@@ -292,6 +304,7 @@ public class Controls extends JPanel {
 				File selectedFile = fileDialog.getSelectedFile();
 				if (selectedFile != null) {
 					TexturePackLoader.loadTexturePack(selectedFile);
+					chunky.reloadWorld();
 				}
 			}
 		});

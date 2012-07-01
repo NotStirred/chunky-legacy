@@ -645,4 +645,12 @@ public class World {
 	public synchronized void chunkDeleted(ChunkPosition pos) {
 		fireChunkDeleted(pos);
 	}
+
+	/**
+	 * Clear the chunk map and reload the additional data.
+	 */
+	public void reload() {
+		regionMap.clear();
+		loadAdditionalData();
+	}
 }

@@ -204,6 +204,23 @@ public class Chunky implements ChunkDiscoveryListener,
 		frame.initComponents();
 		frame.setVisible(true);
 	}
+	
+	public synchronized void reloadWorld() {
+		if (worldScanner != null)
+			worldScanner.interrupt();
+		
+		chunkSelection.clearSelection();
+		
+		world.reload();
+		worldScanner = new WorldScanner(world);
+		worldScanner.start();
+		
+		if (frame != null) {
+			viewUpdated();
+			frame.getMap().redraw();
+			frame.getMinimap().redraw();
+		}
+	}
 
 	public synchronized void loadWorld(World newWorld) {
 		
@@ -211,6 +228,8 @@ public class Chunky implements ChunkDiscoveryListener,
 		chunkParser.clearQueue();
 		if (worldScanner != null)
 			worldScanner.interrupt();
+		
+		chunkSelection.clearSelection();
 		
 		// dispose old world
 		world.dispose();
@@ -234,8 +253,6 @@ public class Chunky implements ChunkDiscoveryListener,
 		worldScanner = new WorldScanner(world);
 		worldScanner.start();
 		
-		chunkSelection.clearSelection();
-	
 		ProgramProperties.setProperty("lastWorld",
 				world.getWorldDirectory().getAbsolutePath());
 		
