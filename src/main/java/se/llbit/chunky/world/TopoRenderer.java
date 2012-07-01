@@ -16,25 +16,51 @@
  */
 package se.llbit.chunky.world;
 
-public class TopoRenderer extends Thread {
-	private Heightmap heightmap;
-	private World world;
+import java.util.LinkedList;
+import java.util.Queue;
 
-	public TopoRenderer(World world) {
+public class TopoRenderer extends Thread {
+
+	private Queue<Chunk> queue = new LinkedList<Chunk>();
+	
+	public TopoRenderer() {
 	    super("Topo Renderer");
-		this.world = world;
-		heightmap = world.heightmap();// FIXME
 	}
 
 	public void run() {
 		try {
 			while (!isInterrupted()) {
-				Chunk chunk = world.getNextFromTopoQueue();
-				chunk.topo(heightmap);
-				world.doneTopo(chunk.getPosition());
+				Chunk chunk = getNext();
+				chunk.renderTopography();
 			}
 		} catch (InterruptedException e) {
 		}
 	}
 
+	/**
+	 * Get next chunk from the parse queue
+	 * @return
+	 * @throws InterruptedException 
+	 */
+	private synchronized Chunk getNext() throws InterruptedException {
+		while (queue.isEmpty())
+			wait();
+		return queue.poll();
+	}
+	
+	/**
+	 * Clear the parse queue
+	 */
+	public synchronized void clearQueue() {
+		queue.clear();
+	}
+	
+	/**
+	 * Add a chunk to the parse queue
+	 * @param chunk
+	 */
+	public synchronized void addChunk(Chunk chunk) {
+		queue.add(chunk);
+		notify();
+	}
 }

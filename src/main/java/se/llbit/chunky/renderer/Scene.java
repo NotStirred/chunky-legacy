@@ -296,11 +296,13 @@ public class Scene {
 						if (world.getWorldDirectory() == null ||
 								!world.getWorldDirectory().getAbsolutePath().equals(worldDirectoryPath)) {
 							world = new World(worldDirectory);
-							world.loadWorld(dimension);
-							world.awaitChunkDiscovery();
+							world.setDimension(dimension);
+							// TODO
+							//world.awaitChunkDiscovery();
 						} else if (world.currentDimension() != dimension) {
-							world.loadWorld(dimension);
-							world.awaitChunkDiscovery();
+							world.setDimension(dimension);
+							// TODO
+							//world.awaitChunkDiscovery();
 						}
 					}
 				}
@@ -1088,8 +1090,7 @@ public class Scene {
 
 			loadedChunks.add(cp);
 
-			world.getChunk(cp).getBlockData(
-					world.getDataDirectory(), blocks, data, biomes);
+			world.getChunk(cp).getBlockData(blocks, data, biomes);
 			chunks += 1;
 			
 			for (int cy = 0; cy < 256; ++cy) {

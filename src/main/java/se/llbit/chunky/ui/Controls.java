@@ -60,6 +60,7 @@ import se.llbit.chunky.main.ProgressPanel;
 import se.llbit.chunky.main.WorldSelector;
 import se.llbit.chunky.renderer.RenderManager;
 import se.llbit.chunky.resources.MiscImages;
+import se.llbit.chunky.resources.TexturePackLoader;
 import se.llbit.chunky.world.Block;
 import se.llbit.chunky.world.Chunk;
 import se.llbit.chunky.world.World;
@@ -290,7 +291,7 @@ public class Controls extends JPanel {
 				fileDialog.setVisible(true);
 				File selectedFile = fileDialog.getSelectedFile();
 				if (selectedFile != null) {
-					chunky.loadTexturePack(selectedFile);
+					TexturePackLoader.loadTexturePack(selectedFile);
 				}
 			}
 		});

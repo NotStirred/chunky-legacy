@@ -22,18 +22,31 @@ public class ChunkView {
 
 	public final double x;
 	public final double z;
+	
+	// visible chunks
 	public final double x0;
 	public final double z0;
 	public final double x1;
 	public final double z1;
+	
+	// visible chunks [integer coordinates]
 	public final int ix0;
 	public final int iz0;
 	public final int ix1;
 	public final int iz1;
+	
+	// preloaded chunks
 	public final int px0;
 	public final int pz0;
 	public final int px1;
 	public final int pz1;
+	
+	// visible regions
+	public final int rx0;
+	public final int rz0;
+	public final int rx1;
+	public final int rz1;
+	
 	public final int width;
 	public final int height;
 	public final int scale;
@@ -66,6 +79,10 @@ public class ChunkView {
 		px1 = (int) QuickMath.floor(x1+1);
 		pz0 = (int) QuickMath.floor(z0-1);
 		pz1 = (int) QuickMath.floor(z1+1);
+		rx0 = ix0>>5;
+		rx1 = ix1>>5;
+		rz0 = iz0>>5;
+		rz1 = iz1>>5;
 		this.scale = scale;
 	}
 
@@ -93,5 +110,15 @@ public class ChunkView {
 	public boolean isVisible(int x, int z) {
 		return ix0 <= x && ix1 >= x &&
 				iz0 <= z && iz1 >= z;
+	}
+
+	public boolean isVisible(Region region) {
+		ChunkPosition pos = region.getPosition();
+		return isRegionVisible(pos.x, pos.z);
+	}
+	
+	public boolean isRegionVisible(int x, int z) {
+		return rx0 <= x && rx1 >= x &&
+				rz0 <= z && rz1 >= z;
 	}
 }

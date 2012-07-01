@@ -111,4 +111,12 @@ public class Minimap extends JPanel {
 		repaint();
 	}
 
+	public ChunkView getView() {
+		return mapView;
+	}
+
+	public boolean haveUpdatedChunks() {
+		return renderBuffer.haveUpdatedChunks();
+	}
+
 }

@@ -18,7 +18,6 @@ package se.llbit.chunky.world;
 
 import java.awt.Color;
 import java.io.DataInputStream;
-import java.io.File;
 import java.io.IOException;
 import java.io.OutputStream;
 import java.lang.ref.SoftReference;
@@ -55,14 +54,17 @@ public class Chunk {
 	private int neighbors = 0;
 	private int neighborMask = 1;
 	
-	private ChunkPosition position;
+	private final ChunkPosition position;
     private int loadedLayer = -1;
     protected Layer layer = Layer.unknownLayer;
     protected Layer surface = Layer.unknownLayer;
     protected Layer caves = Layer.unknownLayer;
     private boolean haveTopography = false;
     
-    private SoftReference<Map<String, AnyTag>> chunkData = new SoftReference<Map<String,AnyTag>>(null);
+    private final World world;
+    
+    private SoftReference<Map<String, AnyTag>> chunkData =
+    		new SoftReference<Map<String,AnyTag>>(null);
 
 	public interface Renderer {
 		public void render(Chunk chunk, RenderBuffer rbuff, int cx, int cz);
@@ -86,7 +88,8 @@ public class Chunk {
 		}
 	};
 	
-	public Chunk(ChunkPosition pos) {
+	public Chunk(ChunkPosition pos, World world) {
+		this.world = world;
 		this.position = pos;
 	}
 	
@@ -106,12 +109,13 @@ public class Chunk {
 		return loadedLayer;
 	}
 	
-	private DataInputStream getDataInputStream(File dataDirectory) {
-		return RegionFileCache.getChunkDataInputStream(dataDirectory, position.x, position.z);
+	private DataInputStream getDataInputStream() {
+		return RegionFileCache.getChunkDataInputStream(world.getDataDirectory(),
+				position.x, position.z);
 	}
 
-	public synchronized void delete(File dataDirectory) {
-	    RegionFileCache.deleteChunk(dataDirectory, position.x, position.z);
+	public synchronized void delete() {
+	    RegionFileCache.deleteChunk(world.getDataDirectory(), position.x, position.z);
 	}
 
 	public ChunkPosition getPosition() {
@@ -123,8 +127,10 @@ public class Chunk {
 		layer.renderHighlight(rbuff, cx, cz, hlBlock, highlightColor);
 	}
 
-	public synchronized void parse(File dataDirectory, int dimension,
-	        int requestedLayer, Heightmap heightmap) {
+	public synchronized void parse() {
+		
+        int requestedLayer = world.currentLayer();
+        Heightmap heightmap = world.heightmap();
 	    
 	    loadedLayer = requestedLayer;
 		if (layer == Layer.corruptLayer)
@@ -141,7 +147,7 @@ public class Chunk {
 			
 			if (result == null) {
 			
-    			DataInputStream in = getDataInputStream(dataDirectory);
+    			DataInputStream in = getDataInputStream();
     			if (in == null) {
                     layer = Layer.corruptLayer;
                     return;
@@ -178,7 +184,8 @@ public class Chunk {
 					byte[] chunkBiomes = biomesTag.byteArray();
 					caves = Layer.loadCaves(chunkData, chunkHeightmap);
 					Layer.updateHeightmap(heightmap, position, chunkData, chunkHeightmap);
-					surface = Layer.loadSurface(dimension, position, chunkData, chunkBiomes, blockData);
+					surface = Layer.loadSurface(world.currentDimension(), position,
+							chunkData, chunkBiomes, blockData);
 					layer = Layer.loadLayer(chunkData, requestedLayer);
 				} else if (surface == Layer.unknownLayer) {
 				    layer = Layer.emptyLayer;
@@ -199,15 +206,18 @@ public class Chunk {
 			surface = Layer.corruptLayer;
 			caves = Layer.corruptLayer;
 		}
+		
+		world.doneParsing(this);
 	}
 	
-	public boolean isNullChunk() {
+	public boolean isEmpty() {
 	    return false;
 	}
 
-	public void topo(Heightmap heightmap) {
-		surface.addTopography(position, heightmap);
+	public void renderTopography() {
+		surface.addTopography(position, world.heightmap());
 		haveTopography = true;
+		world.doneTopography(position);
 	}
 	
 	public boolean haveTopography() {
@@ -230,8 +240,8 @@ public class Chunk {
 		return surface.getAvgColor();
 	}
 
-    public synchronized void getBlockData(File dataDirectory,
-            byte[] blocks, byte[] data, byte[] biomes) {
+    public synchronized void getBlockData(
+    		byte[] blocks, byte[] data, byte[] biomes) {
         
         for (int i = 0; i < X_MAX * Y_MAX * Z_MAX; ++i)
             blocks[i] = 0;
@@ -253,7 +263,7 @@ public class Chunk {
             
             if (result == null) {
             
-                DataInputStream in = getDataInputStream(dataDirectory);
+                DataInputStream in = getDataInputStream();
                 if (in == null) {
                     layer = Layer.corruptLayer;
                     return;

@@ -37,7 +37,9 @@ import java.util.zip.ZipOutputStream;
 
 import se.llbit.chunky.main.ProgressPanel;
 import se.llbit.chunky.world.listeners.ChunkDeletionListener;
+import se.llbit.chunky.world.listeners.ChunkDiscoveryListener;
 import se.llbit.chunky.world.listeners.ChunkUpdateListener;
+import se.llbit.chunky.world.listeners.RegionDiscoveryListener;
 import se.llbit.chunky.world.storage.RegionFile;
 import se.llbit.chunky.world.storage.RegionFileCache;
 import se.llbit.nbt.AnyTag;
@@ -63,9 +65,7 @@ public class World {
 	private static final int DEFAULT_LAYER = SEA_LEVEL;
 	private static final int PIXELS_PER_IDAT_CHUNK = 10000;
 	
-	private Map<ChunkPosition, Chunk> chunkMap = new HashMap<ChunkPosition, Chunk>();
-	private Queue<Chunk> parseQueue = new LinkedList<Chunk>();
-    private Queue<Chunk> topoQueue = new LinkedList<Chunk>();
+	private Map<ChunkPosition, Region> regionMap = new HashMap<ChunkPosition, Region>();
     
 	private int currentLayer = DEFAULT_LAYER;
 	private File worldDirectory = null;
@@ -78,23 +78,22 @@ public class World {
 	private double playerPitch;
 	private int playerDimension = 0;
 	private int dimension;
-	private WorldScanner worldScanner;
-	private ChunkParser chunkParser;
-	private TopoRenderer topoRenderer;
-	private static Chunk nullChunk = NullChunk.instance;
 	
 	private Heightmap heightmap = new Heightmap();
 	
-	private ChunkView view = new ChunkView();
-	private boolean mapUpdated = false;
 	private String levelName = "unknown";
 	
-	private Collection<ChunkDeletionListener> chunkDeletionListeners = new LinkedList<ChunkDeletionListener>();
-	private Collection<ChunkUpdateListener> chunkUpdateListeners = new LinkedList<ChunkUpdateListener>();
+	private Collection<ChunkDeletionListener> chunkDeletionListeners =
+			new LinkedList<ChunkDeletionListener>();
+	private Collection<ChunkUpdateListener> chunkUpdateListeners =
+			new LinkedList<ChunkUpdateListener>();
+	private Collection<ChunkDiscoveryListener> chunkDiscoveryListeners =
+			new LinkedList<ChunkDiscoveryListener>();
+	private Collection<RegionDiscoveryListener> regionDiscoveryListeners =
+			new LinkedList<RegionDiscoveryListener>();
     private int spawnX;
     private int spawnY;
     private int spawnZ;
-	private boolean chunksDiscovered = false;
 	
 	public World(File worldDir) {
 		this.worldDirectory = worldDir;
@@ -108,18 +107,14 @@ public class World {
 	    chunkDeletionListeners.add(listener);
 	}
 	
-    public synchronized void removeChunkDeletionListener(ChunkDeletionListener listener) {
-        chunkDeletionListeners.remove(listener);
-    }
-
     public synchronized void addChunkUpdateListener(ChunkUpdateListener listener) {
         chunkUpdateListeners.add(listener);
     }
     
-    public synchronized void removeChunkUpdateListener(ChunkUpdateListener listener) {
-        chunkUpdateListeners.remove(listener);
+    public synchronized void addRegionDiscoveryListener(RegionDiscoveryListener listener) {
+    	regionDiscoveryListeners.add(listener);
     }
-
+    
     private void fireChunkDeleted(ChunkPosition chunk) {
         for (ChunkDeletionListener listener : chunkDeletionListeners)
             listener.chunkDeleted(chunk);
@@ -136,15 +131,8 @@ public class World {
             listener.chunksUpdated(chunkList);
     }
     
-	public synchronized void loadWorld(int dimension) {
-		dispose();
-		
+	public synchronized void setDimension(int dimension) {
 		this.dimension = dimension;
-		
-		worldScanner = new WorldScanner(this);
-		worldScanner.start();
-		
-		currentLayer = DEFAULT_LAYER;
 	}
 
 	/**
@@ -205,56 +193,19 @@ public class World {
 		}
 	}
 
-	public synchronized boolean loadingChunks() {
-		return !parseQueue.isEmpty();
-	}
-
-	public synchronized Chunk getNextFromParseQueue()
-			throws InterruptedException {
-		while (parseQueue.isEmpty())
-			wait();
-
-		return parseQueue.poll();
-	}
-
 	public synchronized Chunk getChunk(ChunkPosition pos) {
-		if (chunkMap.containsKey(pos))
-			return chunkMap.get(pos);
-		return nullChunk;
+		return getRegion(pos.getRegionPosition()).getChunk(pos);
 	}
 
-	private synchronized void updateChunk(ChunkPosition pos) {
-		if (!chunkMap.containsKey(pos))
-			return;
-		
-		Chunk chunk = chunkMap.get(pos);
-		if (chunk.getLoadedLayer() != currentLayer()) {
-			parseQueue.add(chunk);
-			notifyAll();
-		}
+	public synchronized Region getRegion(ChunkPosition pos) {
+		if (regionMap.containsKey(pos))
+			return regionMap.get(pos);
+		return EmptyRegion.instance;
 	}
 
 	public synchronized void setCurrentLayer(int layer) {
 		if (layer != currentLayer) {
 			currentLayer = layer;
-			parseQueue.clear();
-		}
-	}
-
-	synchronized void updateChunks(List<List<ChunkPosition>> list) {
-		parseQueue.clear();
-		for (List<ChunkPosition> sublist : list) {
-			for (ChunkPosition pos : sublist)
-				updateChunk(pos);
-		}
-	}
-	
-	public synchronized void setView(ChunkView cv) {
-		view = cv;
-		for (int x = cv.px0; x <= cv.px1; ++x) {
-			for (int z = cv.pz0; z <= cv.pz1; ++z) {
-				updateChunk(ChunkPosition.get(x, z));
-			}
 		}
 	}
 
@@ -321,78 +272,33 @@ public class World {
 		return heightmap;
 	}
 
-	public synchronized void addToParseQueue(Chunk chunk) {
-		parseQueue.add(chunk);
-		notifyAll();
-	}
-	
-	public synchronized void addExistingChunk(ChunkPosition pos) {
-		Chunk newChunk = new Chunk(pos);
-		chunkMap.put(pos, newChunk);
-		if (isVisible(pos))
-			updateChunk(pos);
-		mapUpdated	= true;
-	}
-
-	private boolean isVisible(ChunkPosition pos) {
-		return view.isVisible(pos);
-	}
-
-	public synchronized void deleteChunk(ChunkPosition pos) {
-		if (chunkMap.containsKey(pos)) {
-			chunkMap.get(pos).delete(getDataDirectory());
-			chunkMap.remove(pos);
-			mapUpdated = true;
-			fireChunkDeleted(pos);
-		}
-	}
-
-	public synchronized boolean mapUpdated() {
-		boolean res = mapUpdated;
-		mapUpdated = false;
-		return res;
-	}
-
 	public File getWorldDirectory() {
 		return worldDirectory;
 	}
 
-	public synchronized void addRegion(ChunkPosition pos) {
-		for (int i = 0; i < 32; ++i) {
-			int chunkX = pos.x*32 + i;
-			for (int j = 0; j < 32; ++j) {
-				int chunkZ = pos.z*32 + j;
-				
-				if (RegionFileCache.chunkExists(getDataDirectory(), chunkX, chunkZ)) {
-					ChunkPosition chunkPos = ChunkPosition.get(chunkX, chunkZ);
-					
-					if (!chunkMap.containsKey(chunkPos))
-						chunkMap.put(chunkPos, new Chunk(chunkPos));
-					
-					if (isVisible(chunkPos))
-						updateChunk(chunkPos);
-				}
-			}
-		}
+	public synchronized void regionDiscovered(ChunkPosition pos) {
+		Region region = new Region(pos, this);
+		regionMap.put(pos, region);
 		
-		mapUpdated	= true;
+		fireRegionDiscovered(region);
 	}
 
+	private void fireRegionDiscovered(Region region) {
+		for (RegionDiscoveryListener listener: regionDiscoveryListeners) {
+			listener.regionDiscovered(region);
+		}
+	}
+
+	/**
+	 * Clear the region map and remove all listeners.
+	 */
 	public synchronized void dispose() {
-		if (worldScanner != null)
-			worldScanner.interrupt();
-		if (chunkParser != null)
-			chunkParser.interrupt();
-		if (topoRenderer != null)
-			topoRenderer.interrupt();
+    	regionMap.clear();
 		
-    	worldScanner = null;
-    	chunkParser = null;
-    	topoRenderer = null;
-    	
-    	chunkMap.clear();
-		parseQueue.clear();
-		topoQueue.clear();
+		chunkUpdateListeners.clear();
+		chunkDeletionListeners.clear();
+		chunkDiscoveryListeners.clear();
+		regionDiscoveryListeners.clear();
 	}
 	
 	/**
@@ -557,7 +463,7 @@ public class World {
         zout.closeEntry();
     }
 
-	public boolean isNullWorld() {
+	public boolean isEmpty() {
 	    return false;
 	}
 
@@ -576,7 +482,7 @@ public class World {
 	public synchronized void doneParsing(Chunk chunk) {
 		ChunkPosition position = chunk.getPosition();
 		
-		if (!chunk.haveTopography()) {
+		/*if (!chunk.haveTopography()) {
 			
 			chunk.setNeighbor(0);
 			if (chunk.allNeighborsParsed())
@@ -590,37 +496,27 @@ public class World {
 			setNeighbor(6, chunkMap.get(ChunkPosition.get(position.x+1, position.z-1)));
 			setNeighbor(7, chunkMap.get(ChunkPosition.get(position.x+1, position.z  )));
 			setNeighbor(8, chunkMap.get(ChunkPosition.get(position.x+1, position.z+1)));
-		}
+		}*/
 		
 		fireChunkUpdated(position);
-		notifyAll();// notify chunk refresh waiters
 	}
 	
-	private synchronized void setNeighbor(int i, Chunk neighbor) {
+	/*private synchronized void setNeighbor(int i, Chunk neighbor) {
 		if (neighbor != null && !neighbor.haveTopography()) {
 			
 			neighbor.setNeighbor(i);
 			if (neighbor.allNeighborsParsed())
 				topoQueue.add(neighbor);
 		}
-	}
+	}*/
 
-	public synchronized Chunk getNextFromTopoQueue()
-			throws InterruptedException {
-		while (topoQueue.isEmpty())
-			wait();
-	
-		return topoQueue.poll();
-	}
-
-	public synchronized void doneTopo(ChunkPosition position) {
+	public synchronized void doneTopography(ChunkPosition position) {
 		fireChunkUpdated(position);
-		notifyAll();// notify chunk refresh waiters
 	}
 
 	public synchronized void finalizeChunkDiscovery() {
 		
-		for (Chunk chunk : chunkMap.values()) {
+		/*for (Chunk chunk : chunkMap.values()) {
 			ChunkPosition position = chunk.getPosition();
 			if (chunkMap.containsKey(ChunkPosition.get(position.x-1, position.z-1)))
 				chunk.setNeighborMask(8);
@@ -638,15 +534,7 @@ public class World {
 				chunk.setNeighborMask(2);
 			if (chunkMap.containsKey(ChunkPosition.get(position.x+1, position.z+1)))
 				chunk.setNeighborMask(1);
-		}
-		
-		chunkParser = new ChunkParser(this);
-		chunkParser.start();
-		topoRenderer = new TopoRenderer(this);
-		topoRenderer.start();
-		
-		chunksDiscovered  = true;
-		notifyAll();
+		}*/
 	}
 
 	public synchronized boolean haveDimension(int i) {
@@ -666,7 +554,7 @@ public class World {
         return spawnX;
     }
 
-	public synchronized void renderPng(File targetFile, ProgressPanel progress) throws InterruptedException {
+	/*public synchronized void renderPng(File targetFile, ProgressPanel progress) throws InterruptedException {
 		
 		progress.setJobName("Refreshing Chunks");
 	    
@@ -711,7 +599,6 @@ public class World {
 		}
 		
 		progress.setJobSize(numRefresh);
-		notifyAll();
 		
 		while (!parseQueue.isEmpty() || !topoQueue.isEmpty()) {
 		    if (progress.isInterrupted()) {
@@ -772,15 +659,10 @@ public class World {
 			e.printStackTrace();
 		}
 		
-	}
+	}*/
 
-	public synchronized int numChunks() {
-		return chunkMap.size();
-	}
-
-	public synchronized void awaitChunkDiscovery() throws InterruptedException {
-		while (!chunksDiscovered)
-			wait();
+	public synchronized int numRegions() {
+		return regionMap.size();
 	}
 
 	public static boolean isWorldDir(File worldDir) {
@@ -791,8 +673,21 @@ public class World {
 		return false;
 	}
 
-	public void removeChunkUpdateListeners() {
-		chunkUpdateListeners.clear();
+	public void addChunkDiscoveryListener(ChunkDiscoveryListener listener) {
+		chunkDiscoveryListeners.add(listener);
 	}
 
+	public synchronized void chunksDiscovered(Collection<Chunk> chunks) {
+		fireChunksDiscovered(chunks);
+	}
+
+	private synchronized void fireChunksDiscovered(Collection<Chunk> chunks) {
+		for (ChunkDiscoveryListener listener: chunkDiscoveryListeners) {
+			listener.chunksDiscovered(chunks);
+		}
+	}
+
+	public void chunkDeleted(ChunkPosition pos) {
+		fireChunkDeleted(pos);
+	}
 }

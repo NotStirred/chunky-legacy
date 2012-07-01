@@ -47,7 +47,7 @@ public class DeleteChunksJob extends Thread {
 			for (ChunkPosition pos : selected) {
 				if (progress.isInterrupted())
 					break;
-				world.deleteChunk(pos);
+				world.getChunk(pos).delete();
 				progress.setProgress(++ndeleted);
 			}
 			progress.finishJob();

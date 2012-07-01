@@ -16,20 +16,20 @@
  */
 package se.llbit.chunky.world;
 
-public class NullWorld extends World {
-
-	public NullWorld() {
-		super();
+public class EmptyRegion extends Region {
+	
+	public static final EmptyRegion instance =
+			new EmptyRegion();
+	
+	public EmptyRegion() {
+		super(ChunkPosition.get(0, 0), EmptyWorld.instance);
 	}
 
-	@Override
-	public boolean isNullWorld() {
+	public Chunk getChunk(ChunkPosition pos) {
+		return EmptyChunk.instance;
+	}
+
+	public boolean isEmpty() {
 		return true;
 	}
-
-	@Override
-	public String toString() {
-		return "[null world]";
-	}
-
 }

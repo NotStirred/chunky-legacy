@@ -46,7 +46,7 @@ public final class ChunkPosition {
 	private final static Map<Integer, Map<Integer, ChunkPosition>> map =
 	        new HashMap<Integer, Map<Integer,ChunkPosition>>();
 	
-	public static ChunkPosition get(int x, int z) {
+	public synchronized static ChunkPosition get(int x, int z) {
 	    Map<Integer, ChunkPosition> submap = map.get(x);
 	    if (submap == null) {
 	        submap = new HashMap<Integer, ChunkPosition>();
@@ -86,5 +86,13 @@ public final class ChunkPosition {
 	
 	public static final int getInt(int x, int z) {
 		return (((int) x) << 16) | (0xFFFF & z);
+	}
+
+	/**
+	 * Get the region position of this chunk
+	 * @return
+	 */
+	public ChunkPosition getRegionPosition() {
+		return get(x >> 5, z >> 5);
 	}
 }

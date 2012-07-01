@@ -18,28 +18,27 @@ package se.llbit.chunky.world;
 
 import java.awt.Color;
 import java.awt.Graphics;
-import java.io.File;
 
 import se.llbit.chunky.main.RenderBuffer;
 
-public class NullChunk extends Chunk {
+public class EmptyChunk extends Chunk {
+	
+	public static final EmptyChunk instance = new EmptyChunk();
 	
 	@Override
-	public boolean isNullChunk() {
+	public boolean isEmpty() {
 		return true;
 	}
 
-	public static NullChunk instance = new NullChunk();
-
-	private NullChunk() {
-		super(ChunkPosition.get(0, 0));
+	private EmptyChunk() {
+		super(ChunkPosition.get(0, 0), EmptyWorld.instance);
 		surface = Layer.corruptLayer;
 		caves = Layer.corruptLayer;
 		layer = Layer.corruptLayer;
 	}
 	
 	@Override
-    public synchronized void getBlockData(File dataDirectory, byte[] blocks, byte[] data, byte[] biomes) {
+    public synchronized void getBlockData(byte[] blocks, byte[] data, byte[] biomes) {
 	    for (int i = 0; i < X_MAX * Y_MAX * Z_MAX; ++i)
 	        blocks[i] = 0;
 	    
@@ -49,10 +48,6 @@ public class NullChunk extends Chunk {
 	    for (int i = 0; i < (X_MAX * Y_MAX * Z_MAX) / 2; ++i)
             data[i] = 0;
     }
-
-    private NullChunk(ChunkPosition pos) {
-		super(pos);
-	}
 	
 	@Override
 	protected void renderLayer(RenderBuffer rbuff, int cx, int cz) {
@@ -86,5 +81,10 @@ public class NullChunk extends Chunk {
 			g.drawLine(x0, z0, x0+view.scale, z0+view.scale);
 			g.drawLine(x0+8*blockScale, z0, x0+view.scale, z0+8*blockScale);
 		}
+	}
+
+	@Override
+	public synchronized void delete() {
+		// do nothing
 	}
 }

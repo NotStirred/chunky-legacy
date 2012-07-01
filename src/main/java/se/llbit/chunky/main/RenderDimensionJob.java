@@ -37,12 +37,12 @@ public class RenderDimensionJob extends Thread {
 
 	public void run() {
 		if (progress.tryStartJob()) {
-			try {
+			/*try {
 	            world.renderPng(targetFile, progress);
 	        } catch (InterruptedException e) {
 	            // TODO Auto-generated catch block
 	            e.printStackTrace();
-	        }
+	        }*/
 			progress.finishJob();
 		}
 	}

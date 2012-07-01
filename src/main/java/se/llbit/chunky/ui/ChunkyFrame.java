@@ -116,7 +116,7 @@ public class ChunkyFrame extends JFrame {
 		
 		requestFocus();
 
-		if (chunky.getWorld().isNullWorld())
+		if (chunky.getWorld().isEmpty())
 			controls.openWorldSelector();
 		
 		worldLoaded(chunky.getWorld());
@@ -167,12 +167,11 @@ public class ChunkyFrame extends JFrame {
 	 * Refresh the map and minimap if necessary.
 	 */
 	public void refresh() {
-		if (map.haveUpdatedChunks()) {
+		if (map.haveUpdatedChunks())
 			map.repaint();
+		
+		if (minimap.haveUpdatedChunks())
 			minimap.repaint();
-		} else if (chunky.getWorld().mapUpdated()) {
-			minimap.repaint();
-		}
 	}
 
 	public void worldLoaded(World world) {

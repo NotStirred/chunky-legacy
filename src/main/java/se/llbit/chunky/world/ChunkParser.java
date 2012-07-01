@@ -16,6 +16,9 @@
  */
 package se.llbit.chunky.world;
 
+import java.util.LinkedList;
+import java.util.Queue;
+
 /**
  * ChunkParser parses chunks after they have been read from
  * the filesystem by WorldLoader.
@@ -24,28 +27,47 @@ package se.llbit.chunky.world;
  */
 public class ChunkParser extends Thread {
 	
-	private int dimension;
-	@SuppressWarnings("unused")
-	private int layer;
-	private Heightmap heightmap;
-	private World world;
-
-	public ChunkParser(World world) {
+	private Queue<Chunk> queue = new LinkedList<Chunk>();
+	
+	public ChunkParser() {
 	    super("Chunk Parser");
-		this.world = world;
-		dimension = world.currentDimension();
-		heightmap = world.heightmap();// FIXME
 	}
 
 	public void run() {
 		try {
 			while (!isInterrupted()) {
-				Chunk chunk = world.getNextFromParseQueue();
-				chunk.parse(world.getDataDirectory(), dimension, world.currentLayer(), heightmap);
-				world.doneParsing(chunk);
+				Chunk chunk = getNext();
+				chunk.parse();
 			}
 		} catch (InterruptedException e) {
 		}
+	}
+	
+	/**
+	 * Get next chunk from the parse queue
+	 * @return
+	 * @throws InterruptedException 
+	 */
+	private synchronized Chunk getNext() throws InterruptedException {
+		while (queue.isEmpty())
+			wait();
+		return queue.poll();
+	}
+	
+	/**
+	 * Clear the parse queue
+	 */
+	public synchronized void clearQueue() {
+		queue.clear();
+	}
+	
+	/**
+	 * Add a chunk to the parse queue
+	 * @param chunk
+	 */
+	public synchronized void addChunk(Chunk chunk) {
+		queue.add(chunk);
+		notify();
 	}
 
 }

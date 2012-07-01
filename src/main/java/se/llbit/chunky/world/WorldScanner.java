@@ -39,7 +39,7 @@ public class WorldScanner extends Thread {
 		findExistingChunks(world.getWorldDirectory(), new Operator() {
             @Override
             public void foundRegion(File worldDirectory, int x, int z) {
-                world.addRegion(ChunkPosition.get(x, z));
+                world.regionDiscovered(ChunkPosition.get(x, z));
             }
         });
 		world.finalizeChunkDiscovery();
@@ -65,7 +65,8 @@ public class WorldScanner extends Thread {
 				String x = matcher.group(1);
 				String z = matcher.group(2);
 				if (x != null && z != null) {
-				    operator.foundRegion(worldDirectory, Integer.parseInt(x), Integer.parseInt(z));
+				    operator.foundRegion(worldDirectory,
+				    		Integer.parseInt(x), Integer.parseInt(z));
 				}
 			}
 		}

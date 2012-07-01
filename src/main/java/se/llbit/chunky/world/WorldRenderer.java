@@ -47,7 +47,7 @@ public class WorldRenderer {
 		int height = view.height;
 		Graphics g = renderBuffer.getGraphics();
 
-		if (world.isNullWorld()) {
+		if (world.isEmpty()) {
 			renderEmpty(g, width, height);
 			return;
 		}
@@ -64,7 +64,7 @@ public class WorldRenderer {
 				int cx = x + view.ix0;
 				ChunkPosition pos = ChunkPosition.get(cx, cz);
 			    Chunk chunk = world.getChunk(pos);
-				if (!chunk.isNullChunk()) {
+				if (!chunk.isEmpty()) {
 					if (selection.isSelected(pos)) {
 						se.llbit.math.Color.getRGBComponents(chunk.avgColor(),
 								color);
@@ -94,7 +94,7 @@ public class WorldRenderer {
 		int height = renderBuffer.getHeight();
 		
 		Graphics g = renderBuffer.getGraphics();
-		if (world.isNullWorld()) {
+		if (world.isEmpty()) {
 			renderEmpty(g, width, height);
 			return;
 		}
@@ -128,7 +128,7 @@ public class WorldRenderer {
 			Chunk.Renderer renderer, boolean loadIndicator) {
 		ChunkView view = renderBuffer.getView();
 		
-		if (loadIndicator && world.loadingChunks()) {
+		if (loadIndicator) {
 			g.drawImage(MiscImages.clock, view.width-32, 0, 32, 32, null);
 		}
 		
