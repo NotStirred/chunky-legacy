@@ -526,7 +526,7 @@ public class Chunky implements ChunkDiscoveryListener,
 				// don't render PNG if world is empty
 				new RenderDimensionJob(world, targetFile, progress).start();
 			} else {
-				System.err.println("No chunks to render!");
+				Chunky.logger.warning("Can not render dimension: no chunks to render!");
 			}
 		}
 	}

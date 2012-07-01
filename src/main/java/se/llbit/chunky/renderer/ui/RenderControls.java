@@ -803,7 +803,7 @@ public class RenderControls extends JDialog {
 				ProgramProperties.setProperty("3dcanvas.width", "" + controller.getCanvasWidth());
 				ProgramProperties.setProperty("3dcanvas.height", "" + controller.getCanvasHeight());
 			} catch (NumberFormatException e1) {
-				System.err.println("Failed to set canvas size: invalid dimensions!");
+				Chunky.logger.info("Failed to set canvas size: invalid dimensions!");
 			} catch (InterruptedException e1) {
 			}
 		}

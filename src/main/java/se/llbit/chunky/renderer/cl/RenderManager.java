@@ -31,6 +31,7 @@ import java.util.ArrayList;
 import java.util.Collection;
 import java.util.LinkedList;
 import java.util.Random;
+import java.util.logging.Level;
 
 import org.jocl.Pointer;
 import org.jocl.Sizeof;
@@ -43,6 +44,7 @@ import org.jocl.cl_mem;
 import org.jocl.cl_platform_id;
 import org.jocl.cl_program;
 
+import se.llbit.chunky.main.Chunky;
 import se.llbit.chunky.renderer.Scene;
 import se.llbit.chunky.renderer.ui.Canvas3D;
 import se.llbit.chunky.world.ChunkPosition;
@@ -121,7 +123,7 @@ public class RenderManager extends Thread {
 		clGetPlatformIDs(0, null, num_platforms);
 		
 		if (num_platforms[0] == 0) {
-			System.err.println("No OpenCL platforms available!");
+			Chunky.logger.severe("No OpenCL platforms available!");
 			return;
 		}
 		
@@ -146,7 +148,7 @@ public class RenderManager extends Thread {
 		clGetDeviceIDs(platforms[0], CL_DEVICE_TYPE_ALL, 0, null, num_devices);
 		
 		if (num_devices[0] == 0) {
-			System.err.println("No devices available for the platform!");
+			Chunky.logger.severe("No devices available for the platform!");
 			return;
 		}
 		
@@ -296,10 +298,9 @@ public class RenderManager extends Thread {
 			}
 
 		} catch (IOException e) {
-			System.err.println("fatal IO error: "+e.getMessage());
+			Chunky.logger.log(Level.SEVERE, "Fatal IO error", e);
 		} catch (RuntimeException e) {
-			System.err.println("fatal error:");
-			e.printStackTrace();
+			Chunky.logger.log(Level.SEVERE, "Fatal error", e);
 		}
 
 		return null;

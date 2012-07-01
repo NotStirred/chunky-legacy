@@ -20,6 +20,8 @@ import java.io.File;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
+import se.llbit.chunky.main.Chunky;
+
 public class WorldScanner extends Thread {
 
 	private World world;
@@ -50,8 +52,9 @@ public class WorldScanner extends Thread {
 	    
 		File regionDirectory = new File(worldDirectory, "region");
 		if (!regionDirectory.isDirectory()) {
-			System.err.println(String.format("Failed to read region directory for world %s!",
-					worldDirectory.getPath()));
+			Chunky.logger.warning(
+					String.format("Failed to read region directory for world %s!",
+							worldDirectory.getPath()));
 			return;
 		}
 		

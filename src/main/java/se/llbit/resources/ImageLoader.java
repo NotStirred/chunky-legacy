@@ -25,6 +25,8 @@ import java.util.HashMap;
 
 import javax.imageio.ImageIO;
 
+import se.llbit.chunky.main.Chunky;
+
 /**
  * Utility class for image loading.
  * 
@@ -76,7 +78,7 @@ public final class ImageLoader {
 		ClassLoader cl = ImageLoader.class.getClassLoader();
 		URL url = cl.getResource(resourceName);
 		if (url == null) {
-			System.err.println("could not load image: "+resourceName);
+			Chunky.logger.info("Could not load image: "+resourceName);
 			map.put(resourceName, missingImage);
 			return;
 		}

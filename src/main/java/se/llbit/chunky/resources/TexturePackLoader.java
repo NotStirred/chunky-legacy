@@ -9,6 +9,7 @@ import java.util.zip.ZipFile;
 
 import javax.imageio.ImageIO;
 
+import se.llbit.chunky.main.Chunky;
 import se.llbit.chunky.world.Icon;
 import se.llbit.chunky.world.Texture;
 import se.llbit.util.ProgramProperties;
@@ -25,7 +26,7 @@ public class TexturePackLoader {
 			
 			ProgramProperties.setProperty("lastTexturePack", tpFile.getAbsolutePath());
 		} catch (IOException e) {
-			System.err.println("Could not load texture pack: " + tpFile.getPath());
+			Chunky.logger.warning("Failed to load texture pack: " + tpFile.getPath());
 		}
 	}
 	
