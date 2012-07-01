@@ -553,7 +553,6 @@ public class Chunky implements ChunkDiscoveryListener,
 
 	public void setCtrlModifier(boolean value) {
 		ctrlModifier = value;
-		if (value) logger.log(Level.SEVERE, "Oops", new NullPointerException());
 	}
 
 	public void setShiftModifier(boolean value) {

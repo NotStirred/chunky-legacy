@@ -19,10 +19,12 @@ package se.llbit.chunky.ui;
 import java.util.logging.Handler;
 import java.util.logging.LogRecord;
 
+import javax.swing.SwingUtilities;
+
 public class ChunkyErrorHandler extends Handler {
 	
-	ChunkyErrorDialog errorDialog = new ChunkyErrorDialog();
-
+	private ChunkyErrorDialog errorDialog = new ChunkyErrorDialog();
+	
 	@Override
 	public void close() throws SecurityException {
 		// do nothing
@@ -34,11 +36,16 @@ public class ChunkyErrorHandler extends Handler {
 	}
 
 	@Override
-	public void publish(LogRecord record) {
+	public void publish(final LogRecord record) {
 		if (!isLoggable(record))
 			return;
 		
-		errorDialog.addRecord(record);
+		SwingUtilities.invokeLater(new Runnable() {
+			@Override
+			public void run() {
+				errorDialog.addRecord(record);
+			}
+		});
 	}
 
 }

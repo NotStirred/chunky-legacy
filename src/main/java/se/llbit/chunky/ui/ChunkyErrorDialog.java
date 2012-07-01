@@ -19,10 +19,13 @@ package se.llbit.chunky.ui;
 import java.awt.BorderLayout;
 import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
+import java.awt.event.MouseEvent;
+import java.awt.event.MouseListener;
 import java.io.ByteArrayOutputStream;
 import java.io.PrintStream;
 import java.util.logging.LogRecord;
 
+import javax.swing.Action;
 import javax.swing.GroupLayout;
 import javax.swing.JButton;
 import javax.swing.JDialog;
@@ -33,6 +36,7 @@ import javax.swing.JTabbedPane;
 import javax.swing.JTextArea;
 import javax.swing.LayoutStyle.ComponentPlacement;
 import javax.swing.text.DefaultCaret;
+import javax.swing.text.DefaultEditorKit;
 
 @SuppressWarnings("serial")
 public class ChunkyErrorDialog extends JDialog {
@@ -80,10 +84,34 @@ public class ChunkyErrorDialog extends JDialog {
 		
 		final JPanel panel = new JPanel();
 		panel.setLayout(new BorderLayout());
-		JTextArea textArea = new JTextArea(10, 60);
+		final JTextArea textArea = new JTextArea(10, 60);
 		textArea.setEditable(false);
 		DefaultCaret caret = (DefaultCaret) textArea.getCaret();
 		caret.setUpdatePolicy(DefaultCaret.NEVER_UPDATE);
+		textArea.addMouseListener(new MouseListener() {
+			@Override
+			public void mouseReleased(MouseEvent e) {
+			}
+			@Override
+			public void mousePressed(MouseEvent e) {
+				Action[] actions = textArea.getActions();
+				for (Action action: actions) {
+					if (action.getValue(Action.NAME).equals(
+							DefaultEditorKit.selectAllAction))
+						
+						action.actionPerformed(null);
+				}
+			}
+			@Override
+			public void mouseExited(MouseEvent e) {
+			}
+			@Override
+			public void mouseEntered(MouseEvent e) {
+			}
+			@Override
+			public void mouseClicked(MouseEvent e) {
+			}
+		});
 		
 		ByteArrayOutputStream byteOut = new ByteArrayOutputStream();
 		PrintStream out = new PrintStream(byteOut);
@@ -132,7 +160,7 @@ public class ChunkyErrorDialog extends JDialog {
 		pack();
 		
 		setVisible(true);
-		requestFocus();
+		textArea.requestFocus();
 	}
 
 }

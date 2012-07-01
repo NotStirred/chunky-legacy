@@ -44,8 +44,8 @@ public class RenderWorker extends Thread {
 			} catch (InterruptedException e) {
 			}
 		} catch (Throwable e) {
-			Chunky.logger.log(Level.SEVERE, "Render thread " + id +
-					" crashed with uncaught exception", e);
+			Chunky.logger.log(Level.SEVERE, "Render worker " + id +
+					" crashed with uncaught exception.", e);
 		}
 	}
 
