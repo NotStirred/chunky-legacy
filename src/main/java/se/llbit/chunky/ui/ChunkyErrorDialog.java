@@ -17,6 +17,10 @@
 package se.llbit.chunky.ui;
 
 import java.awt.BorderLayout;
+import java.awt.event.ActionEvent;
+import java.awt.event.ActionListener;
+import java.io.ByteArrayOutputStream;
+import java.io.PrintStream;
 import java.util.logging.LogRecord;
 
 import javax.swing.GroupLayout;
@@ -28,40 +32,27 @@ import javax.swing.JScrollPane;
 import javax.swing.JTabbedPane;
 import javax.swing.JTextArea;
 import javax.swing.LayoutStyle.ComponentPlacement;
+import javax.swing.text.DefaultCaret;
 
 @SuppressWarnings("serial")
 public class ChunkyErrorDialog extends JDialog {
 	
 	private JTabbedPane tabbedPane;
+	private int errorCount = 0;
 
 	public ChunkyErrorDialog() {
 		super();
-		setDefaultCloseOperation(DO_NOTHING_ON_CLOSE);
+		setDefaultCloseOperation(DISPOSE_ON_CLOSE);
+		setModalityType(ModalityType.APPLICATION_MODAL);
 		
-		setTitle("Unexpected Error Occurred");
+		setTitle("Error Summary");
 		setLocationRelativeTo(null);
+		
 		tabbedPane = new JTabbedPane();
-		getContentPane().add(tabbedPane);
-		pack();
-	}
-	
-	public synchronized void addRecord(LogRecord record) {
 		JPanel panel = new JPanel();
-		panel.setLayout(new BorderLayout());
-		JTextArea textArea = new JTextArea(10, 50);
-		textArea.setEditable(false);
-		
-		Throwable thrown = record.getThrown();
-		if (thrown != null) {
-			textArea.setText(record.getMessage() + "\n\n" + thrown.toString());
-		} else {
-			textArea.setText(record.getMessage());
-		}
-		
-		JLabel lbl = new JLabel("<html>Please report this error to jesper@llbit.se.<br>" +
-				"Include the text below, and a description of what caused the bug.");
-		JScrollPane textScrollPane = new JScrollPane(textArea);
-		JButton dismissBtn = new JButton("Dismiss");
+		JLabel lbl = new JLabel("<html>Oops! An unexpected error occurred.<br><br>" +
+				"Please report this error to jesper@llbit.se.<br>" +
+				"Include the text below, and a description of how to reproduce the error.");
 		
 		GroupLayout layout = new GroupLayout(panel);
 		panel.setLayout(layout);
@@ -70,21 +61,76 @@ public class ChunkyErrorDialog extends JDialog {
 					.addContainerGap()
 					.addGroup(layout.createParallelGroup()
 							.addComponent(lbl)
+							.addComponent(tabbedPane))
+					.addContainerGap());
+		layout.setVerticalGroup(
+			layout.createSequentialGroup()
+				.addContainerGap()
+				.addComponent(lbl)
+				.addPreferredGap(ComponentPlacement.UNRELATED)
+				.addComponent(tabbedPane)
+				.addContainerGap());
+		
+		getContentPane().add(panel);
+		pack();
+	}
+	
+	public synchronized void addRecord(LogRecord record) {
+		errorCount += 1;
+		
+		final JPanel panel = new JPanel();
+		panel.setLayout(new BorderLayout());
+		JTextArea textArea = new JTextArea(10, 60);
+		textArea.setEditable(false);
+		DefaultCaret caret = (DefaultCaret) textArea.getCaret();
+		caret.setUpdatePolicy(DefaultCaret.NEVER_UPDATE);
+		
+		ByteArrayOutputStream byteOut = new ByteArrayOutputStream();
+		PrintStream out = new PrintStream(byteOut);
+		out.println(record.getMessage());
+		out.println();
+		
+		Throwable thrown = record.getThrown();
+		if (thrown != null) {
+			thrown.printStackTrace(out);
+		}
+		out.close();
+		
+		textArea.setText(new String(byteOut.toByteArray()));
+		
+		final JScrollPane textScrollPane = new JScrollPane(textArea);
+		
+		JButton dismissBtn = new JButton("Dismiss");
+		dismissBtn.addActionListener(new ActionListener() {
+			@Override
+			public void actionPerformed(ActionEvent e) {
+				tabbedPane.remove(panel);
+				if (tabbedPane.getTabCount() == 0)
+					ChunkyErrorDialog.this.dispose();
+			}
+		});
+		
+		GroupLayout layout = new GroupLayout(panel);
+		panel.setLayout(layout);
+		layout.setHorizontalGroup(
+				layout.createSequentialGroup()
+					.addContainerGap()
+					.addGroup(layout.createParallelGroup()
 							.addComponent(textScrollPane)
 							.addComponent(dismissBtn))
 					.addContainerGap());
 		layout.setVerticalGroup(
 			layout.createSequentialGroup()
 				.addContainerGap()
-				.addComponent(lbl)
-				.addPreferredGap(ComponentPlacement.RELATED)
 				.addComponent(textScrollPane)
 				.addPreferredGap(ComponentPlacement.RELATED)
 				.addComponent(dismissBtn)
 				.addContainerGap());
 		
-		tabbedPane.addTab("Error", panel);
+		tabbedPane.addTab("Error " + errorCount, panel);
+		tabbedPane.setSelectedComponent(panel);
 		pack();
+		
 		setVisible(true);
 		requestFocus();
 	}
