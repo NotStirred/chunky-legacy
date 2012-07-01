@@ -42,6 +42,7 @@ public class WorldRenderer {
 
 	public void renderMinimap(World world, RenderBuffer renderBuffer,
 			ChunkSelectionTracker selection) {
+		
 		ChunkView view = renderBuffer.getView();
 		int width = view.width;
 		int height = view.height;
@@ -116,8 +117,8 @@ public class WorldRenderer {
 				chunk.renderHighlight(renderBuffer, x, z,
 						hlBlock, hlColor);
 			if (selection.isSelected(pos)) {
-				renderBuffer.fillRectAlpha(view.scale * (x - view.ix0),
-						view.scale * (z - view.iz0), view.scale, view.scale,
+				renderBuffer.fillRectAlpha(view.chunkScale * (x - view.ix0),
+						view.chunkScale * (z - view.iz0), view.chunkScale, view.chunkScale,
 						Layer.selectionColor);
 			}
 		}
@@ -144,10 +145,12 @@ public class WorldRenderer {
 	}
 
 	private void renderPlayer(World world, Graphics g, ChunkView view, boolean sameLayer) {
-		double scale = view.scale / 16.;
-		int ppx = (int) Math.round((world.playerPosX() - view.x0 * 16) * scale);
-		int ppy = (int) Math.round((world.playerPosZ() - view.z0 * 16) * scale);
-		int pw = (int) Math.max(8, Math.min(16, scale * 2));
+		double blockScale = view.chunkScale / 16.;
+		int px = (int) Math.floor(world.playerPosX() * blockScale);
+		int pz = (int) Math.floor(world.playerPosZ() * blockScale);
+		int ppx = px - (int) Math.floor(view.x0 * view.chunkScale);
+		int ppy = pz - (int) Math.floor(view.z0 * view.chunkScale);
+		int pw = (int) Math.max(8, Math.min(16, blockScale * 2));
 		ppx = Math.min(view.width-pw, Math.max(0, ppx-pw/2));
 		ppy = Math.min(view.height-pw, Math.max(0, ppy-pw/2));
 		
@@ -158,10 +161,12 @@ public class WorldRenderer {
 	}
 
 	private void renderSpawn(World world, Graphics g, ChunkView view, boolean sameLayer) {
-        double scale = view.scale / 16.;
-        int ppx = (int) Math.round((world.spawnPosX() - view.x0 * 16) * scale);
-		int ppy = (int) Math.round((world.spawnPosZ() - view.z0 * 16) * scale);
-        int pw = (int) Math.max(8, Math.min(16, scale * 2));
+		double blockScale = view.chunkScale / 16.;
+		int px = (int) Math.floor(world.spawnPosX() * blockScale);
+		int pz = (int) Math.floor(world.spawnPosZ() * blockScale);
+		int ppx = px - (int) Math.floor(view.x0 * view.chunkScale);
+		int ppy = pz - (int) Math.floor(view.z0 * view.chunkScale);
+        int pw = (int) Math.max(8, Math.min(16, blockScale * 2));
         ppx = Math.min(view.width-pw, Math.max(0, ppx-pw/2));
 		ppy = Math.min(view.height-pw, Math.max(0, ppy-pw/2));
         

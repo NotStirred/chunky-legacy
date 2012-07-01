@@ -125,7 +125,7 @@ public class ChunkMap extends JPanel implements ChunkUpdateListener {
 					int x = e.getX();
 					int y = e.getY();
 					ChunkView view = chunky.getMapView();
-					double scale = (double) view.scale;
+					double scale = (double) view.chunkScale;
 					int cx = (int) Math.floor(view.x + (x - getWidth()/2) / scale);
 					int cz = (int) Math.floor(view.z + (y - getHeight()/2) / scale);
 					chunky.selectChunk(e.getX(), e.getY());
@@ -221,7 +221,7 @@ public class ChunkMap extends JPanel implements ChunkUpdateListener {
 			ChunkView view = chunky.getMapView();
 			int width = getWidth();
 			int height = getHeight();
-			double scale = (double) view.scale;
+			double scale = (double) view.chunkScale;
 			int cx0 = (int) Math.floor(view.x + (rx - width/2) / scale);
 			int cx1 = (int) Math.floor(view.x + (rx - width/2 + rw) / scale);
 			int cz0 = (int) Math.floor(view.z + (ry - height/2) / scale);

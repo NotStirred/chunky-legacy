@@ -51,13 +51,13 @@ public class Layer {
 		@Override
 		public synchronized void render(RenderBuffer rbuff, int cx, int cz) {
 			ChunkView view = rbuff.getView();
-			int x0 = view.scale * (cx - view.ix0);
-			int z0 = view.scale * (cz - view.iz0);
+			int x0 = view.chunkScale * (cx - view.ix0);
+			int z0 = view.chunkScale * (cz - view.iz0);
 			
-			if (view.scale == 1) {
+			if (view.chunkScale == 1) {
 				rbuff.setRGB(x0, z0, averageColor);
 			} else {
-				rbuff.fillRect(x0, z0, view.scale, view.scale, averageColor);
+				rbuff.fillRect(x0, z0, view.chunkScale, view.chunkScale, averageColor);
 			}
 		}
 		
@@ -80,15 +80,15 @@ public class Layer {
 		@Override
 		public synchronized void render(RenderBuffer rbuff, int cx, int cz) {
 			ChunkView view = rbuff.getView();
-			int x0 = view.scale * (cx - view.ix0);
-			int z0 = view.scale * (cz - view.iz0);
+			int x0 = view.chunkScale * (cx - view.ix0);
+			int z0 = view.chunkScale * (cz - view.iz0);
 
-			if (view.scale == 1) {
+			if (view.chunkScale == 1) {
 				rbuff.setRGB(x0, z0, averageColor);
 			} else {
 				Graphics g = rbuff.getGraphics();
 				g.drawImage(MiscImages.load, x0, z0,
-						view.scale, view.scale, null);
+						view.chunkScale, view.chunkScale, null);
 			}
 		}
 		
@@ -109,14 +109,14 @@ public class Layer {
 		@Override
 		public synchronized void render(RenderBuffer rbuff, int cx, int cz) {
 			ChunkView view = rbuff.getView();
-			int x0 = view.scale * (cx - view.ix0);
-			int z0 = view.scale * (cz - view.iz0);
+			int x0 = view.chunkScale * (cx - view.ix0);
+			int z0 = view.chunkScale * (cz - view.iz0);
 
-			if (view.scale == 1) {
+			if (view.chunkScale == 1) {
 				rbuff.setRGB(x0, z0, averageColor);
 			} else {
 				rbuff.getGraphics().drawImage(MiscImages.corruptLayer,
-						x0, z0, view.scale, view.scale, null);
+						x0, z0, view.chunkScale, view.chunkScale, null);
 			}
 		}
 		
@@ -148,17 +148,17 @@ public class Layer {
 		ChunkView view = rbuff.getView();
 		int width = rbuff.getWidth();
 		int height = rbuff.getHeight();
-		int x0 = view.scale * (cx - view.ix0);
-		int z0 = view.scale * (cz - view.iz0);
+		int x0 = view.chunkScale * (cx - view.ix0);
+		int z0 = view.chunkScale * (cz - view.iz0);
 		
 		if (blocks == null)
 			return;
 		
 		Graphics g = rbuff.getGraphics();
 		g.setColor(new java.awt.Color(1,1,1,0.35f));
-		g.fillRect(x0, z0, view.scale, view.scale);
+		g.fillRect(x0, z0, view.chunkScale, view.chunkScale);
 		
-		if (view.scale == 16) {
+		if (view.chunkScale == 16) {
 			
 			for (int x = 0; x < 16; ++x) {
 				int yp = x0 + x;
@@ -180,7 +180,7 @@ public class Layer {
 				}
 			}
 		} else {
-			int blockScale = view.scale / 16;
+			int blockScale = view.chunkScale / 16;
 			
 			for (int x = 0; x < 16; ++x) {
 				int yp0 = x0 + x * blockScale;
@@ -226,11 +226,11 @@ public class Layer {
 	private void renderTiles(RenderBuffer rbuff, int cx, int cz) {
 
 		ChunkView view = rbuff.getView();
-		int blockScale = view.scale / 16;
-		int x0 = view.scale * (cx - view.ix0);
-		int z0 = view.scale * (cz - view.iz0);
+		int blockScale = view.chunkScale / 16;
+		int x0 = view.chunkScale * (cx - view.ix0);
+		int z0 = view.chunkScale * (cz - view.iz0);
 		
-		if (view.scale == 1) {
+		if (view.chunkScale == 1) {
 			
 		} else if (blockScale == 1) {
 			
@@ -293,12 +293,12 @@ public class Layer {
 	private void renderBitmap(RenderBuffer rbuff, int cx, int cz) {
 		
 		ChunkView view = rbuff.getView();
-		int x0 = view.scale * (cx - view.ix0);
-		int z0 = view.scale * (cz - view.iz0);
+		int x0 = view.chunkScale * (cx - view.ix0);
+		int z0 = view.chunkScale * (cz - view.iz0);
 
-		if (view.scale == 1) {
+		if (view.chunkScale == 1) {
 			rbuff.setRGB(x0, z0, avgColor);
-		} else if (view.scale == 16) {
+		} else if (view.chunkScale == 16) {
 			
 			for (int z = 0; z < 16; ++z) {
 				for (int x = 0; x < 16; ++x) {
@@ -307,7 +307,7 @@ public class Layer {
 			}
 		} else {
 			
-			int blockScale = view.scale / 16;
+			int blockScale = view.chunkScale / 16;
 			
 			for (int z = 0; z < 16; ++z) {
 				int yp0 = z0 + z * blockScale;

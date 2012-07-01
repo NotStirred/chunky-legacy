@@ -49,7 +49,7 @@ public class ChunkView {
 	
 	public final int width;
 	public final int height;
-	public final int scale;
+	public final int chunkScale;
 
 	
 	public ChunkView() {
@@ -83,7 +83,7 @@ public class ChunkView {
 		rx1 = ix1>>5;
 		rz0 = iz0>>5;
 		rz1 = iz1>>5;
-		this.scale = scale;
+		this.chunkScale = scale;
 	}
 
 	public boolean isVisible(Chunk chunk) {
@@ -97,7 +97,7 @@ public class ChunkView {
 			return true;
 		if (obj instanceof ChunkView) {
 			ChunkView other = (ChunkView) obj;
-			if (scale == other.scale
+			if (chunkScale == other.chunkScale
 					&& ix0 == other.ix0
 					&& ix1 == other.ix1
 					&& iz0 == other.iz0

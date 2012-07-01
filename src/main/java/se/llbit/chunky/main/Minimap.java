@@ -115,8 +115,8 @@ public class Minimap extends JPanel implements ChunkUpdateListener {
 		g.drawRect(
 				(int) Math.round(mapView.x0 - minimapView.x0),
 				(int) Math.round(mapView.z0 - minimapView.z0),
-				(int) Math.round(mapView.width / (float) mapView.scale),
-				(int) Math.round(mapView.height / (float) mapView.scale));
+				(int) Math.round(mapView.width / (float) mapView.chunkScale),
+				(int) Math.round(mapView.height / (float) mapView.chunkScale));
 		
 		// draw North indicator
 		g.setFont(font);

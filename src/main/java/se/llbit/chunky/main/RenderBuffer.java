@@ -57,8 +57,8 @@ public class RenderBuffer implements ChunkUpdateListener {
 	
 	public RenderBuffer(ChunkView view) {
 		this.view = view;
-		buffW = (int) (view.scale * 16 * (view.ix1 - view.ix0 + 1));
-		buffH = (int) (view.scale * 16 * (view.iz1 - view.iz0 + 1));
+		buffW = (int) (view.chunkScale * 16 * (view.ix1 - view.ix0 + 1));
+		buffH = (int) (view.chunkScale * 16 * (view.iz1 - view.iz0 + 1));
 		buffer = new BufferedImage(buffW, buffH,
 				BufferedImage.TYPE_INT_RGB);
 		graphics = buffer.getGraphics();
@@ -82,8 +82,8 @@ public class RenderBuffer implements ChunkUpdateListener {
 		if (!newView.equals(view) || !bufferedMode) {
 			
 			BufferedImage prev = buffer;
-			buffW = (int) (newView.scale * (newView.ix1 - newView.ix0 + 1));
-			buffH = (int) (newView.scale * (newView.iz1 - newView.iz0 + 1));
+			buffW = (int) (newView.chunkScale * (newView.ix1 - newView.ix0 + 1));
+			buffH = (int) (newView.chunkScale * (newView.iz1 - newView.iz0 + 1));
 			buffer = new BufferedImage(buffW, buffH,
 					BufferedImage.TYPE_INT_RGB);
 			graphics = buffer.getGraphics();
@@ -92,17 +92,17 @@ public class RenderBuffer implements ChunkUpdateListener {
 			DataBufferInt dataBuffer = (DataBufferInt) buffer.getRaster().getDataBuffer();
 			data = dataBuffer.getData();
 
-			int ix0 = newView.scale * (view.ix0 - newView.ix0);
-			int iz0 = newView.scale * (view.iz0 - newView.iz0);
+			int ix0 = newView.chunkScale * (view.ix0 - newView.ix0);
+			int iz0 = newView.chunkScale * (view.iz0 - newView.iz0);
 
-			if (newView.scale == view.scale)
+			if (newView.chunkScale == view.chunkScale)
 				graphics.drawImage(prev, ix0, iz0,
-						(int) (newView.scale * (view.ix1 - view.ix0 + 1)),
-						(int) (newView.scale * (view.iz1 - view.iz0 + 1)), null);
+						(int) (newView.chunkScale * (view.ix1 - view.ix0 + 1)),
+						(int) (newView.chunkScale * (view.iz1 - view.iz0 + 1)), null);
 			else
 				graphics.drawImage(prev, ix0, iz0, null);
 			
-			if (!bufferedMode || view.scale != newView.scale)
+			if (!bufferedMode || view.chunkScale != newView.chunkScale)
 				updateAllChunks(newView);
 			else
 				updateNewChunks(newView);
@@ -112,8 +112,8 @@ public class RenderBuffer implements ChunkUpdateListener {
 		buffLayer = layer;
 		
 		view = newView;
-		x_offset = (int) (view.scale * (view.ix0 - view.x0));
-		y_offset = (int) (view.scale * (view.iz0 - view.z0));
+		x_offset = (int) (view.chunkScale * (view.ix0 - view.x0));
+		y_offset = (int) (view.chunkScale * (view.iz0 - view.z0));
 	}
 	
 	private synchronized void updateAllChunks(ChunkView newView) {
@@ -142,8 +142,8 @@ public class RenderBuffer implements ChunkUpdateListener {
 		if (buffer != null) {
 			graphics.dispose();
 			int margin = 200;
-			double iw = view.scale * (view.x1 - view.x0);
-			double ih = view.scale * (view.z1 - view.z0);
+			double iw = view.chunkScale * (view.x1 - view.x0);
+			double ih = view.chunkScale * (view.z1 - view.z0);
 			double xscale = (view.width-margin*2) / iw;
 			double yscale = (view.height-margin*2) / ih;
 			g.setColor(java.awt.Color.gray);
