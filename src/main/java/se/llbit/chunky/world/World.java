@@ -482,61 +482,9 @@ public class World {
 	public synchronized void doneParsing(Chunk chunk) {
 		ChunkPosition position = chunk.getPosition();
 		
-		/*if (!chunk.haveTopography()) {
-			
-			chunk.setNeighbor(0);
-			if (chunk.allNeighborsParsed())
-				topoQueue.add(chunk);
-			
-			setNeighbor(1, chunkMap.get(ChunkPosition.get(position.x-1, position.z-1)));
-			setNeighbor(2, chunkMap.get(ChunkPosition.get(position.x-1, position.z  )));
-			setNeighbor(3, chunkMap.get(ChunkPosition.get(position.x-1, position.z+1)));
-			setNeighbor(4, chunkMap.get(ChunkPosition.get(position.x,   position.z-1)));
-			setNeighbor(5, chunkMap.get(ChunkPosition.get(position.x,   position.z+1)));
-			setNeighbor(6, chunkMap.get(ChunkPosition.get(position.x+1, position.z-1)));
-			setNeighbor(7, chunkMap.get(ChunkPosition.get(position.x+1, position.z  )));
-			setNeighbor(8, chunkMap.get(ChunkPosition.get(position.x+1, position.z+1)));
-		}*/
-		
 		fireChunkUpdated(position);
 	}
 	
-	/*private synchronized void setNeighbor(int i, Chunk neighbor) {
-		if (neighbor != null && !neighbor.haveTopography()) {
-			
-			neighbor.setNeighbor(i);
-			if (neighbor.allNeighborsParsed())
-				topoQueue.add(neighbor);
-		}
-	}*/
-
-	public synchronized void doneTopography(ChunkPosition position) {
-		fireChunkUpdated(position);
-	}
-
-	public synchronized void finalizeChunkDiscovery() {
-		
-		/*for (Chunk chunk : chunkMap.values()) {
-			ChunkPosition position = chunk.getPosition();
-			if (chunkMap.containsKey(ChunkPosition.get(position.x-1, position.z-1)))
-				chunk.setNeighborMask(8);
-			if (chunkMap.containsKey(ChunkPosition.get(position.x-1, position.z  )))
-				chunk.setNeighborMask(7);
-			if (chunkMap.containsKey(ChunkPosition.get(position.x-1, position.z+1)))
-				chunk.setNeighborMask(6);
-			if (chunkMap.containsKey(ChunkPosition.get(position.x  , position.z-1)))
-				chunk.setNeighborMask(5);
-			if (chunkMap.containsKey(ChunkPosition.get(position.x  , position.z+1)))
-				chunk.setNeighborMask(4);
-			if (chunkMap.containsKey(ChunkPosition.get(position.x+1, position.z-1)))
-				chunk.setNeighborMask(3);
-			if (chunkMap.containsKey(ChunkPosition.get(position.x+1, position.z  )))
-				chunk.setNeighborMask(2);
-			if (chunkMap.containsKey(ChunkPosition.get(position.x+1, position.z+1)))
-				chunk.setNeighborMask(1);
-		}*/
-	}
-
 	public synchronized boolean haveDimension(int i) {
 		File dir = getDataDirectory(i);
 		return dir.exists() && dir.isDirectory();

@@ -31,6 +31,7 @@ public class Region {
 	private Chunk[][] chunks = new Chunk[CHUNKS_X][CHUNKS_Z];
 	private final ChunkPosition position;
 	private final World world;
+	private boolean parsed = false;
 	
 	public Region(ChunkPosition pos, World world) {
 		this.world = world;
@@ -42,6 +43,10 @@ public class Region {
 		}
 	}
 
+	public Chunk getChunk(int x, int z) {
+		return chunks[z&31][x&31];
+	}
+	
 	public Chunk getChunk(ChunkPosition pos) {
 		return chunks[pos.z&31][pos.x&31];
 	}
@@ -70,19 +75,27 @@ public class Region {
 			world.chunkDeleted(pos);
 		}
 	}
+	
+	public synchronized boolean isParsed() {
+		return parsed;
+	}
 
 	/**
 	 * Parse the region file to discover chunks
 	 */
-	public void parse() {
+	public synchronized void parse() {
+		if (parsed)
+			return;
+		parsed = true;
+		
 		Collection<Chunk> discovered = new LinkedList<Chunk>();
 		RegionFile regionFile = RegionFileCache.getRegionFile(
 				world.getDataDirectory(), position.x<<5, position.z<<5);
 		for (int z = 0; z < 32; ++z) {
 			for (int x = 0; x < 32; ++x) {
 				if (regionFile.hasChunk(x, z)) {
-					ChunkPosition pos = ChunkPosition.get(position.x<<5 + x,
-							position.z<<5 + z);
+					ChunkPosition pos = ChunkPosition.get((position.x<<5) + x,
+							(position.z<<5) + z);
 					Chunk chunk = new Chunk(pos, world);
 					setChunk(pos, chunk);
 					discovered.add(chunk);
@@ -98,5 +111,23 @@ public class Region {
 
 	public final ChunkPosition getPosition() {
 		return position;
+	}
+	
+	@Override
+    public String toString() {
+    	return "Region " + position.toString();
+    }
+
+	public void parseVisibleChunks(ChunkView view, ChunkParser chunkParser) {
+		for (int z = 0; z < CHUNKS_Z; ++z) {
+			for (int x = 0; x < CHUNKS_X; ++x) {
+				Chunk chunk = getChunk(x, z);
+				if (!chunk.isEmpty() && !chunk.isParsed() &&
+						view.isVisible(chunk)) {
+					
+					chunkParser.addChunk(chunk);
+				}
+			}
+		}
 	}
 }

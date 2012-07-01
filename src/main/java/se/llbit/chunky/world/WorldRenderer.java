@@ -106,7 +106,7 @@ public class WorldRenderer {
 			ChunkPosition pos = iter.next();
 			int x = pos.x;
 			int z = pos.z;
-			if (!view.isVisible(x, z))
+			if (!view.isChunkVisible(x, z))
 				continue;
 			
 			Chunk chunk = world.getChunk(pos);

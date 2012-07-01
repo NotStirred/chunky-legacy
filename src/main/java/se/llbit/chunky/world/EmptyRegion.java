@@ -25,11 +25,18 @@ public class EmptyRegion extends Region {
 		super(ChunkPosition.get(0, 0), EmptyWorld.instance);
 	}
 
+	@Override
 	public Chunk getChunk(ChunkPosition pos) {
 		return EmptyChunk.instance;
 	}
 
+	@Override
 	public boolean isEmpty() {
+		return true;
+	}
+	
+	@Override
+	public boolean isParsed() {
 		return true;
 	}
 }

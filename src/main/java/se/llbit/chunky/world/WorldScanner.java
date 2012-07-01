@@ -42,7 +42,6 @@ public class WorldScanner extends Thread {
                 world.regionDiscovered(ChunkPosition.get(x, z));
             }
         });
-		world.finalizeChunkDiscovery();
 	}
 	
 	public static void findExistingChunks(File worldDirectory, Operator operator) {

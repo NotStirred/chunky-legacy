@@ -193,6 +193,7 @@ public class Chunky implements ChunkDiscoveryListener,
 	}
 
 	public synchronized void loadWorld(World newWorld) {
+		
 		regionParser.clearQueue();
 		chunkParser.clearQueue();
 		topoRenderer.clearQueue();
@@ -214,7 +215,7 @@ public class Chunky implements ChunkDiscoveryListener,
 		worldScanner.start();
 		
 		chunkSelection.clearSelection();
-		
+	
 		if (frame != null) {
 			frame.worldLoaded(world);
 		}
@@ -240,9 +241,14 @@ public class Chunky implements ChunkDiscoveryListener,
 			for (int rz = Math.min(minimap.rz0, newView.rz0);
 					rz <= Math.max(minimap.rz1, newView.rz1); ++rz) {
 				
-				Region region = world.getRegion(ChunkPosition.get(rx>>5, rz>>5));
+				Region region = world.getRegion(ChunkPosition.get(rx, rz));
 				if (!region.isEmpty()) {
-					regionParser.addRegion(region);
+					if (!region.isParsed()) {
+						regionParser.addRegion(region);
+					} else {
+						// parse visible chunks
+						region.parseVisibleChunks(view, chunkParser);
+					}
 				}
 			}
 		}
@@ -563,8 +569,13 @@ public class Chunky implements ChunkDiscoveryListener,
 	@Override
 	public void chunksDiscovered(Collection<Chunk> chunks) {
 		for (Chunk chunk: chunks) {
-			if (view.isVisible(chunk.getPosition()))
+			if (view.isVisible(chunk))
 				chunkParser.addChunk(chunk);
 		}
+	}
+
+	public boolean isLoading() {
+		return chunkParser.isWorking() || regionParser.isWorking()
+				|| topoRenderer.isWorking();
 	}
 }

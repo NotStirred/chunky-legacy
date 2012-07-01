@@ -63,4 +63,11 @@ public class RegionParser extends Thread {
 		queue.add(region);
 		notify();
 	}
+	
+	/**
+	 * @return <code>true</code> if the work queue is not empty
+	 */
+	public synchronized boolean isWorking() {
+		return !queue.isEmpty();
+	}
 }

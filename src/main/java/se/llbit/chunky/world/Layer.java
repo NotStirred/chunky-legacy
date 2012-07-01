@@ -345,6 +345,7 @@ public class Layer {
 	public static Layer loadSurface(int dim, ChunkPosition position,
 			byte[] blocksArray, byte[] biomes, byte[] blockData) {
 		
+		float[] avg = new float[3];
 		int[] surface = new int[16*16];
 		for (int x = 0; x < 16; ++x) {
 			for (int z = 0; z < 16; ++z) {
@@ -457,9 +458,19 @@ public class Layer {
 				}
 				
 				surface[x*16+z] = Color.getRGBA(color[0], color[1], color[2], color[3]);
+				
+				avg[0] += color[0];
+				avg[1] += color[1];
+				avg[2] += color[2];
 			}
 		}
-		return new Layer(surface);
+		
+		Layer layer = new Layer(surface);
+		layer.avgColor = Color.getRGB(
+				avg[0] / (16 * 16),
+				avg[1] / (16 * 16),
+				avg[2] / (16 * 16));
+		return layer;
 	}
 	
 	/**
@@ -496,7 +507,6 @@ public class Layer {
 			avgColor = new Color(0xFF0000);
 		} else {*/
 		
-		float[] avg = new float[3];
 		float[] rgb = new float[3];
 		for (int x = 0; x < 16; ++x) {
 			for (int z = 0; z < 16; ++z) {
@@ -527,16 +537,8 @@ public class Layer {
 				//}
 				
 				bitmap[x*16 + z] = Color.getRGB(rgb[0], rgb[1], rgb[2]);
-				
-				avg[0] += rgb[0];
-				avg[1] += rgb[1];
-				avg[2] += rgb[2];
 			}
 		}
-		avgColor = Color.getRGB(
-				avg[0] / (16 * 16),
-				avg[1] / (16 * 16),
-				avg[2] / (16 * 16));
 	}
 
 	/**

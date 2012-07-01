@@ -70,4 +70,11 @@ public class ChunkParser extends Thread {
 		notify();
 	}
 
+	/**
+	 * @return <code>true</code> if the work queue is not empty
+	 */
+	public synchronized boolean isWorking() {
+		return !queue.isEmpty();
+	}
+
 }

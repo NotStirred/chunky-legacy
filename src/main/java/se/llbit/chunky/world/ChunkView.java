@@ -53,7 +53,7 @@ public class ChunkView {
 
 	
 	public ChunkView() {
-		this(0, 0, 0, 0, 0);
+		this(0, 0, 0, 0);
 	}
 	
 	public ChunkView(double x, double z, int width, int height) {
@@ -64,7 +64,7 @@ public class ChunkView {
 		this.x = x;
 		this.z = z;
 		double cw = width / (2. * scale);
-		double ch = height/ (2. * scale);
+		double ch = height / (2. * scale);
 		this.x0 = x - cw;
 		this.x1 = x + cw;
 		this.z0 = z - ch;
@@ -86,8 +86,9 @@ public class ChunkView {
 		this.scale = scale;
 	}
 
-	public boolean isVisible(ChunkPosition pos) {
-		return isVisible(pos.x, pos.z);
+	public boolean isVisible(Chunk chunk) {
+		ChunkPosition pos = chunk.getPosition();
+		return isChunkVisible(pos.x, pos.z);
 	}
 
 	@Override
@@ -107,7 +108,7 @@ public class ChunkView {
 		return false;
 	}
 
-	public boolean isVisible(int x, int z) {
+	public boolean isChunkVisible(int x, int z) {
 		return ix0 <= x && ix1 >= x &&
 				iz0 <= z && iz1 >= z;
 	}

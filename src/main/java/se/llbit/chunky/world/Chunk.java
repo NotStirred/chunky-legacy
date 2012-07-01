@@ -52,14 +52,12 @@ public class Chunk {
 	private static final int SECTION_HALF_BYTES = SECTION_BYTES / 2;
 	
 	private int neighbors = 0;
-	private int neighborMask = 1;
 	
 	private final ChunkPosition position;
     private int loadedLayer = -1;
     protected Layer layer = Layer.unknownLayer;
     protected Layer surface = Layer.unknownLayer;
     protected Layer caves = Layer.unknownLayer;
-    private boolean haveTopography = false;
     
     private final World world;
     
@@ -216,24 +214,10 @@ public class Chunk {
 
 	public void renderTopography() {
 		surface.addTopography(position, world.heightmap());
-		haveTopography = true;
-		world.doneTopography(position);
-	}
-	
-	public boolean haveTopography() {
-		return haveTopography;
 	}
 	
 	public synchronized void setNeighbor(int i) {
 		neighbors |= 1 << i;
-	}
-
-	public synchronized void setNeighborMask(int i) {
-		neighborMask |= 1 << i;
-	}
-	
-	public synchronized boolean allNeighborsParsed() {
-		return neighbors == neighborMask;
 	}
 
 	public synchronized int avgColor() {
@@ -309,4 +293,13 @@ public class Chunk {
     public static final int chunkXZIndex(int x, int z) {
         return x + Chunk.X_MAX * z;
     }
+    
+    @Override
+    public String toString() {
+    	return "Chunk " + position.toString();
+    }
+
+	public synchronized boolean isParsed() {
+		return loadedLayer == world.currentLayer();
+	}
 }

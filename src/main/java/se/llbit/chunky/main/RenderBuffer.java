@@ -139,7 +139,7 @@ public class RenderBuffer implements ChunkUpdateListener {
 	private synchronized void updateChunks(ChunkView newView) {
 		for (int x = newView.ix0; x <= newView.ix1; ++x) {
 			for (int z = newView.iz0; z <= newView.iz1; ++z) {
-				if (!view.isVisible(x, z)) {
+				if (!view.isChunkVisible(x, z)) {
 					iterator.addChunk(ChunkPosition.get(x, z));
 				}
 			}
@@ -262,7 +262,7 @@ public class RenderBuffer implements ChunkUpdateListener {
 	@Override
 	public synchronized void chunksUpdated(Collection<ChunkPosition> chunks) {
 		for (ChunkPosition chunk: chunks) {
-			if (view.isVisible(chunk))
+			if (view.isChunkVisible(chunk.x, chunk.z))
 				iterator.addChunk(chunk);
 		}
 	}

@@ -217,7 +217,7 @@ public class ChunkMap extends JPanel implements ChunkUpdateListener {
 		renderBuffer.renderBuffered(g);
 		chunky.getWorldRenderer().renderHUD(world,
 				chunky.getChunkSelection(), g, renderBuffer,
-				chunky.getChunkRenderer(), true);
+				chunky.getChunkRenderer(), chunky.isLoading());
 		drawSelectionRect(g);
 	}
 	

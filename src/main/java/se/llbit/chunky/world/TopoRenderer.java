@@ -63,4 +63,11 @@ public class TopoRenderer extends Thread {
 		queue.add(chunk);
 		notify();
 	}
+	
+	/**
+	 * @return <code>true</code> if the work queue is not empty
+	 */
+	public synchronized boolean isWorking() {
+		return !queue.isEmpty();
+	}
 }
