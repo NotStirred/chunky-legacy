@@ -115,11 +115,8 @@ public class Layer {
 			if (view.scale == 1) {
 				rbuff.setRGB(x0, z0, averageColor);
 			} else {
-				Graphics g = rbuff.getGraphics();
-				if (this == corruptLayer) {
-					g.drawImage(MiscImages.corruptLayer,
-							x0, z0, view.scale, view.scale, null);
-				}
+				rbuff.getGraphics().drawImage(MiscImages.corruptLayer,
+						x0, z0, view.scale, view.scale, null);
 			}
 		}
 		

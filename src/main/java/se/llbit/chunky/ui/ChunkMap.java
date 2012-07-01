@@ -206,14 +206,16 @@ public class ChunkMap extends JPanel implements ChunkUpdateListener {
 		g.setColor(java.awt.Color.red);
 		g.drawRect(0, 0, 100, 100);
 
+		World world = chunky.getWorld();
+		
 		ChunkView view = getView();
 		renderBuffer.setView(view, chunky.getChunkRenderer(),
-				chunky.getWorld().currentLayer());
-		chunky.getWorldRenderer().render(chunky.getWorld(), renderBuffer,
+				world.currentLayer());
+		chunky.getWorldRenderer().render(world, renderBuffer,
 						chunky.getChunkRenderer(), chunky.getChunkSelection());
 		g.clearRect(0, 0, view.width, view.height);
 		renderBuffer.renderBuffered(g);
-		chunky.getWorldRenderer().renderHUD(chunky.getWorld(),
+		chunky.getWorldRenderer().renderHUD(world,
 				chunky.getChunkSelection(), g, renderBuffer,
 				chunky.getChunkRenderer(), true);
 		drawSelectionRect(g);
@@ -299,6 +301,8 @@ public class ChunkMap extends JPanel implements ChunkUpdateListener {
 		}
 		chunky.getControls().setPosition(x0, world.currentLayer(), z0);
 		renderBuffer.flushCache();
+		chunky.setView(getView());
+		repaint();
 	}
 
 	public void renderPng(File targetFile) {

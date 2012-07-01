@@ -178,8 +178,6 @@ public class ChunkyFrame extends JFrame {
 		map.worldLoaded(world);
 		
 		minimap.flushCache();
-		world.setView(map.getView());
-		map.repaint();
 		controls.setPlayerY(world.playerLocY());
 		controls.enableDimension(0, world.haveDimension(0));
 		controls.enableDimension(-1, world.haveDimension(-1));

@@ -16,7 +16,6 @@
  */
 package se.llbit.chunky.main;
 
-import java.awt.Color;
 import java.awt.Graphics;
 import java.awt.Graphics2D;
 import java.awt.RenderingHints;
@@ -68,10 +67,11 @@ public class RenderBuffer implements ChunkUpdateListener {
 		DataBufferInt dataBuffer = (DataBufferInt) buffer.getRaster().getDataBuffer();
 		data = dataBuffer.getData();
 		setHints(buffer);
+		flushCache();
 	}
 	
 	public void flushCache() {
-		graphics.setColor(Color.white);
+		graphics.setColor(java.awt.Color.white);
 		graphics.fillRect(0, 0, buffW, buffH);
 		updateView(view);
 	}
@@ -234,7 +234,7 @@ public class RenderBuffer implements ChunkUpdateListener {
 			}
 		}
 	}
-	
+
 	/**
 	 * Fill rect with alpha blending
 	 * @param x0

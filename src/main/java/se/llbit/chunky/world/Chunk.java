@@ -194,7 +194,7 @@ public class Chunk {
 				caves = Layer.corruptLayer;
 			}
 		} catch (IOException e) {
-			// Oops. Oh well.
+			// Chunk failed to load
 			layer = Layer.corruptLayer;
 			surface = Layer.corruptLayer;
 			caves = Layer.corruptLayer;
