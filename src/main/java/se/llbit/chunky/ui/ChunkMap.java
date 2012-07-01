@@ -100,6 +100,7 @@ public class ChunkMap extends JPanel implements ChunkUpdateListener {
 
 		@Override
 		public void mouseEntered(MouseEvent e) {
+			setMotionOrigin(e);
 		}
 
 		@Override
