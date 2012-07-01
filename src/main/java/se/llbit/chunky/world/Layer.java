@@ -509,7 +509,6 @@ public class Layer {
 				
 				Color.getRGBComponents(bitmap[x*16 + z], rgb);
 				
-				//if (!underwater) {
 				float gradient = (
 						  heightmap.get(cx+x,	cz+z)
 						+ heightmap.get(cx+x+1, cz+z)
@@ -531,7 +530,6 @@ public class Layer {
 				rgb[1] = Math.min(1.f, rgb[1]);
 				rgb[2] = Math.max(0.f, rgb[2]);
 				rgb[2] = Math.min(1.f, rgb[2]);
-				//}
 				
 				bitmap[x*16 + z] = Color.getRGB(rgb[0], rgb[1], rgb[2]);
 			}

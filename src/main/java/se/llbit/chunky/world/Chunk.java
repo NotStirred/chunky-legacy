@@ -61,6 +61,13 @@ public class Chunk {
     
     private SoftReference<Map<String, AnyTag>> chunkData =
     		new SoftReference<Map<String,AnyTag>>(null);
+    
+    private int neighbors = (1<<4)-1;
+    private static final int[] opposite = { 2, 3, 0, 1 };
+    private static final int[] x0 = { 0, 1, 15, 1 };
+    private static final int[] x1 = { 0, 14, 15, 14 };
+    private static final int[] z0 = { 1, 15, 1, 0 };
+    private static final int[] z1 = { 14, 15, 14, 0 };
 
 	public interface Renderer {
 		public void render(Chunk chunk, RenderBuffer rbuff, int cx, int cz);
@@ -216,22 +223,50 @@ public class Chunk {
 	}
 
 	public void renderTopography() {
-		/*Heightmap heightmap = world.heightmap();
-		surface.renderTopography(position, heightmap, 1, 14, 1, 14);
+		surface.renderTopography(position, world.heightmap(), 1, 14, 1, 14);
 		
-		Chunk neighbor;
-		neighbor = world.getChunk(ChunkPosition.get(position.x-1, position.z));
-		if (neighbor.isParsed()) {
-			surface.renderTopography(position, heightmap, 0, 0, 0, 15);
-			neighbor.surface.renderTopography(neighbor.position, heightmap, 15, 15, 0, 15);
-		}
-		neighbor = world.getChunk(ChunkPosition.get(position.x+1, position.z));
-		if (neighbor.isParsed()) {
-			surface.renderTopography(position, heightmap, 15, 15, 0, 15);
-			neighbor.surface.renderTopography(neighbor.position, heightmap, 0, 0, 0, 15);
-		}*/
+		doNeighbor(0);
+		doNeighbor(1);
+		doNeighbor(2);
+		doNeighbor(3);
 	}
 	
+	private synchronized void doNeighbor(int i) {
+		if (hasNeighbor(i)) {
+			neighborFinished(i);
+			surface.renderTopography(position, world.heightmap(),
+					x0[i], x1[i], z0[i], z1[i]);
+			Chunk neighbor = getNeighbor(i);
+			neighbor.doNeighbor(opposite[i]);
+			world.chunkUpdated(this);
+		}
+	}
+
+	private synchronized void neighborFinished(int i) {
+		neighbors = neighbors & (~(1<<i));
+	}
+
+	private synchronized Chunk getNeighbor(int i) {
+		switch (i) {
+		case 0:
+			return world.getChunk(ChunkPosition.get(position.x-1, position.z));
+		case 1:
+			return world.getChunk(ChunkPosition.get(position.x, position.z+1));
+		case 2:
+			return world.getChunk(ChunkPosition.get(position.x+1, position.z));
+		case 3:
+		default:
+			return world.getChunk(ChunkPosition.get(position.x, position.z-1));
+		}
+	}
+
+	private synchronized boolean hasNeighbor(int i) {
+		if ((neighbors & (1<<i)) == 0)
+			return false;
+		Chunk neighbor = getNeighbor(i);
+		return (!neighbor.isEmpty()) && neighbor.isParsed();
+	}
+
 	public synchronized int avgColor() {
 		return surface.getAvgColor();
 	}
@@ -310,8 +345,12 @@ public class Chunk {
     public String toString() {
     	return "Chunk " + position.toString();
     }
+    
+    public synchronized boolean isParsed() {
+		return loadedLayer != -1;
+	}
 
-	public synchronized boolean isParsed() {
+	public synchronized boolean isLayerParsed() {
 		return loadedLayer == world.currentLayer();
 	}
 }
