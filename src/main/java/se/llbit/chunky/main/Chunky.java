@@ -570,14 +570,10 @@ public class Chunky implements ChunkDiscoveryListener,
 
 	public void setCtrlModifier(boolean value) {
 		ctrlModifier = value;
-		if (value)
-			logger.severe("The program crashed because you are a bad person.");
 	}
 
 	public void setShiftModifier(boolean value) {
 		shiftModifier = value;
-		if (value)
-			logger.severe("The program crashed because you are a bad person.");
 	}
 
 	public ChunkyFrame getFrame() {
