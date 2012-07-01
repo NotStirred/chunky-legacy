@@ -316,6 +316,9 @@ public class Chunky implements ChunkDiscoveryListener,
 			world.setCurrentLayer(layerNew);
 			if (chunkRenderer == Chunk.layerRenderer)
 				getMap().redraw();
+			
+			// force the chunks to redraw
+			setView(view);
 		}
 		getControls().setLayer(world.currentLayer());
 	}
