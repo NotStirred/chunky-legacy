@@ -242,6 +242,8 @@ public class Chunky implements ChunkDiscoveryListener,
 		if (frame != null) {
 			frame.worldLoaded(world);
 			viewUpdated();
+			frame.getMap().redraw();
+			frame.getMinimap().redraw();
 		}
 	}
 	

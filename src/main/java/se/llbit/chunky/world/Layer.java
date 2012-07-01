@@ -41,11 +41,11 @@ public class Layer {
 	private int avgColor = 0xFF;
 	static int selectionColor = 0x75FF0000;
 	
-	public static Layer emptyLayer = new Layer() {
+	public static final Layer emptyLayer = new Layer() {
 		
 		@Override
-		public synchronized void addTopography(ChunkPosition position,
-				Heightmap heightmap) {
+		public synchronized void renderTopography(ChunkPosition position,
+				Heightmap heightmap, int x0, int x1, int z0, int z1) {
 		}
 
 		@Override
@@ -70,11 +70,11 @@ public class Layer {
 		
 	};
 	
-	public static Layer unknownLayer = new Layer() {
+	public static final Layer unknownLayer = new Layer() {
 		
 		@Override
-		public synchronized void addTopography(ChunkPosition position,
-				Heightmap heightmap) {
+		public synchronized void renderTopography(ChunkPosition position,
+				Heightmap heightmap, int x0, int x1, int z0, int z1) {
 		}
 
 		@Override
@@ -100,10 +100,10 @@ public class Layer {
 		}
 	};
 	
-	public static Layer corruptLayer = new Layer() {
+	public static final Layer corruptLayer = new Layer() {
 		@Override
-		public synchronized void addTopography(ChunkPosition position,
-				Heightmap heightmap) {
+		public synchronized void renderTopography(ChunkPosition position,
+				Heightmap heightmap, int x0, int x1, int z0, int z1) {
 		}
 
 		@Override
@@ -491,25 +491,22 @@ public class Layer {
 	 * Add topographical gradient to this chunk and calculate average color
 	 * @param position
 	 * @param heightmap
+	 * @param l 
+	 * @param k 
+	 * @param j 
+	 * @param i 
 	 */
-	public synchronized void addTopography(ChunkPosition position, Heightmap heightmap) {
+	public synchronized void renderTopography(ChunkPosition position,
+			Heightmap heightmap, int x0, int x1, int z0, int z1) {
+		
 		int cx = position.x * Chunk.X_MAX;
 		int cz = position.z * Chunk.Z_MAX;
 		
-		/*if (bitmap == null) {
-			// TODO this is an error!
-			bitmap = new Color[16*16];
-			for (int x = 0; x < 16; ++x) {
-				for (int z = 0; z < 16; ++z) {
-					bitmap[x*16 + z] = new Color(0xFF0000);
-				}
-			}
-			avgColor = new Color(0xFF0000);
-		} else {*/
-		
 		float[] rgb = new float[3];
-		for (int x = 0; x < 16; ++x) {
-			for (int z = 0; z < 16; ++z) {
+		for (int x = x0; x <= x1; ++x) {
+			
+			for (int z = z0; z <= z1; ++z) {
+				
 				Color.getRGBComponents(bitmap[x*16 + z], rgb);
 				
 				//if (!underwater) {

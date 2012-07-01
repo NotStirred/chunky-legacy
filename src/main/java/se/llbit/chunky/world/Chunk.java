@@ -123,6 +123,10 @@ public class Chunk {
 		layer.renderHighlight(rbuff, cx, cz, hlBlock, highlightColor);
 	}
 
+	/**
+	 * Parse the chunk from the region file and render the current
+	 * layer, surface and cave maps.
+	 */
 	public synchronized void parse() {
 		
         int requestedLayer = world.currentLayer();
@@ -183,6 +187,7 @@ public class Chunk {
 					surface = Layer.loadSurface(world.currentDimension(), position,
 							chunkData, chunkBiomes, blockData);
 					layer = Layer.loadLayer(chunkData, requestedLayer);
+					renderTopography();
 				} else if (surface == Layer.unknownLayer) {
 				    layer = Layer.emptyLayer;
 				    caves = Layer.emptyLayer;
@@ -203,7 +208,7 @@ public class Chunk {
 			caves = Layer.corruptLayer;
 		}
 		
-		world.doneParsing(this);
+		world.chunkUpdated(this);
 	}
 	
 	public boolean isEmpty() {
@@ -211,7 +216,20 @@ public class Chunk {
 	}
 
 	public void renderTopography() {
-		surface.addTopography(position, world.heightmap());
+		/*Heightmap heightmap = world.heightmap();
+		surface.renderTopography(position, heightmap, 1, 14, 1, 14);
+		
+		Chunk neighbor;
+		neighbor = world.getChunk(ChunkPosition.get(position.x-1, position.z));
+		if (neighbor.isParsed()) {
+			surface.renderTopography(position, heightmap, 0, 0, 0, 15);
+			neighbor.surface.renderTopography(neighbor.position, heightmap, 15, 15, 0, 15);
+		}
+		neighbor = world.getChunk(ChunkPosition.get(position.x+1, position.z));
+		if (neighbor.isParsed()) {
+			surface.renderTopography(position, heightmap, 15, 15, 0, 15);
+			neighbor.surface.renderTopography(neighbor.position, heightmap, 0, 0, 0, 15);
+		}*/
 	}
 	
 	public synchronized int avgColor() {

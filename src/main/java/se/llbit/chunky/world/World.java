@@ -481,10 +481,8 @@ public class World {
 	    return levelName;
 	}
 
-	public synchronized void doneParsing(Chunk chunk) {
-		ChunkPosition position = chunk.getPosition();
-		
-		fireChunkUpdated(position);
+	public synchronized void chunkUpdated(Chunk chunk) {
+		fireChunkUpdated(chunk.getPosition());
 	}
 	
 	public synchronized boolean haveDimension(int i) {
