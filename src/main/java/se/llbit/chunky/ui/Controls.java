@@ -284,8 +284,8 @@ public class Controls extends JPanel {
 		
 		JComponent optionsPanel = new JPanel();
 		
-		JButton loadTexturePackBtn = new JButton();
-		loadTexturePackBtn.setText("Load Texture Pack");
+		JButton loadTexturePackBtn = new JButton("Load Texture Pack");
+		loadTexturePackBtn.setToolTipText("Load a custom texture pack");
 		loadTexturePackBtn.addActionListener(new ActionListener() {
 			@Override
 			public void actionPerformed(ActionEvent e) {
@@ -309,6 +309,18 @@ public class Controls extends JPanel {
 			}
 		});
 		
+		JButton loadDefaultTexturesBtn = new JButton("Load Default Textures");
+		loadDefaultTexturesBtn.setToolTipText("Attempt to load the default Minecraft textures");
+		loadDefaultTexturesBtn.addActionListener(new ActionListener() {
+			@Override
+			public void actionPerformed(ActionEvent e) {
+				TexturePackLoader.loadTexturePack(
+						new File(Chunky.getMinecraftDirectory(),
+								"bin/minecraft.jar"));
+				chunky.reloadWorld();
+			}
+		});
+		
 		GroupLayout layout = new GroupLayout(optionsPanel);
 		optionsPanel.setLayout(layout);
 		layout.setHorizontalGroup(
@@ -316,7 +328,8 @@ public class Controls extends JPanel {
 				.addGroup(layout.createSequentialGroup()
 					.addContainerGap()
 					.addGroup(layout.createParallelGroup(Alignment.LEADING)
-						.addComponent(loadTexturePackBtn, GroupLayout.DEFAULT_SIZE, WIDTH_BIG, Short.MAX_VALUE))
+						.addComponent(loadTexturePackBtn, GroupLayout.DEFAULT_SIZE, WIDTH_BIG, Short.MAX_VALUE)
+						.addComponent(loadDefaultTexturesBtn, GroupLayout.DEFAULT_SIZE, WIDTH_BIG, Short.MAX_VALUE))
 					.addContainerGap())
 			);
 		layout.setVerticalGroup(
@@ -324,6 +337,8 @@ public class Controls extends JPanel {
 			.addGroup(layout.createSequentialGroup()
 				.addContainerGap()
 				.addComponent(loadTexturePackBtn, GroupLayout.PREFERRED_SIZE, GroupLayout.PREFERRED_SIZE, GroupLayout.PREFERRED_SIZE)
+				.addPreferredGap(ComponentPlacement.RELATED)
+				.addComponent(loadDefaultTexturesBtn, GroupLayout.PREFERRED_SIZE, GroupLayout.PREFERRED_SIZE, GroupLayout.PREFERRED_SIZE)
 				.addContainerGap(10, 10))
 		);
 		

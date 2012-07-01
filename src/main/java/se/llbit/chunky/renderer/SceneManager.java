@@ -5,6 +5,7 @@ import java.io.IOException;
 
 import javax.swing.JOptionPane;
 
+import se.llbit.chunky.main.Chunky;
 import se.llbit.chunky.main.SceneLoadingError;
 import se.llbit.chunky.renderer.ui.RenderControls;
 
@@ -31,31 +32,29 @@ public class SceneManager extends Thread {
 				synchronized (this) {
 					while (sceneName.isEmpty())
 						wait();
+					String scene = sceneName;
+					sceneName = "";
 					if (load) {
 						try {
-							controller.loadScene(controls, new File(scenesDir, sceneName + ".cvf"));
-							sceneName = "";
+							controller.loadScene(controls, new File(scenesDir, scene + ".cvf"));
 						} catch (IOException e) {
-							JOptionPane.showMessageDialog(controls,
-									"<html>Could not load scene.<br>Reason: " + e.getMessage());
+							Chunky.logger.warning("Could not load scene.\n" +
+									"Reason: " + e.getMessage());
 						} catch (SceneLoadingError e) {
-							JOptionPane.showMessageDialog(controls,
-									"<html>Could not open scene description.<br>Reason: " + e.getMessage());
+							Chunky.logger.warning("Could not open scene description.\n" +
+									"Reason: " + e.getMessage());
 						} catch (InterruptedException e) {
-							JOptionPane.showMessageDialog(controls,
-									"Scene loading was interrupted.");
+							Chunky.logger.warning("Scene loading was interrupted.");
 						}
 					} else {
 						try {
-							controller.saveScene(new File(scenesDir, sceneName + ".cvf"));
+							controller.saveScene(new File(scenesDir, scene + ".cvf"));
 							controls.sceneSaved();
-							sceneName = "";
 						} catch (IOException e1) {
-							JOptionPane.showMessageDialog(controls,
-									"<html>Could not save scene.<br>Reason: " + e1.getMessage());
+							Chunky.logger.warning("Could not save scene.\n" +
+									"Reason: " + e1.getMessage());
 						} catch (InterruptedException e1) {
-							JOptionPane.showMessageDialog(controls,
-									"Scene saving was interrupted.");
+							Chunky.logger.warning("Scene saving was interrupted.");
 						}
 					}
 				}

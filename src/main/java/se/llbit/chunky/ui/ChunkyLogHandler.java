@@ -17,11 +17,13 @@
 package se.llbit.chunky.ui;
 
 import java.util.logging.Handler;
+import java.util.logging.Level;
 import java.util.logging.LogRecord;
 
+import javax.swing.JOptionPane;
 import javax.swing.SwingUtilities;
 
-public class ChunkyErrorHandler extends Handler {
+public class ChunkyLogHandler extends Handler {
 	
 	private ChunkyErrorDialog errorDialog = new ChunkyErrorDialog();
 	
@@ -37,15 +39,22 @@ public class ChunkyErrorHandler extends Handler {
 
 	@Override
 	public void publish(final LogRecord record) {
-		if (!isLoggable(record))
-			return;
-		
-		SwingUtilities.invokeLater(new Runnable() {
-			@Override
-			public void run() {
-				errorDialog.addRecord(record);
-			}
-		});
+		if (record.getLevel() == Level.SEVERE) {
+			SwingUtilities.invokeLater(new Runnable() {
+				@Override
+				public void run() {
+					errorDialog.addRecord(record);
+				}
+			});
+		} else {
+			SwingUtilities.invokeLater(new Runnable() {
+				@Override
+				public void run() {
+					JOptionPane.showMessageDialog(null,
+							record.getMessage());
+				}
+			});
+		}
 	}
 
 }

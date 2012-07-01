@@ -31,7 +31,7 @@ import se.llbit.chunky.renderer.RenderManager;
 import se.llbit.chunky.renderer.ui.Chunk3DView;
 import se.llbit.chunky.resources.TexturePackLoader;
 import se.llbit.chunky.ui.ChunkMap;
-import se.llbit.chunky.ui.ChunkyErrorHandler;
+import se.llbit.chunky.ui.ChunkyLogHandler;
 import se.llbit.chunky.ui.ChunkyFrame;
 import se.llbit.chunky.ui.Controls;
 import se.llbit.chunky.world.Block;
@@ -107,9 +107,8 @@ public class Chunky implements ChunkDiscoveryListener,
 	static {
 		// setup main logger
 		logger = Logger.getLogger("chunky");
-		ChunkyErrorHandler uiHandler = new ChunkyErrorHandler();
-		uiHandler.setLevel(Level.SEVERE);
-		logger.addHandler(uiHandler);
+		ChunkyLogHandler handler = new ChunkyLogHandler();
+		logger.addHandler(handler);
 	}
 	
 	/**
@@ -193,9 +192,9 @@ public class Chunky implements ChunkDiscoveryListener,
 				}
 			});
 		} catch (InterruptedException e) {
-			e.printStackTrace();
+			logger.log(Level.SEVERE, "Failed to initialize UI", e);
 		} catch (InvocationTargetException e) {
-			e.printStackTrace();
+			logger.log(Level.SEVERE, "Failed to initialize UI", e);
 		}
 	}
 	
@@ -296,6 +295,7 @@ public class Chunky implements ChunkDiscoveryListener,
 		try {
 			UIManager.setLookAndFeel(UIManager.getSystemLookAndFeelClassName());
 		} catch (Exception e) {
+			logger.warning("Failed to set native Look and Feel");
 		}
 		
 		// Create UI on the event dispatch thread

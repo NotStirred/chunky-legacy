@@ -29,6 +29,7 @@
     * Fixed incorrect top/bottom texture for melon blocks
     * Chunky now loads large maps much faster
     * Added Reload button under the minimap which reloads the current world
+    * Added button to load default Minecraft texture pack in the Options tab
 
 1.0.7 - 2012-06-15
     * Default number of render threads is set equal to the number of
