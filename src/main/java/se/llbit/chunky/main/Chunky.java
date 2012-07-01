@@ -26,7 +26,6 @@ import java.util.Collection;
 import java.util.LinkedList;
 import java.util.logging.Level;
 import java.util.logging.Logger;
-import java.util.logging.SimpleFormatter;
 import java.util.zip.ZipEntry;
 import java.util.zip.ZipFile;
 
@@ -85,7 +84,7 @@ public class Chunky {
 	}
 	
 	static {
-		// setup logger
+		// setup main logger
 		logger = Logger.getLogger("chunky");
 		ChunkyErrorHandler uiHandler = new ChunkyErrorHandler();
 		uiHandler.setLevel(Level.SEVERE);
@@ -677,6 +676,7 @@ public class Chunky {
 	
 	public synchronized void setView(ChunkView view) {
 		world.setView(view);
+		frame.getMinimap().mainViewChanged(view);
 	}
 
 	public static void main(final String[] args) {
@@ -729,7 +729,7 @@ public class Chunky {
 
 	public synchronized void setScale(int value) {
 		if (getMap().setScale(value)) {
-			world.setView(getMap().getView());
+			setView(getMap().getView());
 			getControls().setScale(getMap().getScale());
 		}
 	}

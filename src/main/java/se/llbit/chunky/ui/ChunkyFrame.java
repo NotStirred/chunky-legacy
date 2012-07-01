@@ -108,12 +108,11 @@ public class ChunkyFrame extends JFrame {
 		if (url != null)
 			setIconImage(Toolkit.getDefaultToolkit().getImage(url));
 		
-		minimap.init();
-		
 		InputListener listener = new InputListener();
 		Toolkit.getDefaultToolkit().addAWTEventListener(listener, AWTEvent.KEY_EVENT_MASK);
 		
 		map.repaint();
+		minimap.repaint();
 		
 		requestFocus();
 
@@ -168,10 +167,12 @@ public class ChunkyFrame extends JFrame {
 	 * Refresh the map and minimap if necessary.
 	 */
 	public void refresh() {
-		if (map.haveUpdatedChunks())
+		if (map.haveUpdatedChunks()) {
 			map.repaint();
-		else if (chunky.getWorld().mapUpdated())
-			map.refreshMinimap();
+			minimap.repaint();
+		} else if (chunky.getWorld().mapUpdated()) {
+			minimap.repaint();
+		}
 	}
 
 	public void worldLoaded(World world) {

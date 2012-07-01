@@ -219,13 +219,6 @@ public class ChunkMap extends JPanel implements ChunkUpdateListener {
 				chunky.getChunkSelection(), g, renderBuffer,
 				chunky.getChunkRenderer(), true);
 		drawSelectionRect(g);
-		refreshMinimap();
-	}
-	
-	public void refreshMinimap() {
-		chunky.getMinimap().refresh(chunky.getWorldRenderer(), chunky.getWorld(),
-				x0, z0,
-				renderBuffer.getView(), chunky.getChunkSelection());
 	}
 	
 	protected void setSelectionRect(int ox, int oy, int dx, int dy) {
@@ -258,12 +251,7 @@ public class ChunkMap extends JPanel implements ChunkUpdateListener {
 	}
 	
 	public synchronized ChunkView getView() {
-		int width = getWidth();
-		int height = getHeight();
-		double mw = width / (2. * chunkScale);
-		double mh = height / (2. * chunkScale);
-		return new ChunkView(x0 - mw, x0 + mw, z0 - mh, z0 + mh,
-				width, height, chunkScale);
+		return new ChunkView(x0, z0, getWidth(), getHeight(), chunkScale);
 	}
 	
 	/**
@@ -323,6 +311,7 @@ public class ChunkMap extends JPanel implements ChunkUpdateListener {
 	public void redraw() {
 		renderBuffer.flushCache();
 		repaint();
+		chunky.getMinimap().repaint();
 	}
 
 	public boolean setScale(int value) {

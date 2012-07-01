@@ -20,6 +20,8 @@ import se.llbit.math.QuickMath;
 
 public class ChunkView {
 
+	public final double x;
+	public final double z;
 	public final double x0;
 	public final double z0;
 	public final double x1;
@@ -38,18 +40,22 @@ public class ChunkView {
 
 	
 	public ChunkView() {
-		this(0, 0, 0, 0, 0, 0);
+		this(0, 0, 0, 0, 0);
 	}
 	
-	public ChunkView(double x0, double x1, double z0, double z1, int width, int height) {
-		this(x0, x1, z0, z1, width, height, 16);
+	public ChunkView(double x, double z, int width, int height) {
+		this(x, z, width, height, 16);
 	}
 	
-	public ChunkView(double x0, double x1, double z0, double z1, int width, int height, int scale) {
-		this.x0 = x0;
-		this.z0 = z0;
-		this.x1 = x1;
-		this.z1 = z1;
+	public ChunkView(double x, double z, int width, int height, int scale) {
+		this.x = x;
+		this.z = z;
+		double cw = width / (2. * scale);
+		double ch = height/ (2. * scale);
+		this.x0 = x - cw;
+		this.x1 = x + cw;
+		this.z0 = z - ch;
+		this.z1 = z + ch;
 		this.width = width;
 		this.height = height;
 		ix0 = (int) QuickMath.floor(x0);

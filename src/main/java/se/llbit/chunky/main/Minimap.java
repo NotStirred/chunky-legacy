@@ -16,14 +16,14 @@
  */
 package se.llbit.chunky.main;
 
-import java.awt.Canvas;
 import java.awt.Color;
 import java.awt.Dimension;
 import java.awt.Font;
 import java.awt.Graphics;
 import java.awt.event.MouseEvent;
 import java.awt.event.MouseListener;
-import java.awt.image.BufferStrategy;
+
+import javax.swing.JPanel;
 
 import se.llbit.chunky.world.ChunkSelectionTracker;
 import se.llbit.chunky.world.ChunkView;
@@ -34,21 +34,23 @@ import se.llbit.chunky.world.WorldRenderer;
  * @author Jesper Öqvist (jesper@llbit.se)
  */
 @SuppressWarnings("serial")
-public class Minimap extends Canvas {
+public class Minimap extends JPanel {
 
 	private RenderBuffer renderBuffer;
-	private BufferStrategy strategy;
 	private static final Font font = new Font("Sans serif", Font.BOLD, 11);
 	private Chunky chunky;
+	private ChunkView mainView = new ChunkView();
+	private ChunkView mapView = new ChunkView();
 
 	public Minimap(Chunky parent) {
 		this.chunky = parent;
 		setBackground(Color.white);
 		setPreferredSize(new Dimension(150, 150));
 		setMinimumSize(new Dimension(100, 100));
-		setIgnoreRepaint(true);
+		setIgnoreRepaint(false);
 		
-		renderBuffer = new RenderBuffer(getView(0, 0));
+		mapView = new ChunkView(0, 0, 150, 150, 1);
+		renderBuffer = new RenderBuffer(mapView);
 		
 		addMouseListener(new MouseListener() {
 			@Override
@@ -71,27 +73,13 @@ public class Minimap extends Canvas {
 		});
 	}
 	
-	private ChunkView getView(double x0, double z0) {
-		int width = getWidth();
-		int height = getHeight();
-		double mw = width / 2.0;
-		double mh = height/ 2.0;
-		return new ChunkView(x0 - mw, x0 + mw, z0 - mh, z0 + mh, width, height, 1);
-	}
-
-	public void init() {
-		createBufferStrategy(2);
-		strategy = getBufferStrategy();
-	}
-	
-	public void refresh(WorldRenderer renderer, World world,
-			double x0, double z0, ChunkView mainView,
-			ChunkSelectionTracker selection) {
+	@Override
+	public void paintComponent(Graphics g) {
+		super.paintComponent(g);
 		
-		ChunkView mapView = getView(x0, z0);
-		
-		Graphics g = strategy.getDrawGraphics();
-		g.clearRect(0, 0, mapView.width, mapView.height);
+		WorldRenderer renderer = chunky.getWorldRenderer();
+		World world = chunky.getWorld();
+		ChunkSelectionTracker selection = chunky.getChunkSelection();
 		
 		renderBuffer.setView(mapView, null, 0);
 		renderer.renderMinimap(world, renderBuffer, selection);
@@ -111,13 +99,16 @@ public class Minimap extends Canvas {
 		
 		g.setColor(Color.black);
 		g.drawString(world.levelName(), 10, mapView.height-10);
-		
-		g.dispose();
-		strategy.show();
 	}
 
 	public synchronized void flushCache() {
 		renderBuffer.flushCache();
+	}
+	
+	public void mainViewChanged(ChunkView view) {
+		mainView = view;
+		mapView = new ChunkView(view.x, view.z, getWidth(), getHeight(), 1);
+		repaint();
 	}
 
 }
