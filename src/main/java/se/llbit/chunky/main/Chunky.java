@@ -24,6 +24,10 @@ import java.io.InputStream;
 import java.lang.reflect.InvocationTargetException;
 import java.util.Collection;
 import java.util.LinkedList;
+import java.util.logging.FileHandler;
+import java.util.logging.Level;
+import java.util.logging.Logger;
+import java.util.logging.SimpleFormatter;
 import java.util.zip.ZipEntry;
 import java.util.zip.ZipFile;
 
@@ -35,6 +39,7 @@ import javax.swing.UIManager;
 import se.llbit.chunky.renderer.RenderManager;
 import se.llbit.chunky.renderer.ui.Chunk3DView;
 import se.llbit.chunky.ui.ChunkMap;
+import se.llbit.chunky.ui.ChunkyErrorHandler;
 import se.llbit.chunky.ui.ChunkyFrame;
 import se.llbit.chunky.ui.Controls;
 import se.llbit.chunky.world.Block;
@@ -70,12 +75,30 @@ public class Chunky {
 
 	private Chunk3DView chunk3DView = null;
 	private ChunkyFrame frame;
+	
+	public static Logger logger;
 
 	public static final String getAppName() {
 		return String.format("%s %s (%s)", //$NON-NLS-1$
 			Messages.getString("Chunky.appname"), //$NON-NLS-1$
 			Messages.getString("Chunky.version"), //$NON-NLS-1$
 			Messages.getString("Chunky.revision")); //$NON-NLS-1$
+	}
+	
+	static {
+		// setup logger
+		logger = Logger.getLogger("chunky");
+		ChunkyErrorHandler uiHandler = new ChunkyErrorHandler();
+		uiHandler.setLevel(Level.SEVERE);
+		logger.addHandler(uiHandler);
+		try {
+			FileHandler handler = new FileHandler("chunky-%g.log", true);
+			handler.setFormatter(new SimpleFormatter());
+			handler.setLevel(Level.WARNING);
+			logger.addHandler(handler);
+		} catch (IOException e) {
+			logger.log(Level.WARNING, "Could not add file handler for logger");
+		}
 	}
 	
 	/**
@@ -938,6 +961,7 @@ public class Chunky {
 
 	public void setCtrlModifier(boolean value) {
 		ctrlModifier = value;
+		logger.severe("Oops");
 	}
 
 	public void setShiftModifier(boolean value) {

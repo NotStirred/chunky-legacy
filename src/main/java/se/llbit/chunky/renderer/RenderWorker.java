@@ -17,7 +17,8 @@
 package se.llbit.chunky.renderer;
 
 import java.util.logging.Level;
-import java.util.logging.Logger;
+
+import se.llbit.chunky.main.Chunky;
 
 public class RenderWorker extends Thread {
 	
@@ -39,14 +40,11 @@ public class RenderWorker extends Thread {
 					jobId = controller.getTicket();
 					controller.work(id, jobId);
 					controller.jobDone(jobId);
-					//if (System.currentTimeMillis() % 100 == 0)
-						//throw new ArrayIndexOutOfBoundsException();
 				}
 			} catch (InterruptedException e) {
 			}
 		} catch (Throwable e) {
-			Logger logger = Logger.getLogger("renderer");
-			logger.log(Level.SEVERE, "Render thread " + id +
+			Chunky.logger.log(Level.SEVERE, "Render thread " + id +
 					" crashed with uncaught exception", e);
 		}
 	}

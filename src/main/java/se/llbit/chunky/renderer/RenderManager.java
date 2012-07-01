@@ -39,7 +39,6 @@ import java.util.LinkedList;
 import java.util.Random;
 import java.util.concurrent.locks.Lock;
 import java.util.concurrent.locks.ReentrantLock;
-import java.util.logging.Logger;
 import java.util.logging.Level;
 import java.util.zip.GZIPInputStream;
 import java.util.zip.GZIPOutputStream;
@@ -48,13 +47,13 @@ import javax.imageio.ImageIO;
 import javax.swing.JOptionPane;
 
 import se.llbit.chunky.main.CenteredFileDialog;
+import se.llbit.chunky.main.Chunky;
 import se.llbit.chunky.main.SceneLoadingError;
 import se.llbit.chunky.main.Messages;
 import se.llbit.chunky.renderer.RenderWorker;
 import se.llbit.chunky.renderer.ui.Canvas3D;
 import se.llbit.chunky.renderer.ui.Chunk3DView;
 import se.llbit.chunky.renderer.ui.RenderControls;
-import se.llbit.chunky.ui.ChunkyErrorHandler;
 import se.llbit.chunky.world.ChunkPosition;
 import se.llbit.chunky.world.World;
 import se.llbit.math.Color;
@@ -90,23 +89,6 @@ public class RenderManager extends Thread {
 	private int[] height = new int[NUM_JOBS];
 	private int[] xoffset = new int[NUM_JOBS];
 	private int[] yoffset = new int[NUM_JOBS];
-	private static Logger logger;
-	
-	static {
-		// setup logger
-		logger = Logger.getLogger("renderer");
-		ChunkyErrorHandler uiHandler = new ChunkyErrorHandler();
-		uiHandler.setLevel(Level.SEVERE);
-		logger.addHandler(uiHandler);
-//		try {
-//			FileHandler handler = new FileHandler("renderer%g.log", true);
-//			handler.setFormatter(new SimpleFormatter());
-//			handler.setLevel(Level.WARNING);
-//			logger.addHandler(handler);
-//		} catch (IOException e) {
-//			logger.log(Level.WARNING, "Could not add file handler for logger");
-//		}
-	}
 	
 	Collection<RenderStateListener> listeners = new LinkedList<RenderStateListener>();
 
@@ -326,7 +308,7 @@ public class RenderManager extends Thread {
 			} catch (InterruptedException e) {
 			}
 		} catch (Throwable e) {
-			logger.log(Level.SEVERE,
+			Chunky.logger.log(Level.SEVERE,
 					"Uncaught exception in render controller", e);
 		}
 		
