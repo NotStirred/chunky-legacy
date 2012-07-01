@@ -297,12 +297,8 @@ public class Scene {
 								!world.getWorldDirectory().getAbsolutePath().equals(worldDirectoryPath)) {
 							world = new World(worldDirectory);
 							world.setDimension(dimension);
-							// TODO
-							//world.awaitChunkDiscovery();
 						} else if (world.currentDimension() != dimension) {
 							world.setDimension(dimension);
-							// TODO
-							//world.awaitChunkDiscovery();
 						}
 					}
 				}
@@ -1081,6 +1077,17 @@ public class Scene {
 					octree.set(Block.WATER.id, x, (yroom/2)+controller.waterHeight-1, z);
 				}
 			}
+		}
+		
+		// parse the regions first - force chunk lists to be populated!
+		Set<ChunkPosition> regions = new HashSet<ChunkPosition>();
+		for (ChunkPosition cp: chunksToLoad) {
+			regions.add(cp.getRegionPosition());
+		}
+		
+		for (ChunkPosition region: regions) {
+			world.regionDiscovered(region);
+			world.getRegion(region).parse();
 		}
 
 		for (ChunkPosition cp : chunksToLoad) {

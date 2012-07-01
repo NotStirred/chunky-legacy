@@ -277,10 +277,12 @@ public class World {
 	}
 
 	public synchronized void regionDiscovered(ChunkPosition pos) {
-		Region region = new Region(pos, this);
-		regionMap.put(pos, region);
-		
-		fireRegionDiscovered(region);
+		if (!regionMap.containsKey(pos)) {
+			Region region = new Region(pos, this);
+			regionMap.put(pos, region);
+			
+			fireRegionDiscovered(region);
+		}
 	}
 
 	private void fireRegionDiscovered(Region region) {

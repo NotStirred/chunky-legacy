@@ -217,7 +217,6 @@ public class RenderManager extends Thread {
 				}
 			}
 			world.setDimension(0);
-			//world.awaitChunkDiscovery();
 			scene.loadChunks(chunksToLoad);
 			octree = scene.getOctree();
 			origin.set(scene.getOrigin());
