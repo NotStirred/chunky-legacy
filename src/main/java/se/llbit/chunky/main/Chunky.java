@@ -48,7 +48,6 @@ import se.llbit.chunky.world.EmptyChunkView;
 import se.llbit.chunky.world.EmptyWorld;
 import se.llbit.chunky.world.Region;
 import se.llbit.chunky.world.RegionParser;
-import se.llbit.chunky.world.TopoRenderer;
 import se.llbit.chunky.world.World;
 import se.llbit.chunky.world.WorldRenderer;
 import se.llbit.chunky.world.WorldScanner;
@@ -75,7 +74,6 @@ public class Chunky implements ChunkDiscoveryListener,
 	private ChunkParser chunkParser = new ChunkParser();
 	private RegionParser regionParser = new RegionParser();
 	private WorldScanner worldScanner;
-	private TopoRenderer topoRenderer = new TopoRenderer();
 
 	private int currentDimension = 0;
 	private Chunk.Renderer chunkRenderer = Chunk.surfaceRenderer;
@@ -185,7 +183,6 @@ public class Chunky implements ChunkDiscoveryListener,
 		// Start the worker threads
 		chunkParser.start();
 		regionParser.start();
-		topoRenderer.start();
 		
 		// Create UI in the event dispatch thread
 		try {
@@ -212,7 +209,6 @@ public class Chunky implements ChunkDiscoveryListener,
 		
 		regionParser.clearQueue();
 		chunkParser.clearQueue();
-		topoRenderer.clearQueue();
 		if (worldScanner != null)
 			worldScanner.interrupt();
 		
@@ -594,8 +590,7 @@ public class Chunky implements ChunkDiscoveryListener,
 	}
 
 	public boolean isLoading() {
-		return chunkParser.isWorking() || regionParser.isWorking()
-				|| topoRenderer.isWorking();
+		return chunkParser.isWorking() || regionParser.isWorking();
 	}
 	
 	public synchronized void setScale(int value) {
