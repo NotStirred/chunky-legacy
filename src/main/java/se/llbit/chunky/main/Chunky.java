@@ -107,8 +107,6 @@ public class Chunky implements ChunkDiscoveryListener,
 	static {
 		// setup main logger
 		logger = Logger.getLogger("chunky");
-		ChunkyLogHandler handler = new ChunkyLogHandler();
-		logger.addHandler(handler);
 	}
 	
 	/**
@@ -202,6 +200,9 @@ public class Chunky implements ChunkDiscoveryListener,
 		frame = new ChunkyFrame(this);
 		frame.initComponents();
 		frame.setVisible(true);
+		
+		ChunkyLogHandler handler = new ChunkyLogHandler();
+		logger.addHandler(handler);
 	}
 	
 	public synchronized void reloadWorld() {
