@@ -24,7 +24,6 @@ import java.io.InputStream;
 import java.lang.reflect.InvocationTargetException;
 import java.util.Collection;
 import java.util.LinkedList;
-import java.util.logging.FileHandler;
 import java.util.logging.Level;
 import java.util.logging.Logger;
 import java.util.logging.SimpleFormatter;
@@ -91,14 +90,6 @@ public class Chunky {
 		ChunkyErrorHandler uiHandler = new ChunkyErrorHandler();
 		uiHandler.setLevel(Level.SEVERE);
 		logger.addHandler(uiHandler);
-		try {
-			FileHandler handler = new FileHandler("chunky-%g.log", true);
-			handler.setFormatter(new SimpleFormatter());
-			handler.setLevel(Level.WARNING);
-			logger.addHandler(handler);
-		} catch (IOException e) {
-			logger.log(Level.WARNING, "Could not add file handler for logger");
-		}
 	}
 	
 	/**
