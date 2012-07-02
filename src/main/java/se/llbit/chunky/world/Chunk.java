@@ -62,7 +62,7 @@ public class Chunk {
     private SoftReference<Map<String, AnyTag>> chunkData =
     		new SoftReference<Map<String,AnyTag>>(null);
     
-    private int neighbors = (1<<4)-1;
+    private int neighbors = -1;
     private static final int[] opposite = { 2, 3, 0, 1 };
     private static final int[] x0 = { 0, 1, 15, 1 };
     private static final int[] x1 = { 0, 14, 15, 14 };
@@ -229,10 +229,34 @@ public class Chunk {
 		doNeighbor(1);
 		doNeighbor(2);
 		doNeighbor(3);
+		/*if (!isNeighborFinished(4) && hasNeighbor(0) && hasNeighbor(1)) {
+			neighborFinished(4);
+			surface.renderTopography(position, world.heightmap(),
+					0, 0, 15, 15);
+			world.chunkUpdated(this);
+		}
+		if (!isNeighborFinished(5) && hasNeighbor(2) && hasNeighbor(1)) {
+			neighborFinished(5);
+			surface.renderTopography(position, world.heightmap(),
+					15, 15, 15, 15);
+			world.chunkUpdated(this);
+		}
+		if (!isNeighborFinished(6) && hasNeighbor(0) && hasNeighbor(3)) {
+			neighborFinished(6);
+			surface.renderTopography(position, world.heightmap(),
+					0, 0, 0, 0);
+			world.chunkUpdated(this);
+		}
+		if (!isNeighborFinished(7) && hasNeighbor(0) && hasNeighbor(3)) {
+			neighborFinished(7);
+			surface.renderTopography(position, world.heightmap(),
+					15, 15, 0, 0);
+			world.chunkUpdated(this);
+		}*/
 	}
 	
 	private synchronized void doNeighbor(int i) {
-		if (hasNeighbor(i)) {
+		if (!isNeighborFinished(i) && hasNeighbor(i)) {
 			neighborFinished(i);
 			surface.renderTopography(position, world.heightmap(),
 					x0[i], x1[i], z0[i], z1[i]);
@@ -255,14 +279,17 @@ public class Chunk {
 		case 2:
 			return world.getChunk(ChunkPosition.get(position.x+1, position.z));
 		case 3:
-		default:
 			return world.getChunk(ChunkPosition.get(position.x, position.z-1));
+		default:
+			return EmptyChunk.instance;
 		}
+	}
+	
+	private synchronized boolean isNeighborFinished(int i) {
+		return (neighbors & (1<<i)) == 0;
 	}
 
 	private synchronized boolean hasNeighbor(int i) {
-		if ((neighbors & (1<<i)) == 0)
-			return false;
 		Chunk neighbor = getNeighbor(i);
 		return (!neighbor.isEmpty()) && neighbor.isParsed();
 	}

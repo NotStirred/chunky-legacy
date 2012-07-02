@@ -724,10 +724,10 @@ public class Controls extends JPanel {
 		JComponent editPanel = new JPanel();
 		deleteChunksBtn = new JButton();
 		selectNoneBtn = new JButton();
-		exportZipBtn = new JButton();
 		progressPanel = new ProgressPanel(chunky.getFrame());
-		
-		exportZipBtn.setText("Export Chunks to ZIP");
+
+		exportZipBtn = new JButton("Export Chunks to ZIP");
+		exportZipBtn.setEnabled(false);
 		exportZipBtn.setToolTipText("Export selected chunks or the entire world to a Zip file");
 		exportZipBtn.addActionListener(new ActionListener() {
 			@Override
@@ -874,6 +874,7 @@ public class Controls extends JPanel {
 	
 	public void setChunksSelected(boolean selected) {
 		deleteChunksBtn.setEnabled(selected);
+		exportZipBtn.setEnabled(selected);
 		selectNoneBtn.setEnabled(selected);
 		if (selected)
 			tabbedPane.setSelectedIndex(EDIT_TAB_INDEX);
