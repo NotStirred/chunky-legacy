@@ -39,7 +39,8 @@ public class TexturePackLoader {
 		TERRAIN,
 		CHEST,
 		LARGECHEST,
-		ENDERCHEST
+		ENDERCHEST,
+		SUN
 	}
 	
 	/**
@@ -87,6 +88,15 @@ public class TexturePackLoader {
 						Chunky.logger.info("Could not load file item/enderchest.png from default texture pack!");
 					} else {
 						loadEnderChestTextures(imageStream);
+					}
+					break;
+					
+				case SUN:
+					imageStream = tpZip.getInputStream(new ZipEntry("terrain/sun.png"));
+					if (imageStream == null) {
+						Chunky.logger.info("Could not load file terrain/sun.png from default texture pack!");
+					} else {
+						loadSunTexture(imageStream);
 					}
 					break;
 				}
@@ -138,6 +148,15 @@ public class TexturePackLoader {
 			} else {
 				loadEnderChestTextures(imageStream);
 			}
+			
+			imageStream = tpZip.getInputStream(new ZipEntry("terrain/sun.png"));
+			if (imageStream == null) {
+				Chunky.logger.info("Could not load file terrain/sun.png from texture pack!");
+				defaultTextures.add(TextureFile.SUN);
+			} else {
+				loadSunTexture(imageStream);
+			}
+			
 			tpZip.close();
 			
 			ProgramProperties.setProperty("lastTexturePack", tpFile.getAbsolutePath());
@@ -149,6 +168,10 @@ public class TexturePackLoader {
 		if (!defaultTextures.isEmpty()) {
 			loadDefaultTextures(defaultTextures);
 		}
+	}
+	
+	private static void loadSunTexture(InputStream imageStream) throws IOException {
+		BufferedImage image = ImageIO.read(imageStream);
 	}
 	
 	private static void loadChestTextures(InputStream imageStream)
