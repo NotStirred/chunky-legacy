@@ -1,9 +1,27 @@
+/* Copyright (c) 2012 Jesper Öqvist <jesper@llbit.se>
+ *
+ * This file is part of Chunky.
+ *
+ * Chunky is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation, either version 3 of the License, or
+ * (at your option) any later version.
+ *
+ * Chunky is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ * GNU General Public License for more details.
+ * You should have received a copy of the GNU General Public License
+ * along with Chunky.  If not, see <http://www.gnu.org/licenses/>.
+ */
 package se.llbit.chunky.resources;
 
 import java.awt.image.BufferedImage;
 import java.io.File;
 import java.io.IOException;
 import java.io.InputStream;
+import java.util.Collection;
+import java.util.LinkedList;
 import java.util.logging.Level;
 import java.util.zip.ZipEntry;
 import java.util.zip.ZipFile;
@@ -16,13 +34,64 @@ import se.llbit.chunky.world.Texture;
 import se.llbit.util.ProgramProperties;
 
 public class TexturePackLoader {
-	public static void loadTexturePack(File tpFile) {
+	
+	enum TextureFile {
+		TERRAIN,
+		CHEST,
+		LARGECHEST,
+		ENDERCHEST
+	}
+	
+	/**
+	 * Load default texture files
+	 * @param textures
+	 */
+	private static void loadDefaultTextures(Collection<TextureFile> textures) {
+		File tpFile = Chunky.getMinecraftJar();
+		InputStream imageStream;
 		try {
 			ZipFile tpZip = new ZipFile(tpFile);
-			loadTerrainTextures(tpZip.getInputStream(new ZipEntry("terrain.png")));
-			loadChestTextures(tpZip.getInputStream(new ZipEntry("item/chest.png")));
-			loadLargeChestTextures(tpZip.getInputStream(new ZipEntry("item/largechest.png")));
-			loadEnderChestTextures(tpZip.getInputStream(new ZipEntry("item/enderchest.png")));
+			
+			for (TextureFile file: textures) {
+				switch (file) {
+				case TERRAIN:
+					imageStream = tpZip.getInputStream(new ZipEntry("terrain.png"));
+					if (imageStream == null) {
+						Chunky.logger.warning("Could not load terrain.png from default texture pack!");
+					} else {
+						loadTerrainTextures(imageStream);
+					}
+					break;
+					
+				case CHEST:
+					imageStream = tpZip.getInputStream(new ZipEntry("item/chest.png"));
+					if (imageStream == null) {
+						Chunky.logger.info("Could not load file item/chest.png from default texture pack!");
+					} else {
+						loadChestTextures(imageStream);
+					}
+					break;
+				
+				case LARGECHEST:
+					imageStream = tpZip.getInputStream(new ZipEntry("item/largechest.png"));
+					if (imageStream == null) {
+						Chunky.logger.info("Could not load file item/largechest.png from default texture pack!");
+					} else {
+						loadLargeChestTextures(imageStream);
+					}
+					break;
+				
+				case ENDERCHEST:
+					imageStream = tpZip.getInputStream(new ZipEntry("item/enderchest.png"));
+					if (imageStream == null) {
+						Chunky.logger.info("Could not load file item/enderchest.png from default texture pack!");
+					} else {
+						loadEnderChestTextures(imageStream);
+					}
+					break;
+				}
+			}
+			
 			tpZip.close();
 			
 			ProgramProperties.setProperty("lastTexturePack", tpFile.getAbsolutePath());
@@ -32,9 +101,59 @@ public class TexturePackLoader {
 		}
 	}
 	
-	private static void loadChestTextures(InputStream imageStream) throws IOException {
-		if (imageStream == null)
-			return;
+	public static void loadTexturePack(File tpFile) {
+		Collection<TextureFile> defaultTextures =
+				new LinkedList<TexturePackLoader.TextureFile>();
+		InputStream imageStream;
+		try {
+			ZipFile tpZip = new ZipFile(tpFile);
+			imageStream = tpZip.getInputStream(new ZipEntry("terrain.png"));
+			if (imageStream == null) {
+				Chunky.logger.warning("Could not load terrain.png from texture pack!");
+				defaultTextures.add(TextureFile.TERRAIN);
+			} else {
+				loadTerrainTextures(imageStream);
+			}
+			
+			imageStream = tpZip.getInputStream(new ZipEntry("item/chest.png"));
+			if (imageStream == null) {
+				Chunky.logger.info("Could not load file item/chest.png from texture pack!");
+				defaultTextures.add(TextureFile.CHEST);
+			} else {
+				loadChestTextures(imageStream);
+			}
+			
+			imageStream = tpZip.getInputStream(new ZipEntry("item/largechest.png"));
+			if (imageStream == null) {
+				Chunky.logger.info("Could not load file item/largechest.png from texture pack!");
+				defaultTextures.add(TextureFile.LARGECHEST);
+			} else {
+				loadLargeChestTextures(imageStream);
+			}
+			
+			imageStream = tpZip.getInputStream(new ZipEntry("item/enderchest.png"));
+			if (imageStream == null) {
+				Chunky.logger.info("Could not load file item/enderchest.png from texture pack!");
+				defaultTextures.add(TextureFile.ENDERCHEST);
+			} else {
+				loadEnderChestTextures(imageStream);
+			}
+			tpZip.close();
+			
+			ProgramProperties.setProperty("lastTexturePack", tpFile.getAbsolutePath());
+		} catch (IOException e) {
+			Chunky.logger.log(Level.WARNING,
+					"Failed to load texture pack: " + tpFile.getPath(), e);
+		}
+		
+		if (!defaultTextures.isEmpty()) {
+			loadDefaultTextures(defaultTextures);
+		}
+	}
+	
+	private static void loadChestTextures(InputStream imageStream)
+			throws IOException {
+		
 		BufferedImage spritemap = ImageIO.read(imageStream);
 		if (spritemap.getWidth() != spritemap.getHeight() ||
 				spritemap.getWidth() % 16 != 0) {
@@ -229,12 +348,11 @@ public class TexturePackLoader {
 		return img;
 	}
 	
-	private static void loadTerrainTextures(InputStream imageStream) throws IOException {
-		if (imageStream == null)
-			throw new IOException("Could not load terrain.png from texture pack!");
-
+	private static void loadTerrainTextures(InputStream imageStream)
+			throws IOException {
+		
 		BufferedImage spritemap = ImageIO.read(imageStream);
-		BufferedImage[] texture = getTextures(spritemap);
+		BufferedImage[] texture = getTerrainTextures(spritemap);
 		
 		Texture.grassTop.setTexture(texture[0x00]);
 		Texture.stone.setTexture(texture[0x01]);
@@ -471,7 +589,9 @@ public class TexturePackLoader {
 	 * @return A bufferedImage containing the spritemap
 	 * @throws IOException if the image dimensions are incorrect
 	 */
-	private static BufferedImage[] getTextures(BufferedImage spritemap) throws IOException {
+	private static BufferedImage[] getTerrainTextures(BufferedImage spritemap)
+			throws IOException {
+		
 		if (spritemap.getWidth() != spritemap.getHeight() ||
 				spritemap.getWidth() % 16 != 0) {
 			throw new IOException("Error: terrain.png file must have equal width and height, divisible by 16!");

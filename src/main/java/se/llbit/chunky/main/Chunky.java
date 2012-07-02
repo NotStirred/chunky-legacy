@@ -146,8 +146,7 @@ public class Chunky implements ChunkDiscoveryListener,
 			if (lastTexturePack != null)
 				TexturePackLoader.loadTexturePack(new File(lastTexturePack));
 			else
-				TexturePackLoader.loadTexturePack(new File(getMinecraftDirectory(),
-						"bin/minecraft.jar"));
+				TexturePackLoader.loadTexturePack(getMinecraftJar());
 		}
 		
 		// TODO
@@ -669,5 +668,9 @@ public class Chunky implements ChunkDiscoveryListener,
 			minimapHeight = height;
 			viewUpdated();
 		}
+	}
+
+	public static final File getMinecraftJar() {
+		return new File(Chunky.getMinecraftDirectory(), "bin/minecraft.jar");
 	}
 }

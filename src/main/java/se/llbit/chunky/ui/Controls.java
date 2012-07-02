@@ -313,9 +313,7 @@ public class Controls extends JPanel {
 		loadDefaultTexturesBtn.addActionListener(new ActionListener() {
 			@Override
 			public void actionPerformed(ActionEvent e) {
-				TexturePackLoader.loadTexturePack(
-						new File(Chunky.getMinecraftDirectory(),
-								"bin/minecraft.jar"));
+				TexturePackLoader.loadTexturePack(Chunky.getMinecraftJar());
 				chunky.reloadWorld();
 			}
 		});
