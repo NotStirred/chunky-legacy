@@ -57,7 +57,6 @@ import se.llbit.chunky.main.Chunky;
 import se.llbit.chunky.main.Messages;
 import se.llbit.chunky.main.Minimap;
 import se.llbit.chunky.main.ProgressPanel;
-import se.llbit.chunky.main.WorldSelector;
 import se.llbit.chunky.renderer.RenderManager;
 import se.llbit.chunky.resources.MiscImages;
 import se.llbit.chunky.resources.TexturePackLoader;

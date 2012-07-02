@@ -104,32 +104,39 @@ public class World {
 	protected World() {
 	}
 	
-	public synchronized void addChunkDeletionListener(ChunkDeletionListener listener) {
-	    chunkDeletionListeners.add(listener);
+	public void addChunkDeletionListener(ChunkDeletionListener listener) {
+		synchronized (chunkDeletionListeners) {
+			chunkDeletionListeners.add(listener);
+		}
 	}
 	
-    public synchronized void addChunkUpdateListener(ChunkUpdateListener listener) {
-        chunkUpdateListeners.add(listener);
+    public void addChunkUpdateListener(ChunkUpdateListener listener) {
+    	synchronized (chunkUpdateListeners) {
+    		chunkUpdateListeners.add(listener);
+    	}
     }
     
-    public synchronized void addRegionDiscoveryListener(RegionDiscoveryListener listener) {
-    	regionDiscoveryListeners.add(listener);
+    public void addRegionDiscoveryListener(RegionDiscoveryListener listener) {
+    	synchronized (regionDiscoveryListeners) {
+    		regionDiscoveryListeners.add(listener);
+    	}
     }
     
-    private synchronized void fireChunkDeleted(ChunkPosition chunk) {
-        for (ChunkDeletionListener listener : chunkDeletionListeners)
-            listener.chunkDeleted(chunk);
+    private void fireChunkDeleted(ChunkPosition chunk) {
+    	synchronized (chunkDeletionListeners) {
+	        for (ChunkDeletionListener listener : chunkDeletionListeners)
+	            listener.chunkDeleted(chunk);
+    	}
     }
     
     /**
      * Notify the chunk update listeners that a chunk has been updated.
      * @param chunk the updated chunk
      */
-    private synchronized void fireChunkUpdated(ChunkPosition chunk) {
-        Collection<ChunkPosition> chunkList = new LinkedList<ChunkPosition>();
-        chunkList.add(chunk);
-        for (ChunkUpdateListener listener : chunkUpdateListeners)
-            listener.chunksUpdated(chunkList);
+    private void fireChunkUpdated(Chunk chunk) {
+    	Collection<Chunk> chunks = new LinkedList<Chunk>();
+        chunks.add(chunk);
+    	fireChunksUpdated(chunks);
     }
     
 	public synchronized void setDimension(int dimension) {
@@ -279,18 +286,25 @@ public class World {
 		return worldDirectory;
 	}
 
-	public synchronized void regionDiscovered(ChunkPosition pos) {
-		if (!regionMap.containsKey(pos)) {
-			Region region = new Region(pos, this);
-			regionMap.put(pos, region);
-			
-			fireRegionDiscovered(region);
+	public void regionDiscovered(ChunkPosition pos) {
+		// set to non-null if this is a new region!
+		Region region = null;
+		synchronized (this) {
+			if (!regionMap.containsKey(pos)) {
+				region = new Region(pos, this);
+				regionMap.put(pos, region);
+			}
 		}
+		
+		if (region != null)
+			fireRegionDiscovered(region);
 	}
 
 	private void fireRegionDiscovered(Region region) {
-		for (RegionDiscoveryListener listener: regionDiscoveryListeners) {
-			listener.regionDiscovered(region);
+		synchronized (regionDiscoveryListeners) {
+			for (RegionDiscoveryListener listener: regionDiscoveryListeners) {
+				listener.regionDiscovered(region);
+			}
 		}
 	}
 
@@ -300,10 +314,18 @@ public class World {
 	public synchronized void dispose() {
     	regionMap.clear();
 		
-		chunkUpdateListeners.clear();
-		chunkDeletionListeners.clear();
-		chunkDiscoveryListeners.clear();
-		regionDiscoveryListeners.clear();
+    	synchronized (chunkUpdateListeners) {
+    		chunkUpdateListeners.clear();
+    	}
+    	synchronized (chunkDeletionListeners) {
+    		chunkDeletionListeners.clear();
+    	}
+    	synchronized (chunkDiscoveryListeners) {
+    		chunkDiscoveryListeners.clear();
+    	}
+    	synchronized (regionDiscoveryListeners) {
+    		regionDiscoveryListeners.clear();
+    	}
 	}
 	
 	/**
@@ -484,8 +506,8 @@ public class World {
 	    return levelName;
 	}
 
-	public synchronized void chunkUpdated(Chunk chunk) {
-		fireChunkUpdated(chunk.getPosition());
+	public void chunkUpdated(Chunk chunk) {
+		fireChunkUpdated(chunk);
 	}
 	
 	public synchronized boolean haveDimension(int i) {
@@ -625,27 +647,36 @@ public class World {
 	}
 
 	public void addChunkDiscoveryListener(ChunkDiscoveryListener listener) {
-		chunkDiscoveryListeners.add(listener);
+		synchronized (chunkDiscoveryListeners) {
+			chunkDiscoveryListeners.add(listener);
+		}
 	}
 
-	public synchronized void chunksDiscovered(Collection<Chunk> chunks) {
+	public void chunksDiscovered(Collection<Chunk> chunks) {
 		fireChunksDiscovered(chunks);
 		fireChunksUpdated(chunks);
 	}
 
 	private void fireChunksUpdated(Collection<Chunk> chunks) {
-		for (Chunk chunk: chunks) {
-			fireChunkUpdated(chunk.getPosition());
+		Collection<ChunkPosition> cplist = new LinkedList<ChunkPosition>();
+		for (Chunk chunk: chunks)
+			cplist.add(chunk.getPosition());
+		
+		synchronized (chunkUpdateListeners) {
+	        for (ChunkUpdateListener listener : chunkUpdateListeners)
+	            listener.chunksUpdated(cplist);
+    	}
+	}
+
+	private void fireChunksDiscovered(Collection<Chunk> chunks) {
+		synchronized (chunkDiscoveryListeners) {
+			for (ChunkDiscoveryListener listener: chunkDiscoveryListeners) {
+				listener.chunksDiscovered(chunks);
+			}
 		}
 	}
 
-	private synchronized void fireChunksDiscovered(Collection<Chunk> chunks) {
-		for (ChunkDiscoveryListener listener: chunkDiscoveryListeners) {
-			listener.chunksDiscovered(chunks);
-		}
-	}
-
-	public synchronized void chunkDeleted(ChunkPosition pos) {
+	public void chunkDeleted(ChunkPosition pos) {
 		fireChunkDeleted(pos);
 	}
 

@@ -31,12 +31,16 @@ public class ChunkSelectionTracker implements ChunkDeletionListener {
             new LinkedList<ChunkUpdateListener>();
     
 
-    public synchronized void addChunkUpdateListener(ChunkUpdateListener listener) {
-        chunkUpdateListeners.add(listener);
+    public void addChunkUpdateListener(ChunkUpdateListener listener) {
+    	synchronized (chunkUpdateListeners) {
+    		chunkUpdateListeners.add(listener);
+    	}
     }
     
     public synchronized void removeChunkUpdateListener(ChunkUpdateListener listener) {
-        chunkUpdateListeners.remove(listener);
+    	synchronized (chunkUpdateListeners) {
+    		chunkUpdateListeners.remove(listener);
+    	}
     }
     
     /**
@@ -44,8 +48,10 @@ public class ChunkSelectionTracker implements ChunkDeletionListener {
      * @param chunks the updated chunks
      */
     private void fireChunksUpdated(Collection<ChunkPosition> chunks) {
-        for (ChunkUpdateListener listener : chunkUpdateListeners)
-            listener.chunksUpdated(chunks);
+    	synchronized (chunkUpdateListeners) {
+	        for (ChunkUpdateListener listener : chunkUpdateListeners)
+	            listener.chunksUpdated(chunks);
+    	}
     }
     
    /**
@@ -53,10 +59,9 @@ public class ChunkSelectionTracker implements ChunkDeletionListener {
     * @param chunk the updated chunk
     */
    private void fireChunkUpdated(ChunkPosition chunk) {
-       Collection<ChunkPosition> chunkList = new LinkedList<ChunkPosition>();
-       chunkList.add(chunk);
-       for (ChunkUpdateListener listener : chunkUpdateListeners)
-           listener.chunksUpdated(chunkList);
+       Collection<ChunkPosition> chunks = new LinkedList<ChunkPosition>();
+       chunks.add(chunk);
+       fireChunksUpdated(chunks);
    }
 
     @Override

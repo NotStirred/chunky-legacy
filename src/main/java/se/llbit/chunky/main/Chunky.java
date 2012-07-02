@@ -339,12 +339,7 @@ public class Chunky implements ChunkDiscoveryListener,
 	public synchronized void setView(final double cx, final double cz) {
 		map = new ChunkView(cx, cz, mapWidth, mapHeight, chunkScale);
 		if (frame != null) {
-			SwingUtilities.invokeLater(new Runnable() {
-				@Override
-				public void run() {
-					getControls().setPosition(cx, getLayer(), cz);
-				}
-			});
+			getControls().setPosition(cx, getLayer(), cz);
 		}
 		viewUpdated();
 	}

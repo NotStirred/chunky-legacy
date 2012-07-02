@@ -140,10 +140,6 @@ public class Minimap extends JPanel implements ChunkUpdateListener {
 		repaint();
 	}
 
-	public void worldLoaded(World world) {
-		world.addChunkUpdateListener(renderBuffer);
-	}
-	
 	@Override
 	public void chunksUpdated(Collection<ChunkPosition> chunks) {
 		renderBuffer.chunksUpdated(chunks);

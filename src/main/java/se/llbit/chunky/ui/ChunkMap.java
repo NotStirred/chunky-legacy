@@ -250,10 +250,6 @@ public class ChunkMap extends JPanel implements ChunkUpdateListener {
 		}
 	}
 
-	public void worldLoaded(World world) {
-		world.addChunkUpdateListener(renderBuffer);
-	}
-
 	public void renderPng(File targetFile) {
 		renderBuffer.renderPng(targetFile);
 	}

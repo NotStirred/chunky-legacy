@@ -177,17 +177,13 @@ public class ChunkyFrame extends JFrame {
 	}
 
 	public void worldLoaded(final World world) {
-		minimap.worldLoaded(world);
-		map.worldLoaded(world);
+		world.addChunkUpdateListener(minimap);
+		world.addChunkUpdateListener(map);
 		
-		SwingUtilities.invokeLater(new Runnable() {
-			public void run() {
-				controls.setPlayerY(world.playerLocY());
-				controls.enableDimension(0, world.haveDimension(0));
-				controls.enableDimension(-1, world.haveDimension(-1));
-				controls.enableDimension(1, world.haveDimension(1));
-			}
-		});
+		controls.setPlayerY(world.playerLocY());
+		controls.enableDimension(0, world.haveDimension(0));
+		controls.enableDimension(-1, world.haveDimension(-1));
+		controls.enableDimension(1, world.haveDimension(1));
 	}
 
 	public ChunkMap getMap() {
