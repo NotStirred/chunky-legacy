@@ -4,6 +4,7 @@ import java.awt.image.BufferedImage;
 import java.io.File;
 import java.io.IOException;
 import java.io.InputStream;
+import java.util.logging.Level;
 import java.util.zip.ZipEntry;
 import java.util.zip.ZipFile;
 
@@ -26,7 +27,8 @@ public class TexturePackLoader {
 			
 			ProgramProperties.setProperty("lastTexturePack", tpFile.getAbsolutePath());
 		} catch (IOException e) {
-			Chunky.logger.warning("Failed to load texture pack: " + tpFile.getPath());
+			Chunky.logger.log(Level.WARNING,
+					"Failed to load texture pack: " + tpFile.getPath(), e);
 		}
 	}
 	
@@ -36,7 +38,7 @@ public class TexturePackLoader {
 		BufferedImage spritemap = ImageIO.read(imageStream);
 		if (spritemap.getWidth() != spritemap.getHeight() ||
 				spritemap.getWidth() % 16 != 0) {
-			throw new IOException("Error: texture file must have equal width and height, divisible by 16");
+			throw new IOException("Error: Chest texture files must have equal width and height, divisible by 16!");
 		}
 
 		int imgW = spritemap.getWidth();
@@ -109,7 +111,7 @@ public class TexturePackLoader {
 		BufferedImage spritemap = ImageIO.read(imageStream);
 		if (spritemap.getWidth() != spritemap.getHeight() ||
 				spritemap.getWidth() % 16 != 0) {
-			throw new IOException("Error: texture file must have equal width and height, divisible by 16");
+			throw new IOException("Error: Ender chest texture file must have equal width and height, divisible by 16!");
 		}
 
 		int imgW = spritemap.getWidth();
@@ -129,7 +131,7 @@ public class TexturePackLoader {
 			return;
 		BufferedImage spritemap = ImageIO.read(imageStream);
 		if (spritemap.getWidth() % 16 != 0 || spritemap.getHeight() % 16 != 0) {
-			throw new IOException("Error: texture file must have equal width and height, divisible by 16");
+			throw new IOException("Error: Large chest texture file must have width and height divisible by 16!");
 		}
 
 		int imgW = spritemap.getWidth();
@@ -472,7 +474,7 @@ public class TexturePackLoader {
 	private static BufferedImage[] getTextures(BufferedImage spritemap) throws IOException {
 		if (spritemap.getWidth() != spritemap.getHeight() ||
 				spritemap.getWidth() % 16 != 0) {
-			throw new IOException("Error: texture file must have equal width and height, divisible by 16");
+			throw new IOException("Error: terrain.png file must have equal width and height, divisible by 16!");
 		}
 		
 		int imgW = spritemap.getWidth();

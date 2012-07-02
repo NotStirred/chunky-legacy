@@ -3,8 +3,6 @@ package se.llbit.chunky.renderer;
 import java.io.File;
 import java.io.IOException;
 
-import javax.swing.JOptionPane;
-
 import se.llbit.chunky.main.Chunky;
 import se.llbit.chunky.main.SceneLoadingError;
 import se.llbit.chunky.renderer.ui.RenderControls;
