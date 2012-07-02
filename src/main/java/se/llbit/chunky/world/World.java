@@ -35,6 +35,7 @@ import java.util.zip.GZIPInputStream;
 import java.util.zip.ZipEntry;
 import java.util.zip.ZipOutputStream;
 
+import se.llbit.chunky.main.Chunky;
 import se.llbit.chunky.main.ProgressPanel;
 import se.llbit.chunky.world.listeners.ChunkDeletionListener;
 import se.llbit.chunky.world.listeners.ChunkDiscoveryListener;
@@ -186,10 +187,12 @@ public class World {
 			if (!levelNameTag.isError())
 			    levelName = levelNameTag.stringValue();
 			
+			in.close();
+			
 		} catch (FileNotFoundException e) {
-			// chunk not generated
+			Chunky.logger.warning("Could not find the level.dat file for the current world!");
 		} catch (IOException e) {
-			// Oops. Oh well.
+			Chunky.logger.warning("Could not read the level.dat file for the current world!");
 		}
 	}
 
