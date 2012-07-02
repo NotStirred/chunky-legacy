@@ -27,7 +27,6 @@ import java.awt.event.WindowEvent;
 import java.awt.event.WindowListener;
 import java.io.File;
 import java.io.FilenameFilter;
-import java.io.IOException;
 import java.text.NumberFormat;
 import java.text.ParseException;
 
@@ -841,14 +840,9 @@ public class RenderControls extends JDialog {
 						}
 					});
 			fileDialog.setVisible(true);
-			File selectedFile = fileDialog.getSelectedFile();
-			if (selectedFile != null) {
-				try {
-					controller.scene().sky().setSkyMap(selectedFile);
-				} catch (IOException e1) {
-					// TODO Auto-generated catch block
-					e1.printStackTrace();
-				}
+			String fileName = fileDialog.getFile();
+			if (fileName != null) {
+				controller.scene().sky().loadSkyMap(fileName);
 			}
 		}
 	};

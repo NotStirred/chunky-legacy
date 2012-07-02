@@ -57,6 +57,7 @@ import se.llbit.nbt.LongTag;
 import se.llbit.nbt.NamedTag;
 import se.llbit.nbt.StringTag;
 import se.llbit.nbt.Tag;
+import se.llbit.util.ProgramProperties;
 import se.llbit.util.VectorPool;
 
 /**
@@ -130,6 +131,9 @@ public class Scene {
 		this.world = world;
 		octree = new Octree(1);// empty octree
 		name = world.levelName();
+		
+		if (ProgramProperties.getProperty("skymap") != null)
+			sky.loadSkyMap(ProgramProperties.getProperty("skymap"));
 	}
 
 	public Scene(Scene other) {

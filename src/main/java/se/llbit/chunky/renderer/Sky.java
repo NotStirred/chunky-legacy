@@ -22,6 +22,7 @@ import java.io.IOException;
 
 import javax.imageio.ImageIO;
 
+import se.llbit.chunky.main.Chunky;
 import se.llbit.math.Color;
 import se.llbit.math.QuickMath;
 import se.llbit.math.Ray;
@@ -29,6 +30,7 @@ import se.llbit.nbt.AnyTag;
 import se.llbit.nbt.CompoundTag;
 import se.llbit.nbt.DoubleTag;
 import se.llbit.nbt.StringTag;
+import se.llbit.util.ProgramProperties;
 
 public class Sky {
 	private BufferedImage skymap = null;
@@ -46,11 +48,12 @@ public class Sky {
 		if (sky.exists()) {
 			try {
 				skymap = ImageIO.read(sky);
+				ProgramProperties.setProperty("skymap", fileName);
 			} catch (IOException e) {
-				// TODO Auto-generated catch block
-				e.printStackTrace();
+				Chunky.logger.warning("Could not load skymap: " + fileName);
 			}
 		}
+		scene.refresh();
 	}
 	
 	public void set(Sky other) {
@@ -62,12 +65,6 @@ public class Sky {
 	public synchronized void unsetSkymap() {
 		skymapFileName = "";
 		skymap = null;
-		scene.refresh();
-	}
-	
-	public synchronized void setSkyMap(File selectedFile) throws IOException {
-		skymapFileName = selectedFile.getPath();
-		skymap = ImageIO.read(selectedFile);
 		scene.refresh();
 	}
 	
@@ -158,6 +155,11 @@ public class Sky {
 		ray.hit = true;
 	}
 
+	/**
+	 * Panormaic skymap color
+	 * @param ray
+	 * @param blackBelowHorizon
+	 */
 	public void getSkyPanoramaColor(Ray ray, boolean blackBelowHorizon) {
 		if (blackBelowHorizon && ray.d.y < 0) {
 			ray.color.set(0, 0, 0, 1);
@@ -191,6 +193,11 @@ public class Sky {
 		ray.hit = true;
 	}
 	
+	/**
+	 * Bilinear interpolated panoramic skymap color
+	 * @param ray
+	 * @param blackBelowHorizon
+	 */
 	public void getSkyPanoramaColorInterpolated(Ray ray, boolean blackBelowHorizon) {
 		if (blackBelowHorizon && ray.d.y < 0) {
 			ray.color.set(0, 0, 0, 1);

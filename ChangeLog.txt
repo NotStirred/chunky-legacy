@@ -32,6 +32,7 @@
     * Added button to load default Minecraft texture pack in the Options tab
     * Chunky falls back on minecraft.jar to provide texture files missing in
       loaded texture packs
+    * Chunky remembers the last skymap used
 
 1.0.7 - 2012-06-15
     * Default number of render threads is set equal to the number of
