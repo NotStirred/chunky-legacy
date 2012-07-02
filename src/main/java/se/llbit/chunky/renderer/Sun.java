@@ -92,11 +92,12 @@ public class Sun {
 	private final Scene scene;
 	
 	public static final double RADIUS = .03;
-	public static final double ANGLE_COS = Math.cos(RADIUS);
-	public static final double ANGLE_SIN = Math.sin(RADIUS);
-	public static final double ANGLE_COS_SQ = ANGLE_COS * ANGLE_COS;
+	public static final double RADIUS_COS = Math.cos(RADIUS);
+	public static final double RADIUS_COS_2 = Math.cos(RADIUS*2);
+	public static final double RADIUS_SIN = Math.sin(RADIUS);
+	public static final double RADIUS_COS_SQ = RADIUS_COS * RADIUS_COS;
 	public static final double SUN_WEIGHT =
-		1 - Math.sqrt(1 - ANGLE_SIN*ANGLE_SIN);
+		1 - Math.sqrt(1 - RADIUS_SIN*RADIUS_SIN);
 
 	private static final double AMBIENT = .3;
 	
@@ -245,7 +246,7 @@ public class Sun {
 
 	public boolean intersect(Ray ray) {
 		double dot = ray.d.x * sw.x + ray.d.y * sw.y + ray.d.z * sw.z;
-		if (dot >= ANGLE_COS) {
+		if (dot >= RADIUS_COS) {
 			ray.color.x = emittance.x * intensity * 3;
 			ray.color.y = emittance.y * intensity * 3;
 			ray.color.z = emittance.z * intensity * 3;
