@@ -289,7 +289,10 @@ public class Chunky implements ChunkDiscoveryListener,
 			}
 		}
 		
-		repaintMaps();
+		if (frame != null) {
+			frame.getMap().viewUpdated(map);
+			frame.getMinimap().viewUpdated(minimap);
+		}
 	}
 
 	public static void main(final String[] args) {
@@ -615,13 +618,6 @@ public class Chunky implements ChunkDiscoveryListener,
 			chunkScale = scaleNew;
 			getControls().setScale(getScale());
 			setView(map.x, map.z);
-		}
-	}
-
-	private void repaintMaps() {
-		if (frame != null) {
-			frame.getMap().repaint();
-			frame.getMinimap().repaint();
 		}
 	}
 

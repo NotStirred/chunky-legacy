@@ -59,6 +59,7 @@ public class ChunkMap extends JPanel implements ChunkUpdateListener {
 	private int rh;
 	
 	private RenderBuffer renderBuffer;
+	private ChunkView view;
 
 	public class MapMouseListener implements MouseListener,
 			MouseMotionListener, MouseWheelListener {
@@ -184,7 +185,8 @@ public class ChunkMap extends JPanel implements ChunkUpdateListener {
 			}
 		});
 		
-		renderBuffer = new RenderBuffer(chunky.getMapView());
+		view = chunky.getMapView();
+		renderBuffer = new RenderBuffer(view);
 	}
 
 	/**
@@ -196,8 +198,7 @@ public class ChunkMap extends JPanel implements ChunkUpdateListener {
 
 		World world = chunky.getWorld();
 		
-		ChunkView view = chunky.getMapView();
-		renderBuffer.setView(view, chunky.getChunkRenderer(),
+		renderBuffer.updateView(view, chunky.getChunkRenderer(),
 				world.currentLayer());
 		chunky.getWorldRenderer().render(world, renderBuffer,
 						chunky.getChunkRenderer(), chunky.getChunkSelection());
@@ -266,5 +267,12 @@ public class ChunkMap extends JPanel implements ChunkUpdateListener {
 
 	public boolean haveUpdatedChunks() {
 		return renderBuffer.haveUpdatedChunks();
+	}
+
+	public synchronized void viewUpdated(ChunkView newView) {
+		view = newView;
+		renderBuffer.updateView(view, chunky.getChunkRenderer(),
+				chunky.getWorld().currentLayer());
+		repaint();
 	}
 }

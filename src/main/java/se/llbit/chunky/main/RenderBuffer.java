@@ -70,10 +70,10 @@ public class RenderBuffer implements ChunkUpdateListener {
 	public void flushCache() {
 		graphics.setColor(java.awt.Color.white);
 		graphics.fillRect(0, 0, buffW, buffH);
-		updateAllChunks(view);
+		redrawAllChunks(view);
 	}
 	
-	public synchronized void setView(ChunkView newView, Renderer renderer,
+	public synchronized void updateView(ChunkView newView, Renderer renderer,
 			int layer) {
 		
 		boolean bufferedMode = buffMode == renderer
@@ -103,9 +103,9 @@ public class RenderBuffer implements ChunkUpdateListener {
 				graphics.drawImage(prev, ix0, iz0, null);
 			
 			if (!bufferedMode || view.chunkScale != newView.chunkScale)
-				updateAllChunks(newView);
+				redrawAllChunks(newView);
 			else
-				updateNewChunks(newView);
+				redrawNewChunks(newView);
 		}
 		
 		buffMode = renderer;
@@ -116,11 +116,11 @@ public class RenderBuffer implements ChunkUpdateListener {
 		y_offset = (int) (view.chunkScale * (view.iz0 - view.z0));
 	}
 	
-	private synchronized void updateAllChunks(ChunkView newView) {
+	private synchronized void redrawAllChunks(ChunkView newView) {
 		iterator = new ChunkViewIterator(newView);
 	}
 
-	private synchronized void updateNewChunks(ChunkView newView) {
+	private synchronized void redrawNewChunks(ChunkView newView) {
 		for (int x = newView.ix0; x <= newView.ix1; ++x) {
 			for (int z = newView.iz0; z <= newView.iz1; ++z) {
 				if (!view.isChunkVisible(x, z)) {

@@ -48,6 +48,7 @@ public class Minimap extends JPanel implements ChunkUpdateListener {
 	
 	private RenderBuffer renderBuffer;
 	private Chunky chunky;
+	private ChunkView view;
 
 	public Minimap(Chunky parent) {
 		this.chunky = parent;
@@ -56,7 +57,8 @@ public class Minimap extends JPanel implements ChunkUpdateListener {
 		setMinimumSize(new Dimension(100, 100));
 		setIgnoreRepaint(false);
 		
-		renderBuffer = new RenderBuffer(chunky.getMinimapView());
+		view = chunky.getMinimapView();
+		renderBuffer = new RenderBuffer(view);
 		
 		addMouseListener(new MouseListener() {
 			@Override
@@ -99,32 +101,31 @@ public class Minimap extends JPanel implements ChunkUpdateListener {
 	public void paintComponent(Graphics g) {
 		super.paintComponent(g);
 		
-		ChunkView minimapView = chunky.getMinimapView();
 		ChunkView mapView = chunky.getMapView();
 		
 		WorldRenderer renderer = chunky.getWorldRenderer();
 		World world = chunky.getWorld();
 		ChunkSelectionTracker selection = chunky.getChunkSelection();
 		
-		renderBuffer.setView(minimapView, null, 0);
+		renderBuffer.updateView(view, null, 0);
 		renderer.renderMinimap(world, renderBuffer, selection);
 		renderBuffer.renderBuffered(g);
 		
 		// draw view rectangle
 		g.setColor(Color.orange);
 		g.drawRect(
-				(int) Math.round(mapView.x0 - minimapView.x0),
-				(int) Math.round(mapView.z0 - minimapView.z0),
+				(int) Math.round(mapView.x0 - view.x0),
+				(int) Math.round(mapView.z0 - view.z0),
 				(int) Math.round(mapView.width / (float) mapView.chunkScale),
 				(int) Math.round(mapView.height / (float) mapView.chunkScale));
 		
 		// draw North indicator
 		g.setFont(font);
 		g.setColor(Color.red);
-		g.drawString("N", minimapView.width/2-4, 12);
+		g.drawString("N", view.width/2-4, 12);
 		
 		g.setColor(Color.black);
-		g.drawString(world.levelName(), 10, minimapView.height-10);
+		g.drawString(world.levelName(), 10, view.height-10);
 	}
 
 	public synchronized void flushCache() {
@@ -143,6 +144,13 @@ public class Minimap extends JPanel implements ChunkUpdateListener {
 	@Override
 	public void chunksUpdated(Collection<ChunkPosition> chunks) {
 		renderBuffer.chunksUpdated(chunks);
+	}
+	
+	public synchronized void viewUpdated(ChunkView newView) {
+		view = newView;
+		renderBuffer.updateView(view, chunky.getChunkRenderer(),
+				chunky.getWorld().currentLayer());
+		repaint();
 	}
 
 }
