@@ -270,11 +270,11 @@ public class Chunky implements ChunkDiscoveryListener,
 	public synchronized void viewUpdated() {
 		minimap = new ChunkView(map.x, map.z, minimapWidth, minimapHeight, 1);
 		
-		for (int rx = Math.min(minimap.rx0, map.rx0);
-				rx <= Math.max(minimap.rx1, map.rx1); ++rx) {
+		for (int rx = Math.min(minimap.rx0, map.prx0);
+				rx <= Math.max(minimap.rx1, map.prx1); ++rx) {
 			
-			for (int rz = Math.min(minimap.rz0, map.rz0);
-					rz <= Math.max(minimap.rz1, map.rz1); ++rz) {
+			for (int rz = Math.min(minimap.rz0, map.prz0);
+					rz <= Math.max(minimap.rz1, map.prz1); ++rz) {
 				
 				Region region = world.getRegion(ChunkPosition.get(rx, rz));
 				if (!region.isEmpty()
@@ -283,7 +283,7 @@ public class Chunky implements ChunkDiscoveryListener,
 						regionParser.addRegion(region);
 					} else {
 						// parse visible chunks
-						region.parseVisibleChunks(map, chunkParser);
+						region.preloadChunks(map, chunkParser);
 					}
 				}
 			}
@@ -593,7 +593,7 @@ public class Chunky implements ChunkDiscoveryListener,
 	
 	@Override
 	public synchronized void regionDiscovered(Region region) {
-		if (map.isVisible(region) || minimap.isVisible(region)) {
+		if (map.shouldPreload(region) || minimap.isVisible(region)) {
 			regionParser.addRegion(region);
 		}
 	}
@@ -601,7 +601,7 @@ public class Chunky implements ChunkDiscoveryListener,
 	@Override
 	public void chunksDiscovered(Collection<Chunk> chunks) {
 		for (Chunk chunk: chunks) {
-			if (map.isVisible(chunk))
+			if (map.shouldPreload(chunk))
 				chunkParser.addChunk(chunk);
 		}
 	}

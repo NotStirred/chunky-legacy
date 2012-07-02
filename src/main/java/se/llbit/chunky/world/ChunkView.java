@@ -47,6 +47,12 @@ public class ChunkView {
 	public final int rx1;
 	public final int rz1;
 	
+	// preloaded regions
+	public final int prx0;
+	public final int prz0;
+	public final int prx1;
+	public final int prz1;
+	
 	public final int width;
 	public final int height;
 	public final int chunkScale;
@@ -75,15 +81,29 @@ public class ChunkView {
 		ix1 = (int) QuickMath.floor(x1);
 		iz0 = (int) QuickMath.floor(z0);
 		iz1 = (int) QuickMath.floor(z1);
-		px0 = (int) QuickMath.floor(x0-1);
-		px1 = (int) QuickMath.floor(x1+1);
-		pz0 = (int) QuickMath.floor(z0-1);
-		pz1 = (int) QuickMath.floor(z1+1);
+		px0 = ix0-1;
+		px1 = ix1+1;
+		pz0 = iz0-1;
+		pz1 = iz1+1;
 		rx0 = ix0>>5;
 		rx1 = ix1>>5;
 		rz0 = iz0>>5;
 		rz1 = iz1>>5;
+		prx0 = px0>>5;
+		prx1 = px1>>5;
+		prz0 = pz0>>5;
+		prz1 = pz1>>5;
 		this.chunkScale = scale;
+	}
+	
+	public boolean shouldPreload(Chunk chunk) {
+		ChunkPosition pos = chunk.getPosition();
+		return shouldPreloadChunk(pos.x, pos.z);
+	}
+	
+	public boolean shouldPreloadChunk(int x, int z) {
+		return px0 <= x && px1 >= x &&
+				pz0 <= z && pz1 >= z;
 	}
 
 	public boolean isVisible(Chunk chunk) {
@@ -121,5 +141,15 @@ public class ChunkView {
 	public boolean isRegionVisible(int x, int z) {
 		return rx0 <= x && rx1 >= x &&
 				rz0 <= z && rz1 >= z;
+	}
+	
+	public boolean shouldPreload(Region region) {
+		ChunkPosition pos = region.getPosition();
+		return shouldPreloadRegion(pos.x, pos.z);
+	}
+	
+	public boolean shouldPreloadRegion(int x, int z) {
+		return prx0 <= x && prx1 >= x &&
+				prz0 <= z && prz1 >= z;
 	}
 }

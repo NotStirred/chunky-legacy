@@ -62,12 +62,12 @@ public class Chunk {
     private SoftReference<Map<String, AnyTag>> chunkData =
     		new SoftReference<Map<String,AnyTag>>(null);
     
-    private int neighbors = -1;
-    private static final int[] opposite = { 2, 3, 0, 1 };
-    private static final int[] x0 = { 0, 1, 15, 1 };
-    private static final int[] x1 = { 0, 14, 15, 14 };
-    private static final int[] z0 = { 1, 15, 1, 0 };
-    private static final int[] z1 = { 14, 15, 14, 0 };
+    private int neighbors = 0;
+    
+    // neighbor matrix
+    private static final int[] nx = { -1, 0, 1, 0, -1, 1, 1, -1 };
+	private static final int[] nz = { 0, 1, 0, -1, 1, 1, -1, -1 };
+    private static final int[] opposite = { 2, 3, 0, 1, 6, 7, 4, 5 };
 
 	public interface Renderer {
 		public void render(Chunk chunk, RenderBuffer rbuff, int cx, int cz);
@@ -222,76 +222,37 @@ public class Chunk {
 	    return false;
 	}
 
-	public void renderTopography() {
-		surface.renderTopography(position, world.heightmap(), 1, 14, 1, 14);
-		
-		doNeighbor(0);
-		doNeighbor(1);
-		doNeighbor(2);
-		doNeighbor(3);
-		/*if (!isNeighborFinished(4) && hasNeighbor(0) && hasNeighbor(1)) {
-			neighborFinished(4);
-			surface.renderTopography(position, world.heightmap(),
-					0, 0, 15, 15);
-			world.chunkUpdated(this);
-		}
-		if (!isNeighborFinished(5) && hasNeighbor(2) && hasNeighbor(1)) {
-			neighborFinished(5);
-			surface.renderTopography(position, world.heightmap(),
-					15, 15, 15, 15);
-			world.chunkUpdated(this);
-		}
-		if (!isNeighborFinished(6) && hasNeighbor(0) && hasNeighbor(3)) {
-			neighborFinished(6);
-			surface.renderTopography(position, world.heightmap(),
-					0, 0, 0, 0);
-			world.chunkUpdated(this);
-		}
-		if (!isNeighborFinished(7) && hasNeighbor(0) && hasNeighbor(3)) {
-			neighborFinished(7);
-			surface.renderTopography(position, world.heightmap(),
-					15, 15, 0, 0);
-			world.chunkUpdated(this);
-		}*/
+	public synchronized void renderTopography() {
+		checkNeighbor(0);
+		checkNeighbor(1);
+		checkNeighbor(2);
+		checkNeighbor(3);
+		checkNeighbor(4);
+		checkNeighbor(5);
+		checkNeighbor(6);
+		checkNeighbor(7);
+
+		neighborsUpdated();
 	}
 	
-	private synchronized void doNeighbor(int i) {
-		if (!isNeighborFinished(i) && hasNeighbor(i)) {
-			neighborFinished(i);
-			surface.renderTopography(position, world.heightmap(),
-					x0[i], x1[i], z0[i], z1[i]);
-			Chunk neighbor = getNeighbor(i);
-			neighbor.doNeighbor(opposite[i]);
+	private synchronized void neighborsUpdated() {
+		if (neighbors == 255) {
+			surface.renderTopography(position, world.heightmap());
 			world.chunkUpdated(this);
 		}
 	}
 
-	private synchronized void neighborFinished(int i) {
-		neighbors = neighbors & (~(1<<i));
-	}
-
-	private synchronized Chunk getNeighbor(int i) {
-		switch (i) {
-		case 0:
-			return world.getChunk(ChunkPosition.get(position.x-1, position.z));
-		case 1:
-			return world.getChunk(ChunkPosition.get(position.x, position.z+1));
-		case 2:
-			return world.getChunk(ChunkPosition.get(position.x+1, position.z));
-		case 3:
-			return world.getChunk(ChunkPosition.get(position.x, position.z-1));
-		default:
-			return EmptyChunk.instance;
+	private synchronized void checkNeighbor(int i) {
+		int n = 1<<i;
+		if ((neighbors & n) == 0) {
+			Chunk neighbor = world.getChunk(
+					ChunkPosition.get(position.x+nx[i], position.z+nz[i]));
+			if ((!neighbor.isEmpty()) && neighbor.isParsed()) {
+				neighbors |= n;
+				neighbor.neighbors |= (1<<opposite[i]);
+				neighbor.neighborsUpdated();
+			}
 		}
-	}
-	
-	private synchronized boolean isNeighborFinished(int i) {
-		return (neighbors & (1<<i)) == 0;
-	}
-
-	private synchronized boolean hasNeighbor(int i) {
-		Chunk neighbor = getNeighbor(i);
-		return (!neighbor.isEmpty()) && neighbor.isParsed();
 	}
 
 	public synchronized int avgColor() {

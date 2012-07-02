@@ -130,7 +130,7 @@ public class RenderBuffer implements ChunkUpdateListener {
 		}
 	}
 
-	public synchronized void renderBuffered(Graphics g) {
+	public final synchronized void renderBuffered(Graphics g) {
 		renderBuffered1(g);
 	}
 	
@@ -138,7 +138,7 @@ public class RenderBuffer implements ChunkUpdateListener {
 	 * Debug method
 	 * @param g
 	 */
-	public synchronized void renderBuffered2(Graphics g) {
+	public final synchronized void renderBuffered2(Graphics g) {
 		if (buffer != null) {
 			graphics.dispose();
 			int margin = 200;
@@ -157,7 +157,7 @@ public class RenderBuffer implements ChunkUpdateListener {
 		}
 	}
 	
-	public synchronized void renderBuffered1(Graphics g) {
+	public final synchronized void renderBuffered1(Graphics g) {
 		if (buffer != null) {
 			graphics.dispose();
 			g.drawImage(buffer, x_offset, y_offset, null);

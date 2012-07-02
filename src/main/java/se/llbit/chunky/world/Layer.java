@@ -45,7 +45,7 @@ public class Layer {
 		
 		@Override
 		public synchronized void renderTopography(ChunkPosition position,
-				Heightmap heightmap, int x0, int x1, int z0, int z1) {
+				Heightmap heightmap) {
 		}
 
 		@Override
@@ -74,7 +74,7 @@ public class Layer {
 		
 		@Override
 		public synchronized void renderTopography(ChunkPosition position,
-				Heightmap heightmap, int x0, int x1, int z0, int z1) {
+				Heightmap heightmap) {
 		}
 
 		@Override
@@ -103,7 +103,7 @@ public class Layer {
 	public static final Layer corruptLayer = new Layer() {
 		@Override
 		public synchronized void renderTopography(ChunkPosition position,
-				Heightmap heightmap, int x0, int x1, int z0, int z1) {
+				Heightmap heightmap) {
 		}
 
 		@Override
@@ -497,25 +497,25 @@ public class Layer {
 	 * @param i 
 	 */
 	public synchronized void renderTopography(ChunkPosition position,
-			Heightmap heightmap, int x0, int x1, int z0, int z1) {
+			Heightmap heightmap) {
 		
 		int cx = position.x * Chunk.X_MAX;
 		int cz = position.z * Chunk.Z_MAX;
 		
 		float[] rgb = new float[3];
-		for (int x = x0; x <= x1; ++x) {
+		for (int x = 0; x < 16; ++x) {
 			
-			for (int z = z0; z <= z1; ++z) {
+			for (int z = 0; z < 16; ++z) {
 				
 				Color.getRGBComponents(bitmap[x*16 + z], rgb);
 				
 				float gradient = (
 						  heightmap.get(cx+x,	cz+z)
 						+ heightmap.get(cx+x+1, cz+z)
-						+ heightmap.get(cx+x,	cz+z-1)
+						+ heightmap.get(cx+x,	cz+z+1)
 						- heightmap.get(cx+x-1, cz+z)
-						- heightmap.get(cx+x,	cz+z+1)
-						- heightmap.get(cx+x-1, cz+z+1)
+						- heightmap.get(cx+x,	cz+z-1)
+						- heightmap.get(cx+x-1, cz+z-1)
 						);
 				gradient = (float) ( (Math.atan(gradient / 15) / (Math.PI/1.7) ) + 1 );
 				

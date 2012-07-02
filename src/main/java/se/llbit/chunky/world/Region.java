@@ -118,12 +118,12 @@ public class Region {
     	return "Region " + position.toString();
     }
 
-	public void parseVisibleChunks(ChunkView view, ChunkParser chunkParser) {
+	public void preloadChunks(ChunkView view, ChunkParser chunkParser) {
 		for (int z = 0; z < CHUNKS_Z; ++z) {
 			for (int x = 0; x < CHUNKS_X; ++x) {
 				Chunk chunk = getChunk(x, z);
 				if (!chunk.isEmpty() && !chunk.isLayerParsed() &&
-						view.isVisible(chunk)) {
+						view.shouldPreload(chunk)) {
 					
 					chunkParser.addChunk(chunk);
 				}
