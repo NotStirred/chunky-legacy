@@ -109,8 +109,6 @@ public class Sun {
 	Vector3d sv = new Vector3d();
 	Vector3d sw = new Vector3d();
 	
-	private static final Vector3d upVector = new Vector3d(0, 1, 0);
-	
 	final Vector3d emittance = new Vector3d(1, 1, 1);
 	private final Vector3d color = new Vector3d(1, 1, 1);
 	
@@ -123,7 +121,7 @@ public class Sun {
 		
 		if (ray.d.y < 0)
 			ray.d.y = -ray.d.y;
-		double cosTheta = ray.d.dot(upVector);
+		double cosTheta = ray.d.y;
 		double cosGamma = ray.d.dot(sw);
 		double gamma = Math.acos(cosGamma);
 		double cos2Gamma = cosGamma * cosGamma;
