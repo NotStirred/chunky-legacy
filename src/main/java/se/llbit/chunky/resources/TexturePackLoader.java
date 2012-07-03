@@ -29,6 +29,7 @@ import java.util.zip.ZipFile;
 import javax.imageio.ImageIO;
 
 import se.llbit.chunky.main.Chunky;
+import se.llbit.chunky.renderer.Sun;
 import se.llbit.chunky.world.Icon;
 import se.llbit.chunky.world.Texture;
 import se.llbit.util.ProgramProperties;
@@ -172,6 +173,7 @@ public class TexturePackLoader {
 	
 	private static void loadSunTexture(InputStream imageStream) throws IOException {
 		BufferedImage image = ImageIO.read(imageStream);
+		Sun.texture = image;
 	}
 	
 	private static void loadChestTextures(InputStream imageStream)

@@ -189,7 +189,8 @@ public class Sky {
 		Color.getRGBComponents(rgb, ray.color);
 		ray.hit = true;
 		
-		if (Math.abs(phi - scene.sun().getSunPitch()) < Sun.RADIUS*2) {
+		double b = phi - scene.sun().getSunPitch() + Sun.RADIUS*4; 
+		if (b >= 0 && b < Sun.RADIUS*8) {
 			double sunTheta = scene.sun().getSunYaw();
 			double wx = Math.cos(sunTheta);
 			double wz = Math.sin(sunTheta);
@@ -198,11 +199,14 @@ public class Sky {
 			wx *= r;
 			wz *= r;
 			double wy = ray.d.y;
-			double a = Math.acos(wx * ray.d.x + wy * ray.d.y + wz * ray.d.z) + Sun.RADIUS*2; 
-			if (a >= 0 && a < Sun.RADIUS*4) {
-				ray.color.x = 0;
-				ray.color.y = 0;
-				ray.color.z = 0;
+			double a = Math.acos(wx * ray.d.x + wy * ray.d.y + wz * ray.d.z) + Sun.RADIUS*4; 
+			if (a >= 0 && a < Sun.RADIUS*8) {
+				theta = a / (Sun.RADIUS*8);
+				phi = b / (Sun.RADIUS*8);
+				x = (int) (theta * (Sun.texture.getWidth() - 1) + .5f);
+				y = (int) (phi * (Sun.texture.getHeight() - 1) + .5f);
+				rgb = Sun.texture.getRGB(x, y);
+				Color.getRGBComponents(rgb, ray.color);
 			}
 		}
 	}

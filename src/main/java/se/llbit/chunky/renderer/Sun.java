@@ -16,11 +16,14 @@
  */
 package se.llbit.chunky.renderer;
 
+import java.awt.image.BufferedImage;
+
 import se.llbit.math.Ray;
 import se.llbit.math.Vector3d;
 import se.llbit.math.Vector4d;
 import se.llbit.nbt.CompoundTag;
 import se.llbit.nbt.DoubleTag;
+import se.llbit.resources.ImageLoader;
 
 public class Sun {
 	
@@ -62,6 +65,9 @@ public class Sun {
 	private static Vector3d C = new Vector3d();
 	private static Vector3d D = new Vector3d();
 	private static Vector3d E = new Vector3d();
+
+	public static BufferedImage texture = ImageLoader.get("missing-image");
+	
 	static {
 		A.x = mdx[0][0] * turb + mdx[0][1];
 		B.x = mdx[1][0] * turb + mdx[1][1];
