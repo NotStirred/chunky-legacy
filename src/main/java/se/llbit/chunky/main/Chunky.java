@@ -196,12 +196,12 @@ public class Chunky implements ChunkDiscoveryListener,
 	}
 	
 	protected void buildUI() {
+		ChunkyLogHandler handler = new ChunkyLogHandler();
+		logger.addHandler(handler);
+		
 		frame = new ChunkyFrame(this);
 		frame.initComponents();
 		frame.setVisible(true);
-		
-		ChunkyLogHandler handler = new ChunkyLogHandler();
-		logger.addHandler(handler);
 	}
 	
 	public synchronized void reloadWorld() {
