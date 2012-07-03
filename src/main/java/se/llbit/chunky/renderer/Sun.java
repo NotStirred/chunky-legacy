@@ -196,6 +196,8 @@ public class Sun {
 		else
 			su.set(1, 0, 0);
 		sv.cross(sw, su);
+		sv.normalize();
+		su.cross(sv, sw);
 		
 		emittance.set(color);
 		emittance.scale(intensity);
@@ -261,38 +263,22 @@ public class Sun {
 			return true;
 		}*/
 		
-		double r;
-		double wx, wy, wz;
+		if (ray.d.dot(sw) < .5)
+			return false;
 		
-		r = Math.cos(sunPitch) / Math.sqrt(ray.d.x*ray.d.x + ray.d.z*ray.d.z);
-		wx = ray.d.x * r;
-		wz = ray.d.z * r;
-		wy = Math.sin(sunPitch);
-		
-		double phi = Math.asin(ray.d.y);
-		
-		double b = Math.acos(wx * ray.d.x + wy * ray.d.y + wz * ray.d.z) + RADIUS*4;
-		if (b >= 0 && b < Sun.RADIUS*8) {
-			wx = Math.cos(sunYaw);
-			wz = Math.sin(sunYaw);
-			r = Math.sqrt(wx*wx + wz*wz);
-			r = Math.abs(Math.cos(phi) / r);
-			wx *= r;
-			wz *= r;
-			wy = ray.d.y;
-			double a = Math.acos(wx * ray.d.x + wy * ray.d.y + wz * ray.d.z) + Sun.RADIUS*4; 
-			if (a >= 0 && a < Sun.RADIUS*8) {
-				ray.color.x = ray.color.z = ray.color.y = 0;
-				ray.hit = true;
-				return true;
-				/*double theta = a / (Sun.RADIUS*8);
-				phi = b / (Sun.RADIUS*8);
-				int x = (int) (theta * (Sun.texture.getWidth() - 1) + .5f);
-				int y = (int) (phi * (Sun.texture.getHeight() - 1) + .5f);
+		double WIDTH = RADIUS*4;
+		double WIDTH2 = WIDTH*2;
+		double a;
+		a = Math.PI/2 - Math.acos(ray.d.dot(su)) + WIDTH;
+		if (a >= 0 && a < WIDTH2) {
+			double b = Math.PI/2 - Math.acos(ray.d.dot(sv)) + WIDTH;
+			if (b >= 0 && b < WIDTH2) {
+				int x = (int) ((a / WIDTH2)* (Sun.texture.getWidth() - 1) + .5f);
+				int y = (int) ((b / WIDTH2) * (Sun.texture.getHeight() - 1) + .5f);
 				int rgb = Sun.texture.getRGB(x, y);
 				Color.getRGBComponents(rgb, ray.color);
 				ray.hit = true;
-				return true;*/
+				return true;
 			}
 		}
 		
