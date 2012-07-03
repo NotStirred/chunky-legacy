@@ -34,9 +34,9 @@ public class LilyPadModel {
 				new Vector3d(1, .875, 1), new Vector4d(1, 0, 0, 1));
 
 	private static final int COLOR = 0x009218;
-	private static final float[] color = new float[4];
+	private static final float[] lilyPadColor = new float[4];
 	static {
-		Color.getRGBAComponents(COLOR, color);
+		Color.getRGBAComponents(COLOR, lilyPadColor);
 	}
 	
 	public static boolean intersect(Ray ray) {
@@ -45,9 +45,9 @@ public class LilyPadModel {
 			float[] color = Texture.lilyPad.getColor(ray.u, ray.v);
 			if (color[3] > Ray.EPSILON) {
 				ray.color.set(color);
-				ray.color.x *= color[0];
-				ray.color.y *= color[1];
-				ray.color.z *= color[2];
+				ray.color.x *= lilyPadColor[0];
+				ray.color.y *= lilyPadColor[1];
+				ray.color.z *= lilyPadColor[2];
 				ray.n.set(quad.n);
 				ray.n.scale(-Math.signum(ray.d.dot(quad.n)));
 				ray.distance += ray.tNear;
