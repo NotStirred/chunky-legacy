@@ -18,6 +18,7 @@ package se.llbit.chunky.renderer;
 
 import java.awt.image.BufferedImage;
 
+import se.llbit.math.Color;
 import se.llbit.math.Ray;
 import se.llbit.math.Vector3d;
 import se.llbit.math.Vector4d;
@@ -251,14 +252,50 @@ public class Sun {
 	}
 
 	public boolean intersect(Ray ray) {
-		double dot = ray.d.x * sw.x + ray.d.y * sw.y + ray.d.z * sw.z;
+		/*double dot = ray.d.x * sw.x + ray.d.y * sw.y + ray.d.z * sw.z;
 		if (dot >= RADIUS_COS) {
 			ray.color.x = emittance.x * intensity * 3;
 			ray.color.y = emittance.y * intensity * 3;
 			ray.color.z = emittance.z * intensity * 3;
 			ray.hit = true;
 			return true;
+		}*/
+		
+		double r;
+		double wx, wy, wz;
+		
+		r = Math.cos(sunPitch) / Math.sqrt(ray.d.x*ray.d.x + ray.d.z*ray.d.z);
+		wx = ray.d.x * r;
+		wz = ray.d.z * r;
+		wy = Math.sin(sunPitch);
+		
+		double phi = Math.asin(ray.d.y);
+		
+		double b = Math.acos(wx * ray.d.x + wy * ray.d.y + wz * ray.d.z) + RADIUS*4;
+		if (b >= 0 && b < Sun.RADIUS*8) {
+			wx = Math.cos(sunYaw);
+			wz = Math.sin(sunYaw);
+			r = Math.sqrt(wx*wx + wz*wz);
+			r = Math.abs(Math.cos(phi) / r);
+			wx *= r;
+			wz *= r;
+			wy = ray.d.y;
+			double a = Math.acos(wx * ray.d.x + wy * ray.d.y + wz * ray.d.z) + Sun.RADIUS*4; 
+			if (a >= 0 && a < Sun.RADIUS*8) {
+				ray.color.x = ray.color.z = ray.color.y = 0;
+				ray.hit = true;
+				return true;
+				/*double theta = a / (Sun.RADIUS*8);
+				phi = b / (Sun.RADIUS*8);
+				int x = (int) (theta * (Sun.texture.getWidth() - 1) + .5f);
+				int y = (int) (phi * (Sun.texture.getHeight() - 1) + .5f);
+				int rgb = Sun.texture.getRGB(x, y);
+				Color.getRGBComponents(rgb, ray.color);
+				ray.hit = true;
+				return true;*/
+			}
 		}
+		
 		return false;
 	}
 	
