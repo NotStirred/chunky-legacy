@@ -201,12 +201,26 @@ public class Sky {
 			ray.hit = true;
 			return;
 		} else if (scene.sun().intersect(ray)) {
-			return;
+			double r = ray.color.x;
+			double g = ray.color.y;
+			double b = ray.color.z;
+			getPanoramaColorInterpolated(ray);
+			ray.color.x = ray.color.x + r;
+			ray.color.y = ray.color.y + g;
+			ray.color.z = ray.color.z + b;
+			ray.hit = true;
+			
 		} else if (skymap == null) {
 			scene.sun().skylight(ray);
 			ray.hit = true;
 			return;
+		} else {
+			getPanoramaColorInterpolated(ray);
+			ray.hit = true;
 		}
+	}
+
+	private void getPanoramaColorInterpolated(Ray ray) {
 		double r = ray.d.z * ray.d.z + ray.d.x * ray.d.x;
 		double theta = 0;
 		if (r > Ray.EPSILON)
@@ -254,14 +268,22 @@ public class Sky {
 		ray.color.x += weight * (0xFF & (rgb >> 16)) / 255.0;
 		ray.color.y += weight * (0xFF & (rgb >> 8)) / 255.0;
 		ray.color.z += weight * (0xFF & rgb) / 255.0;
-		ray.hit = true;
 	}
 
 	public void getSkyColor4(Ray ray, boolean blackBelowHorizon) {
-		if (scene.sun().intersect(ray))
-			return;
-		else
+		if (scene.sun().intersect(ray)) {
+			double r = ray.color.x;
+			double g = ray.color.y;
+			double b = ray.color.z;
 			getSkyPanoramaColor(ray, blackBelowHorizon);
+			ray.color.x = ray.color.x + r;
+			ray.color.y = ray.color.y + g;
+			ray.color.z = ray.color.z + b;
+			ray.hit = true;
+			
+		} else {
+			getSkyPanoramaColor(ray, blackBelowHorizon);
+		}
 	}
 
 	public void setRotation(double value) {
