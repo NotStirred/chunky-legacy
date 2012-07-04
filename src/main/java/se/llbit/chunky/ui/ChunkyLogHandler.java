@@ -46,7 +46,7 @@ public class ChunkyLogHandler extends Handler {
 					errorDialog.addRecord(record);
 				}
 			});
-		} else {
+		} else if (record.getLevel() == Level.WARNING) {
 			SwingUtilities.invokeLater(new Runnable() {
 				@Override
 				public void run() {
