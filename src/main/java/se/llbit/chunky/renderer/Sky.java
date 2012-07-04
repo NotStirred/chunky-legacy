@@ -48,11 +48,14 @@ public class Sky {
 		File sky = new File(skymapFileName);
 		if (sky.exists()) {
 			try {
+				System.out.println("Loading sky map: " + fileName);
 				skymap = new Texture(ImageIO.read(sky));
 				ProgramProperties.setProperty("skymap", fileName);
 			} catch (IOException e) {
 				Chunky.logger.warning("Could not load skymap: " + fileName);
 			}
+		} else {
+			Chunky.logger.warning("Skymap could not be opened: " + fileName);
 		}
 		scene.refresh();
 	}

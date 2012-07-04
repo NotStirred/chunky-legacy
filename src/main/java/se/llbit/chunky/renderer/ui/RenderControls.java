@@ -840,9 +840,9 @@ public class RenderControls extends JDialog {
 						}
 					});
 			fileDialog.setVisible(true);
-			String fileName = fileDialog.getFile();
-			if (fileName != null) {
-				controller.scene().sky().loadSkyMap(fileName);
+			File selectedFile = fileDialog.getSelectedFile();
+			if (selectedFile != null) {
+				controller.scene().sky().loadSkyMap(selectedFile.getAbsolutePath());
 			}
 		}
 	};
