@@ -18,6 +18,7 @@ package se.llbit.chunky.renderer;
 
 import java.awt.image.BufferedImage;
 
+import se.llbit.chunky.world.Texture;
 import se.llbit.math.Color;
 import se.llbit.math.Ray;
 import se.llbit.math.Vector3d;
@@ -67,7 +68,7 @@ public class Sun {
 	private static Vector3d D = new Vector3d();
 	private static Vector3d E = new Vector3d();
 
-	public static BufferedImage texture = ImageLoader.get("missing-image");
+	public static Texture texture = new Texture();
 	
 	static {
 		A.x = mdx[0][0] * turb + mdx[0][1];
@@ -273,13 +274,10 @@ public class Sun {
 		if (a >= 0 && a < WIDTH2) {
 			double b = Math.PI/2 - Math.acos(ray.d.dot(sv)) + WIDTH;
 			if (b >= 0 && b < WIDTH2) {
-				int x = (int) ((a / WIDTH2)* (Sun.texture.getWidth() - 1) + .5f);
-				int y = (int) ((b / WIDTH2) * (Sun.texture.getHeight() - 1) + .5f);
-				int rgb = Sun.texture.getRGB(x, y);
-				Color.getRGBComponents(rgb, ray.color);
-				ray.color.x *= emittance.x * intensity;
-				ray.color.y *= emittance.y * intensity;
-				ray.color.z *= emittance.z * intensity;
+				texture.getColor(a / WIDTH2, b / WIDTH2, ray.color);
+				ray.color.x *= emittance.x * intensity * 10;
+				ray.color.y *= emittance.y * intensity * 10;
+				ray.color.z *= emittance.z * intensity * 10;
 				ray.hit = true;
 				return true;
 			}

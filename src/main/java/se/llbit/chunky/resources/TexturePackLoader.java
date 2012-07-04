@@ -173,7 +173,7 @@ public class TexturePackLoader {
 	
 	private static void loadSunTexture(InputStream imageStream) throws IOException {
 		BufferedImage image = ImageIO.read(imageStream);
-		Sun.texture = image;
+		Sun.texture = new Texture(image);
 	}
 	
 	private static void loadChestTextures(InputStream imageStream)

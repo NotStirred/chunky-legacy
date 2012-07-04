@@ -23,6 +23,7 @@ import java.io.IOException;
 import javax.imageio.ImageIO;
 
 import se.llbit.chunky.main.Chunky;
+import se.llbit.chunky.world.Texture;
 import se.llbit.math.Color;
 import se.llbit.math.QuickMath;
 import se.llbit.math.Ray;
@@ -33,7 +34,7 @@ import se.llbit.nbt.StringTag;
 import se.llbit.util.ProgramProperties;
 
 public class Sky {
-	private BufferedImage skymap = null;
+	private Texture skymap = null;
 	private String skymapFileName = "";
 	private Scene scene;
 	private double rotation = 0;
@@ -47,7 +48,7 @@ public class Sky {
 		File sky = new File(skymapFileName);
 		if (sky.exists()) {
 			try {
-				skymap = ImageIO.read(sky);
+				skymap = new Texture(ImageIO.read(sky));
 				ProgramProperties.setProperty("skymap", fileName);
 			} catch (IOException e) {
 				Chunky.logger.warning("Could not load skymap: " + fileName);
@@ -183,10 +184,7 @@ public class Sky {
 				theta += 2 * Math.PI;
 		}
 		double phi = Math.abs(Math.asin(ray.d.y));
-		int x = (int) ((theta / (2*Math.PI)) * (skymap.getWidth() - 1) + .5f);
-		int y = (int) ((1 - (2 * phi / Math.PI)) * (skymap.getHeight() - 1) + .5f);
-		int rgb = skymap.getRGB(x, y);
-		Color.getRGBComponents(rgb, ray.color);
+		skymap.getColor(theta / (2*Math.PI), (2 * phi / Math.PI), ray.color);
 		ray.hit = true;
 	}
 	
@@ -237,37 +235,8 @@ public class Sky {
 		theta /= 2 * Math.PI;
 		phi /= Math.PI / 2;
 		phi = 1 - phi;
-		int w = skymap.getWidth();
-		int h = skymap.getHeight()-1;
-		double x = theta * w;
-		double y = phi * h;
-		double weight;
-		int rgb;
-		int fx = QuickMath.floor(x);
-		int cx = QuickMath.ceil(x);
-		int fy = QuickMath.floor(y);
-		int cy = QuickMath.ceil(y);
-		
-		rgb = skymap.getRGB(fx % w, fy);
-		weight = (1 - (y-fy)) * (1 - (x-fx));
-		ray.color.x = weight * (0xFF & (rgb >> 16)) / 255.0;
-		ray.color.y = weight * (0xFF & (rgb >> 8)) / 255.0;
-		ray.color.z = weight * (0xFF & rgb) / 255.0;
-		rgb = skymap.getRGB(cx % w, fy);
-		weight = (1 - (y-fy)) * (1 - (cx-x));
-		ray.color.x += weight * (0xFF & (rgb >> 16)) / 255.0;
-		ray.color.y += weight * (0xFF & (rgb >> 8)) / 255.0;
-		ray.color.z += weight * (0xFF & rgb) / 255.0;
-		rgb = skymap.getRGB(fx % w, cy);
-		weight = (1 - (cy-y)) * (1 - (x-fx));
-		ray.color.x += weight * (0xFF & (rgb >> 16)) / 255.0;
-		ray.color.y += weight * (0xFF & (rgb >> 8)) / 255.0;
-		ray.color.z += weight * (0xFF & rgb) / 255.0;
-		rgb = skymap.getRGB(cx % w, cy);
-		weight = (1 - (cy-y)) * (1 - (cx-x));
-		ray.color.x += weight * (0xFF & (rgb >> 16)) / 255.0;
-		ray.color.y += weight * (0xFF & (rgb >> 8)) / 255.0;
-		ray.color.z += weight * (0xFF & rgb) / 255.0;
+		skymap.getColorInterpolated(theta, phi, ray.color);
+		ray.hit = true;
 	}
 
 	public void getSkyColor4(Ray ray, boolean blackBelowHorizon) {
