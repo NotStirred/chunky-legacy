@@ -1,4 +1,4 @@
-1.0.8 - TBD
+1.0.8 - 2012-07-04
     * Fixed error causing submerged objects to be too well lit by sunlight
     * When loading a scene the saved gamma setting is used to
       display the saved render dump

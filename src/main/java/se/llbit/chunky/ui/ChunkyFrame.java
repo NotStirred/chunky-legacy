@@ -27,7 +27,6 @@ import java.net.URL;
 import javax.swing.GroupLayout;
 import javax.swing.JFrame;
 import javax.swing.LayoutStyle;
-import javax.swing.SwingUtilities;
 
 import se.llbit.chunky.main.Chunky;
 import se.llbit.chunky.main.Messages;

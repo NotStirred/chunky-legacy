@@ -33,5 +33,10 @@ public class EmptyWorld extends World {
 	public String toString() {
 		return "[empty world]";
 	}
+	
+	@Override
+	public boolean haveDimension(int i) {
+		return false;
+	}
 
 }
