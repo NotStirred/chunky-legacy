@@ -24,29 +24,37 @@ import se.llbit.math.Vector4d;
 
 public class StairModel {
 	private static Quad[] quads = {
+		// lower front
 		new Quad(new Vector3d(0, .5, 0), new Vector3d(1, .5, 0),
 					new Vector3d(0, 0, 0), new Vector4d(0, 1, .5, 0)),
 
+		// upper front ?
 		new Quad(new Vector3d(0, 1, .5), new Vector3d(1, 1, .5),
 				new Vector3d(0, .5, .5), new Vector4d(0, 1, 1, .5)),
 
+		// lower top ?
 		new Quad(new Vector3d(0, .5, .5), new Vector3d(1, .5, .5),
 				new Vector3d(0, .5, 0), new Vector4d(0, 1, .5, 0)),
 
+		// upper top ?
 		new Quad(new Vector3d(0, 1, 1), new Vector3d(1, 1, 1),
 				new Vector3d(0, 1, .5), new Vector4d(0, 1, 1, .5)),
 
+		// lower left side ?
 		new Quad(new Vector3d(0, 0, 0), new Vector3d(0, 0, 1),
 				new Vector3d(0, .5, 0), new Vector4d(0, 1, 0, .5)),
 
+		// upper left side ?
 		new Quad(new Vector3d(0, .5, .5), new Vector3d(0, .5, 1),
 				new Vector3d(0, 1, .5), new Vector4d(.5, 1, .5, 1)),
 
+		// lower right side ?
 		new Quad(new Vector3d(1, .5, 0), new Vector3d(1, .5, 1),
-				new Vector3d(1, 0, 0), new Vector4d(1, 0, 0, .5)),
+				new Vector3d(1, 0, 0), new Vector4d(1, 0, .5, 0)),
 
+		// upper right side ?
 		new Quad(new Vector3d(1, 1, .5), new Vector3d(1, 1, 1),
-				new Vector3d(1, .5, .5), new Vector4d(.5, 1, .5, 1)),
+				new Vector3d(1, .5, .5), new Vector4d(.5, 1, 1, .5)),
 
 		new Quad(new Vector3d(0, 0, 1), new Vector3d(1, 0, 1),
 				new Vector3d(0, 1, 1), new Vector4d(0, 1, 0, 1)),
