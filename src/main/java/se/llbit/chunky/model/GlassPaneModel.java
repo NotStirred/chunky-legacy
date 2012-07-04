@@ -111,9 +111,11 @@ public class GlassPaneModel {
 				if (metadata == (1 << i)) {
 					if (rotCap[i].intersect(ray)) {
 						sideTexture.getColor(ray);
-						ray.n.set(rotCap[i].n);
-						ray.t = ray.tNear;
-						hit = true;
+						if (ray.color.w > 0) {
+							ray.n.set(rotCap[i].n);
+							ray.t = ray.tNear;
+							hit = true;
+						}
 					}
 				}
 			}
