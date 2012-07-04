@@ -277,9 +277,9 @@ public class Sun {
 				int y = (int) ((b / WIDTH2) * (Sun.texture.getHeight() - 1) + .5f);
 				int rgb = Sun.texture.getRGB(x, y);
 				Color.getRGBComponents(rgb, ray.color);
-				ray.color.x *= intensity;
-				ray.color.y *= intensity;
-				ray.color.z *= intensity;
+				ray.color.x *= emittance.x * intensity;
+				ray.color.y *= emittance.y * intensity;
+				ray.color.z *= emittance.z * intensity;
 				ray.hit = true;
 				return true;
 			}
