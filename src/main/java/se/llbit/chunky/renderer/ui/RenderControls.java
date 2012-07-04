@@ -620,7 +620,7 @@ public class RenderControls extends JDialog {
 		unloadSkymapBtn.addActionListener(new ActionListener() {
 			@Override
 			public void actionPerformed(ActionEvent e) {
-				controller.scene().sky().unsetSkymap();
+				controller.scene().sky().unloadSkymap();
 			}
 		});
 		

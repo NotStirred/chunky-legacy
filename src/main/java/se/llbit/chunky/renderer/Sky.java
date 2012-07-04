@@ -63,9 +63,10 @@ public class Sky {
 		rotation = other.rotation;
 	}
 	
-	public synchronized void unsetSkymap() {
+	public synchronized void unloadSkymap() {
 		skymapFileName = "";
 		skymap = null;
+		ProgramProperties.removeProperty("skymap");
 		scene.refresh();
 	}
 	

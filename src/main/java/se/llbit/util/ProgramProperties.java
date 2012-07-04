@@ -115,4 +115,15 @@ public final class ProgramProperties {
 	public static String getProperty(String name) {
 		return properties.getProperty(name);
 	}
+
+	/**
+	 * Clears the property
+	 * @param name
+	 */
+	public static void removeProperty(String name) {
+		if (properties.containsKey(name)) {
+			properties.remove(name);
+			modified = true;
+		}
+	}
 }
