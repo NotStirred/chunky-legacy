@@ -196,8 +196,7 @@ public class Sky {
 	public void getSkyPanoramaColorInterpolated(Ray ray, boolean blackBelowHorizon) {
 		if (blackBelowHorizon && ray.d.y < 0) {
 			ray.color.set(0, 0, 0, 1);
-			ray.hit = true;
-			return;
+			
 		} else if (scene.sun().intersect(ray)) {
 			double r = ray.color.x;
 			double g = ray.color.y;
@@ -206,37 +205,36 @@ public class Sky {
 			ray.color.x = ray.color.x + r;
 			ray.color.y = ray.color.y + g;
 			ray.color.z = ray.color.z + b;
-			ray.hit = true;
 			
-		} else if (skymap == null) {
-			scene.sun().skylight(ray);
-			ray.hit = true;
-			return;
 		} else {
+			
 			getPanoramaColorInterpolated(ray);
-			ray.hit = true;
 		}
+		ray.hit = true;
 	}
 
 	private void getPanoramaColorInterpolated(Ray ray) {
-		double r = ray.d.z * ray.d.z + ray.d.x * ray.d.x;
-		double theta = 0;
-		if (r > Ray.EPSILON)
-			theta = Math.asin(ray.d.z / Math.sqrt(r));
-		if (ray.d.x < 0)
-			theta = Math.PI - theta;
-		theta += rotation;
-		if (theta > 2 * Math.PI || theta < 0) {
-			theta = theta % (2 * Math.PI);
-			if (theta < 0)
-				theta += 2 * Math.PI;
+		if (skymap == null) {
+			scene.sun().skylight(ray);
+		} else {
+			double r = ray.d.z * ray.d.z + ray.d.x * ray.d.x;
+			double theta = 0;
+			if (r > Ray.EPSILON)
+				theta = Math.asin(ray.d.z / Math.sqrt(r));
+			if (ray.d.x < 0)
+				theta = Math.PI - theta;
+			theta += rotation;
+			if (theta > 2 * Math.PI || theta < 0) {
+				theta = theta % (2 * Math.PI);
+				if (theta < 0)
+					theta += 2 * Math.PI;
+			}
+			double phi = Math.abs(Math.asin(ray.d.y));
+			theta /= 2 * Math.PI;
+			phi /= Math.PI / 2;
+			phi = 1 - phi;
+			skymap.getColorInterpolated(theta, phi, ray.color);
 		}
-		double phi = Math.abs(Math.asin(ray.d.y));
-		theta /= 2 * Math.PI;
-		phi /= Math.PI / 2;
-		phi = 1 - phi;
-		skymap.getColorInterpolated(theta, phi, ray.color);
-		ray.hit = true;
 	}
 
 	public void getSkyColor4(Ray ray, boolean blackBelowHorizon) {
