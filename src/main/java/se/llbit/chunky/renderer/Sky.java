@@ -274,7 +274,9 @@ public class Sky {
 	 * @param worldTag
 	 */
 	public void load(CompoundTag worldTag) {
-		loadSkyMap(worldTag.get("skymapFileName").stringValue());
+		AnyTag skymapNameTag = worldTag.get("skymapFileName");
+		if (!skymapNameTag.isError() && !skymapNameTag.stringValue().isEmpty())
+			loadSkyMap(skymapNameTag.stringValue());
 		AnyTag rotationTag = worldTag.get("skyYaw");
 		if (!rotationTag.isError()) {
 			rotation = rotationTag.doubleValue();;
@@ -286,7 +288,8 @@ public class Sky {
 	 * @param worldTag
 	 */
 	public void save(CompoundTag worldTag) {
-		worldTag.addItem("skymapFileName", new StringTag(skymapFileName));
+		if (skymap != null)
+			worldTag.addItem("skymapFileName", new StringTag(skymapFileName));
 		worldTag.addItem("skyYaw", new DoubleTag(rotation));
 	}
 }
