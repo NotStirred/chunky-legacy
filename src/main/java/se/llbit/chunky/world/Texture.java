@@ -22,6 +22,7 @@ import java.awt.image.DataBufferInt;
 
 import se.llbit.chunky.renderer.Scene;
 import se.llbit.math.Color;
+import se.llbit.math.QuickMath;
 import se.llbit.math.Ray;
 import se.llbit.math.Vector4d;
 import se.llbit.resources.ImageLoader;
@@ -319,7 +320,16 @@ public class Texture {
 	}
 	
 	public void setTexture(BufferedImage newImg) {
-		image = newImg;
+		if (newImg.getType() == BufferedImage.TYPE_INT_ARGB) {
+			image = newImg;
+		} else {
+			// convert to ARGB
+			image = new BufferedImage(newImg.getWidth(),
+					newImg.getHeight(), BufferedImage.TYPE_INT_ARGB);
+			Graphics g = image.createGraphics();
+			g.drawImage(newImg, 0, 0, null);
+			g.dispose();
+		}
 		
 		// gamma correct the texture
 		avgColorLinear = new float[] { 0, 0, 0, 0 };
@@ -360,9 +370,7 @@ public class Texture {
 	 * @param c
 	 */
 	public void getColor(double u, double v, Vector4d c) {
-		int index = width * ((int) ((1-v) * height - Ray.EPSILON))
-				+ (int) (u * width - Ray.EPSILON); 
-		c.set(linear[index]);
+		c.set(getColor(u, v));
 	}
 	
 	/**
@@ -372,15 +380,55 @@ public class Texture {
 	 * @param c
 	 */
 	public void getColor(Ray ray) {
-		int index = width * ((int) ((1-ray.v) * height - Ray.EPSILON))
-				+ (int) (ray.u * width - Ray.EPSILON); 
-		ray.color.set(linear[index]);
+		getColor(ray.u, ray.v, ray.color);
 	}
 	
 	public float[] getColor(double u, double v) {
-		int index = width * ((int) ((1-v) * height - Ray.EPSILON))
-				+ (int) (u * width - Ray.EPSILON); 
-		return linear[index];
+		return getColor(
+				(int) (u * width - Ray.EPSILON),
+				(int) ((1-v) * height - Ray.EPSILON));
+	}
+	
+	private final float[] getColor(int x, int y) {
+		return linear[width*y + x];
+	}
+	
+	/**
+	 * Get bilinear interpolated color value
+	 * @param u
+	 * @param v
+	 * @param c
+	 */
+	public void getColorInterpolated(double u, double v, Vector4d c) {
+
+		double x = u * width;
+		double y = v * (height-1);
+		double weight;
+		int fx = QuickMath.floor(x);
+		int cx = QuickMath.ceil(x);
+		int fy = QuickMath.floor(y);
+		int cy = QuickMath.ceil(y);
+		
+		float[] rgb = getColor(fx % width, fy);
+		weight = (1 - (y-fy)) * (1 - (x-fx));
+		c.x = weight * rgb[0];
+		c.y = weight * rgb[1];
+		c.z = weight * rgb[2];
+		rgb = getColor(cx % width, fy);
+		weight = (1 - (y-fy)) * (1 - (cx-x));
+		c.x += weight * rgb[0];
+		c.y += weight * rgb[1];
+		c.z += weight * rgb[2];
+		rgb = getColor(fx % width, cy);
+		weight = (1 - (cy-y)) * (1 - (x-fx));
+		c.x += weight * rgb[0];
+		c.y += weight * rgb[1];
+		c.z += weight * rgb[2];
+		rgb = getColor(cx % width, cy);
+		weight = (1 - (cy-y)) * (1 - (cx-x));
+		c.x += weight * rgb[0];
+		c.y += weight * rgb[1];
+		c.z += weight * rgb[2];
 	}
 	
 	public int getColorWrapped(int u, int v) {
