@@ -36,6 +36,7 @@
     * Chunky uses the sun texture from the current texture pack to draw the sun
     * Fixed rare bug when rendering iron bars or glass panes with certain
       textures that caused the renderer to hang
+    * Fixed soft shadow rendering error due to incorrect sampling of sunlight
 
 1.0.7 - 2012-06-15
     * Default number of render threads is set equal to the number of
