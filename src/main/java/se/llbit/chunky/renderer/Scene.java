@@ -756,7 +756,7 @@ public class Scene {
 							double eps1 = random.nextDouble();
 							double eps2 = random.nextDouble();
 							double cos_a = 1-eps1 + eps1*Sun.RADIUS_COS;
-							double sin_a = Math.sqrt(1 - Sun.RADIUS_COS_SQ);
+							double sin_a = Math.sqrt(1 - cos_a*cos_a);
 							double phi = 2 * Math.PI * eps2;
 	
 							Vector3d u = vectorPool.get(sun.su);
