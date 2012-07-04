@@ -60,6 +60,7 @@ public class CakeModel {
 					Texture.cakeBottom.getColor(ray);
 				else
 					Texture.cakeSide.getColor(ray);
+				ray.color.w = 1;
 				ray.n.set(quad.n);
 				ray.t = ray.tNear;
 				hit = true;
