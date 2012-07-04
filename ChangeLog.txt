@@ -1,5 +1,5 @@
 1.0.9 - TBD
-    * Fixed stair texture being flipped on the right side
+    * Fixed stair texture flipped on the right hand side
 
 1.0.8 - 2012-07-04
     * Fixed error causing submerged objects to be too well lit by sunlight
