@@ -19,6 +19,7 @@ package se.llbit.chunky.renderer;
 import java.awt.image.BufferedImage;
 import java.io.File;
 import java.io.IOException;
+import java.util.logging.Level;
 
 import javax.imageio.ImageIO;
 
@@ -53,6 +54,8 @@ public class Sky {
 				ProgramProperties.setProperty("skymap", fileName);
 			} catch (IOException e) {
 				Chunky.logger.warning("Could not load skymap: " + fileName);
+			} catch (Throwable e) {
+				Chunky.logger.log(Level.SEVERE, "Unexpected exception ocurred!", e);
 			}
 		} else {
 			Chunky.logger.warning("Skymap could not be opened: " + fileName);
