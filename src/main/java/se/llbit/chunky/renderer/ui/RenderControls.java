@@ -1176,6 +1176,8 @@ public class RenderControls extends JDialog {
 		updateClearWater();
 		updateSkyRotation();
 		updateBiomeColorsCB();
+		updateAtmosphereCheckBox();
+		updateVolumetricFogCheckBox();
 		updateTitle();
 		sceneNameField.setText(manager.scene().getSceneName());
 		enableEmitters.setSelected(manager.scene().getEmittersEnabled());
