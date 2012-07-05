@@ -17,6 +17,7 @@
 package se.llbit.chunky.renderer;
 
 import java.awt.image.BufferedImage;
+import java.util.Random;
 
 import se.llbit.chunky.world.Texture;
 import se.llbit.math.Color;
@@ -26,6 +27,7 @@ import se.llbit.math.Vector4d;
 import se.llbit.nbt.CompoundTag;
 import se.llbit.nbt.DoubleTag;
 import se.llbit.resources.ImageLoader;
+import se.llbit.util.VectorPool;
 
 public class Sun {
 	
@@ -114,9 +116,9 @@ public class Sun {
 	private double sunYaw = Math.PI / 2.5;
 	private double sunPitch = Math.PI / 3;
 	
-	Vector3d su = new Vector3d();
-	Vector3d sv = new Vector3d();
-	Vector3d sw = new Vector3d();
+	private Vector3d su = new Vector3d();
+	private Vector3d sv = new Vector3d();
+	private Vector3d sw = new Vector3d();
 	
 	final Vector3d emittance = new Vector3d(1, 1, 1);
 	private final Vector3d color = new Vector3d(1, 1, 1);
@@ -328,5 +330,29 @@ public class Sun {
 
 	public double getIntensity() {
 		return intensity;
+	}
+
+	public void getRandomSunDirection(Ray reflected, Random random, VectorPool vectorPool) {
+		double eps1 = random.nextDouble();
+		double eps2 = random.nextDouble();
+		double cos_a = 1-eps1 + eps1*RADIUS_COS;
+		double sin_a = Math.sqrt(1 - cos_a*cos_a);
+		double phi = 2 * Math.PI * eps2;
+
+		Vector3d u = vectorPool.get(su);
+		Vector3d v = vectorPool.get(sv);
+		Vector3d w = vectorPool.get(sw);
+
+		u.scale(Math.cos(phi)*sin_a);
+		v.scale(Math.sin(phi)*sin_a);
+		w.scale(cos_a);
+
+		reflected.d.add(u, v);
+		reflected.d.add(w);
+		reflected.d.normalize();
+		
+		vectorPool.dispose(u);
+		vectorPool.dispose(v);
+		vectorPool.dispose(w);
 	}
 }

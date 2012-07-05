@@ -753,27 +753,7 @@ public class Scene {
 						}
 
 						if (sunEnabled) {
-							double eps1 = random.nextDouble();
-							double eps2 = random.nextDouble();
-							double cos_a = 1-eps1 + eps1*Sun.RADIUS_COS;
-							double sin_a = Math.sqrt(1 - cos_a*cos_a);
-							double phi = 2 * Math.PI * eps2;
-	
-							Vector3d u = vectorPool.get(sun.su);
-							Vector3d v = vectorPool.get(sun.sv);
-							Vector3d w = vectorPool.get(sun.sw);
-	
-							u.scale(Math.cos(phi)*sin_a);
-							v.scale(Math.sin(phi)*sin_a);
-							w.scale(cos_a);
-	
-							reflected.d.add(u, v);
-							reflected.d.add(w);
-							reflected.d.normalize();
-							
-							vectorPool.dispose(u);
-							vectorPool.dispose(v);
-							vectorPool.dispose(w);
+							sun.getRandomSunDirection(reflected, random, vectorPool);
 
 							double directLight = 0;
 							
