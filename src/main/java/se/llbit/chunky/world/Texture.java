@@ -299,11 +299,11 @@ public class Texture {
 		{ stoneBrick, mossyStoneBrick, crackedStoneBrick, circleStoneBrick };
 	
 	private BufferedImage image;
-	private float[][] linear;
-	private int width;
-	private int height;
-	private int avgColor;
-	private float[] avgColorLinear;
+	protected float[][] linear;
+	protected int width;
+	protected int height;
+	protected int avgColor;
+	protected float[] avgColorLinear;
 	private BufferedImage prescaled;
 	private int bufferedScale = -1;
 	
@@ -472,6 +472,6 @@ public class Texture {
 	}
 
 	public int getWidth() {
-		return image.getWidth();
+		return width;
 	}
 }

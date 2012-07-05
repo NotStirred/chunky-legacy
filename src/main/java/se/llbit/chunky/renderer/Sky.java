@@ -24,6 +24,7 @@ import java.util.logging.Level;
 import javax.imageio.ImageIO;
 
 import se.llbit.chunky.main.Chunky;
+import se.llbit.chunky.world.SkymapTexture;
 import se.llbit.chunky.world.Texture;
 import se.llbit.math.Color;
 import se.llbit.math.QuickMath;
@@ -50,7 +51,7 @@ public class Sky {
 		if (sky.exists()) {
 			try {
 				Chunky.logger.info("Loading sky map: " + fileName);
-				skymap = new Texture(ImageIO.read(sky));
+				skymap = new SkymapTexture(ImageIO.read(sky));
 				ProgramProperties.setProperty("skymap", fileName);
 			} catch (IOException e) {
 				Chunky.logger.warning("Could not load skymap: " + fileName);
