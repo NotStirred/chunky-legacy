@@ -138,10 +138,13 @@ public class SkymapTexture extends Texture {
 	@Override
 	public void getColor(double u, double v, Vector4d c) {
 		Color.getRGBComponents(
-				image.getRGB(
-				(int) (u * width - Ray.EPSILON),
-				(int) ((1-v) * height - Ray.EPSILON)),
+				data[(int) (u * width - Ray.EPSILON) +
+				width * (int) ((1-v) * height - Ray.EPSILON)],
 				c);
+	}
+	
+	public void getColor(int x, int y, Vector4d c) {
+		Color.getRGBComponents(data[x + width * y], c);
 	}
 
 	@Override
