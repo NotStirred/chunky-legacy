@@ -106,6 +106,8 @@ public class RenderControls extends JDialog {
 	private JCheckBox clearWaterCB;
 	private JSlider sunIntensitySlider;
 	private JSlider emitterIntensitySlider;
+	private JCheckBox atmosphereEnabled;
+	private JCheckBox volumetricFogEnabled;
 
 	public RenderControls(Chunky parent, final RenderManager renderController,
 			final Chunk3DView view) {
@@ -605,6 +607,14 @@ public class RenderControls extends JDialog {
 			}
 		});
 		
+		atmosphereEnabled = new JCheckBox("enable atmosphere");
+		atmosphereEnabled.addActionListener(atmosphereListener);
+		updateAtmosphereCheckBox();
+		
+		volumetricFogEnabled = new JCheckBox("enable volumetric fog");
+		volumetricFogEnabled.addActionListener(volumetricFogListener);
+		updateVolumetricFogCheckBox();
+		
 		JPanel panel = new JPanel();
 		GroupLayout layout = new GroupLayout(panel);
 		panel.setLayout(layout);
@@ -618,7 +628,9 @@ public class RenderControls extends JDialog {
 						.addGroup(layout.createSequentialGroup()
 							.addComponent(loadSkymapBtn)
 							.addPreferredGap(ComponentPlacement.RELATED)
-							.addComponent(unloadSkymapBtn)))
+							.addComponent(unloadSkymapBtn))
+						.addComponent(atmosphereEnabled)
+						.addComponent(volumetricFogEnabled))
 					.addContainerGap());
 		layout.setVerticalGroup(
 			layout.createSequentialGroup()
@@ -630,6 +642,10 @@ public class RenderControls extends JDialog {
 				.addGroup(layout.createParallelGroup(Alignment.BASELINE)
 					.addComponent(skyRotationLbl)
 					.addComponent(skyRotation))
+				.addPreferredGap(ComponentPlacement.UNRELATED)
+				.addComponent(atmosphereEnabled)
+				.addPreferredGap(ComponentPlacement.UNRELATED)
+				.addComponent(volumetricFogEnabled)
 				.addContainerGap());
 		return panel;
 	}
@@ -766,7 +782,19 @@ public class RenderControls extends JDialog {
 		biomeColorsCB.setSelected(manager.scene().biomeColorsEnabled());
 		biomeColorsCB.addActionListener(biomeColorsCBListener);
 	}
+	
+	protected void updateAtmosphereCheckBox() {
+		atmosphereEnabled.removeActionListener(atmosphereListener);
+		atmosphereEnabled.setSelected(manager.scene().atmosphereEnabled());
+		atmosphereEnabled.addActionListener(atmosphereListener);
+	}
 
+	protected void updateVolumetricFogCheckBox() {
+		volumetricFogEnabled.removeActionListener(volumetricFogListener);
+		volumetricFogEnabled.setSelected(manager.scene().volumetricFogEnabled());
+		volumetricFogEnabled.addActionListener(volumetricFogListener);
+	}
+	
 	private void updateTitle() {
 		setTitle("Render Controls - " + manager.scene().getSceneName());
 	}
@@ -933,10 +961,25 @@ public class RenderControls extends JDialog {
 			manager.scene().setClearWater(clearWaterCB.isSelected());
 		}
 	};
+	ActionListener atmosphereListener = new ActionListener() {
+		@Override
+		public void actionPerformed(ActionEvent e) {
+			JCheckBox source = (JCheckBox) e.getSource();
+			manager.scene().setAtmosphereEnabled(source.isSelected());
+		}
+	};
+	ActionListener volumetricFogListener = new ActionListener() {
+		@Override
+		public void actionPerformed(ActionEvent e) {
+			JCheckBox source = (JCheckBox) e.getSource();
+			manager.scene().setVolumetricFogEnabled(source.isSelected());
+		}
+	};
 	ActionListener biomeColorsCBListener = new ActionListener() {
 		@Override
 		public void actionPerformed(ActionEvent e) {
-			manager.scene().setBiomeColorsEnabled(biomeColorsCB.isSelected());
+			JCheckBox source = (JCheckBox) e.getSource();
+			manager.scene().setBiomeColorsEnabled(source.isSelected());
 		}
 	};
 	ActionListener emittersListener = new ActionListener() {

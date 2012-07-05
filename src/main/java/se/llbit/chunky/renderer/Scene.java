@@ -125,6 +125,8 @@ public class Scene {
 	private boolean clearWater = false;
 	public boolean gammaCorrection = true;
 	private double emitterIntensity = DEFAULT_EMITTER_INTENSITY;
+	private boolean atmosphereEnabled = false;
+	private boolean volumetricFogEnabled = false;
 	
 	public Scene(RenderManager controller, World world) {
 		this.controller = controller;
@@ -162,6 +164,8 @@ public class Scene {
 		sunEnabled = other.sunEnabled;
 		emittersEnabled = other.emittersEnabled;
 		emitterIntensity = other.emitterIntensity;
+		atmosphereEnabled = other.atmosphereEnabled;
+		volumetricFogEnabled = other.volumetricFogEnabled;
 		
 		previewCount = 2;
 		pathTrace = other.pathTrace;
@@ -210,6 +214,10 @@ public class Scene {
 				new ByteTag(clearWater ? 1 : 0));
 		worldTag.addItem("biomeColorsEnabled",
 				new ByteTag(biomeColors ? 1 : 0));
+		worldTag.addItem("atmosphereEnabled",
+				new ByteTag(atmosphereEnabled ? 1 : 0));
+		worldTag.addItem("volumetricFogEnabled",
+				new ByteTag(volumetricFogEnabled ? 1 : 0));
 		worldTag.addItem("emitterIntensity", new DoubleTag(emitterIntensity));
 		sky.save(worldTag);
 
@@ -314,6 +322,8 @@ public class Scene {
 			clearWater = worldTag.get("clearWater").byteValue() != 0;
 			biomeColors =
 				worldTag.get("biomeColorsEnabled").byteValue() != 0;
+			atmosphereEnabled = worldTag.get("atmosphereEnabled").byteValue() != 0;
+			volumetricFogEnabled = worldTag.get("volumetricFogEnabled").byteValue() != 0;
 			emitterIntensity = worldTag.get("emitterIntensity").doubleValue(DEFAULT_EMITTER_INTENSITY);
 			sky.load(worldTag);
 		}
@@ -922,29 +932,43 @@ public class Scene {
 		}
 		if (!ray.hit) {
 			ray.color.set(0, 0, 0, 1);
-			if (first) {
+			if (first)
 				s = ray.distance;
-			}
 		}
 		
 		if (s > 0) {
-			double Fex0 = sun.extinction(s);
 			
-			s = (s - Ray.OFFSET) * random.nextDouble();
+			if (atmosphereEnabled) {
+				double Fex = sun.extinction(s);
+				ray.color.x *= Fex;
+				ray.color.y *= Fex;
+				ray.color.z *= Fex;
+				
+				if (!volumetricFogEnabled) {
+					double Fin = sun.inscatter(Fex, sun.theta(ray.d));
+					
+					ray.color.x += Fin * sun.emittance.x * sun.getIntensity();
+					ray.color.y += Fin * sun.emittance.y * sun.getIntensity();
+					ray.color.z += Fin * sun.emittance.z * sun.getIntensity();
+				}
+			}
 			
-			reflected.x.scaleAdd(s, od, ox);
-			sun.getRandomSunDirection(reflected, random, vectorPool);
-			reflected.currentMaterial = 0;
-			
-			double theta = sun.theta(ray.d);
-			double attenuation = getDirectLightAttenuation(reflected);
-			
-			double Fex = sun.extinction(s);
-			double Fin = sun.inscatter(Fex, theta, attenuation);
-
-			ray.color.x = Fex0 * ray.color.x + 80 * attenuation * Fin * sun.emittance.x * sun.getIntensity();
-			ray.color.y = Fex0 * ray.color.y + 80 * attenuation * Fin * sun.emittance.y * sun.getIntensity();
-			ray.color.z = Fex0 * ray.color.z + 80 * attenuation * Fin * sun.emittance.z * sun.getIntensity();
+			if (volumetricFogEnabled) {
+				s = (s - Ray.OFFSET) * random.nextDouble();
+				
+				reflected.x.scaleAdd(s, od, ox);
+				sun.getRandomSunDirection(reflected, random, vectorPool);
+				reflected.currentMaterial = 0;
+				
+				double attenuation = getDirectLightAttenuation(reflected);
+				
+				double Fex = sun.extinction(s);
+				double Fin = sun.inscatter(Fex, sun.theta(ray.d));
+				
+				ray.color.x += 50 * attenuation * Fin * sun.emittance.x * sun.getIntensity();
+				ray.color.y += 50 * attenuation * Fin * sun.emittance.y * sun.getIntensity();
+				ray.color.z += 50 * attenuation * Fin * sun.emittance.z * sun.getIntensity();
+			}
 		}
 		
 		rayPool.dispose(reflected);
@@ -1628,5 +1652,27 @@ public class Scene {
 	public void setEmitterIntensity(double value) {
 		emitterIntensity  = value;
 		refresh();
+	}
+
+	public void setAtmosphereEnabled(boolean value) {
+		if (value != atmosphereEnabled) {
+			atmosphereEnabled = value;
+			refresh();
+		}
+	}
+	
+	public void setVolumetricFogEnabled(boolean value) {
+		if (value != volumetricFogEnabled) {
+			volumetricFogEnabled = value;
+			refresh();
+		}
+	}
+
+	public boolean atmosphereEnabled() {
+		return atmosphereEnabled;
+	}
+
+	public boolean volumetricFogEnabled() {
+		return volumetricFogEnabled;
 	}
 }

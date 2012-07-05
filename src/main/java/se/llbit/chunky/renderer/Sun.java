@@ -384,24 +384,20 @@ public class Sun {
 		return d.dot(sw);
 	}
 
-	private static final double Br = 0.00002;
-	private static final double Bm = 0.0007;
-	private static final double g = -.001;
+	private static final double Br = 0.0002;
+	private static final double Bm = 0.0009;
+	private static final double g = -.0007;
 	
 	public double extinction(double s) {
 		return Math.exp(-(Br + Bm) * s);
 	}
 	
-	public double inscatter(double Fex, double theta, double attenuation) {
-		/*if (attenuation < Ray.EPSILON || Fex > 1-Ray.EPSILON) {
-			return 0;
-		} else {*/
-			double cos_theta = Math.cos(theta);
-			double cos2_theta = cos_theta*cos_theta;
-			double Brt = (3 / (16*Math.PI)) * Br * (1 + cos2_theta);
-			double Bmt = (1 / (4*Math.PI)) * Bm * ((1-g)*(1-g)) / Math.pow(1 + g*g + 2*g*cos_theta, 3/2.);
-			return ((Brt + Bmt) / (Br + Bm)) * (1 - Fex);
-		/*}*/
+	public double inscatter(double Fex, double theta) {
+		double cos_theta = Math.cos(theta);
+		double cos2_theta = cos_theta*cos_theta;
+		double Brt = (3 / (16*Math.PI)) * Br * (1 + cos2_theta);
+		double Bmt = (1 / (4*Math.PI)) * Bm * ((1-g)*(1-g)) / Math.pow(1 + g*g + 2*g*cos_theta, 3/2.);
+		return ((Brt + Bmt) / (Br + Bm)) * (1 - Fex);
 	}
 
 	public Color getAwtColor() {
