@@ -575,9 +575,9 @@ public class RenderManager extends Thread {
 						b = Math.pow(b, corr);
 					}
 				} else {
-					r *= 1.5;
-					g *= 1.5;
-					b *= 1.5;
+					r = Math.sqrt(r);
+					g = Math.sqrt(g);
+					b = Math.sqrt(b);
 				}
 				
 				r = Math.min(1, r);
