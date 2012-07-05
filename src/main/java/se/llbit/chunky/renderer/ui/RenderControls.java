@@ -60,9 +60,7 @@ import se.llbit.chunky.main.Chunky;
 import se.llbit.chunky.renderer.Camera;
 import se.llbit.chunky.renderer.RenderManager;
 import se.llbit.chunky.renderer.RenderStateListener;
-import se.llbit.chunky.renderer.Scene;
 import se.llbit.chunky.renderer.SceneManager;
-import se.llbit.util.ProgramProperties;
 
 @SuppressWarnings("serial")
 public class RenderControls extends JDialog {
@@ -81,13 +79,11 @@ public class RenderControls extends JDialog {
 	private JSlider sunPitchSlider;
 	private JSlider focalOffsetSlider;
 	private JSlider fovSlider;
-	private JSlider gammaSlider;
 	private JButton loadSkymapBtn;
 	private JTextField widthField;
 	private JTextField heightField;
 	private JSlider dofSlider;
 	private JTextField fovField;
-	private JTextField gammaField;
 	private JTextField dofField;
 	private JTextField focalOffsetField;
 	private JButton startRenderBtn;
@@ -298,7 +294,6 @@ public class RenderControls extends JDialog {
 	private Component buildGeneralPane() {
 		JLabel widthLbl = new JLabel("Canvas width: ");
 		JLabel heightLbl = new JLabel("Canvas height: ");
-		JLabel gammaLbl = new JLabel("gamma correction: ");
 		
 		widthField = new JTextField(10);
 		widthField.addActionListener(canvasSizeListener);
@@ -307,10 +302,6 @@ public class RenderControls extends JDialog {
 		
 		updateWidthField();
 		updateHeightField();
-		
-		gammaField = new JTextField(5);
-		gammaField.addActionListener(gammaFieldListener);
-		updateGammaField();
 		
 		saveSceneBtn = new JButton("Save Scene");
 		saveSceneBtn.addActionListener(saveSceneListener);
@@ -347,10 +338,6 @@ public class RenderControls extends JDialog {
 				}
 			}
 		});
-		
-		gammaSlider = new JSlider(1, 100);
-		gammaSlider.addChangeListener(gammaListener);
-		updateGammaSlider();
 		
 		JSeparator sep1 = new JSeparator();
 		JSeparator sep2 = new JSeparator();
@@ -393,9 +380,9 @@ public class RenderControls extends JDialog {
 		biomeColorsCB = new JCheckBox("enable biome colors");
 		updateBiomeColorsCB();
 		
-		JCheckBox postProcessCB = new JCheckBox("enable gamma correction");
-		postProcessCB.setSelected(controller.scene().getGammaCorrectionEnabled());
-		postProcessCB.addActionListener(new ActionListener() {
+		JCheckBox gammaCorrectionCB = new JCheckBox("enable gamma correction");
+		gammaCorrectionCB.setSelected(controller.scene().getGammaCorrectionEnabled());
+		gammaCorrectionCB.addActionListener(new ActionListener() {
 			@Override
 			public void actionPerformed(ActionEvent e) {
 				JCheckBox source = (JCheckBox) e.getSource();
@@ -456,11 +443,7 @@ public class RenderControls extends JDialog {
 							.addPreferredGap(LayoutStyle.ComponentPlacement.RELATED)
 							.addComponent(doubleCanvasSizeBtn))
 						.addComponent(sep2)
-						.addGroup(layout.createSequentialGroup()
-							.addComponent(gammaLbl)
-							.addComponent(gammaSlider)
-							.addComponent(gammaField))
-						.addComponent(postProcessCB)
+						.addComponent(gammaCorrectionCB)
 						.addComponent(stillWaterCB)
 						.addComponent(clearWaterCB)
 						.addComponent(biomeColorsCB)
@@ -497,11 +480,7 @@ public class RenderControls extends JDialog {
 				.addPreferredGap(LayoutStyle.ComponentPlacement.UNRELATED)
 				.addComponent(sep2)
 				.addPreferredGap(LayoutStyle.ComponentPlacement.UNRELATED)
-				.addGroup(layout.createParallelGroup()
-					.addComponent(gammaLbl)
-					.addComponent(gammaSlider)
-					.addComponent(gammaField, GroupLayout.PREFERRED_SIZE, GroupLayout.PREFERRED_SIZE, GroupLayout.PREFERRED_SIZE))
-				.addComponent(postProcessCB)
+				.addComponent(gammaCorrectionCB)
 				.addComponent(stillWaterCB)
 				.addComponent(clearWaterCB)
 				.addComponent(biomeColorsCB)
@@ -929,19 +908,6 @@ public class RenderControls extends JDialog {
 			updateFovField();
 		}
 	};
-	ChangeListener gammaListener = new ChangeListener() {
-		@Override
-		public void stateChanged(ChangeEvent e) {
-			JSlider source = (JSlider) e.getSource();
-			double value = (double) (source.getValue() - source.getMinimum())
-					/ (source.getMaximum() - source.getMinimum());
-			double scale = Scene.MAX_GAMMA
-				- Scene.MIN_GAMMA;
-			controller.scene().setGamma(
-					value * scale + Scene.MIN_GAMMA);
-			updateGammaField();
-		}
-	};
 	ChangeListener focalOffsetListener = new ChangeListener() {
 		@Override
 		public void stateChanged(ChangeEvent e) {
@@ -993,21 +959,6 @@ public class RenderControls extends JDialog {
 				value = Math.min(value, Camera.MAX_FOV);
 				controller.scene().camera().setFov(value);
 				updateFovSlider();
-			} catch (NumberFormatException ex) {
-			} catch (ParseException ex) {
-			}
-		}
-	};
-	ActionListener gammaFieldListener = new ActionListener() {
-		@Override
-		public void actionPerformed(ActionEvent e) {
-			JTextField source = (JTextField) e.getSource();
-			try {
-				double value = numberFormat.parse(source.getText()).doubleValue();
-				value = Math.max(value, Scene.MIN_GAMMA);
-				value = Math.min(value, Scene.MAX_GAMMA);
-				controller.scene().setGamma(value);
-				updateGammaSlider();
 			} catch (NumberFormatException ex) {
 			} catch (ParseException ex) {
 			}
@@ -1087,12 +1038,6 @@ public class RenderControls extends JDialog {
 		skyRotation.addChangeListener(skyRotationListener);
 	}
 	
-	protected void updateGammaField() {
-		gammaField.removeActionListener(gammaFieldListener);
-		gammaField.setText(String.format("%.2f", controller.scene().getGamma()));
-		gammaField.addActionListener(gammaFieldListener);
-	}
-	
 	protected void updateSunPitchSlider() {
 		sunPitchSlider.removeChangeListener(sunPitchListener);
 		sunPitchSlider.setValue((int) (controller.scene().sun().getSunPitch() * 200 / Math.PI));
@@ -1148,16 +1093,6 @@ public class RenderControls extends JDialog {
 		fovSlider.addChangeListener(fovListener);
 	}
 
-	protected void updateGammaSlider() {
-		gammaSlider.removeChangeListener(gammaListener);
-		double value = (controller.scene().getGamma()
-				- Scene.MIN_GAMMA)
-				/ (Scene.MAX_GAMMA - Scene.MIN_GAMMA);
-		double scale = gammaSlider.getMaximum() - gammaSlider.getMinimum();
-		gammaSlider.setValue((int) (value * scale + gammaSlider.getMinimum()));
-		gammaSlider.addChangeListener(gammaListener);
-	}
-
 	public void setStatusText(final String text) {
 		SwingUtilities.invokeLater(new Runnable() {
 			@Override
@@ -1182,11 +1117,9 @@ public class RenderControls extends JDialog {
 	public void sceneDescriptionLoaded() {
 		updateDofField();
 		updateFovField();
-		updateGammaField();
 		updateFocalOffsetField();
 		updateDofSlider();
 		updateFovSlider();
-		updateGammaSlider();
 		updateFocalOffsetSlider();
 		updateWidthField();
 		updateHeightField();

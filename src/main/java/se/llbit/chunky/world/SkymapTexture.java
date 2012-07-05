@@ -39,9 +39,9 @@ public class SkymapTexture extends Texture {
 			for (int x = 0; x < width; ++x) {
 				int index =  width*y + x;
 				Color.getRGBAComponents(image.getRGB(x, y), linear[index]);
-				linear[index][0] = linear[index][0] * linear[index][0];
-				linear[index][1] = linear[index][1] * linear[index][1];
-				linear[index][2] = linear[index][2] * linear[index][2];
+				linear[index][0] = (float) Math.pow(linear[index][0], Scene.DEFAULT_GAMMA);
+				linear[index][1] = (float) Math.pow(linear[index][1], Scene.DEFAULT_GAMMA);
+				linear[index][2] = (float) Math.pow(linear[index][2], Scene.DEFAULT_GAMMA);
 				avgColorLinear[0] += linear[index][3] * linear[index][0];
 				avgColorLinear[1] += linear[index][3] * linear[index][1];
 				avgColorLinear[2] += linear[index][3] * linear[index][2];

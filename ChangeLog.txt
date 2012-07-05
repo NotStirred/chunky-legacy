@@ -3,6 +3,9 @@
     * Added atmospheric effects
     * Save canvas size when using the Halve and Double buttons
     * Made renderer more robust in the handling of transparent textures
+    * Preview images are rendered with a quick gamma adjustment (not correct,
+      but close enough and much quicker)
+    * Removed gamma adjustment options from Render Controls dialog
 
 1.0.8 - 2012-07-04
     * Fixed error causing submerged objects to be too well lit by sunlight
