@@ -7,6 +7,9 @@
       but close enough and much quicker)
     * Removed gamma adjustment options from Render Controls dialog
     * Improved skymap loading times (multithreaded texture preprocessing)
+    * In order to save space in the Render Controls dialog the
+      sun color changer was replaced with a button that opens the same tool in
+      a new dialog
 
 1.0.8 - 2012-07-04
     * Fixed error causing submerged objects to be too well lit by sunlight

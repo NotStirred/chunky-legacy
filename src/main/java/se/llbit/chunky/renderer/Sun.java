@@ -16,6 +16,7 @@
  */
 package se.llbit.chunky.renderer;
 
+import java.awt.Color;
 import java.util.Random;
 
 import se.llbit.chunky.world.Texture;
@@ -200,7 +201,7 @@ public class Sun {
 		su.cross(sv, sw);
 		
 		emittance.set(color);
-		emittance.scale(intensity);
+		emittance.scale(Math.pow(intensity, Scene.DEFAULT_GAMMA));
 		
 		updateSkylightValues();
 	}
@@ -256,9 +257,9 @@ public class Sun {
 	public boolean intersect(Ray ray) {
 		/*double dot = ray.d.x * sw.x + ray.d.y * sw.y + ray.d.z * sw.z;
 		if (dot >= RADIUS_COS) {
-			ray.color.x = emittance.x * intensity * 3;
-			ray.color.y = emittance.y * intensity * 3;
-			ray.color.z = emittance.z * intensity * 3;
+			ray.color.x = emittance.x * 3;
+			ray.color.y = emittance.y * 3;
+			ray.color.z = emittance.z * 3;
 			ray.hit = true;
 			return true;
 		}*/
@@ -274,9 +275,9 @@ public class Sun {
 			double b = Math.PI/2 - Math.acos(ray.d.dot(sv)) + WIDTH;
 			if (b >= 0 && b < WIDTH2) {
 				texture.getColor(a / WIDTH2, b / WIDTH2, ray.color);
-				ray.color.x *= emittance.x * intensity * 10;
-				ray.color.y *= emittance.y * intensity * 10;
-				ray.color.z *= emittance.z * intensity * 10;
+				ray.color.x *= emittance.x * 10;
+				ray.color.y *= emittance.y * 10;
+				ray.color.z *= emittance.z * 10;
 				ray.hit = true;
 				return true;
 			}
@@ -401,5 +402,12 @@ public class Sun {
 			double Bmt = (1 / (4*Math.PI)) * Bm * ((1-g)*(1-g)) / Math.pow(1 + g*g + 2*g*cos_theta, 3/2.);
 			return ((Brt + Bmt) / (Br + Bm)) * (1 - Fex);
 		/*}*/
+	}
+
+	public Color getAwtColor() {
+		return new Color(
+				(float) Math.min(1, color.x),
+				(float) Math.min(1, color.y),
+				(float) Math.min(1, color.z));
 	}
 }
