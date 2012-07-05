@@ -630,11 +630,7 @@ public class Scene {
 		ray.x.y -= origin.y;
 		ray.x.z -= origin.z;
 		
-		pathTrace(ray, pool, vectorPool, random, 1);
-
-		if (!ray.hit) {
-			ray.color.x = ray.color.y = ray.color.z = 0;
-		}
+		pathTrace(ray, pool, vectorPool, random, 1, true);
 	}
 
 	private void getIntersectionColor(Ray ray) {
@@ -668,11 +664,13 @@ public class Scene {
 	}
 	
 	public void pathTrace(Ray ray, RayPool rayPool,
-			VectorPool vectorPool, Random random, int addEmitted) {
+			VectorPool vectorPool, Random random, int addEmitted,
+			boolean first) {
 		
 		Ray reflected = rayPool.get();
 		Ray transmitted = rayPool.get();
 		Ray refracted = rayPool.get();
+		double s = 0;
 		
 		while (true) {
 
@@ -686,6 +684,9 @@ public class Scene {
 					ray.currentMaterial = Block.WATER.id;
 					ray.prevMaterial = 0;
 					WaterModel.intersect(ray);
+					
+					s = ray.distance;
+					first = false;
 				} else {
 					if (ray.depth == 0) {
 						// direct sky hit
@@ -719,13 +720,18 @@ public class Scene {
 			if (pDiffuse + pSpecular < Ray.EPSILON && n1 == n2)
 				continue;
 			
+			if (first) {
+				s = ray.distance;
+				first = false;
+			}
+			
 			if (BlockType.shiny.contains(currentBlock) &&
 					random.nextDouble() < pSpecular) {
 
 				getSpecularReflectedRay(ray, reflected);
 
 				if (!kill(reflected, random)) {
-					pathTrace(reflected, rayPool, vectorPool, random, 1);
+					pathTrace(reflected, rayPool, vectorPool, random, 1, false);
 					if (reflected.hit) {
 						ray.color.x *= reflected.color.x;
 						ray.color.y *= reflected.color.y;
@@ -782,7 +788,7 @@ public class Scene {
 	
 							getDiffuseReflectedRay(ray, reflected, random);
 							
-							pathTrace(reflected, rayPool, vectorPool, random, 0);
+							pathTrace(reflected, rayPool, vectorPool, random, 0, false);
 							ray.hit = ray.hit || reflected.hit;
 							if (ray.hit) {
 								ray.color.x = ray.color.x
@@ -798,7 +804,7 @@ public class Scene {
 						} else {
 							getDiffuseReflectedRay(ray, reflected, random);
 							
-							pathTrace(reflected, rayPool, vectorPool, random, 0);
+							pathTrace(reflected, rayPool, vectorPool, random, 0, false);
 							ray.hit = ray.hit || reflected.hit;
 							if (ray.hit) {
 								ray.color.x = ray.color.x
@@ -825,7 +831,7 @@ public class Scene {
 						// total internal reflection
 						getSpecularReflectedRay(ray, reflected);
 						if (!kill(reflected, random)) {
-							pathTrace(reflected, rayPool, vectorPool, random, 1);
+							pathTrace(reflected, rayPool, vectorPool, random, 1, false);
 							if (reflected.hit) {
 								
 								ray.color.x = reflected.color.x;
@@ -849,7 +855,7 @@ public class Scene {
 							
 							if (random.nextDouble() < Rtheta) {
 								getSpecularReflectedRay(ray, reflected);
-								pathTrace(reflected, rayPool, vectorPool, random, 1);
+								pathTrace(reflected, rayPool, vectorPool, random, 1, false);
 								if (reflected.hit) {
 									ray.color.x = reflected.color.x;
 									ray.color.y = reflected.color.y;
@@ -876,7 +882,7 @@ public class Scene {
 											refracted.d, refracted.x);
 								}
 								
-								pathTrace(refracted, rayPool, vectorPool, random, 1);
+								pathTrace(refracted, rayPool, vectorPool, random, 1, false);
 								if (refracted.hit) {
 									ray.color.x = ray.color.x * pDiffuse + (1-pDiffuse);
 									ray.color.y = ray.color.y * pDiffuse + (1-pDiffuse);
@@ -896,7 +902,7 @@ public class Scene {
 					transmitted.x.scaleAdd(Ray.OFFSET, transmitted.d,
 							transmitted.x);
 
-					pathTrace(transmitted, rayPool, vectorPool, random, 1);
+					pathTrace(transmitted, rayPool, vectorPool, random, 1, false);
 					if (transmitted.hit) {
 						ray.color.x = ray.color.x * pDiffuse + (1-pDiffuse);
 						ray.color.y = ray.color.y * pDiffuse + (1-pDiffuse);
@@ -909,7 +915,7 @@ public class Scene {
 				}
 			}
 			
-			// do fog
+			// do water fog
 			if (!clearWater && ray.hit && ray.getPrevBlock() == Block.WATER) {
 				double a = ray.distance / WATER_FOG_DEPTH;
 				double attenuation = 1 - Math.min(1, a*a);
@@ -917,23 +923,23 @@ public class Scene {
 				ray.color.y *= attenuation;
 				ray.color.z *= attenuation;
 				ray.color.w = attenuation;
-			}/* else {
-				double a = ray.distance / 100;
-				double attenuation = 1 - Math.min(1, a*a);
-				ray.color.x = ray.color.x * attenuation + (1-attenuation);
-				ray.color.y = ray.color.y * attenuation + (1-attenuation);
-				ray.color.z = ray.color.z * attenuation + (1-attenuation);
-				ray.color.w = attenuation;
-			}*/
+			}
 			
 			break;
+		}
+		if (!ray.hit) {
+			s = ray.distance;
+			ray.hit = true;
+			sun.doAtmos(ray, s);
+		} else if (s > 0) {
+			sun.doAtmos(ray, s);
 		}
 		
 		rayPool.dispose(reflected);
 		rayPool.dispose(transmitted);
 		rayPool.dispose(refracted);
 	}
-	
+
 	public static final void getDiffuseReflectedRay(Ray ray, Ray reflected, Random random) {
 		reflected.set(ray);
 

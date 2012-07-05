@@ -355,4 +355,24 @@ public class Sun {
 		vectorPool.dispose(v);
 		vectorPool.dispose(w);
 	}
+
+	/**
+	 * Atmospheric extinction and inscattering of ray.
+	 * @param ray
+	 */
+	public void doAtmos(Ray ray, double s) {
+		double Br = 0.00002;
+		double Bm = 0.0007;
+		double g = -.001;
+		double theta = ray.d.dot(sw);
+		double cos_theta = Math.cos(theta);
+		double cos2_theta = cos_theta*cos_theta;
+		double Fex = Math.exp(-(Br + Bm) * s);
+		double Brt = (3 / (16*Math.PI)) * Br * (1 + cos2_theta);
+		double Bmt = (1 / (4*Math.PI)) * Bm * ((1-g)*(1-g)) / Math.pow(1 + g*g + 2*g*cos_theta, 3/2.);
+		double Fin = ((Brt + Bmt) / (Br + Bm)) * (1 - Fex);
+		ray.color.x = ray.color.x * Fex + Fin * emittance.x;
+		ray.color.y = ray.color.y * Fex + Fin * emittance.y;
+		ray.color.z = ray.color.z * Fex + Fin * emittance.z;
+	}
 }
