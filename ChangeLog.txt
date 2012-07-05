@@ -1,5 +1,6 @@
 1.0.9 - TBD
     * Fixed flipped texture on the right hand side of stair blocks
+    * Added atmospheric effects
 
 1.0.8 - 2012-07-04
     * Fixed error causing submerged objects to be too well lit by sunlight
