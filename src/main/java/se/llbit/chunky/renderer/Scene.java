@@ -930,7 +930,7 @@ public class Scene {
 		if (s > 0) {
 			double Fex0 = sun.extinction(s);
 			
-			s *= random.nextDouble();
+			s = (s - Ray.OFFSET) * random.nextDouble();
 			
 			reflected.x.scaleAdd(s, od, ox);
 			sun.getRandomSunDirection(reflected, random, vectorPool);
@@ -942,9 +942,9 @@ public class Scene {
 			double Fex = sun.extinction(s);
 			double Fin = sun.inscatter(Fex, theta, attenuation);
 
-			ray.color.x = Fex0 * ray.color.x + 100 * attenuation * Fin * sun.emittance.x * sun.getIntensity();
-			ray.color.y = Fex0 * ray.color.y + 100 * attenuation * Fin * sun.emittance.y * sun.getIntensity();
-			ray.color.z = Fex0 * ray.color.z + 100 * attenuation * Fin * sun.emittance.z * sun.getIntensity();
+			ray.color.x = Fex0 * ray.color.x + 80 * attenuation * Fin * sun.emittance.x * sun.getIntensity();
+			ray.color.y = Fex0 * ray.color.y + 80 * attenuation * Fin * sun.emittance.y * sun.getIntensity();
+			ray.color.z = Fex0 * ray.color.z + 80 * attenuation * Fin * sun.emittance.z * sun.getIntensity();
 		}
 		
 		rayPool.dispose(reflected);
