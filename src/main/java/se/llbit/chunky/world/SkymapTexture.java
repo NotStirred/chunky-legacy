@@ -94,8 +94,8 @@ public class SkymapTexture extends Texture {
 		
 		// gamma correct the texture
 		
-		int segX = 1;
-		int segY = 6;
+		int segX = 4;
+		int segY = 4;
 		if (width < segX)
 			segX = 1;
 		if (height < segY)
