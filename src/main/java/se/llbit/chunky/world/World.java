@@ -27,9 +27,7 @@ import java.util.Collection;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.LinkedList;
-import java.util.List;
 import java.util.Map;
-import java.util.Queue;
 import java.util.Set;
 import java.util.zip.GZIPInputStream;
 import java.util.zip.ZipEntry;
@@ -45,11 +43,6 @@ import se.llbit.chunky.world.storage.RegionFile;
 import se.llbit.chunky.world.storage.RegionFileCache;
 import se.llbit.nbt.AnyTag;
 import se.llbit.nbt.NamedTag;
-import se.llbit.png.IDAT;
-import se.llbit.png.IDAT.IDATOutputStream;
-import se.llbit.png.IEND;
-import se.llbit.png.IHDR;
-import se.llbit.png.PngFileWriter;
 import se.llbit.util.Pair;
 
 /**

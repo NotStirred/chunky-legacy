@@ -22,7 +22,9 @@ import se.llbit.chunky.world.World;
 
 public class RenderDimensionJob extends Thread {
 	
+	@SuppressWarnings("unused")
 	private World world;
+	@SuppressWarnings("unused")
 	private File targetFile;
 	private ProgressPanel progress;
 

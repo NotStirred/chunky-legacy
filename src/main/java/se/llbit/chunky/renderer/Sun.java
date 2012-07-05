@@ -16,17 +16,14 @@
  */
 package se.llbit.chunky.renderer;
 
-import java.awt.image.BufferedImage;
 import java.util.Random;
 
 import se.llbit.chunky.world.Texture;
-import se.llbit.math.Color;
 import se.llbit.math.Ray;
 import se.llbit.math.Vector3d;
 import se.llbit.math.Vector4d;
 import se.llbit.nbt.CompoundTag;
 import se.llbit.nbt.DoubleTag;
-import se.llbit.resources.ImageLoader;
 import se.llbit.util.VectorPool;
 
 public class Sun {

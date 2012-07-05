@@ -27,7 +27,6 @@ import se.llbit.chunky.main.Chunky;
 import se.llbit.chunky.world.SkymapTexture;
 import se.llbit.chunky.world.Texture;
 import se.llbit.math.Color;
-import se.llbit.math.QuickMath;
 import se.llbit.math.Ray;
 import se.llbit.nbt.AnyTag;
 import se.llbit.nbt.CompoundTag;
