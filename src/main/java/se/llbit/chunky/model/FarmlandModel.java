@@ -42,6 +42,7 @@ public class FarmlandModel {
 				tex[ray.getBlockMetadata() % 9].getColor(ray);
 			else
 				Texture.dirt.getColor(ray);
+			ray.color.w = 1;
 			ray.distance += ray.tNear;
 			ray.x.scaleAdd(ray.tNear, ray.d, ray.x);
 			return true;

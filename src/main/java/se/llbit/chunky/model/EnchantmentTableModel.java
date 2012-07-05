@@ -32,6 +32,7 @@ public class EnchantmentTableModel {
 				Texture.enchantmentTableBottom.getColor(ray);
 			else
 				Texture.enchantmentTableSide.getColor(ray);
+			ray.color.w = 1;
 			ray.distance += ray.tNear;
 			ray.x.scaleAdd(ray.tNear, ray.d, ray.x);
 			return true;

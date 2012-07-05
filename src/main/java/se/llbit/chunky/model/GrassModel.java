@@ -88,6 +88,7 @@ public class GrassModel {
 					hit = true;
 				} else {
 					Texture.grassSideSaturated.getColor(ray);
+					ray.color.w = 1;
 					ray.n.set(quad.n);
 					ray.t = ray.tNear;
 					hit = true;

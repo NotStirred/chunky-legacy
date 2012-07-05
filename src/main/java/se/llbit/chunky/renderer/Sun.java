@@ -360,19 +360,49 @@ public class Sun {
 	 * Atmospheric extinction and inscattering of ray.
 	 * @param ray
 	 */
-	public void doAtmos(Ray ray, double s) {
-		double Br = 0.00002;
-		double Bm = 0.0007;
-		double g = -.001;
-		double theta = ray.d.dot(sw);
-		double cos_theta = Math.cos(theta);
-		double cos2_theta = cos_theta*cos_theta;
+	public void doAtmos(Ray ray, double s, double attenuation) {
+		double Br = 0.00002*10;
+		double Bm = 0.0007*10;
+		double g = -.001*10000;
 		double Fex = Math.exp(-(Br + Bm) * s);
-		double Brt = (3 / (16*Math.PI)) * Br * (1 + cos2_theta);
-		double Bmt = (1 / (4*Math.PI)) * Bm * ((1-g)*(1-g)) / Math.pow(1 + g*g + 2*g*cos_theta, 3/2.);
-		double Fin = ((Brt + Bmt) / (Br + Bm)) * (1 - Fex);
-		ray.color.x = ray.color.x * Fex + Fin * emittance.x;
-		ray.color.y = ray.color.y * Fex + Fin * emittance.y;
-		ray.color.z = ray.color.z * Fex + Fin * emittance.z;
+		if (attenuation < Ray.EPSILON) {
+			ray.color.x *= Fex;
+			ray.color.y *= Fex;
+			ray.color.z *= Fex;
+		} else {
+			double theta = ray.d.dot(sw);
+			double cos_theta = Math.cos(theta);
+			double cos2_theta = cos_theta*cos_theta;
+			double Brt = (3 / (16*Math.PI)) * Br * (1 + cos2_theta);
+			double Bmt = (1 / (4*Math.PI)) * Bm * ((1-g)*(1-g)) / Math.pow(1 + g*g + 2*g*cos_theta, 3/2.);
+			double Fin = ((Brt + Bmt) / (Br + Bm)) * (1 - Fex);
+			ray.color.x = ray.color.x * Fex + attenuation * Fin * emittance.x;
+			ray.color.y = ray.color.y * Fex + attenuation * Fin * emittance.y;
+			ray.color.z = ray.color.z * Fex + attenuation * Fin * emittance.z;
+		}
+	}
+
+	public double theta(Vector3d d) {
+		return d.dot(sw);
+	}
+
+	private static final double Br = 0.00002;
+	private static final double Bm = 0.0007;
+	private static final double g = -.001;
+	
+	public double extinction(double s) {
+		return Math.exp(-(Br + Bm) * s);
+	}
+	
+	public double inscatter(double Fex, double theta, double attenuation) {
+		/*if (attenuation < Ray.EPSILON || Fex > 1-Ray.EPSILON) {
+			return 0;
+		} else {*/
+			double cos_theta = Math.cos(theta);
+			double cos2_theta = cos_theta*cos_theta;
+			double Brt = (3 / (16*Math.PI)) * Br * (1 + cos2_theta);
+			double Bmt = (1 / (4*Math.PI)) * Bm * ((1-g)*(1-g)) / Math.pow(1 + g*g + 2*g*cos_theta, 3/2.);
+			return ((Brt + Bmt) / (Br + Bm)) * (1 - Fex);
+		/*}*/
 	}
 }

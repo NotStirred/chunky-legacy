@@ -35,7 +35,6 @@ import se.llbit.chunky.model.FenceModel;
 import se.llbit.chunky.model.FurnaceModel;
 import se.llbit.chunky.model.GlassPaneModel;
 import se.llbit.chunky.model.GrassModel;
-import se.llbit.chunky.model.JukeboxModel;
 import se.llbit.chunky.model.LadderModel;
 import se.llbit.chunky.model.LavaModel;
 import se.llbit.chunky.model.LeafModel;
@@ -562,9 +561,18 @@ public enum Block {
 		}
 	},
 	JUKEBOX			(0x54, "Jukebox", Texture.jukeboxSide, true, true) {
+		final Texture[] tex = {
+			Texture.jukeboxSide,
+			Texture.jukeboxSide,
+			Texture.jukeboxSide,
+			Texture.jukeboxSide,
+			Texture.jukeboxTop,
+			Texture.jukeboxSide,
+		};
+		
 		@Override
 		public boolean intersect(Ray ray) {
-			return JukeboxModel.intersect(ray);
+			return TexturedBlockModel.intersect(ray, tex);
 		}
 	},
 	FENCE			(0x55, "Fence", Icon.fence, false, true) {

@@ -55,6 +55,7 @@ public class LavaModel {
 		
 		if (block[level].intersect(ray)) {
 			Texture.lava.getColor(ray);
+			ray.color.w = 1;
 			ray.distance += ray.tNear;
 			ray.x.scaleAdd(ray.tNear, ray.d, ray.x);
 			return true;

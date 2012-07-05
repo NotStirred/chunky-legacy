@@ -192,8 +192,8 @@ public class Scene {
 		CompoundTag canvas = new CompoundTag();
 		CompoundTag worldTag = new CompoundTag();
 		
-		canvas.addItem("width", new IntTag(controller.bufferWidth));
-		canvas.addItem("height", new IntTag(controller.bufferHeight));
+		canvas.addItem("width", new IntTag(controller.canvasWidth));
+		canvas.addItem("height", new IntTag(controller.canvasHeight));
 		canvas.addItem("gamma", new DoubleTag(gamma));
 		
 		worldTag.addItem("worldDirectoryPath",
@@ -670,6 +670,8 @@ public class Scene {
 		Ray reflected = rayPool.get();
 		Ray transmitted = rayPool.get();
 		Ray refracted = rayPool.get();
+		Vector3d ox = vectorPool.get(ray.x);
+		Vector3d od = vectorPool.get(ray.d);
 		double s = 0;
 		
 		while (true) {
@@ -685,8 +687,10 @@ public class Scene {
 					ray.prevMaterial = 0;
 					WaterModel.intersect(ray);
 					
-					s = ray.distance;
-					first = false;
+					if (first) {
+						s = ray.distance;
+						first = false;
+					}
 				} else {
 					if (ray.depth == 0) {
 						// direct sky hit
@@ -767,18 +771,7 @@ public class Scene {
 							
 								reflected.currentMaterial = ray.prevMaterial;
 		
-								double attenuation = 1;
-								while (attenuation > 0) {
-									reflected.x.scaleAdd(Ray.OFFSET,
-											reflected.d, reflected.x);
-									if (!intersect(reflected))
-										break;
-									if (!clearWater && ray.getPrevBlock() == Block.WATER) {
-										double a = reflected.distance / WATER_FOG_DEPTH;
-										attenuation *= 1 - Math.min(1, a*a);
-									} else if (reflected.currentMaterial != 0)
-										attenuation *= 1 - reflected.color.w;
-								}
+								double attenuation = getDirectLightAttenuation(reflected);
 								
 								if (attenuation > 0) {
 									directLight = attenuation * reflected.d.dot(ray.n);
@@ -928,16 +921,53 @@ public class Scene {
 			break;
 		}
 		if (!ray.hit) {
-			s = ray.distance;
-			ray.hit = true;
-			sun.doAtmos(ray, s);
-		} else if (s > 0) {
-			sun.doAtmos(ray, s);
+			ray.color.set(0, 0, 0, 1);
+			if (first) {
+				s = ray.distance;
+			}
+		}
+		
+		if (s > 0) {
+			double Fex0 = sun.extinction(s);
+			
+			s *= random.nextDouble();
+			
+			reflected.x.scaleAdd(s, od, ox);
+			sun.getRandomSunDirection(reflected, random, vectorPool);
+			reflected.currentMaterial = 0;
+			
+			double theta = sun.theta(ray.d);
+			double attenuation = getDirectLightAttenuation(reflected);
+			
+			double Fex = sun.extinction(s);
+			double Fin = sun.inscatter(Fex, theta, attenuation);
+
+			ray.color.x = Fex0 * ray.color.x + 100 * attenuation * Fin * sun.emittance.x * sun.getIntensity();
+			ray.color.y = Fex0 * ray.color.y + 100 * attenuation * Fin * sun.emittance.y * sun.getIntensity();
+			ray.color.z = Fex0 * ray.color.z + 100 * attenuation * Fin * sun.emittance.z * sun.getIntensity();
 		}
 		
 		rayPool.dispose(reflected);
 		rayPool.dispose(transmitted);
 		rayPool.dispose(refracted);
+		vectorPool.dispose(ox);
+		vectorPool.dispose(od);
+	}
+
+	private double getDirectLightAttenuation(Ray ray) {
+		double attenuation = 1;
+		while (attenuation > 0) {
+			ray.x.scaleAdd(Ray.OFFSET,
+					ray.d, ray.x);
+			if (!intersect(ray))
+				break;
+			if (!clearWater && ray.getPrevBlock() == Block.WATER) {
+				double a = ray.distance / WATER_FOG_DEPTH;
+				attenuation *= 1 - Math.min(1, a*a);
+			} else if (ray.currentMaterial != 0)
+				attenuation *= 1 - ray.color.w;
+		}
+		return attenuation;
 	}
 
 	public static final void getDiffuseReflectedRay(Ray ray, Ray reflected, Random random) {

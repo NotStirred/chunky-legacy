@@ -192,13 +192,13 @@ public class ChestModel {
 			Quad side = rot[i];
 			if (side.intersect(ray)) {
 				texture[i].getColor(ray);
-				ray.color.w = 1;
 				ray.n.set(side.n);
 				ray.t = ray.tNear;
 				hit = true;
 			}
 		}
 		if (hit) {
+			ray.color.w = 1;
 			ray.distance += ray.t;
 			ray.x.scaleAdd(ray.t, ray.d, ray.x);
 		}
