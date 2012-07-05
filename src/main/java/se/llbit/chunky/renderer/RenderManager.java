@@ -61,6 +61,7 @@ import se.llbit.math.Ray;
 import se.llbit.math.Vector3d;
 import se.llbit.math.Ray.RayPool;
 import se.llbit.resources.ImageLoader;
+import se.llbit.util.ProgramProperties;
 import se.llbit.util.VectorPool;
 
 public class RenderManager extends Thread {
@@ -83,8 +84,8 @@ public class RenderManager extends Thread {
 	private BufferedImage buffer;
 	private double[][][][] samples = new double[NUM_JOBS][][][];
 	private int numSamples = 0;
-	int bufferWidth;
-	int bufferHeight;
+	int canvasWidth;
+	int canvasHeight;
 	private int[] width = new int[NUM_JOBS];
 	private int[] height = new int[NUM_JOBS];
 	private int[] xoffset = new int[NUM_JOBS];
@@ -162,8 +163,8 @@ public class RenderManager extends Thread {
 		scene = new Scene(this, world);
 		bufferedScene = new Scene(scene);
 		
-		bufferWidth = canvas.getWidth();
-		bufferHeight = canvas.getHeight();
+		canvasWidth = canvas.getWidth();
+		canvasHeight = canvas.getHeight();
 		initBuffers();
 		
 		// init worker data pools
@@ -261,14 +262,14 @@ public class RenderManager extends Thread {
 					}
 					
 					totalSamples = prevNumSamples
-						* ((long) (bufferWidth * bufferHeight));
+						* ((long) (canvasWidth * canvasHeight));
 					
 					int seconds = (int) ((frameTime / 1000) % 60);
 					int minutes = (int) ((frameTime / 60000) % 60);
 					int hours = (int) (frameTime / 3600000);
 					
 					StringBuffer buf = new StringBuffer();
-					buf.append(String.format("canvas size: %dx%d%n", bufferWidth, bufferHeight));
+					buf.append(String.format("canvas size: %dx%d%n", canvasWidth, canvasHeight));
 					buf.append(String.format("rendered for %d hours, %d minutes, %d seconds%n",
 							hours, minutes, seconds));
 					buf.append(String.format("%d samples per second%n",
@@ -377,15 +378,15 @@ public class RenderManager extends Thread {
 			out = new DataOutputStream(
 					new GZIPOutputStream(new FileOutputStream(
 					new File(createScenesDirectory(), fileName))));
-			out.writeInt(bufferWidth);
-			out.writeInt(bufferHeight);
+			out.writeInt(canvasWidth);
+			out.writeInt(canvasHeight);
 			out.writeInt(numSamples);
 			out.writeLong(frameTime);
-			int jobW = bufferWidth / SEG_X;
-			int jobH = bufferHeight / SEG_Y;
-			for (int y = 0; y < bufferHeight; ++y) {
+			int jobW = canvasWidth / SEG_X;
+			int jobH = canvasHeight / SEG_Y;
+			for (int y = 0; y < canvasHeight; ++y) {
 				int jobOffset = SEG_X * Math.min(SEG_Y-1, y/jobH);
-				for (int x = 0; x < bufferWidth; ++x) {
+				for (int x = 0; x < canvasWidth; ++x) {
 					int jobId = jobOffset + Math.min(SEG_X-1, x/jobW);
 					int xo = xoffset[jobId];
 					int yo = yoffset[jobId];
@@ -419,7 +420,7 @@ public class RenderManager extends Thread {
 					new File(createScenesDirectory(), fileName))));
 			int dumpWidth = in.readInt();
 			int dumpHeight= in.readInt();
-			if (dumpWidth != bufferWidth || dumpHeight != bufferHeight) {
+			if (dumpWidth != canvasWidth || dumpHeight != canvasHeight) {
 				status.println("Dump discarded! Incorrect widht/height.");
 				status.flush();
 				in.close();
@@ -427,11 +428,11 @@ public class RenderManager extends Thread {
 			}
 			numSamples = in.readInt();
 			frameTime = in.readLong();
-			int jobW = bufferWidth / SEG_X;
-			int jobH = bufferHeight / SEG_Y;
-			for (int y = 0; y < bufferHeight; ++y) {
+			int jobW = canvasWidth / SEG_X;
+			int jobH = canvasHeight / SEG_Y;
+			for (int y = 0; y < canvasHeight; ++y) {
 				int jobOffset = SEG_X * Math.min(SEG_Y-1, y/jobH);
-				for (int x = 0; x < bufferWidth; ++x) {
+				for (int x = 0; x < canvasWidth; ++x) {
 					int jobId = jobOffset + Math.min(SEG_X-1, x/jobW);
 					int xo = xoffset[jobId];
 					int yo = yoffset[jobId];
@@ -462,8 +463,8 @@ public class RenderManager extends Thread {
 	}
 
 	private void initBuffers() {
-		int h = bufferHeight/SEG_Y;
-		int w = bufferWidth/SEG_X;
+		int h = canvasHeight/SEG_Y;
+		int w = canvasWidth/SEG_X;
 		
 		for (int y = 0; y < SEG_Y; ++y) {
 			for (int x = 0; x < SEG_X; ++x) {
@@ -474,12 +475,12 @@ public class RenderManager extends Thread {
 				if (x < SEG_X-1)
 					width[i] = w;
 				else
-					width[i] = bufferWidth - xoffset[i];
+					width[i] = canvasWidth - xoffset[i];
 				
 				if (y < SEG_Y-1)
 					height[i] = h;
 				else
-					height[i] = bufferHeight - yoffset[i];
+					height[i] = canvasHeight - yoffset[i];
 			}
 		}
 
@@ -487,7 +488,7 @@ public class RenderManager extends Thread {
 			samples[i] = new double[width[i]][height[i]][3];
 		}
 		
-		buffer = new BufferedImage(bufferWidth, bufferHeight,
+		buffer = new BufferedImage(canvasWidth, canvasHeight,
 				BufferedImage.TYPE_INT_RGB);
 	}
 	
@@ -497,7 +498,7 @@ public class RenderManager extends Thread {
 				Graphics g = canvas.getGraphics();
 				g.drawImage(buffer,
 						0, 0, canvas.getWidth(), canvas.getHeight(),
-						0, 0, bufferWidth, bufferHeight, null);
+						0, 0, canvasWidth, canvasHeight, null);
 
 				int width = canvas.getWidth();
 				int height = canvas.getHeight();
@@ -583,7 +584,7 @@ public class RenderManager extends Thread {
 				g = Math.min(1, g);
 				b = Math.min(1, b);
 				
-				data[xp + yp * bufferWidth] = Color.getRGB(r, g, b);
+				data[xp + yp * canvasWidth] = Color.getRGB(r, g, b);
 			}
 		}
 	}
@@ -641,7 +642,7 @@ public class RenderManager extends Thread {
 		Vector3d d = vectorPool[workerId].get();
 		Vector3d ro = vectorPool[workerId].get();
 		Vector3d sample = vectorPool[workerId].get();
-		double aspect = bufferWidth / (double) bufferHeight;
+		double aspect = canvasWidth / (double) canvasHeight;
 		
 		Ray ray = rayPool[workerId].get();
 
@@ -664,8 +665,8 @@ public class RenderManager extends Thread {
 						
 						bufferedScene.camera().calcViewRay(ray, d, ro,
 								random[numThreads], aspect,
-								(.5 - (x + xoffset[jobId] + ox) / bufferWidth),
-								(-.5 + (y + yoffset[jobId] + oy) / bufferHeight));
+								(.5 - (x + xoffset[jobId] + ox) / canvasWidth),
+								(-.5 + (y + yoffset[jobId] + oy) / canvasHeight));
 						
 						bufferedScene.pathTrace(ray,
 								rayPool[workerId], vectorPool[workerId],
@@ -691,7 +692,7 @@ public class RenderManager extends Thread {
 			boolean needSecond = bufferedScene.previewCount > 1;
 			for (int x = 0; x < width[jobId]; ++x) {
 				double rayx = bufferedScene.camera().fovTan * aspect *
-						(.5 - (double) (x + xoffset[jobId]) / bufferWidth);
+						(.5 - (double) (x + xoffset[jobId]) / canvasWidth);
 				for (int y = 0; y < height[jobId]; ++y) {
 					if (!needSecond && ((x+y)%2 == 0)) {
 						continue;
@@ -707,7 +708,7 @@ public class RenderManager extends Thread {
 					} 
 					ray.setDefault();
 					ray.d.set(bufferedScene.camera().fovTan *
-							(-.5 + (double) (y + yoffset[jobId]) / bufferHeight),
+							(-.5 + (double) (y + yoffset[jobId]) / canvasHeight),
 							-1, rayx);
 					ray.d.normalize();
 					bufferedScene.camera().transform(ray.d);
@@ -1008,12 +1009,15 @@ public class RenderManager extends Thread {
 		throws InterruptedException {
 
 		waitOnWorkers();
-		bufferWidth = Math.max(MIN_CANVAS_WIDTH, width);
-		bufferHeight = Math.max(MIN_CANVAS_HEIGHT, height);
+		canvasWidth = Math.max(MIN_CANVAS_WIDTH, width);
+		canvasHeight = Math.max(MIN_CANVAS_HEIGHT, height);
 		initBuffers();
 		canvas.setPreferredSize(new Dimension(width, height));
 		view.pack();
 		scene.refresh();
+		
+		ProgramProperties.setProperty("3dcanvas.width", "" + canvasWidth);
+		ProgramProperties.setProperty("3dcanvas.height", "" + canvasHeight);
 	}
 
 	public synchronized String getStatusText() throws InterruptedException {
@@ -1024,23 +1028,23 @@ public class RenderManager extends Thread {
 	}
 
 	public int getCanvasWidth() {
-		return bufferWidth;
+		return canvasWidth;
 	}
 
 	public int getCanvasHeight() {
-		return bufferHeight;
+		return canvasHeight;
 	}
 	
 	public Scene scene() {
 		return scene;
 	}
 
-	public synchronized void setHalveCanvasSize() throws InterruptedException {
-		setCanvasSize(bufferWidth/2, bufferHeight/2);
+	public synchronized void halveCanvasSize() throws InterruptedException {
+		setCanvasSize(canvasWidth/2, canvasHeight/2);
 	}
 	
-	public void setDoubleCanvasSize() throws InterruptedException {
-		setCanvasSize(bufferWidth*2, bufferHeight*2);
+	public void doubleCanvasSize() throws InterruptedException {
+		setCanvasSize(canvasWidth*2, canvasHeight*2);
 	}
 	
 	public void addRenderStateListener(RenderStateListener listener) {

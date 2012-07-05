@@ -327,7 +327,7 @@ public class RenderControls extends JDialog {
 			@Override
 			public void actionPerformed(ActionEvent e) {
 				try {
-					controller.setHalveCanvasSize();
+					controller.halveCanvasSize();
 					widthField.setText("" + controller.getCanvasWidth());
 					heightField.setText("" + controller.getCanvasHeight());
 				} catch (InterruptedException e1) {
@@ -340,7 +340,7 @@ public class RenderControls extends JDialog {
 			@Override
 			public void actionPerformed(ActionEvent e) {
 				try {
-					controller.setDoubleCanvasSize();
+					controller.doubleCanvasSize();
 					widthField.setText("" + controller.getCanvasWidth());
 					heightField.setText("" + controller.getCanvasHeight());
 				} catch (InterruptedException e1) {
@@ -799,8 +799,6 @@ public class RenderControls extends JDialog {
 						Integer.parseInt(heightField.getText()));
 				widthField.setText("" + controller.getCanvasWidth());
 				heightField.setText("" + controller.getCanvasHeight());
-				ProgramProperties.setProperty("3dcanvas.width", "" + controller.getCanvasWidth());
-				ProgramProperties.setProperty("3dcanvas.height", "" + controller.getCanvasHeight());
 			} catch (NumberFormatException e1) {
 				Chunky.logger.info("Failed to set canvas size: invalid dimensions!");
 			} catch (InterruptedException e1) {
