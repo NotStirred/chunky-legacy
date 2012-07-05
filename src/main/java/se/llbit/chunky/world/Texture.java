@@ -298,12 +298,12 @@ public class Texture {
 	public static final Texture[] stoneBrickType =
 		{ stoneBrick, mossyStoneBrick, crackedStoneBrick, circleStoneBrick };
 	
-	private BufferedImage image;
-	protected float[][] linear;
+	protected BufferedImage image;
 	protected int width;
 	protected int height;
 	protected int avgColor;
-	protected float[] avgColorLinear;
+	private float[] avgColorLinear;
+	private float[][] linear;
 	private BufferedImage prescaled;
 	private int bufferedScale = -1;
 	
@@ -319,15 +319,15 @@ public class Texture {
 		setTexture(img);
 	}
 	
-	public void setTexture(BufferedImage newImg) {
-		if (newImg.getType() == BufferedImage.TYPE_INT_ARGB) {
-			image = newImg;
+	public void setTexture(BufferedImage newImage) {
+		if (newImage.getType() == BufferedImage.TYPE_INT_ARGB) {
+			image = newImage;
 		} else {
 			// convert to ARGB
-			image = new BufferedImage(newImg.getWidth(),
-					newImg.getHeight(), BufferedImage.TYPE_INT_ARGB);
+			image = new BufferedImage(newImage.getWidth(),
+					newImage.getHeight(), BufferedImage.TYPE_INT_ARGB);
 			Graphics g = image.createGraphics();
-			g.drawImage(newImg, 0, 0, null);
+			g.drawImage(newImage, 0, 0, null);
 			g.dispose();
 		}
 		

@@ -26,7 +26,6 @@ import javax.imageio.ImageIO;
 import se.llbit.chunky.main.Chunky;
 import se.llbit.chunky.world.SkymapTexture;
 import se.llbit.chunky.world.Texture;
-import se.llbit.math.Color;
 import se.llbit.math.Ray;
 import se.llbit.nbt.AnyTag;
 import se.llbit.nbt.CompoundTag;
@@ -76,93 +75,6 @@ public class Sky {
 		scene.refresh();
 	}
 	
-	@SuppressWarnings("unused")
-	private static final int SKYBOX = 1;
-	private static BufferedImage top = null;//ImageLoader.get("top"+SKYBOX+".jpg");
-	private static BufferedImage left = null;//ImageLoader.get("left"+SKYBOX+".jpg");
-	private static BufferedImage right = null;//ImageLoader.get("right"+SKYBOX+".jpg");
-	private static BufferedImage front = null;//ImageLoader.get("front"+SKYBOX+".jpg");
-	private static BufferedImage back = null;//ImageLoader.get("back"+SKYBOX+".jpg");
-	
-	public void getSkyboxColor(Ray ray) {
-		int face = 0;
-		double tNear = Double.POSITIVE_INFINITY;
-		double t1;
-		double t2;
-		if (ray.d.x != 0) {
-			t1 = 1 / ray.d.x;
-			t2 = Math.abs(t1);
-			if (t2 < tNear) {
-				tNear = t1;
-				if (t1 > 0) {
-					tNear = t1;
-					face = 0;
-				} else {
-					tNear = t2;
-					face = 1;
-				}
-			}
-		}
-		if (ray.d.y != 0) {
-			t1 = Math.abs(1 / ray.d.y);
-			if (t1 < tNear) {
-				tNear = t1;
-				face = 2;
-			}
-		}
-		if (ray.d.z != 0) {
-			t1 = 1 / ray.d.z;
-			t2 = Math.abs(t1);
-			if (t2 < tNear) {
-				if (t1 > 0) {
-					tNear = t1;
-					face = 3;
-				} else {
-					tNear = t2;
-					face = 4;
-				}
-			}
-		}
-
-		double x = ray.d.x * tNear;
-		double y = ray.d.y * tNear;
-		double z = ray.d.z * tNear;
-
-		double u = 0, v = 0;
-		BufferedImage texture = left;
-		switch (face) {
-			case 0:
-				texture = right;
-				v = 1 - (y / 2 + .5f);
-				u = 1 - (z / 2 + .5f);
-				break;
-			case 1:
-				texture = left;
-				v = 1 - (y / 2 + .5f);
-				u = z / 2 + .5f;
-				break;
-			case 2:
-				texture = top;
-				u = x / 2 + .5f;
-				v = z / 2 + .5f;
-				break;
-			case 3:
-				texture = front;
-				u = x / 2 + .5f;
-				v = 1 - (y / 2 + .5f);
-				break;
-			case 4:
-				texture = back;
-				u = 1 - (x / 2 + .5f);
-				v = 1 - (y / 2 + .5f);
-				break;
-		}
-		int rgb = texture.getRGB((int) (u * (texture.getWidth() - 1) + .5f),
-				(int) (v * (texture.getHeight() - 1) + .5f));
-		Color.getRGBComponents(rgb, ray.color);
-		ray.hit = true;
-	}
-
 	/**
 	 * Panormaic skymap color
 	 * @param ray
