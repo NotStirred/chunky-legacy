@@ -60,7 +60,6 @@ import se.llbit.math.Ray;
 import se.llbit.math.Vector3d;
 import se.llbit.math.Ray.RayPool;
 import se.llbit.resources.ImageLoader;
-import se.llbit.util.ProgramProperties;
 import se.llbit.util.VectorPool;
 
 /**

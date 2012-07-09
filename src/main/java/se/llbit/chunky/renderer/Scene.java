@@ -63,17 +63,47 @@ import se.llbit.util.VectorPool;
  * Scene description.
  */
 public class Scene {
+	
+	/**
+	 * Default specular reflection coefficient
+	 */
 	private static final float SPECULAR_COEFF = 0.31f;
+	
+	/**
+	 * Default water specular reflection coefficient
+	 */
 	public static final float WATER_SPECULAR = 0.46f;
+	
+	/**
+	 * Minimum gamma
+	 */
 	public static final double MIN_GAMMA = 1;
+	
+	/**
+	 * Maximum gamma
+	 */
 	public static final double MAX_GAMMA = 4;
+	
+	/**
+	 * Default gamma
+	 */
 	public static final double DEFAULT_GAMMA = 2.2;
+	
+	/**
+	 * Default emitter intensity
+	 */
 	public static final double DEFAULT_EMITTER_INTENSITY = 13;
 	
+	/**
+	 * Current CVF file format version
+	 */
 	public static final int CVF_VERSION = 1;
 	
 	private static final double WATER_FOG_DEPTH = 8.5;
 
+	/**
+	 * Recursive ray depth
+	 */
 	public static int rayDepth = 5;
 	
 	private String name = "default";
