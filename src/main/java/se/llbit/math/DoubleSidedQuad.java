@@ -22,10 +22,20 @@ package se.llbit.math;
  */
 public class DoubleSidedQuad extends Quad {
 	
+	/**
+	 * @param other
+	 * @param t
+	 */
 	public DoubleSidedQuad(Quad other, Transform t) {
 		super(other, t);
 	}
 
+	/**
+	 * @param p1
+	 * @param p2
+	 * @param p3
+	 * @param uv
+	 */
 	public DoubleSidedQuad(Vector3d p1, Vector3d p2, Vector3d p3, Vector4d uv) {
 		super(p1, p2, p3, uv);
 	}

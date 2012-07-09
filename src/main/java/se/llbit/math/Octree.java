@@ -23,14 +23,31 @@ package se.llbit.math;
  */
 public class Octree {
 
+	/**
+	 * An Octree node
+	 */
 	public static final class Node {
+		/**
+		 * The node type. Type is -1 if it's a non-leaf node.
+		 */
 		public int type;
+		
+		/**
+		 * Child array
+		 */
 		public Node[] children;
 
+		/**
+		 * Create new octree leaf node with the given type
+		 * @param type
+		 */
 		public Node(int type) {
 			this.type = type;
 		}
 
+		/**
+		 * Subdivide this leaf node
+		 */
 		public final void subdivide() {
 			children = new Node[8];
 			children[0] = new Node(type);
@@ -44,11 +61,19 @@ public class Octree {
 			type = -1;
 		}
 
+		/**
+		 * Merge the leafs of this node and make this node a
+		 * leaf node.
+		 * @param newType
+		 */
 		public final void merge(int newType) {
 			type = newType;
 			children = null;
 		}
 
+		/**
+		 * @return Calculated data size, in bytes, to store this node
+		 */
 		public int dataSize() {
 			if (type != -1) {
 				return 1;
@@ -60,6 +85,11 @@ public class Octree {
 			}
 		}
 
+		/**
+		 * @param index
+		 * @param data
+		 * @return A dump of the octree data in this node
+		 */
 		public int dumpData(int index, int[] data) {
 			if (type != -1) {
 				data[index++] = type;
@@ -76,8 +106,16 @@ public class Octree {
 		}
 	}
 
+	/**
+	 * Recursive depth of the octree
+	 */
 	public final int depth;
+	
+	/**
+	 * Root node
+	 */
 	public final Node root;
+	
 	private final Node[] parents;
 	private final Node[] cache;
 	private int cx = 0;

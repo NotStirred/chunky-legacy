@@ -27,9 +27,18 @@ public class Quad {
 	protected Vector3d yv = new Vector3d();
 	protected Vector4d uv = new Vector4d();
 	
+	/**
+	 * Normal vector
+	 */
 	public Vector3d n = new Vector3d();
+	
 	protected double d, xvl, yvl;
 	
+	/**
+	 * Create new Quad
+	 * @param other
+	 * @param t
+	 */
 	public Quad(Quad other, Transform t) {
 		o.set(other.o);
 		o.x -= .5;
@@ -51,6 +60,11 @@ public class Quad {
 		uv.set(other.uv);
 	}
 	
+	/**
+	 * Create transformed Quad
+	 * @param other
+	 * @param t
+	 */
 	public Quad(Quad other, Matrix3d t) {
 		o.set(other.o);
 		o.x -= .5;
@@ -72,6 +86,13 @@ public class Quad {
 		uv.set(other.uv);
 	}
 
+	/**
+	 * Create new quad
+	 * @param p1
+	 * @param p2
+	 * @param p3
+	 * @param uv
+	 */
 	public Quad(Vector3d p1, Vector3d p2, Vector3d p3, Vector4d uv) {
 		o.set(p1);
 		xv.sub(p2, p1);
@@ -86,6 +107,11 @@ public class Quad {
 		this.uv.w -= uv.z;
 	}
 	
+	/**
+	 * Find intersection between the given ray and this quad
+	 * @param ray
+	 * @return <code>true</code> if the ray intersects this quad
+	 */
 	public boolean intersect(Ray ray) {
 		double ix = ray.x.x - QuickMath.floor(ray.x.x + ray.d.x * Ray.OFFSET);
 		double iy = ray.x.y - QuickMath.floor(ray.x.y + ray.d.y * Ray.OFFSET);
@@ -113,42 +139,71 @@ public class Quad {
 		return false;
 	}
 
+	/**
+	 * @return A copy of this quad, rotated around the Y axis
+	 */
 	public Quad getYRotated() {
 		return new Quad(this, Transform.rotateY);
 	}
 	
+	/**
+	 * @return A copy of this quad, rotated around the X axis
+	 */
 	public Quad getXRotated() {
 		return new Quad(this, Transform.rotateX);
 	}
 	
+	/**
+	 * @return A copy of this quad, rotated around the negative X axis
+	 */
 	public Quad getNegXRotated() {
 		return new Quad(this, Transform.rotateNegX);
 	}
 	
+	/**
+	 * @return A copy of this quad, rotated around the Z axis
+	 */
 	public Quad getZRotated() {
 		return new Quad(this, Transform.rotateZ);
 	}
 	
+	/**
+	 * @return A copy of this quad, rotated around the negative Z axis
+	 */
 	public Quad getNegZRotated() {
 		return new Quad(this, Transform.rotateNegZ);
 	}
 	
+	/**
+	 * @param angle 
+	 * @return A copy of this quad, rotated around the X axis
+	 */
 	public Quad getXRotated(double angle) {
 		Matrix3d transform = new Matrix3d();
 		transform.rotX(angle);
 		return new Quad(this, transform);
 	}
 	
+	/**
+	 * @param angle 
+	 * @return A copy of this quad, rotated around the Z axis
+	 */
 	public Quad getZRotated(double angle) {
 		Matrix3d transform = new Matrix3d();
 		transform.rotZ(angle);
 		return new Quad(this, transform);
 	}
 	
+	/**
+	 * @return A flipped copy of this quad
+	 */
 	public Quad getFlipped() {
 		return new Quad(this, Transform.flipY);
 	}
 	
+	/**
+	 * @return A mirrored copy of this quad
+	 */
 	public Quad getMirrored() {
 		return new Quad(this, Transform.mirrorX);
 	}

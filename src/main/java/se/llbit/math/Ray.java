@@ -25,7 +25,14 @@ import se.llbit.chunky.world.Block;
  */
 public class Ray {
 	
+	/**
+	 * EPSILON
+	 */
 	public static final double EPSILON = 0.000005;
+	
+	/**
+	 * OFFSET
+	 */
 	public static final double OFFSET = 0.0001;
 
 	/**
@@ -58,16 +65,44 @@ public class Ray {
  	 */
 	public Vector3d emittance = new Vector3d();
 	
+	/**
+	 * Previous material
+	 */
 	public int prevMaterial;
+	
+	/**
+	 * Current material
+	 */
 	public int currentMaterial;
 	
+	/**
+	 * Recursive ray depth
+	 */
 	public int depth;
 
+	/**
+	 * t variable
+	 */
 	public double t;
+	
+	/**
+	 * tNear variable
+	 */
 	public double tNear;
 
-	public double u, v;
+	/**
+	 * Texture coordinate
+	 */
+	public double u;
 	
+	/**
+	 * Texture coordinate
+	 */
+	public double v;
+	
+	/**
+	 * Is the ray specularly reflected
+	 */
 	public boolean specular;
 
 	/**
@@ -94,6 +129,10 @@ public class Ray {
 		specular = true;
 	}
 	
+	/**
+	 * Clone other ray
+	 * @param other
+	 */
 	public void set(Ray other) {
 		prevMaterial = other.prevMaterial;
 		currentMaterial = other.currentMaterial;
@@ -108,12 +147,19 @@ public class Ray {
 		specular = other.specular;
 	}
 	
+	/**
+	 * A free list for ray objects.
+	 */
 	public static class RayPool {
 		private int limit = 10;
 		private int size = 0;
 		private Ray[] pool = new Ray[limit];
 		private static RayPool defaultInstance;
 	
+		/**
+		 * @param other
+		 * @return Next ray from free list
+		 */
 		public final Ray get(Ray other) {
 			Ray ray;
 			if (size == 0) {
@@ -125,6 +171,9 @@ public class Ray {
 			return ray;
 		}
 		
+		/**
+		 * @return Get default ray pool
+		 */
 		public static RayPool getDefaultRayPool() {
 			if (defaultInstance == null) {
 				defaultInstance = new RayPool();
@@ -132,6 +181,9 @@ public class Ray {
 			return defaultInstance;
 		}
 		
+		/**
+		 * @return Next ray from free list
+		 */
 		public final Ray get() {
 			Ray ray;
 			if (size == 0) {
@@ -143,6 +195,10 @@ public class Ray {
 			return ray;
 		}
 		
+		/**
+		 * Put ray back on the free list
+		 * @param ray
+		 */
 		public final void dispose(Ray ray) {
 			if (size == limit) {
 				int newLimit = limit * 2;
@@ -156,37 +212,63 @@ public class Ray {
 	}
 	
 
+	/**
+	 * @return Previous block
+	 */
 	public final Block getPrevBlock() {
 		return Block.values[prevMaterial & 0xFF];
 	}
 
+	/**
+	 * @return Current block
+	 */
 	public final Block getCurrentBlock() {
 		return Block.values[currentMaterial & 0xFF];
 	}
 	
+	/**
+	 * @return Previous block type
+	 */
 	public final int getPrevBlockType() {
 		return prevMaterial & 0xFF;
 	}
 
+	/**
+	 * @return Current block type
+	 */
 	public final int getCurrentBlockType() {
 		return currentMaterial & 0xFF;
 	}
 	
+	/**
+	 * @return Current block metadata
+	 */
 	public final int getBlockMetadata() {
 		return 0xF & (currentMaterial >> 8);
 	}
 
+	/**
+	 * Set origin and direction
+	 * @param o Origin
+	 * @param d Direction
+	 */
 	public final void set(Vector3d o, Vector3d d) {
 		setDefault();
 		this.x.set(o);
 		this.d.set(d);
 	}
 
+	/**
+	 * @return Biome color of current block
+	 */
 	public final float[] getBiomeColor() {
 		int biomeId = 0xFF & (currentMaterial >> 24);
 		return Biomes.getColorCorrected(biomeId);
 	}
 
+	/**
+	 * @return Biome id of current block
+	 */
 	public final int getBiomeId() {
 		return 0xFF & (currentMaterial >> 24);
 	}

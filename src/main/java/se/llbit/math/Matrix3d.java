@@ -29,6 +29,11 @@ public class Matrix3d {
 	@SuppressWarnings("javadoc")
 	public double m31, m32, m33;
 	
+	/**
+	 * Set the matrix to be a rotation matrix for rotation
+	 * around the X axis
+	 * @param theta
+	 */
 	public final void rotX(double theta) {
 		double cost = Math.cos(theta);
 		double sint = Math.sin(theta);
@@ -43,6 +48,11 @@ public class Matrix3d {
 		m33 = cost;
 	}
 	
+	/**
+	 * Set the matrix to be a rotation matrix for rotation
+	 * around the Y axis
+	 * @param theta
+	 */
 	public final void rotY(double theta) {
 		double cost = Math.cos(theta);
 		double sint = Math.sin(theta);
@@ -57,6 +67,11 @@ public class Matrix3d {
 		m33 = cost;
 	}
 	
+	/**
+	 * Set the matrix to be a rotation matrix for rotation
+	 * around the X axis
+	 * @param theta
+	 */
 	public final void rotZ(double theta) {
 		double cost = Math.cos(theta);
 		double sint = Math.sin(theta);
@@ -71,17 +86,28 @@ public class Matrix3d {
 		m33 = 1;
 	}
 
+	/**
+	 * Transform a vector using this matrix
+	 * @param o
+	 */
 	public void transform(Vector3d o) {
 		o.set(m11*o.x + m12*o.y + m13*o.z,
 				m21*o.x + m22*o.y + m23*o.z,
 				m31*o.x + m32*o.y + m33*o.z);
 	}
 
+	/**
+	 * Set to the identity matrix
+	 */
 	public final void setIdentity() {
 		m11 = m22 = m33 = 1;
 		m12 = m13 = m21 = m23 = m31 = m32 = 0;
 	}
 
+	/**
+	 * Set equal to other matrix
+	 * @param o
+	 */
 	public final void set(Matrix3d o) {
 		m11 = o.m11;
 		m12 = o.m12;
@@ -94,6 +120,10 @@ public class Matrix3d {
 		m33 = o.m33;
 	}
 
+	/**
+	 * Multiply with other matrix
+	 * @param o
+	 */
 	public final void mul(Matrix3d o) {
 		double t11 = m11*o.m11 + m12*o.m21 + m13*o.m23;
 		double t12 = m11*o.m12 + m12*o.m22 + m13*o.m32;
