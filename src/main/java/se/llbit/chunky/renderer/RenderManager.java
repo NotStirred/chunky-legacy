@@ -1118,9 +1118,6 @@ public class RenderManager extends Thread {
 		canvas.setPreferredSize(new Dimension(width, height));
 		view.pack();
 		scene.refresh();
-		
-		ProgramProperties.setProperty("3dcanvas.width", "" + canvasWidth);
-		ProgramProperties.setProperty("3dcanvas.height", "" + canvasHeight);
 	}
 
 	/**

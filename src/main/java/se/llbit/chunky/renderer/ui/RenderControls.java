@@ -61,6 +61,7 @@ import se.llbit.chunky.renderer.Camera;
 import se.llbit.chunky.renderer.RenderManager;
 import se.llbit.chunky.renderer.RenderStateListener;
 import se.llbit.chunky.renderer.SceneManager;
+import se.llbit.util.ProgramProperties;
 
 /**
  * Render Controls dialog.
@@ -351,6 +352,19 @@ public class RenderControls extends JDialog {
 			}
 		});
 		
+		JButton makeDefaultBtn = new JButton("Make Default");
+		makeDefaultBtn.setToolTipText("Make the current canvas size the default");
+		makeDefaultBtn.addActionListener(new ActionListener() {
+			@Override
+			public void actionPerformed(ActionEvent arg0) {
+				ProgramProperties.setProperty("3dcanvas.width",
+						"" + manager.getCanvasWidth());
+				ProgramProperties.setProperty("3dcanvas.height",
+						"" + manager.getCanvasHeight());
+				ProgramProperties.saveProperties("Chunky properties");
+			}
+		});
+		
 		JSeparator sep1 = new JSeparator();
 		JSeparator sep2 = new JSeparator();
 		
@@ -453,7 +467,9 @@ public class RenderControls extends JDialog {
 							.addPreferredGap(LayoutStyle.ComponentPlacement.RELATED)
 							.addComponent(halfCanvasSizeBtn)
 							.addPreferredGap(LayoutStyle.ComponentPlacement.RELATED)
-							.addComponent(doubleCanvasSizeBtn))
+							.addComponent(doubleCanvasSizeBtn)
+							.addPreferredGap(LayoutStyle.ComponentPlacement.RELATED)
+							.addComponent(makeDefaultBtn))
 						.addComponent(sep2)
 						.addComponent(gammaCorrectionCB)
 						.addComponent(stillWaterCB)
@@ -488,7 +504,8 @@ public class RenderControls extends JDialog {
 				.addGroup(layout.createParallelGroup()
 					.addComponent(setCanvasSizeBtn)
 					.addComponent(halfCanvasSizeBtn)
-					.addComponent(doubleCanvasSizeBtn))
+					.addComponent(doubleCanvasSizeBtn)
+					.addComponent(makeDefaultBtn))
 				.addPreferredGap(LayoutStyle.ComponentPlacement.UNRELATED)
 				.addComponent(sep2)
 				.addPreferredGap(LayoutStyle.ComponentPlacement.UNRELATED)
