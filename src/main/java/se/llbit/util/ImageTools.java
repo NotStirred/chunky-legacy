@@ -20,6 +20,11 @@ import java.awt.image.BufferedImage;
 
 import se.llbit.math.Color;
 
+/**
+ * Image manipulation utility methods.
+ * 
+ * @author Jesper Öqvist <jesper@llbit.se>
+ */
 public class ImageTools {
 
 	/**
