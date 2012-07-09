@@ -32,7 +32,7 @@ import java.util.Collection;
 import javax.swing.JPanel;
 
 import se.llbit.chunky.main.Chunky;
-import se.llbit.chunky.main.RenderBuffer;
+import se.llbit.chunky.map.RenderBuffer;
 import se.llbit.chunky.world.ChunkPosition;
 import se.llbit.chunky.world.ChunkView;
 import se.llbit.chunky.world.World;
@@ -46,7 +46,14 @@ import se.llbit.chunky.world.listeners.ChunkUpdateListener;
 @SuppressWarnings("serial")
 public class ChunkMap extends JPanel implements ChunkUpdateListener {
 
+	/**
+	 * Default width of the chunk map.
+	 */
 	public static final int DEFAULT_WIDTH = 800;
+	
+	/**
+	 * Default height of the chunk map.
+	 */
 	public static final int DEFAULT_HEIGHT = 600;
 	
 	private Chunky chunky;
@@ -61,15 +68,15 @@ public class ChunkMap extends JPanel implements ChunkUpdateListener {
 	private RenderBuffer renderBuffer;
 	private ChunkView view;
 
+	/**
+	 * Mouse listener for the chunk map UI element.
+	 */
 	public class MapMouseListener implements MouseListener,
 			MouseMotionListener, MouseWheelListener {
 
 		private int ox = 0;
 		private int oy = 0;
 		private boolean dragging = false;
-
-		public MapMouseListener() {
-		}
 
 		private void setMotionOrigin(MouseEvent e) {
 			ox = e.getX();
@@ -157,6 +164,9 @@ public class ChunkMap extends JPanel implements ChunkUpdateListener {
 		}
 	}
 
+	/**
+	 * @param chunky
+	 */
 	public ChunkMap(final Chunky chunky) {
 		this.chunky = chunky;
 
@@ -251,6 +261,10 @@ public class ChunkMap extends JPanel implements ChunkUpdateListener {
 		}
 	}
 
+	/**
+	 * Render the map to a PNG file
+	 * @param targetFile
+	 */
 	public void renderPng(File targetFile) {
 		renderBuffer.renderPng(targetFile);
 	}
@@ -260,15 +274,26 @@ public class ChunkMap extends JPanel implements ChunkUpdateListener {
 		renderBuffer.chunksUpdated(chunks);
 	}
 
+	/**
+	 * Do a complete redraw of the visible chunks.
+	 */
 	public void redraw() {
 		renderBuffer.flushCache();
 		repaint();
 	}
 
+	/**
+	 * @return <code>true</code> if some of the visible chunks have been updated
+	 * since the render buffer was last rendered
+	 */
 	public boolean haveUpdatedChunks() {
 		return renderBuffer.haveUpdatedChunks();
 	}
 
+	/**
+	 * Called when the map view has changed.
+	 * @param newView
+	 */
 	public synchronized void viewUpdated(ChunkView newView) {
 		view = newView;
 		renderBuffer.updateView(view, chunky.getChunkRenderer(),

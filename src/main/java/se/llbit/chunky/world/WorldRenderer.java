@@ -20,7 +20,7 @@ import java.awt.Color;
 import java.awt.Font;
 import java.awt.Graphics;
 
-import se.llbit.chunky.main.RenderBuffer;
+import se.llbit.chunky.map.RenderBuffer;
 import se.llbit.chunky.resources.MiscImages;
 
 /**

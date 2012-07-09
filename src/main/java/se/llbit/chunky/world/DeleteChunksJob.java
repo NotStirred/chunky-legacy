@@ -18,7 +18,7 @@ package se.llbit.chunky.world;
 
 import java.util.Collection;
 
-import se.llbit.chunky.main.ProgressPanel;
+import se.llbit.chunky.ui.ProgressPanel;
 
 /**
  * A job for deleting selected chunks.

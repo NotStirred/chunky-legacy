@@ -30,7 +30,6 @@ import javax.swing.LayoutStyle;
 
 import se.llbit.chunky.main.Chunky;
 import se.llbit.chunky.main.Messages;
-import se.llbit.chunky.main.Minimap;
 import se.llbit.chunky.world.World;
 import se.llbit.util.ProgramProperties;
 

@@ -23,6 +23,7 @@ import java.util.Collection;
 
 import javax.swing.JOptionPane;
 
+import se.llbit.chunky.ui.ProgressPanel;
 import se.llbit.chunky.world.ChunkPosition;
 import se.llbit.chunky.world.World;
 

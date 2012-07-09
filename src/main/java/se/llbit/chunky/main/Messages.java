@@ -19,6 +19,7 @@ package se.llbit.chunky.main;
 import java.util.MissingResourceException;
 import java.util.ResourceBundle;
 
+@SuppressWarnings("javadoc")
 public class Messages {
 	private static final String BUNDLE_NAME = "se.llbit.chunky.main.messages"; //$NON-NLS-1$
 

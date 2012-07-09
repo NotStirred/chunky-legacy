@@ -34,7 +34,7 @@ import java.util.zip.ZipEntry;
 import java.util.zip.ZipOutputStream;
 
 import se.llbit.chunky.main.Chunky;
-import se.llbit.chunky.main.ProgressPanel;
+import se.llbit.chunky.ui.ProgressPanel;
 import se.llbit.chunky.world.listeners.ChunkDeletionListener;
 import se.llbit.chunky.world.listeners.ChunkDiscoveryListener;
 import se.llbit.chunky.world.listeners.ChunkUpdateListener;

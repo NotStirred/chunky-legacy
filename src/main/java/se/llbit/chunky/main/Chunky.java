@@ -34,6 +34,8 @@ import se.llbit.chunky.ui.ChunkMap;
 import se.llbit.chunky.ui.ChunkyLogHandler;
 import se.llbit.chunky.ui.ChunkyFrame;
 import se.llbit.chunky.ui.Controls;
+import se.llbit.chunky.ui.Minimap;
+import se.llbit.chunky.ui.ProgressPanel;
 import se.llbit.chunky.world.Block;
 import se.llbit.chunky.world.Chunk;
 import se.llbit.chunky.world.Chunk.Renderer;

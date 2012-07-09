@@ -14,7 +14,7 @@
  * You should have received a copy of the GNU General Public License
  * along with Chunky.  If not, see <http://www.gnu.org/licenses/>.
  */
-package se.llbit.chunky.main;
+package se.llbit.chunky.ui;
 
 import java.awt.Color;
 import java.awt.Dimension;
@@ -28,6 +28,8 @@ import java.util.Collection;
 
 import javax.swing.JPanel;
 
+import se.llbit.chunky.main.Chunky;
+import se.llbit.chunky.map.RenderBuffer;
 import se.llbit.chunky.world.ChunkPosition;
 import se.llbit.chunky.world.ChunkSelectionTracker;
 import se.llbit.chunky.world.ChunkView;
@@ -41,7 +43,14 @@ import se.llbit.chunky.world.listeners.ChunkUpdateListener;
 @SuppressWarnings("serial")
 public class Minimap extends JPanel implements ChunkUpdateListener {
 
+	/**
+	 * Default width of the minimap
+	 */
 	public static final int DEFAULT_WIDTH = 300;
+	
+	/**
+	 * Default height of the minimap
+	 */
 	public static final int DEFAULT_HEIGHT = 150;
 
 	private static final Font font = new Font("Sans serif", Font.BOLD, 11);
@@ -50,6 +59,9 @@ public class Minimap extends JPanel implements ChunkUpdateListener {
 	private Chunky chunky;
 	private ChunkView view;
 
+	/**
+	 * @param parent
+	 */
 	public Minimap(Chunky parent) {
 		this.chunky = parent;
 		setBackground(Color.white);
@@ -128,14 +140,17 @@ public class Minimap extends JPanel implements ChunkUpdateListener {
 		g.drawString(world.levelName(), 10, view.height-10);
 	}
 
-	public synchronized void flushCache() {
-		renderBuffer.flushCache();
-	}
-	
+	/**
+	 * @return <code>true</code> if some of the visible chunks have been updated since
+	 * the render buffer was last rendered
+	 */
 	public boolean haveUpdatedChunks() {
 		return renderBuffer.haveUpdatedChunks();
 	}
 
+	/**
+	 * Redraw all visible chunks.
+	 */
 	public void redraw() {
 		renderBuffer.flushCache();
 		repaint();
@@ -146,6 +161,10 @@ public class Minimap extends JPanel implements ChunkUpdateListener {
 		renderBuffer.chunksUpdated(chunks);
 	}
 	
+	/**
+	 * Called when the minimap view has changed.
+	 * @param newView
+	 */
 	public synchronized void viewUpdated(ChunkView newView) {
 		view = newView;
 		renderBuffer.updateView(view, chunky.getChunkRenderer(),

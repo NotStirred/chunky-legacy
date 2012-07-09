@@ -18,6 +18,7 @@ package se.llbit.chunky.main;
 
 import java.io.File;
 
+import se.llbit.chunky.ui.ProgressPanel;
 import se.llbit.chunky.world.World;
 
 public class RenderDimensionJob extends Thread {

@@ -25,7 +25,7 @@ import java.util.HashSet;
 import java.util.Map;
 import java.util.Set;
 
-import se.llbit.chunky.main.RenderBuffer;
+import se.llbit.chunky.map.RenderBuffer;
 import se.llbit.chunky.world.storage.RegionFileCache;
 import se.llbit.nbt.AnyTag;
 import se.llbit.nbt.ListTag;

@@ -19,7 +19,7 @@ package se.llbit.chunky.world;
 import java.awt.Color;
 import java.awt.Graphics;
 
-import se.llbit.chunky.main.RenderBuffer;
+import se.llbit.chunky.map.RenderBuffer;
 
 public class EmptyChunk extends Chunk {
 	
