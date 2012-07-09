@@ -269,6 +269,11 @@ public class Chunky implements ChunkDiscoveryListener,
 	public synchronized void viewUpdated() {
 		minimap = new ChunkView(map.x, map.z, minimapWidth, minimapHeight, 1);
 		
+		// clear the region and chunk parse queues
+		regionParser.clearQueue();
+		chunkParser.clearQueue();
+		
+		// enqueue visible regions and chunks
 		for (int rx = Math.min(minimap.rx0, map.prx0);
 				rx <= Math.max(minimap.rx1, map.prx1); ++rx) {
 			
