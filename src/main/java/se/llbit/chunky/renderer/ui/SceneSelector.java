@@ -47,7 +47,7 @@ public class SceneSelector extends JDialog implements ListSelectionListener {
 
 	/**
 	 * Creates new form WorldSelector 
-	 * @param chunky
+	 * @param controls 
 	 */
 	public SceneSelector(RenderControls controls) {
 		this.controls = controls;

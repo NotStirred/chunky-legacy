@@ -24,11 +24,18 @@ import java.awt.image.BufferStrategy;
 
 import se.llbit.util.ProgramProperties;
 
+/**
+ * 3D canvas - used to draw the render result
+ * @author Jesper Öqvist <jesper@llbit.se>
+ */
 @SuppressWarnings("serial")
 public class Canvas3D extends Canvas {
 	
     private BufferStrategy strategy;
 
+    /**
+     * Create new canvas
+     */
     public Canvas3D() {
         setBackground(Color.white);
         setPreferredSize(new Dimension(
@@ -38,6 +45,10 @@ public class Canvas3D extends Canvas {
         setIgnoreRepaint(true);
     }
     
+    /**
+     * Initialize double buffering. Must be called after the
+     * canvas has been made visible.
+     */
     public void init() {
         createBufferStrategy(2);
         strategy = getBufferStrategy();
@@ -48,6 +59,9 @@ public class Canvas3D extends Canvas {
 		return strategy.getDrawGraphics();
 	}
 	
+	/**
+	 * Flip the buffers in the double buffered buffering strategy
+	 */
 	public synchronized void update() {
 		if (isDisplayable()) {
             strategy.show();

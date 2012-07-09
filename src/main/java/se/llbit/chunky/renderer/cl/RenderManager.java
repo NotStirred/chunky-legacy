@@ -74,6 +74,7 @@ import se.llbit.math.Matrix3d;
 import se.llbit.math.Octree;
 import se.llbit.math.Vector3d;
 
+@SuppressWarnings("javadoc")
 public class RenderManager extends Thread {
 	
 	private static final int WORK_X = 50;
@@ -292,6 +293,7 @@ public class RenderManager extends Thread {
 
 				while (reader.ready())
 					out.write((char)reader.read());
+				reader.close();
 				out.close();
 				String kernel = new String(out.toByteArray());
 				return kernel;

@@ -18,11 +18,21 @@ package se.llbit.chunky.renderer.ui;
 
 import se.llbit.chunky.renderer.RenderManager;
 
+/**
+ * A listener that listens to changes to the status text of a render
+ * manager.
+ * @author Jesper Öqvist <jesper@llbit.se>
+ */
 public class RenderStatusListener extends Thread {
 
 	private RenderManager renderManager;
 	private RenderControls renderControls;
 
+	/**
+	 * Create new status listener
+	 * @param renderController
+	 * @param renderTools
+	 */
 	public RenderStatusListener(RenderManager renderController,
 			RenderControls renderTools) {
 		

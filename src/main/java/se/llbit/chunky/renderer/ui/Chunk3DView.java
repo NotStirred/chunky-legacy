@@ -37,6 +37,10 @@ import se.llbit.chunky.main.Chunky;
 import se.llbit.chunky.renderer.RenderManager;
 import se.llbit.chunky.world.ChunkPosition;
 
+/**
+ * The 3D view dialog.
+ * @author Jesper Öqvist <jesper@llbit.se>
+ */
 @SuppressWarnings("serial")
 public class Chunk3DView extends JDialog {
     
@@ -52,6 +56,12 @@ public class Chunk3DView extends JDialog {
 
 	private RenderManager renderController;
 
+    /**
+     * @param chunky
+     * @param collection
+     * @param nRenderThreads
+     * @param waterHeight
+     */
     public Chunk3DView(final Chunky chunky,
 	    Collection<ChunkPosition> collection,
 	    int nRenderThreads, int waterHeight) {
@@ -221,6 +231,9 @@ public class Chunk3DView extends JDialog {
 		});
     }
 
+    /**
+     * Close the 3D view.
+     */
     public synchronized void closeWindow() {
     	isClosed = true;
     	
@@ -232,10 +245,16 @@ public class Chunk3DView extends JDialog {
 		renderControls.dispose();
     }
     
+	/**
+	 * @return <code>true</code> if the 3D view has been closed
+	 */
 	public synchronized boolean isClosed() {
 		return isClosed;
 	}
 
+	/**
+	 * @return The render manager
+	 */
 	public RenderManager getRenderController() {
 		return renderController;
 	}
