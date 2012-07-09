@@ -96,6 +96,7 @@ public class World {
 	
 	public World(File worldDir) {
 		this.worldDirectory = worldDir;
+		this.levelName = worldDir.getName();
 		loadAdditionalData();
 	}
 	

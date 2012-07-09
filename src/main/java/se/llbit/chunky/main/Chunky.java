@@ -38,7 +38,6 @@ import se.llbit.chunky.world.Block;
 import se.llbit.chunky.world.Chunk;
 import se.llbit.chunky.world.Chunk.Renderer;
 import se.llbit.chunky.world.listeners.ChunkDiscoveryListener;
-import se.llbit.chunky.world.listeners.RegionDiscoveryListener;
 import se.llbit.chunky.world.ChunkParser;
 import se.llbit.chunky.world.ChunkPosition;
 import se.llbit.chunky.world.ChunkSelectionTracker;
@@ -50,20 +49,31 @@ import se.llbit.chunky.world.Region;
 import se.llbit.chunky.world.RegionParser;
 import se.llbit.chunky.world.World;
 import se.llbit.chunky.world.WorldRenderer;
-import se.llbit.chunky.world.WorldScanner;
 import se.llbit.util.ProgramProperties;
 
 /**
- * The entry point for the Chunky application.
+ * Chunky is a Minecraft mapping and rendering tool created by
+ * Jesper Öqvist.
+ * 
+ * There is a Wiki for Chunky at http://chunky.llbit.se
  * 
  * @author Jesper Öqvist (jesper@llbit.se)
  */
 public class Chunky implements ChunkDiscoveryListener {
 	
-	public static final double ORIGIN_X = 0;
-	public static final double ORIGIN_Z = 0;
+	/**
+	 * Minimum block scale for the map view
+	 */
 	public static final int BLOCK_SCALE_MIN = 0;
+	
+	/**
+	 * Maximum block scale for the map view
+	 */
 	public static final int BLOCK_SCALE_MAX = 32;
+	
+	/**
+	 * Default block scale for the map view
+	 */
 	public static final int DEFAULT_BLOCK_SCALE = 4;
 	
 	private int chunkScale = DEFAULT_BLOCK_SCALE*16;
@@ -93,8 +103,15 @@ public class Chunky implements ChunkDiscoveryListener {
 	private int minimapWidth = Minimap.DEFAULT_WIDTH;
 	private int minimapHeight = Minimap.DEFAULT_HEIGHT;
 	
+	/**
+	 * The global logger object.
+	 * TODO: Use log4j
+	 */
 	public static Logger logger;
 
+	/**
+	 * @return The name of this application
+	 */
 	public static final String getAppName() {
 		return String.format("%s %s (%s)", //$NON-NLS-1$
 			Messages.getString("Chunky.appname"), //$NON-NLS-1$
@@ -202,6 +219,10 @@ public class Chunky implements ChunkDiscoveryListener {
 		frame.setVisible(true);
 	}
 	
+	/**
+	 * Flush all cached chunks and regions, forcing them to be reloaded
+	 * for the current world.
+	 */
 	public synchronized void reloadWorld() {
 		chunkSelection.clearSelection();
 		
@@ -214,6 +235,11 @@ public class Chunky implements ChunkDiscoveryListener {
 		}
 	}
 
+	/**
+	 * Load a new world.
+	 * 
+	 * @param newWorld
+	 */
 	public synchronized void loadWorld(World newWorld) {
 		
 		regionParser.clearQueue();
@@ -236,7 +262,7 @@ public class Chunky implements ChunkDiscoveryListener {
 					world.playerPosX() / 16,
 					world.playerPosZ() / 16);
 		} else {
-			setView(Chunky.ORIGIN_X, Chunky.ORIGIN_Z);
+			setView(0, 0);
 		}
 		
 		ProgramProperties.setProperty("lastWorld",
@@ -286,6 +312,11 @@ public class Chunky implements ChunkDiscoveryListener {
 		}
 	}
 
+	/**
+	 * Entry point for Chunky
+	 * 
+	 * @param args
+	 */
 	public static void main(final String[] args) {
 		try {
 			UIManager.setLookAndFeel(UIManager.getSystemLookAndFeelClassName());
@@ -312,11 +343,19 @@ public class Chunky implements ChunkDiscoveryListener {
 		}
 	}
 
+	/**
+	 * Set the current map renderer
+	 * 
+	 * @param renderer
+	 */
 	public synchronized void setRenderer(Chunk.Renderer renderer) {
 		this.chunkRenderer = renderer;
 		getMap().repaint();
 	}
 
+	/**
+	 * Open the 3D chunk view
+	 */
 	public void open3DView() {
 		if (chunk3DView == null || !chunk3DView.isDisplayable())
 			chunk3DView = new Chunk3DView(Chunky.this, chunkSelection.getSelection(),
@@ -325,11 +364,21 @@ public class Chunky implements ChunkDiscoveryListener {
 							getControls().getWaterHeight() : 0);
 	}
 
+	/**
+	 * Select specific chunk
+	 * @param cx
+	 * @param cz
+	 */
 	public synchronized void selectChunk(int cx, int cz) {
 		chunkSelection.selectChunk(world, cx, cz);
 		getControls().setChunksSelected(chunkSelection.numSelectedChunks() > 0);
 	}
 	
+	/**
+	 * Set the map view
+	 * @param cx
+	 * @param cz
+	 */
 	public synchronized void setView(final double cx, final double cz) {
 		map = new ChunkView(cx, cz, mapWidth, mapHeight, chunkScale);
 		if (frame != null) {
@@ -338,6 +387,10 @@ public class Chunky implements ChunkDiscoveryListener {
 		viewUpdated();
 	}
 
+	/**
+	 * Set the currently viewed layer
+	 * @param value
+	 */
 	public synchronized void setLayer(int value) {
 		int layerNew = Math.max(0, Math.min(Chunk.Y_MAX-1, value));
 		if (layerNew != world.currentLayer()) {
@@ -352,10 +405,16 @@ public class Chunky implements ChunkDiscoveryListener {
 		getControls().setLayer(world.currentLayer());
 	}
 	
+	/**
+	 * @return The currently viewed layer
+	 */
 	public synchronized int getLayer() {
 		return world.currentLayer();
 	}
 
+	/**
+	 * Delete the currently selected chunks from the current world.
+	 */
 	public void deleteSelectedChunks() {
 		Object[] options = {Messages.getString("Chunky.Cancel_lbl"), //$NON-NLS-1$
 				Messages.getString("Chunky.AcceptDelete_lbl")}; //$NON-NLS-1$
@@ -378,6 +437,10 @@ public class Chunky implements ChunkDiscoveryListener {
 		}
 	}
 
+	/**
+	 * Set the current dimension
+	 * @param value Must be a valid dimension index
+	 */
 	public void setDimension(int value) {
 		if (value != currentDimension) {
 			currentDimension = value;
@@ -385,11 +448,17 @@ public class Chunky implements ChunkDiscoveryListener {
 		}
 	}
 
+	/**
+	 * Clears the chunk selection
+	 */
 	public synchronized void clearSelectedChunks() {
 		chunkSelection.clearSelection();
 		getControls().setChunksSelected(chunkSelection.numSelectedChunks() > 0);
 	}
 	
+	/**
+	 * @return The directory of the local Minecraft installation
+	 */
 	public static File getMinecraftDirectory() {
 		String home = System.getProperty("user.home", ".");   //$NON-NLS-1$ //$NON-NLS-2$
 		String os = System.getProperty("os.name").toLowerCase();  //$NON-NLS-1$
@@ -407,45 +476,80 @@ public class Chunky implements ChunkDiscoveryListener {
 		}
 	}
 
+	/**
+	 * @return The saves directory of the local Minecraft installation
+	 */
 	public static File getSavesDirectory() {
 		return new File(getMinecraftDirectory(), "saves");
 	}
 	
+	/**
+	 * @return The texture pack directory of the local Minecraft installation
+	 */
 	public static File getTexturePacksDirectory() {
 		return new File(getMinecraftDirectory(), "texturepacks");
 	}
 	
+	/**
+	 * @return The current highlight color
+	 */
 	public Color getHighlightColor() {
 		return worldRenderer.getHighlightColor();
 	}
 	
+	/**
+	 * @return The currently highlighted block type
+	 */
 	public Block getHighlightBlock() {
 		return worldRenderer.getHighlightBlock();
 	}
 
+	/**
+	 * Set block type highlighting
+	 * @param value
+	 */
 	public void setHighlightEnable(boolean value) {
 		worldRenderer.setHighlightEnabled(value);
 		getMap().redraw();
 	}
 	
+	/**
+	 * @return <code>true</code> if block type highlighting is currently active
+	 */
 	public boolean isHighlightEnabled() {
 		return worldRenderer.isHighlightEnabled();
 	}
 
+	/**
+	 * Set a new block type to highlight
+	 * @param hlBlock
+	 */
 	public void highlightBlock(Block hlBlock) {
 		worldRenderer.highlightBlock(hlBlock);
 		getMap().redraw();
 	}
 
+	/**
+	 * Set a new highlight color
+	 * @param newColor
+	 */
 	public void setHighlightColor(Color newColor) {
 		worldRenderer.setHighlightColor(newColor);
 		getMap().redraw();
 	}
 
-	public File getWorldDirectory() {
-		return world.getWorldDirectory();
+	/**
+	 * @return The name of the current world
+	 */
+	public String getWorldName() {
+		return world.levelName();
 	}
 
+	/**
+	 * Export the selected chunks to a zip file
+	 * @param targetFile
+	 * @param progress
+	 */
 	public synchronized void exportZip(File targetFile, ProgressPanel progress) {
 		if (!progress.isBusy()) {
 			if (targetFile.exists()) {
@@ -467,6 +571,11 @@ public class Chunky implements ChunkDiscoveryListener {
 		}
 	}
 
+	/**
+	 * Render the current view to a PNG image
+	 * @param targetFile
+	 * @param progress
+	 */
 	public void renderView(File targetFile, ProgressPanel progress) {
 		if (!progress.isBusy()) {
 			if (targetFile.exists()) {
@@ -494,6 +603,11 @@ public class Chunky implements ChunkDiscoveryListener {
 		}
 	}
 	
+	/**
+	 * Render the current dimension to a PNG image
+	 * @param targetFile
+	 * @param progress
+	 */
 	public void renderDimension(File targetFile, ProgressPanel progress) {
 		if (!progress.isBusy()) {
 			if (targetFile.exists()) {
@@ -521,22 +635,41 @@ public class Chunky implements ChunkDiscoveryListener {
 		}
 	}
 
+	/**
+	 * @return The current world
+	 */
 	public World getWorld() {
 		return world;
 	}
 
+	/**
+	 * @return The currently selected chunks
+	 */
 	public Collection<ChunkPosition> getSelectedChunks() {
 		return chunkSelection.getSelection();
 	}
 
+	/**
+	 * @return <code>true</code> if the Shift key is pressed
+	 */
 	public boolean getShiftModifier() {
 		return shiftModifier;
 	}
 
+	/**
+	 * @return <code>true</code> if the Ctrl key is pressed
+	 */
 	public boolean getCtrlModifier() {
 		return ctrlModifier;
 	}
 
+	/**
+	 * Select chunks within a rectangle
+	 * @param cx0
+	 * @param cx1
+	 * @param cz0
+	 * @param cz1
+	 */
 	public void selectChunks(int cx0, int cx1, int cz0, int cz1) {
 		if (!ctrlModifier)
 			chunkSelection.selectChunks(world, cx0, cz0, cx1, cz1);
@@ -546,38 +679,67 @@ public class Chunky implements ChunkDiscoveryListener {
 		getControls().setChunksSelected(chunkSelection.numSelectedChunks() > 0);
 	}
 
+	/**
+	 * @return The Controls UI element
+	 */
 	public Controls getControls() {
 		return frame.getControls();
 	}
 
+	/**
+	 * @return The chunk selection tracker
+	 */
 	public ChunkSelectionTracker getChunkSelection() {
 		return chunkSelection;
 	}
 
+	/**
+	 * @return The world renderer
+	 */
 	public WorldRenderer getWorldRenderer() {
 		return worldRenderer;
 	}
 
+	/**
+	 * Update the Ctrl key modifier
+	 * @param value
+	 */
 	public void setCtrlModifier(boolean value) {
 		ctrlModifier = value;
 	}
 
+	/**
+	 * Update the Shift key modifier
+	 * @param value
+	 */
 	public void setShiftModifier(boolean value) {
 		shiftModifier = value;
 	}
 
+	/**
+	 * @return The main Chunky frame UI element
+	 */
 	public ChunkyFrame getFrame() {
 		return frame;
 	}
 
+	/**
+	 * @return The main chunk map
+	 */
 	public ChunkMap getMap() {
 		return frame.getMap();
 	}
 
+	/**
+	 * @return The current map renderer
+	 */
 	public Renderer getChunkRenderer() {
 		return chunkRenderer;
 	}
 
+	/**
+	 * @return The minimap UI element
+	 */
 	public Minimap getMinimap() {
 		return frame.getMinimap();
 	}
@@ -590,13 +752,20 @@ public class Chunky implements ChunkDiscoveryListener {
 		}
 	}
 
+	/**
+	 * @return <code>true</code> if chunks or regions are currently being parsed
+	 */
 	public boolean isLoading() {
 		return chunkParser.isWorking() || regionParser.isWorking();
 	}
 	
-	public synchronized void setScale(int value) {
+	/**
+	 * Modify the block scale of the map view
+	 * @param blockScale
+	 */
+	public synchronized void setScale(int blockScale) {
 		int scaleNew = Math.max(BLOCK_SCALE_MIN,
-				Math.min(BLOCK_SCALE_MAX, value));
+				Math.min(BLOCK_SCALE_MAX, blockScale));
 		scaleNew = scaleNew == 0 ? 1 : scaleNew*16;
 		if (scaleNew != chunkScale) {
 			chunkScale = scaleNew;
@@ -605,10 +774,18 @@ public class Chunky implements ChunkDiscoveryListener {
 		}
 	}
 
+	/**
+	 * @return The current block scale of the map view
+	 */
 	public int getScale() {
 		return chunkScale/16;
 	}
 
+	/**
+	 * Called when the map view has been dragged by the user
+	 * @param dx
+	 * @param dy
+	 */
 	public void viewDragged(int dx, int dy) {
 		moveView(dx / (double) chunkScale,
 				dy / (double) chunkScale);
@@ -623,10 +800,18 @@ public class Chunky implements ChunkDiscoveryListener {
 		setView(map.x + dx, map.z + dz);
 	}
 
+	/**
+	 * @return The current map view
+	 */
 	public ChunkView getMapView() {
 		return map;
 	}
 
+	/**
+	 * Called when the map has been resized
+	 * @param width
+	 * @param height
+	 */
 	public void mapResized(int width, int height) {
 		if (width != mapWidth || height != mapHeight) {
 			mapWidth = width;
@@ -635,6 +820,10 @@ public class Chunky implements ChunkDiscoveryListener {
 		}
 	}
 
+	/**
+	 * Called when the user has moved the mouse wheel
+	 * @param diff
+	 */
 	public synchronized void onMouseWheelMotion(int diff) {
 		if (!ctrlModifier) {
 			setLayer(getLayer() + diff);
@@ -643,10 +832,18 @@ public class Chunky implements ChunkDiscoveryListener {
 		}
 	}
 
+	/**
+	 * @return The current minimap view
+	 */
 	public ChunkView getMinimapView() {
 		return minimap;
 	}
 
+	/**
+	 * Called when the minimap has been resized
+	 * @param width
+	 * @param height
+	 */
 	public void minimapResized(int width, int height) {
 		if (width != minimapWidth || height != minimapHeight) {
 			minimapWidth = width;
@@ -655,6 +852,9 @@ public class Chunky implements ChunkDiscoveryListener {
 		}
 	}
 
+	/**
+	 * @return The minecraft.jar of the local Minecraft installation
+	 */
 	public static final File getMinecraftJar() {
 		return new File(Chunky.getMinecraftDirectory(), "bin/minecraft.jar");
 	}

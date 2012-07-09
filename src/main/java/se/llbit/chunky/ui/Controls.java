@@ -732,7 +732,7 @@ public class Controls extends JPanel {
 				CenteredFileDialog fileDialog =
 						new CenteredFileDialog(chunky.getFrame(), "Export ZIP", FileDialog.SAVE);
 				fileDialog.setDirectory(System.getProperty("user.dir"));
-				fileDialog.setFile(chunky.getWorldDirectory().getName()+".zip");
+				fileDialog.setFile(chunky.getWorldName()+".zip");
 				fileDialog.setFilenameFilter(
 						new FilenameFilter() {
 							@Override
@@ -758,7 +758,7 @@ public class Controls extends JPanel {
 						new CenteredFileDialog(chunky.getFrame(),
 								"Render View", FileDialog.SAVE);
 				fileDialog.setDirectory(System.getProperty("user.dir"));
-				fileDialog.setFile(chunky.getWorldDirectory().getName()+".png");
+				fileDialog.setFile(chunky.getWorldName()+".png");
 				fileDialog.setFilenameFilter(
 						new FilenameFilter() {
 							@Override
