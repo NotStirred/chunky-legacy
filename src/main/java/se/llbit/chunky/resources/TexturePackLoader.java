@@ -34,6 +34,10 @@ import se.llbit.chunky.world.Icon;
 import se.llbit.chunky.world.Texture;
 import se.llbit.util.ProgramProperties;
 
+/**
+ * Utility methods to load Minecraft texture packs.
+ * @author Jesper Öqvist <jesper@llbit.se>
+ */
 public class TexturePackLoader {
 	
 	enum TextureFile {
@@ -112,6 +116,12 @@ public class TexturePackLoader {
 		}
 	}
 	
+	/**
+	 * Attempt to load the specified texture pack.
+	 * If some textures files are not found they will be loaded from
+	 * the default texture pack.
+	 * @param tpFile
+	 */
 	public static void loadTexturePack(File tpFile) {
 		Collection<TextureFile> defaultTextures =
 				new LinkedList<TexturePackLoader.TextureFile>();

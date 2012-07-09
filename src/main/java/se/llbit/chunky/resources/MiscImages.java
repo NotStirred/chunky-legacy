@@ -26,6 +26,7 @@ import se.llbit.resources.ImageLoader;
  * 
  * @author Jesper Öqvist (jesper@llbit.se)
  */
+@SuppressWarnings("javadoc")
 public interface MiscImages {
 	BufferedImage face = ImageLoader.get(Messages.getString("MiscImages.0")); //$NON-NLS-1$
 	BufferedImage face_t = ImageLoader.get(Messages.getString("MiscImages.1")); //$NON-NLS-1$
