@@ -39,7 +39,12 @@ public class WaterModel {
 		new AABB(0, 1, 0, 2/16., 0, 1),
 	};
 	private static double opacity = .3;
-	public static boolean stillWater = false;
+	
+	/**
+	 * Control variable for still water rendering
+	 */
+	public static boolean stillWater = false;// TODO: make non-static?
+	
 	private static final float[][][] normalMap;
 	private static final int normalMapW;
 
@@ -61,6 +66,7 @@ public class WaterModel {
 		}
 	}
 
+	@SuppressWarnings("javadoc")
 	public static boolean intersect(Ray ray) {
 		ray.t = Double.POSITIVE_INFINITY;
 		

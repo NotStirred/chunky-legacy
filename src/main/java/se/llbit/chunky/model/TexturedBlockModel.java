@@ -28,11 +28,11 @@ public class TexturedBlockModel {
 	protected static AABB block = new AABB(0, 1, 0, 1, 0, 1);
 
 	/**
-	 * 
+	 * Find intersection between ray and block
 	 * @param ray
 	 * @param texture 0 = north, 1 = south, 2 = east, 3 = west,
 	 * 4 = top, 5 = bottom
-	 * @return
+	 * @return <code>true</code> if the ray intersected the block
 	 */
 	public static boolean intersect(Ray ray, Texture[] texture) {
 		ray.t = Double.POSITIVE_INFINITY;

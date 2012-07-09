@@ -23,6 +23,7 @@ import se.llbit.math.Ray;
 import se.llbit.math.Vector3d;
 import se.llbit.math.Vector4d;
 
+@SuppressWarnings("javadoc")
 public class SpriteModel {
 	protected static Quad[] quads = {
 		new DoubleSidedQuad(new Vector3d(0, 0, 0), new Vector3d(1, 0, 1),

@@ -23,6 +23,7 @@ import se.llbit.math.Ray;
 import se.llbit.math.Vector3d;
 import se.llbit.math.Vector4d;
 
+@SuppressWarnings("javadoc")
 public class VineModel {
 	protected static Quad[] quads = {
 		// south

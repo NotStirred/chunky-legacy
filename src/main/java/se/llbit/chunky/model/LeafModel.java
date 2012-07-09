@@ -19,6 +19,7 @@ package se.llbit.chunky.model;
 import se.llbit.chunky.world.Texture;
 import se.llbit.math.Ray;
 
+@SuppressWarnings("javadoc")
 public class LeafModel extends BlockModel {
 	
 	public static boolean intersect(Ray ray) {

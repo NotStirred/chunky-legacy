@@ -20,6 +20,7 @@ import se.llbit.chunky.world.Texture;
 import se.llbit.math.Quad;
 import se.llbit.math.Ray;
 
+@SuppressWarnings("javadoc")
 public class SaplingModel extends SpriteModel {
 
 	public static boolean intersect(Ray ray) {

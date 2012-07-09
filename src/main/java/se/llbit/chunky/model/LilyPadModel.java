@@ -39,6 +39,7 @@ public class LilyPadModel {
 		Color.getRGBAComponents(COLOR, lilyPadColor);
 	}
 	
+	@SuppressWarnings("javadoc")
 	public static boolean intersect(Ray ray) {
 		ray.t = Double.POSITIVE_INFINITY;
 		if (quad.intersect(ray)) {

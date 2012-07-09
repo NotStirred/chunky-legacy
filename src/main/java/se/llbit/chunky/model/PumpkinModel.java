@@ -79,6 +79,7 @@ public class PumpkinModel {
 		}
 	}
 
+	@SuppressWarnings("javadoc")
 	public static boolean intersect(Ray ray, Texture[] texture) {
 		boolean hit = false;
 		Quad[] rot = sides[ray.getBlockMetadata() % 4];

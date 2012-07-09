@@ -145,6 +145,7 @@ public class PistonExtensionModel {
 		},
 	};
 	
+	@SuppressWarnings("javadoc")
 	public static boolean intersect(Ray ray) {
 		boolean hit = false;
 		int isSticky = ray.getBlockMetadata() >> 3;

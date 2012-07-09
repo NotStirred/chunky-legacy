@@ -54,6 +54,7 @@ public class SignPostModel {
 				
 	};
 
+	@SuppressWarnings("javadoc")
 	public static boolean intersect(Ray ray) {
 		boolean hit = false;
 		ray.t = Double.POSITIVE_INFINITY;

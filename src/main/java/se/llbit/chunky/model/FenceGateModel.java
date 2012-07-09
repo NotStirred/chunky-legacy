@@ -20,6 +20,7 @@ import se.llbit.chunky.world.Texture;
 import se.llbit.math.AABB;
 import se.llbit.math.Ray;
 
+@SuppressWarnings("javadoc")
 public class FenceGateModel {
 	private static AABB[] closed = {
 			new AABB(0, .125, .3125, 1, .4375, .5625),

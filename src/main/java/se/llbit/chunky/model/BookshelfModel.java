@@ -20,6 +20,7 @@ import se.llbit.chunky.world.Texture;
 import se.llbit.math.AABB;
 import se.llbit.math.Ray;
 
+@SuppressWarnings("javadoc")
 public class BookshelfModel {
 	protected static final AABB block = new AABB(0, 1, 0, 1, 0, 1);
 	

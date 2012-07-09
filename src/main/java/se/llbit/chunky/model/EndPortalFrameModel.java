@@ -20,6 +20,7 @@ import se.llbit.chunky.world.Texture;
 import se.llbit.math.AABB;
 import se.llbit.math.Ray;
 
+@SuppressWarnings("javadoc")
 public class EndPortalFrameModel {
 	private static AABB frame = new AABB(0, 1, 0, .75, 0, 1);
 	private static AABB eyeOfTheEnder = new AABB(.25, .75, .75, 1, .25, .75);

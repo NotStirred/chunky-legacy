@@ -22,6 +22,7 @@ import se.llbit.math.Ray;
 import se.llbit.math.Vector3d;
 import se.llbit.math.Vector4d;
 
+@SuppressWarnings("javadoc")
 public class SnowModel {
 	protected static Quad[][] quads = new Quad[8][];
 	static {

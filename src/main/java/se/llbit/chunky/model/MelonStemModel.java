@@ -64,6 +64,7 @@ public class MelonStemModel {
 		}
 	}
 		
+	@SuppressWarnings("javadoc")
 	public static boolean intersect(Ray ray) {
 		boolean hit = false;
 		int connected = (ray.currentMaterial >> 16) % 5;

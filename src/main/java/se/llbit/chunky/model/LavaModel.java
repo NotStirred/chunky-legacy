@@ -38,6 +38,7 @@ public class LavaModel {
 		new AABB(0, 1, 0, 2/16., 0, 1),
 	};
 
+	@SuppressWarnings("javadoc")
 	public static boolean intersect(Ray ray) {
 		ray.t = Double.POSITIVE_INFINITY;
 		int lavaAbove = (ray.currentMaterial >> 16) & 1;

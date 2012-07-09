@@ -92,6 +92,7 @@ public class RailModel {
 		
 	};
 
+	@SuppressWarnings("javadoc")
 	public static boolean intersect(Ray ray, Texture texture, int type) {
 		boolean hit = false;
 		ray.t = Double.POSITIVE_INFINITY;

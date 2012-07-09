@@ -224,6 +224,7 @@ public class PistonModel {
 		},
 	};
 	
+	@SuppressWarnings("javadoc")
 	public static boolean intersect(Ray ray, int isSticky) {
 		boolean hit = false;
 		int isExtended = ray.getBlockMetadata() >> 3;

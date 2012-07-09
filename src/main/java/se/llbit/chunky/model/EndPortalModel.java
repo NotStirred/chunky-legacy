@@ -22,6 +22,7 @@ import se.llbit.math.Ray;
 import se.llbit.math.Vector3d;
 import se.llbit.math.Vector4d;
 
+@SuppressWarnings("javadoc")
 public class EndPortalModel {
 	private static final Quad quad =
 		new DoubleSidedQuad(new Vector3d(1, .75, 0), new Vector3d(0, .75, 0),

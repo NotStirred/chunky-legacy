@@ -27,6 +27,7 @@ import se.llbit.math.Ray;
 public class BlockModel {
 	protected static AABB block = new AABB(0, 1, 0, 1, 0, 1);
 
+	@SuppressWarnings("javadoc")
 	public static boolean intersect(Ray ray, Texture texture) {
 		ray.t = Double.POSITIVE_INFINITY;
 		if (block.intersect(ray)) {

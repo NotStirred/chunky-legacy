@@ -20,6 +20,7 @@ import se.llbit.chunky.world.Texture;
 import se.llbit.math.AABB;
 import se.llbit.math.Ray;
 
+@SuppressWarnings("javadoc")
 public class EnchantmentTableModel {
 	private static AABB aabb = new AABB(0, 1, 0, .75, 0, 1);
 

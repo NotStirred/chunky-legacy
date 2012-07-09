@@ -33,6 +33,7 @@ public class PancakeModel {
 			new DoubleSidedQuad(new Vector3d(1, 0, 0), new Vector3d(0, 0, 0),
 				new Vector3d(1, 0, 1), new Vector4d(1, 0, 0, 1));
 
+	@SuppressWarnings("javadoc")
 	public static boolean intersect(Ray ray, Texture texture) {
 		ray.t = Double.POSITIVE_INFINITY;
 		if (quad.intersect(ray)) {

@@ -22,6 +22,7 @@ import se.llbit.math.Ray;
 import se.llbit.math.Vector3d;
 import se.llbit.math.Vector4d;
 
+@SuppressWarnings("javadoc")
 public class TorchModel {
 	private static Quad[] faces = {
 		new Quad(new Vector3d(.75, 0, .4375), new Vector3d(.25, 0, .4375),
