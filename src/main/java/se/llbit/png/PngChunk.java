@@ -19,8 +19,17 @@ package se.llbit.png;
 import java.io.DataOutputStream;
 import java.io.IOException;
 
+/**
+ * A PNG chunk
+ * @author Jesper Öqvist <jesper@llbit.se>
+ */
 public abstract class PngChunk {
 	
+	/**
+	 * Write the chunk to the given output stream
+	 * @param out
+	 * @throws IOException
+	 */
 	public void writeChunk(DataOutputStream out) throws IOException {
 		out.writeInt(getChunkLength());
 		out.writeInt(getChunkType());
@@ -30,8 +39,20 @@ public abstract class PngChunk {
 	}
 	
 	protected abstract void writeChunkData(DataOutputStream out) throws IOException;
+	
+	/**
+	 * @return The chunk length, in bytes
+	 */
 	public abstract int getChunkLength();
+	
+	/**
+	 * @return The chunk type identifier
+	 */
 	public abstract int getChunkType();
+	
+	/**
+	 * @return The chunk CRC
+	 */
 	public abstract int getChunkCRC();
 
 }

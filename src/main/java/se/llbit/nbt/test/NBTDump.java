@@ -27,6 +27,7 @@ import java.util.zip.GZIPInputStream;
 import se.llbit.nbt.AnyTag;
 import se.llbit.nbt.NamedTag;
 
+@SuppressWarnings("javadoc")
 public class NBTDump {
 	
 	public static void main(String[] args) {
@@ -44,6 +45,7 @@ public class NBTDump {
 			System.out.println("writing output to "+outFn);
 			PrintStream out = new PrintStream(new File(outFn));
 			out.print(tag.dumpTree());
+			out.close();
 			System.out.println("done");
 		} catch (FileNotFoundException e) {
 			// TODO Auto-generated catch block

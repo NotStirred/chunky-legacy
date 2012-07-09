@@ -33,6 +33,7 @@ import se.llbit.nbt.NamedTag;
 import se.llbit.nbt.StringTag;
 import se.llbit.nbt.CompoundTag;
 
+@SuppressWarnings("javadoc")
 public class PlayerExtractor {
 	
 	public static void main(String[] args) {

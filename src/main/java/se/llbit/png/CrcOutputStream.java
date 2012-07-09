@@ -44,6 +44,9 @@ public class CrcOutputStream extends OutputStream {
 		crc.update(b);
 	}
 	
+	/**
+	 * @return The calculated CRC value
+	 */
 	public int getCRC() {
 		return (int) crc.getValue();
 	}

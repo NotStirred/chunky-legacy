@@ -27,6 +27,7 @@ import java.util.zip.GZIPInputStream;
 import se.llbit.nbt.AnyTag;
 import se.llbit.nbt.NamedTag;
 
+@SuppressWarnings("javadoc")
 public class NBTTest {
 	
 	public static void main(String[] args) {
@@ -37,6 +38,7 @@ public class NBTTest {
 			AnyTag tag = NamedTag.read(in);
 			PrintStream out = new PrintStream(new File("output.test"));
 			out.print(tag.dumpTree());
+			out.close();
 			System.out.println("done");
 		} catch (FileNotFoundException e) {
 			// TODO Auto-generated catch block

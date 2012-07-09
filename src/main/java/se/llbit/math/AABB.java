@@ -16,12 +16,24 @@
  */
 package se.llbit.math;
 
+/**
+ * Axis Aligned Bounding Box
+ * @author Jesper Öqvist <jesper@llbit.se>
+ */
 public class AABB {
 	
 	double xmin, xmax;
 	double ymin, ymax;
 	double zmin, zmax;
 	
+	/**
+	 * @param xmin
+	 * @param xmax
+	 * @param ymin
+	 * @param ymax
+	 * @param zmin
+	 * @param zmax
+	 */
 	public AABB(double xmin, double xmax, double ymin, double ymax,
 			double zmin, double zmax) {
 
@@ -33,6 +45,11 @@ public class AABB {
 		this.zmax = zmax;
 	}
 	
+	/**
+	 * Find intersection between the given ray and this AABB
+	 * @param ray
+	 * @return <code>true</code> if the ray intersects this AABB
+	 */
 	public boolean intersect(Ray ray) {
 		double ix = ray.x.x - QuickMath.floor(ray.x.x + ray.d.x * Ray.OFFSET);
 		double iy = ray.x.y - QuickMath.floor(ray.x.y + ray.d.y * Ray.OFFSET);
@@ -124,6 +141,9 @@ public class AABB {
 		return hit;
 	}
 	
+	/**
+	 * @return AABB rotated about the Y axis
+	 */
 	public AABB getYRotated() {
 		return new AABB(
 				1 - zmax, 1 - zmin,

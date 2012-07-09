@@ -29,6 +29,7 @@ import se.llbit.nbt.AnyTag;
 import se.llbit.nbt.LongTag;
 import se.llbit.nbt.NamedTag;
 
+@SuppressWarnings("javadoc")
 public class SeedTool {
 	
 	public static void main(String[] args) {

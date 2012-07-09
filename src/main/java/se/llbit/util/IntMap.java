@@ -79,17 +79,24 @@ public class IntMap<V> implements Iterable<V> {
 	@SuppressWarnings("unchecked")
 	private Entry<V>[] buckets = new Entry[NUM_BUCKETS];
 	
-	public IntMap() {
-	}
-	
+	/**
+	 * @return Number of key-value pairs in the map
+	 */
 	public int size() {
 		return size;
 	}
 
+	/**
+	 * @return <code>true</code> if the map is empty
+	 */
 	public boolean isEmpty() {
 		return size == 0;
 	}
 
+	/**
+	 * @param key
+	 * @return <code>true</code> if the map contains the given key
+	 */
 	public boolean containsKey(int key) {
 		Entry<V> bucket = buckets[hash(key)];
 		while (bucket != null && bucket.key < key)
@@ -101,6 +108,11 @@ public class IntMap<V> implements Iterable<V> {
 		return Math.abs(key % NUM_BUCKETS);
 	}
 
+	/**
+	 * Insert a new key-value pair into the map.
+	 * @param key
+	 * @param value
+	 */
 	public void put(int key, V value) {
 		int hash = hash(key);
 		Entry<V> bucket = buckets[hash];
@@ -120,6 +132,11 @@ public class IntMap<V> implements Iterable<V> {
 		}
 	}
 	
+	/**
+	 * @param key
+	 * @return The value corresponding to the given key,
+	 * or <code>null</code> if no such key exists
+	 */
 	public V get(int key) {
 		Entry<V> bucket = buckets[hash(key)];
 		while (bucket != null && bucket.key < key)
@@ -130,6 +147,10 @@ public class IntMap<V> implements Iterable<V> {
 			return null;
 	}
 
+	/**
+	 * Remove the given key from the map
+	 * @param key
+	 */
 	public void remove(int key) {
 		int hash = hash(key);
 		Entry<V> bucket = buckets[hash];
@@ -148,6 +169,9 @@ public class IntMap<V> implements Iterable<V> {
 		}
 	}
 
+	/**
+	 * Remove all elements from the map.
+	 */
 	public void clear() {
 		for (int i = 0; i < buckets.length; ++i) {
 			buckets[i] = null;

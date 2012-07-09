@@ -22,18 +22,31 @@ import java.io.IOException;
 import java.io.OutputStream;
 import java.util.zip.DeflaterOutputStream;
 
+/**
+ * A PNG IDAT chunk
+ * @author Jesper Öqvist <jesper@llbit.se>
+ */
 public class IDAT extends PngChunk {
 
+	/**
+	 * Output stream
+	 */
 	public class IDATOutputStream extends OutputStream {
 		
 		ByteArrayOutputStream bos;
 		DeflaterOutputStream out;
 		
+		/**
+		 * @throws IOException
+		 */
 		public IDATOutputStream() throws IOException {
 			bos = new ByteArrayOutputStream();
 			out = new DeflaterOutputStream(bos);
 		}
 		
+		/**
+		 * Flush the written data
+		 */
 		public void finishChunk() {
 		    compressedData = bos.toByteArray();
 		}
@@ -65,21 +78,34 @@ public class IDAT extends PngChunk {
 			out.write(b);
 		}
 
+		/**
+		 * Reset the data stream
+		 * @throws IOException
+		 */
 		public void reset() throws IOException {
 			bos.reset();
 		}
 
 	}
 
+	/**
+	 * PNG chunk type ID
+	 */
 	public static final int CHUNK_TYPE = 0x49444154;
+	
+	/**
+	 * Filter type
+	 */
 	public static final int FILTER_TYPE_NONE = 0;// the filter type for no filter
+	
 	private int crc;
 	private byte[] compressedData;
 	private IDATOutputStream idatOut;
 	
-	public IDAT() {
-	}
-	
+	/**
+	 * @return The output stream of this chunk
+	 * @throws IOException
+	 */
 	public IDATOutputStream getIDATOutputStream() throws IOException {
 		if (idatOut == null)
 			idatOut = new IDATOutputStream();
@@ -104,6 +130,7 @@ public class IDAT extends PngChunk {
 		out.write(compressedData);
 		
 		crc = crcOutputStream.getCRC();
+		crcOut.close();
 	}
 
 	@Override
