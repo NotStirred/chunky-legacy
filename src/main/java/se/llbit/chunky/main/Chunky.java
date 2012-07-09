@@ -606,38 +606,6 @@ public class Chunky implements ChunkDiscoveryListener {
 	}
 	
 	/**
-	 * Render the current dimension to a PNG image
-	 * @param targetFile
-	 * @param progress
-	 */
-	public void renderDimension(File targetFile, ProgressPanel progress) {
-		if (!progress.isBusy()) {
-			if (targetFile.exists()) {
-				Object[] options = {Messages.getString("Chunky.Cancel_lbl"), //$NON-NLS-1$
-						Messages.getString("Chunky.AcceptOverwrite_lbl")}; //$NON-NLS-1$
-				int n = JOptionPane.showOptionDialog(null,
-						String.format(Messages.getString("Chunky.Confirm_overwrite_msg"), //$NON-NLS-1$
-								targetFile.getName()),
-						Messages.getString("Chunky.Confirm_overwrite_title"), //$NON-NLS-1$
-						JOptionPane.YES_NO_OPTION,
-						JOptionPane.WARNING_MESSAGE,
-						null,
-						options,
-						options[0]);
-				if (n != 1)
-					return;
-			}
-			
-			if (world.numRegions() != 0) {
-				// don't render PNG if world is empty
-				new RenderDimensionJob(world, targetFile, progress).start();
-			} else {
-				Chunky.logger.warning("Can not render dimension: no chunks to render!");
-			}
-		}
-	}
-
-	/**
 	 * @return The current world
 	 */
 	public World getWorld() {
