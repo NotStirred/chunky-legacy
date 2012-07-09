@@ -25,7 +25,6 @@ import se.llbit.chunky.model.CakeModel;
 import se.llbit.chunky.model.ChestModel;
 import se.llbit.chunky.model.CropsModel;
 import se.llbit.chunky.model.DoorModel;
-import se.llbit.chunky.model.DoubleSlabModel;
 import se.llbit.chunky.model.EnchantmentTableModel;
 import se.llbit.chunky.model.EndPortalFrameModel;
 import se.llbit.chunky.model.EndPortalModel;
@@ -272,22 +271,77 @@ public enum Block {
 	GOLDBLOCK		(0x29, "Gold Block", Texture.goldBlock, true),
 	IRONBLOCK		(0x2A, "Iron Block", Texture.ironBlock, true),
 	DOUBLESLAB		(0x2B, "Double Stone Slab", Texture.slabTop, true, true) {
+		
+		final Texture[] sandstone = {
+			Texture.sandstoneSide,
+			Texture.sandstoneSide,
+			Texture.sandstoneSide,
+			Texture.sandstoneSide,
+			Texture.sandstoneTop,
+			Texture.sandstoneTop,
+		};
+		
+		final Texture[] planks = {
+			Texture.oakPlanks,
+			Texture.oakPlanks,
+			Texture.oakPlanks,
+			Texture.oakPlanks,
+			Texture.oakPlanks,
+			Texture.oakPlanks,
+		};
+		
+		final Texture[] cobble = {
+			Texture.cobblestone,
+			Texture.cobblestone,
+			Texture.cobblestone,
+			Texture.cobblestone,
+			Texture.cobblestone,
+			Texture.cobblestone,
+		};
+		
+		final Texture[] brick = {
+			Texture.brick,
+			Texture.brick,
+			Texture.brick,
+			Texture.brick,
+			Texture.brick,
+			Texture.brick,
+		};
+		
+		final Texture[] stoneBrick = {
+			Texture.stoneBrick,
+			Texture.stoneBrick,
+			Texture.stoneBrick,
+			Texture.stoneBrick,
+			Texture.stoneBrick,
+			Texture.stoneBrick,
+		};
+		
+		final Texture[] slab = {
+			Texture.slabSide,
+			Texture.slabSide,
+			Texture.slabSide,
+			Texture.slabSide,
+			Texture.slabTop,
+			Texture.slabTop,
+		};
+		
 		@Override
 		public boolean intersect(Ray ray) {
 			switch (ray.getBlockMetadata() & 7) {
 			case 1:
-				return DoubleSlabModel.intersect(ray, Texture.sandstoneSide, Texture.sandstoneTop);
+				return TexturedBlockModel.intersect(ray, sandstone);
 			case 2:
-				return DoubleSlabModel.intersect(ray, Texture.oakPlanks, Texture.oakPlanks);
+				return TexturedBlockModel.intersect(ray, planks);
 			case 3:
-				return DoubleSlabModel.intersect(ray, Texture.cobblestone, Texture.cobblestone);
+				return TexturedBlockModel.intersect(ray, cobble);
 			case 4:
-				return DoubleSlabModel.intersect(ray, Texture.brick, Texture.brick);
+				return TexturedBlockModel.intersect(ray, brick);
 			case 5:
-				return DoubleSlabModel.intersect(ray, Texture.stoneBrick, Texture.stoneBrick);
+				return TexturedBlockModel.intersect(ray, stoneBrick);
 			case 0:
 			default:
-				return DoubleSlabModel.intersect(ray, Texture.slabSide, Texture.slabTop);
+				return TexturedBlockModel.intersect(ray, slab);
 			}
 		}
 	},
