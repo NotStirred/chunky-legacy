@@ -20,15 +20,26 @@ import java.awt.FileDialog;
 import java.awt.Frame;
 import java.io.File;
 
+/**
+ * A sublcass of FileDialog that centers the dialog.
+ */
 @SuppressWarnings("serial")
 public class CenteredFileDialog extends FileDialog {
 
+	/**
+	 * @param parent
+	 * @param title
+	 * @param mode
+	 */
 	public CenteredFileDialog(Frame parent, String title, int mode) {
 		super(parent, title, mode);
 		
 		setLocationRelativeTo(parent);
 	}
 	
+	/**
+	 * @return The selected File
+	 */
 	public File getSelectedFile() {
 		String fileName = getFile();
 		if (fileName != null) {
@@ -41,6 +52,10 @@ public class CenteredFileDialog extends FileDialog {
 		}
 	}
 	
+	/**
+	 * @param extension
+	 * @return Enforce an extension for the selected file
+	 */
 	public File getSelectedFile(String extension) {
 		String fileName = getFile();
 		if (fileName != null) {

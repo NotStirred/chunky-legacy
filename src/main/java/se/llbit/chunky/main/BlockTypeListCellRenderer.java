@@ -36,6 +36,9 @@ public class BlockTypeListCellRenderer extends JLabel implements ListCellRendere
 	
     private static final long serialVersionUID = -4916737793036321488L;
 
+    /**
+     * Create new list cell renderer
+     */
     public BlockTypeListCellRenderer() {
 		setOpaque(true);
 		setHorizontalAlignment(LEFT);
