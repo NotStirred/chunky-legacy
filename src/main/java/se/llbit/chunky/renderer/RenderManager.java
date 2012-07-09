@@ -1176,7 +1176,9 @@ public class RenderManager extends Thread {
 	 * @param listener
 	 */
 	public void addRenderStateListener(RenderStateListener listener) {
-		listeners.add(listener);
+		synchronized (listeners) {
+			listeners.add(listener);
+		}
 	}
 	
 	/**
@@ -1184,7 +1186,9 @@ public class RenderManager extends Thread {
 	 * @param listener
 	 */
 	public void removeRenderStateListener(RenderStateListener listener) {
-		listeners.remove(listener);
+		synchronized (listeners) {
+			listeners.remove(listener);
+		}
 	}
 	
 	/**
@@ -1193,8 +1197,10 @@ public class RenderManager extends Thread {
 	 * @param paused
 	 */
 	public void fireRenderStateEvent(boolean pathTrace, boolean paused) {
-		for (RenderStateListener listener : listeners) {
-			listener.renderStateChanged(pathTrace, paused);
+		synchronized (listeners) {
+			for (RenderStateListener listener : listeners) {
+				listener.renderStateChanged(pathTrace, paused);
+			}
 		}
 	}
 
