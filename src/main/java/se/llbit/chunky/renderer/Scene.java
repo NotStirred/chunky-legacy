@@ -102,7 +102,7 @@ public class Scene {
 	private static final double WATER_FOG_DEPTH = 8.5;
 
 	/**
-	 * Recursive ray depth
+	 * Recursive ray depth limit (not including RR)
 	 */
 	public static int rayDepth = 5;
 	
@@ -152,11 +152,21 @@ public class Scene {
 	
 	private RenderManager controller;
 	private boolean clearWater = false;
+	
+	/**
+	 * Enable gamma correction?
+	 */
 	public boolean gammaCorrection = true;
+	
 	private double emitterIntensity = DEFAULT_EMITTER_INTENSITY;
 	private boolean atmosphereEnabled = false;
 	private boolean volumetricFogEnabled = false;
 	
+	/**
+	 * Create new scene
+	 * @param controller
+	 * @param world
+	 */
 	public Scene(RenderManager controller, World world) {
 		this.controller = controller;
 		this.world = world;
@@ -167,11 +177,19 @@ public class Scene {
 			sky.loadSkyMap(ProgramProperties.getProperty("skymap"));
 	}
 
+	/**
+	 * Clone other scene
+	 * @param other
+	 */
 	public Scene(Scene other) {
 		this.controller = other.controller;
 		set(other);
 	}
 
+	/**
+	 * Set scene equal to other
+	 * @param other
+	 */
 	public void set(Scene other) {
 		world = other.world;
 
@@ -212,6 +230,12 @@ public class Scene {
 		return fileName.split("\\.")[0];
 	}
 
+	/**
+	 * Save the scene description
+	 * @param targetFile
+	 * @throws IOException
+	 * @throws InterruptedException
+	 */
 	public synchronized void saveSceneDescription(File targetFile)
 		throws IOException, InterruptedException {
 		
@@ -269,6 +293,14 @@ public class Scene {
 		controller.saveDump(name + ".dump");
 	}
 	
+	/**
+	 * Load scene description
+	 * @param controls
+	 * @param targetFile
+	 * @throws IOException
+	 * @throws SceneLoadingError
+	 * @throws InterruptedException
+	 */
 	public synchronized void loadSceneDescription(RenderControls controls, File targetFile)
 			throws IOException, SceneLoadingError, InterruptedException {
 		
@@ -385,16 +417,27 @@ public class Scene {
 		}
 	}
 
+	/**
+	 * Set the gamma value
+	 * @param value
+	 */
 	public synchronized void setGamma(double value) {
 		gamma = value;
 		if (!pathTrace)
 			refresh();
 	}
 
+	/**
+	 * @return Current gamma value
+	 */
 	public double getGamma() {
 		return gamma;
 	}
 
+	/**
+	 * Set still water mode
+	 * @param value
+	 */
 	public void setStillWater(boolean value) {
 		if (value != stillWater) {
 			stillWater = value;
@@ -402,14 +445,17 @@ public class Scene {
 		}
 	}
 
-	public String getSceneName() {
-		return name;
-	}
-
+	/**
+	 * @return <code>true</code> if sunlight is enabled
+	 */
 	public boolean getDirectLight() {
 		return sunEnabled;
 	}
 
+	/**
+	 * Set emitters enable flag
+	 * @param value
+	 */
 	public synchronized void setEmittersEnabled(boolean value) {
 		if (value != emittersEnabled) {
 			emittersEnabled = value;
@@ -417,6 +463,10 @@ public class Scene {
 		}
 	}
 
+	/**
+	 * Set sunlight enable flag
+	 * @param value
+	 */
 	public synchronized void setDirectLight(boolean value) {
 		if (value != sunEnabled) {
 			sunEnabled = value;
@@ -424,6 +474,9 @@ public class Scene {
 		}
 	}
 	
+	/**
+	 * @return <code>true</code> if emitters are enabled
+	 */
 	public boolean getEmittersEnabled() {
 		return emittersEnabled;
 	}
@@ -662,6 +715,13 @@ public class Scene {
 		}
 	}
 
+	/**
+	 * Path trace the ray in this scene
+	 * @param ray
+	 * @param pool
+	 * @param vectorPool
+	 * @param random
+	 */
 	public void pathTrace(Ray ray, RayPool pool,
 			VectorPool vectorPool, Random random) {
 
@@ -702,6 +762,15 @@ public class Scene {
 		}
 	}
 	
+	/**
+	 * Path trace the ray in this scene
+	 * @param ray
+	 * @param rayPool
+	 * @param vectorPool
+	 * @param random
+	 * @param addEmitted
+	 * @param first
+	 */
 	public void pathTrace(Ray ray, RayPool rayPool,
 			VectorPool vectorPool, Random random, int addEmitted,
 			boolean first) {
@@ -1023,6 +1092,11 @@ public class Scene {
 		return attenuation;
 	}
 
+	/**
+	 * @param ray
+	 * @param reflected
+	 * @param random
+	 */
 	public static final void getDiffuseReflectedRay(Ray ray, Ray reflected, Random random) {
 		reflected.set(ray);
 
@@ -1079,6 +1153,10 @@ public class Scene {
 		reflected.specular = false;
 	}
 
+	/**
+	 * @param ray
+	 * @param reflected
+	 */
 	public static final void getSpecularReflectedRay(Ray ray, Ray reflected) {
 		reflected.set(ray);
 		reflected.d.scaleAdd(
@@ -1092,6 +1170,10 @@ public class Scene {
 		return ray.depth >= rayDepth && random.nextDouble() < .5f;
 	}
 
+	/**
+	 * Load chunks into the Octree
+	 * @param chunksToLoad
+	 */
 	public synchronized void loadChunks(Collection<ChunkPosition> chunksToLoad) {
 		int emitters = 0;
 		int fence = 0;
@@ -1424,6 +1506,8 @@ public class Scene {
 							octree.set(type, x, cy, z);
 							fence++;
 							break;
+						default:
+							break;
 						}
 					}
 				}
@@ -1436,6 +1520,9 @@ public class Scene {
 				chunks, emitters, fence));
 	}
 
+	/**
+	 * @return The currently loaded chunks
+	 */
 	public Collection<ChunkPosition> loadedChunks() {
 		return loadedChunks;
 	}
@@ -1471,6 +1558,10 @@ public class Scene {
 		return new Vector3d((xmax + xmin)/2, 128, (zmax + zmin)/2);
 	}
 
+	/**
+	 * Set the biome colors flag
+	 * @param value
+	 */
 	public void setBiomeColorsEnabled(boolean value) {
 		if (value != biomeColors) {
 			biomeColors = value;
@@ -1478,30 +1569,51 @@ public class Scene {
 		}
 	}
 	
+	/**
+	 * @return <code>true</code> if biome colors are enabled
+	 */
 	public boolean getBiomeColorsEnabled() {
 		return Biomes.biomeColorsEnabled;
 	}
 
+	/**
+	 * Center the camera over the loaded chunks
+	 */
 	public void centerCamera() {
 		camera.setPosition(calcCenterCamera());
 	}
 
+	/**
+	 * @return The camera object
+	 */
 	public Camera camera() {
 		return camera;
 	}
 
+	/**
+	 * @return The name of this scene
+	 */
 	public String name() {
 		return name;
 	}
 	
+	/**
+	 * @return <code>true</code> if this scene is to be Monte Carlo path traced
+	 */
 	public boolean pathTrace() {
 		return pathTrace ;
 	}
 
+	/**
+	 * @return The sky object
+	 */
 	public Sky sky() {
 		return sky;
 	}
 
+	/**
+	 * @return The sun object
+	 */
 	public Sun sun() {
 		return sun;
 	}
@@ -1526,12 +1638,20 @@ public class Scene {
 		return value;
 	}
 	
+	/**
+	 * Called when the scene description has been altered in a way that
+	 * forces the rendering to restart.
+	 */
 	public synchronized void refresh() {
 		refresh = true;
 		pauseRender = false;
 		notifyAll();
 	}
 
+	/**
+	 * Wait while the rendering is paused
+	 * @throws InterruptedException
+	 */
 	public synchronized void pauseWait() throws InterruptedException {
 		synchronized (this) {
 			while (pauseRender)
@@ -1539,6 +1659,9 @@ public class Scene {
 		}
 	}
 	
+	/**
+	 * @return <code>true</code> if the rendering is paused
+	 */
 	public synchronized boolean isPaused() {
 		return pauseRender;
 	}
@@ -1581,22 +1704,38 @@ public class Scene {
 		}
 	}
 	
+	/**
+	 * @return The world object
+	 */
 	public World world() {
 		return world;
 	}
 
+	/**
+	 * Move the camera to the player position, if available.
+	 */
 	public void moveCameraToPlayer() {
 		camera.moveToPlayer(world);
 	}
 
+	/**
+	 * @return <code>true</code> if still water is enabled
+	 */
 	public boolean stillWaterEnabled() {
 		return stillWater;
 	}
 	
+	/**
+	 * @return <code>true</code> if biome colors are enabled
+	 */
 	public boolean biomeColorsEnabled() {
 		return biomeColors;
 	}
 
+	/**
+	 * Set the recursive ray depth limit
+	 * @param value
+	 */
 	public synchronized void setRayDepth(int value) {
 		if (rayDepth != value) {
 			rayDepth = value;
@@ -1604,14 +1743,24 @@ public class Scene {
 		}
 	}
 
+	/**
+	 * @return Recursive ray depth limit
+	 */
 	public int getRayDepth() {
 		return rayDepth;
 	}
 
+	/**
+	 * Clear the scene refresh flag
+	 */
 	public void setRefreshed() {
 		refresh = false;
 	}
 
+	/**
+	 * Trace a ray in the Octree
+	 * @param ray
+	 */
 	public void trace(Ray ray) {
 		ray.d.set(0, -1, 0);
 		ray.x.set(camera.getPosition());
@@ -1627,6 +1776,9 @@ public class Scene {
 		}
 	}
 
+	/**
+	 * Perform auto focus
+	 */
 	public void autoFocus() {
 		Ray ray = RayPool.getDefaultRayPool().get();
 		trace(ray);
@@ -1640,14 +1792,24 @@ public class Scene {
 		RayPool.getDefaultRayPool().dispose(ray);
 	}
 
+	/**
+	 * @return The Octree object
+	 */
 	public Octree getOctree() {
 		return octree;
 	}
 
+	/**
+	 * @return World origin in the Octree
+	 */
 	public Vector3i getOrigin() {
 		return origin;
 	}
 
+	/**
+	 * Set the clear water flag
+	 * @param value
+	 */
 	public void setClearWater(boolean value) {
 		if (value != clearWater) {
 			clearWater  = value;
@@ -1655,34 +1817,59 @@ public class Scene {
 		}
 	}
 	
+	/**
+	 * @return <code>true</code> if clear water is enabled
+	 */
 	public boolean getClearWater() {
 		return clearWater;
 	}
 
+	/**
+	 * Set the scene name
+	 * @param text
+	 */
 	public void setName(String text) {
 		if (text.length() > 0)
 			name = text;
 	}
 	
+	/**
+	 * @return <code>true</code> if gamma correction is enabled
+	 */
 	public boolean getGammaCorrectionEnabled() {
 		return gammaCorrection;
 	}
 
+	/**
+	 * Set the gamma correction flag
+	 * @param value
+	 */
 	public synchronized void setGammaCorrectionEnabled(boolean value) {
 		gammaCorrection  = value;
 		if (!pathTrace)
 			refresh();
 	}
 
+	/**
+	 * @return The current emitter intensity
+	 */
 	public double getEmitterIntensity() {
 		return emitterIntensity;
 	}
 	
+	/**
+	 * Set the emitter intensity
+	 * @param value
+	 */
 	public void setEmitterIntensity(double value) {
 		emitterIntensity  = value;
 		refresh();
 	}
 
+	/**
+	 * Set the atmospheric scattering flag
+	 * @param value
+	 */
 	public void setAtmosphereEnabled(boolean value) {
 		if (value != atmosphereEnabled) {
 			atmosphereEnabled = value;
@@ -1690,6 +1877,10 @@ public class Scene {
 		}
 	}
 	
+	/**
+	 * Set the volumetric fog flag
+	 * @param value
+	 */
 	public void setVolumetricFogEnabled(boolean value) {
 		if (value != volumetricFogEnabled) {
 			volumetricFogEnabled = value;
@@ -1697,10 +1888,16 @@ public class Scene {
 		}
 	}
 
+	/**
+	 * @return <code>true</code> if atmospheric scattering is enabled
+	 */
 	public boolean atmosphereEnabled() {
 		return atmosphereEnabled;
 	}
 
+	/**
+	 * @return <code>true</code> if volumetric fog is enabled
+	 */
 	public boolean volumetricFogEnabled() {
 		return volumetricFogEnabled;
 	}

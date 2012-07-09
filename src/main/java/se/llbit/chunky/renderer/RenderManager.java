@@ -408,7 +408,7 @@ public class RenderManager extends Thread {
 	}
 
 	private void saveFrame(int sampleCount) throws IOException {
-		String fileName = scene.getSceneName() + "-" + sampleCount + ".png";
+		String fileName = scene.name() + "-" + sampleCount + ".png";
 		status.println("Saving frame " + fileName);
 		status.flush();
 		addWatermark();
@@ -1055,7 +1055,7 @@ public class RenderManager extends Thread {
 		CenteredFileDialog fileDialog =
 				new CenteredFileDialog(null, "Save Current Frame", FileDialog.SAVE);
 		fileDialog.setDirectory(System.getProperty("user.dir"));
-		fileDialog.setFile(bufferedScene.getSceneName()+".png");
+		fileDialog.setFile(bufferedScene.name()+".png");
 		fileDialog.setFilenameFilter(
 				new FilenameFilter() {
 					@Override

@@ -370,7 +370,7 @@ public class RenderControls extends JDialog {
 		
 		sceneNameLbl = new JLabel("Scene name: ");
 		sceneNameField = new JTextField(15); 
-		sceneNameField.setText(manager.scene().getSceneName());
+		sceneNameField.setText(manager.scene().name());
 		sceneNameField.getDocument().addDocumentListener(new DocumentListener() {
 			@Override
 			public void removeUpdate(DocumentEvent e) {
@@ -823,7 +823,7 @@ public class RenderControls extends JDialog {
 	}
 	
 	private void updateTitle() {
-		setTitle("Render Controls - " + manager.scene().getSceneName());
+		setTitle("Render Controls - " + manager.scene().name());
 	}
 
 	ActionListener canvasSizeListener = new ActionListener() {
@@ -1209,7 +1209,7 @@ public class RenderControls extends JDialog {
 		updateAtmosphereCheckBox();
 		updateVolumetricFogCheckBox();
 		updateTitle();
-		sceneNameField.setText(manager.scene().getSceneName());
+		sceneNameField.setText(manager.scene().name());
 		enableEmitters.setSelected(manager.scene().getEmittersEnabled());
 		directLight.setSelected(manager.scene().getDirectLight());
 		startRenderBtn.setText("RESUME");
