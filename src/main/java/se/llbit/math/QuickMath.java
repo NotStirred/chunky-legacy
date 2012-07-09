@@ -16,11 +16,23 @@
  */
 package se.llbit.math;
 
+/**
+ * Quick math utility methods.
+ * @author Jesper Öqvist <jesper@llbit.se>
+ */
 public class QuickMath {
+	/**
+	 * @param d
+	 * @return The floor of d
+	 */
 	public static final int floor(double d) {
 		int i = (int) d;
 		return d < i ? i-1 : i;
 	}
+	/**
+	 * @param d
+	 * @return The ceil of d
+	 */
 	public static final int ceil(double d) {
 		int i = (int) d;
 		return d > i ? i+1 : i;
@@ -40,6 +52,10 @@ public class QuickMath {
 		return x+1;
 	}
 	
+	/**
+	 * @param x
+	 * @return 2-logarithm of x
+	 */
 	public static int log2(int x) {
 		int v = 0;
 		while ((x >>>= 1) != 0) {
@@ -47,7 +63,11 @@ public class QuickMath {
 		}
 		return v;
 	}
-	public static final int signum(double y) {
-		return y < 0 ? -1 : 1;
+	/**
+	 * @param x
+	 * @return The sign of x
+	 */
+	public static final int signum(double x) {
+		return x < 0 ? -1 : 1;
 	}
 }

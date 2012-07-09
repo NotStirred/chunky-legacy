@@ -16,6 +16,10 @@
  */
 package se.llbit.math;
 
+/**
+ * A double-sided quad
+ * @author Jesper Öqvist <jesper@llbit.se>
+ */
 public class DoubleSidedQuad extends Quad {
 	
 	public DoubleSidedQuad(Quad other, Transform t) {

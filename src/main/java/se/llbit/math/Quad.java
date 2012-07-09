@@ -16,6 +16,10 @@
  */
 package se.llbit.math;
 
+/**
+ * A quad.
+ * @author Jesper Öqvist <jesper@llbit.se>
+ */
 public class Quad {
 
 	protected Vector3d o = new Vector3d();

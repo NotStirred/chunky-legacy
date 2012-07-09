@@ -16,13 +16,28 @@
  */
 package se.llbit.math;
 
+/**
+ * 4D double vector
+ * @author Jesper Öqvist <jesper@llbit.se>
+ */
 public class Vector4d {
+	
+	@SuppressWarnings("javadoc")
 	public double x, y, z, w;
 
+	/**
+	 * Create new vector
+	 */
 	public Vector4d() {
 		this(0, 0, 0, 0);
 	}
 	
+	/**
+	 * @param i
+	 * @param j
+	 * @param k
+	 * @param l
+	 */
 	public Vector4d(double i, double j, double k, double l) {
 		x = i;
 		y = j;
@@ -30,6 +45,10 @@ public class Vector4d {
 		w = l;
 	}
 
+	/**
+	 * Set the vector equal to other vector
+	 * @param other
+	 */
 	public final void set(Vector4d other) {
 		x = other.x;
 		y = other.y;
@@ -37,6 +56,13 @@ public class Vector4d {
 		w = other.w;
 	}
 
+	/**
+	 * Set the vector
+	 * @param i
+	 * @param j
+	 * @param k
+	 * @param l
+	 */
 	public final void set(double i, double j, double k, double l) {
 		x = i;
 		y = j;
@@ -44,6 +70,10 @@ public class Vector4d {
 		w = l;
 	}
 
+	/**
+	 * Scale the vector
+	 * @param d
+	 */
 	public void scale(double d) {
 		x *= d;
 		y *= d;
@@ -51,6 +81,10 @@ public class Vector4d {
 		w *= d;
 	}
 
+	/**
+	 * Set the vector
+	 * @param v
+	 */
 	public void set(float[] v) {
 		x = v[0];
 		y = v[1];

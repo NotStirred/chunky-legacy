@@ -19,6 +19,10 @@ package se.llbit.math;
 import se.llbit.chunky.world.Biomes;
 import se.llbit.chunky.world.Block;
 
+/**
+ * The ray representation used for ray tracing.
+ * @author Jesper Öqvist <jesper@llbit.se>
+ */
 public class Ray {
 	
 	public static final double EPSILON = 0.000005;

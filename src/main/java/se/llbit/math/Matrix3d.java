@@ -16,9 +16,17 @@
  */
 package se.llbit.math;
 
+/**
+ * A three by three matrix of doubles.
+ * @author Jesper Öqvist <jesper@llbit.se>
+ */
 public class Matrix3d {
+	
+	@SuppressWarnings("javadoc")
 	public double m11, m12, m13;
+	@SuppressWarnings("javadoc")
 	public double m21, m22, m23;
+	@SuppressWarnings("javadoc")
 	public double m31, m32, m33;
 	
 	public final void rotX(double theta) {

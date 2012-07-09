@@ -16,6 +16,10 @@
  */
 package se.llbit.math;
 
+/**
+ * A transformation.
+ * @author Jesper Öqvist <jesper@llbit.se>
+ */
 public abstract class Transform {
 
 	public abstract void transform(Vector3d o);

@@ -16,7 +16,13 @@
  */
 package se.llbit.math;
 
+/**
+ * A 3D vector of integers.
+ * @author Jesper Öqvist <jesper@llbit.se>
+ */
 public class Vector3i {
+	
+	@SuppressWarnings("javadoc")
 	public int x, y, z;
 
 	public Vector3i() {

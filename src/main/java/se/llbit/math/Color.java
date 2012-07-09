@@ -16,10 +16,18 @@
  */
 package se.llbit.math;
 
+/**
+ * Color utility methods.
+ * @author Jesper Öqvist <jesper@llbit.se>
+ */
 public final class Color {
     
     private Color() { }
     
+    /**
+     * @param c
+     * @return Get INT RGB value corresponding to the given color
+     */
     public static final int getRGB(Vector3d c) {
         return (0xFF<<24) |
         		((int)(255 * c.x + .5) << 16) |
@@ -27,6 +35,12 @@ public final class Color {
                 (int)(255 * c.z + .5);
     }
 
+    /**
+     * @param r 
+     * @param g 
+     * @param b 
+     * @return Get INT RGB value corresponding to the given color
+     */
     public static final int getRGB(float r, float g, float b) {
         return 0xFF000000 |
             ((int)(255 * r + .5f) << 16) |
@@ -34,6 +48,12 @@ public final class Color {
             (int)(255 * b + .5f);
     }
     
+    /**
+     * @param r
+     * @param g
+     * @param b
+     * @return Get INT RGB value corresponding to the given color
+     */
     public static final int getRGB(double r, double g, double b) {
         return 0xFF000000 |
             ((int)(255 * r + .5) << 16) |
@@ -41,6 +61,13 @@ public final class Color {
             (int)(255 * b + .5);
     }
     
+    /**
+     * @param r
+     * @param g
+     * @param b
+     * @param a
+     * @return Get INT ARGB value corresponding to the given color
+     */
     public static final int getRGBA(float r, float g, float b, float a) {
         return ((int)(255 * a + .5f) << 24) |
             ((int)(255 * r + .5f) << 16) |
@@ -48,6 +75,13 @@ public final class Color {
             (int)(255 * b + .5f);
     }
     
+    /**
+     * @param r
+     * @param g
+     * @param b
+     * @param a
+     * @return Get INT ARGB value corresponding to the given color
+     */
     public static final int getRGBA(double r, double g, double b, double a) {
         return ((int)(255 * a + .5) << 24) |
             ((int)(255 * r + .5) << 16) |
@@ -55,24 +89,44 @@ public final class Color {
             (int)(255 * b + .5);
     }
 
+    /**
+     * Get the RGB color components from an INT RGB value
+     * @param irgb
+     * @param frgb
+     */
     public static final void getRGBComponents(int irgb, float[] frgb) {
         frgb[0] = (0xFF & (irgb >> 16)) / 255.f;
         frgb[1] = (0xFF & (irgb >> 8)) / 255.f;
         frgb[2] = (0xFF & irgb) / 255.f;
     }
     
+    /**
+     * Get the RGB color components from an INT RGB value
+     * @param irgb
+     * @param v
+     */
     public static final void getRGBComponents(int irgb, Vector4d v) {
         v.x = (0xFF & (irgb >> 16)) / 255.f;
         v.y = (0xFF & (irgb >> 8)) / 255.f;
         v.z = (0xFF & irgb) / 255.f;
     }
     
+    /**
+     * Get the RGB color components from an INT RGB value
+     * @param irgb
+     * @param frgb
+     */
     public static final void getRGBComponents(int irgb, double[] frgb) {
         frgb[0] = (0xFF & (irgb >> 16)) / 255.0;
         frgb[1] = (0xFF & (irgb >> 8)) / 255.0;
         frgb[2] = (0xFF & irgb) / 255.0;
     }
     
+    /**
+     * Get the RGBA color components from an INT ARGB value
+     * @param irgb
+     * @param frgb
+     */
     public static final void getRGBAComponents(int irgb, float[] frgb) {
         frgb[3] = (irgb >>> 24) / 255.f;
         frgb[0] = (0xFF & (irgb >> 16)) / 255.f;
@@ -80,6 +134,11 @@ public final class Color {
         frgb[2] = (0xFF & irgb) / 255.f;
     }
 
+    /**
+     * Get the RGBA color components from an INT ARGB value
+     * @param irgb
+     * @param v
+     */
     public static final void getRGBAComponents(int irgb, Vector4d v) {
         v.w = (irgb >>> 24) / 255.f;
         v.x = (0xFF & (irgb >> 16)) / 255.f;
@@ -87,6 +146,11 @@ public final class Color {
         v.z = (0xFF & irgb) / 255.f;
     }
 
+    /**
+     * Get the RGBA color components from an INT ARGB value
+     * @param irgb
+     * @param frgb
+     */
     public static final void getRGBAComponents(int irgb, double[] frgb) {
         frgb[3] = (irgb >>> 24) / 255.0;
         frgb[0] = (0xFF & (irgb >> 16)) / 255.0;
@@ -94,6 +158,10 @@ public final class Color {
         frgb[2] = (0xFF & irgb) / 255.0;
     }
 
+    /**
+     * @param frgb
+     * @return Get INT RGB value corresponding to the given color
+     */
     public static int getRGB(float[] frgb) {
         return 0xFF000000 |
             ((int)(255 * frgb[0] + .5f) << 16) |
@@ -101,6 +169,10 @@ public final class Color {
             (int)(255 * frgb[2] + .5f);
     }
     
+    /**
+     * @param frgb
+     * @return Get INT RGB value corresponding to the given color
+     */
     public static int getRGB(double[] frgb) {
         return 0xFF000000 |
             ((int)(255 * frgb[0] + .5) << 16) |
@@ -108,6 +180,11 @@ public final class Color {
             (int)(255 * frgb[2] + .5);
     }
 
+    /**
+     * Transform from xyY colorspace to XYZ colorspace
+     * @param in
+     * @param out
+     */
     public static void xyYtoXYZ(Vector3d in, Vector3d out) {
     	if (in.y <= Ray.EPSILON) {
     		out.set(0, 0, 0);

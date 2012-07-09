@@ -16,7 +16,13 @@
  */
 package se.llbit.math;
 
+/**
+ * A 3D vector of doubles.
+ * @author Jesper Öqvist <jesper@llbit.se>
+ */
 public class Vector3d {
+	
+	@SuppressWarnings("javadoc")
 	public double x, y, z;
 
 	public Vector3d() {
