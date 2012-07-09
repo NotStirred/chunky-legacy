@@ -23,6 +23,10 @@ import java.util.logging.LogRecord;
 import javax.swing.JOptionPane;
 import javax.swing.SwingUtilities;
 
+/**
+ * A log handler for the global Chunky logger.
+ * @author Jesper Öqvist <jesper@llbit.se>
+ */
 public class ChunkyLogHandler extends Handler {
 	
 	private ChunkyErrorDialog errorDialog = new ChunkyErrorDialog();

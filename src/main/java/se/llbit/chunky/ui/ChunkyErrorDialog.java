@@ -39,12 +39,22 @@ import javax.swing.LayoutStyle.ComponentPlacement;
 import javax.swing.text.DefaultCaret;
 import javax.swing.text.DefaultEditorKit;
 
+/**
+ * Dedicated error reporting dialog.
+ * 
+ * Used to display critical errors in a nicer way.
+ * 
+ * @author Jesper Öqvist <jesper@llbit.se>
+ */
 @SuppressWarnings("serial")
 public class ChunkyErrorDialog extends JDialog {
 	
 	private JTabbedPane tabbedPane;
 	private int errorCount = 0;
 
+	/**
+	 * Initialize the error dialog.
+	 */
 	public ChunkyErrorDialog() {
 		super();
 		setDefaultCloseOperation(DISPOSE_ON_CLOSE);
@@ -79,6 +89,10 @@ public class ChunkyErrorDialog extends JDialog {
 		pack();
 	}
 	
+	/**
+	 * Add a log record to be displayed by this error dialog.
+	 * @param record
+	 */
 	public synchronized void addRecord(LogRecord record) {
 		errorCount += 1;
 		
