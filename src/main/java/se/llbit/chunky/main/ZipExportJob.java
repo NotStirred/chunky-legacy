@@ -27,6 +27,11 @@ import se.llbit.chunky.ui.ProgressPanel;
 import se.llbit.chunky.world.ChunkPosition;
 import se.llbit.chunky.world.World;
 
+/**
+ * Exports chunks to a Zip file.
+ * 
+ * @author Jesper Öqvist <jesper@llbit.se>
+ */
 public class ZipExportJob extends Thread {
 	
 	private World world;
@@ -34,6 +39,13 @@ public class ZipExportJob extends Thread {
 	private ProgressPanel progress;
     private Collection<ChunkPosition> selected;
 
+    /**
+     * Create a new Zip export job.
+     * @param world
+     * @param selected
+     * @param target
+     * @param progress
+     */
 	public ZipExportJob(World world, Collection<ChunkPosition> selected,
 	        File target, ProgressPanel progress) {
 	    super("Zip Export Job");

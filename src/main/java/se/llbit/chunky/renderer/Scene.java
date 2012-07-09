@@ -31,7 +31,6 @@ import java.util.Set;
 
 import javax.swing.JOptionPane;
 
-import se.llbit.chunky.main.SceneLoadingError;
 import se.llbit.chunky.model.WaterModel;
 import se.llbit.chunky.renderer.ui.RenderControls;
 import se.llbit.chunky.world.Biomes;

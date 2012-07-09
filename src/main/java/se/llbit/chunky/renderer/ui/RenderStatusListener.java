@@ -14,13 +14,32 @@
  * You should have received a copy of the GNU General Public License
  * along with Chunky.  If not, see <http://www.gnu.org/licenses/>.
  */
-package se.llbit.chunky.main;
+package se.llbit.chunky.renderer.ui;
 
-@SuppressWarnings("serial")
-public class SceneLoadingError extends Exception {
+import se.llbit.chunky.renderer.RenderManager;
 
-	public SceneLoadingError(String message) {
-		super(message);
+public class RenderStatusListener extends Thread {
+
+	private RenderManager renderManager;
+	private RenderControls renderControls;
+
+	public RenderStatusListener(RenderManager renderController,
+			RenderControls renderTools) {
+		
+		super("Render Status Listener");
+		
+		this.renderManager = renderController;
+		this.renderControls = renderTools;
+	}
+	
+	public void run() {
+		try {
+			while (!isInterrupted()) {
+				renderControls.setStatusText(renderManager.getStatusText());
+			}
+		} catch (InterruptedException e) {
+			// okay, just terminate
+		}
 	}
 
 }

@@ -34,7 +34,6 @@ import javax.swing.JDialog;
 import javax.swing.JPanel;
 
 import se.llbit.chunky.main.Chunky;
-import se.llbit.chunky.main.RenderStatusListener;
 import se.llbit.chunky.renderer.RenderManager;
 import se.llbit.chunky.world.ChunkPosition;
 

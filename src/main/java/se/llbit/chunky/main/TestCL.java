@@ -29,7 +29,7 @@ import javax.swing.JPanel;
 import se.llbit.chunky.renderer.cl.RenderManager;
 import se.llbit.chunky.renderer.ui.Canvas3D;
 
-@SuppressWarnings("serial")
+@SuppressWarnings({ "serial", "javadoc" })
 public class TestCL extends JFrame implements MouseListener,
 	MouseMotionListener, KeyListener {
 	

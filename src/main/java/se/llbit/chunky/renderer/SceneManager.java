@@ -4,7 +4,6 @@ import java.io.File;
 import java.io.IOException;
 
 import se.llbit.chunky.main.Chunky;
-import se.llbit.chunky.main.SceneLoadingError;
 import se.llbit.chunky.renderer.ui.RenderControls;
 
 public class SceneManager extends Thread {

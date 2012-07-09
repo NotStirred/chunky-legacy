@@ -55,6 +55,10 @@ public class RenderBuffer implements ChunkUpdateListener {
 	private Graphics graphics;
 	private ChunkIterator iterator = new ChunkListIterator();
 	
+	/**
+	 * Create a new render buffer for the provided view
+	 * @param view
+	 */
 	public RenderBuffer(ChunkView view) {
 		this.view = view;
 		buffW = (int) (view.chunkScale * 16 * (view.ix1 - view.ix0 + 1));
@@ -67,12 +71,21 @@ public class RenderBuffer implements ChunkUpdateListener {
 		flushCache();
 	}
 	
+	/**
+	 * Force all visible chunks to be redrawn
+	 */
 	public void flushCache() {
 		graphics.setColor(java.awt.Color.white);
 		graphics.fillRect(0, 0, buffW, buffH);
 		redrawAllChunks(view);
 	}
 	
+	/**
+	 * Called when this render buffer should buffer another view.
+	 * @param newView
+	 * @param renderer
+	 * @param layer
+	 */
 	public synchronized void updateView(ChunkView newView, Renderer renderer,
 			int layer) {
 		
@@ -130,6 +143,10 @@ public class RenderBuffer implements ChunkUpdateListener {
 		}
 	}
 
+	/**
+	 * Render the currently buffered view.
+	 * @param g
+	 */
 	public final synchronized void renderBuffered(Graphics g) {
 		renderBuffered1(g);
 	}
@@ -157,6 +174,10 @@ public class RenderBuffer implements ChunkUpdateListener {
 		}
 	}
 	
+	/**
+	 * Default buffer rendering
+	 * @param g
+	 */
 	public final synchronized void renderBuffered1(Graphics g) {
 		if (buffer != null) {
 			graphics.dispose();
@@ -165,30 +186,57 @@ public class RenderBuffer implements ChunkUpdateListener {
 		}
 	}
 
+	/**
+	 * @return The graphics object for this buffer
+	 */
 	public synchronized Graphics getGraphics() {
 		return graphics;
 	}
 
+	/**
+	 * @return The width of the buffer
+	 */
 	public synchronized int getWidth() {
 		return buffW;
 	}
 
+	/**
+	 * @return The height of the buffer
+	 */
 	public synchronized int getHeight() {
 		return buffH;
 	}
 	
+	/**
+	 * Set a pixel in the buffer to a specific color
+	 * @param x
+	 * @param y
+	 * @param rgb
+	 */
 	public synchronized void setRGB(int x, int y, int rgb) {
 		data[x + buffW * y] = rgb;
 	}
 
+	/**
+	 * @param x
+	 * @param y
+	 * @return The pixel color at (x, y)
+	 */
 	public synchronized int getRGB(int x, int y) {
 		return buffer.getRGB(x, y);
 	}
 
+	/**
+	 * @return The buffered view
+	 */
 	public ChunkView getView() {
 		return view;
 	}
 
+	/**
+	 * Save the buffered view as a PNG image
+	 * @param targetFile
+	 */
 	public synchronized void renderPng(File targetFile) {
 		try {
 			BufferedImage crop = new BufferedImage(view.width, view.height,
@@ -201,6 +249,9 @@ public class RenderBuffer implements ChunkUpdateListener {
 		}
 	}
 	
+	/**
+	 * @return An iterator for chunks that need to be redrawn
+	 */
 	public synchronized ChunkIterator getChunkIterator() {
 		ChunkIterator iter = iterator;
 		iterator = new ChunkListIterator();
@@ -255,20 +306,40 @@ public class RenderBuffer implements ChunkUpdateListener {
 		}
 	}
 
+	/**
+	 * @return <code>true</code> if any of the visible chunks need to
+	 * be redrawn
+	 */
 	public synchronized boolean haveUpdatedChunks() {
 		return iterator.hasNext();
 	}
 
+	/**
+	 * Force the given chunks to be redrawn
+	 * @param chunks
+	 */
 	public synchronized void updateChunks(Collection<ChunkPosition> chunks) {
 		for (ChunkPosition chunk: chunks) {
 			iterator.addChunk(chunk);
 		}
 	}
 
+	/**
+	 * Force the given chunk to be redrawn
+	 * @param cx
+	 * @param cz
+	 */
 	public synchronized void updateChunk(int cx, int cz) {
 		iterator.addChunk(ChunkPosition.get(cx, cz));
 	}
 
+	/**
+	 * Force the chunks within a rectangle to be redrawn
+	 * @param x0
+	 * @param x1
+	 * @param z0
+	 * @param z1
+	 */
 	public synchronized void updateChunks(int x0, int x1, int z0, int z1) {
 		for (int x = x0; x <= x1; ++x) {
 			for (int z = z0; z <= z1; ++z)
