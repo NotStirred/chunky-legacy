@@ -20,15 +20,25 @@ import java.util.logging.Level;
 
 import se.llbit.chunky.main.Chunky;
 
+/**
+ * Performs rendering work.
+ * 
+ * @author Jesper Öqvist <jesper@llbit.se>
+ */
 public class RenderWorker extends Thread {
 	
 	private int id;
-	private RenderManager controller;
+	private RenderManager manager;
 
-	public RenderWorker(RenderManager controller, int id) {
+	/**
+	 * Create a new render worker, slave to a given render manager.
+	 * @param manager
+	 * @param id
+	 */
+	public RenderWorker(RenderManager manager, int id) {
 		super("3D Render Worker " + id);
 		
-		this.controller = controller;
+		this.manager = manager;
 		this.id = id;
 	}
 	
@@ -37,9 +47,9 @@ public class RenderWorker extends Thread {
 			try {
 				int jobId;
 				while (!isInterrupted()) {
-					jobId = controller.getTicket();
-					controller.work(id, jobId);
-					controller.jobDone(jobId);
+					jobId = manager.getTicket();
+					manager.work(id, jobId);
+					manager.jobDone(jobId);
 				}
 			} catch (InterruptedException e) {
 			}

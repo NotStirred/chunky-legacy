@@ -16,7 +16,7 @@
  */
 package se.llbit.chunky.renderer;
 
-@SuppressWarnings("serial")
+@SuppressWarnings({ "serial", "javadoc" })
 public class SceneLoadingError extends Exception {
 
 	public SceneLoadingError(String message) {
