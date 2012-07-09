@@ -27,6 +27,11 @@ import se.llbit.math.Ray;
 import se.llbit.math.Vector4d;
 import se.llbit.resources.ImageLoader;
 
+/**
+ * Texture object.
+ * @author Jesper Öqvist <jesper@llbit.se>
+ */
+@SuppressWarnings("javadoc")
 public class Texture {
 
 	public static final Texture air = new Texture("air");
@@ -471,6 +476,9 @@ public class Texture {
 		}
 	}
 
+	/**
+	 * @return Texture width
+	 */
 	public int getWidth() {
 		return width;
 	}
