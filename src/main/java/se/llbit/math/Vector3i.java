@@ -25,28 +25,51 @@ public class Vector3i {
 	@SuppressWarnings("javadoc")
 	public int x, y, z;
 
+	/**
+	 * Creates a new vector (0, 0, 0)
+	 */
 	public Vector3i() {
 		this(0, 0, 0);
 	}
 	
+	/**
+	 * Creates a new vector (i, j, k)
+	 * @param i
+	 * @param j
+	 * @param k
+	 */
 	public Vector3i(int i, int j, int k) {
 		x = i;
 		y = j;
 		z = k;
 	}
 
+	/**
+	 * Set this vector equal to o
+	 * @param o
+	 */
 	public final void set(Vector3i o) {
 		x = o.x;
 		y = o.y;
 		z = o.z;
 	}
 	
+	/**
+	 * Set this vector equal to (d, e, f)
+	 * @param d
+	 * @param e
+	 * @param f
+	 */
 	public final void set(int d, int e, int f) {
 		x = d;
 		y = e;
 		z = f;
 	}
 
+	/**
+	 * Scale this vector by i
+	 * @param i
+	 */
 	public void scale(int i) {
 		x *= i;
 		y *= i;

@@ -22,8 +22,15 @@ package se.llbit.math;
  */
 public abstract class Transform {
 
+	/**
+	 * Apply the transformation to a vector
+	 * @param o
+	 */
 	public abstract void transform(Vector3d o);
 	
+	/**
+	 * Rotation by 90 degrees around the Y axis
+	 */
 	public static final Transform rotateY = new Transform() {
 		@Override
 		public void transform(Vector3d o) {
@@ -33,6 +40,9 @@ public abstract class Transform {
 	    }
 	};
 	
+	/**
+	 * Rotation by 90 degrees around the X axis
+	 */
 	public static final Transform rotateX = new Transform() {
 		@Override
 		public void transform(Vector3d o) {
@@ -42,6 +52,9 @@ public abstract class Transform {
 	    }
 	};
 	
+	/**
+	 * Rotation by 90 degrees around the negative X axis
+	 */
 	public static final Transform rotateNegX = new Transform() {
 		@Override
 		public void transform(Vector3d o) {
@@ -51,6 +64,9 @@ public abstract class Transform {
 	    }
 	};
 	
+	/**
+	 * Rotation by 90 degrees around the Z axis
+	 */
 	public static final Transform rotateZ = new Transform() {
 		@Override
 		public void transform(Vector3d o) {
@@ -60,6 +76,9 @@ public abstract class Transform {
 	    }
 	};
 	
+	/**
+	 * Rotation by 90 degrees around the negative Z axis
+	 */
 	public static final Transform rotateNegZ = new Transform() {
 		@Override
 		public void transform(Vector3d o) {
@@ -69,6 +88,9 @@ public abstract class Transform {
 	    }
 	};
 	
+	/**
+	 * Mirror in Y axis
+	 */
 	public static final Transform flipY = new Transform() {
 		@Override
 		public void transform(Vector3d o) {
@@ -77,6 +99,9 @@ public abstract class Transform {
 	    }
 	};
 	
+	/**
+	 * Mirror in X axis
+	 */
 	public static final Transform mirrorX = new Transform() {
 		@Override
 		public void transform(Vector3d o) {
