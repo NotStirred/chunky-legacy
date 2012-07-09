@@ -203,19 +203,33 @@ public class Camera {
 		scene.refresh();
 	}
 	
+	/**
+	 * @return Current field of view
+	 */
 	public double getFov() {
 		return fov;
 	}
 	
+	/**
+	 * Set the focal offset
+	 * @param value
+	 */
 	public synchronized void setFocalOffset(double value) {
 		focalOffset = value;
 		scene.refresh();
 	}
 	
+	/**
+	 * @return Current focal offset
+	 */
 	public double getFocalOffset() {
 		return focalOffset;
 	}
 
+	/**
+	 * Move camera forward
+	 * @param v
+	 */
 	public synchronized void moveForward(double v) {
 		d.set(0, -1, 0);
 		transform.transform(d);
@@ -224,6 +238,10 @@ public class Camera {
 		scene.refresh();
 	}
 	
+	/**
+	 * Move camera backward
+	 * @param v
+	 */
 	public synchronized void moveBackward(double v) {
 		d.set(0, -1, 0);
 		transform.transform(d);
@@ -232,18 +250,30 @@ public class Camera {
 		scene.refresh();
 	}
 	
+	/**
+	 * Move camera up
+	 * @param v
+	 */
 	public synchronized void moveUp(double v) {
 		pos.scaleAdd(v, up, pos);
 		
 		scene.refresh();
 	}
 	
+	/**
+	 * Move camera down
+	 * @param v
+	 */
 	public synchronized void moveDown(double v) {
 		pos.scaleAdd(-v, up, pos);
 		
 		scene.refresh();
 	}
 	
+	/**
+	 * Strafe camera left
+	 * @param v
+	 */
 	public synchronized void strafeLeft(double v) {
 		d.set(1, 0, 0);
 		tmpTransform.rotY(yaw);
@@ -254,6 +284,10 @@ public class Camera {
 		scene.refresh();
 	}
 	
+	/**
+	 * Strafe camera right
+	 * @param v
+	 */
 	public synchronized void strafeRight(double v) {
 		d.set(1, 0, 0);
 		tmpTransform.rotY(yaw);
@@ -264,6 +298,11 @@ public class Camera {
 		scene.refresh();
 	}
 	
+	/**
+	 * Rotate the camera
+	 * @param yaw
+	 * @param pitch
+	 */
 	public synchronized void rotateView(double yaw, double pitch) {
 		double fovRad = (fov / 360) * Math.PI;
 		this.yaw += yaw * fovRad;
@@ -294,6 +333,7 @@ public class Camera {
 
 	/**
 	 * Attempt to move the camera to the player position.
+	 * @param world 
 	 */
 	public void moveToPlayer(World world) {
 		if (world.havePlayerPos()) {
@@ -308,6 +348,16 @@ public class Camera {
 	}
 
 
+	/**
+	 * Calculate a ray shooting out of the camera
+	 * @param ray
+	 * @param d
+	 * @param ro
+	 * @param random
+	 * @param aspect
+	 * @param x
+	 * @param y
+	 */
 	public void calcViewRay(Ray ray, Vector3d d, Vector3d ro, Random random,
 			double aspect, double x, double y) {
 		
@@ -360,14 +410,17 @@ public class Camera {
 		d.normalize();
 	}
 
-	public double rayX(double aspect, double x) {
-		return fovTan * aspect * x;
-	}
-
+	/**
+	 * Transform vector from camera space to world space
+	 * @param d
+	 */
 	public void transform(Vector3d d) {
 		transform.transform(d);
 	}
 
+	/**
+	 * @return Current position
+	 */
 	public Vector3d getPosition() {
 		return pos;
 	}

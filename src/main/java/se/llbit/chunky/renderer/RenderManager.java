@@ -63,21 +63,63 @@ import se.llbit.resources.ImageLoader;
 import se.llbit.util.ProgramProperties;
 import se.llbit.util.VectorPool;
 
+/**
+ * Manages the 3D render worker threads.
+ * 
+ * @author Jesper Öqvist <jesper@llbit.se>
+ */
 public class RenderManager extends Thread {
+	/**
+	 * Minimum number of worker threads
+	 */
 	public static final int NUM_RENDER_THREADS_MIN = 1;
-	public static final int NUM_RENDER_THREADS_MAX = 20;
-	public static final int NUM_RENDER_THREADS_DEFAULT = Runtime.getRuntime().availableProcessors();
 	
+	/**
+	 * Maximum number of worker threads
+	 */
+	public static final int NUM_RENDER_THREADS_MAX = 20;
+	
+	/**
+	 * Default number of worker threads.
+	 * Is set to the number of available CPU cores.
+	 */
+	public static final int NUM_RENDER_THREADS_DEFAULT =
+			Runtime.getRuntime().availableProcessors();
+	
+	/**
+	 * Minimum canvas width
+	 */
 	public static final int MIN_CANVAS_WIDTH = 20;
+	
+	/**
+	 * Minimum canvas height
+	 */
 	public static final int MIN_CANVAS_HEIGHT = 20;
 
+	/**
+	 * Number of job columns
+	 */
 	public static final int SEG_X = 6;
+	
+	/**
+	 * Number of job rows
+	 */
 	public static final int SEG_Y = 6;
+	
 	private static final int NUM_JOBS = SEG_X * SEG_Y;
 	private static final int SPP = 1;
 	private final int numThreads;
+	
+	/**
+	 * The number of frames between render dumps
+	 */
 	public int dumpInterval = 500;
+	
+	/**
+	 * Whether to save render dumps or not
+	 */
 	public boolean saveDumps = true;
+	
 	private Canvas3D canvas;
 	private Thread[] workers;
 	private BufferedImage buffer;
@@ -124,9 +166,16 @@ public class RenderManager extends Thread {
 	private boolean statusTextUpdated;
 	private String statusText;
 	
+	/**
+	 * Height of the water level
+	 */
 	public final int waterHeight;
 
 	private static BufferedImage watermark = ImageLoader.get("watermark.png");
+	
+	/**
+	 * Whether to use the watermark in the saved frames
+	 */
 	public static boolean useWatermark = false;
 	
 	private static final Font infoFont = new Font("Sans serif", Font.BOLD, 11);
@@ -149,6 +198,14 @@ public class RenderManager extends Thread {
 	
 	private final Lock sceneLock = new ReentrantLock();
 	
+	/**
+	 * @param world
+	 * @param view
+	 * @param canvas
+	 * @param selectedChunks
+	 * @param nRenderThreads
+	 * @param waterHeight
+	 */
 	public RenderManager(World world, Chunk3DView view,
 			Canvas3D canvas, Collection<ChunkPosition> selectedChunks,
 			int nRenderThreads, int waterHeight) {
@@ -330,6 +387,10 @@ public class RenderManager extends Thread {
 		}
 	}
 	
+	/**
+	 * Create a new directory for render dumps if one did not already exist
+	 * @return The existing (possibly newly created) scenes directory
+	 */
 	public static File createScenesDirectory() {
 		File scenesDir = new File("Scenes");
 		while (!scenesDir.exists() || !scenesDir.isDirectory()) {
@@ -491,6 +552,10 @@ public class RenderManager extends Thread {
 				BufferedImage.TYPE_INT_RGB);
 	}
 	
+	/**
+	 * Update the canvas - draw the latest rendered frame
+	 * @param warningText
+	 */
 	public synchronized void updateCanvas(String warningText) {
 		if (canvas.isDisplayable()) {
 			try {
@@ -615,6 +680,11 @@ public class RenderManager extends Thread {
 		notifyAll();
 	}
 
+	/**
+	 * Get a worker ticket
+	 * @return Ticket ID
+	 * @throws InterruptedException
+	 */
 	public final synchronized int getTicket() throws InterruptedException {
 		while (true) {
 			if (tickets != 0) {
@@ -631,11 +701,20 @@ public class RenderManager extends Thread {
 		}
 	}
 	
+	/**
+	 * Report finished job
+	 * @param workerId
+	 */
 	public final synchronized void jobDone(int workerId) {
 		done = done | (1L<<workerId);
 		notifyAll();
 	}
 	
+	/**
+	 * Perform work
+	 * @param workerId
+	 * @param jobId
+	 */
 	public final void work(int workerId, int jobId) {
 
 		Vector3d d = vectorPool[workerId].get();
@@ -908,6 +987,12 @@ public class RenderManager extends Thread {
 		vectorPool[0].dispose(d2);
 	}
 	
+	/**
+	 * Save the current scene
+	 * @param targetFile
+	 * @throws IOException
+	 * @throws InterruptedException
+	 */
 	public void saveScene(File targetFile)
 		throws IOException, InterruptedException {
 		
@@ -926,6 +1011,14 @@ public class RenderManager extends Thread {
 		sceneLock.unlock();
 	}
 	
+	/**
+	 * Load a saved scene
+	 * @param controls
+	 * @param targetFile
+	 * @throws IOException
+	 * @throws SceneLoadingError
+	 * @throws InterruptedException
+	 */
 	public void loadScene(RenderControls controls, File targetFile)
 			throws IOException, SceneLoadingError, InterruptedException {
 		
@@ -942,6 +1035,11 @@ public class RenderManager extends Thread {
 		sceneLock.unlock();
 	}
 	
+	/**
+	 * Load chunks
+	 * @param chunksToLoad
+	 * @param scene
+	 */
 	public synchronized void loadChunks(Collection<ChunkPosition> chunksToLoad, Scene scene) {
 		canvas.setCursor(Cursor.getPredefinedCursor(Cursor.WAIT_CURSOR));
 		status.println("Loading chunks...");
@@ -1004,6 +1102,12 @@ public class RenderManager extends Thread {
 			wait();
 	}
 
+	/**
+	 * Change the canvas size
+	 * @param width
+	 * @param height
+	 * @throws InterruptedException
+	 */
 	public synchronized void setCanvasSize(int width, int height)
 		throws InterruptedException {
 
@@ -1019,6 +1123,10 @@ public class RenderManager extends Thread {
 		ProgramProperties.setProperty("3dcanvas.height", "" + canvasHeight);
 	}
 
+	/**
+	 * @return The status text
+	 * @throws InterruptedException
+	 */
 	public synchronized String getStatusText() throws InterruptedException {
 		while (!statusTextUpdated)
 			wait();
@@ -1026,40 +1134,73 @@ public class RenderManager extends Thread {
 		return statusText;
 	}
 
+	/**
+	 * @return The current canvas width
+	 */
 	public int getCanvasWidth() {
 		return canvasWidth;
 	}
 
+	/**
+	 * @return The current canvas height
+	 */
 	public int getCanvasHeight() {
 		return canvasHeight;
 	}
 	
+	/**
+	 * @return The current scene object
+	 */
 	public Scene scene() {
 		return scene;
 	}
 
+	/**
+	 * Halves the canvas width and height
+	 * @throws InterruptedException
+	 */
 	public synchronized void halveCanvasSize() throws InterruptedException {
 		setCanvasSize(canvasWidth/2, canvasHeight/2);
 	}
 	
+	/**
+	 * Doubles the canvas width and height
+	 * @throws InterruptedException
+	 */
 	public void doubleCanvasSize() throws InterruptedException {
 		setCanvasSize(canvasWidth*2, canvasHeight*2);
 	}
 	
+	/**
+	 * Add a render state listener
+	 * @param listener
+	 */
 	public void addRenderStateListener(RenderStateListener listener) {
 		listeners.add(listener);
 	}
 	
+	/**
+	 * Remove a render state listener
+	 * @param listener
+	 */
 	public void removeRenderStateListener(RenderStateListener listener) {
 		listeners.remove(listener);
 	}
 	
+	/**
+	 * Notify the listeners that the render state has changed
+	 * @param pathTrace
+	 * @param paused
+	 */
 	public void fireRenderStateEvent(boolean pathTrace, boolean paused) {
 		for (RenderStateListener listener : listeners) {
 			listener.renderStateChanged(pathTrace, paused);
 		}
 	}
 
+	/**
+	 * Update the canvas
+	 */
 	public void updateCanvas() {
 		if (sceneLock.tryLock()) {
 			synchronized (this) {
@@ -1069,6 +1210,10 @@ public class RenderManager extends Thread {
 		}
 	}
 
+	/**
+	 * Append a new message to the status text
+	 * @param text
+	 */
 	public void appendStatusText(String text) {
 		status.append(text);
 		status.flush();
