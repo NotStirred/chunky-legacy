@@ -26,6 +26,10 @@ import java.util.Set;
  */
 public abstract class BlockType {
 
+	/**
+	 * @param block
+	 * @return <code>true</code> if the given block belongs to this type.
+	 */
 	public abstract boolean contains(Block block);
 	
 	/**
@@ -217,6 +221,9 @@ public abstract class BlockType {
 		}
 	};
 	
+	/**
+	 * Any water block
+	 */
 	public static final BlockType water = new BlockType() {
 		@Override
 		public final boolean contains(Block block) {
@@ -225,6 +232,9 @@ public abstract class BlockType {
 		}
 	};
 	
+	/**
+	 * Any lava block
+	 */
 	public static final BlockType lava = new BlockType() {
 		@Override
 		public final boolean contains(Block block) {
@@ -233,6 +243,9 @@ public abstract class BlockType {
 		}
 	};
 	
+	/**
+	 * Any block that a fence post will connect to.
+	 */
 	public static final BlockType fenceConnector = new BlockType() {
 		@Override
 		public final boolean contains(Block block) {
@@ -242,6 +255,9 @@ public abstract class BlockType {
 		}
 	};
 	
+	/**
+	 * Any block that a nether brick fence post will connect to.
+	 */
 	public static final BlockType netherBrickFenceConnector = new BlockType() {
 		@Override
 		public final boolean contains(Block block) {
@@ -251,6 +267,9 @@ public abstract class BlockType {
 		}
 	};
 	
+	/**
+	 * Any block that iron bars will connect to.
+	 */
 	public static final BlockType ironBarConnector = new BlockType() {
 		@Override
 		public boolean contains(Block block) {
@@ -259,6 +278,9 @@ public abstract class BlockType {
 		}
 	};
 	
+	/**
+	 * Any block that glass panes will connect to.
+	 */
 	public static final BlockType glassPaneConnector = new BlockType() {
 		@Override
 		public boolean contains(Block block) {

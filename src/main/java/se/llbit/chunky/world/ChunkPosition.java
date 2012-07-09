@@ -26,9 +26,11 @@ import java.util.Map;
  * 
  * @author Jesper Öqvist (jesper@llbit.se)
  */
+@SuppressWarnings("javadoc")
 public final class ChunkPosition {
 	public int x, z;
 	
+
 	private ChunkPosition(int x, int z) {
 		this.x = x;
 		this.z = z;
@@ -76,21 +78,32 @@ public final class ChunkPosition {
 		return (((long) x) << 32) | (0xFFFFFFFFL & z);
 	}
 
+	/**
+	 * @param longValue
+	 * @return Decoded chunk position
+	 */
 	public static ChunkPosition get(long longValue) {
 		return get((int) (longValue >>> 32), (int) longValue);
 	}
 
+	/**
+	 * @return Integer representation of chunk position
+	 */
 	public int getInt() {
 		return (((int) x) << 16) | (0xFFFF & z);
 	}
 	
+	/**
+	 * @param x
+	 * @param z
+	 * @return Integer representation of chunk position
+	 */
 	public static final int getInt(int x, int z) {
 		return (((int) x) << 16) | (0xFFFF & z);
 	}
 
 	/**
-	 * Get the region position of this chunk
-	 * @return
+	 * @return The region position of a this chunk position
 	 */
 	public ChunkPosition getRegionPosition() {
 		return get(x >> 5, z >> 5);

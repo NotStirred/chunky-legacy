@@ -18,6 +18,11 @@ package se.llbit.chunky.world;
 
 import se.llbit.math.QuickMath;
 
+/**
+ * Abstract representation of a view over a map of chunks.
+ * @author Jesper Öqvist <jesper@llbit.se>
+ */
+@SuppressWarnings("javadoc")
 public class ChunkView {
 
 	public final double x;

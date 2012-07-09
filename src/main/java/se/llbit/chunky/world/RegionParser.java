@@ -19,10 +19,17 @@ package se.llbit.chunky.world;
 import java.util.LinkedList;
 import java.util.Queue;
 
+/**
+ * Parses regions
+ * @author Jesper Öqvist (jesper@llbit.se)
+ */
 public class RegionParser extends Thread {
 
 	private Queue<Region> queue = new LinkedList<Region>();
 
+	/**
+	 * Create new region parser
+	 */
 	public RegionParser() {
 	    super("Region Parser");
 	}

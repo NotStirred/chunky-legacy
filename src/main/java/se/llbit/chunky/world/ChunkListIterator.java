@@ -19,6 +19,10 @@ package se.llbit.chunky.world;
 import java.util.ArrayList;
 import java.util.List;
 
+/**
+ * Iterate over a list of chunks.
+ * @author Jesper Öqvist <jesper@llbit.se>
+ */
 public class ChunkListIterator implements ChunkIterator {
 
 	List<ChunkPosition> list = new ArrayList<ChunkPosition>();
@@ -36,6 +40,11 @@ public class ChunkListIterator implements ChunkIterator {
 		return pos;
 	}
 
+	/**
+	 * Add a chunk position to iterate over
+	 * @param x
+	 * @param z
+	 */
 	public void addChunk(int x, int z) {
 		list.add(ChunkPosition.get(x, z));
 	}

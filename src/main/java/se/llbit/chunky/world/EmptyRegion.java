@@ -16,12 +16,22 @@
  */
 package se.llbit.chunky.world;
 
+/**
+ * An empty or non-existent region.
+ * @author Jesper Öqvist <jesper@llbit.se>
+ */
 public class EmptyRegion extends Region {
 	
+	/**
+	 * Singleton instance
+	 */
 	public static final EmptyRegion instance =
 			new EmptyRegion();
 	
-	public EmptyRegion() {
+	/**
+	 * Create the empty region.
+	 */
+	private EmptyRegion() {
 		super(ChunkPosition.get(0, 0), EmptyWorld.instance);
 	}
 

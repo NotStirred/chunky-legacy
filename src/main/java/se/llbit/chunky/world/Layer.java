@@ -41,6 +41,9 @@ public class Layer {
 	private int avgColor = 0xFF;
 	static int selectionColor = 0x75FF0000;
 	
+	/**
+	 * Singleton instance of empty layer.
+	 */
 	public static final Layer emptyLayer = new Layer() {
 		
 		@Override
@@ -70,6 +73,9 @@ public class Layer {
 		
 	};
 	
+	/**
+	 * An unknown layer is a layer that has not yet been parsed
+	 */
 	public static final Layer unknownLayer = new Layer() {
 		
 		@Override
@@ -100,6 +106,9 @@ public class Layer {
 		}
 	};
 	
+	/**
+	 * Represents corrupt chunk data
+	 */
 	public static final Layer corruptLayer = new Layer() {
 		@Override
 		public synchronized void renderTopography(ChunkPosition position,
@@ -142,6 +151,14 @@ public class Layer {
 	public Layer() {
 	}
 
+	/**
+	 * Render block highlight
+	 * @param rbuff
+	 * @param cx
+	 * @param cz
+	 * @param hlBlock
+	 * @param highlight
+	 */
 	public synchronized void renderHighlight(RenderBuffer rbuff, int cx, int cz,
 			Block hlBlock, java.awt.Color highlight) {
 		
@@ -208,11 +225,10 @@ public class Layer {
 	}
 
 	/**
-	 * 
+	 * Render this layer
 	 * @param rbuff
 	 * @param cx
 	 * @param cz
-	 * @return true if the layer was actually rendered (as opposed to if it is currently loading)
 	 */
 	public synchronized void render(RenderBuffer rbuff, int cx, int cz) {
 		
@@ -321,6 +337,12 @@ public class Layer {
 		}
 	}
 
+	/**
+	 * Load layer from block data
+	 * @param blockData
+	 * @param layer
+	 * @return The loaded layer
+	 */
 	public static Layer loadLayer(byte[] blockData, int layer) {
 		byte[] data = new byte[16*16];
 		for (int x = 0; x < 16; ++x) {
@@ -339,7 +361,6 @@ public class Layer {
 	 * @param blocksArray block id array
 	 * @param biomes 
 	 * @param blockData 
-	 * @param heightmap The world heightmap
 	 * @return the generated bitmap layer
 	 */
 	public static Layer loadSurface(int dim, ChunkPosition position,
@@ -491,10 +512,6 @@ public class Layer {
 	 * Add topographical gradient to this chunk and calculate average color
 	 * @param position
 	 * @param heightmap
-	 * @param l 
-	 * @param k 
-	 * @param j 
-	 * @param i 
 	 */
 	public synchronized void renderTopography(ChunkPosition position,
 			Heightmap heightmap) {
@@ -545,7 +562,7 @@ public class Layer {
 	 * 
 	 * @param blocksArray
 	 * @param heightmap
-	 * @return
+	 * @return The loaded layer
 	 */
 	public static Layer loadCaves(byte[] blocksArray, int[] heightmap) {
 		int[] caves = new int[16*16];
@@ -614,10 +631,19 @@ public class Layer {
 		}
 	}
 
+	/**
+	 * @return The average color of this layer
+	 */
 	public int getAvgColor() {
 		return avgColor;
 	}
 
+	/**
+	 * Write a PNG scanline
+	 * @param scanline
+	 * @param out
+	 * @throws IOException
+	 */
 	public void writePngLine(int scanline, OutputStream out) throws IOException {
 		if (bitmap != null) {
 			byte[] rgb = new byte[] {0, 0, 0};

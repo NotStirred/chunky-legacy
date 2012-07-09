@@ -38,7 +38,7 @@ import javax.swing.border.TitledBorder;
  * 
  * @author Jesper Öqvist (jesper@llbit.se)
  */
-@SuppressWarnings("serial")
+@SuppressWarnings({"serial", "javadoc"})
 public class ProgressPanel extends JPanel {
 	
 	private JProgressBar progress;
@@ -48,6 +48,9 @@ public class ProgressPanel extends JPanel {
 	private boolean busy = false;
 	private Container window;
 
+	/**
+	 * @param parent
+	 */
 	public ProgressPanel(Container parent) {
 		this.window = parent;
 		initComponents();

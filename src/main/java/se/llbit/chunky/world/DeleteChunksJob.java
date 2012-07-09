@@ -31,6 +31,11 @@ public class DeleteChunksJob extends Thread {
 	private Collection<ChunkPosition> selected;
 	private ProgressPanel progress;
 
+	/**
+	 * @param world
+	 * @param selected
+	 * @param progress
+	 */
 	public DeleteChunksJob(World world, Collection<ChunkPosition> selected,
 			ProgressPanel progress) {
 		

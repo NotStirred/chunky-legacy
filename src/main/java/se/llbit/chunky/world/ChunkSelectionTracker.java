@@ -24,6 +24,10 @@ import java.util.Set;
 import se.llbit.chunky.world.listeners.ChunkDeletionListener;
 import se.llbit.chunky.world.listeners.ChunkUpdateListener;
 
+/**
+ * Tracks chunk selections.
+ * @author Jesper Öqvist <jesper@llbit.se>
+ */
 public class ChunkSelectionTracker implements ChunkDeletionListener {
     
     private Set<ChunkPosition> selected = new HashSet<ChunkPosition>();
@@ -31,12 +35,20 @@ public class ChunkSelectionTracker implements ChunkDeletionListener {
             new LinkedList<ChunkUpdateListener>();
     
 
+    /**
+     * Add a chunk update listener to listen for selection changes
+     * @param listener
+     */
     public void addChunkUpdateListener(ChunkUpdateListener listener) {
     	synchronized (chunkUpdateListeners) {
     		chunkUpdateListeners.add(listener);
     	}
     }
     
+    /**
+     * Remove a chunk update listener
+     * @param listener
+     */
     public synchronized void removeChunkUpdateListener(ChunkUpdateListener listener) {
     	synchronized (chunkUpdateListeners) {
     		chunkUpdateListeners.remove(listener);
@@ -72,7 +84,7 @@ public class ChunkSelectionTracker implements ChunkDeletionListener {
     
     /**
      * Toggle the selected status of the chunk at the given coordinates.
-     * 
+     * @param world 
      * @param cx
      * @param cz
      */
@@ -87,10 +99,21 @@ public class ChunkSelectionTracker implements ChunkDeletionListener {
         }
     }
 
+    /**
+     * @return The number of selected chunks
+     */
     public synchronized int numSelectedChunks() {
         return selected.size();
     }
     
+    /**
+     * Select chunks within rectangle
+     * @param world
+     * @param cx0
+     * @param cz0
+     * @param cx1
+     * @param cz1
+     */
     public synchronized void selectChunks(World world, int cx0, int cz0, int cx1, int cz1) {
     	Collection<ChunkPosition> updated = new LinkedList<ChunkPosition>();
         for (int cx = cx0; cx <= cx1; ++cx) {
@@ -106,6 +129,14 @@ public class ChunkSelectionTracker implements ChunkDeletionListener {
         fireChunksUpdated(updated);
     }
     
+    /**
+     * Deselect chunks within rectangle
+     * @param world
+     * @param cx0
+     * @param cz0
+     * @param cx1
+     * @param cz1
+     */
     public synchronized void deselectChunks(World world, int cx0, int cz0, int cx1, int cz1) {
     	Collection<ChunkPosition> updated = new LinkedList<ChunkPosition>();
         for (int cx = cx0; cx <= cx1; ++cx) {
@@ -120,6 +151,9 @@ public class ChunkSelectionTracker implements ChunkDeletionListener {
         fireChunksUpdated(updated);
     }
 
+    /**
+     * Deselect all chunks
+     */
     public synchronized void clearSelection() {
         if (!selected.isEmpty()) {
             fireChunksUpdated(selected);
@@ -127,10 +161,17 @@ public class ChunkSelectionTracker implements ChunkDeletionListener {
         }
     }
 
+    /**
+     * @param chunk
+     * @return <code>true</code> if the given chunk position is selected
+     */
     public boolean isSelected(ChunkPosition chunk) {
         return selected.contains(chunk);
     }
 
+    /**
+     * @return The currently selected chunks
+     */
     public synchronized Collection<ChunkPosition> getSelection() {
         return new LinkedList<ChunkPosition>(selected);
     }

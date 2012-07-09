@@ -16,12 +16,20 @@
  */
 package se.llbit.chunky.world;
 
+/**
+ * Iterates over chunks within a view.
+ * @author Jesper Öqvist <jesper@llbit.se>
+ */
 public class ChunkViewIterator implements ChunkIterator {
 	
 	private ChunkView view;
 	private int x;
 	private int z;
 
+	/**
+	 * Create new chunk view iterator
+	 * @param view
+	 */
 	public ChunkViewIterator(ChunkView view) {
 		this.view = view;
 		x = view.ix0;

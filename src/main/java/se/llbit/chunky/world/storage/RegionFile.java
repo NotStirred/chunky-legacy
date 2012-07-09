@@ -64,6 +64,7 @@ import java.util.zip.*;
 
 import se.llbit.chunky.world.ChunkPosition;
 
+@SuppressWarnings("javadoc")
 public class RegionFile {
 
     private static final int VERSION_GZIP = 1;

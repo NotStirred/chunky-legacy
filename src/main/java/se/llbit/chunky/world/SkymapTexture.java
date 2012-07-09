@@ -28,6 +28,11 @@ import se.llbit.math.Ray;
 import se.llbit.math.Vector4d;
 import se.llbit.util.ImageTools;
 
+/**
+ * Specialized skymap texture with multithreaded gamma correction
+ * preprocessing.
+ * @author Jesper Öqvist (jesper@llbit.se)
+ */
 public class SkymapTexture extends Texture {
 	
 	class TexturePreprocessor extends Thread {
@@ -64,6 +69,10 @@ public class SkymapTexture extends Texture {
 
 	private int[] data;
 
+	/**
+	 * Create new skymap
+	 * @param image
+	 */
 	public SkymapTexture(BufferedImage image) {
 		super(image);
 	}
@@ -143,6 +152,12 @@ public class SkymapTexture extends Texture {
 				c);
 	}
 	
+	/**
+	 * Get skymap color at (x, y)
+	 * @param x
+	 * @param y
+	 * @param c
+	 */
 	public void getColor(int x, int y, Vector4d c) {
 		Color.getRGBComponents(data[x + width * y], c);
 	}

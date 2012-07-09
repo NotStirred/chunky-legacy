@@ -54,10 +54,24 @@ import se.llbit.util.Pair;
  */
 public class World {
 
+	/**
+	 * Overworld dimension index
+	 */
 	public static final int OVERWORLD_DIMENSION = 0;
+	
+	/**
+	 * Nether dimension index
+	 */
 	public static final int NETHER_DIMENSION = -1;
+	
+	/**
+	 * End dimension index
+	 */
 	public static final int END_DIMENSION = 1;
 	
+	/**
+	 * Default sea level. Used to be 64.
+	 */
     public static final int SEA_LEVEL = 63;
 	private static final int DEFAULT_LAYER = SEA_LEVEL;
 	
@@ -94,6 +108,10 @@ public class World {
     private int spawnY;
     private int spawnZ;
 	
+	/**
+	 * Create new world.
+	 * @param worldDir
+	 */
 	public World(File worldDir) {
 		this.worldDirectory = worldDir;
 		this.levelName = worldDir.getName();
@@ -103,18 +121,30 @@ public class World {
 	protected World() {
 	}
 	
+	/**
+	 * Add a chunk deletion listener
+	 * @param listener
+	 */
 	public void addChunkDeletionListener(ChunkDeletionListener listener) {
 		synchronized (chunkDeletionListeners) {
 			chunkDeletionListeners.add(listener);
 		}
 	}
 	
+	/**
+	 * Add a chunk update listener
+	 * @param listener
+	 */
     public void addChunkUpdateListener(ChunkUpdateListener listener) {
     	synchronized (chunkUpdateListeners) {
     		chunkUpdateListeners.add(listener);
     	}
     }
     
+    /**
+     * Add a region discovery listener
+     * @param listener
+     */
     public void addRegionDiscoveryListener(RegionDiscoveryListener listener) {
     	synchronized (regionDiscoveryListeners) {
     		regionDiscoveryListeners.add(listener);
@@ -138,6 +168,10 @@ public class World {
     	fireChunksUpdated(chunks);
     }
     
+    /**
+     * Set current dimension
+     * @param dimension
+     */
 	public synchronized void setDimension(int dimension) {
 		this.dimension = dimension;
 	}
@@ -202,10 +236,18 @@ public class World {
 		}
 	}
 
+	/**
+	 * @param pos
+	 * @return The chunk at the given position
+	 */
 	public synchronized Chunk getChunk(ChunkPosition pos) {
 		return getRegion(pos.getRegionPosition()).getChunk(pos);
 	}
 
+	/**
+	 * @param pos
+	 * @return The region at the given position
+	 */
 	public synchronized Region getRegion(ChunkPosition pos) {
 		if (regionMap.containsKey(pos)) {
 			return regionMap.get(pos);
@@ -224,12 +266,19 @@ public class World {
 		return regionFile.exists();
 	}
 
+	/**
+	 * Set the current layer
+	 * @param layer
+	 */
 	public synchronized void setCurrentLayer(int layer) {
 		if (layer != currentLayer) {
 			currentLayer = layer;
 		}
 	}
 
+	/**
+	 * @return The current layer
+	 */
 	public synchronized int currentLayer() {
 		return currentLayer;
 	}
@@ -251,60 +300,105 @@ public class World {
         return getDataDirectory(dimension);
     }
 	
+	/**
+	 * @return File object pointing to the region file directory
+	 */
 	public synchronized File getRegionDirectory() {
 		return new File(getDataDirectory(), "region");
 	}
 	
+	/**
+	 * @param dimension 
+	 * @return File object pointing to the region file directory for
+	 * the given dimension
+	 */
 	public synchronized File getRegionDirectory(int dimension) {
 		return new File(getDataDirectory(dimension), "region");
 	}
 	
+	/**
+	 * @return <code>true</code> if there is player position information
+	 */
 	public synchronized boolean havePlayerPos() {
 		return havePlayerPos && playerDimension == dimension;
 	}
 	
+	/**
+	 * @return <code>true</code> if there is spawn position information
+	 */
     public synchronized boolean haveSpawnPos() {
         return haveSpawnPos && playerDimension == 0;
     }
     
+    /**
+     * @return The current dimension
+     */
 	public synchronized int currentDimension() {
 		return dimension;
 	}
 	
+	/**
+	 * @return Player X position
+	 */
 	public synchronized double playerPosX() {
 		return playerX;
 	}
 	
+	/**
+	 * @return Player Y position
+	 */
 	public synchronized double playerPosY() {
 		return playerY;
 	}
 	
+	/**
+	 * @return Player Z position
+	 */
 	public synchronized double playerPosZ() {
 		return playerZ;
 	}
 
+	/**
+	 * @return Player view yaw
+	 */
 	public synchronized double playerYaw() {
 		return playerYaw;
 	}
 	
+	/**
+	 * @return Player view pitch
+	 */
 	public synchronized double playerPitch() {
 		return playerPitch;
 	}
 	
+	/**
+	 * @return Player Y location
+	 */
 	public synchronized int playerLocY() {
 		if (havePlayerPos())
 			return (int) (playerY - 0.5);
 		return -1;
 	}
 
+	/**
+	 * @return The chunk heightmap
+	 */
 	public Heightmap heightmap() {
 		return heightmap;
 	}
 
+	/**
+	 * @return The world director
+	 */
 	public File getWorldDirectory() {
 		return worldDirectory;
 	}
 
+	/**
+	 * Called when a new region has been discovered by the region parser
+	 * @param pos
+	 */
 	public void regionDiscovered(ChunkPosition pos) {
 		// set to non-null if this is a new region!
 		Region region = null;
@@ -319,6 +413,10 @@ public class World {
 			fireRegionDiscovered(region);
 	}
 
+	/**
+	 * Notify region discovery listeners
+	 * @param region
+	 */
 	private void fireRegionDiscovered(Region region) {
 		synchronized (regionDiscoveryListeners) {
 			for (RegionDiscoveryListener listener: regionDiscoveryListeners) {
@@ -354,6 +452,7 @@ public class World {
 	 * 
 	 * @param target
 	 * @param chunks
+	 * @param dimension 
 	 * @param progress 
 	 * @throws IOException 
 	 */
@@ -510,6 +609,9 @@ public class World {
         zout.closeEntry();
     }
 
+	/**
+	 * @return <code>true</code> if this is an empty or non-existent world
+	 */
 	public boolean isEmptyWorld() {
 	    return false;
 	}
@@ -526,23 +628,41 @@ public class World {
 	    return levelName;
 	}
 
+	/**
+	 * Called by the chunk parser when a new chunk has been discovered
+	 * @param chunk
+	 */
 	public void chunkUpdated(Chunk chunk) {
 		fireChunkUpdated(chunk);
 	}
 	
+	/**
+	 * @param i
+	 * @return <code>true</code> if a data directory exists for the
+	 * given dimension
+	 */
 	public synchronized boolean haveDimension(int i) {
 		File dir = getDataDirectory(i);
 		return dir.exists() && dir.isDirectory();
 	}
 
+    /**
+     * @return The spawn Z position
+     */
     public double spawnPosZ() {
         return spawnZ;
     }
 
+    /**
+     * @return The spawn Y position
+     */
     public double spawnPosY() {
         return spawnY;
     }
     
+    /**
+     * @return The spawn X position
+     */
     public double spawnPosX() {
         return spawnX;
     }
@@ -654,10 +774,18 @@ public class World {
 		
 	}*/
 
+	/**
+	 * @return The number of regions currently in the region map
+	 */
 	public synchronized int numRegions() {
 		return regionMap.size();
 	}
 
+	/**
+	 * @param worldDir
+	 * @return <code>true</code> if the given directory exists and
+	 * contains a level.dat file
+	 */
 	public static boolean isWorldDir(File worldDir) {
 		if (worldDir.exists() && worldDir.isDirectory()) {
 			File levelDat = new File(worldDir, "level.dat");
@@ -666,17 +794,29 @@ public class World {
 		return false;
 	}
 
+	/**
+	 * Add a chunk discovery listener
+	 * @param listener
+	 */
 	public void addChunkDiscoveryListener(ChunkDiscoveryListener listener) {
 		synchronized (chunkDiscoveryListeners) {
 			chunkDiscoveryListeners.add(listener);
 		}
 	}
 
+	/**
+	 * Notify listeners that chunks have been discovered
+	 * @param chunks
+	 */
 	public void chunksDiscovered(Collection<Chunk> chunks) {
 		fireChunksDiscovered(chunks);
 		fireChunksUpdated(chunks);
 	}
 
+	/**
+	 * Notify chunk update listeners
+	 * @param chunks
+	 */
 	private void fireChunksUpdated(Collection<Chunk> chunks) {
 		Collection<ChunkPosition> cplist = new LinkedList<ChunkPosition>();
 		for (Chunk chunk: chunks)
@@ -688,6 +828,10 @@ public class World {
     	}
 	}
 
+	/**
+	 * Notify chunk discovery listeners
+	 * @param chunks
+	 */
 	private void fireChunksDiscovered(Collection<Chunk> chunks) {
 		synchronized (chunkDiscoveryListeners) {
 			for (ChunkDiscoveryListener listener: chunkDiscoveryListeners) {
@@ -696,6 +840,11 @@ public class World {
 		}
 	}
 
+	/**
+	 * Called when chunks have been deleted from this world.
+	 * Triggers the chunk deletion listeners.
+	 * @param pos
+	 */
 	public void chunkDeleted(ChunkPosition pos) {
 		fireChunkDeleted(pos);
 	}

@@ -21,8 +21,15 @@ import java.awt.Graphics;
 
 import se.llbit.chunky.map.RenderBuffer;
 
+/**
+ * Empty or non-existent chunk.
+ * @author Jesper Öqvist <jesper@llbit.se>
+ */
 public class EmptyChunk extends Chunk {
 	
+	/**
+	 * Singleton instance
+	 */
 	public static final EmptyChunk instance = new EmptyChunk();
 	
 	@Override

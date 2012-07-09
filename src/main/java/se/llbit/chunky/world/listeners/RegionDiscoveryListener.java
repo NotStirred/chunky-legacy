@@ -18,6 +18,7 @@ package se.llbit.chunky.world.listeners;
 
 import se.llbit.chunky.world.Region;
 
+@SuppressWarnings("javadoc")
 public interface RegionDiscoveryListener {
 	public void regionDiscovered(Region region);
 }

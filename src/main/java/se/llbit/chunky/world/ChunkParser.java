@@ -29,6 +29,9 @@ public class ChunkParser extends Thread {
 	
 	private Queue<Chunk> queue = new LinkedList<Chunk>();
 	
+	/**
+	 * Create new chunk parser
+	 */
 	public ChunkParser() {
 	    super("Chunk Parser");
 	}

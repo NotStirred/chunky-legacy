@@ -40,6 +40,12 @@ public class WorldRenderer {
 		g.setFont(new Font("Sans serif", Font.BOLD, 11)); //$NON-NLS-1$
 	}
 
+	/**
+	 * Render the minimap
+	 * @param world
+	 * @param renderBuffer
+	 * @param selection
+	 */
 	public void renderMinimap(World world, RenderBuffer renderBuffer,
 			ChunkSelectionTracker selection) {
 		
@@ -88,6 +94,13 @@ public class WorldRenderer {
 			renderSpawn(world, g, view, true);
 	}
 
+	/**
+	 * Render the map
+	 * @param world
+	 * @param renderBuffer
+	 * @param renderer
+	 * @param selection
+	 */
 	public void render(World world, RenderBuffer renderBuffer,
 			Chunk.Renderer renderer, ChunkSelectionTracker selection) {
 		
@@ -124,6 +137,15 @@ public class WorldRenderer {
 		}
 	}
 	
+	/**
+	 * Render overlay icons
+	 * @param world
+	 * @param selection
+	 * @param g
+	 * @param renderBuffer
+	 * @param renderer
+	 * @param loadIndicator
+	 */
 	public void renderHUD(World world, ChunkSelectionTracker selection,
 			Graphics g, RenderBuffer renderBuffer,
 			Chunk.Renderer renderer, boolean loadIndicator) {
@@ -176,30 +198,54 @@ public class WorldRenderer {
             g.drawImage(MiscImages.home_t, ppx, ppy, pw, pw, null);
     }
 
+	/**
+	 * Set the highlight enable flag
+	 * @param value
+	 */
 	public synchronized void setHighlightEnabled(boolean value) {
 		highlightEnabled = value;
 	}
 
+	/**
+	 * Set the highlight block type
+	 * @param bt
+	 */
 	public synchronized void highlightBlock(Block bt) {
 		hlBlock = bt;
 	}
 
+	/**
+	 * Set the highlight color
+	 * @param newColor
+	 */
 	public synchronized void setHighlightColor(Color newColor) {
 		hlColor = newColor;
 	}
 	
+	/**
+	 * @return <code>true</code> if block highlighting is enabled
+	 */
 	public synchronized boolean isHighlightEnabled() {
 		return highlightEnabled;
 	}
 
+	/**
+	 * @return The current highlighted block type
+	 */
 	public synchronized Block getHighlightBlock() {
 		return hlBlock;
 	}
 
+	/**
+	 * @return The current highlight color
+	 */
 	public synchronized Color getHighlightColor() {
 		return hlColor;
 	}
 	
+	/**
+	 * @return <code>true</code> if the map has been updated
+	 */
 	public synchronized boolean mapUpdated() {
 		boolean res = mapUpdated;
 		mapUpdated = false;

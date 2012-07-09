@@ -20,6 +20,7 @@ import java.util.Collection;
 
 import se.llbit.chunky.world.Chunk;
 
+@SuppressWarnings("javadoc")
 public interface ChunkDiscoveryListener {
 	public void chunksDiscovered(Collection<Chunk> chunks);
 }

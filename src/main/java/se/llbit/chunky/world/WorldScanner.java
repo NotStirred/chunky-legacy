@@ -22,15 +22,34 @@ import java.util.regex.Pattern;
 
 import se.llbit.chunky.main.Chunky;
 
+/**
+ * Utility methods to scan world directories for region files.
+ * @author Jesper Öqvist (jesper@llbit.se)
+ */
 public class WorldScanner {
 
+	// TODO: use region discovery listener instead
+	/**
+	 * Interface for world scan listeners
+	 */
 	public interface Operator {
+	    /**
+	     * Called when a new region has been discovered
+	     * @param worldDirectory
+	     * @param x
+	     * @param z
+	     */
 	    void foundRegion(File worldDirectory, int x, int z);
 	}
 	
 	private static final Pattern anvilPattern =
 			Pattern.compile("r\\.([^\\.]+)\\.([^\\.]+)\\.mca");
 
+	/**
+	 * Search for existing chunks in the given region directory
+	 * @param regionDirectory
+	 * @param operator
+	 */
 	public static void findExistingChunks(File regionDirectory, Operator operator) {
 	    if (!regionDirectory.exists())
 	        return;

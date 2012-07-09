@@ -20,6 +20,7 @@ import java.util.Collection;
 
 import se.llbit.chunky.world.ChunkPosition;
 
+@SuppressWarnings("javadoc")
 public interface ChunkUpdateListener {
 
     void chunksUpdated(Collection<ChunkPosition> chunks);

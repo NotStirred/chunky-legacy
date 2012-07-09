@@ -19,6 +19,11 @@ package se.llbit.chunky.world;
 import se.llbit.chunky.renderer.Scene;
 import se.llbit.math.Color;
 
+/**
+ * Biome constants and utility methods.
+ * 
+ * @author Jesper Öqvist <jesper@llbit.se>
+ */
 public class Biomes {
 	private static final int[] grassColor = {
 			0x75B646,// ocean
@@ -47,7 +52,11 @@ public class Biomes {
 	};
 	private static final int UNKNOWN_COLOR = 0x7E7E7E;
 	private static final float[] UNKNOWN_COLOR_CORRECTED = new float[3];
-	public static boolean biomeColorsEnabled = true;
+	
+	/**
+	 * Global biome color flag
+	 */
+	public static boolean biomeColorsEnabled = true;// TODO: make non-global?
 	
 	private static final float[][] gammaCorrected = new float[grassColor.length][3];
 	static {
@@ -64,12 +73,20 @@ public class Biomes {
 		UNKNOWN_COLOR_CORRECTED[2] = (float) Math.pow(frgb[2], Scene.DEFAULT_GAMMA);
 	}
 	
+	/**
+	 * @param biomeId
+	 * @return Biome color for given biome ID
+	 */
 	public static final int getColor(int biomeId) {
 		if (biomeId > grassColor.length)
 			return UNKNOWN_COLOR;
 		return grassColor[biomeId];
 	}
 	
+	/**
+	 * @param biomeId
+	 * @return Linear biome color for given biome ID
+	 */
 	public static final float[] getColorCorrected(int biomeId) {
 		if (!biomeColorsEnabled)
 			return gammaCorrected[0];

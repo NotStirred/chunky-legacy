@@ -80,7 +80,7 @@ public class Chunky implements ChunkDiscoveryListener {
 	
 	private int chunkScale = DEFAULT_BLOCK_SCALE*16;
 	
-	private World world = new EmptyWorld();
+	private World world = EmptyWorld.instance;
 	
 	private ChunkParser chunkParser = new ChunkParser();
 	private RegionParser regionParser = new RegionParser();

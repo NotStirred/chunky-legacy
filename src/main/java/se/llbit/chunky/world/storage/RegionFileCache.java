@@ -28,6 +28,7 @@ import java.io.*;
 import java.lang.ref.*;
 import java.util.*;
 
+@SuppressWarnings("javadoc")
 public class RegionFileCache {
 
     private static final int MAX_CACHE_SIZE = 256;

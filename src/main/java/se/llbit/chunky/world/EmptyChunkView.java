@@ -16,8 +16,15 @@
  */
 package se.llbit.chunky.world;
 
+/**
+ * An empty chunk view, not looking at any chunks.
+ * @author Jesper Öqvist <jesper@llbit.se>
+ */
 public class EmptyChunkView extends ChunkView {
 	
+	/**
+	 * Singleton instance
+	 */
 	public static final EmptyChunkView instance = new EmptyChunkView();
 	
 	protected EmptyChunkView() { }

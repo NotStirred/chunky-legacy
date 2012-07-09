@@ -106,6 +106,10 @@ public class Controls extends JPanel {
 
 	private JTabbedPane tabbedPane;
 	
+	/**
+	 * @param chunky
+	 * @param minimap
+	 */
 	public Controls(Chunky chunky, Minimap minimap) {
 		this.chunky = chunky;
 		this.minimap = minimap;
@@ -851,22 +855,41 @@ public class Controls extends JPanel {
 		return editPanel;
 	}
 	
+	/**
+	 * Set the current layer
+	 * @param y
+	 */
 	public void setLayer(int y) {
 		layerField.setText(""+y); 
 		layerSlider.setValue(y);		
 	}
 
+	/**
+	 * Set the map view position
+	 * @param cx
+	 * @param y
+	 * @param cz
+	 */
 	public void setPosition(double cx, int y, double cz) {
 		setLayer(y);
 		xField.setText(""+(int) (cx*16));
 		zField.setText(""+(int) (cz*16));
 	}
 	
+	/**
+	 * Set the map scale
+	 * @param scale
+	 */
 	public void setScale(int scale) {
 		scaleField.setText(""+scale); 
 		scaleSlider.setValue(scale);
 	}
 	
+	/**
+	 * Called when the chunk selection has changed to notify
+	 * the toolbox if chunks are selected or not
+	 * @param selected
+	 */
 	public void setChunksSelected(boolean selected) {
 		deleteChunksBtn.setEnabled(selected);
 		exportZipBtn.setEnabled(selected);
@@ -875,6 +898,10 @@ public class Controls extends JPanel {
 			tabbedPane.setSelectedIndex(EDIT_TAB_INDEX);
 	}
 	
+	/**
+	 * Set the player Y position
+	 * @param layer
+	 */
 	public void setPlayerY(int layer) {
 		if (layer >= 0) {
 			Hashtable<Integer, JLabel> labelTable = new Hashtable<Integer, JLabel>();
@@ -887,10 +914,18 @@ public class Controls extends JPanel {
 		}
 	}
 
+	/**
+	 * @return The progress panel
+	 */
 	public ProgressPanel getProgressPanel() {
 		return progressPanel;
 	}
 
+	/**
+	 * Enable given dimension's check box
+	 * @param i
+	 * @param haveDimension
+	 */
 	public void enableDimension(int i, boolean haveDimension) {
 		switch (i) {
 		case World.OVERWORLD_DIMENSION:
@@ -905,6 +940,9 @@ public class Controls extends JPanel {
 		}
 	}
 
+	/**
+	 * @return Preferred number of rendering threads
+	 */
 	public int getNumThreads() {
 		try {
 			int nThreads = Integer.parseInt(numThreadsField.getText());
@@ -916,6 +954,9 @@ public class Controls extends JPanel {
 		}
 	}
 	
+	/**
+	 * @return The selected water height
+	 */
 	public int getWaterHeight() {
 		try {
 			int height = Integer.parseInt(waterHeightField.getText());
@@ -935,6 +976,9 @@ public class Controls extends JPanel {
 			worldSelector.requestFocus();
 	}
 
+	/**
+	 * @return <code>true</code> if the user has selected the water world option
+	 */
 	public boolean getWaterWorld() {
 		return waterWorldCB.isSelected();
 	}
