@@ -22,39 +22,23 @@ import java.util.regex.Pattern;
 
 import se.llbit.chunky.main.Chunky;
 
-public class WorldScanner extends Thread {
+public class WorldScanner {
 
-	private World world;
-	
 	public interface Operator {
 	    void foundRegion(File worldDirectory, int x, int z);
 	}
 	
-	private static Pattern anvilPattern = Pattern.compile("r\\.([^\\.]+)\\.([^\\.]+)\\.mca");
+	private static final Pattern anvilPattern =
+			Pattern.compile("r\\.([^\\.]+)\\.([^\\.]+)\\.mca");
 
-	public WorldScanner(World world) {
-	    super("World Scanner");
-		this.world = world;
-	}
-	
-	public void run() {
-		findExistingChunks(world.getWorldDirectory(), new Operator() {
-            @Override
-            public void foundRegion(File worldDirectory, int x, int z) {
-                world.regionDiscovered(ChunkPosition.get(x, z));
-            }
-        });
-	}
-	
-	public static void findExistingChunks(File worldDirectory, Operator operator) {
-	    if (!worldDirectory.exists())
+	public static void findExistingChunks(File regionDirectory, Operator operator) {
+	    if (!regionDirectory.exists())
 	        return;
 	    
-		File regionDirectory = new File(worldDirectory, "region");
 		if (!regionDirectory.isDirectory()) {
 			Chunky.logger.warning(
 					String.format("Failed to read region directory for world %s!",
-							worldDirectory.getPath()));
+							regionDirectory.getPath()));
 			return;
 		}
 		
@@ -67,7 +51,7 @@ public class WorldScanner extends Thread {
 				String x = matcher.group(1);
 				String z = matcher.group(2);
 				if (x != null && z != null) {
-				    operator.foundRegion(worldDirectory,
+				    operator.foundRegion(regionDirectory,
 				    		Integer.parseInt(x), Integer.parseInt(z));
 				}
 			}

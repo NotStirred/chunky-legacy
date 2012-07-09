@@ -58,8 +58,7 @@ import se.llbit.util.ProgramProperties;
  * 
  * @author Jesper Öqvist (jesper@llbit.se)
  */
-public class Chunky implements ChunkDiscoveryListener,
-		RegionDiscoveryListener {
+public class Chunky implements ChunkDiscoveryListener {
 	
 	public static final double ORIGIN_X = 0;
 	public static final double ORIGIN_Z = 0;
@@ -73,7 +72,6 @@ public class Chunky implements ChunkDiscoveryListener,
 	
 	private ChunkParser chunkParser = new ChunkParser();
 	private RegionParser regionParser = new RegionParser();
-	private WorldScanner worldScanner;
 
 	private int currentDimension = 0;
 	private Chunk.Renderer chunkRenderer = Chunk.surfaceRenderer;
@@ -205,14 +203,9 @@ public class Chunky implements ChunkDiscoveryListener,
 	}
 	
 	public synchronized void reloadWorld() {
-		if (worldScanner != null)
-			worldScanner.interrupt();
-		
 		chunkSelection.clearSelection();
 		
 		world.reload();
-		worldScanner = new WorldScanner(world);
-		worldScanner.start();
 		
 		if (frame != null) {
 			viewUpdated();
@@ -225,8 +218,6 @@ public class Chunky implements ChunkDiscoveryListener,
 		
 		regionParser.clearQueue();
 		chunkParser.clearQueue();
-		if (worldScanner != null)
-			worldScanner.interrupt();
 		
 		chunkSelection.clearSelection();
 		
@@ -236,7 +227,6 @@ public class Chunky implements ChunkDiscoveryListener,
 		world = newWorld;
 		world.addChunkDeletionListener(chunkSelection);
 		world.addChunkDiscoveryListener(this);
-		world.addRegionDiscoveryListener(this);
 
 		// dimension must be set before chunks are loaded
 		world.setDimension(currentDimension);
@@ -248,9 +238,6 @@ public class Chunky implements ChunkDiscoveryListener,
 		} else {
 			setView(Chunky.ORIGIN_X, Chunky.ORIGIN_Z);
 		}
-		
-		worldScanner = new WorldScanner(world);
-		worldScanner.start();
 		
 		ProgramProperties.setProperty("lastWorld",
 				world.getWorldDirectory().getAbsolutePath());
@@ -595,13 +582,6 @@ public class Chunky implements ChunkDiscoveryListener,
 		return frame.getMinimap();
 	}
 	
-	@Override
-	public synchronized void regionDiscovered(Region region) {
-		if (map.shouldPreload(region) || minimap.isVisible(region)) {
-			regionParser.addRegion(region);
-		}
-	}
-
 	@Override
 	public void chunksDiscovered(Collection<Chunk> chunks) {
 		for (Chunk chunk: chunks) {

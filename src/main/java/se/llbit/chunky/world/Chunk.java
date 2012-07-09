@@ -113,12 +113,12 @@ public class Chunk {
 	}
 	
 	private DataInputStream getDataInputStream() {
-		return RegionFileCache.getChunkDataInputStream(world.getDataDirectory(),
+		return RegionFileCache.getChunkDataInputStream(world.getRegionDirectory(),
 				position.x, position.z);
 	}
 
 	public synchronized void delete() {
-	    RegionFileCache.deleteChunk(world.getDataDirectory(), position.x, position.z);
+	    RegionFileCache.deleteChunk(world.getRegionDirectory(), position.x, position.z);
 	}
 
 	public ChunkPosition getPosition() {

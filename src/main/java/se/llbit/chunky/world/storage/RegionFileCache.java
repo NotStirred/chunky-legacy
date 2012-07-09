@@ -38,8 +38,7 @@ public class RegionFileCache {
     private RegionFileCache() {
     }
 
-    public static synchronized RegionFile getRegionFile(File basePath, int chunkX, int chunkZ) {
-        File regionDir = new File(basePath, "region");
+    public static synchronized RegionFile getRegionFile(File regionDir, int chunkX, int chunkZ) {
         File file = new File(regionDir, "r." + (chunkX >> 5) + "." + (chunkZ >> 5) + ".mca");
 
         RegionFile reg;

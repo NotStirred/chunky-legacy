@@ -54,7 +54,10 @@ import se.llbit.util.Pair;
  */
 public class World {
 
-    public static final int[] OTHER_DIMENSIONS = new int[] {-1, 1};
+	public static final int OVERWORLD_DIMENSION = 0;
+	public static final int NETHER_DIMENSION = -1;
+	public static final int END_DIMENSION = 1;
+	
     public static final int SEA_LEVEL = 63;
 	private static final int DEFAULT_LAYER = SEA_LEVEL;
 	
@@ -203,9 +206,21 @@ public class World {
 	}
 
 	public synchronized Region getRegion(ChunkPosition pos) {
-		if (regionMap.containsKey(pos))
+		if (regionMap.containsKey(pos)) {
 			return regionMap.get(pos);
-		return EmptyRegion.instance;
+		} else {
+			// check if the region is present in the world directory
+			Region region = EmptyRegion.instance;
+			if (regionExists(pos))
+				region = new Region(pos, this);
+			regionMap.put(pos, region);
+			return region;
+		}
+	}
+
+	private boolean regionExists(ChunkPosition pos) {
+		File regionFile = new File(getRegionDirectory(), Region.getFileName(pos));
+		return regionFile.exists();
 	}
 
 	public synchronized void setCurrentLayer(int layer) {
@@ -234,6 +249,14 @@ public class World {
 	public synchronized File getDataDirectory() {
         return getDataDirectory(dimension);
     }
+	
+	public synchronized File getRegionDirectory() {
+		return new File(getDataDirectory(), "region");
+	}
+	
+	public synchronized File getRegionDirectory(int dimension) {
+		return new File(getDataDirectory(dimension), "region");
+	}
 	
 	public synchronized boolean havePlayerPos() {
 		return havePlayerPos && playerDimension == dimension;
@@ -374,7 +397,7 @@ public class World {
     	        ChunkPosition region = entry.getKey();
     	        
     	        RegionFile regionFile = RegionFileCache.getRegionFile(
-    	                getDataDirectory(dimension),
+    	                getRegionDirectory(dimension),
                         region.x << 5, region.z << 5);
     	        appendRegionToZip(zout, regionFile,
     	                regionDirectory + "/" + region.getMcaName(),
@@ -412,15 +435,16 @@ public class World {
 	    
 	    WorldScanner.Operator operator = new WorldScanner.Operator() {
             @Override
-            public void foundRegion(File worldDirectory, int x, int z) {
+            public void foundRegion(File regionDirectory, int x, int z) {
                 regions.add(new Pair<File, ChunkPosition>(
-                        worldDirectory, ChunkPosition.get(x, z)));
+                        regionDirectory, ChunkPosition.get(x, z)));
             }
         };
         // TODO make this more dynamic
-	    WorldScanner.findExistingChunks(worldDirectory, operator);
-	    WorldScanner.findExistingChunks(new File(worldDirectory, "DIM-1"), operator);
-	    WorldScanner.findExistingChunks(new File(worldDirectory, "DIM1"), operator);
+        File overworld = getRegionDirectory(OVERWORLD_DIMENSION);
+	    WorldScanner.findExistingChunks(overworld, operator);
+	    WorldScanner.findExistingChunks(getRegionDirectory(NETHER_DIMENSION), operator);
+	    WorldScanner.findExistingChunks(getRegionDirectory(END_DIMENSION), operator);
         
         int work = 0;
         progress.setJobSize(regions.size()+1);
@@ -436,9 +460,9 @@ public class World {
             	if (progress.isInterrupted())
             		break;
                 
-                String regionDirectory = (region.thing1 == worldDirectory) ?
+                String regionDirectory = (region.thing1 == overworld) ?
                         worldDirectory.getName() :
-                        worldDirectory.getName() + "/" + region.thing1.getName();
+                        worldDirectory.getName() + "/" + region.thing1.getParentFile().getName();
                 regionDirectory += "/region";
                 RegionFile regionFile = RegionFileCache.getRegionFile(
                         region.thing1,

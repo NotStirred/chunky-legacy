@@ -516,7 +516,7 @@ public class Controls extends JPanel {
 		earthBtn.addActionListener(new ActionListener() {
 			@Override
 			public void actionPerformed(ActionEvent arg0) {
-				chunky.setDimension(0);
+				chunky.setDimension(World.OVERWORLD_DIMENSION);
 			}
 		});
 		
@@ -526,7 +526,7 @@ public class Controls extends JPanel {
 		netherBtn.addActionListener(new ActionListener() {
 			@Override
 			public void actionPerformed(ActionEvent arg0) {
-				chunky.setDimension(-1);
+				chunky.setDimension(World.NETHER_DIMENSION);
 			}
 		});
 		
@@ -536,7 +536,7 @@ public class Controls extends JPanel {
 		endBtn.addActionListener(new ActionListener() {
 			@Override
 			public void actionPerformed(ActionEvent arg0) {
-				chunky.setDimension(1);
+				chunky.setDimension(World.END_DIMENSION);
 			}
 		});
 
@@ -895,13 +895,13 @@ public class Controls extends JPanel {
 
 	public void enableDimension(int i, boolean haveDimension) {
 		switch (i) {
-		case 0:
+		case World.OVERWORLD_DIMENSION:
 			earthBtn.setEnabled(haveDimension);
 			break;
-		case -1:
+		case World.NETHER_DIMENSION:
 			netherBtn.setEnabled(haveDimension);
 			break;
-		case 1:
+		case World.END_DIMENSION:
 			endBtn.setEnabled(haveDimension);
 			break;
 		}

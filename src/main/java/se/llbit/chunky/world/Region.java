@@ -90,7 +90,7 @@ public class Region {
 		
 		Collection<Chunk> discovered = new LinkedList<Chunk>();
 		RegionFile regionFile = RegionFileCache.getRegionFile(
-				world.getDataDirectory(), position.x<<5, position.z<<5);
+				world.getRegionDirectory(), position.x<<5, position.z<<5);
 		for (int z = 0; z < 32; ++z) {
 			for (int x = 0; x < 32; ++x) {
 				if (regionFile.hasChunk(x, z)) {
@@ -129,5 +129,13 @@ public class Region {
 				}
 			}
 		}
+	}
+
+	/**
+	 * @param pos A region position
+	 * @return The region file name corresponding to the given region position
+	 */
+	public static String getFileName(ChunkPosition pos) {
+		return String.format("r.%d.%d.mca", pos.x, pos.z);
 	}
 }
