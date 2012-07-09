@@ -62,6 +62,10 @@ import se.llbit.chunky.renderer.RenderManager;
 import se.llbit.chunky.renderer.RenderStateListener;
 import se.llbit.chunky.renderer.SceneManager;
 
+/**
+ * Render Controls dialog.
+ * @author Jesper Öqvist <jesper@llbit.se>
+ */
 @SuppressWarnings("serial")
 public class RenderControls extends JDialog {
 
@@ -109,6 +113,12 @@ public class RenderControls extends JDialog {
 	private JCheckBox atmosphereEnabled;
 	private JCheckBox volumetricFogEnabled;
 
+	/**
+	 * Create a new Render Controls dialog.
+	 * @param parent
+	 * @param renderController
+	 * @param view
+	 */
 	public RenderControls(Chunky parent, final RenderManager renderController,
 			final Chunk3DView view) {
 		super(parent.getFrame());
@@ -1138,7 +1148,7 @@ public class RenderControls extends JDialog {
 		fovSlider.addChangeListener(fovListener);
 	}
 
-	public void setStatusText(final String text) {
+	protected void setStatusText(final String text) {
 		SwingUtilities.invokeLater(new Runnable() {
 			@Override
 			public void run() {
@@ -1155,10 +1165,13 @@ public class RenderControls extends JDialog {
 		heightField.setText("" + manager.getCanvasHeight());
 	}
 
-	public void loadScene(String sceneName) {
+	protected void loadScene(String sceneName) {
 		sceneManager.loadScene(sceneName);
 	}
 	
+	/**
+	 * Called when a new scene description has been loaded
+	 */
 	public void sceneDescriptionLoaded() {
 		updateDofField();
 		updateFovField();
@@ -1186,6 +1199,9 @@ public class RenderControls extends JDialog {
 		stopRenderBtn.setVisible(true);
 	}
 	
+	/**
+	 * Called when the current scene has been saved
+	 */
 	public void sceneSaved() {
 		updateTitle();
 	}
