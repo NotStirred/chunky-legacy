@@ -33,17 +33,21 @@ import se.llbit.chunky.main.Messages;
 import se.llbit.chunky.world.World;
 import se.llbit.util.ProgramProperties;
 
+/**
+ * Main window of the Chunky application.
+ * @author Jesper Öqvist <jesper@llbit.se>
+ */
 @SuppressWarnings("serial")
 public class ChunkyFrame extends JFrame {
 
 	private ChunkMap map;
 	private Minimap minimap;
 	private Controls controls;
-	public Chunky chunky;
+	private Chunky chunky;
 
 	/**
 	 * Create a new instance of the application GUI.
-	 * @param args 
+	 * @param chunky
 	 */
 	public ChunkyFrame(Chunky chunky) {
 		super(Chunky.getAppName());
@@ -51,6 +55,9 @@ public class ChunkyFrame extends JFrame {
 		this.chunky = chunky;
 	}
 	
+	/**
+	 * Initialize the UI components
+	 */
 	public void initComponents() {
 		minimap = new Minimap(chunky);
 		map = new ChunkMap(chunky);
@@ -122,11 +129,12 @@ public class ChunkyFrame extends JFrame {
 		worldLoaded(chunky.getWorld());
 	}
 	
+	/**
+	 * Chunky input listener
+	 */
 	public class InputListener implements AWTEventListener {
 
-		public InputListener() { }
-		
-		public void keyPressed(KeyEvent e) {
+		private void keyPressed(KeyEvent e) {
 			switch (e.getKeyCode()) {
 			case KeyEvent.VK_CONTROL:
 				chunky.setCtrlModifier(true);
@@ -136,7 +144,8 @@ public class ChunkyFrame extends JFrame {
 				break;
 			}
 		}
-		public void keyReleased(KeyEvent e) {
+		
+		private void keyReleased(KeyEvent e) {
 			switch (e.getKeyCode()) {
 			case KeyEvent.VK_CONTROL:
 				chunky.setCtrlModifier(false);
@@ -159,6 +168,9 @@ public class ChunkyFrame extends JFrame {
 		}
 	}
 
+	/**
+	 * @return The Controls UI element
+	 */
 	public Controls getControls() {
 		return controls;
 	}
@@ -174,6 +186,10 @@ public class ChunkyFrame extends JFrame {
 			minimap.repaint();
 	}
 
+	/**
+	 * Called when a new world has been loaded
+	 * @param world
+	 */
 	public void worldLoaded(final World world) {
 		world.addChunkUpdateListener(minimap);
 		world.addChunkUpdateListener(map);
@@ -184,10 +200,16 @@ public class ChunkyFrame extends JFrame {
 		controls.enableDimension(1, world.haveDimension(1));
 	}
 
+	/**
+	 * @return The main map UI element
+	 */
 	public ChunkMap getMap() {
 		return map;
 	}
 
+	/**
+	 * @return The minimap UI element
+	 */
 	public Minimap getMinimap() {
 		return minimap;
 	}
