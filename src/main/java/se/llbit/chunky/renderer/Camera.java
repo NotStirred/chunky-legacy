@@ -26,13 +26,40 @@ import se.llbit.nbt.ByteTag;
 import se.llbit.nbt.CompoundTag;
 import se.llbit.nbt.DoubleTag;
 
+/**
+ * Camera object for 3D rendering
+ * @author Jesper Öqvist <jesper@llbit.se>
+ */
 public class Camera {
 
+	/**
+	 * Minimum DoF
+	 */
 	public static final double MIN_DOF = .5;
+	
+	/**
+	 * Maximum DoF
+	 */
 	public static final double MAX_DOF = 500;
+	
+	/**
+	 * Minimum FOV
+	 */
 	public static final double MIN_FOV = 1;
+	
+	/**
+	 * Maximum FOV
+	 */
 	public static final double MAX_FOV = 110;
+	
+	/**
+	 * Minimum Focal Offset
+	 */
 	public static final double MIN_FOCAL_OFFSET = 1;
+	
+	/**
+	 * Maximum Focal Offset
+	 */
 	public static final double MAX_FOCAL_OFFSET = 1000;
 
 	private final Scene scene;
@@ -52,6 +79,10 @@ public class Camera {
 	private double focalOffset = 2;
 	private boolean infDof = true;
 
+	/**
+	 * Create a new camera
+	 * @param scene The scene which the camera should be attached to
+	 */
 	public Camera(Scene scene) {
 		this.scene = scene;
 		transform.setIdentity();
@@ -59,7 +90,10 @@ public class Camera {
 		updateTransform();
 	}
 	
-
+	/**
+	 * Copy configuration from other camera
+	 * @param other
+	 */
 	public void set(Camera other) {
 		pos.set(other.pos);
 		yaw = other.yaw;
@@ -73,6 +107,10 @@ public class Camera {
 		updateTransform();
 	}
 
+	/**
+	 * Serialize the camera object to a CompoundTag
+	 * @return Serialized camera
+	 */
 	public CompoundTag store() {
 		CompoundTag camera = new CompoundTag();
 		camera.addItem("x", new DoubleTag(pos.x));
@@ -87,6 +125,10 @@ public class Camera {
 		return camera;
 	}
 	
+	/**
+	 * Load the camera from a CompoundTag
+	 * @param tag
+	 */
 	public void load(CompoundTag tag) {
 		double x = tag.get("x").doubleValue();
 		double y = tag.get("y").doubleValue();
@@ -106,7 +148,10 @@ public class Camera {
 		fovTan = 2 * (Math.tan((fov / 360) * Math.PI));
 	}
 
-
+	/**
+	 * Set the camera position
+	 * @param v
+	 */
 	public void setPosition(Vector3d v) {
 		pos.set(v);
 		scene.refresh();
@@ -122,10 +167,17 @@ public class Camera {
 		scene.refresh();
 	}
 	
+	/**
+	 * @return Current Depth of Field
+	 */
 	public double getDof() {
 		return dof;
 	}
 	
+	/**
+	 * Set infinite Depth of Field
+	 * @param value
+	 */
 	public synchronized void setInfDof(boolean value) {
 		if (value != infDof) {
 			infDof = value;
@@ -133,6 +185,9 @@ public class Camera {
 		}
 	}
 
+	/**
+	 * @return <code>true</code> if infinite DoF is active
+	 */
 	public boolean getInfDof() {
 		return infDof;
 	}
