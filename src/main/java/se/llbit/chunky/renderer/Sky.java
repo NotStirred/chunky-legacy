@@ -32,16 +32,27 @@ import se.llbit.nbt.DoubleTag;
 import se.llbit.nbt.StringTag;
 import se.llbit.util.ProgramProperties;
 
+/**
+ * Sky model for ray tracing
+ * @author Jesper Öqvist <jesper@llbit.se>
+ */
 public class Sky {
 	private Texture skymap = null;
 	private String skymapFileName = "";
 	private Scene scene;
 	private double rotation = 0;
 	
+	/**
+	 * @param scene
+	 */
 	public Sky(Scene scene) {
 		this.scene = scene;
 	}
 	
+	/**
+	 * Load a panoramic skymap texture
+	 * @param fileName
+	 */
 	public void loadSkyMap(String fileName) {
 		skymapFileName = fileName;
 		File sky = new File(skymapFileName);
@@ -61,12 +72,19 @@ public class Sky {
 		scene.refresh();
 	}
 	
+	/**
+	 * Set the sky equal to other sky
+	 * @param other
+	 */
 	public void set(Sky other) {
 		skymapFileName = other.skymapFileName;
 		skymap = other.skymap;
 		rotation = other.rotation;
 	}
 	
+	/**
+	 * Unload the skymap texture and use the default sky instead
+	 */
 	public synchronized void unloadSkymap() {
 		skymapFileName = "";
 		skymap = null;
@@ -79,7 +97,7 @@ public class Sky {
 	 * @param ray
 	 * @param blackBelowHorizon
 	 */
-	public void getSkyPanoramaColor(Ray ray, boolean blackBelowHorizon) {
+	public void getSkyDiffuseColor(Ray ray, boolean blackBelowHorizon) {
 		if (blackBelowHorizon && ray.d.y < 0) {
 			ray.color.set(0, 0, 0, 1);
 			ray.hit = true;
@@ -111,7 +129,7 @@ public class Sky {
 	 * @param ray
 	 * @param blackBelowHorizon
 	 */
-	public void getSkyPanoramaColorInterpolated(Ray ray, boolean blackBelowHorizon) {
+	public void getSkyColorInterpolated(Ray ray, boolean blackBelowHorizon) {
 		if (blackBelowHorizon && ray.d.y < 0) {
 			ray.color.set(0, 0, 0, 1);
 			
@@ -155,27 +173,39 @@ public class Sky {
 		}
 	}
 
-	public void getSkyColor4(Ray ray, boolean blackBelowHorizon) {
+	/**
+	 * Get the specular sky color for the ray
+	 * @param ray
+	 * @param blackBelowHorizon
+	 */
+	public void getSkySpecularColor(Ray ray, boolean blackBelowHorizon) {
 		if (scene.sun().intersect(ray)) {
 			double r = ray.color.x;
 			double g = ray.color.y;
 			double b = ray.color.z;
-			getSkyPanoramaColor(ray, blackBelowHorizon);
+			getSkyDiffuseColor(ray, blackBelowHorizon);
 			ray.color.x = ray.color.x + r;
 			ray.color.y = ray.color.y + g;
 			ray.color.z = ray.color.z + b;
 			ray.hit = true;
 			
 		} else {
-			getSkyPanoramaColor(ray, blackBelowHorizon);
+			getSkyDiffuseColor(ray, blackBelowHorizon);
 		}
 	}
 
+	/**
+	 * Set the polar offset of the skymap
+	 * @param value
+	 */
 	public void setRotation(double value) {
 		rotation = value;
 		scene.refresh();
 	}
 	
+	/**
+	 * @return The polar offset of the skymap
+	 */
 	public double getRotation() {
 		return rotation;
 	}

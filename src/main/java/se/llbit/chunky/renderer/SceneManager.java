@@ -22,6 +22,10 @@ import java.io.IOException;
 import se.llbit.chunky.main.Chunky;
 import se.llbit.chunky.renderer.ui.RenderControls;
 
+/**
+ * Scene manager that loads and saves scenes upon request.
+ * @author Jesper Öqvist <jesper@llbit.se>
+ */
 public class SceneManager extends Thread {
 	
 	private final RenderManager controller;
@@ -30,6 +34,11 @@ public class SceneManager extends Thread {
 	private boolean load;
 	private RenderControls controls;
 	
+	/**
+	 * Create new scene manager
+	 * @param controls
+	 * @param controller
+	 */
 	public SceneManager(RenderControls controls, RenderManager controller) {
 		
 		super("Scene Manager");
@@ -76,12 +85,20 @@ public class SceneManager extends Thread {
 		}
 	}
 	
+	/**
+	 * Load the given scene
+	 * @param name The name of the scene to load
+	 */
 	public synchronized void loadScene(String name) {
 		sceneName = name;
 		load = true;
 		notify();
 	}
 	
+	/**
+	 * Save the current scene with the given name
+	 * @param name The name to save the scene with
+	 */
 	public synchronized void saveScene(String name) {
 		sceneName = name;
 		load = false;

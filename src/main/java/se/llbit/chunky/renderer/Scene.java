@@ -709,7 +709,7 @@ public class Scene {
 		}
 		
 		if (ray.currentMaterial == 0) {
-			sky.getSkyColor4(ray, false);
+			sky.getSkySpecularColor(ray, false);
 		} else {
 			sun.flatShading(ray);
 		}
@@ -802,13 +802,13 @@ public class Scene {
 				} else {
 					if (ray.depth == 0) {
 						// direct sky hit
-						sky.getSkyPanoramaColorInterpolated(ray, controller.waterHeight > 0);
+						sky.getSkyColorInterpolated(ray, controller.waterHeight > 0);
 						
 					} else if (ray.specular) {
 						// sky color
-						sky.getSkyColor4(ray, controller.waterHeight > 0);
+						sky.getSkySpecularColor(ray, controller.waterHeight > 0);
 					} else {
-						sky.getSkyPanoramaColor(ray, controller.waterHeight > 0);
+						sky.getSkyDiffuseColor(ray, controller.waterHeight > 0);
 					}
 					break;
 				}

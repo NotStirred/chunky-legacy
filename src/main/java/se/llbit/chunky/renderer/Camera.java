@@ -27,7 +27,7 @@ import se.llbit.nbt.CompoundTag;
 import se.llbit.nbt.DoubleTag;
 
 /**
- * Camera object for 3D rendering
+ * Camera model for 3D rendering
  * @author Jesper Öqvist <jesper@llbit.se>
  */
 public class Camera {

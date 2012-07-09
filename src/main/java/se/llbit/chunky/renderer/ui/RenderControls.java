@@ -918,14 +918,14 @@ public class RenderControls extends JDialog {
 		@Override
 		public void stateChanged(ChangeEvent e) {
 			JSlider source = (JSlider) e.getSource();
-			manager.scene().sun().setSunYaw(source.getValue() * Math.PI / 50);
+			manager.scene().sun().setPolarAngle(source.getValue() * Math.PI / 50);
 		}
 	};
 	ChangeListener sunPitchListener = new ChangeListener() {
 		@Override
 		public void stateChanged(ChangeEvent e) {
 			JSlider source = (JSlider) e.getSource();
-			manager.scene().sun().setSunPitch(source.getValue() * Math.PI / 200);
+			manager.scene().sun().setTheta(source.getValue() * Math.PI / 200);
 		}
 	};
 	ChangeListener dofListener = new ChangeListener() {
@@ -1112,7 +1112,7 @@ public class RenderControls extends JDialog {
 	
 	protected void updateSunPitchSlider() {
 		sunPitchSlider.removeChangeListener(sunPitchListener);
-		sunPitchSlider.setValue((int) (manager.scene().sun().getSunPitch() * 200 / Math.PI));
+		sunPitchSlider.setValue((int) (manager.scene().sun().getTheta() * 200 / Math.PI));
 		sunPitchSlider.addChangeListener(sunPitchListener);
 	}
 	
@@ -1130,7 +1130,7 @@ public class RenderControls extends JDialog {
 	
 	protected void updateSunYawSlider() {
 		sunYawSlider.removeChangeListener(sunYawListener);
-		sunYawSlider.setValue((int) (manager.scene().sun().getSunYaw() * 50 / Math.PI));
+		sunYawSlider.setValue((int) (manager.scene().sun().getPolarAngle() * 50 / Math.PI));
 		sunYawSlider.addChangeListener(sunYawListener);
 	}
 	

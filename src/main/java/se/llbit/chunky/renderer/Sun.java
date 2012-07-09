@@ -27,8 +27,15 @@ import se.llbit.nbt.CompoundTag;
 import se.llbit.nbt.DoubleTag;
 import se.llbit.util.VectorPool;
 
+/**
+ * Sun model for ray tracing
+ * @author Jesper Öqvist <jesper@llbit.se>
+ */
 public class Sun {
 	
+	/**
+	 * Default sun intensity
+	 */
 	public static final double DEFAULT_INTENSITY = 1.5;
 	
 	private static final double xZenithChroma[][] = {
@@ -68,6 +75,9 @@ public class Sun {
 	private static Vector3d D = new Vector3d();
 	private static Vector3d E = new Vector3d();
 
+	/**
+	 * Sun texture
+	 */
 	public static Texture texture = new Texture();
 	
 	static {
@@ -99,11 +109,19 @@ public class Sun {
 
 	private final Scene scene;
 	
+	/**
+	 * Sun radius
+	 */
 	public static final double RADIUS = .03;
+	@SuppressWarnings("javadoc")
 	public static final double RADIUS_COS = Math.cos(RADIUS);
+	@SuppressWarnings("javadoc")
 	public static final double RADIUS_COS_2 = Math.cos(RADIUS*2);
+	@SuppressWarnings("javadoc")
 	public static final double RADIUS_SIN = Math.sin(RADIUS);
+	@SuppressWarnings("javadoc")
 	public static final double RADIUS_COS_SQ = RADIUS_COS * RADIUS_COS;
+	@SuppressWarnings("javadoc")
 	public static final double SUN_WEIGHT =
 		1 - Math.sqrt(1 - RADIUS_SIN*RADIUS_SIN);
 
@@ -111,8 +129,8 @@ public class Sun {
 	
 	private double intensity = DEFAULT_INTENSITY;
 	
-	private double sunYaw = Math.PI / 2.5;
-	private double sunPitch = Math.PI / 3;
+	private double polarAngle = Math.PI / 2.5;
+	private double thetaZ = Math.PI / 3;
 	
 	private Vector3d su = new Vector3d();
 	private Vector3d sv = new Vector3d();
@@ -168,22 +186,30 @@ public class Sun {
 		return (1 + A * Math.exp(B / cosTheta)) * (1 + C * Math.exp(D*gamma) + E * cos2Gamma);
 	}
 	
+	/**
+	 * Create new sun model
+	 * @param scene
+	 */
 	public Sun(Scene scene) {
 		this.scene = scene;
 		initSun();
 	}
 	
+	/**
+	 * Set equal to other sun model
+	 * @param other
+	 */
 	public void set(Sun other) {
-		sunYaw = other.sunYaw;
-		sunPitch = other.sunPitch;
+		polarAngle = other.polarAngle;
+		thetaZ = other.thetaZ;
 		color.set(other.color);
 		intensity = other.intensity;
 		initSun();
 	}
 	
 	private void initSun() {
-		double theta = sunYaw;
-		double phi = sunPitch;
+		double theta = polarAngle;
+		double phi = thetaZ;
 		sw.x = Math.cos(theta);
 		sw.z = Math.sin(theta);
 		double r = Math.sqrt(sw.x*sw.x + sw.z*sw.z);
@@ -206,10 +232,13 @@ public class Sun {
 		updateSkylightValues();
 	}
 	
+	/**
+	 * @return CompoundTag containing serialized sun model
+	 */
 	public CompoundTag store() {
 		CompoundTag sunTag = new CompoundTag();
-		sunTag.addItem("pitch", new DoubleTag(sunPitch));
-		sunTag.addItem("yaw", new DoubleTag(sunYaw));
+		sunTag.addItem("pitch", new DoubleTag(thetaZ));
+		sunTag.addItem("yaw", new DoubleTag(polarAngle));
 		sunTag.addItem("intensity", new DoubleTag(intensity));
 		CompoundTag colorTag = new CompoundTag();
 		colorTag.addItem("red", new DoubleTag(color.x));
@@ -219,9 +248,13 @@ public class Sun {
 		return sunTag;
 	}
 	
+	/**
+	 * Deserialize the sun model from CompoundTag
+	 * @param tag
+	 */
 	public void load(CompoundTag tag) {
-		sunPitch = tag.get("pitch").doubleValue();
-		sunYaw = tag.get("yaw").doubleValue();
+		thetaZ = tag.get("pitch").doubleValue();
+		polarAngle = tag.get("yaw").doubleValue();
 		intensity = tag.get("intensity").doubleValue(DEFAULT_INTENSITY);
 
 		if (tag.get("color").isCompoundTag()) {
@@ -234,26 +267,45 @@ public class Sun {
 		initSun();
 	}
 
-	public void setSunYaw(double value) {
-		sunYaw = value;
+	/**
+	 * Set the sun polar angle
+	 * @param value
+	 */
+	public void setPolarAngle(double value) {
+		polarAngle = value;
 		initSun();
 		scene.refresh();
 	}
 
-	public void setSunPitch(double value) {
-		sunPitch = value;
+	/**
+	 * Set the sun zenith angle
+	 * @param value
+	 */
+	public void setTheta(double value) {
+		thetaZ = value;
 		initSun();
 		scene.refresh();
 	}
 
-	public double getSunPitch() {
-		return sunPitch;
+	/**
+	 * @return Zenith angle
+	 */
+	public double getTheta() {
+		return thetaZ;
 	}
 
-	public double getSunYaw() {
-		return sunYaw;
+	/**
+	 * @return Polar angle
+	 */
+	public double getPolarAngle() {
+		return polarAngle;
 	}
 
+	/**
+	 * Check if the ray intersects the sun
+	 * @param ray
+	 * @return <code>true</code> if the ray intersects the sun model
+	 */
 	public boolean intersect(Ray ray) {
 		/*double dot = ray.d.x * sw.x + ray.d.y * sw.y + ray.d.z * sw.z;
 		if (dot >= RADIUS_COS) {
@@ -298,6 +350,9 @@ public class Sun {
 		ray.color.z *= emittance.z * shading;
 	}
 	
+	/**
+	 * @param color
+	 */
 	public void setColor(java.awt.Color color) {
 		this.color.x = Math.pow(color.getRed() / 255., Scene.DEFAULT_GAMMA);
 		this.color.y = Math.pow(color.getGreen() / 255., Scene.DEFAULT_GAMMA);
@@ -307,7 +362,7 @@ public class Sun {
 	}
 	
 	private void updateSkylightValues() {
-		double sunTheta = Math.PI/2 - sunPitch;
+		double sunTheta = Math.PI/2 - thetaZ;
 		double cosTheta = Math.cos(sunTheta);
 		double cos2Theta = cosTheta*cosTheta;
 		double chi = (4.0/9.0 - turb/120.0)*(Math.PI - 2*sunTheta);
@@ -320,16 +375,29 @@ public class Sun {
 		f0_Y = 1 / perezF(1, sunTheta, cos2Theta, A.z, B.z, C.z, D.z, E.z);
 	}
 
+	/**
+	 * Set the sun intensity
+	 * @param value
+	 */
 	public void setIntensity(double value) {
 		intensity = value;
 		initSun();
 		scene.refresh();
 	}
 
+	/**
+	 * @return The sun intensity
+	 */
 	public double getIntensity() {
 		return intensity;
 	}
 
+	/**
+	 * Point ray in random direction within sun solid angle
+	 * @param reflected
+	 * @param random
+	 * @param vectorPool
+	 */
 	public void getRandomSunDirection(Ray reflected, Random random, VectorPool vectorPool) {
 		double eps1 = random.nextDouble();
 		double eps2 = random.nextDouble();
@@ -357,6 +425,8 @@ public class Sun {
 	/**
 	 * Atmospheric extinction and inscattering of ray.
 	 * @param ray
+	 * @param s 
+	 * @param attenuation 
 	 */
 	public void doAtmos(Ray ray, double s, double attenuation) {
 		double Br = 0.00002*10;
@@ -380,6 +450,10 @@ public class Sun {
 		}
 	}
 
+	/**
+	 * @param d
+	 * @return Cosine of angle between sun and vector
+	 */
 	public double theta(Vector3d d) {
 		return d.dot(sw);
 	}
@@ -388,10 +462,19 @@ public class Sun {
 	private static final double Bm = 0.0009;
 	private static final double g = -.0007;
 	
+	/**
+	 * @param s
+	 * @return Extinction factor
+	 */
 	public double extinction(double s) {
 		return Math.exp(-(Br + Bm) * s);
 	}
 	
+	/**
+	 * @param Fex
+	 * @param theta
+	 * @return Inscatter factor
+	 */
 	public double inscatter(double Fex, double theta) {
 		double cos_theta = Math.cos(theta);
 		double cos2_theta = cos_theta*cos_theta;
@@ -400,6 +483,9 @@ public class Sun {
 		return ((Brt + Bmt) / (Br + Bm)) * (1 - Fex);
 	}
 
+	/**
+	 * @return An AWT Color object representing the current sun color
+	 */
 	public Color getAwtColor() {
 		return new Color(
 				(float) Math.min(1, color.x),
