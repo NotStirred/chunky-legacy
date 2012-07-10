@@ -20,13 +20,16 @@ import java.io.File;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
-import se.llbit.chunky.main.Chunky;
+import org.apache.log4j.Logger;
 
 /**
  * Utility methods to scan world directories for region files.
  * @author Jesper Öqvist (jesper@llbit.se)
  */
 public class WorldScanner {
+	
+	private static final Logger logger =
+			Logger.getLogger(WorldScanner.class);
 
 	// TODO: use region discovery listener instead
 	/**
@@ -55,8 +58,7 @@ public class WorldScanner {
 	        return;
 	    
 		if (!regionDirectory.isDirectory()) {
-			Chunky.logger.warning(
-					String.format("Failed to read region directory for world %s!",
+			logger.warn(String.format("Failed to read region directory for world %s!",
 							regionDirectory.getPath()));
 			return;
 		}

@@ -55,6 +55,8 @@ import javax.swing.event.DocumentListener;
 import javax.swing.text.BadLocationException;
 import javax.swing.text.Document;
 
+import org.apache.log4j.Logger;
+
 import se.llbit.chunky.main.CenteredFileDialog;
 import se.llbit.chunky.main.Chunky;
 import se.llbit.chunky.renderer.Camera;
@@ -70,6 +72,9 @@ import se.llbit.util.ProgramProperties;
 @SuppressWarnings("serial")
 public class RenderControls extends JDialog {
 
+	private static final Logger logger =
+			Logger.getLogger(RenderControls.class);
+	
 	private final RenderManager manager;
 	private final SceneManager sceneManager;
 	
@@ -836,7 +841,7 @@ public class RenderControls extends JDialog {
 				widthField.setText("" + manager.getCanvasWidth());
 				heightField.setText("" + manager.getCanvasHeight());
 			} catch (NumberFormatException e1) {
-				Chunky.logger.info("Failed to set canvas size: invalid dimensions!");
+				logger.info("Failed to set canvas size: invalid dimensions!");
 			} catch (InterruptedException e1) {
 			}
 		}

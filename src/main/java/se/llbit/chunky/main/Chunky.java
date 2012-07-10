@@ -20,8 +20,8 @@ import java.awt.Color;
 import java.io.File;
 import java.lang.reflect.InvocationTargetException;
 import java.util.Collection;
-import java.util.logging.Level;
-import java.util.logging.Logger;
+import org.apache.log4j.Logger;
+import org.apache.log4j.PropertyConfigurator;
 
 import javax.swing.JOptionPane;
 import javax.swing.SwingUtilities;
@@ -31,7 +31,6 @@ import se.llbit.chunky.renderer.RenderManager;
 import se.llbit.chunky.renderer.ui.Chunk3DView;
 import se.llbit.chunky.resources.TexturePackLoader;
 import se.llbit.chunky.ui.ChunkMap;
-import se.llbit.chunky.ui.ChunkyLogHandler;
 import se.llbit.chunky.ui.ChunkyFrame;
 import se.llbit.chunky.ui.Controls;
 import se.llbit.chunky.ui.Minimap;
@@ -106,10 +105,9 @@ public class Chunky implements ChunkDiscoveryListener {
 	private int minimapHeight = Minimap.DEFAULT_HEIGHT;
 	
 	/**
-	 * The global logger object.
-	 * TODO: Use log4j
+	 * Logger object.
 	 */
-	public static Logger logger;
+	private static Logger logger = Logger.getLogger(Chunky.class);
 
 	/**
 	 * @return The name of this application
@@ -122,8 +120,9 @@ public class Chunky implements ChunkDiscoveryListener {
 	}
 	
 	static {
-		// setup main logger
-		logger = Logger.getLogger("chunky");
+		// Configure the logger
+		PropertyConfigurator.configure(
+				Chunky.class.getResource("log4j.properties"));
 	}
 	
 	/**
@@ -206,16 +205,13 @@ public class Chunky implements ChunkDiscoveryListener {
 				}
 			});
 		} catch (InterruptedException e) {
-			logger.log(Level.SEVERE, "Failed to initialize UI", e);
+			logger.fatal("Failed to initialize UI", e);
 		} catch (InvocationTargetException e) {
-			logger.log(Level.SEVERE, "Failed to initialize UI", e);
+			logger.fatal("Failed to initialize UI", e);
 		}
 	}
 	
 	protected void buildUI() {
-		ChunkyLogHandler handler = new ChunkyLogHandler();
-		logger.addHandler(handler);
-		
 		frame = new ChunkyFrame(this);
 		frame.initComponents();
 		frame.setVisible(true);
@@ -323,7 +319,7 @@ public class Chunky implements ChunkDiscoveryListener {
 		try {
 			UIManager.setLookAndFeel(UIManager.getSystemLookAndFeelClassName());
 		} catch (Exception e) {
-			logger.warning("Failed to set native Look and Feel");
+			logger.warn("Failed to set native Look and Feel");
 		}
 		
 		// Create UI on the event dispatch thread

@@ -11,5 +11,6 @@
 	<classpathentry kind="lib" path="lib/JOCL-0.1.7.jar"/>
 	<classpathentry kind="lib" path="lib/j99.jar"/>
 	<classpathentry kind="lib" path="lib/beaver-rt.jar"/>
+	<classpathentry kind="lib" path="lib/log4j-1.2.17.jar"/>
 	<classpathentry kind="output" path="bin"/>
 </classpath>

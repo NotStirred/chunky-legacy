@@ -18,11 +18,11 @@ package se.llbit.chunky.renderer;
 
 import java.io.File;
 import java.io.IOException;
-import java.util.logging.Level;
 
 import javax.imageio.ImageIO;
 
-import se.llbit.chunky.main.Chunky;
+import org.apache.log4j.Logger;
+
 import se.llbit.chunky.world.SkymapTexture;
 import se.llbit.chunky.world.Texture;
 import se.llbit.math.Ray;
@@ -37,6 +37,10 @@ import se.llbit.util.ProgramProperties;
  * @author Jesper Öqvist <jesper@llbit.se>
  */
 public class Sky {
+	
+	private static final Logger logger =
+			Logger.getLogger(Sky.class);
+	
 	private Texture skymap = null;
 	private String skymapFileName = "";
 	private Scene scene;
@@ -58,16 +62,16 @@ public class Sky {
 		File sky = new File(skymapFileName);
 		if (sky.exists()) {
 			try {
-				Chunky.logger.info("Loading sky map: " + fileName);
+				logger.info("Loading sky map: " + fileName);
 				skymap = new SkymapTexture(ImageIO.read(sky));
 				ProgramProperties.setProperty("skymap", fileName);
 			} catch (IOException e) {
-				Chunky.logger.warning("Could not load skymap: " + fileName);
+				logger.warn("Could not load skymap: " + fileName);
 			} catch (Throwable e) {
-				Chunky.logger.log(Level.SEVERE, "Unexpected exception ocurred!", e);
+				logger.error("Unexpected exception ocurred!", e);
 			}
 		} else {
-			Chunky.logger.warning("Skymap could not be opened: " + fileName);
+			logger.warn("Skymap could not be opened: " + fileName);
 		}
 		scene.refresh();
 	}

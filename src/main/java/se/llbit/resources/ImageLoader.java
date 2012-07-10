@@ -25,7 +25,7 @@ import java.util.HashMap;
 
 import javax.imageio.ImageIO;
 
-import se.llbit.chunky.main.Chunky;
+import org.apache.log4j.Logger;
 
 /**
  * Utility class for image loading.
@@ -33,6 +33,9 @@ import se.llbit.chunky.main.Chunky;
  * @author Jesper Öqvist (jesper@llbit.se)
  */
 public final class ImageLoader {
+	
+	private static final Logger logger =
+			Logger.getLogger(ImageLoader.class);
 	
 	private final static HashMap<String, BufferedImage> map = new HashMap<String, BufferedImage>();
 	private final static BufferedImage missingImage;
@@ -78,7 +81,7 @@ public final class ImageLoader {
 		ClassLoader cl = ImageLoader.class.getClassLoader();
 		URL url = cl.getResource(resourceName);
 		if (url == null) {
-			Chunky.logger.info("Could not load image: "+resourceName);
+			logger.info("Could not load image: " + resourceName);
 			map.put(resourceName, missingImage);
 			return;
 		}

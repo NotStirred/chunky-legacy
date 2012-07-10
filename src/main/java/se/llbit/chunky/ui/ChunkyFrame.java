@@ -28,6 +28,8 @@ import javax.swing.GroupLayout;
 import javax.swing.JFrame;
 import javax.swing.LayoutStyle;
 
+import org.apache.log4j.Logger;
+
 import se.llbit.chunky.main.Chunky;
 import se.llbit.chunky.main.Messages;
 import se.llbit.chunky.world.World;
@@ -82,6 +84,10 @@ public class ChunkyFrame extends JFrame {
 
 		pack();
 		
+		final ChunkyLogAppender uiAppender = new ChunkyLogAppender();
+		final Logger rootLogger = Logger.getRootLogger();
+		rootLogger.addAppender(uiAppender);
+		
 		addWindowListener(new WindowListener() {
 			@Override
 			public void windowOpened(WindowEvent e) {
@@ -98,6 +104,7 @@ public class ChunkyFrame extends JFrame {
 			@Override
 			public void windowClosing(WindowEvent e) {
 				ProgramProperties.saveProperties("Chunky properties");
+				rootLogger.removeAppender(uiAppender);
 			}
 			@Override
 			public void windowClosed(WindowEvent e) {

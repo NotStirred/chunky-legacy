@@ -16,46 +16,47 @@
  */
 package se.llbit.chunky.ui;
 
-import java.util.logging.Handler;
-import java.util.logging.Level;
-import java.util.logging.LogRecord;
-
 import javax.swing.JOptionPane;
 import javax.swing.SwingUtilities;
+
+import org.apache.log4j.AppenderSkeleton;
+import org.apache.log4j.Level;
+import org.apache.log4j.spi.LoggingEvent;
 
 /**
  * A log handler for the global Chunky logger.
  * @author Jesper Öqvist <jesper@llbit.se>
  */
-public class ChunkyLogHandler extends Handler {
+public class ChunkyLogAppender extends AppenderSkeleton {
 	
 	private ChunkyErrorDialog errorDialog = new ChunkyErrorDialog();
 	
 	@Override
-	public void close() throws SecurityException {
+	public void close() {
 		// do nothing
 	}
 
 	@Override
-	public void flush() {
-		// do nothing
+	public boolean requiresLayout() {
+		return false;
 	}
 
 	@Override
-	public void publish(final LogRecord record) {
-		if (record.getLevel() == Level.SEVERE) {
+	protected void append(final LoggingEvent event) {
+		Level level = event.getLevel();
+		if (level == Level.FATAL || level == Level.ERROR) {
 			SwingUtilities.invokeLater(new Runnable() {
 				@Override
 				public void run() {
-					errorDialog.addRecord(record);
+					errorDialog.addRecord(event);
 				}
 			});
-		} else if (record.getLevel() == Level.WARNING) {
+		} else if (level == Level.WARN) {
 			SwingUtilities.invokeLater(new Runnable() {
 				@Override
 				public void run() {
 					JOptionPane.showMessageDialog(null,
-							record.getMessage());
+							event.getMessage().toString());
 				}
 			});
 		}

@@ -39,15 +39,15 @@ import java.util.LinkedList;
 import java.util.Random;
 import java.util.concurrent.locks.Lock;
 import java.util.concurrent.locks.ReentrantLock;
-import java.util.logging.Level;
 import java.util.zip.GZIPInputStream;
 import java.util.zip.GZIPOutputStream;
 
 import javax.imageio.ImageIO;
 import javax.swing.JOptionPane;
 
+import org.apache.log4j.Logger;
+
 import se.llbit.chunky.main.CenteredFileDialog;
-import se.llbit.chunky.main.Chunky;
 import se.llbit.chunky.main.Messages;
 import se.llbit.chunky.renderer.RenderWorker;
 import se.llbit.chunky.renderer.ui.Canvas3D;
@@ -108,6 +108,9 @@ public class RenderManager extends Thread {
 	private static final int NUM_JOBS = SEG_X * SEG_Y;
 	private static final int SPP = 1;
 	private final int numThreads;
+	
+	private static final Logger logger =
+			Logger.getLogger(RenderManager.class);
 	
 	/**
 	 * The number of frames between render dumps
@@ -364,8 +367,7 @@ public class RenderManager extends Thread {
 			} catch (InterruptedException e) {
 			}
 		} catch (Throwable e) {
-			Chunky.logger.log(Level.SEVERE,
-					"Uncaught exception in render controller", e);
+			logger.error("Uncaught exception in render controller", e);
 		}
 		
 		for (int i = 0; i < numThreads; ++i) {

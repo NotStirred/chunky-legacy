@@ -22,11 +22,12 @@ import java.io.IOException;
 import java.io.InputStream;
 import java.util.Collection;
 import java.util.LinkedList;
-import java.util.logging.Level;
 import java.util.zip.ZipEntry;
 import java.util.zip.ZipFile;
 
 import javax.imageio.ImageIO;
+
+import org.apache.log4j.Logger;
 
 import se.llbit.chunky.main.Chunky;
 import se.llbit.chunky.renderer.Sun;
@@ -39,6 +40,9 @@ import se.llbit.util.ProgramProperties;
  * @author Jesper Öqvist <jesper@llbit.se>
  */
 public class TexturePackLoader {
+	
+	private static final Logger logger =
+			Logger.getLogger(TexturePackLoader.class);
 	
 	enum TextureFile {
 		TERRAIN,
@@ -63,7 +67,7 @@ public class TexturePackLoader {
 				case TERRAIN:
 					imageStream = tpZip.getInputStream(new ZipEntry("terrain.png"));
 					if (imageStream == null) {
-						Chunky.logger.warning("Could not load terrain.png from default texture pack!");
+						logger.warn("Could not load terrain.png from default texture pack!");
 					} else {
 						loadTerrainTextures(imageStream);
 					}
@@ -72,7 +76,7 @@ public class TexturePackLoader {
 				case CHEST:
 					imageStream = tpZip.getInputStream(new ZipEntry("item/chest.png"));
 					if (imageStream == null) {
-						Chunky.logger.info("Could not load file item/chest.png from default texture pack!");
+						logger.info("Could not load file item/chest.png from default texture pack!");
 					} else {
 						loadChestTextures(imageStream);
 					}
@@ -81,7 +85,7 @@ public class TexturePackLoader {
 				case LARGECHEST:
 					imageStream = tpZip.getInputStream(new ZipEntry("item/largechest.png"));
 					if (imageStream == null) {
-						Chunky.logger.info("Could not load file item/largechest.png from default texture pack!");
+						logger.info("Could not load file item/largechest.png from default texture pack!");
 					} else {
 						loadLargeChestTextures(imageStream);
 					}
@@ -90,7 +94,7 @@ public class TexturePackLoader {
 				case ENDERCHEST:
 					imageStream = tpZip.getInputStream(new ZipEntry("item/enderchest.png"));
 					if (imageStream == null) {
-						Chunky.logger.info("Could not load file item/enderchest.png from default texture pack!");
+						logger.info("Could not load file item/enderchest.png from default texture pack!");
 					} else {
 						loadEnderChestTextures(imageStream);
 					}
@@ -99,7 +103,7 @@ public class TexturePackLoader {
 				case SUN:
 					imageStream = tpZip.getInputStream(new ZipEntry("terrain/sun.png"));
 					if (imageStream == null) {
-						Chunky.logger.info("Could not load file terrain/sun.png from default texture pack!");
+						logger.info("Could not load file terrain/sun.png from default texture pack!");
 					} else {
 						loadSunTexture(imageStream);
 					}
@@ -111,8 +115,7 @@ public class TexturePackLoader {
 			
 			ProgramProperties.setProperty("lastTexturePack", tpFile.getAbsolutePath());
 		} catch (IOException e) {
-			Chunky.logger.log(Level.WARNING,
-					"Failed to load texture pack: " + tpFile.getPath(), e);
+			logger.warn("Failed to load default texture pack", e);
 		}
 	}
 	
@@ -130,7 +133,7 @@ public class TexturePackLoader {
 			ZipFile tpZip = new ZipFile(tpFile);
 			imageStream = tpZip.getInputStream(new ZipEntry("terrain.png"));
 			if (imageStream == null) {
-				Chunky.logger.warning("Could not load terrain.png from texture pack!");
+				logger.warn("Could not load terrain.png from texture pack!");
 				defaultTextures.add(TextureFile.TERRAIN);
 			} else {
 				loadTerrainTextures(imageStream);
@@ -138,7 +141,7 @@ public class TexturePackLoader {
 			
 			imageStream = tpZip.getInputStream(new ZipEntry("item/chest.png"));
 			if (imageStream == null) {
-				Chunky.logger.info("Could not load file item/chest.png from texture pack!");
+				logger.info("Could not load file item/chest.png from texture pack!");
 				defaultTextures.add(TextureFile.CHEST);
 			} else {
 				loadChestTextures(imageStream);
@@ -146,7 +149,7 @@ public class TexturePackLoader {
 			
 			imageStream = tpZip.getInputStream(new ZipEntry("item/largechest.png"));
 			if (imageStream == null) {
-				Chunky.logger.info("Could not load file item/largechest.png from texture pack!");
+				logger.info("Could not load file item/largechest.png from texture pack!");
 				defaultTextures.add(TextureFile.LARGECHEST);
 			} else {
 				loadLargeChestTextures(imageStream);
@@ -154,7 +157,7 @@ public class TexturePackLoader {
 			
 			imageStream = tpZip.getInputStream(new ZipEntry("item/enderchest.png"));
 			if (imageStream == null) {
-				Chunky.logger.info("Could not load file item/enderchest.png from texture pack!");
+				logger.info("Could not load file item/enderchest.png from texture pack!");
 				defaultTextures.add(TextureFile.ENDERCHEST);
 			} else {
 				loadEnderChestTextures(imageStream);
@@ -162,7 +165,7 @@ public class TexturePackLoader {
 			
 			imageStream = tpZip.getInputStream(new ZipEntry("terrain/sun.png"));
 			if (imageStream == null) {
-				Chunky.logger.info("Could not load file terrain/sun.png from texture pack!");
+				logger.info("Could not load file terrain/sun.png from texture pack!");
 				defaultTextures.add(TextureFile.SUN);
 			} else {
 				loadSunTexture(imageStream);
@@ -172,8 +175,7 @@ public class TexturePackLoader {
 			
 			ProgramProperties.setProperty("lastTexturePack", tpFile.getAbsolutePath());
 		} catch (IOException e) {
-			Chunky.logger.log(Level.WARNING,
-					"Failed to load texture pack: " + tpFile.getPath(), e);
+			logger.warn("Failed to load texture pack: " + tpFile.getPath(), e);
 		}
 		
 		if (!defaultTextures.isEmpty()) {

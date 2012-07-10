@@ -23,7 +23,6 @@ import java.awt.event.MouseEvent;
 import java.awt.event.MouseListener;
 import java.io.ByteArrayOutputStream;
 import java.io.PrintStream;
-import java.util.logging.LogRecord;
 
 import javax.swing.Action;
 import javax.swing.GroupLayout;
@@ -38,6 +37,9 @@ import javax.swing.GroupLayout.Alignment;
 import javax.swing.LayoutStyle.ComponentPlacement;
 import javax.swing.text.DefaultCaret;
 import javax.swing.text.DefaultEditorKit;
+
+import org.apache.log4j.spi.LoggingEvent;
+import org.apache.log4j.spi.ThrowableInformation;
 
 /**
  * Dedicated error reporting dialog.
@@ -91,9 +93,9 @@ public class ChunkyErrorDialog extends JDialog {
 	
 	/**
 	 * Add a log record to be displayed by this error dialog.
-	 * @param record
+	 * @param event
 	 */
-	public synchronized void addRecord(LogRecord record) {
+	public synchronized void addRecord(LoggingEvent event) {
 		errorCount += 1;
 		
 		final JPanel panel = new JPanel();
@@ -129,11 +131,12 @@ public class ChunkyErrorDialog extends JDialog {
 		
 		ByteArrayOutputStream byteOut = new ByteArrayOutputStream();
 		PrintStream out = new PrintStream(byteOut);
-		out.println(record.getMessage());
+		out.println(event.getMessage());
 		out.println();
 		
-		Throwable thrown = record.getThrown();
-		if (thrown != null) {
+		ThrowableInformation throwableInfo = event.getThrowableInformation();
+		if (throwableInfo != null) {
+			Throwable thrown = throwableInfo.getThrowable();
 			thrown.printStackTrace(out);
 		}
 		out.close();

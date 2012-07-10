@@ -20,7 +20,8 @@ import java.awt.Graphics;
 import java.awt.image.BufferedImage;
 import java.awt.image.DataBufferInt;
 
-import se.llbit.chunky.main.Chunky;
+import org.apache.log4j.Logger;
+
 import se.llbit.chunky.renderer.Scene;
 import se.llbit.math.Color;
 import se.llbit.math.QuickMath;
@@ -34,6 +35,9 @@ import se.llbit.util.ImageTools;
  * @author Jesper Öqvist (jesper@llbit.se)
  */
 public class SkymapTexture extends Texture {
+	
+	private static final Logger logger =
+			Logger.getLogger(SkymapTexture.class);
 	
 	class TexturePreprocessor extends Thread {
 		private int x0;
@@ -98,7 +102,7 @@ public class SkymapTexture extends Texture {
 		height = image.getHeight();
 		avgColor = ImageTools.calcAvgColor(image);
 		
-		Chunky.logger.info("Preprocessing skymap texture");
+		logger.info("Preprocessing skymap texture");
 		long start = System.currentTimeMillis();
 		
 		// gamma correct the texture
@@ -140,7 +144,7 @@ public class SkymapTexture extends Texture {
 		
 		long time = System.currentTimeMillis() - start;
 		
-		Chunky.logger.info("Skymap preprocessing took " + time + "ms");
+		logger.info("Skymap preprocessing took " + time + "ms");
 		
 	}
 

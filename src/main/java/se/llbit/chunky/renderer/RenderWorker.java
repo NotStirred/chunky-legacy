@@ -16,9 +16,7 @@
  */
 package se.llbit.chunky.renderer;
 
-import java.util.logging.Level;
-
-import se.llbit.chunky.main.Chunky;
+import org.apache.log4j.Logger;
 
 /**
  * Performs rendering work.
@@ -26,6 +24,9 @@ import se.llbit.chunky.main.Chunky;
  * @author Jesper Öqvist <jesper@llbit.se>
  */
 public class RenderWorker extends Thread {
+	
+	private static final Logger logger =
+			Logger.getLogger(RenderWorker.class);
 	
 	private int id;
 	private RenderManager manager;
@@ -54,7 +55,7 @@ public class RenderWorker extends Thread {
 			} catch (InterruptedException e) {
 			}
 		} catch (Throwable e) {
-			Chunky.logger.log(Level.SEVERE, "Render worker " + id +
+			logger.error("Render worker " + id +
 					" crashed with uncaught exception.", e);
 		}
 	}

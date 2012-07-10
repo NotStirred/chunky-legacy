@@ -33,7 +33,8 @@ import java.util.zip.GZIPInputStream;
 import java.util.zip.ZipEntry;
 import java.util.zip.ZipOutputStream;
 
-import se.llbit.chunky.main.Chunky;
+import org.apache.log4j.Logger;
+
 import se.llbit.chunky.ui.ProgressPanel;
 import se.llbit.chunky.world.listeners.ChunkDeletionListener;
 import se.llbit.chunky.world.listeners.ChunkDiscoveryListener;
@@ -53,6 +54,9 @@ import se.llbit.util.Pair;
  * @author Jesper Öqvist (jesper@llbit.se)
  */
 public class World {
+	
+	private static final Logger logger =
+			Logger.getLogger(World.class);
 
 	/**
 	 * Overworld dimension index
@@ -230,9 +234,9 @@ public class World {
 			in.close();
 			
 		} catch (FileNotFoundException e) {
-			Chunky.logger.warning("Could not find the level.dat file for the current world!");
+			logger.warn("Could not find the level.dat file for the current world!");
 		} catch (IOException e) {
-			Chunky.logger.warning("Could not read the level.dat file for the current world!");
+			logger.warn("Could not read the level.dat file for the current world!");
 		}
 	}
 
