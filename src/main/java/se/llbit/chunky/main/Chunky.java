@@ -126,15 +126,22 @@ public class Chunky implements ChunkDiscoveryListener {
 	}
 	
 	/**
-	 * Create a new instance of the application GUI.
-	 * @param args Command-line arguments
+	 * Constructor
 	 */
-	@SuppressWarnings("unused")
-	private Chunky(String[] args) {
+	public Chunky() {
+	}
+	
+	/**
+	 * Create a new instance of the application GUI.
+	 * @param args
+	 */
+	public void run(String[] args) {
 		
 		boolean selectedWorld = false;
+		@SuppressWarnings("unused")
 		String sceneName = null;
 		String texturePack = null;
+		@SuppressWarnings("unused")
 		int numThreads = 6;
 		File worldDir = null;
 		for (int i = 0; i < args.length; ++i) {
@@ -198,6 +205,12 @@ public class Chunky implements ChunkDiscoveryListener {
 		
 		// Create UI in the event dispatch thread
 		try {
+			try {
+				UIManager.setLookAndFeel(UIManager.getSystemLookAndFeelClassName());
+			} catch (Exception e) {
+				logger.warn("Failed to set native Look and Feel");
+			}
+		
 			SwingUtilities.invokeAndWait(new Runnable() {
 				@Override
 				public void run() {
@@ -209,6 +222,8 @@ public class Chunky implements ChunkDiscoveryListener {
 		} catch (InvocationTargetException e) {
 			logger.fatal("Failed to initialize UI", e);
 		}
+		
+		refreshLoop();
 	}
 	
 	protected void buildUI() {
@@ -316,15 +331,8 @@ public class Chunky implements ChunkDiscoveryListener {
 	 * @param args
 	 */
 	public static void main(final String[] args) {
-		try {
-			UIManager.setLookAndFeel(UIManager.getSystemLookAndFeelClassName());
-		} catch (Exception e) {
-			logger.warn("Failed to set native Look and Feel");
-		}
-		
-		// Create UI on the event dispatch thread
-		Chunky chunky = new Chunky(args);
-		chunky.refreshLoop();
+		Chunky chunky = new Chunky();
+		chunky.run(args);
 	}
 	
 	/**
