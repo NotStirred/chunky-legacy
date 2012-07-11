@@ -29,6 +29,7 @@ import javax.swing.UIManager;
 
 import se.llbit.chunky.renderer.RenderManager;
 import se.llbit.chunky.renderer.ui.Chunk3DView;
+import se.llbit.chunky.renderer.ui.SceneDirectoryPicker;
 import se.llbit.chunky.resources.TexturePackLoader;
 import se.llbit.chunky.ui.ChunkMap;
 import se.llbit.chunky.ui.ChunkyFrame;
@@ -363,11 +364,16 @@ public class Chunky implements ChunkDiscoveryListener {
 	 * Open the 3D chunk view
 	 */
 	public void open3DView() {
-		if (chunk3DView == null || !chunk3DView.isDisplayable())
-			chunk3DView = new Chunk3DView(Chunky.this, chunkSelection.getSelection(),
-					getControls().getNumThreads(),
-					getControls().getWaterWorld() ?
-							getControls().getWaterHeight() : 0);
+		if (chunk3DView == null || !chunk3DView.isDisplayable()) {
+			File sceneDir = SceneDirectoryPicker.getSceneDirectory(frame);
+			if (sceneDir != null) {
+				chunk3DView = new Chunk3DView(Chunky.this, sceneDir,
+						chunkSelection.getSelection(),
+						getControls().getNumThreads(),
+						getControls().getWaterWorld() ?
+								getControls().getWaterHeight() : 0);
+			}
+		}
 	}
 
 	/**

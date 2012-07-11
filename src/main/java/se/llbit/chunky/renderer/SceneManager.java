@@ -33,7 +33,7 @@ public class SceneManager extends Thread {
 			Logger.getLogger(SceneManager.class);
 	
 	private final RenderManager controller;
-	private final File scenesDir;
+	private final File sceneDir;
 	private String sceneName = "";
 	private boolean load;
 	private RenderControls controls;
@@ -42,14 +42,16 @@ public class SceneManager extends Thread {
 	 * Create new scene manager
 	 * @param controls
 	 * @param controller
+	 * @param sceneDir 
 	 */
-	public SceneManager(RenderControls controls, RenderManager controller) {
+	public SceneManager(RenderControls controls, RenderManager controller,
+			File sceneDir) {
 		
 		super("Scene Manager");
 		
 		this.controller = controller;
 		this.controls = controls;
-		scenesDir = RenderManager.createScenesDirectory();
+		this.sceneDir = sceneDir;
 	}
 	
 	public void run() {
@@ -62,7 +64,7 @@ public class SceneManager extends Thread {
 					sceneName = "";
 					if (load) {
 						try {
-							controller.loadScene(controls, new File(scenesDir, scene + ".cvf"));
+							controller.loadScene(controls, new File(sceneDir, scene + ".cvf"));
 						} catch (IOException e) {
 							logger.warn("Could not load scene.\n" +
 									"Reason: " + e.getMessage());
@@ -74,7 +76,7 @@ public class SceneManager extends Thread {
 						}
 					} else {
 						try {
-							controller.saveScene(new File(scenesDir, scene + ".cvf"));
+							controller.saveScene(new File(sceneDir, scene + ".cvf"));
 							controls.sceneSaved();
 						} catch (IOException e1) {
 							logger.warn("Could not save scene.\n" +

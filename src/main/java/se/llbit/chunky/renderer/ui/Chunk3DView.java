@@ -28,6 +28,7 @@ import java.awt.event.MouseListener;
 import java.awt.event.MouseMotionListener;
 import java.awt.event.WindowEvent;
 import java.awt.event.WindowListener;
+import java.io.File;
 import java.util.Collection;
 
 import javax.swing.JDialog;
@@ -43,10 +44,10 @@ import se.llbit.chunky.world.ChunkPosition;
  */
 @SuppressWarnings("serial")
 public class Chunk3DView extends JDialog {
-    
+	
     private Canvas3D canvas;
     
-    int x0, y0;
+    private int x0, y0;
 
 	private RenderControls renderControls;
 
@@ -56,17 +57,23 @@ public class Chunk3DView extends JDialog {
 
 	private RenderManager renderController;
 
+	private File sceneDir;
+
     /**
      * @param chunky
+     * @param sceneDir 
      * @param collection
      * @param nRenderThreads
      * @param waterHeight
      */
     public Chunk3DView(final Chunky chunky,
+    	File sceneDir,
 	    Collection<ChunkPosition> collection,
 	    int nRenderThreads, int waterHeight) {
     	
         super(chunky.getFrame());
+        
+        this.sceneDir = sceneDir;
         
         JPanel panel = new JPanel(new BorderLayout());
         getContentPane().add(panel);
@@ -231,7 +238,7 @@ public class Chunk3DView extends JDialog {
 		});
     }
 
-    /**
+	/**
      * Close the 3D view.
      */
     public synchronized void closeWindow() {
@@ -257,5 +264,12 @@ public class Chunk3DView extends JDialog {
 	 */
 	public RenderManager getRenderController() {
 		return renderController;
+	}
+	
+	/**
+	 * @return The current Scene directory
+	 */
+	public File getSceneDirectory() {
+		return sceneDir;
 	}
 }

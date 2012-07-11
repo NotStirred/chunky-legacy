@@ -103,7 +103,7 @@ public class ChunkyFrame extends JFrame {
 			}
 			@Override
 			public void windowClosing(WindowEvent e) {
-				ProgramProperties.saveProperties("Chunky properties");
+				ProgramProperties.saveProperties();
 				rootLogger.removeAppender(uiAppender);
 			}
 			@Override

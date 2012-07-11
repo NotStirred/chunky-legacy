@@ -57,12 +57,12 @@ import javax.swing.text.Document;
 
 import org.apache.log4j.Logger;
 
-import se.llbit.chunky.main.CenteredFileDialog;
 import se.llbit.chunky.main.Chunky;
 import se.llbit.chunky.renderer.Camera;
 import se.llbit.chunky.renderer.RenderManager;
 import se.llbit.chunky.renderer.RenderStateListener;
 import se.llbit.chunky.renderer.SceneManager;
+import se.llbit.chunky.ui.CenteredFileDialog;
 import se.llbit.util.ProgramProperties;
 
 /**
@@ -119,6 +119,8 @@ public class RenderControls extends JDialog {
 	private JCheckBox atmosphereEnabled;
 	private JCheckBox volumetricFogEnabled;
 
+	private Chunk3DView view;
+
 	/**
 	 * Create a new Render Controls dialog.
 	 * @param parent
@@ -127,10 +129,12 @@ public class RenderControls extends JDialog {
 	 */
 	public RenderControls(Chunky parent, final RenderManager renderController,
 			final Chunk3DView view) {
+		
 		super(parent.getFrame());
 		
 		this.manager = renderController;
-		sceneManager = new SceneManager(this, renderController);
+		this.view = view;
+		sceneManager = new SceneManager(this, renderController, view.getSceneDirectory());
 		sceneManager.start();
 		
 		setDefaultCloseOperation(JDialog.DO_NOTHING_ON_CLOSE);
@@ -366,7 +370,7 @@ public class RenderControls extends JDialog {
 						"" + manager.getCanvasWidth());
 				ProgramProperties.setProperty("3dcanvas.height",
 						"" + manager.getCanvasHeight());
-				ProgramProperties.saveProperties("Chunky properties");
+				ProgramProperties.saveProperties();
 			}
 		});
 		
@@ -861,7 +865,7 @@ public class RenderControls extends JDialog {
 	ActionListener loadSceneListener = new ActionListener() {
 		@Override
 		public void actionPerformed(ActionEvent e) {
-			new SceneSelector(RenderControls.this);
+			new SceneSelector(RenderControls.this, view.getSceneDirectory());
 		}
 	};
 	ActionListener loadSkymapListener = new ActionListener() {

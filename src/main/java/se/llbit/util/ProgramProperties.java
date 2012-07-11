@@ -53,13 +53,12 @@ public final class ProgramProperties {
 	
 	/**
 	 * Save settings to file.
-	 * @param comment Comment
 	 */
-	public static void saveProperties(String comment) {
+	public static void saveProperties() {
 		if (modified) {
 			try {
 				OutputStream out = new FileOutputStream("settings.cfg");
-				properties.store(out, comment);
+				properties.store(out, "Chunky preferences");
 			} catch (IOException e1) {
 				e1.printStackTrace();
 			}
@@ -125,5 +124,14 @@ public final class ProgramProperties {
 			properties.remove(name);
 			modified = true;
 		}
+	}
+
+	/**
+	 * @param name
+	 * @return <code>true</code> if the property map contains a property of
+	 * the given name
+	 */
+	public static boolean containsKey(String name) {
+		return properties.containsKey(name);
 	}
 }

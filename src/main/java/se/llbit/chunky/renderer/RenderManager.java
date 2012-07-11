@@ -47,12 +47,12 @@ import javax.swing.JOptionPane;
 
 import org.apache.log4j.Logger;
 
-import se.llbit.chunky.main.CenteredFileDialog;
 import se.llbit.chunky.main.Messages;
 import se.llbit.chunky.renderer.RenderWorker;
 import se.llbit.chunky.renderer.ui.Canvas3D;
 import se.llbit.chunky.renderer.ui.Chunk3DView;
 import se.llbit.chunky.renderer.ui.RenderControls;
+import se.llbit.chunky.ui.CenteredFileDialog;
 import se.llbit.chunky.world.ChunkPosition;
 import se.llbit.chunky.world.World;
 import se.llbit.math.Color;
@@ -348,7 +348,7 @@ public class RenderManager extends Thread {
 							backupFile(scene.name() + ".txt");
 							PrintStream out = new PrintStream(
 									new FileOutputStream(
-											new File(createScenesDirectory(),
+											new File(view.getSceneDirectory(),
 											scene.name() + ".txt")));
 							out.print(buf.toString());
 							out.close();
@@ -356,7 +356,7 @@ public class RenderManager extends Thread {
 							// create dump
 							backupFile(scene.name() + ".dump");
 							backupFile(scene.name() + ".cvf");
-							saveScene(new File(createScenesDirectory(),
+							saveScene(new File(view.getSceneDirectory(),
 									scene.name() + ".cvf"));
 						} catch (IOException e) {
 							e.printStackTrace();
@@ -376,7 +376,7 @@ public class RenderManager extends Thread {
 	}
 
 	private void backupFile(String fileName) {
-		File renderDir = createScenesDirectory();
+		File renderDir = view.getSceneDirectory();
 		File file = new File(renderDir, fileName);
 		if (file.exists()) {
 			// try to create backup
@@ -388,27 +388,6 @@ public class RenderManager extends Thread {
 		}
 	}
 	
-	/**
-	 * Create a new directory for render dumps if one did not already exist
-	 * @return The existing (possibly newly created) scenes directory
-	 */
-	public static File createScenesDirectory() {
-		File scenesDir = new File("Scenes");
-		while (!scenesDir.exists() || !scenesDir.isDirectory()) {
-			if (!scenesDir.mkdir()) {
-				JOptionPane.showMessageDialog(null,
-						"<html>Could not create or open the directory "+scenesDir.getAbsolutePath() +
-						"<br>This directory is used by Chunky to save render dumps and scene descriptions in." +
-						"<br>Please ensure that this directory exists and is writable!",
-						"Could not open Renders directory",
-						JOptionPane.ERROR_MESSAGE);
-			} else {
-				break;
-			}
-		}
-		return scenesDir;
-	}
-
 	private void saveFrame(int sampleCount) throws IOException {
 		String fileName = scene.name() + "-" + sampleCount + ".png";
 		status.println("Saving frame " + fileName);
@@ -438,7 +417,7 @@ public class RenderManager extends Thread {
 			status.flush();
 			out = new DataOutputStream(
 					new GZIPOutputStream(new FileOutputStream(
-					new File(createScenesDirectory(), fileName))));
+					new File(view.getSceneDirectory(), fileName))));
 			out.writeInt(canvasWidth);
 			out.writeInt(canvasHeight);
 			out.writeInt(numSamples);
@@ -478,7 +457,7 @@ public class RenderManager extends Thread {
 			status.flush();
 			in = new DataInputStream(
 					new GZIPInputStream(new FileInputStream(
-					new File(createScenesDirectory(), fileName))));
+					new File(view.getSceneDirectory(), fileName))));
 			int dumpWidth = in.readInt();
 			int dumpHeight= in.readInt();
 			if (dumpWidth != canvasWidth || dumpHeight != canvasHeight) {

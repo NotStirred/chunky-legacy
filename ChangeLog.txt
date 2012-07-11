@@ -3,6 +3,8 @@
     * Added separate button in the Render Controls dialog to save the current
       canvas size as the default canvas size
     * Use log4j for logging
+    * Chunky now asks the user where to save scene descriptions and
+      render dumps
 
 1.0.9 - 2012-07-05
     * Fixed flipped texture on the right hand side of stair blocks

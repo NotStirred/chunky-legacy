@@ -32,8 +32,6 @@ import javax.swing.ListSelectionModel;
 import javax.swing.event.ListSelectionEvent;
 import javax.swing.event.ListSelectionListener;
 
-import se.llbit.chunky.renderer.RenderManager;
-
 /**
  * @author Jesper Öqvist (jesper@llbit.se)
  */
@@ -44,13 +42,16 @@ public class SceneSelector extends JDialog implements ListSelectionListener {
 	private JList worldList;
 	private RenderControls controls;
 	protected boolean sceneLoaded = false;
+	private File sceneDir;
 
 	/**
 	 * Creates new form WorldSelector 
 	 * @param controls 
+	 * @param sceneDir 
 	 */
-	public SceneSelector(RenderControls controls) {
+	public SceneSelector(RenderControls controls, File sceneDir) {
 		this.controls = controls;
+		this.sceneDir = sceneDir;
 		
 		initComponents();
 
@@ -73,8 +74,7 @@ public class SceneSelector extends JDialog implements ListSelectionListener {
 		worldList = new JList(listModel);
 		worldList.setSelectionMode(ListSelectionModel.SINGLE_SELECTION);
 		worldList.addListSelectionListener(this);
-		File[] sceneFiles = RenderManager.createScenesDirectory()
-				.listFiles(new FilenameFilter() {
+		File[] sceneFiles = sceneDir.listFiles(new FilenameFilter() {
 			@Override
 			public boolean accept(File dir, String name) {
 				return name.endsWith(".cvf");
