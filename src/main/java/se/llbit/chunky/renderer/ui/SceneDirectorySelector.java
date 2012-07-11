@@ -40,10 +40,10 @@ import se.llbit.util.ProgramProperties;
  * @author Jesper Öqvist <jesper@llbit.se>
  */
 @SuppressWarnings("serial")
-public class SceneDirectoryPicker extends JDialog {
+public class SceneDirectorySelector extends JDialog {
 	
 	private static final Logger logger =
-			Logger.getLogger(SceneDirectoryPicker.class);
+			Logger.getLogger(SceneDirectorySelector.class);
 	
 	private File selectedDirectory;
 	private boolean accepted = false;
@@ -52,8 +52,8 @@ public class SceneDirectoryPicker extends JDialog {
 	 * Constructor
 	 * @param parent 
 	 */
-	public SceneDirectoryPicker(JFrame parent) {
-		super(parent, "Scene Directory Picker");
+	public SceneDirectorySelector(JFrame parent) {
+		super(parent, "Scene Directory Selector");
 		
 		setModalityType(ModalityType.APPLICATION_MODAL);
 		setLocationRelativeTo(parent);
@@ -86,7 +86,7 @@ public class SceneDirectoryPicker extends JDialog {
 		cancelBtn.addActionListener(new ActionListener() {
 			@Override
 			public void actionPerformed(ActionEvent e) {
-				SceneDirectoryPicker.this.dispose();
+				SceneDirectorySelector.this.dispose();
 			}
 		});
 		
@@ -100,7 +100,7 @@ public class SceneDirectoryPicker extends JDialog {
 					ProgramProperties.saveProperties();
 				}
 				accepted = true;
-				SceneDirectoryPicker.this.dispose();
+				SceneDirectorySelector.this.dispose();
 			}
 		});
 		
@@ -172,8 +172,8 @@ public class SceneDirectoryPicker extends JDialog {
     		sceneDir = new File(ProgramProperties.getProperty("sceneDirectory"));
     	} else {
     		// ask user for scene directory
-    		SceneDirectoryPicker sceneDirPicker =
-    				new SceneDirectoryPicker(parent);
+    		SceneDirectorySelector sceneDirPicker =
+    				new SceneDirectorySelector(parent);
     		sceneDirPicker.setVisible(true);
     		if (!sceneDirPicker.isAccepted())
     			return null;
@@ -187,8 +187,8 @@ public class SceneDirectoryPicker extends JDialog {
 	    		return sceneDir;
 	    	} else {
 	    		logger.warn("Could not open or create selected Scene directory");
-	    		SceneDirectoryPicker sceneDirPicker =
-	    				new SceneDirectoryPicker(parent);
+	    		SceneDirectorySelector sceneDirPicker =
+	    				new SceneDirectorySelector(parent);
 	    		sceneDirPicker.setVisible(true);
 	    		if (!sceneDirPicker.isAccepted())
 	    			return null;

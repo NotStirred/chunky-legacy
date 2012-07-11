@@ -29,7 +29,7 @@ import javax.swing.UIManager;
 
 import se.llbit.chunky.renderer.RenderManager;
 import se.llbit.chunky.renderer.ui.Chunk3DView;
-import se.llbit.chunky.renderer.ui.SceneDirectoryPicker;
+import se.llbit.chunky.renderer.ui.SceneDirectorySelector;
 import se.llbit.chunky.resources.TexturePackLoader;
 import se.llbit.chunky.ui.ChunkMap;
 import se.llbit.chunky.ui.ChunkyFrame;
@@ -365,7 +365,7 @@ public class Chunky implements ChunkDiscoveryListener {
 	 */
 	public void open3DView() {
 		if (chunk3DView == null || !chunk3DView.isDisplayable()) {
-			File sceneDir = SceneDirectoryPicker.getSceneDirectory(frame);
+			File sceneDir = SceneDirectorySelector.getSceneDirectory(frame);
 			if (sceneDir != null) {
 				chunk3DView = new Chunk3DView(Chunky.this, sceneDir,
 						chunkSelection.getSelection(),
