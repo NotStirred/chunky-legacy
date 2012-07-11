@@ -201,7 +201,7 @@ public class RenderControls extends JDialog {
 						startRenderBtn.repaint();
 					}
 				}
-				stopRenderBtn.setVisible(true);
+				stopRenderBtn.setEnabled(true);
 			}
 		});
 		
@@ -210,14 +210,14 @@ public class RenderControls extends JDialog {
 				"current rendered image!<br>Make sure to save your image " +
 				"before stopping the renderer!");
 		stopRenderBtn.setForeground(Color.red);
-		stopRenderBtn.setVisible(false);
+		stopRenderBtn.setEnabled(false);
 		stopRenderBtn.addActionListener(new ActionListener() {
 			@Override
 			public void actionPerformed(ActionEvent e) {
 				renderController.scene().haltRender();
 				startRenderBtn.setText("START");
 				startRenderBtn.repaint();
-				stopRenderBtn.setVisible(false);
+				stopRenderBtn.setEnabled(false);
 			}
 		});
 		
@@ -230,10 +230,10 @@ public class RenderControls extends JDialog {
 					} else {
 						startRenderBtn.setText("PAUSE");
 					}
-					stopRenderBtn.setVisible(true);
+					stopRenderBtn.setEnabled(true);
 				} else {
 					startRenderBtn.setText("START");
-					stopRenderBtn.setVisible(false);
+					stopRenderBtn.setEnabled(false);
 				}
 			}
 		});
@@ -1222,7 +1222,7 @@ public class RenderControls extends JDialog {
 		enableEmitters.setSelected(manager.scene().getEmittersEnabled());
 		directLight.setSelected(manager.scene().getDirectLight());
 		startRenderBtn.setText("RESUME");
-		stopRenderBtn.setVisible(true);
+		stopRenderBtn.setEnabled(true);
 	}
 	
 	/**
