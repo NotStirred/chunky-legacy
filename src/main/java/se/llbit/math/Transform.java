@@ -23,17 +23,24 @@ package se.llbit.math;
 public abstract class Transform {
 
 	/**
-	 * Apply the transformation to a vector
-	 * @param o
+	 * Apply the rotation part of this transform to a vector
+	 * @param o The vector to rotate
 	 */
-	public abstract void transform(Vector3d o);
+	public abstract void rotate(Vector3d o);
+	
+	/**
+	 * Apply the translation part of this transform to a vector
+	 * @param o The vector to translate
+	 */
+	public void translate(Vector3d o) {
+	}
 	
 	/**
 	 * Rotation by 90 degrees around the Y axis
 	 */
 	public static final Transform rotateY = new Transform() {
 		@Override
-		public void transform(Vector3d o) {
+		public void rotate(Vector3d o) {
 	        double tmp = o.x;
 	        o.x = -o.z;
 	        o.z = tmp;
@@ -45,7 +52,7 @@ public abstract class Transform {
 	 */
 	public static final Transform rotateX = new Transform() {
 		@Override
-		public void transform(Vector3d o) {
+		public void rotate(Vector3d o) {
 	        double tmp = o.y;
 	        o.y = -o.z;
 	        o.z = tmp;
@@ -57,7 +64,7 @@ public abstract class Transform {
 	 */
 	public static final Transform rotateNegX = new Transform() {
 		@Override
-		public void transform(Vector3d o) {
+		public void rotate(Vector3d o) {
 	        double tmp = o.y;
 	        o.y = o.z;
 	        o.z = -tmp;
@@ -69,7 +76,7 @@ public abstract class Transform {
 	 */
 	public static final Transform rotateZ = new Transform() {
 		@Override
-		public void transform(Vector3d o) {
+		public void rotate(Vector3d o) {
 	        double tmp = o.x;
 	        o.x = -o.y;
 	        o.y = tmp;
@@ -81,7 +88,7 @@ public abstract class Transform {
 	 */
 	public static final Transform rotateNegZ = new Transform() {
 		@Override
-		public void transform(Vector3d o) {
+		public void rotate(Vector3d o) {
 	        double tmp = o.x;
 	        o.x = o.y;
 	        o.y = -tmp;
@@ -93,7 +100,7 @@ public abstract class Transform {
 	 */
 	public static final Transform flipY = new Transform() {
 		@Override
-		public void transform(Vector3d o) {
+		public void rotate(Vector3d o) {
 	        o.x = -o.x;
 	        o.y = -o.y;
 	    }
@@ -104,7 +111,7 @@ public abstract class Transform {
 	 */
 	public static final Transform mirrorX = new Transform() {
 		@Override
-		public void transform(Vector3d o) {
+		public void rotate(Vector3d o) {
 	        o.x = -o.x;
 	        o.z = -o.z;
 	    }

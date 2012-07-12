@@ -16,6 +16,8 @@
  */
 package se.llbit.math;
 
+import se.llbit.math.transform.Translation;
+
 /**
  * A quad.
  * @author Jesper Öqvist <jesper@llbit.se>
@@ -44,16 +46,17 @@ public class Quad {
 		o.x -= .5;
 		o.y -= .5;
 		o.z -= .5;
-		t.transform(o);
+		t.rotate(o);
 		o.x += .5;
 		o.y += .5;
 		o.z += .5;
+		t.translate(o);
 		xv.set(other.xv);
 		yv.set(other.yv);
 		n.set(other.n);
-		t.transform(xv);
-		t.transform(yv);
-		t.transform(n);
+		t.rotate(xv);
+		t.rotate(yv);
+		t.rotate(n);
 		xvl = other.xvl;
 		yvl = other.yvl;
 		d = - n.dot(o);
@@ -192,6 +195,14 @@ public class Quad {
 		Matrix3d transform = new Matrix3d();
 		transform.rotZ(angle);
 		return new Quad(this, transform);
+	}
+	
+	/**
+	 * @param amount 
+	 * @return A translated copy of this quad
+	 */
+	public Quad getTranslated(double x, double y, double z) {
+		return new Quad(this, new Translation(x, y, z));
 	}
 	
 	/**

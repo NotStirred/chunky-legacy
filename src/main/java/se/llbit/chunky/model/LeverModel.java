@@ -17,7 +17,6 @@
 package se.llbit.chunky.model;
 
 import se.llbit.chunky.world.Texture;
-import se.llbit.math.AABB;
 import se.llbit.math.Quad;
 import se.llbit.math.Ray;
 import se.llbit.math.Vector3d;
@@ -28,8 +27,32 @@ import se.llbit.math.Vector4d;
  * @author Jesper Öqvist <jesper@llbit.se>
  */
 public class LeverModel {
-	private static AABB block =
-		new AABB(.25, .75, 0, .1875, .3125, .6875);
+	private static Quad[] base = {
+		// front
+		new Quad(new Vector3d(.75, 0, .3125), new Vector3d(.25, 0, .3125),
+				new Vector3d(.75, .1875, .3125), new Vector4d(.75, .25, 0, .1875)),
+				
+		// back
+		new Quad(new Vector3d(.25, 0, .6875), new Vector3d(.75, 0, .6875),
+				new Vector3d(.25, .1875, .6875), new Vector4d(.25, .75, 0, .1875)),
+					
+		// right
+		new Quad(new Vector3d(.25, 0, .3125), new Vector3d(.25, 0, .6875),
+				new Vector3d(.25, .1875, .3125), new Vector4d(.3125, .6875, 0, .1875)),
+	
+		// left
+		new Quad(new Vector3d(.75, 0, .6875), new Vector3d(.75, 0, .3125),
+				new Vector3d(.75, .1875, .6875), new Vector4d(.6875, .3125, 0, .1875)),
+	
+		// top
+		new Quad(new Vector3d(.75, .1875, .3125), new Vector3d(.25, .1875, .3125),
+				new Vector3d(.75, .1875, .6875), new Vector4d(.75, 0, .3125, .6875)),
+		
+		// bottom
+		/*new Quad(new Vector3d(.25, 0, .3125), new Vector3d(.75, 0, .3125),
+				new Vector3d(.25, 0, .6875), new Vector4d(.25, .75, .3125, .6875)),*/
+		
+	};
 
 	private static Quad[] lever = {
 		new Quad(new Vector3d(.5625, 0, .4375), new Vector3d(.4375, 0, .4375),
@@ -49,41 +72,135 @@ public class LeverModel {
 				new Vector3d(.4375, .625, .4375), new Vector4d(.4375, .5625, .5, .625)),
 	};
 
-	private static Quad[][] rot = new Quad[2][];
+	private static Quad[][][] baseRotated = new Quad[8][2][];
+	private static Quad[][][] leverRotated = new Quad[8][2][];
 
 	static {
-		// pointing east
-		rot[0] = new Quad[lever.length];
-		for (int i = 0; i < lever.length; ++i) {
-			rot[0][i] = lever[i].getZRotated(- Math.PI / 4);
+		
+		Quad[] groundEW = base;
+		Quad[] groundNS = rotateObjY(groundEW);
+		Quad[] wallWest = rotateObjZ(groundEW);
+		Quad[] wallNorth = rotateObjY(wallWest);
+		Quad[] wallEast = rotateObjY(wallNorth);
+		Quad[] wallSouth = rotateObjY(wallEast);
+		Quad[] ceilingEW = rotateObjZ(wallWest);
+		Quad[] ceilingNS = rotateObjY(ceilingEW);
+		
+		baseRotated[0][0] = ceilingEW;
+		baseRotated[0][1] = ceilingEW;
+		baseRotated[1][0] = wallEast;
+		baseRotated[1][1] = wallEast;
+		baseRotated[2][0] = wallWest;
+		baseRotated[2][1] = wallWest;
+		baseRotated[3][0] = wallSouth;
+		baseRotated[3][1] = wallSouth;
+		baseRotated[4][0] = wallNorth;
+		baseRotated[4][1] = wallNorth;
+		baseRotated[5][0] = groundNS;
+		baseRotated[5][1] = groundNS;
+		baseRotated[6][0] = groundEW;
+		baseRotated[6][1] = groundEW;
+		baseRotated[7][0] = ceilingNS;
+		baseRotated[7][1] = ceilingNS;
+		
+		Quad[] leverEWOff = translateObjX(rotateObjZ(lever, -Math.PI/4), .35);
+		Quad[] leverEWOn = translateObjX(rotateObjZ(lever, Math.PI/4), -.35);
+		Quad[] leverNSOn = rotateObjY(leverEWOn);
+		Quad[] leverNSOff = rotateObjY(leverEWOff);
+		
+		Quad[] leverWallWestOff = rotateObjZ(leverEWOff);
+		Quad[] leverWallNorthOff = rotateObjY(leverWallWestOff);
+		Quad[] leverWallEastOff = rotateObjY(leverWallNorthOff);
+		Quad[] leverWallSouthOff = rotateObjY(leverWallEastOff);
+		
+		Quad[] leverWallWestOn = rotateObjZ(leverEWOn);
+		Quad[] leverWallNorthOn = rotateObjY(leverWallWestOn);
+		Quad[] leverWallEastOn = rotateObjY(leverWallNorthOn);
+		Quad[] leverWallSouthOn = rotateObjY(leverWallEastOn);
+		
+		Quad[] leverCeilingEWOff = rotateObjZ(leverWallWestOn);
+		Quad[] leverCeilingEWOn = rotateObjZ(leverWallWestOff);
+		
+		Quad[] leverCeilingNSOff = rotateObjY(leverCeilingEWOff);
+		Quad[] leverCeilingNSOn = rotateObjY(leverCeilingEWOn);
+		
+		leverRotated[0][0] = leverCeilingEWOff;
+		leverRotated[0][1] = leverCeilingEWOn;
+		leverRotated[1][0] = leverWallEastOff;
+		leverRotated[1][1] = leverWallEastOn;
+		leverRotated[2][0] = leverWallWestOff;
+		leverRotated[2][1] = leverWallWestOn;
+		leverRotated[3][0] = leverWallSouthOff;
+		leverRotated[3][1] = leverWallSouthOn;
+		leverRotated[4][0] = leverWallNorthOff;
+		leverRotated[4][1] = leverWallNorthOn;
+		leverRotated[5][0] = leverNSOff;
+		leverRotated[5][1] = leverNSOn;
+		leverRotated[6][0] = leverEWOff;
+		leverRotated[6][1] = leverEWOn;
+		leverRotated[7][0] = leverCeilingNSOff;
+		leverRotated[7][1] = leverCeilingNSOn;
+	}
+	
+	private static Quad[] rotateObjY(Quad[] src) {
+		Quad[] rot = new Quad[src.length];
+		for (int i = 0; i < src.length; ++i) {
+			rot[i] = src[i].getYRotated();
 		}
-		// pointing west
-		rot[1] = new Quad[lever.length];
-		for (int i = 0; i < lever.length; ++i) {
-			rot[1][i] = lever[i].getZRotated(Math.PI / 4);
+		return rot;
+	}
+	
+	private static Quad[] rotateObjZ(Quad[] src) {
+		Quad[] rot = new Quad[src.length];
+		for (int i = 0; i < src.length; ++i) {
+			rot[i] = src[i].getZRotated();
 		}
+		return rot;
+	}
+	
+	private static Quad[] rotateObjZ(Quad[] src, double angle) {
+		Quad[] rot = new Quad[src.length];
+		for (int i = 0; i < src.length; ++i) {
+			rot[i] = src[i].getZRotated(angle);
+		}
+		return rot;
+	}
+	
+	private static Quad[] translateObjX(Quad[] src, double amount) {
+		Quad[] rot = new Quad[src.length];
+		for (int i = 0; i < src.length; ++i) {
+			rot[i] = src[i].getTranslated(amount, 0, 0);
+		}
+		return rot;
 	}
 
 	@SuppressWarnings("javadoc")
 	public static boolean intersect(Ray ray) {
 		boolean hit = false;
 		ray.t = Double.POSITIVE_INFINITY;
-		if (block.intersect(ray)) {
-			Texture.cobblestone.getColor(ray);
-			ray.t = ray.tNear;
-			hit = true;
-		}
-		for (Quad quad : rot[0]) {
+		
+		int metadata = ray.getBlockMetadata();
+		int activated = (metadata >> 3) & 1;
+		int direction = (metadata & 7);
+		
+		for (Quad quad : baseRotated[direction][activated]) {
 			if (quad.intersect(ray)) {
-				float[] color = Texture.lever.getColor(ray.u, ray.v);
-				if (color[3] > Ray.EPSILON) {
-					ray.color.set(color);
-					ray.n.set(quad.n);
-					ray.t = ray.tNear;
-					hit = true;
-				}
+				Texture.cobblestone.getColor(ray);
+				ray.n.set(quad.n);
+				ray.t = ray.tNear;
+				hit = true;
 			}
 		}
+		
+		for (Quad quad : leverRotated[direction][activated]) {
+			if (quad.intersect(ray)) {
+				Texture.lever.getColor(ray);
+				ray.n.set(quad.n);
+				ray.t = ray.tNear;
+				hit = true;
+			}
+		}
+		
 		if (hit) {
 			ray.color.w = 1;
 			ray.distance += ray.t;
