@@ -22,6 +22,7 @@ import se.llbit.chunky.model.BookshelfModel;
 import se.llbit.chunky.model.ButtonModel;
 import se.llbit.chunky.model.CactusModel;
 import se.llbit.chunky.model.CakeModel;
+import se.llbit.chunky.model.CauldronModel;
 import se.llbit.chunky.model.ChestModel;
 import se.llbit.chunky.model.CropsModel;
 import se.llbit.chunky.model.DoorModel;
@@ -995,7 +996,12 @@ public enum Block {
 			return SpriteModel.intersect(ray, Texture.brewingStandSide);
 		}
 	},
-	CAULDRON		(0x76, "Cauldron", Texture.cauldronSide, false),
+	CAULDRON		(0x76, "Cauldron", Texture.cauldronSide, false, true) {
+		@Override
+		public boolean intersect(Ray ray) {
+			return CauldronModel.intersect(ray);
+		}
+	},
 	ENDPORTAL		(0x77, "End Portal", Texture.endPortal, false, true) {
 		@Override
 		public boolean intersect(Ray ray) {
