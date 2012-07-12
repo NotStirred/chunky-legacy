@@ -198,7 +198,9 @@ public class Quad {
 	}
 	
 	/**
-	 * @param amount 
+	 * @param x 
+	 * @param y 
+	 * @param z 
 	 * @return A translated copy of this quad
 	 */
 	public Quad getTranslated(double x, double y, double z) {

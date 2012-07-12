@@ -19,12 +19,22 @@ package se.llbit.math.transform;
 import se.llbit.math.Transform;
 import se.llbit.math.Vector3d;
 
+/**
+ * Translation-only transformation
+ * @author Jesper Öqvist <jesper@llbit.se>
+ */
 public class Translation extends Transform {
 
 	private double x;
 	private double y;
 	private double z;
 
+	/**
+	 * Construct a new translation transform
+	 * @param x
+	 * @param y
+	 * @param z
+	 */
 	public Translation(double x, double y, double z) {
 		this.x = x;
 		this.y = y;
