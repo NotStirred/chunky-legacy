@@ -18,6 +18,7 @@ package se.llbit.chunky.renderer.ui;
 
 import java.awt.Color;
 import java.awt.Component;
+import java.awt.Desktop;
 import java.awt.Dialog;
 import java.awt.FileDialog;
 import java.awt.Toolkit;
@@ -27,6 +28,7 @@ import java.awt.event.WindowEvent;
 import java.awt.event.WindowListener;
 import java.io.File;
 import java.io.FilenameFilter;
+import java.io.IOException;
 import java.text.NumberFormat;
 import java.text.ParseException;
 
@@ -349,6 +351,19 @@ public class RenderControls extends JDialog {
 		loadSceneBtn = new JButton("Load Scene");
 		loadSceneBtn.addActionListener(loadSceneListener);
 		
+		JButton openSceneDirBtn = new JButton("Open Scene Directory");
+		openSceneDirBtn.setToolTipText("Open the directory where Chunky stores scene descriptions and renders");
+		openSceneDirBtn.addActionListener(new ActionListener() {
+			@Override
+			public void actionPerformed(ActionEvent arg0) {
+				try {
+					Desktop.getDesktop().open(view.getSceneDirectory());
+				} catch (IOException e) {
+					logger.warn("Failed to open scene directory", e);
+				}
+			}
+		});
+		
 		loadSceneBtn.setToolTipText("This replaces the current scene!");
 		JButton setCanvasSizeBtn = new JButton("Set Canvas Size");
 		setCanvasSizeBtn.addActionListener(canvasSizeListener);
@@ -479,8 +494,10 @@ public class RenderControls extends JDialog {
 						.addGroup(layout.createSequentialGroup()
 							.addComponent(sceneNameLbl)
 							.addComponent(sceneNameField))
-						.addComponent(saveSceneBtn)
-						.addComponent(loadSceneBtn)
+						.addGroup(layout.createSequentialGroup()
+							.addComponent(saveSceneBtn)
+							.addComponent(loadSceneBtn)
+							.addComponent(openSceneDirBtn))
 						.addComponent(sep1)
 						.addGroup(layout.createSequentialGroup()
 							.addGroup(layout.createParallelGroup()
@@ -515,9 +532,10 @@ public class RenderControls extends JDialog {
 					.addComponent(sceneNameLbl)
 					.addComponent(sceneNameField))
 				.addPreferredGap(ComponentPlacement.RELATED)
-				.addComponent(saveSceneBtn)
-				.addPreferredGap(ComponentPlacement.RELATED)
-				.addComponent(loadSceneBtn)
+				.addGroup(layout.createParallelGroup()
+					.addComponent(saveSceneBtn)
+					.addComponent(loadSceneBtn)
+					.addComponent(openSceneDirBtn))
 				.addPreferredGap(ComponentPlacement.UNRELATED)
 				.addComponent(sep1)
 				.addPreferredGap(ComponentPlacement.UNRELATED)

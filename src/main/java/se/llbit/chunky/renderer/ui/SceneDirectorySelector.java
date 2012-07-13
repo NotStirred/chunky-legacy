@@ -61,7 +61,11 @@ public class SceneDirectorySelector extends JDialog {
 		JLabel lbl = new JLabel("Please select a directory where Chunky should store scene description files and renders:");
 		
 		final JTextField scenePath = new JTextField(40);
-		selectedDirectory = new File(ProgramProperties.getProperty("sceneDirectory", "Scenes"));
+		if (ProgramProperties.containsKey("sceneDirectory")) {
+			selectedDirectory = new File(ProgramProperties.getProperty("sceneDirectory"));
+		} else {
+			selectedDirectory = new File(ProgramProperties.getSettingsDirectory(), "Scenes");
+		}
 		scenePath.setText(selectedDirectory.getAbsolutePath());
 		
 		final JCheckBox nopester =

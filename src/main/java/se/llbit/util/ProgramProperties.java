@@ -40,14 +40,22 @@ public final class ProgramProperties {
 	private static boolean modified = false;
 	private static final String SETTINGS_FILE = "settings.cfg";
 	private static String path = SETTINGS_FILE;
+	private static File settingsDir;
 	
 	private ProgramProperties() { }
+	
+	/**
+	 * @return The directory where program settings are stored
+	 */
+	public static File getSettingsDirectory() {
+		return settingsDir;
+	}
 	
 	static {
 		
 		String userHome = System.getProperty("user.home");
 		if (userHome != null && !userHome.isEmpty()) {
-			File settingsDir = new File(userHome, ".chunky");
+			settingsDir = new File(userHome, ".chunky");
 			if (!settingsDir.exists())
 				settingsDir.mkdir();
 			if (settingsDir.exists() && settingsDir.isDirectory() &&
@@ -55,6 +63,11 @@ public final class ProgramProperties {
 				
 				path = new File(settingsDir, SETTINGS_FILE).getAbsolutePath();
 			}
+		}
+		
+		if (path == SETTINGS_FILE) {
+			settingsDir = new File(System.getProperty("user.dir"));
+			path = new File(settingsDir, SETTINGS_FILE).getAbsolutePath();
 		}
 		
 		loadProperties();
