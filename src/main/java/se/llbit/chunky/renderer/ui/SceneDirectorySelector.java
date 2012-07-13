@@ -58,7 +58,7 @@ public class SceneDirectorySelector extends JDialog {
 		setModalityType(ModalityType.APPLICATION_MODAL);
 		setLocationRelativeTo(parent);
 		
-		JLabel lbl = new JLabel("Please select a directory where Chunky should store scene description files and render dumps:");
+		JLabel lbl = new JLabel("Please select a directory where Chunky should store scene description files and renders:");
 		
 		final JTextField scenePath = new JTextField(40);
 		selectedDirectory = new File(ProgramProperties.getProperty("sceneDirectory", "Scenes"));

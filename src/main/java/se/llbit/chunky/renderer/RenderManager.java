@@ -393,7 +393,7 @@ public class RenderManager extends Thread {
 		status.println("Saving frame " + fileName);
 		status.flush();
 		addWatermark();
-		ImageIO.write(buffer, "png", new File(fileName));
+		ImageIO.write(buffer, "png", new File(view.getSceneDirectory(), fileName));
 		status.println("Frame saved");
 		status.flush();
 	}
@@ -1035,7 +1035,7 @@ public class RenderManager extends Thread {
 		
 		CenteredFileDialog fileDialog =
 				new CenteredFileDialog(null, "Save Current Frame", FileDialog.SAVE);
-		fileDialog.setDirectory(System.getProperty("user.dir"));
+		fileDialog.setDirectory(view.getSceneDirectory().getAbsolutePath());
 		fileDialog.setFile(bufferedScene.name()+".png");
 		fileDialog.setFilenameFilter(
 				new FilenameFilter() {
