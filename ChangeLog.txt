@@ -1,4 +1,4 @@
-1.0.10 - TBD
+1.0.10 - 2012-07-13
     * Slightly improved world loading speed (poll for regions rather than
       scanning the world directory)
     * Added separate button in the Render Controls dialog to save the current
