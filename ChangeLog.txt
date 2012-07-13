@@ -6,6 +6,8 @@
     * Chunky now asks the user where to save scene descriptions and
       render dumps
     * Improved lever rendering (ground, wall and ceiling levers supported)
+    * Chunky stores settings.cfg in the .chunky directory in the user home
+      folder
 
 1.0.9 - 2012-07-05
     * Fixed flipped texture on the right hand side of stair blocks

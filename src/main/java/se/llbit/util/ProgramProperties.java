@@ -16,12 +16,15 @@
  */
 package se.llbit.util;
 
+import java.io.File;
 import java.io.FileInputStream;
 import java.io.FileOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.OutputStream;
 import java.util.Properties;
+
+import org.apache.log4j.Logger;
 
 /**
  * Utility class for managing program properties.
@@ -30,12 +33,30 @@ import java.util.Properties;
  */
 public final class ProgramProperties {
 	
+	private static final Logger logger =
+			Logger.getLogger(ProgramProperties.class);
+	
 	private static Properties properties = new Properties();
 	private static boolean modified = false;
+	private static final String SETTINGS_FILE = "settings.cfg";
+	private static String path = SETTINGS_FILE;
 	
 	private ProgramProperties() { }
 	
 	static {
+		
+		String userHome = System.getProperty("user.home");
+		if (userHome != null && !userHome.isEmpty()) {
+			File settingsDir = new File(userHome + File.separator + ".chunky");
+			if (!settingsDir.exists())
+				settingsDir.mkdir();
+			if (settingsDir.exists() && settingsDir.isDirectory() &&
+					settingsDir.canWrite()) {
+				
+				path = userHome + File.separator + SETTINGS_FILE;
+			}
+		}
+		
 		loadProperties();
 	}
 
@@ -44,10 +65,10 @@ public final class ProgramProperties {
 	 */
 	private static void loadProperties() {
 		try {
-			InputStream in = new FileInputStream("settings.cfg");
+			InputStream in = new FileInputStream(path);
 			properties.load(in);
 		} catch (IOException e) {
-			// no saved settings available - defaults will be used
+			logger.warn("Could not load program properties - will use defaults.");
 		}
 	}
 	
@@ -57,10 +78,10 @@ public final class ProgramProperties {
 	public static void saveProperties() {
 		if (modified) {
 			try {
-				OutputStream out = new FileOutputStream("settings.cfg");
+				OutputStream out = new FileOutputStream(path);
 				properties.store(out, "Chunky preferences");
 			} catch (IOException e1) {
-				e1.printStackTrace();
+				logger.warn("Exception occurred when saving properties", e1);
 			}
 		}
 	}
