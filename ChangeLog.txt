@@ -1,5 +1,6 @@
 1.0.10 - TBD
-    * Improved world loading
+    * Slightly improved world loading speed (poll for regions rather than
+      scanning the world directory)
     * Added separate button in the Render Controls dialog to save the current
       canvas size as the default canvas size
     * The log4j library is now used for logging
