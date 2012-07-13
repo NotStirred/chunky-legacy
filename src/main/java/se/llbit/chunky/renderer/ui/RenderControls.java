@@ -995,7 +995,9 @@ public class RenderControls extends JDialog {
 			JSlider source = (JSlider) e.getSource();
 			double value = (double) (source.getValue() - source.getMinimum())
 					/ (source.getMaximum() - source.getMinimum());
-			manager.scene().sky().setRotation(value * 2 * Math.PI);
+			double rotation = value * 2 * Math.PI;
+			manager.scene().sky().setRotation(rotation);
+			ProgramProperties.setProperty("skymapRotation", Double.toString(rotation));
 			updateDofField();
 		}
 	};

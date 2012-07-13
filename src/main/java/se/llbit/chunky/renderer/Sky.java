@@ -44,13 +44,19 @@ public class Sky {
 	private Texture skymap = null;
 	private String skymapFileName = "";
 	private Scene scene;
-	private double rotation = 0;
+	private double rotation;
 	
 	/**
 	 * @param scene
 	 */
 	public Sky(Scene scene) {
 		this.scene = scene;
+		
+		try {
+			rotation = Double.parseDouble(ProgramProperties.getProperty("skymapRotation", "0"));
+		} catch (NumberFormatException e) {
+			rotation = 0;
+		}
 	}
 	
 	/**
