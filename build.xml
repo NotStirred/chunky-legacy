@@ -45,6 +45,7 @@
 			includes="**/*.java"
 			includeantruntime="false">
 			<classpath>
+				<pathelement path="lib/log4j-1.2.17.jar"/>
 				<pathelement path="lib/beaver-rt.jar"/>
 				<pathelement path="lib/j99.jar"/>
 				<pathelement path="lib/JOCL-0.1.7.jar"/>
@@ -98,6 +99,8 @@
 				<include name="LICENSE.txt"/>
 				<include name="JOCL.txt"/>
 				<include name="MWC64X.txt"/>
+				<include name="NOTICE.txt"/>
+				<include name="LOG4J.txt"/>
 				<include name="Chunky.bat"/>
 				<include name="Chunky.sh"/>
 			</zipfileset>
