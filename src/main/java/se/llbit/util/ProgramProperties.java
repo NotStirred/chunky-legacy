@@ -47,13 +47,13 @@ public final class ProgramProperties {
 		
 		String userHome = System.getProperty("user.home");
 		if (userHome != null && !userHome.isEmpty()) {
-			File settingsDir = new File(userHome + File.separator + ".chunky");
+			File settingsDir = new File(userHome, ".chunky");
 			if (!settingsDir.exists())
 				settingsDir.mkdir();
 			if (settingsDir.exists() && settingsDir.isDirectory() &&
 					settingsDir.canWrite()) {
 				
-				path = userHome + File.separator + SETTINGS_FILE;
+				path = new File(settingsDir, SETTINGS_FILE).getAbsolutePath();
 			}
 		}
 		
@@ -67,8 +67,9 @@ public final class ProgramProperties {
 		try {
 			InputStream in = new FileInputStream(path);
 			properties.load(in);
+			logger.info("Properties loaded from " + path);
 		} catch (IOException e) {
-			logger.warn("Could not load program properties - will use defaults.");
+			logger.warn("Could not load the property file " + path + " - will use defaults");
 		}
 	}
 	
@@ -80,8 +81,9 @@ public final class ProgramProperties {
 			try {
 				OutputStream out = new FileOutputStream(path);
 				properties.store(out, "Chunky preferences");
+				logger.info("Saved property file " + path);
 			} catch (IOException e1) {
-				logger.warn("Exception occurred when saving properties", e1);
+				logger.warn("Exception occurred when saving property file " + path, e1);
 			}
 		}
 	}
