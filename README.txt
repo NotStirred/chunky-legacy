@@ -1,5 +1,6 @@
-LICENSE:
-========
+LICENSE
+=======
+
 Chunky is Copyright 2010-2012 Jesper Öqvist
 
 Permission to modify and redistribute is granted under the terms of
@@ -19,18 +20,20 @@ The log4j library is covered by the Apache License, version 2.0.
 See the file LOG4J.txt for the full license.
 See the file NOTICE for the copyright notice.
 
-BUILDING:
-=========
+BUILDING
+========
+
 There is an Apache Ant script provided with Chunky that can be used to build
 the project. The default target will compile the code. To build a jar file use
 the jar or release targets.
 
-RUNNING:
-========
+RUNNING
+=======
+
 Chunky uses a lot of memory. In order to give Chunky extra memory to work with
 you can run Chunky from the command line with for example
 
-java -jar Chunky.jar -Xmx4g -Xms512m
+    java -jar Chunky.jar -Xmx4g -Xms512m
 
 This will start with 512 MiB minimum heap size and 4 GiB maximum.
 
@@ -40,4 +43,4 @@ ADDITIONAL INFORMATION
 More information about Chunky, including a short getting started guide and
 rendering tips are available at the Chunky Wiki:
 
-http://chunky.llbit.se/
+    http://chunky.llbit.se/
