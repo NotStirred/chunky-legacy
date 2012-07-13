@@ -44,7 +44,6 @@ import javax.swing.JSlider;
 import javax.swing.JTabbedPane;
 import javax.swing.JTextArea;
 import javax.swing.JTextField;
-import javax.swing.LayoutStyle;
 import javax.swing.SwingUtilities;
 import javax.swing.GroupLayout.Alignment;
 import javax.swing.LayoutStyle.ComponentPlacement;
@@ -61,6 +60,7 @@ import se.llbit.chunky.main.Chunky;
 import se.llbit.chunky.renderer.Camera;
 import se.llbit.chunky.renderer.RenderManager;
 import se.llbit.chunky.renderer.RenderStateListener;
+import se.llbit.chunky.renderer.Scene;
 import se.llbit.chunky.renderer.SceneManager;
 import se.llbit.chunky.ui.CenteredFileDialog;
 import se.llbit.util.ProgramProperties;
@@ -108,16 +108,15 @@ public class RenderControls extends JDialog {
 	private JTextField rayDepthField;
 	private JSlider rayDepthSlider;
 	private JLabel sceneNameLbl;
-
 	private JCheckBox biomeColorsCB;
-
 	private JButton stopRenderBtn;
-
 	private JCheckBox clearWaterCB;
 	private JSlider sunIntensitySlider;
 	private JSlider emitterIntensitySlider;
 	private JCheckBox atmosphereEnabled;
 	private JCheckBox volumetricFogEnabled;
+	private JSlider gammaSlider;
+	private JTextField gammaField;
 
 	private Chunk3DView view;
 
@@ -271,7 +270,7 @@ public class RenderControls extends JDialog {
 				.addGroup(layout.createParallelGroup(Alignment.BASELINE)
 					.addComponent(startRenderBtn)
 					.addComponent(stopRenderBtn))
-				.addPreferredGap(LayoutStyle.ComponentPlacement.RELATED)
+				.addPreferredGap(ComponentPlacement.RELATED)
 				.addComponent(saveFrameBtn)
 				.addPreferredGap(ComponentPlacement.UNRELATED)
 				.addComponent(statusTextScrollPane)
@@ -282,6 +281,16 @@ public class RenderControls extends JDialog {
 	}
 
 	private Component buildAdvancedPane() {
+		JLabel gammaLbl = new JLabel("gamma: ");
+
+		gammaField = new JTextField(5);
+		gammaField.addActionListener(gammaFieldListener);
+		updateGammaField();
+
+		gammaSlider = new JSlider(1, 100);
+		gammaSlider.addChangeListener(gammaListener);
+		updateGammaSlider();
+
 		JLabel rayDepthLbl = new JLabel("Ray depth: ");
 		rayDepthField = new JTextField(5);
 		rayDepthField.addActionListener(rayDepthFieldListener);
@@ -300,7 +309,11 @@ public class RenderControls extends JDialog {
 						.addGroup(layout.createSequentialGroup()
 							.addComponent(rayDepthLbl)
 							.addComponent(rayDepthSlider)
-							.addComponent(rayDepthField)))
+							.addComponent(rayDepthField))
+						.addGroup(layout.createSequentialGroup()
+							.addComponent(gammaLbl)
+							.addComponent(gammaSlider)
+							.addComponent(gammaField)))
 					.addContainerGap());
 		layout.setVerticalGroup(
 			layout.createSequentialGroup()
@@ -309,6 +322,11 @@ public class RenderControls extends JDialog {
 					.addComponent(rayDepthLbl)
 					.addComponent(rayDepthSlider)
 					.addComponent(rayDepthField, GroupLayout.PREFERRED_SIZE, GroupLayout.PREFERRED_SIZE, GroupLayout.PREFERRED_SIZE))
+				.addPreferredGap(ComponentPlacement.UNRELATED)
+				.addGroup(layout.createParallelGroup()
+					.addComponent(gammaLbl)
+					.addComponent(gammaSlider)
+					.addComponent(gammaField, GroupLayout.PREFERRED_SIZE, GroupLayout.PREFERRED_SIZE, GroupLayout.PREFERRED_SIZE))
 				.addContainerGap());
 		return panel;
 	}
@@ -473,11 +491,11 @@ public class RenderControls extends JDialog {
 								.addComponent(heightField)))
 						.addGroup(layout.createSequentialGroup()
 							.addComponent(setCanvasSizeBtn)
-							.addPreferredGap(LayoutStyle.ComponentPlacement.RELATED)
+							.addPreferredGap(ComponentPlacement.RELATED)
 							.addComponent(halfCanvasSizeBtn)
-							.addPreferredGap(LayoutStyle.ComponentPlacement.RELATED)
+							.addPreferredGap(ComponentPlacement.RELATED)
 							.addComponent(doubleCanvasSizeBtn)
-							.addPreferredGap(LayoutStyle.ComponentPlacement.RELATED)
+							.addPreferredGap(ComponentPlacement.RELATED)
 							.addComponent(makeDefaultBtn))
 						.addComponent(sep2)
 						.addComponent(gammaCorrectionCB)
@@ -496,28 +514,28 @@ public class RenderControls extends JDialog {
 				.addGroup(layout.createParallelGroup(Alignment.BASELINE)
 					.addComponent(sceneNameLbl)
 					.addComponent(sceneNameField))
-				.addPreferredGap(LayoutStyle.ComponentPlacement.RELATED)
+				.addPreferredGap(ComponentPlacement.RELATED)
 				.addComponent(saveSceneBtn)
-				.addPreferredGap(LayoutStyle.ComponentPlacement.RELATED)
+				.addPreferredGap(ComponentPlacement.RELATED)
 				.addComponent(loadSceneBtn)
-				.addPreferredGap(LayoutStyle.ComponentPlacement.UNRELATED)
+				.addPreferredGap(ComponentPlacement.UNRELATED)
 				.addComponent(sep1)
-				.addPreferredGap(LayoutStyle.ComponentPlacement.UNRELATED)
+				.addPreferredGap(ComponentPlacement.UNRELATED)
 				.addGroup(layout.createParallelGroup(Alignment.BASELINE)
 					.addComponent(widthLbl)
 					.addComponent(widthField, GroupLayout.PREFERRED_SIZE, GroupLayout.PREFERRED_SIZE, GroupLayout.PREFERRED_SIZE))
 				.addGroup(layout.createParallelGroup(Alignment.BASELINE)
 					.addComponent(heightLbl)
 					.addComponent(heightField, GroupLayout.PREFERRED_SIZE, GroupLayout.PREFERRED_SIZE, GroupLayout.PREFERRED_SIZE))
-				.addPreferredGap(LayoutStyle.ComponentPlacement.RELATED)
+				.addPreferredGap(ComponentPlacement.RELATED)
 				.addGroup(layout.createParallelGroup()
 					.addComponent(setCanvasSizeBtn)
 					.addComponent(halfCanvasSizeBtn)
 					.addComponent(doubleCanvasSizeBtn)
 					.addComponent(makeDefaultBtn))
-				.addPreferredGap(LayoutStyle.ComponentPlacement.UNRELATED)
+				.addPreferredGap(ComponentPlacement.UNRELATED)
 				.addComponent(sep2)
-				.addPreferredGap(LayoutStyle.ComponentPlacement.UNRELATED)
+				.addPreferredGap(ComponentPlacement.UNRELATED)
 				.addComponent(gammaCorrectionCB)
 				.addComponent(stillWaterCB)
 				.addComponent(clearWaterCB)
@@ -599,25 +617,25 @@ public class RenderControls extends JDialog {
 			layout.createSequentialGroup()
 				.addContainerGap()
 				.addComponent(enableEmitters)
-				.addPreferredGap(LayoutStyle.ComponentPlacement.RELATED)
+				.addPreferredGap(ComponentPlacement.RELATED)
 				.addGroup(layout.createParallelGroup()
 					.addComponent(emitterIntensityLbl)
 					.addComponent(emitterIntensitySlider))
-				.addPreferredGap(LayoutStyle.ComponentPlacement.UNRELATED)
+				.addPreferredGap(ComponentPlacement.UNRELATED)
 				.addComponent(directLight)
-				.addPreferredGap(LayoutStyle.ComponentPlacement.RELATED)
+				.addPreferredGap(ComponentPlacement.RELATED)
 				.addGroup(layout.createParallelGroup()
 					.addComponent(sunIntensityLbl)
 					.addComponent(sunIntensitySlider))
-				.addPreferredGap(LayoutStyle.ComponentPlacement.UNRELATED)
+				.addPreferredGap(ComponentPlacement.UNRELATED)
 				.addGroup(layout.createParallelGroup()
 					.addComponent(sunYawLbl)
 					.addComponent(sunYawSlider))
-				.addPreferredGap(LayoutStyle.ComponentPlacement.RELATED)
+				.addPreferredGap(ComponentPlacement.RELATED)
 				.addGroup(layout.createParallelGroup()
 					.addComponent(sunPitchLbl)
 					.addComponent(sunPitchSlider))
-				.addPreferredGap(LayoutStyle.ComponentPlacement.UNRELATED)
+				.addPreferredGap(ComponentPlacement.UNRELATED)
 				.addComponent(changeSunColorBtn)
 				.addContainerGap());
 		return panel;
@@ -974,6 +992,34 @@ public class RenderControls extends JDialog {
 			updateFovField();
 		}
 	};
+	ChangeListener gammaListener = new ChangeListener() {
+		@Override
+		public void stateChanged(ChangeEvent e) {
+			JSlider source = (JSlider) e.getSource();
+			double value = (double) (source.getValue() - source.getMinimum())
+					/ (source.getMaximum() - source.getMinimum());
+			double scale = Scene.MAX_GAMMA
+				- Scene.MIN_GAMMA;
+			manager.scene().setGamma(
+					value * scale + Scene.MIN_GAMMA);
+			updateGammaField();
+		}
+	};
+	ActionListener gammaFieldListener = new ActionListener() {
+		@Override
+		public void actionPerformed(ActionEvent e) {
+			JTextField source = (JTextField) e.getSource();
+			try {
+				double value = numberFormat.parse(source.getText()).doubleValue();
+				value = Math.max(value, Scene.MIN_GAMMA);
+				value = Math.min(value, Scene.MAX_GAMMA);
+				manager.scene().setGamma(value);
+				updateGammaSlider();
+			} catch (NumberFormatException ex) {
+			} catch (ParseException ex) {
+			}
+		}
+	};
 	ChangeListener focalOffsetListener = new ChangeListener() {
 		@Override
 		public void stateChanged(ChangeEvent e) {
@@ -1183,6 +1229,22 @@ public class RenderControls extends JDialog {
 		});
 	}
 	
+	protected void updateGammaField() {
+		gammaField.removeActionListener(gammaFieldListener);
+		gammaField.setText(String.format("%.2f", manager.scene().getGamma()));
+		gammaField.addActionListener(gammaFieldListener);
+	}
+	
+	protected void updateGammaSlider() {
+		gammaSlider.removeChangeListener(gammaListener);
+		double value = (manager.scene().getGamma()
+				- Scene.MIN_GAMMA)
+				/ (Scene.MAX_GAMMA - Scene.MIN_GAMMA);
+		double scale = gammaSlider.getMaximum() - gammaSlider.getMinimum();
+		gammaSlider.setValue((int) (value * scale + gammaSlider.getMinimum()));
+		gammaSlider.addChangeListener(gammaListener);
+	}
+
 	protected void updateWidthField() {
 		widthField.setText("" + manager.getCanvasWidth());
 	}
@@ -1218,6 +1280,8 @@ public class RenderControls extends JDialog {
 		updateAtmosphereCheckBox();
 		updateVolumetricFogCheckBox();
 		updateTitle();
+		updateGammaField();
+		updateGammaSlider();
 		sceneNameField.setText(manager.scene().name());
 		enableEmitters.setSelected(manager.scene().getEmittersEnabled());
 		directLight.setSelected(manager.scene().getDirectLight());
