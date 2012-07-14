@@ -377,6 +377,14 @@ public class Controls extends JPanel {
 		waterWorldCB = new JCheckBox("Water World Mode");
 		waterWorldCB.setSelected(false);
 		
+		JButton loadSceneBtn = new JButton("Load Scene");
+		loadSceneBtn.addActionListener(new ActionListener() {
+			@Override
+			public void actionPerformed(ActionEvent e) {
+				chunky.loadScene();
+			}
+		});
+		
 		GroupLayout layout = new GroupLayout(renderPanel);
 		renderPanel.setLayout(layout);
 		layout.setHorizontalGroup(layout.createSequentialGroup()
@@ -392,7 +400,8 @@ public class Controls extends JPanel {
 					.addGroup(layout.createSequentialGroup()
 						.addComponent(numThreadsLbl)
 						.addGap(0, 0, Short.MAX_VALUE)
-						.addComponent(numThreadsField, GroupLayout.PREFERRED_SIZE, GroupLayout.PREFERRED_SIZE, GroupLayout.PREFERRED_SIZE)))
+						.addComponent(numThreadsField, GroupLayout.PREFERRED_SIZE, GroupLayout.PREFERRED_SIZE, GroupLayout.PREFERRED_SIZE))
+					.addComponent(loadSceneBtn))
 			.addContainerGap());
 		layout.setVerticalGroup(layout.createSequentialGroup()
 				.addContainerGap()
@@ -407,6 +416,8 @@ public class Controls extends JPanel {
 				.addGroup(layout.createParallelGroup()
 					.addComponent(numThreadsLbl, GroupLayout.PREFERRED_SIZE, GroupLayout.PREFERRED_SIZE, GroupLayout.PREFERRED_SIZE)
 					.addComponent(numThreadsField, GroupLayout.PREFERRED_SIZE, GroupLayout.PREFERRED_SIZE, GroupLayout.PREFERRED_SIZE))
+				.addPreferredGap(ComponentPlacement.UNRELATED)
+				.addComponent(loadSceneBtn)
 				.addContainerGap());
 		
 		return renderPanel;

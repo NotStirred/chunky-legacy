@@ -838,4 +838,17 @@ public class Chunky implements ChunkDiscoveryListener {
 	public static final File getMinecraftJar() {
 		return new File(Chunky.getMinecraftDirectory(), "bin/minecraft.jar");
 	}
+
+	public void loadScene() {
+		if (chunk3DView == null || !chunk3DView.isDisplayable()) {
+			File sceneDir = SceneDirectorySelector.getSceneDirectory(frame);
+			if (sceneDir != null) {
+				chunk3DView = new Chunk3DView(Chunky.this, sceneDir,
+						chunkSelection.getSelection(),
+						getControls().getNumThreads(),
+						getControls().getWaterWorld() ?
+								getControls().getWaterHeight() : 0);
+			}
+		}
+	}
 }
