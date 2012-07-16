@@ -46,7 +46,6 @@ public class RenderCanvas extends JPanel {
 	
     /**
      * Create new canvas
-     * @param renderer 
      */
     public RenderCanvas() {
     	
