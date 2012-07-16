@@ -282,7 +282,7 @@ public class RenderControls extends JDialog {
 				.addPreferredGap(ComponentPlacement.UNRELATED)
 				.addComponent(statusTextScrollPane)
 				.addContainerGap());
-		getContentPane().add(panel);
+		setContentPane(panel);
 		
 		pack();
 	}
