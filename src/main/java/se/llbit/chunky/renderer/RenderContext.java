@@ -18,6 +18,25 @@ package se.llbit.chunky.renderer;
 
 import java.io.File;
 
+/**
+ * Rendering context.
+ * @author Jesper Öqvist <jesper@llbit.se>
+ */
 public class RenderContext {
-	File sceneDirectory;
+	private final File sceneDirectory;
+
+	/**
+	 * Construct a new render context.
+	 * @param sceneDir The scene directory
+	 */
+	public RenderContext(File sceneDir) {
+		sceneDirectory = sceneDir;
+	}
+	
+	/**
+	 * @return File handle to the scene directory
+	 */
+	public File getSceneDirectory() {
+		return sceneDirectory;
+	}
 }

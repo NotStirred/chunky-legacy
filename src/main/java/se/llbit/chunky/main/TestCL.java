@@ -27,13 +27,13 @@ import javax.swing.JFrame;
 import javax.swing.JPanel;
 
 import se.llbit.chunky.renderer.cl.RenderManager;
-import se.llbit.chunky.renderer.ui.Canvas3D;
+import se.llbit.chunky.renderer.ui.RenderCanvas;
 
 @SuppressWarnings({ "serial", "javadoc" })
 public class TestCL extends JFrame implements MouseListener,
 	MouseMotionListener, KeyListener {
 	
-	private Canvas3D canvas;
+	private RenderCanvas canvas;
 	private RenderManager manager;
 	
 	private int x0 = 0;
@@ -45,16 +45,16 @@ public class TestCL extends JFrame implements MouseListener,
 		JPanel panel = new JPanel(new BorderLayout());
 		getContentPane().add(panel);
 		
-		canvas = new Canvas3D();
+		canvas = new RenderCanvas();
 		panel.add(canvas, BorderLayout.CENTER);
 		
 		pack();
-		canvas.init();
 		
 		setDefaultCloseOperation(javax.swing.WindowConstants.EXIT_ON_CLOSE);
 		
 		try {
 			manager = new RenderManager(canvas, args);
+			canvas.setRenderer(manager);
 			manager.start();
 		} catch (Throwable t) {
 			t.printStackTrace();

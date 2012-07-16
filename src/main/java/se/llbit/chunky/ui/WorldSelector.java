@@ -36,9 +36,9 @@ import se.llbit.chunky.main.Messages;
 import se.llbit.chunky.world.World;
 
 /**
- * A world selection dialog box. It displays six buttons: one for loading each of the
- * five standard worlds in the Minecraft save directory and a sixth for loading a
- * world outside the standard save directory. 
+ * The world selection dialog box. It displays a list of worlds
+ * and a browse button for loading a world outside the standard
+ * save directory.
  * 
  * @author Jesper Öqvist (jesper@llbit.se)
  */
@@ -50,7 +50,7 @@ public class WorldSelector extends JDialog implements ListSelectionListener {
 	private JList worldList;
 
 	/**
-	 * Creates new form WorldSelector 
+	 * Constructor 
 	 * @param chunky
 	 */
 	public WorldSelector(Chunky chunky) {

@@ -27,9 +27,11 @@ import javax.swing.JOptionPane;
 import javax.swing.SwingUtilities;
 import javax.swing.UIManager;
 
+import se.llbit.chunky.renderer.RenderContext;
 import se.llbit.chunky.renderer.RenderManager;
 import se.llbit.chunky.renderer.ui.Chunk3DView;
 import se.llbit.chunky.renderer.ui.SceneDirectorySelector;
+import se.llbit.chunky.renderer.ui.SceneSelector;
 import se.llbit.chunky.resources.TexturePackLoader;
 import se.llbit.chunky.ui.ChunkMap;
 import se.llbit.chunky.ui.ChunkyFrame;
@@ -366,8 +368,11 @@ public class Chunky implements ChunkDiscoveryListener {
 	public void open3DView() {
 		if (chunk3DView == null || !chunk3DView.isDisplayable()) {
 			File sceneDir = SceneDirectorySelector.getSceneDirectory(frame);
+			RenderContext context = new RenderContext(sceneDir);
 			if (sceneDir != null) {
-				chunk3DView = new Chunk3DView(Chunky.this, sceneDir,
+				chunk3DView = new Chunk3DView(
+						Chunky.this,
+						context,
 						chunkSelection.getSelection(),
 						getControls().getNumThreads(),
 						getControls().getWaterWorld() ?
@@ -839,15 +844,22 @@ public class Chunky implements ChunkDiscoveryListener {
 		return new File(Chunky.getMinecraftDirectory(), "bin/minecraft.jar");
 	}
 
+	/**
+	 * Show the scene selector dialog.
+	 */
 	public void loadScene() {
 		if (chunk3DView == null || !chunk3DView.isDisplayable()) {
 			File sceneDir = SceneDirectorySelector.getSceneDirectory(frame);
 			if (sceneDir != null) {
-				chunk3DView = new Chunk3DView(Chunky.this, sceneDir,
+				RenderContext context = new RenderContext(sceneDir);
+				SceneSelector sceneSelector = new SceneSelector(null, context);
+				sceneSelector.isAccepted();
+				sceneSelector.getSelectedScene();
+				/*chunk3DView = new Chunk3DView(Chunky.this, sceneDir,
 						chunkSelection.getSelection(),
 						getControls().getNumThreads(),
 						getControls().getWaterWorld() ?
-								getControls().getWaterHeight() : 0);
+								getControls().getWaterHeight() : 0);*/
 			}
 		}
 	}

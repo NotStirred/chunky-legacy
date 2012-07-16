@@ -60,6 +60,7 @@ import org.apache.log4j.Logger;
 
 import se.llbit.chunky.main.Chunky;
 import se.llbit.chunky.renderer.Camera;
+import se.llbit.chunky.renderer.RenderContext;
 import se.llbit.chunky.renderer.RenderManager;
 import se.llbit.chunky.renderer.RenderStateListener;
 import se.llbit.chunky.renderer.Scene;
@@ -119,23 +120,27 @@ public class RenderControls extends JDialog {
 	private JCheckBox volumetricFogEnabled;
 	private JSlider gammaSlider;
 	private JTextField gammaField;
-
-	private Chunk3DView view;
+	private RenderContext context;
 
 	/**
 	 * Create a new Render Controls dialog.
 	 * @param parent
 	 * @param renderController
 	 * @param view
+	 * @param context 
 	 */
-	public RenderControls(Chunky parent, final RenderManager renderController,
+	public RenderControls(Chunky parent,
+			final RenderManager renderController,
+			RenderContext context,
 			final Chunk3DView view) {
 		
 		super(parent.getFrame());
 		
 		this.manager = renderController;
-		this.view = view;
-		sceneManager = new SceneManager(this, renderController, view.getSceneDirectory());
+		this.context = context;
+		
+		sceneManager = new SceneManager(this, renderController,
+				context.getSceneDirectory());
 		sceneManager.start();
 		
 		setDefaultCloseOperation(JDialog.DO_NOTHING_ON_CLOSE);
@@ -357,7 +362,7 @@ public class RenderControls extends JDialog {
 			@Override
 			public void actionPerformed(ActionEvent arg0) {
 				try {
-					Desktop.getDesktop().open(view.getSceneDirectory());
+					Desktop.getDesktop().open(context.getSceneDirectory());
 				} catch (IOException e) {
 					logger.warn("Failed to open scene directory", e);
 				}
@@ -901,7 +906,7 @@ public class RenderControls extends JDialog {
 	ActionListener loadSceneListener = new ActionListener() {
 		@Override
 		public void actionPerformed(ActionEvent e) {
-			new SceneSelector(RenderControls.this, view.getSceneDirectory());
+			new SceneSelector(RenderControls.this, context);
 		}
 	};
 	ActionListener loadSkymapListener = new ActionListener() {

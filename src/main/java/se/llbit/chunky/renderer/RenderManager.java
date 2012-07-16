@@ -49,7 +49,7 @@ import org.apache.log4j.Logger;
 
 import se.llbit.chunky.main.Messages;
 import se.llbit.chunky.renderer.RenderWorker;
-import se.llbit.chunky.renderer.ui.Canvas3D;
+import se.llbit.chunky.renderer.ui.RenderCanvas;
 import se.llbit.chunky.renderer.ui.Chunk3DView;
 import se.llbit.chunky.renderer.ui.RenderControls;
 import se.llbit.chunky.ui.CenteredFileDialog;
@@ -67,7 +67,7 @@ import se.llbit.util.VectorPool;
  * 
  * @author Jesper Öqvist <jesper@llbit.se>
  */
-public class RenderManager extends Thread {
+public class RenderManager extends Thread implements Renderer {
 	/**
 	 * Minimum number of worker threads
 	 */
@@ -122,9 +122,10 @@ public class RenderManager extends Thread {
 	 */
 	public boolean saveDumps = true;
 	
-	private Canvas3D canvas;
+	private RenderCanvas canvas;
 	private Thread[] workers;
 	private BufferedImage buffer;
+	private BufferedImage backBuffer;
 	private double[][][][] samples = new double[NUM_JOBS][][][];
 	private int numSamples = 0;
 	int canvasWidth;
@@ -199,24 +200,31 @@ public class RenderManager extends Thread {
 	private PrintStream status = new PrintStream(statusBuffer);
 	
 	private final Lock sceneLock = new ReentrantLock();
+
+	private RenderContext context;
 	
 	/**
+	 * Constructor
 	 * @param world
 	 * @param view
 	 * @param canvas
+	 * @param context 
 	 * @param selectedChunks
 	 * @param nRenderThreads
 	 * @param waterHeight
 	 */
 	public RenderManager(World world, Chunk3DView view,
-			Canvas3D canvas, Collection<ChunkPosition> selectedChunks,
+			RenderCanvas canvas, RenderContext context,
+			Collection<ChunkPosition> selectedChunks,
 			int nRenderThreads, int waterHeight) {
+		
 		super("Render Controller");
 		
 		this.waterHeight = waterHeight;
 		this.view = view;
 		this.numThreads = nRenderThreads;
 		this.canvas = canvas;
+		this.context = context;
 		
 		scene = new Scene(this, world);
 		bufferedScene = new Scene(scene);
@@ -348,7 +356,7 @@ public class RenderManager extends Thread {
 							backupFile(scene.name() + ".txt");
 							PrintStream out = new PrintStream(
 									new FileOutputStream(
-											new File(view.getSceneDirectory(),
+											new File(context.getSceneDirectory(),
 											scene.name() + ".txt")));
 							out.print(buf.toString());
 							out.close();
@@ -356,7 +364,7 @@ public class RenderManager extends Thread {
 							// create dump
 							backupFile(scene.name() + ".dump");
 							backupFile(scene.name() + ".cvf");
-							saveScene(new File(view.getSceneDirectory(),
+							saveScene(new File(context.getSceneDirectory(),
 									scene.name() + ".cvf"));
 						} catch (IOException e) {
 							e.printStackTrace();
@@ -376,7 +384,7 @@ public class RenderManager extends Thread {
 	}
 
 	private void backupFile(String fileName) {
-		File renderDir = view.getSceneDirectory();
+		File renderDir = context.getSceneDirectory();
 		File file = new File(renderDir, fileName);
 		if (file.exists()) {
 			// try to create backup
@@ -393,7 +401,8 @@ public class RenderManager extends Thread {
 		status.println("Saving frame " + fileName);
 		status.flush();
 		addWatermark();
-		ImageIO.write(buffer, "png", new File(view.getSceneDirectory(), fileName));
+		ImageIO.write(buffer, "png",
+				new File(context.getSceneDirectory(), fileName));
 		status.println("Frame saved");
 		status.flush();
 	}
@@ -417,7 +426,7 @@ public class RenderManager extends Thread {
 			status.flush();
 			out = new DataOutputStream(
 					new GZIPOutputStream(new FileOutputStream(
-					new File(view.getSceneDirectory(), fileName))));
+					new File(context.getSceneDirectory(), fileName))));
 			out.writeInt(canvasWidth);
 			out.writeInt(canvasHeight);
 			out.writeInt(numSamples);
@@ -457,7 +466,7 @@ public class RenderManager extends Thread {
 			status.flush();
 			in = new DataInputStream(
 					new GZIPInputStream(new FileInputStream(
-					new File(view.getSceneDirectory(), fileName))));
+					new File(context.getSceneDirectory(), fileName))));
 			int dumpWidth = in.readInt();
 			int dumpHeight= in.readInt();
 			if (dumpWidth != canvasWidth || dumpHeight != canvasHeight) {
@@ -530,6 +539,8 @@ public class RenderManager extends Thread {
 		
 		buffer = new BufferedImage(canvasWidth, canvasHeight,
 				BufferedImage.TYPE_INT_RGB);
+		backBuffer = new BufferedImage(canvasWidth, canvasHeight,
+				BufferedImage.TYPE_INT_RGB);
 	}
 	
 	/**
@@ -537,13 +548,12 @@ public class RenderManager extends Thread {
 	 * @param warningText
 	 */
 	public synchronized void updateCanvas(String warningText) {
-		if (canvas.isDisplayable()) {
+		synchronized (backBuffer) {
 			try {
-				Graphics g = canvas.getGraphics();
-				g.drawImage(buffer,
-						0, 0, canvas.getWidth(), canvas.getHeight(),
-						0, 0, canvasWidth, canvasHeight, null);
-
+				// paint to back buffer
+				Graphics g = backBuffer.getGraphics();
+				g.drawImage(buffer, 0, 0, null);
+	
 				int width = canvas.getWidth();
 				int height = canvas.getHeight();
 				if (!warningText.isEmpty()) {
@@ -580,19 +590,12 @@ public class RenderManager extends Thread {
 					}
 				}
 				
-				/*doLensTest(g, .5, 0);
-				doLensTest(g, .3, 0);
-				doLensTest(g, .2, 0);
-				doLensTest(g, .1, 0);
-				doLensTest(g, -.1, 0);
-				doLensTest(g, -.2, 0);
-				doLensTest(g, -.3, 0);
-				doLensTest(g, -.5, 0);*/
-				
 				g.dispose();
-				canvas.update();
-			} catch (IllegalStateException e) {
 				
+				// repaint canvas
+				canvas.repaint();
+			} catch (IllegalStateException e) {
+				logger.error("Unexpected exception while rendering back buffer", e);
 			}
 		}
 	}
@@ -1035,7 +1038,7 @@ public class RenderManager extends Thread {
 		
 		CenteredFileDialog fileDialog =
 				new CenteredFileDialog(null, "Save Current Frame", FileDialog.SAVE);
-		fileDialog.setDirectory(view.getSceneDirectory().getAbsolutePath());
+		fileDialog.setDirectory(context.getSceneDirectory().getAbsolutePath());
 		fileDialog.setFile(bufferedScene.name()+".png");
 		fileDialog.setFilenameFilter(
 				new FilenameFilter() {
@@ -1200,5 +1203,12 @@ public class RenderManager extends Thread {
 	public void appendStatusText(String text) {
 		status.append(text);
 		status.flush();
+	}
+
+	@Override
+	public void drawBufferedImage(Graphics g, int width, int height) {
+		synchronized (backBuffer) {
+			g.drawImage(backBuffer, 0, 0, width, height, null);
+		}
 	}
 }

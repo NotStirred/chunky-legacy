@@ -44,8 +44,9 @@ import org.jocl.cl_mem;
 import org.jocl.cl_platform_id;
 import org.jocl.cl_program;
 
+import se.llbit.chunky.renderer.Renderer;
 import se.llbit.chunky.renderer.Scene;
-import se.llbit.chunky.renderer.ui.Canvas3D;
+import se.llbit.chunky.renderer.ui.RenderCanvas;
 import se.llbit.chunky.world.ChunkPosition;
 import se.llbit.chunky.world.World;
 
@@ -74,7 +75,7 @@ import se.llbit.math.Octree;
 import se.llbit.math.Vector3d;
 
 @SuppressWarnings("javadoc")
-public class RenderManager extends Thread {
+public class RenderManager extends Thread implements Renderer {
 	
 	private static final Logger logger =
 			Logger.getLogger(RenderManager.class);
@@ -92,7 +93,7 @@ public class RenderManager extends Thread {
 	private int bufferWidth;
 	private int bufferHeight;
 	private BufferedImage buffer;
-	private Canvas3D canvas;
+	private RenderCanvas canvas;
 	private Octree octree;
 	private final Vector3d origin = new Vector3d();
 	private final Vector3d up = new Vector3d(0, 1, 0);
@@ -104,7 +105,7 @@ public class RenderManager extends Thread {
 	private DataBufferInt dataBuffer;
 	private int[] imgData;
 	
-	public RenderManager(Canvas3D canvas, String[] args) throws InterruptedException {
+	public RenderManager(RenderCanvas canvas, String[] args) throws InterruptedException {
 		super("Render Manager");
 		
 		this.canvas = canvas;
@@ -391,28 +392,27 @@ public class RenderManager extends Thread {
 	}
 
 	private void updateCanvas() {
-		if (canvas.isDisplayable()) {
-			try {
-		        float[] samples = new float[bufferWidth*bufferHeight*3];
-		        clEnqueueReadBuffer(commandQueue, sampleBuffer, CL_TRUE, 0,
-		        		3 * bufferWidth * bufferHeight * Sizeof.cl_float, Pointer.to(samples),
-		        		0, null, null);
-		        for (int i = 0; i < bufferWidth*bufferHeight; ++i) {
-		        	imgData[i] = Color.getRGB(
-		        			Math.min(1, samples[i*3]),
-		        			Math.min(1, samples[i*3+1]),
-        					Math.min(1, samples[i*3+2]));
-		        }
-		        
-				Graphics g = canvas.getGraphics();
-				g.drawImage(buffer,
-						0, 0, canvas.getWidth(), canvas.getHeight(),
-						0, 0, bufferWidth, bufferHeight, null);
-				g.dispose();
-				canvas.update();
-			} catch (IllegalStateException e) {
-				
-			}
+		try {
+			// paint the back buffer
+	        float[] samples = new float[bufferWidth*bufferHeight*3];
+	        clEnqueueReadBuffer(commandQueue, sampleBuffer, CL_TRUE, 0,
+	        		3 * bufferWidth * bufferHeight * Sizeof.cl_float, Pointer.to(samples),
+	        		0, null, null);
+	        for (int i = 0; i < bufferWidth*bufferHeight; ++i) {
+	        	imgData[i] = Color.getRGB(
+	        			Math.min(1, samples[i*3]),
+	        			Math.min(1, samples[i*3+1]),
+    					Math.min(1, samples[i*3+2]));
+	        }
+	        
+			Graphics g = canvas.getGraphics();
+			g.drawImage(buffer,
+					0, 0, canvas.getWidth(), canvas.getHeight(),
+					0, 0, bufferWidth, bufferHeight, null);
+			g.dispose();
+			canvas.repaint();
+		} catch (IllegalStateException e) {
+			logger.error("Unexpected exception while rendering back buffer", e);
 		}
 	}
 
@@ -482,5 +482,11 @@ public class RenderManager extends Thread {
 		
 		updateTransform();
 		refresh();
+	}
+
+	@Override
+	public void drawBufferedImage(Graphics g, int width, int height) {
+		// TODO Auto-generated method stub
+		
 	}
 }

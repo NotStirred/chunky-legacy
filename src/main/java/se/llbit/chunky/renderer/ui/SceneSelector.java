@@ -32,8 +32,11 @@ import javax.swing.ListSelectionModel;
 import javax.swing.event.ListSelectionEvent;
 import javax.swing.event.ListSelectionListener;
 
+import se.llbit.chunky.renderer.RenderContext;
+
 /**
- * @author Jesper Öqvist (jesper@llbit.se)
+ * The scene selector dialog.
+ * @author Jesper Öqvist <jesper@llbit.se>
  */
 @SuppressWarnings("serial")
 public class SceneSelector extends JDialog implements ListSelectionListener {
@@ -42,21 +45,30 @@ public class SceneSelector extends JDialog implements ListSelectionListener {
 	private JList worldList;
 	private RenderControls controls;
 	protected boolean sceneLoaded = false;
-	private File sceneDir;
+	private final RenderContext context;
+	private boolean accepted = false;
+	private String selectedScene;
 
 	/**
-	 * Creates new form WorldSelector 
+	 * Creates a new scene selector dialog.
+	 * If the controls parameter is <code>null</code> the dialog
+	 * will be application modal.
 	 * @param controls 
-	 * @param sceneDir 
+	 * @param context 
 	 */
-	public SceneSelector(RenderControls controls, File sceneDir) {
+	public SceneSelector(RenderControls controls, RenderContext context) {
 		this.controls = controls;
-		this.sceneDir = sceneDir;
+		this.context = context;
 		
 		initComponents();
 
 		setDefaultCloseOperation(javax.swing.WindowConstants.DISPOSE_ON_CLOSE);
-		setModalityType(Dialog.ModalityType.DOCUMENT_MODAL);
+		
+		if (controls != null) {
+			setModalityType(Dialog.ModalityType.DOCUMENT_MODAL);
+		} else {
+			setModalityType(Dialog.ModalityType.APPLICATION_MODAL);
+		}
 		
 		setTitle("Load Scene");
 		pack();
@@ -74,7 +86,8 @@ public class SceneSelector extends JDialog implements ListSelectionListener {
 		worldList = new JList(listModel);
 		worldList.setSelectionMode(ListSelectionModel.SINGLE_SELECTION);
 		worldList.addListSelectionListener(this);
-		File[] sceneFiles = sceneDir.listFiles(new FilenameFilter() {
+		File[] sceneFiles = context.getSceneDirectory()
+				.listFiles(new FilenameFilter() {
 			@Override
 			public boolean accept(File dir, String name) {
 				return name.endsWith(".cvf");
@@ -125,8 +138,25 @@ public class SceneSelector extends JDialog implements ListSelectionListener {
 	@Override
 	public void valueChanged(ListSelectionEvent event) {
 		int selected = event.getFirstIndex();
-		String sceneName = (String) listModel.get(selected);
+		selectedScene = (String) listModel.get(selected);
+		accepted = true;
 		dispose();
-		controls.loadScene(sceneName);
+		if (controls != null) {
+			controls.loadScene(selectedScene);
+		}
+	}
+
+	/**
+	 * @return <code>true</code> if a scene was selected
+	 */
+	public boolean isAccepted() {
+		return accepted ;
+	}
+
+	/**
+	 * @return The selected scene name
+	 */
+	public String getSelectedScene() {
+		return selectedScene;
 	}
 }

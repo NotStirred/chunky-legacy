@@ -16,56 +16,62 @@
  */
 package se.llbit.chunky.renderer.ui;
 
-import java.awt.Canvas;
 import java.awt.Color;
 import java.awt.Dimension;
 import java.awt.Graphics;
-import java.awt.image.BufferStrategy;
 
+import javax.swing.JPanel;
+
+import se.llbit.chunky.renderer.Renderer;
 import se.llbit.util.ProgramProperties;
 
 /**
- * 3D canvas - used to draw the render result
+ * Canvas that draws rendered images.
  * @author Jesper Öqvist <jesper@llbit.se>
  */
 @SuppressWarnings("serial")
-public class Canvas3D extends Canvas {
+public class RenderCanvas extends JPanel {
 	
-    private BufferStrategy strategy;
-
+	/**
+	 * Default canvas width
+	 */
+	public static final int WIDTH = 400;
+	
+	/**
+	 * Default canvas height
+	 */
+	public static final int HEIGHT = 400;
+	
+	private Renderer renderer;
+	
     /**
      * Create new canvas
+     * @param renderer 
      */
-    public Canvas3D() {
+    public RenderCanvas() {
+    	
         setBackground(Color.white);
         setPreferredSize(new Dimension(
-        		ProgramProperties.getIntProperty("3dcanvas.width", 400),
-        		ProgramProperties.getIntProperty("3dcanvas.height", 400)));
+        		ProgramProperties.getIntProperty("3dcanvas.width", WIDTH),
+        		ProgramProperties.getIntProperty("3dcanvas.height", HEIGHT)));
         setMinimumSize(new Dimension(100, 100));
         setIgnoreRepaint(true);
     }
-    
-    /**
-     * Initialize double buffering. Must be called after the
-     * canvas has been made visible.
-     */
-    public void init() {
-        createBufferStrategy(2);
-        strategy = getBufferStrategy();
-    }
 
 	@Override
-    public Graphics getGraphics() {
-		return strategy.getDrawGraphics();
+	protected void paintComponent(Graphics g) {
+		super.paintComponent(g);
+
+		if (renderer != null) {
+			renderer.drawBufferedImage(g, getWidth(), getHeight());
+		}
 	}
 	
 	/**
-	 * Flip the buffers in the double buffered buffering strategy
+	 * @param newRenderer
 	 */
-	public synchronized void update() {
-		if (isDisplayable()) {
-            strategy.show();
-        }
+	public void setRenderer(Renderer newRenderer) {
+		renderer = newRenderer;
 	}
-	
+
 }
