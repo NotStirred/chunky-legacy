@@ -368,7 +368,8 @@ public class Chunky implements ChunkDiscoveryListener {
 	public void open3DView() {
 		if (chunk3DView == null || !chunk3DView.isDisplayable()) {
 			File sceneDir = SceneDirectorySelector.getSceneDirectory(frame);
-			RenderContext context = new RenderContext(sceneDir);
+			RenderContext context = new RenderContext(sceneDir,
+					getControls().getNumThreads());
 			if (sceneDir != null) {
 				chunk3DView = new Chunk3DView(
 						Chunky.this,
@@ -851,8 +852,9 @@ public class Chunky implements ChunkDiscoveryListener {
 		if (chunk3DView == null || !chunk3DView.isDisplayable()) {
 			File sceneDir = SceneDirectorySelector.getSceneDirectory(frame);
 			if (sceneDir != null) {
-				RenderContext context = new RenderContext(sceneDir);
+				RenderContext context = new RenderContext(sceneDir, getControls().getNumThreads());
 				SceneSelector sceneSelector = new SceneSelector(null, context);
+				sceneSelector.setLocationRelativeTo(frame);
 				sceneSelector.isAccepted();
 				sceneSelector.getSelectedScene();
 				/*chunk3DView = new Chunk3DView(Chunky.this, sceneDir,

@@ -56,7 +56,6 @@ public class SceneDirectorySelector extends JDialog {
 		super(parent, "Scene Directory Selector");
 		
 		setModalityType(ModalityType.APPLICATION_MODAL);
-		setLocationRelativeTo(parent);
 		
 		JLabel lbl = new JLabel("Please select a directory where Chunky should store scene description files and renders:");
 		
@@ -147,6 +146,8 @@ public class SceneDirectorySelector extends JDialog {
 		);
 		setContentPane(panel);
 		pack();
+		
+		setLocationRelativeTo(parent);
 	}
 
 	/**

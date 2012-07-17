@@ -24,13 +24,16 @@ import java.io.File;
  */
 public class RenderContext {
 	private final File sceneDirectory;
+	private final int numThreads;
 
 	/**
 	 * Construct a new render context.
 	 * @param sceneDir The scene directory
+	 * @param renderThreads 
 	 */
-	public RenderContext(File sceneDir) {
+	public RenderContext(File sceneDir, int renderThreads) {
 		sceneDirectory = sceneDir;
+		numThreads = renderThreads;
 	}
 	
 	/**
@@ -38,5 +41,12 @@ public class RenderContext {
 	 */
 	public File getSceneDirectory() {
 		return sceneDirectory;
+	}
+	
+	/**
+	 * @return The preferred number of rendering threads
+	 */
+	public int numRenderThreads() {
+		return numThreads;
 	}
 }
