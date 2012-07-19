@@ -23,10 +23,13 @@ import java.io.File;
 import java.io.FileFilter;
 
 import javax.swing.DefaultListModel;
+import javax.swing.GroupLayout;
+import javax.swing.GroupLayout.Alignment;
 import javax.swing.JDialog;
 import javax.swing.JFileChooser;
 import javax.swing.JList;
 import javax.swing.JScrollPane;
+import javax.swing.LayoutStyle.ComponentPlacement;
 import javax.swing.ListSelectionModel;
 import javax.swing.event.ListSelectionEvent;
 import javax.swing.event.ListSelectionListener;
@@ -73,12 +76,13 @@ public class WorldSelector extends JDialog implements ListSelectionListener {
 
 		File saveDir = Chunky.getSavesDirectory();
 		
-		jLabel1 = new javax.swing.JLabel();
+		selectWorldLbl = new javax.swing.JLabel();
 		browseBtn = new javax.swing.JButton();
-		jSeparator1 = new javax.swing.JSeparator();
+		sep1 = new javax.swing.JSeparator();
 
 		listModel = new DefaultListModel();
 		worldList = new JList(listModel);
+		worldList.setVisibleRowCount(15);
 		worldList.setSelectionMode(ListSelectionModel.SINGLE_SELECTION);
 		worldList.addListSelectionListener(this);
 		File[] worldDirs = saveDir.listFiles(new FileFilter() {
@@ -92,7 +96,7 @@ public class WorldSelector extends JDialog implements ListSelectionListener {
 		}
 		JScrollPane scrollPane = new JScrollPane(worldList);
 		
-		jLabel1.setText(Messages.getString("WorldSelector.1")); //$NON-NLS-1$
+		selectWorldLbl.setText(Messages.getString("WorldSelector.1")); //$NON-NLS-1$
 
 		browseBtn.setText(Messages.getString("WorldSelector.2")); //$NON-NLS-1$
 		browseBtn.addActionListener(new ActionListener() {
@@ -113,36 +117,36 @@ public class WorldSelector extends JDialog implements ListSelectionListener {
 		javax.swing.GroupLayout layout = new javax.swing.GroupLayout(getContentPane());
 		getContentPane().setLayout(layout);
 		layout.setHorizontalGroup(
-			layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+			layout.createParallelGroup()
 			.addGroup(layout.createSequentialGroup()
 				.addContainerGap()
-				.addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-					.addComponent(jLabel1, javax.swing.GroupLayout.DEFAULT_SIZE, 231, Short.MAX_VALUE)
+				.addGroup(layout.createParallelGroup(Alignment.LEADING)
+					.addComponent(selectWorldLbl, GroupLayout.DEFAULT_SIZE, 231, Short.MAX_VALUE)
 					.addComponent(scrollPane, javax.swing.GroupLayout.DEFAULT_SIZE, 231, Short.MAX_VALUE)
 					.addComponent(browseBtn, javax.swing.GroupLayout.DEFAULT_SIZE, 231, Short.MAX_VALUE)
-					.addComponent(jSeparator1, javax.swing.GroupLayout.Alignment.TRAILING, javax.swing.GroupLayout.DEFAULT_SIZE, 231, Short.MAX_VALUE))
+					.addComponent(sep1, javax.swing.GroupLayout.Alignment.TRAILING, javax.swing.GroupLayout.DEFAULT_SIZE, 231, Short.MAX_VALUE))
 				.addContainerGap())
 		);
 		layout.setVerticalGroup(
-			layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+			layout.createParallelGroup()
 			.addGroup(layout.createSequentialGroup()
 				.addContainerGap()
-				.addComponent(jLabel1)
-				.addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
-				.addComponent(scrollPane)
-				.addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
-				.addComponent(jSeparator1, javax.swing.GroupLayout.PREFERRED_SIZE, 10, javax.swing.GroupLayout.PREFERRED_SIZE)
-				.addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+				.addComponent(selectWorldLbl)
+				.addPreferredGap(ComponentPlacement.UNRELATED)
+				.addComponent(scrollPane, GroupLayout.PREFERRED_SIZE, GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+				.addPreferredGap(ComponentPlacement.UNRELATED)
+				.addComponent(sep1, GroupLayout.PREFERRED_SIZE, 10, GroupLayout.PREFERRED_SIZE)
+				.addPreferredGap(ComponentPlacement.RELATED)
 				.addComponent(browseBtn)
-				.addContainerGap(javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
+				.addContainerGap())
 		);
 
 		pack();
 	}
 
 	private javax.swing.JButton browseBtn;
-	private javax.swing.JLabel jLabel1;
-	private javax.swing.JSeparator jSeparator1;
+	private javax.swing.JLabel selectWorldLbl;
+	private javax.swing.JSeparator sep1;
 	
 	@Override
 	public void valueChanged(ListSelectionEvent event) {
