@@ -23,12 +23,16 @@ import java.io.File;
 import java.io.FilenameFilter;
 
 import javax.swing.DefaultListModel;
+import javax.swing.GroupLayout;
+import javax.swing.GroupLayout.Alignment;
 import javax.swing.JButton;
 import javax.swing.JDialog;
 import javax.swing.JLabel;
 import javax.swing.JList;
 import javax.swing.JScrollPane;
+import javax.swing.LayoutStyle.ComponentPlacement;
 import javax.swing.ListSelectionModel;
+import javax.swing.WindowConstants;
 import javax.swing.event.ListSelectionEvent;
 import javax.swing.event.ListSelectionListener;
 
@@ -42,7 +46,7 @@ import se.llbit.chunky.renderer.RenderContext;
 public class SceneSelector extends JDialog implements ListSelectionListener {
 
 	private DefaultListModel listModel;
-	private JList worldList;
+	private JList sceneList;
 	private RenderControls controls;
 	protected boolean sceneLoaded = false;
 	private final RenderContext context;
@@ -62,7 +66,7 @@ public class SceneSelector extends JDialog implements ListSelectionListener {
 		
 		initComponents();
 
-		setDefaultCloseOperation(javax.swing.WindowConstants.DISPOSE_ON_CLOSE);
+		setDefaultCloseOperation(WindowConstants.DISPOSE_ON_CLOSE);
 		
 		if (controls != null) {
 			setModalityType(Dialog.ModalityType.DOCUMENT_MODAL);
@@ -79,13 +83,14 @@ public class SceneSelector extends JDialog implements ListSelectionListener {
 
 	private void initComponents() {
 
-		JLabel listDescription = new javax.swing.JLabel();
+		JLabel listDescription = new JLabel();
 		JButton cancelBtn = new JButton("Cancel");
 
 		listModel = new DefaultListModel();
-		worldList = new JList(listModel);
-		worldList.setSelectionMode(ListSelectionModel.SINGLE_SELECTION);
-		worldList.addListSelectionListener(this);
+		sceneList = new JList(listModel);
+		sceneList.setVisibleRowCount(15);
+		sceneList.setSelectionMode(ListSelectionModel.SINGLE_SELECTION);
+		sceneList.addListSelectionListener(this);
 		File[] sceneFiles = context.getSceneDirectory()
 				.listFiles(new FilenameFilter() {
 			@Override
@@ -97,7 +102,7 @@ public class SceneSelector extends JDialog implements ListSelectionListener {
 			String name = sceneFile.getName();
 			listModel.addElement(name.substring(0, name.length()-4));
 		}
-		JScrollPane scrollPane = new JScrollPane(worldList);
+		JScrollPane scrollPane = new JScrollPane(sceneList);
 		
 		listDescription.setText("Scene files:");
 
@@ -108,28 +113,28 @@ public class SceneSelector extends JDialog implements ListSelectionListener {
 			}
 		});
 
-		javax.swing.GroupLayout layout = new javax.swing.GroupLayout(getContentPane());
+		GroupLayout layout = new GroupLayout(getContentPane());
 		getContentPane().setLayout(layout);
 		layout.setHorizontalGroup(
-			layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+			layout.createParallelGroup(GroupLayout.Alignment.LEADING)
 			.addGroup(layout.createSequentialGroup()
 				.addContainerGap()
-				.addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-					.addComponent(listDescription, javax.swing.GroupLayout.DEFAULT_SIZE, 231, Short.MAX_VALUE)
-					.addComponent(scrollPane, javax.swing.GroupLayout.DEFAULT_SIZE, 231, Short.MAX_VALUE)
-					.addComponent(cancelBtn, javax.swing.GroupLayout.DEFAULT_SIZE, 231, Short.MAX_VALUE))
+				.addGroup(layout.createParallelGroup(GroupLayout.Alignment.LEADING)
+					.addComponent(listDescription, GroupLayout.DEFAULT_SIZE, 231, Short.MAX_VALUE)
+					.addComponent(scrollPane, GroupLayout.DEFAULT_SIZE, 231, Short.MAX_VALUE)
+					.addComponent(cancelBtn, GroupLayout.DEFAULT_SIZE, 231, Short.MAX_VALUE))
 				.addContainerGap())
 		);
 		layout.setVerticalGroup(
-			layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+			layout.createParallelGroup(Alignment.LEADING)
 			.addGroup(layout.createSequentialGroup()
 				.addContainerGap()
 				.addComponent(listDescription)
-				.addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
-				.addComponent(scrollPane)
-				.addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
+				.addPreferredGap(ComponentPlacement.UNRELATED)
+				.addComponent(scrollPane, GroupLayout.DEFAULT_SIZE, GroupLayout.PREFERRED_SIZE, Short.MAX_VALUE)
+				.addPreferredGap(ComponentPlacement.UNRELATED)
 				.addComponent(cancelBtn)
-				.addContainerGap(javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
+				.addContainerGap())
 		);
 
 		pack();
