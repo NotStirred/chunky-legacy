@@ -166,9 +166,11 @@ public class Scene {
 	
 	/**
 	 * Create an empty scene
+	 * @param renderManager 
 	 */
-	public Scene() {
-		
+	public Scene(RenderManager renderManager) {
+		this.manager = renderManager;
+		octree = new Octree(1);// empty octree
 	}
 	
 	/**
@@ -177,15 +179,15 @@ public class Scene {
 	 * @param world
 	 */
 	public Scene(RenderManager renderManager, World world) {
-		this.manager = renderManager;
+		this(renderManager);
+		
 		this.world = world;
-		octree = new Octree(1);// empty octree
 		name = world.levelName();
 		
 		if (ProgramProperties.getProperty("skymap") != null)
 			sky.loadSkyMap(ProgramProperties.getProperty("skymap"));
 	}
-
+	
 	/**
 	 * Clone other scene
 	 * @param other
@@ -375,7 +377,8 @@ public class Scene {
 						JOptionPane.showMessageDialog(null,
 								"Could not load world: " + worldDirectoryPath);
 					} else {
-						if (world.getWorldDirectory() == null ||
+						if (world == null ||
+								world.getWorldDirectory() == null ||
 								!world.getWorldDirectory().getAbsolutePath().equals(worldDirectoryPath)) {
 							world = new World(worldDirectory);
 							world.setDimension(dimension);

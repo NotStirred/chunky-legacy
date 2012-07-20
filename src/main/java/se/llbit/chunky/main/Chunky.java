@@ -29,6 +29,7 @@ import javax.swing.UIManager;
 
 import se.llbit.chunky.renderer.RenderContext;
 import se.llbit.chunky.renderer.RenderManager;
+import se.llbit.chunky.renderer.ui.NewSceneDialog;
 import se.llbit.chunky.renderer.ui.RenderControls;
 import se.llbit.chunky.renderer.ui.SceneDirectorySelector;
 import se.llbit.chunky.renderer.ui.SceneSelector;
@@ -371,8 +372,13 @@ public class Chunky implements ChunkDiscoveryListener {
 			RenderContext context = new RenderContext(sceneDir,
 					getControls().getNumThreads());
 			if (sceneDir != null) {
-				renderControls = new RenderControls(Chunky.this, context);
-				//renderControls.createNewScene();
+				NewSceneDialog dialog = new NewSceneDialog(getFrame(),
+						context, world.levelName());
+				dialog.setVisible(true);
+				if (dialog.isAccepted()) {
+					renderControls = new RenderControls(Chunky.this, context);
+					renderControls.setSceneName(dialog.getSceneName());
+				}
 			}
 		}
 	}
@@ -850,12 +856,11 @@ public class Chunky implements ChunkDiscoveryListener {
 				RenderContext context = new RenderContext(sceneDir, getControls().getNumThreads());
 				SceneSelector sceneSelector = new SceneSelector(null, context);
 				sceneSelector.setLocationRelativeTo(frame);
-				sceneSelector.isAccepted();
-				String scene = sceneSelector.getSelectedScene();
-				renderControls = new RenderControls(Chunky.this, context);
-				//renderControls.loadScene(scene);
-//						getControls().getWaterWorld() ?
-//								getControls().getWaterHeight() : 0);
+				if (sceneSelector.isAccepted()) {
+					String scene = sceneSelector.getSelectedScene();
+					renderControls = new RenderControls(Chunky.this, context);
+					renderControls.loadScene(scene);
+				}
 			}
 		}
 	}

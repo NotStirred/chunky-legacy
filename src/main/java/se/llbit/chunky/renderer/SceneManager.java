@@ -19,8 +19,11 @@ package se.llbit.chunky.renderer;
 import java.io.File;
 import java.io.IOException;
 
+import javax.swing.JOptionPane;
+
 import org.apache.log4j.Logger;
 
+import se.llbit.chunky.main.Messages;
 import se.llbit.chunky.renderer.ui.RenderControls;
 
 /**
@@ -32,25 +35,25 @@ public class SceneManager extends Thread {
 	private static final Logger logger =
 			Logger.getLogger(SceneManager.class);
 	
-	private final RenderManager controller;
+	private final RenderManager renderManager;
 	private final File sceneDir;
 	private String sceneName = "";
 	private boolean load;
-	private RenderControls controls;
+	private RenderControls renderControls;
 	
 	/**
 	 * Create new scene manager
 	 * @param controls
-	 * @param controller
+	 * @param manager
 	 * @param sceneDir 
 	 */
-	public SceneManager(RenderControls controls, RenderManager controller,
+	public SceneManager(RenderControls controls, RenderManager manager,
 			File sceneDir) {
 		
 		super("Scene Manager");
 		
-		this.controller = controller;
-		this.controls = controls;
+		this.renderManager = manager;
+		this.renderControls = controls;
 		this.sceneDir = sceneDir;
 	}
 	
@@ -64,7 +67,7 @@ public class SceneManager extends Thread {
 					sceneName = "";
 					if (load) {
 						try {
-							controller.loadScene(controls, new File(sceneDir, scene + ".cvf"));
+							renderManager.loadScene(renderControls, new File(sceneDir, scene + ".cvf"));
 						} catch (IOException e) {
 							logger.warn("Could not load scene.\n" +
 									"Reason: " + e.getMessage());
@@ -76,8 +79,8 @@ public class SceneManager extends Thread {
 						}
 					} else {
 						try {
-							controller.saveScene(new File(sceneDir, scene + ".cvf"));
-							controls.sceneSaved();
+							renderManager.saveScene(new File(sceneDir, scene + ".cvf"));
+							renderControls.sceneSaved();
 						} catch (IOException e1) {
 							logger.warn("Could not save scene.\n" +
 									"Reason: " + e1.getMessage());
@@ -110,5 +113,43 @@ public class SceneManager extends Thread {
 		load = false;
 		notify();
 	}
-
+	
+	/**
+	 * Lets the user decide whether or not to overwrite existing scenes
+	 * @param context 
+	 * @param sceneName
+	 * @return <code>true</code> if the user accepts a possible overwrite of an existing scene
+	 */
+	public static boolean acceptSceneName(RenderContext context, String sceneName) {
+		File targetFile = new File(
+				context.getSceneDirectory(),
+				sceneName + ".cvf");
+		
+		if (targetFile.exists()) {
+			
+			if (targetFile.isDirectory()) {
+				logger.warn(String.format("Can not create a scene with the name %s.\n" +
+						"A directory with that name already exists!", sceneName));
+				return false;
+			}
+			Object[] options = { Messages.getString("Chunky.Cancel_lbl"), //$NON-NLS-1$
+					Messages.getString("Chunky.AcceptOverwrite_lbl") }; //$NON-NLS-1$
+			int n = JOptionPane.showOptionDialog(null,
+					String.format("A scene already exists with the name %s. " +
+							"Are you sure you want to overwrite this scene?",
+							targetFile.getName()),
+					"Confirm Scene Overwrite",
+					JOptionPane.YES_NO_OPTION,
+					JOptionPane.WARNING_MESSAGE,
+					null,
+					options,
+					options[0]);
+			
+			return n == 1;
+			
+		} else {
+			
+			return true;
+		}
+	}
 }

@@ -202,13 +202,13 @@ public class RenderManager extends Thread implements Renderer {
 	 */
 	public RenderManager(RenderCanvas canvas, RenderContext context) {
 		
-		super("Render Controller");
+		super("Render Manager");
 		
 		this.numThreads = context.numRenderThreads();
 		this.canvas = canvas;
 		this.context = context;
 		
-		scene = new Scene();
+		scene = new Scene(this);
 		bufferedScene = new Scene(scene);
 		
 		canvasWidth = canvas.getWidth();

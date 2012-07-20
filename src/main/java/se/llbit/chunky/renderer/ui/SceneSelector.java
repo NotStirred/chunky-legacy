@@ -104,7 +104,7 @@ public class SceneSelector extends JDialog implements ListSelectionListener {
 		}
 		JScrollPane scrollPane = new JScrollPane(sceneList);
 		
-		listDescription.setText("Scene files:");
+		listDescription.setText("Select 3D scene:");
 
 		cancelBtn.addActionListener(new ActionListener() {
 			@Override
