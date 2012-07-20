@@ -29,7 +29,7 @@ import javax.swing.UIManager;
 
 import se.llbit.chunky.renderer.RenderContext;
 import se.llbit.chunky.renderer.RenderManager;
-import se.llbit.chunky.renderer.ui.Chunk3DView;
+import se.llbit.chunky.renderer.ui.RenderControls;
 import se.llbit.chunky.renderer.ui.SceneDirectorySelector;
 import se.llbit.chunky.renderer.ui.SceneSelector;
 import se.llbit.chunky.resources.TexturePackLoader;
@@ -95,7 +95,7 @@ public class Chunky implements ChunkDiscoveryListener {
 	protected boolean ctrlModifier = false;
 	protected boolean shiftModifier = false;
 
-	private Chunk3DView chunk3DView = null;
+	private RenderControls renderControls = null;
 	private ChunkyFrame frame;
 
 	private ChunkView map = EmptyChunkView.instance;
@@ -366,18 +366,13 @@ public class Chunky implements ChunkDiscoveryListener {
 	 * Open the 3D chunk view
 	 */
 	public void open3DView() {
-		if (chunk3DView == null || !chunk3DView.isDisplayable()) {
+		if (renderControls == null || !renderControls.isDisplayable()) {
 			File sceneDir = SceneDirectorySelector.getSceneDirectory(frame);
 			RenderContext context = new RenderContext(sceneDir,
 					getControls().getNumThreads());
 			if (sceneDir != null) {
-				chunk3DView = new Chunk3DView(
-						Chunky.this,
-						context,
-						chunkSelection.getSelection(),
-						getControls().getNumThreads(),
-						getControls().getWaterWorld() ?
-								getControls().getWaterHeight() : 0);
+				renderControls = new RenderControls(Chunky.this, context);
+				//renderControls.createNewScene();
 			}
 		}
 	}
@@ -849,19 +844,18 @@ public class Chunky implements ChunkDiscoveryListener {
 	 * Show the scene selector dialog.
 	 */
 	public void loadScene() {
-		if (chunk3DView == null || !chunk3DView.isDisplayable()) {
+		if (renderControls == null || !renderControls.isDisplayable()) {
 			File sceneDir = SceneDirectorySelector.getSceneDirectory(frame);
 			if (sceneDir != null) {
 				RenderContext context = new RenderContext(sceneDir, getControls().getNumThreads());
 				SceneSelector sceneSelector = new SceneSelector(null, context);
 				sceneSelector.setLocationRelativeTo(frame);
 				sceneSelector.isAccepted();
-				sceneSelector.getSelectedScene();
-				/*chunk3DView = new Chunk3DView(Chunky.this, sceneDir,
-						chunkSelection.getSelection(),
-						getControls().getNumThreads(),
-						getControls().getWaterWorld() ?
-								getControls().getWaterHeight() : 0);*/
+				String scene = sceneSelector.getSelectedScene();
+				renderControls = new RenderControls(Chunky.this, context);
+				//renderControls.loadScene(scene);
+//						getControls().getWaterWorld() ?
+//								getControls().getWaterHeight() : 0);
 			}
 		}
 	}

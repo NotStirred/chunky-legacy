@@ -50,11 +50,9 @@ import org.apache.log4j.Logger;
 import se.llbit.chunky.main.Messages;
 import se.llbit.chunky.renderer.RenderWorker;
 import se.llbit.chunky.renderer.ui.RenderCanvas;
-import se.llbit.chunky.renderer.ui.Chunk3DView;
 import se.llbit.chunky.renderer.ui.RenderControls;
 import se.llbit.chunky.ui.CenteredFileDialog;
 import se.llbit.chunky.world.ChunkPosition;
-import se.llbit.chunky.world.World;
 import se.llbit.math.Color;
 import se.llbit.math.Ray;
 import se.llbit.math.Vector3d;
@@ -162,18 +160,12 @@ public class RenderManager extends Thread implements Renderer {
 	private VectorPool[] vectorPool;
 	private Random[] random;
 	
-	private Chunk3DView view;
 	private boolean isReady = false;
 	
 	private long frameTime;
 	private boolean statusTextUpdated;
 	private String statusText;
 	
-	/**
-	 * Height of the water level
-	 */
-	public final int waterHeight;
-
 	private static BufferedImage watermark = ImageLoader.get("watermark.png");
 	
 	/**
@@ -205,28 +197,18 @@ public class RenderManager extends Thread implements Renderer {
 	
 	/**
 	 * Constructor
-	 * @param world
-	 * @param view
 	 * @param canvas
 	 * @param context 
-	 * @param selectedChunks
-	 * @param nRenderThreads
-	 * @param waterHeight
 	 */
-	public RenderManager(World world, Chunk3DView view,
-			RenderCanvas canvas, RenderContext context,
-			Collection<ChunkPosition> selectedChunks,
-			int nRenderThreads, int waterHeight) {
+	public RenderManager(RenderCanvas canvas, RenderContext context) {
 		
 		super("Render Controller");
 		
-		this.waterHeight = waterHeight;
-		this.view = view;
-		this.numThreads = nRenderThreads;
+		this.numThreads = context.numRenderThreads();
 		this.canvas = canvas;
 		this.context = context;
 		
-		scene = new Scene(this, world);
+		scene = new Scene();
 		bufferedScene = new Scene(scene);
 		
 		canvasWidth = canvas.getWidth();
@@ -247,10 +229,6 @@ public class RenderManager extends Thread implements Renderer {
 		vectorPool[numThreads] = new VectorPool();
 		random[numThreads] = new Random(seed + numThreads);
 		
-		updateCanvas("Loading chunks...");
-		scene.loadChunks(selectedChunks);
-		scene.centerCamera();
-
 		// start worker threads
 		workers = new Thread[numThreads];
 		for (int i = 0; i < numThreads; ++i) {
@@ -1099,7 +1077,6 @@ public class RenderManager extends Thread implements Renderer {
 		canvasHeight = Math.max(MIN_CANVAS_HEIGHT, height);
 		initBuffers();
 		canvas.setPreferredSize(new Dimension(width, height));
-		view.pack();
 		scene.refresh();
 	}
 

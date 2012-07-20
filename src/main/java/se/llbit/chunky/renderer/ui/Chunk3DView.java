@@ -28,18 +28,15 @@ import java.awt.event.MouseListener;
 import java.awt.event.MouseMotionListener;
 import java.awt.event.WindowEvent;
 import java.awt.event.WindowListener;
-import java.util.Collection;
 
 import javax.swing.JDialog;
 import javax.swing.JPanel;
 
-import se.llbit.chunky.main.Chunky;
-import se.llbit.chunky.renderer.RenderContext;
-import se.llbit.chunky.renderer.RenderManager;
-import se.llbit.chunky.world.ChunkPosition;
+import se.llbit.chunky.renderer.Renderer;
 
 /**
- * The 3D view dialog.
+ * The 3D view window. It tracks mouse movement and passes them
+ * to the render controls.
  * @author Jesper Öqvist <jesper@llbit.se>
  */
 @SuppressWarnings("serial")
@@ -49,27 +46,13 @@ public class Chunk3DView extends JDialog {
     
     private int x0, y0;
 
-	private RenderControls renderControls;
-
-	private RenderStatusListener renderStatusListener;
-
-	private boolean isClosed = false;
-
-	private RenderManager manager;
-
     /**
-     * @param chunky
-     * @param context
-     * @param collection
-     * @param nRenderThreads
-     * @param waterHeight
+     * Create the 3D view window
+     * @param controls
      */
-    public Chunk3DView(final Chunky chunky,
-    	RenderContext context,
-	    Collection<ChunkPosition> collection,
-	    int nRenderThreads, int waterHeight) {
+    public Chunk3DView(final RenderControls controls) {
     	
-        super(chunky.getFrame());
+        setTitle("3D Chunk View");
         
         JPanel panel = new JPanel(new BorderLayout());
         getContentPane().add(panel);
@@ -81,33 +64,10 @@ public class Chunk3DView extends JDialog {
         setDefaultCloseOperation(JDialog.DO_NOTHING_ON_CLOSE);
         setModalityType(Dialog.ModalityType.MODELESS);
         
-        setTitle("3D Chunk View");
         pack();
-        setLocationRelativeTo(chunky.getFrame());
-        setVisible(true);
-        requestFocus();
         
-        manager = new RenderManager(
-                chunky.getWorld(), this,
-                canvas, context, collection,
-                nRenderThreads, waterHeight);
-        
-        canvas.setRenderer(manager);
-        
-        manager.start();
-        
-        try {
-			manager.waitReady();
-			renderControls = new RenderControls(chunky,
-					manager, context, this);
-			Point loc = getLocation();
-			renderControls.setLocation(loc.x + getWidth(), loc.y);
-	        renderControls.setVisible(true);
-	        renderStatusListener = new RenderStatusListener(manager, renderControls);
-	        renderStatusListener.start();
-		} catch (InterruptedException e1) {
-			e1.printStackTrace();
-		}
+		Point loc = controls.getLocation();
+		setLocation(loc.x + controls.getWidth(), loc.y);
         
         addComponentListener(new ComponentListener() {
 			@Override
@@ -115,7 +75,7 @@ public class Chunk3DView extends JDialog {
 			}
 			@Override
 			public void componentResized(ComponentEvent e) {
-				manager.updateCanvas();
+				canvas.repaint();
 			}
 			@Override
 			public void componentMoved(ComponentEvent e) {
@@ -141,37 +101,31 @@ public class Chunk3DView extends JDialog {
                 switch (e.getKeyCode()) {
                 case KeyEvent.VK_A:
                 case KeyEvent.VK_LEFT:
-                    manager.scene().camera().strafeLeft(
-                    		chunky.getShiftModifier() ? .1 : 1);
+                	controls.onStrafeLeft();
                     break;
                 case KeyEvent.VK_D:
                 case KeyEvent.VK_RIGHT:
-                    manager.scene().camera().strafeRight(
-                    		chunky.getShiftModifier() ? .1 : 1);
+                	controls.onStrafeRight();
                     break;
                 case KeyEvent.VK_W:
                 case KeyEvent.VK_UP:
-                    manager.scene().camera().moveForward(
-                    		chunky.getShiftModifier() ? .1 : 1);
+                	controls.onMoveForward();
                     break;
                 case KeyEvent.VK_S:
                 case KeyEvent.VK_DOWN:
-                    manager.scene().camera().moveBackward(
-                    		chunky.getShiftModifier() ? .1 : 1);
+                	controls.onMoveBackward();
                     break;
                 case KeyEvent.VK_K:
-                    manager.scene().camera().moveForward(100);
+                	controls.onMoveForwardFar();
                     break;
                 case KeyEvent.VK_J:
-                    manager.scene().camera().moveBackward(100);
+                	controls.onMoveBackwardFar();
                     break;
                 case KeyEvent.VK_R:
-                    manager.scene().camera().moveUp(
-                    		chunky.getShiftModifier() ? .1 : 1);
+                	controls.onMoveUp();
                     break;
                 case KeyEvent.VK_F:
-                    manager.scene().camera().moveDown(
-                    		chunky.getShiftModifier() ? .1 : 1);
+                	controls.onMoveDown();
                     break;
                 }
             }
@@ -185,9 +139,7 @@ public class Chunk3DView extends JDialog {
             public void mouseDragged(MouseEvent e) {
                 int dx = e.getX() - x0;
                 int dy = e.getY() - y0;
-                manager.scene().camera().rotateView(
-                        - (Math.PI / 250) * dx,
-                        (Math.PI / 250) * dy);
+                controls.onMouseDragged(dx, dy);
                 x0 = e.getX();
                 y0 = e.getY();
             }
@@ -215,6 +167,7 @@ public class Chunk3DView extends JDialog {
         addWindowListener(new WindowListener() {
 			@Override
 			public void windowOpened(WindowEvent e) {
+				// TODO resume renderer updating canvas
 			}
 			@Override
 			public void windowIconified(WindowEvent e) {
@@ -227,7 +180,7 @@ public class Chunk3DView extends JDialog {
 			}
 			@Override
 			public void windowClosing(WindowEvent e) {
-				closeWindow();
+				// TODO stop renderer from updating canvas
 			}
 			@Override
 			public void windowClosed(WindowEvent e) {
@@ -237,32 +190,19 @@ public class Chunk3DView extends JDialog {
 			}
 		});
     }
-
-	/**
-     * Close the 3D view.
-     */
-    public synchronized void closeWindow() {
-    	isClosed = true;
-    	
-    	if (!manager.isInterrupted())
-			manager.interrupt();
-		if (!renderStatusListener.isInterrupted())
-			renderStatusListener.interrupt();
-		Chunk3DView.this.dispose();
-		renderControls.dispose();
-    }
     
-	/**
-	 * @return <code>true</code> if the 3D view has been closed
-	 */
-	public synchronized boolean isClosed() {
-		return isClosed;
+    /**
+     * Set the renderer for the canvas.
+     * @param renderer
+     */
+	public void setRenderer(Renderer renderer) {
+		canvas.setRenderer(renderer);
 	}
 
 	/**
-	 * @return The render manager
+	 * @return The 3D canvas
 	 */
-	public RenderManager getRenderController() {
-		return manager;
+	public RenderCanvas getCanvas() {
+		return canvas;
 	}
 }

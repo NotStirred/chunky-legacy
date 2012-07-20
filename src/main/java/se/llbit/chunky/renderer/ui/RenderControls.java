@@ -21,7 +21,6 @@ import java.awt.Component;
 import java.awt.Desktop;
 import java.awt.Dialog;
 import java.awt.FileDialog;
-import java.awt.Toolkit;
 import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
 import java.awt.event.WindowEvent;
@@ -80,6 +79,8 @@ public class RenderControls extends JDialog {
 	
 	private final RenderManager manager;
 	private final SceneManager sceneManager;
+	private final Chunk3DView view;
+	private final Chunky chunky;
 	
 	/**
 	 * Number format for current locale.
@@ -124,22 +125,21 @@ public class RenderControls extends JDialog {
 
 	/**
 	 * Create a new Render Controls dialog.
-	 * @param parent
-	 * @param renderController
-	 * @param view
-	 * @param context 
+	 * @param chunkyInstance 
+	 * @param renderContext 
 	 */
-	public RenderControls(Chunky parent,
-			final RenderManager renderController,
-			RenderContext context,
-			final Chunk3DView view) {
+	public RenderControls(Chunky chunkyInstance, RenderContext renderContext) {
 		
-		super(parent.getFrame());
+		super(chunkyInstance.getFrame());
 		
-		this.manager = renderController;
-		this.context = context;
+		chunky = chunkyInstance;
 		
-		sceneManager = new SceneManager(this, renderController,
+		view = new Chunk3DView(this);
+		
+		manager = new RenderManager(view.getCanvas(), renderContext);
+		context = renderContext;
+		
+		sceneManager = new SceneManager(this, manager,
 				context.getSceneDirectory());
 		sceneManager.start();
 		
@@ -166,10 +166,12 @@ public class RenderControls extends JDialog {
 			}
 			@Override
 			public void windowClosed(WindowEvent e) {
-				if (!view.isClosed()) {
-					WindowEvent closeEvent = new WindowEvent(view, WindowEvent.WINDOW_CLOSING);
-					Toolkit.getDefaultToolkit().getSystemEventQueue().postEvent(closeEvent);
-				}
+				// halt rendering
+				manager.interrupt();
+				
+				// dispose of the 3D view
+				view.setVisible(false);
+				view.dispose();
 			}
 			@Override
 			public void windowActivated(WindowEvent e) {
@@ -192,17 +194,17 @@ public class RenderControls extends JDialog {
 		startRenderBtn.addActionListener(new ActionListener() {
 			@Override
 			public void actionPerformed(ActionEvent e) {
-				if (!renderController.scene().pathTrace()) {
-					renderController.scene().startRender();
+				if (!manager.scene().pathTrace()) {
+					manager.scene().startRender();
 					startRenderBtn.setText("PAUSE");
 					startRenderBtn.repaint();
 				} else {
-					if (renderController.scene().isPaused()) {
-						renderController.scene().resumeRender();
+					if (manager.scene().isPaused()) {
+						manager.scene().resumeRender();
 						startRenderBtn.setText("PAUSE");
 						startRenderBtn.repaint();
 					} else {
-						renderController.scene().pauseRender();
+						manager.scene().pauseRender();
 						startRenderBtn.setText("RESUME");
 						startRenderBtn.repaint();
 					}
@@ -220,14 +222,14 @@ public class RenderControls extends JDialog {
 		stopRenderBtn.addActionListener(new ActionListener() {
 			@Override
 			public void actionPerformed(ActionEvent e) {
-				renderController.scene().haltRender();
+				manager.scene().haltRender();
 				startRenderBtn.setText("START");
 				startRenderBtn.repaint();
 				stopRenderBtn.setEnabled(false);
 			}
 		});
 		
-		renderController.addRenderStateListener(new RenderStateListener() {
+		manager.addRenderStateListener(new RenderStateListener() {
 			@Override
 			public void renderStateChanged(boolean pathTrace, boolean paused) {
 				if (pathTrace) {
@@ -285,6 +287,10 @@ public class RenderControls extends JDialog {
 		setContentPane(panel);
 		
 		pack();
+		
+		setLocationRelativeTo(chunky.getFrame());
+		
+		setVisible(true);
 	}
 
 	private Component buildAdvancedPane() {
@@ -1319,5 +1325,85 @@ public class RenderControls extends JDialog {
 	 */
 	public void sceneSaved() {
 		updateTitle();
+	}
+
+	/**
+	 * Camera strafed left
+	 */
+	public void onStrafeLeft() {
+        manager.scene().camera().strafeLeft(
+        		chunky.getShiftModifier() ? .1 : 1);
+	}
+
+	/**
+	 * Camera strafed right
+	 */
+	public void onStrafeRight() {
+        manager.scene().camera().strafeRight(
+        		chunky.getShiftModifier() ? .1 : 1);
+	}
+
+	/**
+	 * Camera moved forward
+	 */
+	public void onMoveForward() {
+        manager.scene().camera().moveForward(
+        		chunky.getShiftModifier() ? .1 : 1);
+		
+	}
+
+	/**
+	 * Camera moved backward
+	 */
+	public void onMoveBackward() {
+        manager.scene().camera().moveBackward(
+        		chunky.getShiftModifier() ? .1 : 1);
+		
+	}
+
+	/**
+	 * Camera moved forward far
+	 */
+	public void onMoveForwardFar() {
+	    manager.scene().camera().moveForward(100);
+		
+	}
+
+	/**
+	 * Camera moved backward far
+	 */
+	public void onMoveBackwardFar() {
+        manager.scene().camera().moveBackward(100);
+		
+	}
+
+	/**
+	 * Camera moved up
+	 */
+	public void onMoveUp() {
+        manager.scene().camera().moveUp(
+        		chunky.getShiftModifier() ? .1 : 1);
+		
+	}
+
+	/**
+	 * Camera moved down
+	 */
+	public void onMoveDown() {
+        manager.scene().camera().moveDown(
+        		chunky.getShiftModifier() ? .1 : 1);
+		
+	}
+
+	/**
+	 * Mouse was dragged
+	 * @param dx
+	 * @param dy
+	 */
+	public void onMouseDragged(int dx, int dy) {
+        manager.scene().camera().rotateView(
+                - (Math.PI / 250) * dx,
+                (Math.PI / 250) * dy);
+		
 	}
 }

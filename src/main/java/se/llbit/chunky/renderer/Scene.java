@@ -150,7 +150,7 @@ public class Scene {
  	 */
 	int previewCount = 2;
 	
-	private RenderManager controller;
+	private RenderManager manager;
 	private boolean clearWater = false;
 	
 	/**
@@ -162,13 +162,22 @@ public class Scene {
 	private boolean atmosphereEnabled = false;
 	private boolean volumetricFogEnabled = false;
 	
+	private int waterHeight = World.SEA_LEVEL;
+	
+	/**
+	 * Create an empty scene
+	 */
+	public Scene() {
+		
+	}
+	
 	/**
 	 * Create new scene
-	 * @param controller
+	 * @param renderManager
 	 * @param world
 	 */
-	public Scene(RenderManager controller, World world) {
-		this.controller = controller;
+	public Scene(RenderManager renderManager, World world) {
+		this.manager = renderManager;
 		this.world = world;
 		octree = new Octree(1);// empty octree
 		name = world.levelName();
@@ -182,7 +191,7 @@ public class Scene {
 	 * @param other
 	 */
 	public Scene(Scene other) {
-		this.controller = other.controller;
+		this.manager = other.manager;
 		set(other);
 	}
 
@@ -249,8 +258,8 @@ public class Scene {
 		CompoundTag canvas = new CompoundTag();
 		CompoundTag worldTag = new CompoundTag();
 		
-		canvas.addItem("width", new IntTag(controller.canvasWidth));
-		canvas.addItem("height", new IntTag(controller.canvasHeight));
+		canvas.addItem("width", new IntTag(manager.canvasWidth));
+		canvas.addItem("height", new IntTag(manager.canvasHeight));
 		canvas.addItem("gamma", new DoubleTag(gamma));
 		
 		worldTag.addItem("worldDirectoryPath",
@@ -290,7 +299,7 @@ public class Scene {
 		rootTag.write(out);
 		out.close();
 		
-		controller.saveDump(name + ".dump");
+		manager.saveDump(name + ".dump");
 	}
 	
 	/**
@@ -344,7 +353,7 @@ public class Scene {
 			
 			int width = tag.get("width").intValue();
 			int height = tag.get("height").intValue();
-			controller.setCanvasSize(width, height);
+			manager.setCanvasSize(width, height);
 			gamma = tag.get("gamma").doubleValue(DEFAULT_GAMMA);
 		}
 		
@@ -386,6 +395,7 @@ public class Scene {
 			atmosphereEnabled = worldTag.get("atmosphereEnabled").byteValue() != 0;
 			volumetricFogEnabled = worldTag.get("volumetricFogEnabled").byteValue() != 0;
 			emitterIntensity = worldTag.get("emitterIntensity").doubleValue(DEFAULT_EMITTER_INTENSITY);
+			waterHeight = worldTag.get("waterHeight").intValue(World.SEA_LEVEL);
 			sky.load(worldTag);
 		}
 		
@@ -398,7 +408,7 @@ public class Scene {
 		pauseRender = true;
 		refresh = false;
 		
-		controller.loadDump(name + ".dump");
+		manager.loadDump(name + ".dump");
 		
 		if (controls != null)
 			controls.sceneDescriptionLoaded();
@@ -413,7 +423,7 @@ public class Scene {
 							chunkList.getItem(i).longValue()));
 			}
 			
-			controller.loadChunks(chunksToLoad, this);
+			manager.loadChunks(chunksToLoad, this);
 		}
 	}
 
@@ -689,10 +699,10 @@ public class Scene {
 
 		while (true) {
 			if (!intersect(ray)) {
-				if (controller.waterHeight > 0 &&
-						ray.d.y < 0 && ray.x.y > controller.waterHeight-.125) {
+				if (waterHeight > 0 &&
+						ray.d.y < 0 && ray.x.y > waterHeight-.125) {
 					
-					ray.t = (controller.waterHeight-.125-ray.x.y) / ray.d.y;
+					ray.t = (waterHeight-.125-ray.x.y) / ray.d.y;
 					ray.distance += ray.t;
 					ray.x.scaleAdd(ray.t, ray.d, ray.x);
 					ray.currentMaterial = Block.WATER.id;
@@ -785,10 +795,10 @@ public class Scene {
 		while (true) {
 
 			if (!intersect(ray)) {
-				if (controller.waterHeight > 0 &&
-						ray.d.y < 0 && ray.x.y > controller.waterHeight-.125) {
+				if (waterHeight > 0 &&
+						ray.d.y < 0 && ray.x.y > waterHeight-.125) {
 					
-					ray.t = (controller.waterHeight-.125-ray.x.y) / ray.d.y;
+					ray.t = (waterHeight-.125-ray.x.y) / ray.d.y;
 					ray.distance += ray.t;
 					ray.x.scaleAdd(ray.t, ray.d, ray.x);
 					ray.currentMaterial = Block.WATER.id;
@@ -802,13 +812,13 @@ public class Scene {
 				} else {
 					if (ray.depth == 0) {
 						// direct sky hit
-						sky.getSkyColorInterpolated(ray, controller.waterHeight > 0);
+						sky.getSkyColorInterpolated(ray, waterHeight > 0);
 						
 					} else if (ray.specular) {
 						// sky color
-						sky.getSkySpecularColor(ray, controller.waterHeight > 0);
+						sky.getSkySpecularColor(ray, waterHeight > 0);
 					} else {
-						sky.getSkyDiffuseColor(ray, controller.waterHeight > 0);
+						sky.getSkyDiffuseColor(ray, waterHeight > 0);
 					}
 					break;
 				}
@@ -1219,17 +1229,17 @@ public class Scene {
 		
 		origin.set(xmin - xroom/2, -yroom/2, zmin - zroom/2);
 		
-		if (controller != null && controller.waterHeight > 0) {
+		if (waterHeight > 0) {
 			for (int x = 0; x < (1<<octree.depth); ++x) {
 				for (int z = 0; z < (1<<octree.depth); ++z) {
-					for (int y = yroom/2; y < (yroom/2)+controller.waterHeight-1; ++y) {
+					for (int y = yroom/2; y < (yroom/2)+waterHeight-1; ++y) {
 						octree.set(Block.WATER.id | (1<<16), x, y, z);
 					}
 				}
 			}
 			for (int x = 0; x < (1<<octree.depth); ++x) {
 				for (int z = 0; z < (1<<octree.depth); ++z) {
-					octree.set(Block.WATER.id, x, (yroom/2)+controller.waterHeight-1, z);
+					octree.set(Block.WATER.id, x, (yroom/2)+waterHeight-1, z);
 				}
 			}
 		}
@@ -1514,10 +1524,9 @@ public class Scene {
 			}
 		}
 		
-		if (controller != null)
-			controller.appendStatusText(
-				String.format("Loaded %d chunks, %d emitters, %d fence posts%n",
-				chunks, emitters, fence));
+		manager.appendStatusText(
+			String.format("Loaded %d chunks, %d emitters, %d fence posts%n",
+			chunks, emitters, fence));
 	}
 
 	/**
