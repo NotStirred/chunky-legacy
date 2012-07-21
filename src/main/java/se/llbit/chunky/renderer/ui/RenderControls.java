@@ -19,7 +19,6 @@ package se.llbit.chunky.renderer.ui;
 import java.awt.Color;
 import java.awt.Component;
 import java.awt.Desktop;
-import java.awt.Dialog;
 import java.awt.FileDialog;
 import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
@@ -188,7 +187,7 @@ public class RenderControls extends JDialog {
 		context = renderContext;
 		chunky = chunkyInstance;
 		
-		view = new Chunk3DView(this);
+		view = new Chunk3DView(this, chunkyInstance.getFrame());
 		
 		renderManager = new RenderManager(view.getCanvas(), renderContext);
 		renderManager.start();
@@ -200,7 +199,7 @@ public class RenderControls extends JDialog {
 		sceneManager.start();
 		
 		setDefaultCloseOperation(JDialog.DO_NOTHING_ON_CLOSE);
-		setModalityType(Dialog.ModalityType.MODELESS);
+		setModalityType(ModalityType.MODELESS);
 		
 		final Logger rootLogger = Logger.getRootLogger();
 		final Appender statusTextAppender = new StatusTextAppender();

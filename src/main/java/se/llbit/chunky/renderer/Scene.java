@@ -1620,7 +1620,7 @@ public class Scene {
 	 * @return <code>true</code> if this scene is to be Monte Carlo path traced
 	 */
 	public boolean pathTrace() {
-		return pathTrace ;
+		return pathTrace;
 	}
 
 	/**

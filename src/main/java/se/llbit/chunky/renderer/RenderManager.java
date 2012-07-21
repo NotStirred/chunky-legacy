@@ -559,7 +559,12 @@ public class RenderManager extends Thread implements Renderer {
 		}
 	}
 
-	private synchronized void finalizeJob(int jobId) {
+	/**
+	 * Finalize the job. Fills in raster image with RGB color values
+	 * corresponding to the collected samples.
+	 * @param jobId
+	 */
+	private void finalizeJob(int jobId) {
 		double r=0, g=0, b=0;
 		for (int x = 0; x < width[jobId]; ++x) {
 			for (int y = 0; y < height[jobId]; ++y) {
@@ -593,22 +598,8 @@ public class RenderManager extends Thread implements Renderer {
 	}
 	
 	private synchronized void waitOnWorkers() throws InterruptedException {
-		long updated = 0;
-		while (true) {
-			for (int jobId = 0; jobId < NUM_JOBS; ++jobId) {
-				long ticket = 1L<<jobId;
-				if ((done & ticket) != 0 && (updated & ticket) == 0) {
-					updated = updated | ticket;
-					if (finalizeBuffer)
-						finalizeJob(jobId);
-				}
-			}
-
-			if (done != (1L<<NUM_JOBS) - 1)
-				wait();
-			else
-				break;
-		}
+		while (done != (1L<<NUM_JOBS) - 1)
+			wait();
 	}
 	
 	private synchronized void giveTickets() {
@@ -759,6 +750,9 @@ public class RenderManager extends Thread implements Renderer {
 		vectorPool[workerId].dispose(d);
 		vectorPool[workerId].dispose(ro);
 		vectorPool[workerId].dispose(sample);
+		
+		if (finalizeBuffer)
+			finalizeJob(jobId);
 	}
 
 	@SuppressWarnings("unused")
@@ -965,7 +959,7 @@ public class RenderManager extends Thread implements Renderer {
 		synchronized (this) {
 			waitOnWorkers();
 	
-			updateCanvas("Loading saved dump...");
+			updateCanvas("Loading scene description...");
 			scene.loadSceneDescription(controls, targetFile);
 			bufferedScene.set(scene);
 			updateCanvas();
@@ -1138,8 +1132,10 @@ public class RenderManager extends Thread implements Renderer {
 		if (flag != updateBuffer) {
 			updateBuffer = flag;
 			if (flag) {
-				if (!scene.pathTrace())
-					scene.refresh();
+				/*synchronized (scene) {
+					if (!scene.pathTrace())
+						scene.refresh();
+				}*/
 				logger.debug("buffer finalization enabled");
 			} else {
 				logger.debug("buffer finalization disabled");

@@ -17,7 +17,6 @@
 package se.llbit.chunky.renderer.ui;
 
 import java.awt.BorderLayout;
-import java.awt.Dialog;
 import java.awt.Point;
 import java.awt.event.ComponentEvent;
 import java.awt.event.ComponentListener;
@@ -30,6 +29,7 @@ import java.awt.event.WindowEvent;
 import java.awt.event.WindowListener;
 
 import javax.swing.JDialog;
+import javax.swing.JFrame;
 import javax.swing.JPanel;
 
 import se.llbit.chunky.renderer.Renderer;
@@ -49,10 +49,11 @@ public class Chunk3DView extends JDialog {
     /**
      * Create the 3D view window
      * @param controls
+     * @param parentFrame 
      */
-    public Chunk3DView(final RenderControls controls) {
+    public Chunk3DView(final RenderControls controls, JFrame parentFrame) {
     	
-        setTitle("3D Chunk View");
+    	super(parentFrame, "3D Chunk View");
         
         JPanel panel = new JPanel(new BorderLayout());
         getContentPane().add(panel);
@@ -62,7 +63,7 @@ public class Chunk3DView extends JDialog {
         panel.add(canvas, BorderLayout.CENTER);
         
         setDefaultCloseOperation(JDialog.DO_NOTHING_ON_CLOSE);
-        setModalityType(Dialog.ModalityType.MODELESS);
+        setModalityType(ModalityType.MODELESS);
         
         pack();
         
