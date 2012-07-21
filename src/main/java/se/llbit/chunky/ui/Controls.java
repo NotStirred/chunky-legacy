@@ -101,7 +101,7 @@ public class Controls extends JPanel {
 
 	private JTextField zField;
 
-	private JTextField waterHeightField;
+//	private JTextField waterHeightField;
 
 	private JTabbedPane tabbedPane;
 	

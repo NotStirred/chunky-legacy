@@ -17,10 +17,13 @@
 package se.llbit.chunky.model;
 
 import se.llbit.chunky.world.Texture;
+
 import se.llbit.math.Quad;
 import se.llbit.math.Ray;
 import se.llbit.math.Vector3d;
 import se.llbit.math.Vector4d;
+
+import static se.llbit.chunky.model.Model.*;
 
 /**
  * A lever switch.
@@ -78,13 +81,13 @@ public class LeverModel {
 	static {
 		
 		Quad[] groundEW = base;
-		Quad[] groundNS = rotateObjY(groundEW);
-		Quad[] wallWest = rotateObjZ(groundEW);
-		Quad[] wallNorth = rotateObjY(wallWest);
-		Quad[] wallEast = rotateObjY(wallNorth);
-		Quad[] wallSouth = rotateObjY(wallEast);
-		Quad[] ceilingEW = rotateObjZ(wallWest);
-		Quad[] ceilingNS = rotateObjY(ceilingEW);
+		Quad[] groundNS = rotateQuadsY(groundEW);
+		Quad[] wallWest = rotateQuadsZ(groundEW);
+		Quad[] wallNorth = rotateQuadsY(wallWest);
+		Quad[] wallEast = rotateQuadsY(wallNorth);
+		Quad[] wallSouth = rotateQuadsY(wallEast);
+		Quad[] ceilingEW = rotateQuadsZ(wallWest);
+		Quad[] ceilingNS = rotateQuadsY(ceilingEW);
 		
 		baseRotated[0][0] = ceilingEW;
 		baseRotated[0][1] = ceilingEW;
@@ -103,26 +106,26 @@ public class LeverModel {
 		baseRotated[7][0] = ceilingNS;
 		baseRotated[7][1] = ceilingNS;
 		
-		Quad[] leverEWOff = translateObjX(rotateObjZ(lever, -Math.PI/4), .35);
-		Quad[] leverEWOn = translateObjX(rotateObjZ(lever, Math.PI/4), -.35);
-		Quad[] leverNSOn = rotateObjY(leverEWOn);
-		Quad[] leverNSOff = rotateObjY(leverEWOff);
+		Quad[] leverEWOff = translateQuadsX(rotateQuadsZ(lever, -Math.PI/4), .35);
+		Quad[] leverEWOn = translateQuadsX(rotateQuadsZ(lever, Math.PI/4), -.35);
+		Quad[] leverNSOn = rotateQuadsY(leverEWOn);
+		Quad[] leverNSOff = rotateQuadsY(leverEWOff);
 		
-		Quad[] leverWallWestOff = rotateObjZ(leverEWOff);
-		Quad[] leverWallNorthOff = rotateObjY(leverWallWestOff);
-		Quad[] leverWallEastOff = rotateObjY(leverWallNorthOff);
-		Quad[] leverWallSouthOff = rotateObjY(leverWallEastOff);
+		Quad[] leverWallWestOff = rotateQuadsZ(leverEWOff);
+		Quad[] leverWallNorthOff = rotateQuadsY(leverWallWestOff);
+		Quad[] leverWallEastOff = rotateQuadsY(leverWallNorthOff);
+		Quad[] leverWallSouthOff = rotateQuadsY(leverWallEastOff);
 		
-		Quad[] leverWallWestOn = rotateObjZ(leverEWOn);
-		Quad[] leverWallNorthOn = rotateObjY(leverWallWestOn);
-		Quad[] leverWallEastOn = rotateObjY(leverWallNorthOn);
-		Quad[] leverWallSouthOn = rotateObjY(leverWallEastOn);
+		Quad[] leverWallWestOn = rotateQuadsZ(leverEWOn);
+		Quad[] leverWallNorthOn = rotateQuadsY(leverWallWestOn);
+		Quad[] leverWallEastOn = rotateQuadsY(leverWallNorthOn);
+		Quad[] leverWallSouthOn = rotateQuadsY(leverWallEastOn);
 		
-		Quad[] leverCeilingEWOff = rotateObjZ(leverWallWestOn);
-		Quad[] leverCeilingEWOn = rotateObjZ(leverWallWestOff);
+		Quad[] leverCeilingEWOff = rotateQuadsZ(leverWallWestOn);
+		Quad[] leverCeilingEWOn = rotateQuadsZ(leverWallWestOff);
 		
-		Quad[] leverCeilingNSOff = rotateObjY(leverCeilingEWOff);
-		Quad[] leverCeilingNSOn = rotateObjY(leverCeilingEWOn);
+		Quad[] leverCeilingNSOff = rotateQuadsY(leverCeilingEWOff);
+		Quad[] leverCeilingNSOn = rotateQuadsY(leverCeilingEWOn);
 		
 		leverRotated[0][0] = leverCeilingEWOff;
 		leverRotated[0][1] = leverCeilingEWOn;
@@ -140,38 +143,6 @@ public class LeverModel {
 		leverRotated[6][1] = leverEWOn;
 		leverRotated[7][0] = leverCeilingNSOff;
 		leverRotated[7][1] = leverCeilingNSOn;
-	}
-	
-	private static Quad[] rotateObjY(Quad[] src) {
-		Quad[] rot = new Quad[src.length];
-		for (int i = 0; i < src.length; ++i) {
-			rot[i] = src[i].getYRotated();
-		}
-		return rot;
-	}
-	
-	private static Quad[] rotateObjZ(Quad[] src) {
-		Quad[] rot = new Quad[src.length];
-		for (int i = 0; i < src.length; ++i) {
-			rot[i] = src[i].getZRotated();
-		}
-		return rot;
-	}
-	
-	private static Quad[] rotateObjZ(Quad[] src, double angle) {
-		Quad[] rot = new Quad[src.length];
-		for (int i = 0; i < src.length; ++i) {
-			rot[i] = src[i].getZRotated(angle);
-		}
-		return rot;
-	}
-	
-	private static Quad[] translateObjX(Quad[] src, double amount) {
-		Quad[] rot = new Quad[src.length];
-		for (int i = 0; i < src.length; ++i) {
-			rot[i] = src[i].getTranslated(amount, 0, 0);
-		}
-		return rot;
 	}
 
 	@SuppressWarnings("javadoc")

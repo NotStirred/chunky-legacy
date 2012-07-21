@@ -1,0 +1,76 @@
+/* Copyright (c) 2012 Jesper Öqvist <jesper@llbit.se>
+ *
+ * This file is part of Chunky.
+ *
+ * Chunky is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation, either version 3 of the License, or
+ * (at your option) any later version.
+ *
+ * Chunky is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ * GNU General Public License for more details.
+ * You should have received a copy of the GNU General Public License
+ * along with Chunky.  If not, see <http://www.gnu.org/licenses/>.
+ */
+package se.llbit.chunky.model;
+
+import se.llbit.math.Quad;
+
+/**
+ * Utility methods for quads and triangles.
+ * @author Jesper Öqvist (jesper@llbit.se)
+ */
+public class Model {
+	/**
+	 * @param src
+	 * @return Quads rotated about the Y axis
+	 */
+	public static final Quad[] rotateQuadsY(Quad[] src) {
+		Quad[] rot = new Quad[src.length];
+		for (int i = 0; i < src.length; ++i) {
+			rot[i] = src[i].getYRotated();
+		}
+		return rot;
+	}
+	
+	/**
+	 * @param src
+	 * @return Quads rotated about the Z axis
+	 */
+	public static final Quad[] rotateQuadsZ(Quad[] src) {
+		Quad[] rot = new Quad[src.length];
+		for (int i = 0; i < src.length; ++i) {
+			rot[i] = src[i].getZRotated();
+		}
+		return rot;
+	}
+	
+	/**
+	 * @param src
+	 * @param angle
+	 * @return Quads rotated about the Z axis by some angle
+	 */
+	public static final Quad[] rotateQuadsZ(Quad[] src, double angle) {
+		Quad[] rot = new Quad[src.length];
+		for (int i = 0; i < src.length; ++i) {
+			rot[i] = src[i].getZRotated(angle);
+		}
+		return rot;
+	}
+	
+	/**
+	 * @param src
+	 * @param amount
+	 * @return Quads translated along the X axis by some amount
+	 */
+	public static final Quad[] translateQuadsX(Quad[] src, double amount) {
+		Quad[] rot = new Quad[src.length];
+		for (int i = 0; i < src.length; ++i) {
+			rot[i] = src[i].getTranslated(amount, 0, 0);
+		}
+		return rot;
+	}
+
+}

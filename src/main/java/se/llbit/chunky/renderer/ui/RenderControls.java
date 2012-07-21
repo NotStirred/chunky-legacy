@@ -377,6 +377,16 @@ public class RenderControls extends JDialog {
 		loadSceneBtn = new JButton("Load Scene");
 		loadSceneBtn.addActionListener(loadSceneListener);
 		
+		JButton loadSelectedChunksBtn = new JButton("Load Selected Chunks");
+		loadSelectedChunksBtn.setToolTipText("Load the chunks that are currently selected in the map view");
+		loadSelectedChunksBtn.addActionListener(new ActionListener() {
+			@Override
+			public void actionPerformed(ActionEvent e) {
+				renderManager.scene().loadChunks(chunky.getWorld(),
+						chunky.getSelectedChunks());
+			}
+		});
+		
 		JButton openSceneDirBtn = new JButton("Open Scene Directory");
 		openSceneDirBtn.setToolTipText("Open the directory where Chunky stores scene descriptions and renders");
 		openSceneDirBtn.addActionListener(new ActionListener() {
@@ -522,8 +532,11 @@ public class RenderControls extends JDialog {
 							.addComponent(sceneNameField))
 						.addGroup(layout.createSequentialGroup()
 							.addComponent(saveSceneBtn)
+							.addPreferredGap(ComponentPlacement.RELATED)
 							.addComponent(loadSceneBtn)
+							.addPreferredGap(ComponentPlacement.RELATED)
 							.addComponent(openSceneDirBtn))
+						.addComponent(loadSelectedChunksBtn)
 						.addComponent(sep1)
 						.addGroup(layout.createSequentialGroup()
 							.addGroup(layout.createParallelGroup()
@@ -562,6 +575,8 @@ public class RenderControls extends JDialog {
 					.addComponent(saveSceneBtn)
 					.addComponent(loadSceneBtn)
 					.addComponent(openSceneDirBtn))
+				.addPreferredGap(ComponentPlacement.UNRELATED)
+				.addComponent(loadSelectedChunksBtn)
 				.addPreferredGap(ComponentPlacement.UNRELATED)
 				.addComponent(sep1)
 				.addPreferredGap(ComponentPlacement.UNRELATED)

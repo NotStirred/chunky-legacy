@@ -16,7 +16,6 @@
  */
 package se.llbit.chunky.renderer;
 
-import java.awt.Cursor;
 import java.awt.Dimension;
 import java.awt.FileDialog;
 import java.awt.Font;
@@ -52,7 +51,6 @@ import se.llbit.chunky.renderer.RenderWorker;
 import se.llbit.chunky.renderer.ui.RenderCanvas;
 import se.llbit.chunky.renderer.ui.RenderControls;
 import se.llbit.chunky.ui.CenteredFileDialog;
-import se.llbit.chunky.world.ChunkPosition;
 import se.llbit.math.Color;
 import se.llbit.math.Ray;
 import se.llbit.math.Vector3d;
@@ -996,19 +994,6 @@ public class RenderManager extends Thread implements Renderer {
 		sceneLock.unlock();
 	}
 	
-	/**
-	 * Load chunks
-	 * @param chunksToLoad
-	 * @param scene
-	 */
-	public synchronized void loadChunks(Collection<ChunkPosition> chunksToLoad, Scene scene) {
-		canvas.setCursor(Cursor.getPredefinedCursor(Cursor.WAIT_CURSOR));
-		status.println("Loading chunks...");
-		status.flush();
-		scene.loadChunks(chunksToLoad);
-		canvas.setCursor(Cursor.getDefaultCursor());
-	}
-
 	/**
 	 * Save the current frame as a PNG image.
 	 */

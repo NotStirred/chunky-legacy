@@ -214,8 +214,10 @@ public class RenderManager extends Thread implements Renderer {
 			sampleBuffer = clCreateBuffer(context, CL_MEM_READ_WRITE,
 					3 * bufferWidth * bufferHeight * Sizeof.cl_float, null, null);
 			
+//			RenderContext renderContext = new RenderContext(
+//					ProgramProperties.getDefaultSceneDirectory(), 4);
 			World world = new World(new File(args[0]));
-			Scene scene = new Scene(null, world);
+			Scene scene = new Scene((se.llbit.chunky.renderer.RenderManager) null);
 			Collection<ChunkPosition> chunksToLoad = new LinkedList<ChunkPosition>();
 			for (int x = 0; x < 10; ++x) {
 				for (int y = 0; y < 10; ++y) {
@@ -223,7 +225,7 @@ public class RenderManager extends Thread implements Renderer {
 				}
 			}
 			world.setDimension(0);
-			scene.loadChunks(chunksToLoad);
+			scene.loadChunks(world, chunksToLoad);
 			octree = scene.getOctree();
 			origin.set(scene.getOrigin());
 			origin.scale(-1);

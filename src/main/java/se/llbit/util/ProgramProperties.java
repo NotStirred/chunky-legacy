@@ -170,4 +170,15 @@ public final class ProgramProperties {
 	public static boolean containsKey(String name) {
 		return properties.containsKey(name);
 	}
+
+	/**
+	 * @return The default scene directory
+	 */
+	public static File getDefaultSceneDirectory() {
+		if (containsKey("sceneDirectory")) {
+			return new File(getProperty("sceneDirectory"));
+		} else {
+			return new File(getSettingsDirectory(), "Scenes");
+		}
+	}
 }

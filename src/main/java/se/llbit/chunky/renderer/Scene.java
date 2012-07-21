@@ -116,7 +116,8 @@ public class Scene {
 	/**
  	 * World
  	 */
-	private World world;
+	private World loadedWorld;
+	private int loadedDimension;
 
 	/**
  	 * Octree origin
@@ -171,18 +172,6 @@ public class Scene {
 	public Scene(RenderManager renderManager) {
 		this.manager = renderManager;
 		octree = new Octree(1);// empty octree
-	}
-	
-	/**
-	 * Create new scene
-	 * @param renderManager
-	 * @param world
-	 */
-	public Scene(RenderManager renderManager, World world) {
-		this(renderManager);
-		
-		this.world = world;
-		name = world.levelName();
 		
 		if (ProgramProperties.getProperty("skymap") != null)
 			sky.loadSkyMap(ProgramProperties.getProperty("skymap"));
@@ -202,7 +191,7 @@ public class Scene {
 	 * @param other
 	 */
 	public void set(Scene other) {
-		world = other.world;
+		loadedWorld = other.loadedWorld;
 
 		// the octree reference is overwritten to save time
 		// when the other scene is changed it must create a new octree
@@ -265,9 +254,9 @@ public class Scene {
 		canvas.addItem("gamma", new DoubleTag(gamma));
 		
 		worldTag.addItem("worldDirectoryPath",
-				new StringTag(world.getWorldDirectory().getAbsolutePath()));
+				new StringTag(loadedWorld.getWorldDirectory().getAbsolutePath()));
 		worldTag.addItem("dimension",
-				new IntTag(world.currentDimension()));
+				new IntTag(loadedDimension));
 		worldTag.addItem("emittersEnabled",
 				new ByteTag(emittersEnabled ? 1 : 0));
 		worldTag.addItem("sunEnabled",
@@ -312,7 +301,8 @@ public class Scene {
 	 * @throws SceneLoadingError
 	 * @throws InterruptedException
 	 */
-	public synchronized void loadSceneDescription(RenderControls controls, File targetFile)
+	public synchronized void loadSceneDescription(
+			RenderControls controls, File targetFile)
 			throws IOException, SceneLoadingError, InterruptedException {
 		
 		DataInputStream in = new DataInputStream(
@@ -377,13 +367,17 @@ public class Scene {
 						JOptionPane.showMessageDialog(null,
 								"Could not load world: " + worldDirectoryPath);
 					} else {
-						if (world == null ||
-								world.getWorldDirectory() == null ||
-								!world.getWorldDirectory().getAbsolutePath().equals(worldDirectoryPath)) {
-							world = new World(worldDirectory);
-							world.setDimension(dimension);
-						} else if (world.currentDimension() != dimension) {
-							world.setDimension(dimension);
+						if (loadedWorld == null ||
+								loadedWorld.getWorldDirectory() == null ||
+								!loadedWorld.getWorldDirectory().getAbsolutePath().equals(worldDirectoryPath)) {
+							
+							loadedWorld = new World(worldDirectory);
+							loadedWorld.setDimension(dimension);
+							
+						} else if (loadedWorld.currentDimension() != dimension) {
+							
+							loadedWorld.setDimension(dimension);
+							
 						}
 					}
 				}
@@ -416,6 +410,7 @@ public class Scene {
 		if (controls != null)
 			controls.sceneDescriptionLoaded();
 		
+		// Load the chunks from the world
 		if (result.containsKey(cvf_chunkList)) {
 			ListTag chunkList = (ListTag) result.get(cvf_chunkList);
 			
@@ -426,7 +421,7 @@ public class Scene {
 							chunkList.getItem(i).longValue()));
 			}
 			
-			manager.loadChunks(chunksToLoad, this);
+			loadChunks(loadedWorld, chunksToLoad);
 		}
 	}
 
@@ -1185,9 +1180,16 @@ public class Scene {
 
 	/**
 	 * Load chunks into the Octree
+	 * @param world
 	 * @param chunksToLoad
 	 */
-	public synchronized void loadChunks(Collection<ChunkPosition> chunksToLoad) {
+	public synchronized void loadChunks(
+			World world,
+			Collection<ChunkPosition> chunksToLoad) {
+		
+		loadedWorld = world;
+		loadedDimension = world.currentDimension();
+		
 		int emitters = 0;
 		int fence = 0;
 		int chunks = 0;
@@ -1719,15 +1721,15 @@ public class Scene {
 	/**
 	 * @return The world object
 	 */
-	public World world() {
-		return world;
+	public World loadedWorld() {
+		return loadedWorld;
 	}
 
 	/**
 	 * Move the camera to the player position, if available.
 	 */
 	public void moveCameraToPlayer() {
-		camera.moveToPlayer(world);
+		camera.moveToPlayer(loadedWorld);
 	}
 
 	/**
