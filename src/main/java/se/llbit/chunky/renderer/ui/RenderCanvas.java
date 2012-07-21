@@ -54,7 +54,7 @@ public class RenderCanvas extends JPanel {
         		ProgramProperties.getIntProperty("3dcanvas.width", WIDTH),
         		ProgramProperties.getIntProperty("3dcanvas.height", HEIGHT)));
         setMinimumSize(new Dimension(100, 100));
-        setIgnoreRepaint(true);
+        setIgnoreRepaint(false);
     }
 
 	@Override
@@ -67,10 +67,21 @@ public class RenderCanvas extends JPanel {
 	}
 	
 	/**
+	 * Set new renderer
 	 * @param newRenderer
 	 */
 	public void setRenderer(Renderer newRenderer) {
 		renderer = newRenderer;
+		renderer.updateBuffer(isShowing());
+	}
+
+	/**
+	 * Set the update buffer flag for the renderer
+	 * @param flag 
+	 */
+	public void updateBuffer(boolean flag) {
+		if (renderer != null)
+			renderer.updateBuffer(flag);
 	}
 
 }

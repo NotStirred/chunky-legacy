@@ -19,6 +19,8 @@ package se.llbit.chunky.renderer;
 import java.awt.Graphics;
 
 /**
+ * A renderer renders to a buffered image.
+ * The buffered image in turn is displayed by a render canvas.
  * @author Jesper Öqvist <jesper@llbit.se>
  */
 public interface Renderer {
@@ -29,4 +31,11 @@ public interface Renderer {
 	 * @param height
 	 */
 	public void drawBufferedImage(Graphics g, int width, int height);
+
+	/**
+	 * Set the buffer update flag. The buffer update flag
+	 * decides wheter the renderer should update the buffered image.
+	 * @param flag
+	 */
+	public void updateBuffer(boolean flag);
 }

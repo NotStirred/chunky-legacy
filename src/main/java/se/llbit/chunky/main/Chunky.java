@@ -126,7 +126,7 @@ public class Chunky implements ChunkDiscoveryListener {
 	static {
 		// Configure the logger
 		PropertyConfigurator.configure(
-				Chunky.class.getResource("log4j.properties"));
+				Chunky.class.getResource("/log4j.properties"));
 	}
 	
 	/**
@@ -366,7 +366,7 @@ public class Chunky implements ChunkDiscoveryListener {
 	/**
 	 * Open the 3D chunk view
 	 */
-	public void open3DView() {
+	public synchronized void open3DView() {
 		if (renderControls == null || !renderControls.isDisplayable()) {
 			File sceneDir = SceneDirectorySelector.getSceneDirectory(frame);
 			RenderContext context = new RenderContext(sceneDir,
@@ -378,6 +378,10 @@ public class Chunky implements ChunkDiscoveryListener {
 				if (dialog.isAccepted()) {
 					renderControls = new RenderControls(Chunky.this, context);
 					renderControls.setSceneName(dialog.getSceneName());
+					Collection<ChunkPosition> selection =
+							chunkSelection.getSelection();
+					if (!selection.isEmpty())
+						renderControls.loadChunks(world, selection);
 				}
 			}
 		}

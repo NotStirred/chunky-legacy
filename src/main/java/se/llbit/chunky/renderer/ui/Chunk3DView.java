@@ -66,9 +66,6 @@ public class Chunk3DView extends JDialog {
         
         pack();
         
-		Point loc = controls.getLocation();
-		setLocation(loc.x + controls.getWidth(), loc.y);
-        
         addComponentListener(new ComponentListener() {
 			@Override
 			public void componentShown(ComponentEvent e) {
@@ -167,7 +164,6 @@ public class Chunk3DView extends JDialog {
         addWindowListener(new WindowListener() {
 			@Override
 			public void windowOpened(WindowEvent e) {
-				// TODO resume renderer updating canvas
 			}
 			@Override
 			public void windowIconified(WindowEvent e) {
@@ -180,13 +176,32 @@ public class Chunk3DView extends JDialog {
 			}
 			@Override
 			public void windowClosing(WindowEvent e) {
-				// TODO stop renderer from updating canvas
+				setVisible(false);
 			}
 			@Override
 			public void windowClosed(WindowEvent e) {
 			}
 			@Override
 			public void windowActivated(WindowEvent e) {
+			}
+		});
+        
+        addComponentListener(new ComponentListener() {
+			@Override
+			public void componentShown(ComponentEvent e) {
+				canvas.updateBuffer(true);
+				controls.setViewVisible(true);
+			}
+			@Override
+			public void componentResized(ComponentEvent e) {
+			}
+			@Override
+			public void componentMoved(ComponentEvent e) {
+			}
+			@Override
+			public void componentHidden(ComponentEvent e) {
+				canvas.updateBuffer(false);
+				controls.setViewVisible(false);
 			}
 		});
     }
@@ -204,5 +219,16 @@ public class Chunk3DView extends JDialog {
 	 */
 	public RenderCanvas getCanvas() {
 		return canvas;
+	}
+	
+	/**
+	 * Displays the 3D view window and places it to the right of
+	 * the parent window.
+	 * @param parent
+	 */
+	public void displayRightOf(JDialog parent) {
+		Point loc = parent.getLocation();
+		setLocation(loc.x + parent.getWidth(), loc.y);
+		setVisible(true);
 	}
 }

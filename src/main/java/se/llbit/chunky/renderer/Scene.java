@@ -31,6 +31,8 @@ import java.util.Set;
 
 import javax.swing.JOptionPane;
 
+import org.apache.log4j.Logger;
+
 import se.llbit.chunky.model.WaterModel;
 import se.llbit.chunky.renderer.ui.RenderControls;
 import se.llbit.chunky.world.Biomes;
@@ -63,6 +65,9 @@ import se.llbit.util.VectorPool;
  * Scene description.
  */
 public class Scene {
+	
+	private static final Logger logger =
+			Logger.getLogger(Scene.class);
 	
 	/**
 	 * Default specular reflection coefficient
@@ -1529,9 +1534,9 @@ public class Scene {
 			}
 		}
 		
-		manager.appendStatusText(
-			String.format("Loaded %d chunks, %d emitters, %d fence posts%n",
-			chunks, emitters, fence));
+		logger.info(
+				String.format("Loaded %d chunks, %d emitters, %d fence posts",
+						chunks, emitters, fence));
 	}
 
 	/**
@@ -1593,7 +1598,7 @@ public class Scene {
 	/**
 	 * Center the camera over the loaded chunks
 	 */
-	public void centerCamera() {
+	public void moveCameraToCenter() {
 		camera.setPosition(calcCenterCamera());
 	}
 

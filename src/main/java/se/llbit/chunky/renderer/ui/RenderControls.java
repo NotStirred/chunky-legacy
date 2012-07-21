@@ -30,6 +30,7 @@ import java.io.FilenameFilter;
 import java.io.IOException;
 import java.text.NumberFormat;
 import java.text.ParseException;
+import java.util.Collection;
 
 import javax.swing.GroupLayout;
 import javax.swing.JButton;
@@ -55,7 +56,10 @@ import javax.swing.event.DocumentListener;
 import javax.swing.text.BadLocationException;
 import javax.swing.text.Document;
 
+import org.apache.log4j.Appender;
+import org.apache.log4j.AppenderSkeleton;
 import org.apache.log4j.Logger;
+import org.apache.log4j.spi.LoggingEvent;
 
 import se.llbit.chunky.main.Chunky;
 import se.llbit.chunky.renderer.Camera;
@@ -65,6 +69,8 @@ import se.llbit.chunky.renderer.RenderStateListener;
 import se.llbit.chunky.renderer.Scene;
 import se.llbit.chunky.renderer.SceneManager;
 import se.llbit.chunky.ui.CenteredFileDialog;
+import se.llbit.chunky.world.ChunkPosition;
+import se.llbit.chunky.world.World;
 import se.llbit.util.ProgramProperties;
 
 /**
@@ -73,6 +79,51 @@ import se.llbit.util.ProgramProperties;
  */
 @SuppressWarnings("serial")
 public class RenderControls extends JDialog {
+	
+	/**
+	 * Status text appender with ring buffer.
+	 */
+	private class StatusTextAppender extends AppenderSkeleton {
+		private String[] buffer = new String[12];
+		private int start = 0;
+		private int end = 0;
+		
+		@Override
+		public void close() {
+			// Do nothing
+		}
+		@Override
+		public boolean requiresLayout() {
+			return false;
+		}
+		@Override
+		protected void append(LoggingEvent event) {
+			String message = event.getMessage().toString();
+			synchronized (this) {
+				// update ring buffer
+				buffer[end] = message;
+				end = (end+1) % buffer.length;
+				if (end == start)
+					start = (start+1) % buffer.length;
+			}
+			SwingUtilities.invokeLater(new Runnable() {
+				@Override
+				public void run() {
+					updateStatusText();
+				}
+			});
+		}
+		
+		private synchronized void updateStatusText() {
+			statusText.setText("");
+			int i = start;
+			while (i != end) {
+				statusText.append(buffer[i]);
+				statusText.append("\n");
+				i = (i+1) % buffer.length;
+			}
+		}
+	}
 
 	private static final Logger logger =
 			Logger.getLogger(RenderControls.class);
@@ -123,6 +174,8 @@ public class RenderControls extends JDialog {
 	private JTextField gammaField;
 	private RenderContext context;
 
+	private JButton showViewBtn;
+
 	/**
 	 * Create a new Render Controls dialog.
 	 * @param chunkyInstance 
@@ -149,6 +202,10 @@ public class RenderControls extends JDialog {
 		setDefaultCloseOperation(JDialog.DO_NOTHING_ON_CLOSE);
 		setModalityType(Dialog.ModalityType.MODELESS);
 		
+		final Logger rootLogger = Logger.getRootLogger();
+		final Appender statusTextAppender = new StatusTextAppender();
+		rootLogger.addAppender(statusTextAppender);
+		
 		addWindowListener(new WindowListener() {
 			@Override
 			public void windowOpened(WindowEvent e) {
@@ -164,6 +221,7 @@ public class RenderControls extends JDialog {
 			}
 			@Override
 			public void windowClosing(WindowEvent e) {
+				rootLogger.removeAppender(statusTextAppender);
 				sceneManager.interrupt();
 				RenderControls.this.dispose();
 			}
@@ -193,12 +251,15 @@ public class RenderControls extends JDialog {
 		
 		JLabel renderLbl = new JLabel("Render: ");
 		
-		JButton showViewBtn = new JButton("Show 3D View");
-		showViewBtn.setToolTipText("Show the 3D view");
+		showViewBtn = new JButton();
+		setViewVisible(false);
 		showViewBtn.addActionListener(new ActionListener() {
 			@Override
 			public void actionPerformed(ActionEvent e) {
-				view.setVisible(true);
+				if (view.isVisible())
+					view.setVisible(false);
+				else
+					view.displayRightOf(RenderControls.this);
 			}
 		});
 		
@@ -274,12 +335,14 @@ public class RenderControls extends JDialog {
 					.addGroup(layout.createParallelGroup()
 						.addComponent(tabbedPane)
 						.addComponent(showViewBtn)
-						.addComponent(renderLbl)
 						.addGroup(layout.createSequentialGroup()
+							.addComponent(renderLbl)
+							.addPreferredGap(ComponentPlacement.UNRELATED)
 							.addComponent(startRenderBtn)
 							.addPreferredGap(ComponentPlacement.UNRELATED)
-							.addComponent(stopRenderBtn))
-						.addComponent(saveFrameBtn)
+							.addComponent(stopRenderBtn)
+							.addPreferredGap(ComponentPlacement.UNRELATED)
+							.addComponent(saveFrameBtn))
 						.addComponent(statusTextScrollPane))
 					.addContainerGap());
 		layout.setVerticalGroup(
@@ -289,13 +352,11 @@ public class RenderControls extends JDialog {
 				.addPreferredGap(ComponentPlacement.UNRELATED)
 				.addComponent(showViewBtn)
 				.addPreferredGap(ComponentPlacement.UNRELATED)
-				.addComponent(renderLbl)
-				.addPreferredGap(ComponentPlacement.RELATED)
 				.addGroup(layout.createParallelGroup(Alignment.BASELINE)
+					.addComponent(renderLbl)
 					.addComponent(startRenderBtn)
-					.addComponent(stopRenderBtn))
-				.addPreferredGap(ComponentPlacement.RELATED)
-				.addComponent(saveFrameBtn)
+					.addComponent(stopRenderBtn)
+					.addComponent(saveFrameBtn))
 				.addPreferredGap(ComponentPlacement.UNRELATED)
 				.addComponent(statusTextScrollPane)
 				.addContainerGap());
@@ -382,8 +443,7 @@ public class RenderControls extends JDialog {
 		loadSelectedChunksBtn.addActionListener(new ActionListener() {
 			@Override
 			public void actionPerformed(ActionEvent e) {
-				renderManager.scene().loadChunks(chunky.getWorld(),
-						chunky.getSelectedChunks());
+				loadChunks(chunky.getWorld(), chunky.getSelectedChunks());
 			}
 		});
 		
@@ -820,7 +880,7 @@ public class RenderControls extends JDialog {
 		centerCameraBtn.addActionListener(new ActionListener() {
 			@Override
 			public void actionPerformed(ActionEvent e) {
-				renderManager.scene().centerCamera();
+				renderManager.scene().moveCameraToCenter();
 			}
 		});
 		
@@ -874,7 +934,7 @@ public class RenderControls extends JDialog {
 					.addComponent(focalOffsetField, GroupLayout.PREFERRED_SIZE, GroupLayout.PREFERRED_SIZE, GroupLayout.PREFERRED_SIZE))
 				.addPreferredGap(ComponentPlacement.UNRELATED)
 				.addComponent(autoFocusBtn)
-				.addContainerGap());
+				.addContainerGap(GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE));
 		return panel;
 	}
 
@@ -1319,7 +1379,7 @@ public class RenderControls extends JDialog {
 	 * @param sceneName The name of the scene to load
 	 */
 	public void loadScene(String sceneName) {
-		view.setVisible(true);
+		view.displayRightOf(this);
 		sceneManager.loadScene(sceneName);
 	}
 	
@@ -1450,5 +1510,30 @@ public class RenderControls extends JDialog {
 		renderManager.scene().setName(sceneName);
 		sceneNameField.setText(renderManager.scene().name());
 		updateTitle();
+	}
+	
+	/**
+	 * Load the given chunks.
+	 * @param world
+	 * @param chunks 
+	 */
+	public void loadChunks(World world, Collection<ChunkPosition> chunks) {
+		renderManager.scene().loadChunks(world, chunks);
+		renderManager.scene().moveCameraToCenter();
+		view.displayRightOf(this);
+	}
+
+	/**
+	 * Update the Show/Hide 3D view button.
+	 * @param visible
+	 */
+	public void setViewVisible(boolean visible) {
+		if (visible) {
+			showViewBtn.setText("Hide 3D View");
+			showViewBtn.setToolTipText("Hide the 3D view window");
+		} else {
+			showViewBtn.setText("Show 3D View");
+			showViewBtn.setToolTipText("Show the 3D view window");
+		}
 	}
 }

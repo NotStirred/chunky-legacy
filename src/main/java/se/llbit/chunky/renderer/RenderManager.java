@@ -24,7 +24,6 @@ import java.awt.Graphics;
 import java.awt.image.BufferedImage;
 import java.awt.image.DataBufferInt;
 import java.awt.image.Raster;
-import java.io.ByteArrayOutputStream;
 import java.io.DataInputStream;
 import java.io.DataOutputStream;
 import java.io.File;
@@ -118,9 +117,13 @@ public class RenderManager extends Thread implements Renderer {
 	 */
 	public boolean saveDumps = true;
 	
+	private boolean updateBuffer = false;
+	private boolean finalizeBuffer = false;
+	
 	private RenderCanvas canvas;
 	private Thread[] workers;
 	private BufferedImage buffer;
+	private int[] bufferData;
 	private BufferedImage backBuffer;
 	private double[][][][] samples = new double[NUM_JOBS][][][];
 	private int numSamples = 0;
@@ -161,8 +164,6 @@ public class RenderManager extends Thread implements Renderer {
 	private boolean isReady = false;
 	
 	private long frameTime;
-	private boolean statusTextUpdated;
-	private String statusText;
 	
 	private static BufferedImage watermark = ImageLoader.get("watermark.png");
 	
@@ -173,21 +174,6 @@ public class RenderManager extends Thread implements Renderer {
 	
 	private static final Font infoFont = new Font("Sans serif", Font.BOLD, 11);
 	private static FontMetrics fontMetrics;
-	
-	ByteArrayOutputStream statusBuffer = new ByteArrayOutputStream() {
-		@Override
-		public void flush() throws IOException {
-			super.flush();
-			
-			synchronized (RenderManager.this) {
-				statusText = toString();
-				statusTextUpdated = true;
-				RenderManager.this.notifyAll();
-			}
-		}
-	};
-
-	private PrintStream status = new PrintStream(statusBuffer);
 	
 	private final Lock sceneLock = new ReentrantLock();
 
@@ -320,9 +306,11 @@ public class RenderManager extends Thread implements Renderer {
 							totalSamples / 1000));
 					buf.append(String.format("%d samples per pixel%n", prevNumSamples));
 					
-					statusBuffer.reset();
-					status.print(buf);
-					status.flush();
+					logger.info(String.format("rendered for %d hours, %d minutes, %d seconds",
+							hours, minutes, seconds));
+					logger.info(String.format("%d samples per second",
+							(int) (totalSamples / (frameTime / 1000.0))));
+					logger.info(String.format("%d samples per pixel", prevNumSamples));
 					
 					if (saveDumps && (prevNumSamples % dumpInterval == 0)) {
 						frameTime += System.currentTimeMillis() - frameStart;
@@ -374,13 +362,11 @@ public class RenderManager extends Thread implements Renderer {
 	
 	private void saveFrame(int sampleCount) throws IOException {
 		String fileName = scene.name() + "-" + sampleCount + ".png";
-		status.println("Saving frame " + fileName);
-		status.flush();
+		logger.info("Saving frame " + fileName);
 		addWatermark();
 		ImageIO.write(buffer, "png",
 				new File(context.getSceneDirectory(), fileName));
-		status.println("Frame saved");
-		status.flush();
+		logger.info("Frame saved");
 	}
 
 	/**
@@ -398,8 +384,7 @@ public class RenderManager extends Thread implements Renderer {
 	void saveDump(String fileName) {
 		DataOutputStream out = null;
 		try {
-			status.println("Saving dump " + fileName);
-			status.flush();
+			logger.info("Saving render dump " + fileName);
 			out = new DataOutputStream(
 					new GZIPOutputStream(new FileOutputStream(
 					new File(context.getSceneDirectory(), fileName))));
@@ -420,11 +405,9 @@ public class RenderManager extends Thread implements Renderer {
 					}
 				}
 			}
-			status.println("Dump saved");
-			status.flush();
+			logger.info("Render dump saved");
 		} catch (IOException e) {
-			status.println("IO exception while saving dump!");
-			status.flush();
+			logger.warn("IO exception while saving render dump!", e);
 		} finally {
 			if (out != null) {
 				try {
@@ -438,16 +421,14 @@ public class RenderManager extends Thread implements Renderer {
 	void loadDump(String fileName) {
 		DataInputStream in = null;
 		try {
-			status.println("Loading dump " + fileName);
-			status.flush();
+			logger.info("Loading render dump " + fileName);
 			in = new DataInputStream(
 					new GZIPInputStream(new FileInputStream(
 					new File(context.getSceneDirectory(), fileName))));
 			int dumpWidth = in.readInt();
 			int dumpHeight= in.readInt();
 			if (dumpWidth != canvasWidth || dumpHeight != canvasHeight) {
-				status.println("Dump discarded! Incorrect widht/height.");
-				status.flush();
+				logger.warn("Render dump discarded: incorrect widht or height!");
 				in.close();
 				return;
 			}
@@ -466,15 +447,13 @@ public class RenderManager extends Thread implements Renderer {
 					}
 				}
 			}
-			status.println("Dump loaded");
-			status.flush();
+			logger.info("Render dump loaded");
 			bufferedScene.set(scene);
 			for (int jobId = 0; jobId < NUM_JOBS; ++jobId) {
 				finalizeJob(jobId);
 			}
 		} catch (IOException e) {
-			status.println("Could not load dump: Missing file or incorrect format!");
-			status.flush();
+			logger.warn("Could not load render dump: Missing file or incorrect format!", e);
 		} finally {
 			if (in != null) {
 				try {
@@ -517,6 +496,10 @@ public class RenderManager extends Thread implements Renderer {
 				BufferedImage.TYPE_INT_RGB);
 		backBuffer = new BufferedImage(canvasWidth, canvasHeight,
 				BufferedImage.TYPE_INT_RGB);
+		
+		Raster raster = buffer.getRaster();
+		DataBufferInt dataBuffer = (DataBufferInt) raster.getDataBuffer();
+		bufferData = dataBuffer.getData();
 	}
 	
 	/**
@@ -577,9 +560,9 @@ public class RenderManager extends Thread implements Renderer {
 	}
 
 	private synchronized void finalizeJob(int jobId) {
-		Raster raster = buffer.getRaster();
-		DataBufferInt dataBuffer = (DataBufferInt) raster.getDataBuffer();
-		int[] data = dataBuffer.getData();
+		if (!finalizeBuffer)
+			return;
+		
 		double r=0, g=0, b=0;
 		for (int x = 0; x < width[jobId]; ++x) {
 			for (int y = 0; y < height[jobId]; ++y) {
@@ -607,7 +590,7 @@ public class RenderManager extends Thread implements Renderer {
 				g = Math.min(1, g);
 				b = Math.min(1, b);
 				
-				data[xp + yp * canvasWidth] = Color.getRGB(r, g, b);
+				bufferData[xp + yp * canvasWidth] = Color.getRGB(r, g, b);
 			}
 		}
 	}
@@ -633,6 +616,7 @@ public class RenderManager extends Thread implements Renderer {
 	private synchronized void giveTickets() {
 		bufferedScene.gammaCorrection = scene.gammaCorrection;
 		bufferedScene.gamma = scene.gamma;
+		finalizeBuffer = updateBuffer;
 		
 		tickets = (1L<<NUM_JOBS) - 1;
 		done = 0;
@@ -959,13 +943,11 @@ public class RenderManager extends Thread implements Renderer {
 		synchronized (this) {
 			waitOnWorkers();
 			
-			status.println("Saving scene " + targetFile.getName());
-			status.flush();
+			logger.info("Saving scene " + targetFile.getName());
 	
 			bufferedScene.saveSceneDescription(targetFile);
 			
-			status.println("Scene saved");
-			status.flush();
+			logger.info("Scene saved");
 		}
 		sceneLock.unlock();
 	}
@@ -985,7 +967,6 @@ public class RenderManager extends Thread implements Renderer {
 		synchronized (this) {
 			waitOnWorkers();
 	
-			statusBuffer.reset();
 			updateCanvas("Loading saved dump...");
 			scene.loadSceneDescription(controls, targetFile);
 			bufferedScene.set(scene);
@@ -1063,17 +1044,6 @@ public class RenderManager extends Thread implements Renderer {
 		initBuffers();
 		canvas.setPreferredSize(new Dimension(width, height));
 		scene.refresh();
-	}
-
-	/**
-	 * @return The status text
-	 * @throws InterruptedException
-	 */
-	public synchronized String getStatusText() throws InterruptedException {
-		while (!statusTextUpdated)
-			wait();
-		statusTextUpdated = false;
-		return statusText;
 	}
 
 	/**
@@ -1158,19 +1128,24 @@ public class RenderManager extends Thread implements Renderer {
 		}
 	}
 
-	/**
-	 * Append a new message to the status text
-	 * @param text
-	 */
-	public void appendStatusText(String text) {
-		status.append(text);
-		status.flush();
-	}
-
 	@Override
 	public void drawBufferedImage(Graphics g, int width, int height) {
 		synchronized (backBuffer) {
 			g.drawImage(backBuffer, 0, 0, width, height, null);
+		}
+	}
+
+	@Override
+	public synchronized void updateBuffer(boolean flag) {
+		if (flag != updateBuffer) {
+			updateBuffer = flag;
+			if (flag) {
+				if (!scene.pathTrace())
+					scene.refresh();
+				logger.debug("buffer finalization enabled");
+			} else {
+				logger.debug("buffer finalization disabled");
+			}
 		}
 	}
 }
