@@ -560,9 +560,6 @@ public class RenderManager extends Thread implements Renderer {
 	}
 
 	private synchronized void finalizeJob(int jobId) {
-		if (!finalizeBuffer)
-			return;
-		
 		double r=0, g=0, b=0;
 		for (int x = 0; x < width[jobId]; ++x) {
 			for (int y = 0; y < height[jobId]; ++y) {
@@ -602,7 +599,8 @@ public class RenderManager extends Thread implements Renderer {
 				long ticket = 1L<<jobId;
 				if ((done & ticket) != 0 && (updated & ticket) == 0) {
 					updated = updated | ticket;
-					finalizeJob(jobId);
+					if (finalizeBuffer)
+						finalizeJob(jobId);
 				}
 			}
 
