@@ -40,13 +40,10 @@ import javax.swing.JComboBox;
 import javax.swing.JLabel;
 import javax.swing.JDialog;
 import javax.swing.JPanel;
-import javax.swing.JScrollPane;
 import javax.swing.JSeparator;
 import javax.swing.JSlider;
 import javax.swing.JTabbedPane;
-import javax.swing.JTextArea;
 import javax.swing.JTextField;
-import javax.swing.SwingUtilities;
 import javax.swing.GroupLayout.Alignment;
 import javax.swing.LayoutStyle.ComponentPlacement;
 import javax.swing.event.ChangeEvent;
@@ -56,10 +53,7 @@ import javax.swing.event.DocumentListener;
 import javax.swing.text.BadLocationException;
 import javax.swing.text.Document;
 
-import org.apache.log4j.Appender;
-import org.apache.log4j.AppenderSkeleton;
 import org.apache.log4j.Logger;
-import org.apache.log4j.spi.LoggingEvent;
 
 import se.llbit.chunky.main.Chunky;
 import se.llbit.chunky.renderer.Camera;
@@ -80,51 +74,6 @@ import se.llbit.util.ProgramProperties;
 @SuppressWarnings("serial")
 public class RenderControls extends JDialog {
 	
-	/**
-	 * Status text appender with ring buffer.
-	 */
-	private class StatusTextAppender extends AppenderSkeleton {
-		private String[] buffer = new String[12];
-		private int start = 0;
-		private int end = 0;
-		
-		@Override
-		public void close() {
-			// Do nothing
-		}
-		@Override
-		public boolean requiresLayout() {
-			return false;
-		}
-		@Override
-		protected void append(LoggingEvent event) {
-			String message = event.getMessage().toString();
-			synchronized (this) {
-				// update ring buffer
-				buffer[end] = message;
-				end = (end+1) % buffer.length;
-				if (end == start)
-					start = (start+1) % buffer.length;
-			}
-			SwingUtilities.invokeLater(new Runnable() {
-				@Override
-				public void run() {
-					updateStatusText();
-				}
-			});
-		}
-		
-		private synchronized void updateStatusText() {
-			statusText.setText("");
-			int i = start;
-			while (i != end) {
-				statusText.append(buffer[i]);
-				statusText.append("\n");
-				i = (i+1) % buffer.length;
-			}
-		}
-	}
-
 	private static final Logger logger =
 			Logger.getLogger(RenderControls.class);
 	
@@ -156,7 +105,6 @@ public class RenderControls extends JDialog {
 	private JCheckBox directLight;
 	private JButton saveSceneBtn;
 	private JButton loadSceneBtn;
-	private JTextArea statusText;
 	private JButton saveFrameBtn;
 	private JCheckBox stillWaterCB;
 	private JTextField sceneNameField;
@@ -174,7 +122,13 @@ public class RenderControls extends JDialog {
 	private JTextField gammaField;
 	private RenderContext context;
 
-	private JButton showViewBtn;
+	private JButton showPreviewBtn;
+
+	private JLabel renderTimeLbl;
+
+	private JLabel samplesPerSecondLbl;
+
+	private JLabel sppLbl;
 
 	/**
 	 * Create a new Render Controls dialog.
@@ -190,7 +144,8 @@ public class RenderControls extends JDialog {
 		
 		view = new Chunk3DView(this, chunkyInstance.getFrame());
 		
-		renderManager = new RenderManager(view.getCanvas(), renderContext);
+		renderManager = new RenderManager(
+				view.getCanvas(), renderContext, this);
 		renderManager.start();
 		
 		view.setRenderer(renderManager);
@@ -201,10 +156,6 @@ public class RenderControls extends JDialog {
 		
 		setDefaultCloseOperation(JDialog.DO_NOTHING_ON_CLOSE);
 		setModalityType(ModalityType.MODELESS);
-		
-		final Logger rootLogger = Logger.getRootLogger();
-		final Appender statusTextAppender = new StatusTextAppender();
-		rootLogger.addAppender(statusTextAppender);
 		
 		addWindowListener(new WindowListener() {
 			@Override
@@ -221,7 +172,6 @@ public class RenderControls extends JDialog {
 			}
 			@Override
 			public void windowClosing(WindowEvent e) {
-				rootLogger.removeAppender(statusTextAppender);
 				sceneManager.interrupt();
 				RenderControls.this.dispose();
 			}
@@ -251,9 +201,9 @@ public class RenderControls extends JDialog {
 		
 		JLabel renderLbl = new JLabel("Render: ");
 		
-		showViewBtn = new JButton();
+		showPreviewBtn = new JButton();
 		setViewVisible(false);
-		showViewBtn.addActionListener(new ActionListener() {
+		showPreviewBtn.addActionListener(new ActionListener() {
 			@Override
 			public void actionPerformed(ActionEvent e) {
 				if (view.isVisible())
@@ -322,9 +272,13 @@ public class RenderControls extends JDialog {
 		saveFrameBtn = new JButton("Save Current Frame");
 		saveFrameBtn.addActionListener(saveFrameListener);
 		
-		statusText = new JTextArea(7, 30);
-		statusText.setEditable(false);
-		JScrollPane statusTextScrollPane = new JScrollPane(statusText);
+		renderTimeLbl = new JLabel();
+		samplesPerSecondLbl = new JLabel();
+		sppLbl = new JLabel();
+		
+		setRenderTime(0);
+		setSamplesPerSecond(0);
+		setSPP(0);
 		
 		JPanel panel = new JPanel();
 		GroupLayout layout = new GroupLayout(panel);
@@ -334,7 +288,7 @@ public class RenderControls extends JDialog {
 					.addContainerGap()
 					.addGroup(layout.createParallelGroup()
 						.addComponent(tabbedPane)
-						.addComponent(showViewBtn)
+						.addComponent(showPreviewBtn)
 						.addGroup(layout.createSequentialGroup()
 							.addComponent(renderLbl)
 							.addPreferredGap(ComponentPlacement.UNRELATED)
@@ -343,14 +297,16 @@ public class RenderControls extends JDialog {
 							.addComponent(stopRenderBtn)
 							.addPreferredGap(ComponentPlacement.UNRELATED)
 							.addComponent(saveFrameBtn))
-						.addComponent(statusTextScrollPane))
+						.addComponent(renderTimeLbl)
+						.addComponent(samplesPerSecondLbl)
+						.addComponent(sppLbl))
 					.addContainerGap());
 		layout.setVerticalGroup(
 			layout.createSequentialGroup()
 				.addContainerGap()
 				.addComponent(tabbedPane)
 				.addPreferredGap(ComponentPlacement.UNRELATED)
-				.addComponent(showViewBtn)
+				.addComponent(showPreviewBtn)
 				.addPreferredGap(ComponentPlacement.UNRELATED)
 				.addGroup(layout.createParallelGroup(Alignment.BASELINE)
 					.addComponent(renderLbl)
@@ -358,7 +314,9 @@ public class RenderControls extends JDialog {
 					.addComponent(stopRenderBtn)
 					.addComponent(saveFrameBtn))
 				.addPreferredGap(ComponentPlacement.UNRELATED)
-				.addComponent(statusTextScrollPane)
+				.addComponent(renderTimeLbl)
+				.addComponent(samplesPerSecondLbl)
+				.addComponent(sppLbl)
 				.addContainerGap());
 		setContentPane(panel);
 		
@@ -1332,15 +1290,6 @@ public class RenderControls extends JDialog {
 		fovSlider.addChangeListener(fovListener);
 	}
 
-	protected void setStatusText(final String text) {
-		SwingUtilities.invokeLater(new Runnable() {
-			@Override
-			public void run() {
-				statusText.setText(text);
-			}
-		});
-	}
-	
 	protected void updateGammaField() {
 		gammaField.removeActionListener(gammaFieldListener);
 		gammaField.setText(String.format("%.2f", renderManager.scene().getGamma()));
@@ -1488,11 +1437,11 @@ public class RenderControls extends JDialog {
 	 */
 	public void setViewVisible(boolean visible) {
 		if (visible) {
-			showViewBtn.setText("Hide 3D View");
-			showViewBtn.setToolTipText("Hide the 3D view window");
+			showPreviewBtn.setText("Hide Preview");
+			showPreviewBtn.setToolTipText("Hide the preview window");
 		} else {
-			showViewBtn.setText("Show 3D View");
-			showViewBtn.setToolTipText("Show the 3D view window");
+			showPreviewBtn.setText("Show Preview");
+			showPreviewBtn.setToolTipText("Show the preview window");
 		}
 	}
 	
@@ -1548,5 +1497,34 @@ public class RenderControls extends JDialog {
 		heightField.setText("" + height);
 		view.getCanvas().setPreferredSize(new Dimension(width, height));
 		view.pack();
+	}
+
+	/**
+	 * Update render time status label
+	 * @param time Total render time in milliseconds
+	 */
+	public void setRenderTime(long time) {
+		int seconds = (int) ((time / 1000) % 60);
+		int minutes = (int) ((time / 60000) % 60);
+		int hours = (int) (time / 3600000);
+		renderTimeLbl.setText(String.format(
+				"Render time: %d hours, %d minutes, %d seconds",
+				hours, minutes, seconds));
+	}
+
+	/**
+	 * Update samples per second status label
+	 * @param samples Samples per second
+	 */
+	public void setSamplesPerSecond(int samples) {
+		samplesPerSecondLbl.setText(String.format("Samples per second: %d", samples));
+	}
+
+	/**
+	 * Update SPP status label
+	 * @param spp Samples per pixel
+	 */
+	public void setSPP(int spp) {
+		sppLbl.setText(String.format("SPP: %d", spp));
 	}
 }

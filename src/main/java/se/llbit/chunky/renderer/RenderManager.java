@@ -177,19 +177,24 @@ public class RenderManager extends Thread implements Renderer {
 	private final Lock sceneLock = new ReentrantLock();
 
 	private RenderContext context;
+
+	private RenderControls renderControls;
 	
 	/**
 	 * Constructor
 	 * @param canvas
 	 * @param context 
+	 * @param controls 
 	 */
-	public RenderManager(RenderCanvas canvas, RenderContext context) {
+	public RenderManager(RenderCanvas canvas, RenderContext context,
+			RenderControls controls) {
 		
 		super("Render Manager");
 		
 		this.numThreads = context.numRenderThreads();
 		this.canvas = canvas;
 		this.context = context;
+		renderControls = controls;
 		
 		scene = new Scene(this);
 		bufferedScene = new Scene(scene);
@@ -305,11 +310,9 @@ public class RenderManager extends Thread implements Renderer {
 							totalSamples / 1000));
 					buf.append(String.format("%d samples per pixel%n", prevNumSamples));
 					
-					logger.info(String.format("rendered for %d hours, %d minutes, %d seconds",
-							hours, minutes, seconds));
-					logger.info(String.format("%d samples per second",
-							(int) (totalSamples / (frameTime / 1000.0))));
-					logger.info(String.format("%d samples per pixel", prevNumSamples));
+					renderControls.setRenderTime(frameTime);
+					renderControls.setSamplesPerSecond((int) (totalSamples / (frameTime / 1000.0)));
+					renderControls.setSPP(prevNumSamples);
 					
 					if (saveDumps && (prevNumSamples % dumpInterval == 0)) {
 						frameTime += System.currentTimeMillis() - frameStart;
