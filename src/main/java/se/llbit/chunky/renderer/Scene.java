@@ -413,7 +413,7 @@ public class Scene {
 		manager.loadDump(name + ".dump");
 		
 		if (controls != null)
-			controls.sceneDescriptionLoaded();
+			controls.sceneLoaded();
 		
 		// Load the chunks from the world
 		if (result.containsKey(cvf_chunkList)) {

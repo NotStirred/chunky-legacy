@@ -19,6 +19,7 @@ package se.llbit.chunky.renderer.ui;
 import java.awt.Color;
 import java.awt.Component;
 import java.awt.Desktop;
+import java.awt.Dimension;
 import java.awt.FileDialog;
 import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
@@ -467,12 +468,9 @@ public class RenderControls extends JDialog {
 		halfCanvasSizeBtn.addActionListener(new ActionListener() {
 			@Override
 			public void actionPerformed(ActionEvent e) {
-				try {
-					renderManager.halveCanvasSize();
-					widthField.setText("" + renderManager.getCanvasWidth());
-					heightField.setText("" + renderManager.getCanvasHeight());
-				} catch (InterruptedException e1) {
-				}
+				int width = renderManager.getCanvasWidth() / 2;
+				int height = renderManager.getCanvasHeight() / 2;
+				setCanvasSize(width, height);
 			}
 		});
 		JButton doubleCanvasSizeBtn = new JButton("Double");
@@ -480,12 +478,9 @@ public class RenderControls extends JDialog {
 		doubleCanvasSizeBtn.addActionListener(new ActionListener() {
 			@Override
 			public void actionPerformed(ActionEvent e) {
-				try {
-					renderManager.doubleCanvasSize();
-					widthField.setText("" + renderManager.getCanvasWidth());
-					heightField.setText("" + renderManager.getCanvasHeight());
-				} catch (InterruptedException e1) {
-				}
+				int width = renderManager.getCanvasWidth() * 2;
+				int height = renderManager.getCanvasHeight() * 2;
+				setCanvasSize(width, height);
 			}
 		});
 		
@@ -975,14 +970,11 @@ public class RenderControls extends JDialog {
 		@Override
 		public void actionPerformed(ActionEvent e) {
 			try {
-				renderManager.setCanvasSize(
-						Integer.parseInt(widthField.getText()),
-						Integer.parseInt(heightField.getText()));
-				widthField.setText("" + renderManager.getCanvasWidth());
-				heightField.setText("" + renderManager.getCanvasHeight());
+				int width = Integer.parseInt(widthField.getText());
+				int height = Integer.parseInt(heightField.getText());
+				setCanvasSize(width, height);
 			} catch (NumberFormatException e1) {
 				logger.info("Failed to set canvas size: invalid dimensions!");
-			} catch (InterruptedException e1) {
 			}
 		}
 	};
@@ -1383,38 +1375,6 @@ public class RenderControls extends JDialog {
 	}
 	
 	/**
-	 * Called when a new scene description has been loaded
-	 */
-	public void sceneDescriptionLoaded() {
-		updateDofField();
-		updateFovField();
-		updateFocalOffsetField();
-		updateDofSlider();
-		updateFovSlider();
-		updateFocalOffsetSlider();
-		updateWidthField();
-		updateHeightField();
-		updateEmitterIntensitySlider();
-		updateSunIntensitySlider();
-		updateSunYawSlider();
-		updateSunPitchSlider();
-		updateStillWater();
-		updateClearWater();
-		updateSkyRotation();
-		updateBiomeColorsCB();
-		updateAtmosphereCheckBox();
-		updateVolumetricFogCheckBox();
-		updateTitle();
-		updateGammaField();
-		updateGammaSlider();
-		sceneNameField.setText(renderManager.scene().name());
-		enableEmitters.setSelected(renderManager.scene().getEmittersEnabled());
-		directLight.setSelected(renderManager.scene().getDirectLight());
-		startRenderBtn.setText("RESUME");
-		stopRenderBtn.setEnabled(true);
-	}
-	
-	/**
 	 * Called when the current scene has been saved
 	 */
 	public void sceneSaved() {
@@ -1534,5 +1494,59 @@ public class RenderControls extends JDialog {
 			showViewBtn.setText("Show 3D View");
 			showViewBtn.setToolTipText("Show the 3D view window");
 		}
+	}
+	
+	protected void setCanvasSize(int width, int height) {
+		try {
+			renderManager.setCanvasSize(width, height);
+			width = renderManager.getCanvasWidth();
+			height = renderManager.getCanvasHeight();
+			widthField.setText("" + width);
+			heightField.setText("" + height);
+			view.getCanvas().setPreferredSize(new Dimension(width, height));
+			view.pack();
+		} catch (InterruptedException e) {
+			logger.info("Canvas size update interrupted");
+		}
+	}
+
+	/**
+	 * Method to notify the render controls dialog that a scene has been loaded.
+	 * Causes canvas size to be updated.
+	 */
+	public synchronized void sceneLoaded() {
+		updateDofField();
+		updateFovField();
+		updateFocalOffsetField();
+		updateDofSlider();
+		updateFovSlider();
+		updateFocalOffsetSlider();
+		updateWidthField();
+		updateHeightField();
+		updateEmitterIntensitySlider();
+		updateSunIntensitySlider();
+		updateSunYawSlider();
+		updateSunPitchSlider();
+		updateStillWater();
+		updateClearWater();
+		updateSkyRotation();
+		updateBiomeColorsCB();
+		updateAtmosphereCheckBox();
+		updateVolumetricFogCheckBox();
+		updateTitle();
+		updateGammaField();
+		updateGammaSlider();
+		sceneNameField.setText(renderManager.scene().name());
+		enableEmitters.setSelected(renderManager.scene().getEmittersEnabled());
+		directLight.setSelected(renderManager.scene().getDirectLight());
+		startRenderBtn.setText("RESUME");
+		stopRenderBtn.setEnabled(true);
+		
+		int width = renderManager.getCanvasWidth();
+		int height = renderManager.getCanvasHeight();
+		widthField.setText("" + width);
+		heightField.setText("" + height);
+		view.getCanvas().setPreferredSize(new Dimension(width, height));
+		view.pack();
 	}
 }

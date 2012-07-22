@@ -16,7 +16,6 @@
  */
 package se.llbit.chunky.renderer;
 
-import java.awt.Dimension;
 import java.awt.FileDialog;
 import java.awt.Font;
 import java.awt.FontMetrics;
@@ -513,8 +512,8 @@ public class RenderManager extends Thread implements Renderer {
 				Graphics g = backBuffer.getGraphics();
 				g.drawImage(buffer, 0, 0, null);
 	
-				int width = canvas.getWidth();
-				int height = canvas.getHeight();
+				int width = canvasWidth;
+				int height = canvasHeight;
 				if (!warningText.isEmpty()) {
 					g.setColor(java.awt.Color.red);
 					int x0 = width/2;
@@ -754,173 +753,6 @@ public class RenderManager extends Thread implements Renderer {
 		if (finalizeBuffer)
 			finalizeJob(jobId);
 	}
-
-	@SuppressWarnings("unused")
-	private void doLensTest(Graphics g, double x, double z) {
-		double radius = .05;
-		double lensOffset = .02;
-		double lensD = radius;
-		double offset2 = lensOffset + lensD;
-		double filmWidth = .035;
-		double c1 = -lensOffset - radius;
-		double c2 = -offset2 + radius;
-		double n1 = 1.5;
-		double aperture_w = 0.03;
-		double rx;
-		double rz;
-		double B, C, discSqrt;
-		double t0, t1, t2;
-		double n1n2, radicand;
-		
-		int w = canvas.getWidth()-1;
-		int h = canvas.getHeight()-1;
-		double scale = 2;
-		
-		Vector3d o = vectorPool[0].get();
-		Vector3d n = vectorPool[0].get();
-		Vector3d i = vectorPool[0].get();
-		Vector3d i0 = vectorPool[0].get();
-		Vector3d d = vectorPool[0].get();
-		Vector3d d2 = vectorPool[0].get();
-		
-		while (true) {
-			rx = 2 * random[numThreads].nextDouble() - 1;
-			rz = 2 * random[numThreads].nextDouble() - 1;
-			double s = rx*rx + rz*rz;
-			if (s > Ray.EPSILON && s <= 1) {
-				s = Math.sqrt(s);
-				rx *= aperture_w;
-				rz *= aperture_w;
-				break;
-			}
-		}
-
-		i0.set(filmWidth*x, 0, filmWidth*z);
-		d.set(rx - i0.x, -lensOffset, - i0.z);
-		d.normalize();
-		
-		g.setColor(java.awt.Color.green);
-		g.drawArc((int) Math.round(lensOffset * scale * w), h/2 - (int) Math.round(radius * scale * h),
-				(int) Math.round(2*radius * scale * w), (int) Math.round(2*radius * scale * h), 90, 180);
-		g.drawArc((int) Math.round((offset2 - 2*radius) * scale * w), h/2 - (int) Math.round(radius * scale * h),
-				(int) Math.round(2*radius * scale * w), (int) Math.round(2*radius * scale * h), 270, 180);
-		
-		// BACK surface
-		o.set(i0.x, i0.y - c1, i0.z);
-		
-		B = 2 * d.dot(o);
-		C = o.dot(o) - radius*radius;
-		radicand = B*B - 4*C;
-		if (radicand < Ray.EPSILON)
-			return;
-		discSqrt = Math.sqrt(radicand);
-		if (B < 0)
-			t0 = (-B - discSqrt) / 2;
-		else
-			t0 = (-B + discSqrt) / 2;
-		
-		if (t0 <= 0 || t0 == Double.POSITIVE_INFINITY) {
-			return;
-		}
-		
-		i.x = i0.x + d.x*t0;
-		i.y = i0.y + d.y*t0;
-		i.z = i0.z + d.z*t0;
-		
-		g.setColor(java.awt.Color.red);
-		g.drawLine((int) Math.round(-i0.y * scale * w), h/2 + (int) Math.round(i0.x * scale * h),
-				(int) Math.round(-i.y * scale * w), h/2 + (int) Math.round(i.x * scale * h));
-		
-		n.set(i.x, i.y - c1, i.z);
-		n.normalize();
-		
-		n1n2 = 1 / n1;
-		t1 = -n.dot(d);
-		radicand = 1 - n1n2*n1n2 * (1 - t1*t1);
-		if (radicand < Ray.EPSILON) {
-			return;
-		}
-		t2 = Math.sqrt(radicand);
-		if (t1 > 0) {
-			d2.x = n1n2*d.x + (n1n2*t1 - t2)*n.x;
-			d2.y = n1n2*d.y + (n1n2*t1 - t2)*n.y;
-			d2.z = n1n2*d.z + (n1n2*t1 - t2)*n.z;
-		} else {
-			d2.x = n1n2*d.x - (n1n2*t1 - t2)*n.x;
-			d2.y = n1n2*d.y - (n1n2*t1 - t2)*n.y;
-			d2.z = n1n2*d.z - (n1n2*t1 - t2)*n.z;
-		}
-		
-		d2.normalize();
-		d.set(d2);
-		
-		// FRONT surface
-		i0.set(i);
-		o.set(i0.x, i0.y - c2, i0.z);
-		
-		B = 2 * d.dot(o);
-		C = o.dot(o) - radius*radius;
-		radicand = B*B - 4*C;
-		if (radicand < Ray.EPSILON)
-			return;
-		discSqrt = Math.sqrt(radicand);
-		if (B < 0)
-			t0 = (-B - discSqrt) / 2;
-		else
-			t0 = (-B + discSqrt) / 2;
-		
-		if (t0 <= 0 || t0 == Double.POSITIVE_INFINITY) {
-			return;
-		}
-		
-		i.x = i0.x + d.x*t0;
-		i.y = i0.y + d.y*t0;
-		i.z = i0.z + d.z*t0;
-		
-		g.setColor(java.awt.Color.red);
-		g.drawLine((int) Math.round(-i0.y * scale * w), h/2 + (int) Math.round(i0.x * scale * h),
-				(int) Math.round(-i.y * scale * w), h/2 + (int) Math.round(i.x * scale * h));
-		
-		n.set(-i.x, c2 - i.y, -i.z);
-		n.normalize();
-		
-		n1n2 = 1.5;
-		t1 = -n.dot(d);
-		radicand = 1 - n1n2*n1n2 * (1 - t1*t1);
-		if (radicand < Ray.EPSILON) {
-			return;
-		}
-		t2 = Math.sqrt(radicand);
-		if (t1 > 0) {
-			d2.x = n1n2*d.x + (n1n2*t1 - t2)*n.x;
-			d2.y = n1n2*d.y + (n1n2*t1 - t2)*n.y;
-			d2.z = n1n2*d.z + (n1n2*t1 - t2)*n.z;
-		} else {
-			d2.x = n1n2*d.x - (n1n2*t1 - t2)*n.x;
-			d2.y = n1n2*d.y - (n1n2*t1 - t2)*n.y;
-			d2.z = n1n2*d.z - (n1n2*t1 - t2)*n.z;
-		}
-		
-		d2.normalize();
-		d.set(d2);
-		
-		t0 = 2;
-		i0.set(i);
-		i.x = i0.x + d.x*t0;
-		i.y = i0.y + d.y*t0;
-		i.z = i0.z + d.z*t0;
-		
-		g.setColor(java.awt.Color.red);
-		g.drawLine((int) Math.round(-i0.y * scale * w), h/2 + (int) Math.round(i0.x * scale * h),
-				(int) Math.round(-i.y * scale * w), h/2 + (int) Math.round(i.x * scale * h));
-		
-		vectorPool[0].dispose(o);
-		vectorPool[0].dispose(n);
-		vectorPool[0].dispose(i0);
-		vectorPool[0].dispose(i);
-		vectorPool[0].dispose(d);
-		vectorPool[0].dispose(d2);
-	}
 	
 	/**
 	 * Save the current scene
@@ -1034,7 +866,6 @@ public class RenderManager extends Thread implements Renderer {
 		canvasWidth = Math.max(MIN_CANVAS_WIDTH, width);
 		canvasHeight = Math.max(MIN_CANVAS_HEIGHT, height);
 		initBuffers();
-		canvas.setPreferredSize(new Dimension(width, height));
 		scene.refresh();
 	}
 
@@ -1059,22 +890,6 @@ public class RenderManager extends Thread implements Renderer {
 		return scene;
 	}
 
-	/**
-	 * Halves the canvas width and height
-	 * @throws InterruptedException
-	 */
-	public synchronized void halveCanvasSize() throws InterruptedException {
-		setCanvasSize(canvasWidth/2, canvasHeight/2);
-	}
-	
-	/**
-	 * Doubles the canvas width and height
-	 * @throws InterruptedException
-	 */
-	public void doubleCanvasSize() throws InterruptedException {
-		setCanvasSize(canvasWidth*2, canvasHeight*2);
-	}
-	
 	/**
 	 * Add a render state listener
 	 * @param listener
