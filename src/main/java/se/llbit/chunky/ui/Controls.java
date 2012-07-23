@@ -447,19 +447,28 @@ public class Controls extends JPanel {
 			}
 		});
 		
-		JButton visitDevBlogBtn = new JButton("Visit Dev Blog");
+		JButton visitDevBlogBtn = new JButton("Visit Community");
 		visitDevBlogBtn.addActionListener(new ActionListener() {
 			@Override
 			public void actionPerformed(ActionEvent e) {
 				if (Desktop.isDesktopSupported()) {
 					try {
-						Desktop.getDesktop().browse(new URI("http://llbit.se"));
+						Desktop.getDesktop().browse(new URI("http://www.reddit.com/r/chunky"));
 					} catch (IOException e1) {
 						e1.printStackTrace();
 					} catch (URISyntaxException e1) {
 						e1.printStackTrace();
 					}
 				}
+			}
+		});
+		
+		JButton showCreditsBtn = new JButton("Show Credits");
+		showCreditsBtn.addActionListener(new ActionListener() {
+			@Override
+			public void actionPerformed(ActionEvent e) {
+				Credits credits = new Credits(chunky.getFrame());
+				credits.setVisible(true);
 			}
 		});
 		
@@ -472,7 +481,8 @@ public class Controls extends JPanel {
 					.addGroup(layout.createParallelGroup(Alignment.LEADING)
 						.addComponent(aboutLbl, GroupLayout.DEFAULT_SIZE, WIDTH_BIG, Short.MAX_VALUE)
 						.addComponent(visitWikiBtn, GroupLayout.DEFAULT_SIZE, WIDTH_BIG, Short.MAX_VALUE)
-						.addComponent(visitDevBlogBtn, GroupLayout.DEFAULT_SIZE, WIDTH_BIG, Short.MAX_VALUE))
+						.addComponent(visitDevBlogBtn, GroupLayout.DEFAULT_SIZE, WIDTH_BIG, Short.MAX_VALUE)
+						.addComponent(showCreditsBtn, GroupLayout.DEFAULT_SIZE, WIDTH_BIG, Short.MAX_VALUE))
 					.addContainerGap())
 			);
 		layout.setVerticalGroup(
@@ -484,7 +494,9 @@ public class Controls extends JPanel {
 				.addComponent(visitWikiBtn, GroupLayout.PREFERRED_SIZE, GroupLayout.PREFERRED_SIZE, GroupLayout.PREFERRED_SIZE)
 				.addPreferredGap(ComponentPlacement.UNRELATED)
 				.addComponent(visitDevBlogBtn, GroupLayout.PREFERRED_SIZE, GroupLayout.PREFERRED_SIZE, GroupLayout.PREFERRED_SIZE)
-				.addContainerGap(10, 10))
+				.addPreferredGap(ComponentPlacement.UNRELATED)
+				.addComponent(showCreditsBtn, GroupLayout.PREFERRED_SIZE, GroupLayout.PREFERRED_SIZE, GroupLayout.PREFERRED_SIZE)
+				.addContainerGap())
 		);
 		
 		return aboutPanel;
