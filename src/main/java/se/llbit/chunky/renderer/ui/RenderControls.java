@@ -1545,20 +1545,23 @@ public class RenderControls extends JDialog {
 		
 		sppLbl.setText(String.format("SPP: %d", spp));
 		int interval = renderManager.dumpInterval;
-		int target = ((spp / interval) + 1) * interval;
-		setProgress("Rendering", spp, target);
+		int start = (spp / interval) * interval;
+		int target = start + interval;
+		setProgress("Rendering", spp, start, target);
 	}
 	
 	/**
 	 * Update the progress bar
 	 * @param task
 	 * @param done
+	 * @param start 
 	 * @param target
 	 */
-	public void setProgress(String task, int done, int target) {
+	public void setProgress(String task, int done, int start, int target) {
 		if (progressBar != null && progressLbl != null) {
 			progressLbl.setText(String.format("%s: %d of %d",
 					task, done, target));
+			progressBar.setMinimum(start);
 			progressBar.setMaximum(target);
 			progressBar.setValue(Math.min(target, done));
 		}
