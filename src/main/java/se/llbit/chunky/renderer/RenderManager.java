@@ -341,7 +341,7 @@ public class RenderManager extends Thread implements Renderer {
 			} catch (InterruptedException e) {
 			}
 		} catch (Throwable e) {
-			logger.error("Uncaught exception in render controller", e);
+			logger.error("Uncaught exception in render manager", e);
 		}
 		
 		for (int i = 0; i < numThreads; ++i) {

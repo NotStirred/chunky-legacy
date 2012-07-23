@@ -40,6 +40,7 @@ import javax.swing.JComboBox;
 import javax.swing.JLabel;
 import javax.swing.JDialog;
 import javax.swing.JPanel;
+import javax.swing.JProgressBar;
 import javax.swing.JSeparator;
 import javax.swing.JSlider;
 import javax.swing.JTabbedPane;
@@ -121,14 +122,12 @@ public class RenderControls extends JDialog {
 	private JSlider gammaSlider;
 	private JTextField gammaField;
 	private RenderContext context;
-
 	private JButton showPreviewBtn;
-
 	private JLabel renderTimeLbl;
-
 	private JLabel samplesPerSecondLbl;
-
 	private JLabel sppLbl;
+	private JProgressBar progressBar;
+	private JLabel progressLbl;
 
 	/**
 	 * Create a new Render Controls dialog.
@@ -280,6 +279,10 @@ public class RenderControls extends JDialog {
 		setSamplesPerSecond(0);
 		setSPP(0);
 		
+		progressBar = new JProgressBar();
+		
+		progressLbl = new JLabel("Progress:");
+		
 		JPanel panel = new JPanel();
 		GroupLayout layout = new GroupLayout(panel);
 		panel.setLayout(layout);
@@ -299,7 +302,9 @@ public class RenderControls extends JDialog {
 							.addComponent(saveFrameBtn))
 						.addComponent(renderTimeLbl)
 						.addComponent(samplesPerSecondLbl)
-						.addComponent(sppLbl))
+						.addComponent(sppLbl)
+						.addComponent(progressLbl)
+						.addComponent(progressBar))
 					.addContainerGap());
 		layout.setVerticalGroup(
 			layout.createSequentialGroup()
@@ -317,6 +322,9 @@ public class RenderControls extends JDialog {
 				.addComponent(renderTimeLbl)
 				.addComponent(samplesPerSecondLbl)
 				.addComponent(sppLbl)
+				.addPreferredGap(ComponentPlacement.RELATED)
+				.addComponent(progressLbl)
+				.addComponent(progressBar)
 				.addContainerGap());
 		setContentPane(panel);
 		
@@ -1504,6 +1512,9 @@ public class RenderControls extends JDialog {
 	 * @param time Total render time in milliseconds
 	 */
 	public void setRenderTime(long time) {
+		if (renderTimeLbl == null)
+			return;
+		
 		int seconds = (int) ((time / 1000) % 60);
 		int minutes = (int) ((time / 60000) % 60);
 		int hours = (int) (time / 3600000);
@@ -1517,7 +1528,11 @@ public class RenderControls extends JDialog {
 	 * @param samples Samples per second
 	 */
 	public void setSamplesPerSecond(int samples) {
-		samplesPerSecondLbl.setText(String.format("Samples per second: %d", samples));
+		if (samplesPerSecondLbl == null)
+			return;
+		
+		samplesPerSecondLbl.setText(String.format(
+				"Samples per second: %d", samples));
 	}
 
 	/**
@@ -1525,6 +1540,27 @@ public class RenderControls extends JDialog {
 	 * @param spp Samples per pixel
 	 */
 	public void setSPP(int spp) {
+		if (sppLbl == null)
+			return;
+		
 		sppLbl.setText(String.format("SPP: %d", spp));
+		int interval = renderManager.dumpInterval;
+		int target = ((spp / interval) + 1) * interval;
+		setProgress("Rendering", spp, target);
+	}
+	
+	/**
+	 * Update the progress bar
+	 * @param task
+	 * @param done
+	 * @param target
+	 */
+	public void setProgress(String task, int done, int target) {
+		if (progressBar != null && progressLbl != null) {
+			progressLbl.setText(String.format("%s: %d of %d",
+					task, done, target));
+			progressBar.setMaximum(target);
+			progressBar.setValue(Math.min(target, done));
+		}
 	}
 }
