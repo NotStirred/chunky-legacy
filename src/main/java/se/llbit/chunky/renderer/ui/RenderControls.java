@@ -149,7 +149,7 @@ public class RenderControls extends JDialog {
 		
 		view.setRenderer(renderManager);
 		
-		sceneManager = new SceneManager(this, renderManager,
+		sceneManager = new SceneManager(renderManager,
 				context.getSceneDirectory());
 		sceneManager.start();
 		

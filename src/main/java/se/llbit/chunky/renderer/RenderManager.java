@@ -421,6 +421,7 @@ public class RenderManager extends Thread implements Renderer {
 	}
 	
 	void loadDump(String fileName) {
+		
 		DataInputStream in = null;
 		try {
 			logger.info("Loading render dump " + fileName);
@@ -436,6 +437,11 @@ public class RenderManager extends Thread implements Renderer {
 			}
 			numSamples = in.readInt();
 			frameTime = in.readLong();
+			renderControls.setSPP(numSamples);
+			renderControls.setRenderTime(frameTime);
+			long totalSamples = numSamples * ((long) (canvasWidth * canvasHeight));
+			renderControls.setSamplesPerSecond((int) (totalSamples / (frameTime / 1000.0)));
+					
 			int jobW = canvasWidth / SEG_X;
 			int jobH = canvasHeight / SEG_Y;
 			for (int y = 0; y < canvasHeight; ++y) {
@@ -777,17 +783,18 @@ public class RenderManager extends Thread implements Renderer {
 			logger.info("Scene saved");
 		}
 		sceneLock.unlock();
+		
+		renderControls.sceneSaved();
 	}
 	
 	/**
 	 * Load a saved scene
-	 * @param controls
 	 * @param targetFile
 	 * @throws IOException
 	 * @throws SceneLoadingError
 	 * @throws InterruptedException
 	 */
-	public void loadScene(RenderControls controls, File targetFile)
+	public void loadScene(File targetFile)
 			throws IOException, SceneLoadingError, InterruptedException {
 		
 		sceneLock.lock();
@@ -795,7 +802,8 @@ public class RenderManager extends Thread implements Renderer {
 			waitOnWorkers();
 	
 			updateCanvas("Loading scene description...");
-			scene.loadSceneDescription(controls, targetFile);
+			renderControls.setProgress("Loading scene", 0, 0, 1);
+			scene.loadSceneDescription(renderControls, targetFile);
 			bufferedScene.set(scene);
 			updateCanvas();
 		}

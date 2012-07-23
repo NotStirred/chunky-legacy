@@ -24,7 +24,6 @@ import javax.swing.JOptionPane;
 import org.apache.log4j.Logger;
 
 import se.llbit.chunky.main.Messages;
-import se.llbit.chunky.renderer.ui.RenderControls;
 
 /**
  * Scene manager that loads and saves scenes upon request.
@@ -39,21 +38,18 @@ public class SceneManager extends Thread {
 	private final File sceneDir;
 	private String sceneName = "";
 	private boolean load;
-	private RenderControls renderControls;
 	
 	/**
 	 * Create new scene manager
-	 * @param controls
 	 * @param manager
 	 * @param sceneDir 
 	 */
-	public SceneManager(RenderControls controls, RenderManager manager,
+	public SceneManager(RenderManager manager,
 			File sceneDir) {
 		
 		super("Scene Manager");
 		
 		this.renderManager = manager;
-		this.renderControls = controls;
 		this.sceneDir = sceneDir;
 	}
 	
@@ -67,7 +63,7 @@ public class SceneManager extends Thread {
 					sceneName = "";
 					if (load) {
 						try {
-							renderManager.loadScene(renderControls, new File(sceneDir, scene + ".cvf"));
+							renderManager.loadScene(new File(sceneDir, scene + ".cvf"));
 						} catch (IOException e) {
 							logger.warn("Could not load scene.\n" +
 									"Reason: " + e.getMessage());
@@ -80,7 +76,6 @@ public class SceneManager extends Thread {
 					} else {
 						try {
 							renderManager.saveScene(new File(sceneDir, scene + ".cvf"));
-							renderControls.sceneSaved();
 						} catch (IOException e1) {
 							logger.warn("Could not save scene.\n" +
 									"Reason: " + e1.getMessage());
