@@ -278,6 +278,7 @@ public class RenderControls extends JDialog {
 		setRenderTime(0);
 		setSamplesPerSecond(0);
 		setSPP(0);
+		setProgress("Progress:", 0, 0, 1);
 		
 		progressBar = new JProgressBar();
 		
@@ -1434,9 +1435,7 @@ public class RenderControls extends JDialog {
 	 * @param chunks 
 	 */
 	public void loadChunks(World world, Collection<ChunkPosition> chunks) {
-		renderManager.scene().loadChunks(this, world, chunks);
-		renderManager.scene().moveCameraToCenter();
-		view.displayRightOf(this);
+		sceneManager.loadChunks(world, chunks);
 	}
 
 	/**
@@ -1544,10 +1543,6 @@ public class RenderControls extends JDialog {
 			return;
 		
 		sppLbl.setText(String.format("SPP: %d", spp));
-		int interval = renderManager.dumpInterval;
-		int start = (spp / interval) * interval;
-		int target = start + interval;
-		setProgress("Rendering", spp, start, target);
 	}
 	
 	/**
@@ -1565,5 +1560,12 @@ public class RenderControls extends JDialog {
 			progressBar.setMaximum(target);
 			progressBar.setValue(Math.min(target, done));
 		}
+	}
+
+	/**
+	 * Called to notify the render controls dialog that chunks have been loaded
+	 */
+	public void chunksLoaded() {
+		view.displayRightOf(this);
 	}
 }

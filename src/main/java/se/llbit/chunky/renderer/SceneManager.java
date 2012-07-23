@@ -18,12 +18,15 @@ package se.llbit.chunky.renderer;
 
 import java.io.File;
 import java.io.IOException;
+import java.util.Collection;
 
 import javax.swing.JOptionPane;
 
 import org.apache.log4j.Logger;
 
 import se.llbit.chunky.main.Messages;
+import se.llbit.chunky.world.ChunkPosition;
+import se.llbit.chunky.world.World;
 
 /**
  * Scene manager that loads and saves scenes upon request.
@@ -31,20 +34,45 @@ import se.llbit.chunky.main.Messages;
  */
 public class SceneManager extends Thread {
 	
+	/**
+	 * Describes which action is required of the scene manager
+	 */
+	public enum Action {
+		/**
+		 * Do nothing
+		 */
+		NONE,
+		/**
+		 * Load scene
+		 */
+		LOAD_SCENE,
+		/**
+		 * Save scene
+		 */
+		SAVE_SCENE,
+		/**
+		 * Load chunks
+		 */
+		LOAD_CHUNKS
+	}
+	
 	private static final Logger logger =
 			Logger.getLogger(SceneManager.class);
 	
 	private final RenderManager renderManager;
 	private final File sceneDir;
 	private String sceneName = "";
-	private boolean load;
+	private Action action = Action.NONE;
+	private Collection<ChunkPosition> chunksToLoad;
+	private World world;
 	
 	/**
 	 * Create new scene manager
 	 * @param manager
 	 * @param sceneDir 
 	 */
-	public SceneManager(RenderManager manager,
+	public SceneManager(
+			RenderManager manager,
 			File sceneDir) {
 		
 		super("Scene Manager");
@@ -57,13 +85,18 @@ public class SceneManager extends Thread {
 		try {
 			while (!isInterrupted()) {
 				synchronized (this) {
-					while (sceneName.isEmpty())
+					
+					while (action == Action.NONE)
 						wait();
-					String scene = sceneName;
-					sceneName = "";
-					if (load) {
+					
+					Action currentAction = action;
+					action = Action.NONE;
+					
+					switch (currentAction) {
+					case LOAD_SCENE:
 						try {
-							renderManager.loadScene(new File(sceneDir, scene + ".cvf"));
+							renderManager.loadScene(
+									new File(sceneDir, sceneName + ".cvf"));
 						} catch (IOException e) {
 							logger.warn("Could not load scene.\n" +
 									"Reason: " + e.getMessage());
@@ -73,15 +106,23 @@ public class SceneManager extends Thread {
 						} catch (InterruptedException e) {
 							logger.warn("Scene loading was interrupted.");
 						}
-					} else {
+						break;
+					case SAVE_SCENE:
 						try {
-							renderManager.saveScene(new File(sceneDir, scene + ".cvf"));
+							renderManager.saveScene(
+									new File(sceneDir, sceneName + ".cvf"));
 						} catch (IOException e1) {
 							logger.warn("Could not save scene.\n" +
 									"Reason: " + e1.getMessage());
 						} catch (InterruptedException e1) {
 							logger.warn("Scene saving was interrupted.");
 						}
+						break;
+					case LOAD_CHUNKS:
+						renderManager.loadChunks(world, chunksToLoad);
+						break;
+					default:
+						break;
 					}
 				}
 			}
@@ -95,7 +136,7 @@ public class SceneManager extends Thread {
 	 */
 	public synchronized void loadScene(String name) {
 		sceneName = name;
-		load = true;
+		action = Action.LOAD_SCENE;
 		notify();
 	}
 	
@@ -105,7 +146,18 @@ public class SceneManager extends Thread {
 	 */
 	public synchronized void saveScene(String name) {
 		sceneName = name;
-		load = false;
+		action = Action.SAVE_SCENE;
+		notify();
+	}
+	
+	/**
+	 * @param world 
+	 * @param chunks
+	 */
+	public synchronized void loadChunks(World world, Collection<ChunkPosition> chunks) {
+		chunksToLoad = chunks;
+		this.world = world;
+		action = Action.LOAD_CHUNKS;
 		notify();
 	}
 	

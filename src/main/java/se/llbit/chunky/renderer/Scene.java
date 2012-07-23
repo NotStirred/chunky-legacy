@@ -1274,7 +1274,7 @@ public class Scene {
 		int target = chunksToLoad.size()-1;
 		for (ChunkPosition cp : chunksToLoad) {
 			
-			controls.setProgress(task, 0, done, target);
+			controls.setProgress(task, done, 0, target);
 			done += 1;
 			
 			if (loadedChunks.contains(cp))

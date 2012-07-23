@@ -49,6 +49,8 @@ import se.llbit.chunky.renderer.RenderWorker;
 import se.llbit.chunky.renderer.ui.RenderCanvas;
 import se.llbit.chunky.renderer.ui.RenderControls;
 import se.llbit.chunky.ui.CenteredFileDialog;
+import se.llbit.chunky.world.ChunkPosition;
+import se.llbit.chunky.world.World;
 import se.llbit.math.Color;
 import se.llbit.math.Ray;
 import se.llbit.math.Vector3d;
@@ -179,7 +181,7 @@ public class RenderManager extends Thread implements Renderer {
 	private RenderContext context;
 
 	private RenderControls renderControls;
-	
+
 	/**
 	 * Constructor
 	 * @param canvas
@@ -282,6 +284,7 @@ public class RenderManager extends Thread implements Renderer {
 						numSamples = 0;
 						updateCanvas();
 						if (bufferedScene.previewCount <= 0) {
+							renderControls.setProgress("Rendering preview", 2, 0, 2);
 							scene.waitOnRefreshRequest();
 							fireRenderStateEvent(scene.pathTrace(), scene.isPaused());
 							bufferedScene.set(scene);
@@ -313,6 +316,15 @@ public class RenderManager extends Thread implements Renderer {
 					renderControls.setRenderTime(frameTime);
 					renderControls.setSamplesPerSecond((int) (totalSamples / (frameTime / 1000.0)));
 					renderControls.setSPP(prevNumSamples);
+					if (pathTrace) {
+						int interval = dumpInterval;
+						int start = (numSamples / interval) * interval;
+						int target = start + interval;
+						renderControls.setProgress("Rendering", numSamples, start, target);
+					} else {
+						renderControls.setProgress("Rendering preview",
+								Math.max(0, 2 - Math.max(0, bufferedScene.previewCount)), 0, 2);
+					}
 					
 					if (saveDumps && (prevNumSamples % dumpInterval == 0)) {
 						frameTime += System.currentTimeMillis() - frameStart;
@@ -443,6 +455,10 @@ public class RenderManager extends Thread implements Renderer {
 			renderControls.setRenderTime(frameTime);
 			long totalSamples = numSamples * ((long) (canvasWidth * canvasHeight));
 			renderControls.setSamplesPerSecond((int) (totalSamples / (frameTime / 1000.0)));
+			int interval = dumpInterval;
+			int start = (numSamples / interval) * interval;
+			int target = start + interval;
+			renderControls.setProgress("Rendering", numSamples, start, target);
 					
 			int jobW = canvasWidth / SEG_X;
 			int jobH = canvasHeight / SEG_Y;
@@ -972,5 +988,15 @@ public class RenderManager extends Thread implements Renderer {
 				logger.debug("buffer finalization disabled");
 			}
 		}
+	}
+
+	/**
+	 * @param world
+	 * @param chunksToLoad
+	 */
+	public void loadChunks(World world, Collection<ChunkPosition> chunksToLoad) {
+		scene.loadChunks(renderControls, world, chunksToLoad);
+		scene.moveCameraToCenter();
+		renderControls.chunksLoaded();
 	}
 }
