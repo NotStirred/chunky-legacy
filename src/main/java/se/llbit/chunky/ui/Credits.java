@@ -16,8 +16,6 @@
  */
 package se.llbit.chunky.ui;
 
-import java.awt.BorderLayout;
-
 import javax.swing.GroupLayout;
 import javax.swing.JDialog;
 import javax.swing.JFrame;
