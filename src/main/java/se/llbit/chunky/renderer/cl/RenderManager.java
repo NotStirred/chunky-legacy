@@ -225,7 +225,7 @@ public class RenderManager extends Thread implements Renderer {
 				}
 			}
 			world.setDimension(0);
-			scene.loadChunks(world, chunksToLoad);
+			scene.loadChunks(null, world, chunksToLoad);
 			octree = scene.getOctree();
 			origin.set(scene.getOrigin());
 			origin.scale(-1);

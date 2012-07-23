@@ -426,7 +426,7 @@ public class Scene {
 							chunkList.getItem(i).longValue()));
 			}
 			
-			loadChunks(loadedWorld, chunksToLoad);
+			loadChunks(controls, loadedWorld, chunksToLoad);
 		}
 	}
 
@@ -1185,12 +1185,17 @@ public class Scene {
 
 	/**
 	 * Load chunks into the Octree
+	 * @param controls 
 	 * @param world
 	 * @param chunksToLoad
 	 */
 	public synchronized void loadChunks(
+			RenderControls controls,
 			World world,
 			Collection<ChunkPosition> chunksToLoad) {
+		
+		String task = "Loading chunks";
+		controls.setProgress(task, 0, 0, 1);
 		
 		loadedWorld = world;
 		loadedDimension = world.currentDimension();
@@ -1265,7 +1270,12 @@ public class Scene {
 			world.getRegion(region).parse();
 		}
 
+		int done = 0;
+		int target = chunksToLoad.size()-1;
 		for (ChunkPosition cp : chunksToLoad) {
+			
+			controls.setProgress(task, 0, done, target);
+			done += 1;
 			
 			if (loadedChunks.contains(cp))
 				continue;

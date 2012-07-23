@@ -1434,7 +1434,7 @@ public class RenderControls extends JDialog {
 	 * @param chunks 
 	 */
 	public void loadChunks(World world, Collection<ChunkPosition> chunks) {
-		renderManager.scene().loadChunks(world, chunks);
+		renderManager.scene().loadChunks(this, world, chunks);
 		renderManager.scene().moveCameraToCenter();
 		view.displayRightOf(this);
 	}

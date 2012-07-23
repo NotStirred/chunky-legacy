@@ -424,6 +424,8 @@ public class RenderManager extends Thread implements Renderer {
 		
 		DataInputStream in = null;
 		try {
+			String task = "Loading render dump";
+			renderControls.setProgress(task, 0, 0, 1);
 			logger.info("Loading render dump " + fileName);
 			in = new DataInputStream(
 					new GZIPInputStream(new FileInputStream(
@@ -445,6 +447,7 @@ public class RenderManager extends Thread implements Renderer {
 			int jobW = canvasWidth / SEG_X;
 			int jobH = canvasHeight / SEG_Y;
 			for (int y = 0; y < canvasHeight; ++y) {
+				renderControls.setProgress(task, y, 0, canvasHeight-1);
 				int jobOffset = SEG_X * Math.min(SEG_Y-1, y/jobH);
 				for (int x = 0; x < canvasWidth; ++x) {
 					int jobId = jobOffset + Math.min(SEG_X-1, x/jobW);
@@ -458,6 +461,7 @@ public class RenderManager extends Thread implements Renderer {
 			logger.info("Render dump loaded");
 			bufferedScene.set(scene);
 			for (int jobId = 0; jobId < NUM_JOBS; ++jobId) {
+				renderControls.setProgress(task, jobId, 0, NUM_JOBS-1);
 				finalizeJob(jobId);
 			}
 		} catch (IOException e) {
@@ -958,6 +962,7 @@ public class RenderManager extends Thread implements Renderer {
 		if (flag != updateBuffer) {
 			updateBuffer = flag;
 			if (flag) {
+				// TODO: figure out why this refreshes recently loaded scenes
 				/*synchronized (scene) {
 					if (!scene.pathTrace())
 						scene.refresh();
