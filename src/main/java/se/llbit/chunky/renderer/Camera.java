@@ -197,7 +197,7 @@ public class Camera {
 	 * 
 	 * @param value
 	 */
-	public synchronized void setFov(double value) {
+	public synchronized void setFoV(double value) {
 		fov = value;
 		calcFovTan();
 		scene.refresh();
@@ -206,7 +206,7 @@ public class Camera {
 	/**
 	 * @return Current field of view
 	 */
-	public double getFov() {
+	public double getFoV() {
 		return fov;
 	}
 	

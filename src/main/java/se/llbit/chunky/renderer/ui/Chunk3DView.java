@@ -25,6 +25,8 @@ import java.awt.event.KeyListener;
 import java.awt.event.MouseEvent;
 import java.awt.event.MouseListener;
 import java.awt.event.MouseMotionListener;
+import java.awt.event.MouseWheelEvent;
+import java.awt.event.MouseWheelListener;
 import java.awt.event.WindowEvent;
 import java.awt.event.WindowListener;
 
@@ -142,6 +144,7 @@ public class Chunk3DView extends JDialog {
                 y0 = e.getY();
             }
         });
+        
         canvas.addMouseListener(new MouseListener() {
             @Override
             public void mouseReleased(MouseEvent e) {
@@ -203,6 +206,14 @@ public class Chunk3DView extends JDialog {
 			public void componentHidden(ComponentEvent e) {
 				canvas.updateBuffer(false);
 				controls.setViewVisible(false);
+			}
+		});
+        
+        canvas.addMouseWheelListener(new MouseWheelListener() {
+			@Override
+			public void mouseWheelMoved(MouseWheelEvent e) {
+				int rotation = e.getWheelRotation();
+				controls.zoom(rotation);
 			}
 		});
     }

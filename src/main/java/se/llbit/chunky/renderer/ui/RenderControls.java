@@ -1067,7 +1067,7 @@ public class RenderControls extends JDialog {
 			double value = (double) (source.getValue() - source.getMinimum())
 					/ (source.getMaximum() - source.getMinimum());
 			double scale = Camera.MAX_FOV - Camera.MIN_FOV;
-			renderManager.scene().camera().setFov(value * scale + Camera.MIN_FOV);
+			renderManager.scene().camera().setFoV(value * scale + Camera.MIN_FOV);
 			updateFovField();
 		}
 	};
@@ -1163,7 +1163,7 @@ public class RenderControls extends JDialog {
 				double value = numberFormat.parse(source.getText()).doubleValue();
 				value = Math.max(value, Camera.MIN_FOV);
 				value = Math.min(value, Camera.MAX_FOV);
-				renderManager.scene().camera().setFov(value);
+				renderManager.scene().camera().setFoV(value);
 				updateFovSlider();
 			} catch (NumberFormatException ex) {
 			} catch (ParseException ex) {
@@ -1233,7 +1233,7 @@ public class RenderControls extends JDialog {
 
 	protected void updateFovField() {
 		fovField.removeActionListener(fovFieldListener);
-		fovField.setText(String.format("%.2f", renderManager.scene().camera().getFov()));
+		fovField.setText(String.format("%.2f", renderManager.scene().camera().getFoV()));
 		fovField.addActionListener(fovFieldListener);
 	}
 	
@@ -1292,7 +1292,7 @@ public class RenderControls extends JDialog {
 
 	protected void updateFovSlider() {
 		fovSlider.removeChangeListener(fovListener);
-		double value = (renderManager.scene().camera().getFov() - Camera.MIN_FOV)
+		double value = (renderManager.scene().camera().getFoV() - Camera.MIN_FOV)
 				/ (Camera.MAX_FOV - Camera.MIN_FOV);
 		double scale = fovSlider.getMaximum() - fovSlider.getMinimum();
 		fovSlider.setValue((int) (value * scale + fovSlider.getMinimum()));
@@ -1567,5 +1567,20 @@ public class RenderControls extends JDialog {
 	 */
 	public void chunksLoaded() {
 		view.displayRightOf(this);
+	}
+
+	/**
+	 * Zoom the camera in/out
+	 * @param diff
+	 */
+	public void zoom(int diff) {
+		double value = renderManager.scene().camera().getFoV();
+		double scale = Camera.MAX_FOV - Camera.MIN_FOV;
+		value = value + diff * scale/20;
+		value = Math.max(Camera.MIN_FOV, value);
+		value = Math.min(Camera.MAX_FOV, value);
+		renderManager.scene().camera().setFoV(value);
+		updateFovField();
+		updateFovSlider();
 	}
 }
