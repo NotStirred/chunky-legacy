@@ -36,9 +36,10 @@ public final class ProgramProperties {
 	private static final Logger logger =
 			Logger.getLogger(ProgramProperties.class);
 	
+	private static final String SETTINGS_DIR = ".chunky";
+	private static final String SETTINGS_FILE = "settings.cfg";
 	private static Properties properties = new Properties();
 	private static boolean modified = false;
-	private static final String SETTINGS_FILE = "settings.cfg";
 	private static String path = SETTINGS_FILE;
 	private static File settingsDir;
 	
@@ -55,7 +56,7 @@ public final class ProgramProperties {
 		
 		String userHome = System.getProperty("user.home");
 		if (userHome != null && !userHome.isEmpty()) {
-			settingsDir = new File(userHome, ".chunky");
+			settingsDir = new File(userHome, SETTINGS_DIR);
 			if (!settingsDir.exists())
 				settingsDir.mkdir();
 			if (settingsDir.exists() && settingsDir.isDirectory() &&
@@ -82,7 +83,8 @@ public final class ProgramProperties {
 			properties.load(in);
 			logger.info("Properties loaded from " + path);
 		} catch (IOException e) {
-			logger.warn("Could not load the property file " + path + " - will use defaults");
+			logger.warn("Could not load the property file " + path +
+					" - defaults will be used");
 		}
 	}
 	
