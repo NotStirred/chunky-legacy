@@ -4,3 +4,4 @@
 ./test
 ./build
 ./Chunky-*.tar.gz
+.DS_Store
