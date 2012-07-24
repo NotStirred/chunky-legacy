@@ -231,131 +231,131 @@ public class RenderManager extends Thread implements Renderer {
 		long totalSamples = 0;
 		int prevNumSamples;
 		try {
-			try {
-				bufferedScene.set(scene);
+			bufferedScene.set(scene);
 
-				long frameStart = System.currentTimeMillis();
-				giveTickets();
+			long frameStart = System.currentTimeMillis();
+			giveTickets();
+			
+			synchronized (this) {
+				isReady = true;
+				notifyAll();
+			}
+
+			while (!isInterrupted()) {
 				
-				synchronized (this) {
-					isReady = true;
-					notifyAll();
+				boolean pathTrace = bufferedScene.pathTrace();
+				
+				if (numSamples == 0) {
+					frameTime = 0;
+
+					// enable JIT for the first frame
+					java.lang.Compiler.enable();
 				}
+				
+				waitOnWorkers();
+				bufferedScene.previewCount -= 1;// TODO
+				frameTime += System.currentTimeMillis() - frameStart;
 
-				while (!isInterrupted()) {
-					
-					boolean pathTrace = bufferedScene.pathTrace();
-					
-					if (numSamples == 0) {
-						frameTime = 0;
+				// disable JIT for subsequent frames
+				java.lang.Compiler.disable();
 
-						// enable JIT for the first frame
-						java.lang.Compiler.enable();
-					}
-					
-					waitOnWorkers();
-					bufferedScene.previewCount -= 1;// TODO
-					frameTime += System.currentTimeMillis() - frameStart;
+				numSamples += pathTrace ? SPP : 1;
+				prevNumSamples = numSamples;
 
-					// disable JIT for subsequent frames
-					java.lang.Compiler.disable();
-
-					numSamples += pathTrace ? SPP : 1;
-					prevNumSamples = numSamples;
-
-					if (pathTrace) {
-						if (scene.shouldRefresh()) {
-							fireRenderStateEvent(scene.pathTrace(), scene.isPaused());
-							bufferedScene.set(scene);
-							numSamples = 0;
-						}
-						if (!scene.isPaused()) {
-							frameStart = System.currentTimeMillis();
-							giveTickets();
-							updateCanvas();
-						} else {
-							updateCanvas();
-							scene.pauseWait();
-							frameStart = System.currentTimeMillis();
-							giveTickets();
-						}
-					} else {
-						
+				if (pathTrace) {
+					if (scene.shouldRefresh()) {
+						fireRenderStateEvent(scene.pathTrace(), scene.isPaused());
+						bufferedScene.set(scene);
 						numSamples = 0;
+					}
+					if (!scene.isPaused()) {
+						frameStart = System.currentTimeMillis();
+						giveTickets();
 						updateCanvas();
-						if (bufferedScene.previewCount <= 0) {
-							renderControls.setProgress("Rendering preview", 2, 0, 2);
-							scene.waitOnRefreshRequest();
-							fireRenderStateEvent(scene.pathTrace(), scene.isPaused());
-							bufferedScene.set(scene);
-						} else if (scene.shouldRefresh()) {
-							fireRenderStateEvent(scene.pathTrace(), scene.isPaused());
-							bufferedScene.set(scene);
-						}
+					} else {
+						updateCanvas();
+						scene.pauseWait();
 						frameStart = System.currentTimeMillis();
 						giveTickets();
 					}
+				} else {
 					
-					totalSamples = prevNumSamples
-						* ((long) (canvasWidth * canvasHeight));
-					
-					int seconds = (int) ((frameTime / 1000) % 60);
-					int minutes = (int) ((frameTime / 60000) % 60);
-					int hours = (int) (frameTime / 3600000);
-					
-					StringBuffer buf = new StringBuffer();
-					buf.append(String.format("canvas size: %dx%d%n", canvasWidth, canvasHeight));
-					buf.append(String.format("rendered for %d hours, %d minutes, %d seconds%n",
-							hours, minutes, seconds));
-					buf.append(String.format("%d samples per second%n",
-							(int) (totalSamples / (frameTime / 1000.0))));
-					buf.append(String.format("%dk total samples%n",
-							totalSamples / 1000));
-					buf.append(String.format("%d samples per pixel%n", prevNumSamples));
-					
-					renderControls.setRenderTime(frameTime);
-					renderControls.setSamplesPerSecond((int) (totalSamples / (frameTime / 1000.0)));
-					renderControls.setSPP(prevNumSamples);
-					if (pathTrace) {
-						int interval = dumpInterval;
-						int start = (numSamples / interval) * interval;
-						int target = start + interval;
-						renderControls.setProgress("Rendering", numSamples, start, target);
-					} else {
-						renderControls.setProgress("Rendering preview",
-								Math.max(0, 2 - Math.max(0, bufferedScene.previewCount)), 0, 2);
+					numSamples = 0;
+					updateCanvas();
+					if (bufferedScene.previewCount <= 0) {
+						renderControls.setProgress("Rendering preview", 2, 0, 2);
+						scene.waitOnRefreshRequest();
+						fireRenderStateEvent(scene.pathTrace(), scene.isPaused());
+						bufferedScene.set(scene);
+					} else if (scene.shouldRefresh()) {
+						fireRenderStateEvent(scene.pathTrace(), scene.isPaused());
+						bufferedScene.set(scene);
 					}
-					
-					if (saveDumps && (prevNumSamples % dumpInterval == 0)) {
-						frameTime += System.currentTimeMillis() - frameStart;
-						try {
-							saveFrame(prevNumSamples);
-
-							backupFile(scene.name() + ".txt");
-							PrintStream out = new PrintStream(
-									new FileOutputStream(
-											new File(context.getSceneDirectory(),
-											scene.name() + ".txt")));
-							out.print(buf.toString());
-							out.close();
-
-							// create dump
-							backupFile(scene.name() + ".dump");
-							backupFile(scene.name() + ".cvf");
-							saveScene(new File(context.getSceneDirectory(),
-									scene.name() + ".cvf"));
-						} catch (IOException e) {
-							e.printStackTrace();
-						}
-						frameStart = System.currentTimeMillis();
-					}
+					frameStart = System.currentTimeMillis();
+					giveTickets();
 				}
-			} catch (InterruptedException e) {
+				
+				totalSamples = prevNumSamples
+					* ((long) (canvasWidth * canvasHeight));
+				
+				int seconds = (int) ((frameTime / 1000) % 60);
+				int minutes = (int) ((frameTime / 60000) % 60);
+				int hours = (int) (frameTime / 3600000);
+				
+				StringBuffer buf = new StringBuffer();
+				buf.append(String.format("canvas size: %dx%d%n", canvasWidth, canvasHeight));
+				buf.append(String.format("rendered for %d hours, %d minutes, %d seconds%n",
+						hours, minutes, seconds));
+				buf.append(String.format("%d samples per second%n",
+						(int) (totalSamples / (frameTime / 1000.0))));
+				buf.append(String.format("%dk total samples%n",
+						totalSamples / 1000));
+				buf.append(String.format("%d samples per pixel%n", prevNumSamples));
+				
+				renderControls.setRenderTime(frameTime);
+				renderControls.setSamplesPerSecond((int) (totalSamples / (frameTime / 1000.0)));
+				renderControls.setSPP(prevNumSamples);
+				if (pathTrace) {
+					int interval = dumpInterval;
+					int start = (numSamples / interval) * interval;
+					int target = start + interval;
+					renderControls.setProgress("Rendering", numSamples, start, target);
+				} else {
+					renderControls.setProgress("Rendering preview",
+							Math.max(0, 2 - Math.max(0, bufferedScene.previewCount)), 0, 2);
+				}
+				
+				if (saveDumps && (prevNumSamples % dumpInterval == 0)) {
+					frameTime += System.currentTimeMillis() - frameStart;
+					try {
+						saveFrame(prevNumSamples);
+
+						backupFile(scene.name() + ".txt");
+						PrintStream out = new PrintStream(
+								new FileOutputStream(
+										new File(context.getSceneDirectory(),
+										scene.name() + ".txt")));
+						out.print(buf.toString());
+						out.close();
+
+						// create dump
+						backupFile(scene.name() + ".dump");
+						backupFile(scene.name() + ".cvf");
+						saveScene(new File(context.getSceneDirectory(),
+								scene.name() + ".cvf"));
+					} catch (IOException e) {
+						e.printStackTrace();
+					}
+					frameStart = System.currentTimeMillis();
+				}
 			}
+		} catch (InterruptedException e) {
+			// 3D view was closed
 		} catch (Throwable e) {
 			logger.error("Uncaught exception in render manager", e);
 		}
 		
+		// Halt all worker threads
 		for (int i = 0; i < numThreads; ++i) {
 			workers[i].interrupt();
 		}
