@@ -169,6 +169,16 @@ public class Scene {
 	private boolean volumetricFogEnabled = false;
 	
 	private int waterHeight = World.SEA_LEVEL;
+
+	/**
+	 * Current SPP for the scene
+	 */
+	public int spp = 0;
+	
+	/**
+	 * Total rendering time in milliseconds.
+	 */
+	public long renderTime = 0;
 	
 	/**
 	 * Create an empty scene
@@ -222,6 +232,9 @@ public class Scene {
 		previewCount = 2;
 		pathTrace = other.pathTrace;
 		pauseRender = other.pauseRender;
+		
+		spp = other.spp;
+		renderTime = other.renderTime;
 		
 		camera.set(other.camera);
 		sky.set(other.sky);
@@ -428,6 +441,8 @@ public class Scene {
 			
 			loadChunks(controls, loadedWorld, chunksToLoad);
 		}
+		
+		notifyAll();
 	}
 
 	/**
@@ -1661,10 +1676,12 @@ public class Scene {
 		refresh = false;
 	}
 	
-	synchronized boolean shouldRefresh() {
-		boolean value = refresh;
-		refresh = false;
-		return value;
+	/**
+	 * @return <code>true</code> if the rendering of this scene should be
+	 * restarted
+	 */
+	boolean shouldRefresh() {
+		return refresh;
 	}
 	
 	/**

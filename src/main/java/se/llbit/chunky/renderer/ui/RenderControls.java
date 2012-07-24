@@ -1328,7 +1328,6 @@ public class RenderControls extends JDialog {
 	 * @param sceneName The name of the scene to load
 	 */
 	public void loadScene(String sceneName) {
-		view.displayRightOf(this);
 		sceneManager.loadScene(sceneName);
 	}
 	
@@ -1531,7 +1530,7 @@ public class RenderControls extends JDialog {
 			return;
 		
 		samplesPerSecondLbl.setText(String.format(
-				"Samples per second: %d", samples));
+				"Average number of samples per second: %d", samples));
 	}
 
 	/**
@@ -1563,9 +1562,9 @@ public class RenderControls extends JDialog {
 	}
 
 	/**
-	 * Called to notify the render controls dialog that chunks have been loaded
+	 * Show the 3D view window
 	 */
-	public void chunksLoaded() {
+	public void show3DView() {
 		view.displayRightOf(this);
 	}
 

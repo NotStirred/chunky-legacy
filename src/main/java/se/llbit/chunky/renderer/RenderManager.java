@@ -30,7 +30,6 @@ import java.io.FileInputStream;
 import java.io.FileOutputStream;
 import java.io.FilenameFilter;
 import java.io.IOException;
-import java.io.PrintStream;
 import java.util.Collection;
 import java.util.LinkedList;
 import java.util.Random;
@@ -127,7 +126,6 @@ public class RenderManager extends Thread implements Renderer {
 	private int[] bufferData;
 	private BufferedImage backBuffer;
 	private double[][][][] samples = new double[NUM_JOBS][][][];
-	private int numSamples = 0;
 	int canvasWidth;
 	int canvasHeight;
 	private int[] width = new int[NUM_JOBS];
@@ -161,10 +159,6 @@ public class RenderManager extends Thread implements Renderer {
 	private RayPool[] rayPool;
 	private VectorPool[] vectorPool;
 	private Random[] random;
-	
-	private boolean isReady = false;
-	
-	private long frameTime;
 	
 	private static BufferedImage watermark = ImageLoader.get("watermark.png");
 	
@@ -228,126 +222,22 @@ public class RenderManager extends Thread implements Renderer {
 	}
 
 	public void run() {
-		long totalSamples = 0;
-		int prevNumSamples;
 		try {
-			bufferedScene.set(scene);
 
-			long frameStart = System.currentTimeMillis();
-			giveTickets();
+			done = (1L<<NUM_JOBS) - 1;
 			
-			synchronized (this) {
-				isReady = true;
-				notifyAll();
-			}
-
 			while (!isInterrupted()) {
 				
-				boolean pathTrace = bufferedScene.pathTrace();
+				scene.waitOnRefreshRequest();
+				fireRenderStateEvent(scene.pathTrace(), scene.isPaused());
+				bufferedScene.set(scene);
 				
-				if (numSamples == 0) {
-					frameTime = 0;
-
-					// enable JIT for the first frame
-					java.lang.Compiler.enable();
-				}
-				
-				waitOnWorkers();
-				bufferedScene.previewCount -= 1;// TODO
-				frameTime += System.currentTimeMillis() - frameStart;
-
-				// disable JIT for subsequent frames
-				java.lang.Compiler.disable();
-
-				numSamples += pathTrace ? SPP : 1;
-				prevNumSamples = numSamples;
-
-				if (pathTrace) {
-					if (scene.shouldRefresh()) {
-						fireRenderStateEvent(scene.pathTrace(), scene.isPaused());
-						bufferedScene.set(scene);
-						numSamples = 0;
-					}
-					if (!scene.isPaused()) {
-						frameStart = System.currentTimeMillis();
-						giveTickets();
-						updateCanvas();
-					} else {
-						updateCanvas();
-						scene.pauseWait();
-						frameStart = System.currentTimeMillis();
-						giveTickets();
-					}
+				if (bufferedScene.pathTrace()) {
+					pathTraceLoop();
 				} else {
-					
-					numSamples = 0;
-					updateCanvas();
-					if (bufferedScene.previewCount <= 0) {
-						renderControls.setProgress("Rendering preview", 2, 0, 2);
-						scene.waitOnRefreshRequest();
-						fireRenderStateEvent(scene.pathTrace(), scene.isPaused());
-						bufferedScene.set(scene);
-					} else if (scene.shouldRefresh()) {
-						fireRenderStateEvent(scene.pathTrace(), scene.isPaused());
-						bufferedScene.set(scene);
-					}
-					frameStart = System.currentTimeMillis();
-					giveTickets();
+					previewLoop();
 				}
 				
-				totalSamples = prevNumSamples
-					* ((long) (canvasWidth * canvasHeight));
-				
-				int seconds = (int) ((frameTime / 1000) % 60);
-				int minutes = (int) ((frameTime / 60000) % 60);
-				int hours = (int) (frameTime / 3600000);
-				
-				StringBuffer buf = new StringBuffer();
-				buf.append(String.format("canvas size: %dx%d%n", canvasWidth, canvasHeight));
-				buf.append(String.format("rendered for %d hours, %d minutes, %d seconds%n",
-						hours, minutes, seconds));
-				buf.append(String.format("%d samples per second%n",
-						(int) (totalSamples / (frameTime / 1000.0))));
-				buf.append(String.format("%dk total samples%n",
-						totalSamples / 1000));
-				buf.append(String.format("%d samples per pixel%n", prevNumSamples));
-				
-				renderControls.setRenderTime(frameTime);
-				renderControls.setSamplesPerSecond((int) (totalSamples / (frameTime / 1000.0)));
-				renderControls.setSPP(prevNumSamples);
-				if (pathTrace) {
-					int interval = dumpInterval;
-					int start = (numSamples / interval) * interval;
-					int target = start + interval;
-					renderControls.setProgress("Rendering", numSamples, start, target);
-				} else {
-					renderControls.setProgress("Rendering preview",
-							Math.max(0, 2 - Math.max(0, bufferedScene.previewCount)), 0, 2);
-				}
-				
-				if (saveDumps && (prevNumSamples % dumpInterval == 0)) {
-					frameTime += System.currentTimeMillis() - frameStart;
-					try {
-						saveFrame(prevNumSamples);
-
-						backupFile(scene.name() + ".txt");
-						PrintStream out = new PrintStream(
-								new FileOutputStream(
-										new File(context.getSceneDirectory(),
-										scene.name() + ".txt")));
-						out.print(buf.toString());
-						out.close();
-
-						// create dump
-						backupFile(scene.name() + ".dump");
-						backupFile(scene.name() + ".cvf");
-						saveScene(new File(context.getSceneDirectory(),
-								scene.name() + ".cvf"));
-					} catch (IOException e) {
-						e.printStackTrace();
-					}
-					frameStart = System.currentTimeMillis();
-				}
 			}
 		} catch (InterruptedException e) {
 			// 3D view was closed
@@ -358,6 +248,101 @@ public class RenderManager extends Thread implements Renderer {
 		// Halt all worker threads
 		for (int i = 0; i < numThreads; ++i) {
 			workers[i].interrupt();
+		}
+	}
+	
+	private void pathTraceLoop() throws InterruptedException {
+		long totalSamples = 0;
+		long frameStart;
+		
+		// enable JIT for the first frame
+		java.lang.Compiler.enable();
+		
+		while (true) {
+			
+			if (scene.shouldRefresh()) {
+				return;
+			}
+			
+			if (scene.isPaused()) {
+				scene.pauseWait();
+			}
+			
+			frameStart = System.currentTimeMillis();
+			giveTickets();
+			waitOnWorkers();
+			updateCanvas();
+			bufferedScene.renderTime += System.currentTimeMillis() - frameStart;
+			
+			// disable JIT for subsequent frames
+			java.lang.Compiler.disable();
+			
+			bufferedScene.spp += SPP;
+			
+			totalSamples = bufferedScene.spp
+				* ((long) (canvasWidth * canvasHeight));
+			
+			// Update render status display
+			renderControls.setRenderTime(bufferedScene.renderTime);
+			renderControls.setSamplesPerSecond(
+					(int) (totalSamples / (bufferedScene.renderTime / 1000.0)));
+			renderControls.setSPP(bufferedScene.spp);
+			
+			// Notify progress listener
+			int interval = dumpInterval;
+			int start = (bufferedScene.spp / interval) * interval;
+			int target = start + interval;
+			renderControls.setProgress("Rendering", bufferedScene.spp, start, target);
+
+			if (saveDumps && (bufferedScene.spp % dumpInterval == 0)) {
+				// save the current frame
+				saveFrame(bufferedScene.spp);
+
+				backupFile(scene.name() + ".dump");
+				backupFile(scene.name() + ".cvf");
+				
+				// save scene description and render dump
+				saveScene(new File(context.getSceneDirectory(),
+						scene.name() + ".cvf"));
+			}
+		}
+		
+		
+	}
+	
+	private void previewLoop() throws InterruptedException {
+		long frameStart;
+		long totalSamples;
+		
+		renderControls.setProgress("Preview", 0, 0, 2);
+		
+		while (true) {
+			if (bufferedScene.previewCount <= 0 ||
+					scene.shouldRefresh()) {
+				
+				return;
+			}
+			
+			frameStart = System.currentTimeMillis();
+			giveTickets();
+			waitOnWorkers();
+			updateCanvas();
+			
+			bufferedScene.renderTime += System.currentTimeMillis() - frameStart;
+			bufferedScene.previewCount -= 1;
+			bufferedScene.spp += 1;
+			
+			totalSamples = bufferedScene.spp
+				* ((long) (canvasWidth * canvasHeight));
+			
+			// Update render status display
+			renderControls.setRenderTime(bufferedScene.renderTime);
+			renderControls.setSamplesPerSecond(
+					(int) (totalSamples / (bufferedScene.renderTime / 1000.0)));
+			renderControls.setSPP(bufferedScene.spp);
+			
+			// Notify progress listener
+			renderControls.setProgress("Preview", bufferedScene.spp, 0, 2);
 		}
 	}
 
@@ -376,13 +361,19 @@ public class RenderManager extends Thread implements Renderer {
 		}
 	}
 	
-	private void saveFrame(int sampleCount) throws IOException {
-		String fileName = scene.name() + "-" + sampleCount + ".png";
-		logger.info("Saving frame " + fileName);
-		addWatermark();
-		ImageIO.write(buffer, "png",
-				new File(context.getSceneDirectory(), fileName));
-		logger.info("Frame saved");
+	private void saveFrame(int sampleCount) {
+		
+		try {
+			String fileName = scene.name() + "-" + sampleCount + ".png";
+			logger.info("Saving frame " + fileName);
+			addWatermark();
+			ImageIO.write(buffer, "png",
+					new File(context.getSceneDirectory(), fileName));
+			logger.info("Frame saved");
+		} catch (IOException e) {
+			logger.warn("Failed to save current frame. Reason: " +
+				e.getMessage(), e);
+		}
 	}
 
 	/**
@@ -406,8 +397,8 @@ public class RenderManager extends Thread implements Renderer {
 					new File(context.getSceneDirectory(), fileName))));
 			out.writeInt(canvasWidth);
 			out.writeInt(canvasHeight);
-			out.writeInt(numSamples);
-			out.writeLong(frameTime);
+			out.writeInt(bufferedScene.spp);
+			out.writeLong(bufferedScene.renderTime);
 			int jobW = canvasWidth / SEG_X;
 			int jobH = canvasHeight / SEG_Y;
 			for (int y = 0; y < canvasHeight; ++y) {
@@ -451,17 +442,16 @@ public class RenderManager extends Thread implements Renderer {
 				in.close();
 				return;
 			}
-			numSamples = in.readInt();
-			frameTime = in.readLong();
-			renderControls.setSPP(numSamples);
-			renderControls.setRenderTime(frameTime);
-			long totalSamples = numSamples * ((long) (canvasWidth * canvasHeight));
-			renderControls.setSamplesPerSecond((int) (totalSamples / (frameTime / 1000.0)));
-			int interval = dumpInterval;
-			int start = (numSamples / interval) * interval;
-			int target = start + interval;
-			renderControls.setProgress("Rendering", numSamples, start, target);
-					
+			scene.spp = in.readInt();
+			scene.renderTime = in.readLong();
+			
+			// Update render status
+			renderControls.setSPP(scene.spp);
+			renderControls.setRenderTime(scene.renderTime);
+			long totalSamples = scene.spp * ((long) (canvasWidth * canvasHeight));
+			renderControls.setSamplesPerSecond(
+					(int) (totalSamples / (scene.renderTime / 1000.0)));
+			
 			int jobW = canvasWidth / SEG_X;
 			int jobH = canvasHeight / SEG_Y;
 			for (int y = 0; y < canvasHeight; ++y) {
@@ -482,6 +472,7 @@ public class RenderManager extends Thread implements Renderer {
 				renderControls.setProgress(task, jobId, 0, NUM_JOBS-1);
 				finalizeJob(jobId);
 			}
+			renderControls.show3DView();
 		} catch (IOException e) {
 			logger.warn("Could not load render dump: Missing file or incorrect format!", e);
 		} finally {
@@ -716,13 +707,13 @@ public class RenderManager extends Thread implements Renderer {
 						sample.y += ray.color.y;
 						sample.z += ray.color.z;
 					}
-					double sinv = 1.0 / (numSamples + SPP);
+					double sinv = 1.0 / (bufferedScene.spp + SPP);
 					samples[jobId][x][y][0] = (samples[jobId][x][y][0] *
-							numSamples + sample.x) * sinv;
+							bufferedScene.spp + sample.x) * sinv;
 					samples[jobId][x][y][1] = (samples[jobId][x][y][1] *
-							numSamples + sample.y) * sinv;
+							bufferedScene.spp + sample.y) * sinv;
 					samples[jobId][x][y][2] = (samples[jobId][x][y][2] *
-							numSamples + sample.z) * sinv;
+							bufferedScene.spp + sample.z) * sinv;
 				}
 			}
 				
@@ -791,22 +782,25 @@ public class RenderManager extends Thread implements Renderer {
 	 * @throws IOException
 	 * @throws InterruptedException
 	 */
-	public void saveScene(File targetFile)
-		throws IOException, InterruptedException {
+	public void saveScene(File targetFile) throws InterruptedException {
 		
-		sceneLock.lock();
-		synchronized (this) {
-			waitOnWorkers();
+		try {
+			sceneLock.lock();
+			synchronized (this) {
+				waitOnWorkers();
+				
+				logger.info("Saving scene " + targetFile.getName());
+		
+				bufferedScene.saveSceneDescription(targetFile);
+				
+				logger.info("Scene saved");
+			}
+			sceneLock.unlock();
 			
-			logger.info("Saving scene " + targetFile.getName());
-	
-			bufferedScene.saveSceneDescription(targetFile);
-			
-			logger.info("Scene saved");
+			renderControls.sceneSaved();
+		} catch (IOException e) {
+			logger.warn("Failed to save scene. Reason: " + e.getMessage(), e);
 		}
-		sceneLock.unlock();
-		
-		renderControls.sceneSaved();
 	}
 	
 	/**
@@ -826,7 +820,13 @@ public class RenderManager extends Thread implements Renderer {
 			updateCanvas("Loading scene description...");
 			renderControls.setProgress("Loading scene", 0, 0, 1);
 			scene.loadSceneDescription(renderControls, targetFile);
-			bufferedScene.set(scene);
+			
+			// Update progress bar
+			int interval = dumpInterval;
+			int start = (scene.spp / interval) * interval;
+			int target = start + interval;
+			renderControls.setProgress("Rendering", scene.spp, start, target);
+			
 			updateCanvas();
 		}
 		sceneLock.unlock();
@@ -875,15 +875,6 @@ public class RenderManager extends Thread implements Renderer {
 				e.printStackTrace();
 			}
 		}
-	}
-
-	/**
-	 * Wait until the render controller is ready to start rendering.
-	 * @throws InterruptedException 
-	 */
-	public synchronized void waitReady() throws InterruptedException {
-		while (!isReady)
-			wait();
 	}
 
 	/**
@@ -999,6 +990,6 @@ public class RenderManager extends Thread implements Renderer {
 	public void loadChunks(World world, Collection<ChunkPosition> chunksToLoad) {
 		scene.loadChunks(renderControls, world, chunksToLoad);
 		scene.moveCameraToCenter();
-		renderControls.chunksLoaded();
+		renderControls.show3DView();
 	}
 }

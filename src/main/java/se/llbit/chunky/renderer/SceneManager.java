@@ -111,9 +111,6 @@ public class SceneManager extends Thread {
 						try {
 							renderManager.saveScene(
 									new File(sceneDir, sceneName + ".cvf"));
-						} catch (IOException e1) {
-							logger.warn("Could not save scene.\n" +
-									"Reason: " + e1.getMessage());
 						} catch (InterruptedException e1) {
 							logger.warn("Scene saving was interrupted.");
 						}
