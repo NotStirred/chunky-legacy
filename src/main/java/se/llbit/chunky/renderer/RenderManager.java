@@ -362,15 +362,17 @@ public class RenderManager extends Thread implements Renderer {
 	}
 
 	private void backupFile(String fileName) {
+		String backupFileName = fileName + ".backup";
 		File renderDir = context.getSceneDirectory();
 		File file = new File(renderDir, fileName);
 		if (file.exists()) {
 			// try to create backup
 			// it's not a biggie if we can't
-			File backup = new File(renderDir, fileName  + ".backup");
+			File backup = new File(renderDir, backupFileName);
 			if (backup.exists())
 				backup.delete();
-			file.renameTo(new File(renderDir, fileName + ".backup"));
+			if (!file.renameTo(new File(renderDir, backupFileName)))
+				logger.info("Could not create backup " + backupFileName);
 		}
 	}
 	
