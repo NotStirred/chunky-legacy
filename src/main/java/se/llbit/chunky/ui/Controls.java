@@ -184,6 +184,10 @@ public class Controls extends JPanel {
 	 */
 	private JComponent buildHighlightPanel() {
 		
+		JLabel highlightLbl = new JLabel(
+				"<html>Highlights blocks of the selected type.<br>" +
+				"Only blocks in the current layer are highlighted!");
+		
 		JComponent highlightPanel = new JPanel();
 		
 		// TODO: use custom color chooser dialog
@@ -253,25 +257,24 @@ public class Controls extends JPanel {
 		
 		GroupLayout layout = new GroupLayout(highlightPanel);
 		highlightPanel.setLayout(layout);
-		layout.setHorizontalGroup(
-				layout.createParallelGroup(Alignment.LEADING)
-				.addGroup(layout.createSequentialGroup()
-					.addContainerGap()
-					.addGroup(layout.createParallelGroup(Alignment.LEADING)
-						.addComponent(enableHighlight, GroupLayout.DEFAULT_SIZE, WIDTH_BIG, Short.MAX_VALUE)
-						.addComponent(blockTypeBox, GroupLayout.DEFAULT_SIZE, WIDTH_BIG, Short.MAX_VALUE)
-						.addComponent(colorChooserBtn))
-					.addContainerGap())
-			);
-		layout.setVerticalGroup(
-			layout.createParallelGroup(Alignment.LEADING)
-			.addGroup(layout.createSequentialGroup()
-				.addContainerGap()
-				.addComponent(enableHighlight, GroupLayout.PREFERRED_SIZE, GroupLayout.PREFERRED_SIZE, GroupLayout.PREFERRED_SIZE)
-				.addComponent(blockTypeBox, GroupLayout.PREFERRED_SIZE, GroupLayout.PREFERRED_SIZE, GroupLayout.PREFERRED_SIZE)
-				.addPreferredGap(ComponentPlacement.RELATED)
-				.addComponent(colorChooserBtn)
-				.addContainerGap(10, 10))
+		layout.setHorizontalGroup(layout.createSequentialGroup()
+			.addContainerGap()
+			.addGroup(layout.createParallelGroup(Alignment.LEADING)
+				.addComponent(highlightLbl)
+				.addComponent(enableHighlight, GroupLayout.DEFAULT_SIZE, WIDTH_BIG, Short.MAX_VALUE)
+				.addComponent(blockTypeBox, GroupLayout.DEFAULT_SIZE, WIDTH_BIG, Short.MAX_VALUE)
+				.addComponent(colorChooserBtn))
+			.addContainerGap()
+		);
+		layout.setVerticalGroup(layout.createSequentialGroup()
+			.addContainerGap()
+			.addComponent(highlightLbl)
+			.addPreferredGap(ComponentPlacement.UNRELATED)
+			.addComponent(enableHighlight, GroupLayout.PREFERRED_SIZE, GroupLayout.PREFERRED_SIZE, GroupLayout.PREFERRED_SIZE)
+			.addComponent(blockTypeBox, GroupLayout.PREFERRED_SIZE, GroupLayout.PREFERRED_SIZE, GroupLayout.PREFERRED_SIZE)
+			.addPreferredGap(ComponentPlacement.RELATED)
+			.addComponent(colorChooserBtn)
+			.addContainerGap(10, 10)
 		);
 		
 		return highlightPanel;
