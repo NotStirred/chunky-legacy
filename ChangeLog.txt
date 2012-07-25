@@ -4,6 +4,8 @@
     * Increased size of the scene selection dialog
     * Mouse wheel controls camera zoom in the 3D view
     * Added credits dialog (accessed through the About tab)
+    * Added render progress bar to visualize progress to next render dump
+    * Added ETA display which displays estimated time to next render dump
 
 1.0.10 - 2012-07-13
     * Slightly improved world loading speed (poll for regions rather than
