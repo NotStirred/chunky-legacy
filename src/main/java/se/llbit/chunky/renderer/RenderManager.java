@@ -788,7 +788,6 @@ public class RenderManager extends Thread implements Renderer {
 	/**
 	 * Save the current scene
 	 * @param targetFile
-	 * @throws IOException
 	 * @throws InterruptedException
 	 */
 	public void saveScene(File targetFile) throws InterruptedException {
