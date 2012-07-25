@@ -6,6 +6,9 @@
     * Added credits dialog (accessed through the About tab)
     * Added render progress bar to visualize progress to next render dump
     * Added ETA display which displays estimated time to next render dump
+    * Added button to load selected chunks in the Render Controls dialog
+    * Chunky always asks the user to choose the name for the scene when a
+      new scene is created
 
 1.0.10 - 2012-07-13
     * Slightly improved world loading speed (poll for regions rather than
