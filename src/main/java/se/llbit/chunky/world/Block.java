@@ -61,7 +61,6 @@ import se.llbit.chunky.model.VineModel;
 import se.llbit.chunky.model.WallSignModel;
 import se.llbit.chunky.model.WaterModel;
 import se.llbit.chunky.model.WoodModel;
-import se.llbit.chunky.model.WorkbenchModel;
 import se.llbit.math.Ray;
 
 /**
@@ -465,9 +464,18 @@ public enum Block {
 	DIAMONDORE		(0x38, "Diamond Ore", Texture.diamondOre, true),
 	DIAMONDBLOCK	(0x39, "Diamond Block", Texture.diamondBlock, true),
 	WORKBENCH		(0x3A, "Workbench", Texture.workbenchFront, true, true) {
+		final Texture[] tex = {
+			Texture.workbenchFront,
+			Texture.workbenchSide,
+			Texture.workbenchSide,
+			Texture.workbenchFront,
+			Texture.workbenchTop,
+			Texture.oakPlanks,
+		};
+		
 		@Override
 		public boolean intersect(Ray ray) {
-			return WorkbenchModel.intersect(ray);
+			return TexturedBlockModel.intersect(ray, tex);
 		}
 	},
 	CROPS			(0x3B, "Crops", Texture.wheat8, false, true) {
