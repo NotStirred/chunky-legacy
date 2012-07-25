@@ -9,6 +9,10 @@
     * Added button to load selected chunks in the Render Controls dialog
     * Chunky always asks the user to choose the name for the scene when a
       new scene is created
+    * The 3D preview window always displays to the right of the
+      Render Controls dialog
+    * The Render Controls dialog can no longer be pushed offscreen by the
+      preview window due to a large canvas size 
 
 1.0.10 - 2012-07-13
     * Slightly improved world loading speed (poll for regions rather than
