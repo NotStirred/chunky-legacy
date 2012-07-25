@@ -91,16 +91,16 @@ public class Quad {
 
 	/**
 	 * Create new quad
-	 * @param p1
-	 * @param p2
-	 * @param p3
-	 * @param uv
+	 * @param v0 Bottom left vector
+	 * @param v1 Top right vector
+	 * @param v2 Bottom right vector
+	 * @param uv Minimum and maximum U/V texture coordinates
 	 */
-	public Quad(Vector3d p1, Vector3d p2, Vector3d p3, Vector4d uv) {
-		o.set(p1);
-		xv.sub(p2, p1);
+	public Quad(Vector3d v0, Vector3d v1, Vector3d v2, Vector4d uv) {
+		o.set(v0);
+		xv.sub(v1, v0);
 		xvl = 1 / xv.lengthSquared();
-		yv.sub(p3, p1);
+		yv.sub(v2, v0);
 		yvl = 1 / yv.lengthSquared();
 		n.cross(xv, yv);
 		n.normalize();
@@ -116,14 +116,22 @@ public class Quad {
 	 * @return <code>true</code> if the ray intersects this quad
 	 */
 	public boolean intersect(Ray ray) {
+		double u, v;
+		
 		double ix = ray.x.x - QuickMath.floor(ray.x.x + ray.d.x * Ray.OFFSET);
 		double iy = ray.x.y - QuickMath.floor(ray.x.y + ray.d.y * Ray.OFFSET);
 		double iz = ray.x.z - QuickMath.floor(ray.x.z + ray.d.z * Ray.OFFSET);
+		
+		// test that the ray is heading toward the plane
 		double denom = ray.d.dot(n);
-		double u, v;
 		if (denom < -Ray.EPSILON) {
+			
+			// test for intersection with the plane at origin
 			double t = - (ix*n.x + iy*n.y + iz*n.z + d) / denom;
 			if (t > -Ray.EPSILON && t < ray.t) {
+				
+				// plane intersection confirmed
+				// translate to get hit point relative to the quad origin
 				ix = ix + ray.d.x * t - o.x;
 				iy = iy + ray.d.y * t - o.y;
 				iz = iz + ray.d.z * t - o.z;

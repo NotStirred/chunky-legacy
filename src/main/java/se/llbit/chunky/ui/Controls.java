@@ -373,6 +373,13 @@ public class Controls extends JPanel {
 			}
 		});
 		
+		JButton testRenderBtn = new JButton("Test Render");
+		testRenderBtn.addActionListener(new ActionListener() {
+			@Override
+			public void actionPerformed(ActionEvent e) {
+			}
+		});
+		
 		GroupLayout layout = new GroupLayout(renderPanel);
 		renderPanel.setLayout(layout);
 		layout.setHorizontalGroup(layout.createSequentialGroup()
