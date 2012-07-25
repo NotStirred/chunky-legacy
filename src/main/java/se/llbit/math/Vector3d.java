@@ -43,6 +43,16 @@ public class Vector3d {
 		y = j;
 		z = k;
 	}
+	
+	/**
+	 * Create a new vector equal to the given vector
+	 * @param o
+	 */
+	public Vector3d(Vector3d o) {
+		x = o.x;
+		y = o.y;
+		z = o.z;
+	}
 
 	/**
 	 * Set this vector equal to other vector

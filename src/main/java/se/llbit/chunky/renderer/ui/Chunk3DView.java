@@ -50,10 +50,10 @@ public class Chunk3DView extends JDialog {
 
     /**
      * Create the 3D view window
-     * @param controls
+     * @param listener
      * @param parentFrame 
      */
-    public Chunk3DView(final RenderControls controls, JFrame parentFrame) {
+    public Chunk3DView(final ViewListener listener, JFrame parentFrame) {
     	
     	super(parentFrame, "3D Chunk View");
         
@@ -101,31 +101,31 @@ public class Chunk3DView extends JDialog {
                 switch (e.getKeyCode()) {
                 case KeyEvent.VK_A:
                 case KeyEvent.VK_LEFT:
-                	controls.onStrafeLeft();
+                	listener.onStrafeLeft();
                     break;
                 case KeyEvent.VK_D:
                 case KeyEvent.VK_RIGHT:
-                	controls.onStrafeRight();
+                	listener.onStrafeRight();
                     break;
                 case KeyEvent.VK_W:
                 case KeyEvent.VK_UP:
-                	controls.onMoveForward();
+                	listener.onMoveForward();
                     break;
                 case KeyEvent.VK_S:
                 case KeyEvent.VK_DOWN:
-                	controls.onMoveBackward();
+                	listener.onMoveBackward();
                     break;
                 case KeyEvent.VK_K:
-                	controls.onMoveForwardFar();
+                	listener.onMoveForwardFar();
                     break;
                 case KeyEvent.VK_J:
-                	controls.onMoveBackwardFar();
+                	listener.onMoveBackwardFar();
                     break;
                 case KeyEvent.VK_R:
-                	controls.onMoveUp();
+                	listener.onMoveUp();
                     break;
                 case KeyEvent.VK_F:
-                	controls.onMoveDown();
+                	listener.onMoveDown();
                     break;
                 }
             }
@@ -139,7 +139,7 @@ public class Chunk3DView extends JDialog {
             public void mouseDragged(MouseEvent e) {
                 int dx = e.getX() - x0;
                 int dy = e.getY() - y0;
-                controls.onMouseDragged(dx, dy);
+                listener.onMouseDragged(dx, dy);
                 x0 = e.getX();
                 y0 = e.getY();
             }
@@ -194,7 +194,7 @@ public class Chunk3DView extends JDialog {
 			@Override
 			public void componentShown(ComponentEvent e) {
 				canvas.setBufferFinalization(true);
-				controls.setViewVisible(true);
+				listener.setViewVisible(true);
 			}
 			@Override
 			public void componentResized(ComponentEvent e) {
@@ -205,7 +205,7 @@ public class Chunk3DView extends JDialog {
 			@Override
 			public void componentHidden(ComponentEvent e) {
 				canvas.setBufferFinalization(false);
-				controls.setViewVisible(false);
+				listener.setViewVisible(false);
 			}
 		});
         
@@ -213,7 +213,7 @@ public class Chunk3DView extends JDialog {
 			@Override
 			public void mouseWheelMoved(MouseWheelEvent e) {
 				int rotation = e.getWheelRotation();
-				controls.zoom(rotation);
+				listener.zoom(rotation);
 			}
 		});
     }

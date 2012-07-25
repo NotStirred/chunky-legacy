@@ -73,7 +73,7 @@ import se.llbit.util.ProgramProperties;
  * @author Jesper Öqvist <jesper@llbit.se>
  */
 @SuppressWarnings("serial")
-public class RenderControls extends JDialog {
+public class RenderControls extends JDialog implements ViewListener {
 	
 	private static final Logger logger =
 			Logger.getLogger(RenderControls.class);
@@ -1349,79 +1349,59 @@ public class RenderControls extends JDialog {
 		updateTitle();
 	}
 
-	/**
-	 * Camera strafed left
-	 */
+	@Override
 	public void onStrafeLeft() {
         renderManager.scene().camera().strafeLeft(
         		chunky.getShiftModifier() ? .1 : 1);
 	}
 
-	/**
-	 * Camera strafed right
-	 */
+	@Override
 	public void onStrafeRight() {
         renderManager.scene().camera().strafeRight(
         		chunky.getShiftModifier() ? .1 : 1);
 	}
 
-	/**
-	 * Camera moved forward
-	 */
+	@Override
 	public void onMoveForward() {
         renderManager.scene().camera().moveForward(
         		chunky.getShiftModifier() ? .1 : 1);
 		
 	}
 
-	/**
-	 * Camera moved backward
-	 */
+	@Override
 	public void onMoveBackward() {
         renderManager.scene().camera().moveBackward(
         		chunky.getShiftModifier() ? .1 : 1);
 		
 	}
 
-	/**
-	 * Camera moved forward far
-	 */
+	@Override
 	public void onMoveForwardFar() {
 	    renderManager.scene().camera().moveForward(100);
 		
 	}
 
-	/**
-	 * Camera moved backward far
-	 */
+	@Override
 	public void onMoveBackwardFar() {
         renderManager.scene().camera().moveBackward(100);
 		
 	}
 
-	/**
-	 * Camera moved up
-	 */
+	@Override
 	public void onMoveUp() {
         renderManager.scene().camera().moveUp(
         		chunky.getShiftModifier() ? .1 : 1);
 		
 	}
 
-	/**
-	 * Camera moved down
-	 */
+	@Override
 	public void onMoveDown() {
         renderManager.scene().camera().moveDown(
         		chunky.getShiftModifier() ? .1 : 1);
 		
 	}
 
-	/**
-	 * Mouse was dragged
-	 * @param dx
-	 * @param dy
-	 */
+	@Override
 	public void onMouseDragged(int dx, int dy) {
         renderManager.scene().camera().rotateView(
                 - (Math.PI / 250) * dx,
@@ -1452,6 +1432,7 @@ public class RenderControls extends JDialog {
 	 * Update the Show/Hide 3D view button.
 	 * @param visible
 	 */
+	@Override
 	public void setViewVisible(boolean visible) {
 		if (visible) {
 			showPreviewBtn.setText("Hide Preview");
@@ -1599,10 +1580,7 @@ public class RenderControls extends JDialog {
 		view.displayRightOf(this);
 	}
 
-	/**
-	 * Zoom the camera in/out
-	 * @param diff
-	 */
+	@Override
 	public void zoom(int diff) {
 		double value = renderManager.scene().camera().getFoV();
 		double scale = Camera.MAX_FOV - Camera.MIN_FOV;
