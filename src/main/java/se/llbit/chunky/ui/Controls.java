@@ -85,7 +85,6 @@ public class Controls extends JPanel {
 	private JButton selectNoneBtn;
 	private ProgressPanel progressPanel;
 	private Minimap minimap;
-	//private JColorChooser colorChooser;
 	private JButton exportZipBtn;
 	private JRadioButton earthBtn;
 	private JRadioButton netherBtn;
@@ -190,20 +189,7 @@ public class Controls extends JPanel {
 		
 		JComponent highlightPanel = new JPanel();
 		
-		// TODO: use custom color chooser dialog
 		JButton colorChooserBtn = new JButton();
-		/*
-		colorChooser = new JColorChooser(chunky.getHighlightColor());
-		
-		colorChooser.setPreviewPanel(new JPanel());
-		colorChooser.getSelectionModel().addChangeListener(new ChangeListener() {
-			@Override
-			public void stateChanged(ChangeEvent arg0) {
-				Color newColor = colorChooser.getColor();
-				chunky.setHighlightColor(newColor);
-			}
-		});
-		*/
 		
 		colorChooserBtn.setText("Change Color");
 		colorChooserBtn.setToolTipText("Change the highlight color");
