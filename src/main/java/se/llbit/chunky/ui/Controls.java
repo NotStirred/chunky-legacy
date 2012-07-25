@@ -152,28 +152,27 @@ public class Controls extends JPanel {
 		
 		GroupLayout layout = new GroupLayout(this);
 		setLayout(layout);
-		layout.setHorizontalGroup(
-			layout.createSequentialGroup()
-				.addContainerGap()
-				.addGroup(layout.createParallelGroup(Alignment.LEADING)
-					.addComponent(minimap, GroupLayout.DEFAULT_SIZE, WIDTH_BIG, Short.MAX_VALUE)
-					.addGroup(layout.createSequentialGroup()
-							.addComponent(selectWorldBtn, GroupLayout.DEFAULT_SIZE, WIDTH_BIG/2, Short.MAX_VALUE)
-							.addComponent(reloadWorldBtn, GroupLayout.DEFAULT_SIZE, WIDTH_BIG/2, Short.MAX_VALUE))
-					.addComponent(tabbedPane, GroupLayout.DEFAULT_SIZE, WIDTH_BIG, Short.MAX_VALUE))
-				.addContainerGap()
+		layout.setHorizontalGroup(layout.createSequentialGroup()
+			.addContainerGap()
+			.addGroup(layout.createParallelGroup(Alignment.LEADING)
+				.addComponent(minimap, GroupLayout.DEFAULT_SIZE, WIDTH_BIG, Short.MAX_VALUE)
+				.addGroup(layout.createSequentialGroup()
+						.addComponent(selectWorldBtn, GroupLayout.DEFAULT_SIZE, WIDTH_BIG/2, Short.MAX_VALUE)
+						.addComponent(reloadWorldBtn, GroupLayout.DEFAULT_SIZE, WIDTH_BIG/2, Short.MAX_VALUE))
+				.addComponent(tabbedPane, GroupLayout.DEFAULT_SIZE, WIDTH_BIG, Short.MAX_VALUE)
+			)
+			.addContainerGap()
 		);
-		layout.setVerticalGroup(
-			layout.createSequentialGroup()
-				.addContainerGap()
-				.addComponent(minimap, GroupLayout.PREFERRED_SIZE, GroupLayout.PREFERRED_SIZE, GroupLayout.PREFERRED_SIZE)
-				.addGroup(layout.createParallelGroup()
-					.addComponent(selectWorldBtn, GroupLayout.PREFERRED_SIZE, 33, 33)
-					.addComponent(reloadWorldBtn, GroupLayout.PREFERRED_SIZE, 33, 33))
-				.addPreferredGap(ComponentPlacement.RELATED)
-				.addComponent(tabbedPane, GroupLayout.PREFERRED_SIZE, GroupLayout.PREFERRED_SIZE, Short.MAX_VALUE)
-				.addPreferredGap(ComponentPlacement.RELATED)
-				.addContainerGap()
+		layout.setVerticalGroup(layout.createSequentialGroup()
+			.addContainerGap()
+			.addComponent(minimap, GroupLayout.PREFERRED_SIZE, GroupLayout.PREFERRED_SIZE, GroupLayout.PREFERRED_SIZE)
+			.addGroup(layout.createParallelGroup()
+				.addComponent(selectWorldBtn, GroupLayout.PREFERRED_SIZE, 33, 33)
+				.addComponent(reloadWorldBtn, GroupLayout.PREFERRED_SIZE, 33, 33)
+			)
+			.addPreferredGap(ComponentPlacement.RELATED)
+			.addComponent(tabbedPane, GroupLayout.PREFERRED_SIZE, GroupLayout.PREFERRED_SIZE, Short.MAX_VALUE)
+			.addContainerGap()
 		);
 	}
 
@@ -447,7 +446,7 @@ public class Controls extends JPanel {
 			}
 		});
 		
-		JButton visitDevBlogBtn = new JButton("Visit Community");
+		JButton visitDevBlogBtn = new JButton("Visit Online Community");
 		visitDevBlogBtn.addActionListener(new ActionListener() {
 			@Override
 			public void actionPerformed(ActionEvent e) {
@@ -463,7 +462,7 @@ public class Controls extends JPanel {
 			}
 		});
 		
-		JButton showCreditsBtn = new JButton("Show Credits");
+		JButton showCreditsBtn = new JButton("View Credits");
 		showCreditsBtn.addActionListener(new ActionListener() {
 			@Override
 			public void actionPerformed(ActionEvent e) {
