@@ -611,6 +611,7 @@ public class Scene implements Refreshable {
 				node = node.children[((lx&1)<<2) | ((ly&1)<<1) | (lz&1)];
 			}
 			
+			// old octree visualization code
 			/*double w = .1 * (1 + level);
 			w*=w;
 			if (ray.x.x < (lx<<level) + w && (ray.x.y < (ly<<level) + w || ray.x.y > ((ly+1)<<level) - w) ||
@@ -668,36 +669,41 @@ public class Scene implements Refreshable {
 				tNear = t;
 				nx = 1;
 				ny = nz = 0;
+			} else {
+				t = (((lx+1)<<level) - ray.x.x) / d.x;
+				if (t < tNear && t > Ray.EPSILON) {
+					tNear = t;
+					nx = -1;
+					ny = nz = 0;
+				}
 			}
-			t = (((lx+1)<<level) - ray.x.x) / d.x;
-			if (t < tNear && t > Ray.EPSILON) {
-				tNear = t;
-				nx = -1;
-				ny = nz = 0;
-			}
+			
 			t = ((ly<<level) - ray.x.y) / d.y;
 			if (t < tNear && t > Ray.EPSILON) {
 				tNear = t;
 				ny = 1;
 				nx = nz = 0;
+			} else {
+				t = (((ly+1)<<level) - ray.x.y) / d.y;
+				if (t < tNear && t > Ray.EPSILON) {
+					tNear = t;
+					ny = -1;
+					nx = nz = 0;
+				}
 			}
-			t = (((ly+1)<<level) - ray.x.y) / d.y;
-			if (t < tNear && t > Ray.EPSILON) {
-				tNear = t;
-				ny = -1;
-				nx = nz = 0;
-			}
+			
 			t = ((lz<<level) - ray.x.z) / d.z;
 			if (t < tNear && t > Ray.EPSILON) {
 				tNear = t;
 				nz = 1;
 				nx = ny = 0;
-			}
-			t = (((lz+1)<<level) - ray.x.z) / d.z;
-			if (t < tNear && t > Ray.EPSILON) {
-				tNear = t;
-				nz = -1;
-				nx = ny = 0;
+			} else {
+				t = (((lz+1)<<level) - ray.x.z) / d.z;
+				if (t < tNear && t > Ray.EPSILON) {
+					tNear = t;
+					nz = -1;
+					nx = ny = 0;
+				}
 			}
 
 			ray.x.scaleAdd(tNear, d, ray.x);
