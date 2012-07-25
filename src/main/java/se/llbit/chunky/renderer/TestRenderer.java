@@ -1,0 +1,205 @@
+/* Copyright (c) 2012 Jesper Öqvist <jesper@llbit.se>
+ *
+ * This file is part of Chunky.
+ *
+ * Chunky is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation, either version 3 of the License, or
+ * (at your option) any later version.
+ *
+ * Chunky is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ * GNU General Public License for more details.
+ * You should have received a copy of the GNU General Public License
+ * along with Chunky.  If not, see <http://www.gnu.org/licenses/>.
+ */
+package se.llbit.chunky.renderer;
+
+import java.awt.Graphics;
+import java.awt.image.BufferedImage;
+
+import se.llbit.chunky.main.Chunky;
+import se.llbit.chunky.model.LeverModel;
+import se.llbit.chunky.renderer.ui.Chunk3DView;
+import se.llbit.chunky.renderer.ui.RenderCanvas;
+import se.llbit.chunky.renderer.ui.ViewListener;
+import se.llbit.math.Color;
+import se.llbit.math.Ray;
+import se.llbit.math.Ray.RayPool;
+import se.llbit.math.Triangle;
+import se.llbit.math.Vector3d;
+import se.llbit.util.VectorPool;
+
+/**
+ * Test renderer
+ * @author Jesper Öqvist <jesper@llbit.se>
+ */
+public class TestRenderer extends Thread implements ViewListener, Renderer, Refreshable {
+
+	private Chunk3DView view;
+	private BufferedImage buffer;
+	private BufferedImage backBuffer;
+	private int width;
+	private int height;
+	private final VectorPool vectorPool = new VectorPool();
+	private final RayPool rayPool = new RayPool();
+	private final Camera camera;
+	
+	private final Triangle triangle = new Triangle(new Vector3d(0, 0, 0), new Vector3d(1, 0, 0), new Vector3d(0, 1, 0));
+	private final Chunky chunky;
+
+	/**
+	 * Constructor
+	 * @param chunkyInstance 
+	 */
+	public TestRenderer(Chunky chunkyInstance) {
+		chunky = chunkyInstance;
+		width = RenderCanvas.WIDTH;
+		height = RenderCanvas.HEIGHT;
+		buffer = new BufferedImage(width, height, BufferedImage.TYPE_INT_ARGB);
+		backBuffer = new BufferedImage(width, height, BufferedImage.TYPE_INT_ARGB);
+		
+		camera = new Camera(this);
+		
+		view = new Chunk3DView(this, chunkyInstance.getFrame());
+		view.setRenderer(this);
+		view.setVisible(true);
+	}
+	
+	@Override
+	public void run() {
+		
+		while (!isInterrupted()) {
+			
+			raytrace();
+			synchronized (backBuffer) {
+				Graphics g = backBuffer.getGraphics();
+				g.drawImage(buffer, 0, 0, null);
+				g.dispose();
+			}
+			view.getCanvas().repaint();
+			
+		}
+	}
+
+	/**
+	 * Raytrace one frame.
+	 */
+	private void raytrace() {
+		
+		double aspect = width / (double) height;
+		
+		Ray ray = rayPool.get();
+		
+		for (int x = 0; x < width; ++x) {
+			
+			double rayx = camera.fovTan * aspect *
+					(.5 - ((double) x) / width);
+			
+			for (int y = 0; y < height; ++y) {
+				
+				ray.setDefault();
+				ray.d.set(camera.fovTan *
+						(-.5 + ((double) y) / height),
+						-1, rayx);
+				ray.d.normalize();
+				camera.transform(ray.d);
+				
+				ray.x.set(camera.getPosition());
+				raytrace(ray);
+					
+				ray.color.x = Math.min(1, ray.color.x);
+				ray.color.y = Math.min(1, ray.color.y);
+				ray.color.z = Math.min(1, ray.color.z);
+				buffer.setRGB(x, y, Color.getRGB(ray.color));
+			}
+		}
+	}
+	
+	private void raytrace(Ray ray) {
+		if (!LeverModel.intersect(ray))
+			ray.color.set(1, 1, 1, 1);
+	}
+
+	@Override
+	public void onStrafeLeft() {
+        camera.strafeLeft(chunky.getShiftModifier() ? .1 : 1);
+	}
+	
+	@Override
+	public void onStrafeRight() {
+        camera.strafeRight(chunky.getShiftModifier() ? .1 : 1);
+	}
+
+	@Override
+	public void onMoveForward() {
+        camera.moveForward(chunky.getShiftModifier() ? .1 : 1);
+		
+	}
+
+	@Override
+	public void onMoveBackward() {
+        camera.moveBackward(chunky.getShiftModifier() ? .1 : 1);
+		
+	}
+
+	@Override
+	public void onMoveForwardFar() {
+	    camera.moveForward(100);
+		
+	}
+
+	@Override
+	public void onMoveBackwardFar() {
+        camera.moveBackward(100);
+		
+	}
+
+	@Override
+	public void onMoveUp() {
+        camera.moveUp(chunky.getShiftModifier() ? .1 : 1);
+		
+	}
+
+	@Override
+	public void onMoveDown() {
+        camera.moveDown(chunky.getShiftModifier() ? .1 : 1);
+		
+	}
+
+	@Override
+	public void onMouseDragged(int dx, int dy) {
+        camera.rotateView(
+                - (Math.PI / 250) * dx,
+                (Math.PI / 250) * dy);
+		
+	}
+
+	@Override
+	public void setViewVisible(boolean visible) {
+		// do nothing
+	}
+
+	@Override
+	public void zoom(int diff) {
+		// do nothing
+	}
+
+	@Override
+	public void drawBufferedImage(Graphics g, int width, int height) {
+		synchronized (backBuffer) {
+			g.drawImage(backBuffer, 0, 0, width, height, null);
+		}
+	}
+
+	@Override
+	public void setBufferFinalization(boolean flag) {
+		// do nothing
+	}
+
+	@Override
+	public void refresh() {
+		// do nothing
+	}
+}

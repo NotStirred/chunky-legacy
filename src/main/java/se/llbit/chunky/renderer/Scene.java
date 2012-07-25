@@ -64,7 +64,7 @@ import se.llbit.util.VectorPool;
 /**
  * Scene description.
  */
-public class Scene {
+public class Scene implements Refreshable {
 	
 	private static final Logger logger =
 			Logger.getLogger(Scene.class);
@@ -1696,6 +1696,7 @@ public class Scene {
 	 * Called when the scene description has been altered in a way that
 	 * forces the rendering to restart.
 	 */
+	@Override
 	public synchronized void refresh() {
 		refresh = true;
 		pauseRender = false;

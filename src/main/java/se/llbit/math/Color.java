@@ -25,8 +25,8 @@ public final class Color {
     private Color() { }
     
     /**
-     * @param c
-     * @return Get INT RGB value corresponding to the given color
+     * @param c RGB color vector
+     * @return INT RGB value corresponding to the given color vector
      */
     public static final int getRGB(Vector3d c) {
         return (0xFF<<24) |
@@ -39,7 +39,7 @@ public final class Color {
      * @param r 
      * @param g 
      * @param b 
-     * @return Get INT RGB value corresponding to the given color
+     * @return INT RGB value corresponding to the given color
      */
     public static final int getRGB(float r, float g, float b) {
         return 0xFF000000 |
@@ -52,7 +52,7 @@ public final class Color {
      * @param r
      * @param g
      * @param b
-     * @return Get INT RGB value corresponding to the given color
+     * @return INT RGB value corresponding to the given color
      */
     public static final int getRGB(double r, double g, double b) {
         return 0xFF000000 |
@@ -66,7 +66,7 @@ public final class Color {
      * @param g
      * @param b
      * @param a
-     * @return Get INT ARGB value corresponding to the given color
+     * @return INT ARGB value corresponding to the given color
      */
     public static final int getRGBA(float r, float g, float b, float a) {
         return ((int)(255 * a + .5f) << 24) |
@@ -76,11 +76,33 @@ public final class Color {
     }
     
     /**
+     * @param c RGBA color vector
+     * @return INT ARGB value corresponding to the given color vector
+     */
+    public static final int getRGBA(Vector4d c) {
+        return ((int)(255 * c.w + .5f) << 24) |
+            ((int)(255 * c.x + .5f) << 16) |
+            ((int)(255 * c.y + .5f) << 8) |
+            (int)(255 * c.z + .5f);
+    }
+    
+    /**
+     * @param c RGB color vector
+     * @return INT RGB value corresponding to the given color vector
+     */
+    public static final int getRGB(Vector4d c) {
+        return 0xFF000000 |
+            ((int)(255 * c.x + .5f) << 16) |
+            ((int)(255 * c.y + .5f) << 8) |
+            (int)(255 * c.z + .5f);
+    }
+    
+    /**
      * @param r
      * @param g
      * @param b
      * @param a
-     * @return Get INT ARGB value corresponding to the given color
+     * @return INT ARGB value corresponding to the given color
      */
     public static final int getRGBA(double r, double g, double b, double a) {
         return ((int)(255 * a + .5) << 24) |

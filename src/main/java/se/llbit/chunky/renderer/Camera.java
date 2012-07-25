@@ -62,7 +62,7 @@ public class Camera {
 	 */
 	public static final double MAX_FOCAL_OFFSET = 1000;
 
-	private final Scene scene;
+	private final Refreshable scene;
 
 	Vector3d pos = new Vector3d(0, 0, 0);
 	private Vector3d up = new Vector3d(0, 1, 0);
@@ -83,7 +83,7 @@ public class Camera {
 	 * Create a new camera
 	 * @param scene The scene which the camera should be attached to
 	 */
-	public Camera(Scene scene) {
+	public Camera(Refreshable scene) {
 		this.scene = scene;
 		transform.setIdentity();
 		calcFovTan();
