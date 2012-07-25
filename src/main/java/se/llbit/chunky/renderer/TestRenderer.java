@@ -179,7 +179,6 @@ public class TestRenderer extends Thread implements ViewListener, Renderer, Refr
 		if (tNear <= tFar && tFar >= 0) {
 			ray.x.scaleAdd(tNear, d, ray.x);
 			ray.distance += tNear;
-			//hit = triangle.intersect(ray);
 			//hit = LeverModel.intersect(ray);
 			
 			ray.t = Double.POSITIVE_INFINITY;
@@ -189,6 +188,10 @@ public class TestRenderer extends Thread implements ViewListener, Renderer, Refr
 			ray.t = Double.POSITIVE_INFINITY;
 			if (quad.intersect(ray))
 				ray.color.set(0, 1, 0, 1);
+			
+			ray.t = Double.POSITIVE_INFINITY;
+			if (triangle.intersect(ray))
+				ray.color.set(0, 0, 1, 1);
 		}
 	}
 
