@@ -79,9 +79,14 @@ public class RenderCanvas extends JPanel {
 	 * Set the update buffer flag for the renderer
 	 * @param flag 
 	 */
-	public void updateBuffer(boolean flag) {
-		if (renderer != null)
-			renderer.setBufferFinalization(flag);
+	public void setBufferFinalization(final boolean flag) {
+		if (renderer != null) {
+			new Thread("Finalization changer") {
+				public void run() {
+					renderer.setBufferFinalization(flag);
+				}
+			}.start();
+		}
 	}
 
 }

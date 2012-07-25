@@ -432,6 +432,7 @@ public class RenderManager extends Thread implements Renderer {
 	
 	void loadDump(String fileName) {
 		
+		synchronized (scene) {
 		DataInputStream in = null;
 		try {
 			String task = "Loading render dump";
@@ -487,6 +488,7 @@ public class RenderManager extends Thread implements Renderer {
 				} catch (IOException e) {
 				}
 			}
+		}
 		}
 		
 		updateCanvas("Loading chunks...");

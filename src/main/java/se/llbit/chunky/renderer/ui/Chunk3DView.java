@@ -193,7 +193,7 @@ public class Chunk3DView extends JDialog {
         addComponentListener(new ComponentListener() {
 			@Override
 			public void componentShown(ComponentEvent e) {
-				canvas.updateBuffer(true);
+				canvas.setBufferFinalization(true);
 				controls.setViewVisible(true);
 			}
 			@Override
@@ -204,7 +204,7 @@ public class Chunk3DView extends JDialog {
 			}
 			@Override
 			public void componentHidden(ComponentEvent e) {
-				canvas.updateBuffer(false);
+				canvas.setBufferFinalization(false);
 				controls.setViewVisible(false);
 			}
 		});
