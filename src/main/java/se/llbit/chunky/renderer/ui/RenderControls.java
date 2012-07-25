@@ -129,6 +129,8 @@ public class RenderControls extends JDialog {
 	private JProgressBar progressBar;
 	private JLabel progressLbl;
 
+	private JLabel etaLbl;
+
 	/**
 	 * Create a new Render Controls dialog.
 	 * @param chunkyInstance 
@@ -284,49 +286,58 @@ public class RenderControls extends JDialog {
 		
 		progressLbl = new JLabel("Progress:");
 		
+		etaLbl = new JLabel("ETA:");
+		
 		JPanel panel = new JPanel();
 		GroupLayout layout = new GroupLayout(panel);
 		panel.setLayout(layout);
-		layout.setHorizontalGroup(
-				layout.createSequentialGroup()
-					.addContainerGap()
-					.addGroup(layout.createParallelGroup()
-						.addComponent(tabbedPane)
-						.addComponent(showPreviewBtn)
-						.addGroup(layout.createSequentialGroup()
-							.addComponent(renderLbl)
-							.addPreferredGap(ComponentPlacement.UNRELATED)
-							.addComponent(startRenderBtn)
-							.addPreferredGap(ComponentPlacement.UNRELATED)
-							.addComponent(stopRenderBtn)
-							.addPreferredGap(ComponentPlacement.UNRELATED)
-							.addComponent(saveFrameBtn))
-						.addComponent(renderTimeLbl)
-						.addComponent(samplesPerSecondLbl)
-						.addComponent(sppLbl)
-						.addComponent(progressLbl)
-						.addComponent(progressBar))
-					.addContainerGap());
-		layout.setVerticalGroup(
-			layout.createSequentialGroup()
-				.addContainerGap()
+		layout.setHorizontalGroup(layout.createSequentialGroup()
+			.addContainerGap()
+			.addGroup(layout.createParallelGroup()
 				.addComponent(tabbedPane)
-				.addPreferredGap(ComponentPlacement.UNRELATED)
 				.addComponent(showPreviewBtn)
-				.addPreferredGap(ComponentPlacement.UNRELATED)
-				.addGroup(layout.createParallelGroup(Alignment.BASELINE)
+				.addGroup(layout.createSequentialGroup()
 					.addComponent(renderLbl)
+					.addPreferredGap(ComponentPlacement.UNRELATED)
 					.addComponent(startRenderBtn)
+					.addPreferredGap(ComponentPlacement.UNRELATED)
 					.addComponent(stopRenderBtn)
+					.addPreferredGap(ComponentPlacement.UNRELATED)
 					.addComponent(saveFrameBtn))
-				.addPreferredGap(ComponentPlacement.UNRELATED)
 				.addComponent(renderTimeLbl)
 				.addComponent(samplesPerSecondLbl)
 				.addComponent(sppLbl)
-				.addPreferredGap(ComponentPlacement.RELATED)
+				.addGroup(layout.createSequentialGroup()
+					.addComponent(progressLbl)
+					.addPreferredGap(ComponentPlacement.UNRELATED, GroupLayout.PREFERRED_SIZE, Short.MAX_VALUE)
+					.addComponent(etaLbl)
+				)
+				.addComponent(progressBar))
+			.addContainerGap()
+		);
+		layout.setVerticalGroup(layout.createSequentialGroup()
+			.addContainerGap()
+			.addComponent(tabbedPane)
+			.addPreferredGap(ComponentPlacement.UNRELATED)
+			.addComponent(showPreviewBtn)
+			.addPreferredGap(ComponentPlacement.UNRELATED)
+			.addGroup(layout.createParallelGroup(Alignment.BASELINE)
+				.addComponent(renderLbl)
+				.addComponent(startRenderBtn)
+				.addComponent(stopRenderBtn)
+				.addComponent(saveFrameBtn))
+			.addPreferredGap(ComponentPlacement.UNRELATED)
+			.addComponent(renderTimeLbl)
+			.addComponent(samplesPerSecondLbl)
+			.addComponent(sppLbl)
+			.addPreferredGap(ComponentPlacement.RELATED)
+			.addGroup(layout.createParallelGroup()
 				.addComponent(progressLbl)
-				.addComponent(progressBar)
-				.addContainerGap());
+				.addComponent(etaLbl)
+			)
+			.addComponent(progressBar)
+			.addContainerGap()
+		);
 		setContentPane(panel);
 		
 		pack();
@@ -1552,12 +1563,32 @@ public class RenderControls extends JDialog {
 	 * @param target
 	 */
 	public void setProgress(String task, int done, int start, int target) {
-		if (progressBar != null && progressLbl != null) {
+		if (progressBar != null && progressLbl != null && etaLbl != null) {
 			progressLbl.setText(String.format("%s: %d of %d",
 					task, done, target));
 			progressBar.setMinimum(start);
 			progressBar.setMaximum(target);
 			progressBar.setValue(Math.min(target, done));
+			etaLbl.setText("ETA: N/A");
+		}
+	}
+	
+	/**
+	 * Update progress bar
+	 * @param task
+	 * @param done
+	 * @param start
+	 * @param target
+	 * @param eta
+	 */
+	public void setProgress(String task, int done, int start, int target, String eta) {
+		if (progressBar != null && progressLbl != null && etaLbl != null) {
+			progressLbl.setText(String.format("%s: %d of %d",
+					task, done, target));
+			progressBar.setMinimum(start);
+			progressBar.setMaximum(target);
+			progressBar.setValue(Math.min(target, done));
+			etaLbl.setText("ETA: " + eta);
 		}
 	}
 

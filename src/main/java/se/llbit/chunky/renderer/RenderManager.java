@@ -253,9 +253,6 @@ public class RenderManager extends Thread implements Renderer {
 	}
 	
 	private void pathTraceLoop() throws InterruptedException {
-		long totalSamples = 0;
-		long frameStart;
-		
 		// enable JIT for the first frame
 		java.lang.Compiler.enable();
 		
@@ -270,7 +267,7 @@ public class RenderManager extends Thread implements Renderer {
 			}
 			
 			synchronized (canvasMonitor) {
-				frameStart = System.currentTimeMillis();
+				long frameStart = System.currentTimeMillis();
 				giveTickets();
 				waitOnWorkers();
 				updateCanvas();
@@ -282,20 +279,25 @@ public class RenderManager extends Thread implements Renderer {
 			
 			bufferedScene.spp += SPP;
 			
-			totalSamples = bufferedScene.spp
-				* ((long) (canvasWidth * canvasHeight));
+			long pixelsPerFrame = (long) (canvasWidth * canvasHeight);
+			double samplesPerSecond = (bufferedScene.spp * pixelsPerFrame) /
+					(bufferedScene.renderTime / 1000.0);
 			
 			// Update render status display
 			renderControls.setRenderTime(bufferedScene.renderTime);
-			renderControls.setSamplesPerSecond(
-					(int) (totalSamples / (bufferedScene.renderTime / 1000.0)));
+			renderControls.setSamplesPerSecond((int) samplesPerSecond);
 			renderControls.setSPP(bufferedScene.spp);
 			
 			// Notify progress listener
 			int interval = dumpInterval;
 			int start = (bufferedScene.spp / interval) * interval;
 			int target = start + interval;
-			renderControls.setProgress("Rendering", bufferedScene.spp, start, target);
+			long etaSeconds = (long) (((target-bufferedScene.spp) * pixelsPerFrame) / samplesPerSecond);
+			int seconds = (int) ((etaSeconds) % 60);
+			int minutes = (int) ((etaSeconds / 60) % 60);
+			int hours = (int) (etaSeconds / 3600);
+			String eta = String.format("%d:%02d:%02d", hours, minutes, seconds);
+			renderControls.setProgress("Rendering", bufferedScene.spp, start, target, eta);
 
 			if (saveDumps && (bufferedScene.spp % dumpInterval == 0)) {
 				// save the current frame
