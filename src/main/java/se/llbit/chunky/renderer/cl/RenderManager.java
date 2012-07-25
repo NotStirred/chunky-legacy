@@ -493,7 +493,7 @@ public class RenderManager extends Thread implements Renderer {
 	}
 
 	@Override
-	public void updateBuffer(boolean flag) {
+	public void setBufferFinalization(boolean flag) {
 		// TODO Auto-generated method stub
 	}
 }

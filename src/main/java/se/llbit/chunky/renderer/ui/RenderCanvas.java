@@ -72,7 +72,7 @@ public class RenderCanvas extends JPanel {
 	 */
 	public void setRenderer(Renderer newRenderer) {
 		renderer = newRenderer;
-		renderer.updateBuffer(isShowing());
+		renderer.setBufferFinalization(isShowing());
 	}
 
 	/**
@@ -81,7 +81,7 @@ public class RenderCanvas extends JPanel {
 	 */
 	public void updateBuffer(boolean flag) {
 		if (renderer != null)
-			renderer.updateBuffer(flag);
+			renderer.setBufferFinalization(flag);
 	}
 
 }

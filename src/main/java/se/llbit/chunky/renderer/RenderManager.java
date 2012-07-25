@@ -33,8 +33,6 @@ import java.io.IOException;
 import java.util.Collection;
 import java.util.LinkedList;
 import java.util.Random;
-import java.util.concurrent.locks.Lock;
-import java.util.concurrent.locks.ReentrantLock;
 import java.util.zip.GZIPInputStream;
 import java.util.zip.GZIPOutputStream;
 
@@ -170,11 +168,11 @@ public class RenderManager extends Thread implements Renderer {
 	private static final Font infoFont = new Font("Sans serif", Font.BOLD, 11);
 	private static FontMetrics fontMetrics;
 	
-	private final Lock sceneLock = new ReentrantLock();
-
 	private RenderContext context;
 
 	private RenderControls renderControls;
+	
+	private Object canvasMonitor = new Object();
 
 	/**
 	 * Constructor
@@ -229,8 +227,11 @@ public class RenderManager extends Thread implements Renderer {
 			while (!isInterrupted()) {
 				
 				scene.waitOnRefreshRequest();
-				fireRenderStateEvent(scene.pathTrace(), scene.isPaused());
-				bufferedScene.set(scene);
+				
+				synchronized (scene) {
+					fireRenderStateEvent(scene.pathTrace(), scene.isPaused());
+					bufferedScene.set(scene);
+				}
 				
 				if (bufferedScene.pathTrace()) {
 					pathTraceLoop();
@@ -268,11 +269,13 @@ public class RenderManager extends Thread implements Renderer {
 				scene.pauseWait();
 			}
 			
-			frameStart = System.currentTimeMillis();
-			giveTickets();
-			waitOnWorkers();
-			updateCanvas();
-			bufferedScene.renderTime += System.currentTimeMillis() - frameStart;
+			synchronized (canvasMonitor) {
+				frameStart = System.currentTimeMillis();
+				giveTickets();
+				waitOnWorkers();
+				updateCanvas();
+				bufferedScene.renderTime += System.currentTimeMillis() - frameStart;
+			}
 			
 			// disable JIT for subsequent frames
 			java.lang.Compiler.disable();
@@ -323,12 +326,14 @@ public class RenderManager extends Thread implements Renderer {
 				return;
 			}
 			
-			frameStart = System.currentTimeMillis();
-			giveTickets();
-			waitOnWorkers();
-			updateCanvas();
+			synchronized (canvasMonitor) {
+				frameStart = System.currentTimeMillis();
+				giveTickets();
+				waitOnWorkers();
+				updateCanvas();
+				bufferedScene.renderTime += System.currentTimeMillis() - frameStart;
+			}
 			
-			bufferedScene.renderTime += System.currentTimeMillis() - frameStart;
 			bufferedScene.previewCount -= 1;
 			bufferedScene.spp += 1;
 			
@@ -785,17 +790,15 @@ public class RenderManager extends Thread implements Renderer {
 	public void saveScene(File targetFile) throws InterruptedException {
 		
 		try {
-			sceneLock.lock();
 			synchronized (this) {
 				waitOnWorkers();
 				
-				logger.info("Saving scene " + targetFile.getName());
+				logger.info("Saving scene description " + targetFile.getName());
 		
 				bufferedScene.saveSceneDescription(targetFile);
 				
 				logger.info("Scene saved");
 			}
-			sceneLock.unlock();
 			
 			renderControls.sceneSaved();
 		} catch (IOException e) {
@@ -813,12 +816,12 @@ public class RenderManager extends Thread implements Renderer {
 	public void loadScene(File targetFile)
 			throws IOException, SceneLoadingError, InterruptedException {
 		
-		sceneLock.lock();
 		synchronized (this) {
 			waitOnWorkers();
 	
 			updateCanvas("Loading scene description...");
 			renderControls.setProgress("Loading scene", 0, 0, 1);
+			
 			scene.loadSceneDescription(renderControls, targetFile);
 			
 			// Update progress bar
@@ -829,7 +832,6 @@ public class RenderManager extends Thread implements Renderer {
 			
 			updateCanvas();
 		}
-		sceneLock.unlock();
 	}
 	
 	/**
@@ -886,11 +888,17 @@ public class RenderManager extends Thread implements Renderer {
 	public synchronized void setCanvasSize(int width, int height)
 		throws InterruptedException {
 
-		waitOnWorkers();
-		canvasWidth = Math.max(MIN_CANVAS_WIDTH, width);
-		canvasHeight = Math.max(MIN_CANVAS_HEIGHT, height);
-		initBuffers();
-		scene.refresh();
+		if (width != canvasWidth || height != canvasHeight) {
+			waitOnWorkers();
+			
+			synchronized (canvasMonitor) {
+				canvasWidth = Math.max(MIN_CANVAS_WIDTH, width);
+				canvasHeight = Math.max(MIN_CANVAS_HEIGHT, height);
+				initBuffers();
+			}
+			
+			scene.refresh();
+		}
 	}
 
 	/**
@@ -951,12 +959,7 @@ public class RenderManager extends Thread implements Renderer {
 	 * Update the canvas
 	 */
 	public void updateCanvas() {
-		if (sceneLock.tryLock()) {
-			synchronized (this) {
-				updateCanvas(scene.loadedChunks().isEmpty() ? "No chunks loaded!" : "");
-			}
-			sceneLock.unlock();
-		}
+		updateCanvas(scene.haveLoadedChunks() ? "" : "No chunks loaded!");
 	}
 
 	@Override
@@ -967,15 +970,14 @@ public class RenderManager extends Thread implements Renderer {
 	}
 
 	@Override
-	public synchronized void updateBuffer(boolean flag) {
+	public synchronized void setBufferFinalization(boolean flag) {
 		if (flag != updateBuffer) {
 			updateBuffer = flag;
 			if (flag) {
-				// TODO: figure out why this refreshes recently loaded scenes
-				/*synchronized (scene) {
+				synchronized (scene) {
 					if (!scene.pathTrace())
 						scene.refresh();
-				}*/
+				}
 				logger.debug("buffer finalization enabled");
 			} else {
 				logger.debug("buffer finalization disabled");

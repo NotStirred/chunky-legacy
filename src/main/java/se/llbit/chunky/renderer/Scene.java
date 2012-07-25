@@ -233,12 +233,13 @@ public class Scene {
 		pathTrace = other.pathTrace;
 		pauseRender = other.pauseRender;
 		
-		spp = other.spp;
-		renderTime = other.renderTime;
-		
 		camera.set(other.camera);
 		sky.set(other.sky);
 		sun.set(other.sun);
+		
+		spp = other.spp;
+		renderTime = other.renderTime;
+		refresh = other.refresh;
 		
 		WaterModel.stillWater = stillWater;
 		Biomes.biomeColorsEnabled = biomeColors;
@@ -1570,6 +1571,13 @@ public class Scene {
 	public Collection<ChunkPosition> loadedChunks() {
 		return loadedChunks;
 	}
+	
+	/**
+	 * @return <code>true</code> if the scene has loaded chunks
+	 */
+	public synchronized boolean haveLoadedChunks() {
+		return !loadedChunks.isEmpty();
+	}
 
 	/**
 	 * Calculate a camera position centered above all loaded chunks.
@@ -1623,7 +1631,7 @@ public class Scene {
 	/**
 	 * Center the camera over the loaded chunks
 	 */
-	public void moveCameraToCenter() {
+	public synchronized void moveCameraToCenter() {
 		camera.setPosition(calcCenterCamera());
 	}
 
@@ -1691,6 +1699,8 @@ public class Scene {
 	public synchronized void refresh() {
 		refresh = true;
 		pauseRender = false;
+		spp = 0;
+		renderTime = 0;
 		notifyAll();
 	}
 

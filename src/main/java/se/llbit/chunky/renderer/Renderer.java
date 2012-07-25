@@ -37,5 +37,5 @@ public interface Renderer {
 	 * decides wheter the renderer should update the buffered image.
 	 * @param flag
 	 */
-	public void updateBuffer(boolean flag);
+	public void setBufferFinalization(boolean flag);
 }
