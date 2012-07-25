@@ -319,6 +319,17 @@ public class Camera {
 		updateTransform();
 	}
 
+	/**
+	 * Set the view direction
+	 * @param yaw
+	 * @param pitch
+	 */
+	public synchronized void setView(double yaw, double pitch) {
+		this.yaw = yaw;
+		this.pitch = pitch;
+		
+		updateTransform();
+	}
 
 	/**
 	 * Update the camera transformation matrix.

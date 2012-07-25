@@ -24,11 +24,14 @@ import se.llbit.chunky.model.LeverModel;
 import se.llbit.chunky.renderer.ui.Chunk3DView;
 import se.llbit.chunky.renderer.ui.RenderCanvas;
 import se.llbit.chunky.renderer.ui.ViewListener;
+import se.llbit.math.AABB;
 import se.llbit.math.Color;
+import se.llbit.math.Quad;
 import se.llbit.math.Ray;
 import se.llbit.math.Ray.RayPool;
 import se.llbit.math.Triangle;
 import se.llbit.math.Vector3d;
+import se.llbit.math.Vector4d;
 import se.llbit.util.VectorPool;
 
 /**
@@ -47,6 +50,8 @@ public class TestRenderer extends Thread implements ViewListener, Renderer, Refr
 	private final Camera camera;
 	
 	private final Triangle triangle = new Triangle(new Vector3d(0, 0, 0), new Vector3d(1, 0, 0), new Vector3d(0, 1, 0));
+	private final Quad quad = new Quad(new Vector3d(0, 0, 0), new Vector3d(1, 0, 0), new Vector3d(0, 1, 0), new Vector4d(0, 1, 0, 1));
+	private final AABB aabb = new AABB(0, 1, 0, 1, 0, 1);
 	private final Chunky chunky;
 
 	/**
@@ -61,6 +66,8 @@ public class TestRenderer extends Thread implements ViewListener, Renderer, Refr
 		backBuffer = new BufferedImage(width, height, BufferedImage.TYPE_INT_ARGB);
 		
 		camera = new Camera(this);
+		camera.setPosition(new Vector3d(0, 0, -2));
+		camera.setView(Math.PI/2, -Math.PI/2);
 		
 		view = new Chunk3DView(this, chunkyInstance.getFrame());
 		view.setRenderer(this);
@@ -118,8 +125,71 @@ public class TestRenderer extends Thread implements ViewListener, Renderer, Refr
 	}
 	
 	private void raytrace(Ray ray) {
-		if (!LeverModel.intersect(ray))
-			ray.color.set(1, 1, 1, 1);
+		int level = 0;
+		double tNear = Double.NEGATIVE_INFINITY;
+		double tFar = Double.POSITIVE_INFINITY;
+		double t1, t2;
+		Vector3d d = ray.d;
+		Vector3d o = ray.x;
+		
+		if (d.x != 0) {
+			t1 = -o.x / d.x;
+			t2 = ((1<<level) - o.x) / d.x;
+			
+			if (t1 > t2) {
+				double t = t1;
+				t1 = t2;
+				t2 = t;
+			}
+			
+			if (t1 > tNear) tNear = t1;
+			if (t2 < tFar) tFar = t2;
+		}
+		
+		if (d.y != 0) {
+			t1 = -o.y / d.y;
+			t2 = ((1<<level) - o.y) / d.y;
+			
+			if (t1 > t2) {
+				double t = t1;
+				t1 = t2;
+				t2 = t;
+			}
+			
+			if (t1 > tNear) tNear = t1;
+			if (t2 < tFar) tFar = t2;
+		}
+		
+		if (d.z != 0) {
+			t1 = -o.z / d.z;
+			t2 = ((1<<level) - o.z) / d.z;
+			
+			if (t1 > t2) {
+				double t = t1;
+				t1 = t2;
+				t2 = t;
+			}
+			
+			if (t1 > tNear) tNear = t1;
+			if (t2 < tFar) tFar = t2;
+		}
+		
+		ray.color.set(1, 1, 1, 1);
+		
+		if (tNear <= tFar && tFar >= 0) {
+			ray.x.scaleAdd(tNear, d, ray.x);
+			ray.distance += tNear;
+			//hit = triangle.intersect(ray);
+			//hit = LeverModel.intersect(ray);
+			
+			ray.t = Double.POSITIVE_INFINITY;
+			if (aabb.intersect(ray))
+				ray.color.set(1, 0, 0, 1);
+			
+			ray.t = Double.POSITIVE_INFINITY;
+			if (quad.intersect(ray))
+				ray.color.set(0, 1, 0, 1);
+		}
 	}
 
 	@Override
