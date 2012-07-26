@@ -147,7 +147,7 @@ public class RenderManager extends Thread implements Renderer {
 	/**
 	 * Bitmask for worker threads.
 	 */
-	private long tickets = 0;
+	private boolean[] tickets = new boolean[NUM_JOBS];
 	
 	/**
 	 * Bitmask for done tiles.
@@ -629,7 +629,7 @@ public class RenderManager extends Thread implements Renderer {
 	}
 	
 	private synchronized void waitOnWorkers() throws InterruptedException {
-		while (done != (1L<<NUM_JOBS) - 1)
+		while (done < NUM_JOBS)
 			wait();
 	}
 	
@@ -638,7 +638,8 @@ public class RenderManager extends Thread implements Renderer {
 		bufferedScene.gamma = scene.gamma;
 		finalizeBuffer = updateBuffer;
 		
-		tickets = (1L<<NUM_JOBS) - 1;
+		for (int i = 0; i < NUM_JOBS; ++i)
+			tickets[i] = true;
 		done = 0;
 		notifyAll();
 	}
@@ -650,11 +651,10 @@ public class RenderManager extends Thread implements Renderer {
 	 */
 	public final synchronized int getTicket() throws InterruptedException {
 		while (true) {
-			if (tickets != 0) {
+			if (done < NUM_JOBS) {
 				for (int jobId = 0; jobId < NUM_JOBS; ++jobId) {
-					long ticket = 1L<<jobId;
-					if ((tickets & ticket) != 0) {
-						tickets = tickets ^ ticket;
+					if (tickets[jobId]) {
+						tickets[jobId] = false;
 						return jobId;
 					}
 				}
@@ -669,7 +669,7 @@ public class RenderManager extends Thread implements Renderer {
 	 * @param workerId
 	 */
 	public final synchronized void jobDone(int workerId) {
-		done = done | (1L<<workerId);
+		done += 1;
 		notifyAll();
 	}
 	
