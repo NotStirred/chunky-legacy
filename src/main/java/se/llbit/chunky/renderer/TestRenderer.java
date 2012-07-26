@@ -19,6 +19,8 @@ package se.llbit.chunky.renderer;
 import java.awt.Graphics;
 import java.awt.image.BufferedImage;
 
+import javax.swing.JFrame;
+
 import se.llbit.chunky.main.Chunky;
 import se.llbit.chunky.model.LeverModel;
 import se.llbit.chunky.renderer.ui.Chunk3DView;
@@ -38,13 +40,14 @@ import se.llbit.util.VectorPool;
  * Test renderer
  * @author Jesper Öqvist <jesper@llbit.se>
  */
+@SuppressWarnings("unused")
 public class TestRenderer extends Thread implements ViewListener, Renderer, Refreshable {
 
 	private Chunk3DView view;
-	private BufferedImage buffer;
-	private BufferedImage backBuffer;
-	private int width;
-	private int height;
+	private final BufferedImage buffer;
+	private final BufferedImage backBuffer;
+	private final int width;
+	private final int height;
 	private final VectorPool vectorPool = new VectorPool();
 	private final RayPool rayPool = new RayPool();
 	private final Camera camera;
@@ -52,14 +55,12 @@ public class TestRenderer extends Thread implements ViewListener, Renderer, Refr
 	private final Triangle triangle = new Triangle(new Vector3d(0, 0, 0), new Vector3d(1, 0, 0), new Vector3d(0, 1, 0));
 	private final Quad quad = new Quad(new Vector3d(0, 0, 0), new Vector3d(1, 0, 0), new Vector3d(0, 1, 0), new Vector4d(0, 1, 0, 1));
 	private final AABB aabb = new AABB(0, 1, 0, 1, 0, 1);
-	private final Chunky chunky;
 
 	/**
 	 * Constructor
-	 * @param chunkyInstance 
+	 * @param parent 
 	 */
-	public TestRenderer(Chunky chunkyInstance) {
-		chunky = chunkyInstance;
+	public TestRenderer(JFrame parent) {
 		width = RenderCanvas.WIDTH;
 		height = RenderCanvas.HEIGHT;
 		buffer = new BufferedImage(width, height, BufferedImage.TYPE_INT_ARGB);
@@ -69,7 +70,7 @@ public class TestRenderer extends Thread implements ViewListener, Renderer, Refr
 		camera.setPosition(new Vector3d(0, 0, -2));
 		camera.setView(Math.PI/2, -Math.PI/2);
 		
-		view = new Chunk3DView(this, chunkyInstance.getFrame());
+		view = new Chunk3DView(this, parent);
 		view.setRenderer(this);
 		view.setVisible(true);
 	}
@@ -179,7 +180,9 @@ public class TestRenderer extends Thread implements ViewListener, Renderer, Refr
 		if (tNear <= tFar && tFar >= 0) {
 			ray.x.scaleAdd(tNear, d, ray.x);
 			ray.distance += tNear;
-			//hit = LeverModel.intersect(ray);
+			
+			ray.t = Double.POSITIVE_INFINITY;
+			LeverModel.intersect(ray);
 			
 			ray.t = Double.POSITIVE_INFINITY;
 			if (aabb.intersect(ray))
@@ -197,23 +200,23 @@ public class TestRenderer extends Thread implements ViewListener, Renderer, Refr
 
 	@Override
 	public void onStrafeLeft() {
-        camera.strafeLeft(chunky.getShiftModifier() ? .1 : 1);
+        camera.strafeLeft(1);
 	}
 	
 	@Override
 	public void onStrafeRight() {
-        camera.strafeRight(chunky.getShiftModifier() ? .1 : 1);
+        camera.strafeRight(1);
 	}
 
 	@Override
 	public void onMoveForward() {
-        camera.moveForward(chunky.getShiftModifier() ? .1 : 1);
+        camera.moveForward(1);
 		
 	}
 
 	@Override
 	public void onMoveBackward() {
-        camera.moveBackward(chunky.getShiftModifier() ? .1 : 1);
+        camera.moveBackward(1);
 		
 	}
 
@@ -231,13 +234,13 @@ public class TestRenderer extends Thread implements ViewListener, Renderer, Refr
 
 	@Override
 	public void onMoveUp() {
-        camera.moveUp(chunky.getShiftModifier() ? .1 : 1);
+        camera.moveUp(1);
 		
 	}
 
 	@Override
 	public void onMoveDown() {
-        camera.moveDown(chunky.getShiftModifier() ? .1 : 1);
+        camera.moveDown(1);
 		
 	}
 
@@ -251,7 +254,10 @@ public class TestRenderer extends Thread implements ViewListener, Renderer, Refr
 
 	@Override
 	public void setViewVisible(boolean visible) {
-		// do nothing
+		if (!visible) {
+			interrupt();
+			view.dispose();
+		}
 	}
 
 	@Override
