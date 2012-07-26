@@ -69,7 +69,7 @@ public class RenderManager extends Thread implements Renderer {
 	/**
 	 * Maximum number of worker threads
 	 */
-	public static final int NUM_RENDER_THREADS_MAX = 20;
+	public static final int NUM_RENDER_THREADS_MAX = 10000;
 	
 	/**
 	 * Default number of worker threads.
@@ -222,7 +222,7 @@ public class RenderManager extends Thread implements Renderer {
 	public void run() {
 		try {
 
-			done = (1L<<NUM_JOBS) - 1;
+			done = NUM_JOBS;
 			
 			while (!isInterrupted()) {
 				
