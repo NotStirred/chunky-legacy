@@ -33,6 +33,14 @@ public class WaterModel {
 	private static double opacity = .3;
 	private static Triangle[][][] t012 = new Triangle[8][8][8];
 	private static Triangle[][][] t230 = new Triangle[8][8][8];
+	private static Triangle[][] westt = new Triangle[8][8];
+	private static Triangle[] westb = new Triangle[8];
+	private static Triangle[][] northt = new Triangle[8][8];
+	private static Triangle[] northb = new Triangle[8];
+	private static Triangle[][] eastt = new Triangle[8][8];
+	private static Triangle[] eastb = new Triangle[8];
+	private static Triangle[][] southt = new Triangle[8][8];
+	private static Triangle[] southb = new Triangle[8];
 	private static final double height[] = {
 		14/16., 12/16., 10/16., 8/16., 6/16., 4/16., 2/16., 0/16.
 	};
@@ -84,6 +92,58 @@ public class WaterModel {
 							new Vector3d(1, c2, 0), new Vector3d(0, c3, 0), new Vector3d(0, c0, 1));
 				}
 			}
+		}
+		for (int i = 0; i < 8; ++i) {
+			double c0 = height[i];
+			for (int j = 0; j < 8; ++j) {
+				double c3 = height[j];
+				westt[i][j] = new Triangle(
+						new Vector3d(0, 0, 0), new Vector3d(0, c0, 1), new Vector3d(0, c3, 0));
+			}
+		}
+		for (int i = 0; i < 8; ++i) {
+			double c0 = height[i];
+			westb[i] = new Triangle(
+					new Vector3d(0, 0, 0), new Vector3d(0, 0, 1), new Vector3d(0, c0, 1));
+		}
+		for (int i = 0; i < 8; ++i) {
+			double c1 = height[i];
+			for (int j = 0; j < 8; ++j) {
+				double c2 = height[j];
+				eastt[i][j] = new Triangle(
+						new Vector3d(1, 0, 0), new Vector3d(1, c2, 0), new Vector3d(1, c1, 1));
+			}
+		}
+		for (int i = 0; i < 8; ++i) {
+			double c1 = height[i];
+			eastb[i] = new Triangle(
+					new Vector3d(1, 0, 0), new Vector3d(1, c1, 1), new Vector3d(1, 0, 1));
+		}
+		for (int i = 0; i < 8; ++i) {
+			double c2 = height[i];
+			for (int j = 0; j < 8; ++j) {
+				double c3 = height[j];
+				northt[i][j] = new Triangle(
+						new Vector3d(0, 0, 0), new Vector3d(0, c3, 0), new Vector3d(1, c2, 0));
+			}
+		}
+		for (int i = 0; i < 8; ++i) {
+			double c2 = height[i];
+			northb[i] = new Triangle(
+					new Vector3d(0, 0, 0), new Vector3d(1, c2, 0), new Vector3d(1, 0, 0));
+		}
+		for (int i = 0; i < 8; ++i) {
+			double c0 = height[i];
+			for (int j = 0; j < 8; ++j) {
+				double c1 = height[j];
+				southt[i][j] = new Triangle(
+						new Vector3d(0, 0, 1), new Vector3d(1, c1, 1), new Vector3d(0, c0, 1));
+			}
+		}
+		for (int i = 0; i < 8; ++i) {
+			double c1 = height[i];
+			southb[i] = new Triangle(
+					new Vector3d(0, 0, 1), new Vector3d(1, 0, 1), new Vector3d(1, c1, 1));
 		}
 	}
 
@@ -149,6 +209,54 @@ public class WaterModel {
 		triangle = t230[c2][c3][c0];
 		if (triangle.intersect(ray)) {
 			ray.n.set(triangle.n);// don't need this if normal is replaced later
+			ray.t = ray.tNear;
+			hit = true;
+		}
+		triangle = westt[c0][c3];
+		if (c3 != 0 && triangle.intersect(ray)) {
+			ray.n.set(triangle.n);
+			ray.t = ray.tNear;
+			hit = true;
+		}
+		triangle = westb[c0];
+		if (c0 != 0 && triangle.intersect(ray)) {
+			ray.n.set(triangle.n);
+			ray.t = ray.tNear;
+			hit = true;
+		}
+		triangle = eastt[c1][c2];
+		if (c2 != 0 && triangle.intersect(ray)) {
+			ray.n.set(triangle.n);
+			ray.t = ray.tNear;
+			hit = true;
+		}
+		triangle = eastb[c1];
+		if (c1 != 0 && triangle.intersect(ray)) {
+			ray.n.set(triangle.n);
+			ray.t = ray.tNear;
+			hit = true;
+		}
+		triangle = southt[c0][c1];
+		if (c0 != 0 && triangle.intersect(ray)) {
+			ray.n.set(triangle.n);
+			ray.t = ray.tNear;
+			hit = true;
+		}
+		triangle = southb[c1];
+		if (c1 != 0 && triangle.intersect(ray)) {
+			ray.n.set(triangle.n);
+			ray.t = ray.tNear;
+			hit = true;
+		}
+		triangle = northt[c2][c3];
+		if (c3 != 0 && triangle.intersect(ray)) {
+			ray.n.set(triangle.n);
+			ray.t = ray.tNear;
+			hit = true;
+		}
+		triangle = northb[c2];
+		if (c2 != 0 && triangle.intersect(ray)) {
+			ray.n.set(triangle.n);
 			ray.t = ray.tNear;
 			hit = true;
 		}

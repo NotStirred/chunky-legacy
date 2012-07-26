@@ -1474,7 +1474,9 @@ public class Scene implements Refreshable {
 							level = 8;
 							if (Block.values[0xFF & data] == Block.WATER) {
 								waterAbove = (data >> 12) & 1;
-								level = 8 - (1-waterAbove) * (0xF & data);
+								level = 8 - (1-waterAbove) * (7 & (data >> 8));
+							} else if (!Block.values[0xFF & data].isSolid()) {
+								level = 0;
 							}
 							corner3 += level;
 							corner0 += level;
@@ -1483,7 +1485,9 @@ public class Scene implements Refreshable {
 							level = 8;
 							if (Block.values[0xFF & data] == Block.WATER) {
 								waterAbove = (data >> 12) & 1;
-								level = 8 - (1-waterAbove) * (0xF & data);
+								level = 8 - (1-waterAbove) * (7 & (data >> 8));
+							} else if (!Block.values[0xFF & data].isSolid()) {
+								level = 0;
 							}
 							corner0 += level;
 							
@@ -1491,7 +1495,9 @@ public class Scene implements Refreshable {
 							level = 8;
 							if (Block.values[0xFF & data] == Block.WATER) {
 								waterAbove = (data >> 12) & 1;
-								level = 8 - (1-waterAbove) * (0xF & data);
+								level = 8 - (1-waterAbove) * (7 & (data >> 8));
+							} else if (!Block.values[0xFF & data].isSolid()) {
+								level = 0;
 							}
 							corner0 += level;
 							corner1 += level;
@@ -1500,7 +1506,9 @@ public class Scene implements Refreshable {
 							level = 8;
 							if (Block.values[0xFF & data] == Block.WATER) {
 								waterAbove = (data >> 12) & 1;
-								level = 8 - (1-waterAbove) * (0xF & data);
+								level = 8 - (1-waterAbove) * (7 & (data >> 8));
+							} else if (!Block.values[0xFF & data].isSolid()) {
+								level = 0;
 							}
 							corner1 += level;
 							
@@ -1508,7 +1516,9 @@ public class Scene implements Refreshable {
 							level = 8;
 							if (Block.values[0xFF & data] == Block.WATER) {
 								waterAbove = (data >> 12) & 1;
-								level = 8 - (1-waterAbove) * (0xF & data);
+								level = 8 - (1-waterAbove) * (7 & (data >> 8));
+							} else if (!Block.values[0xFF & data].isSolid()) {
+								level = 0;
 							}
 							corner1 += level;
 							corner2 += level;
@@ -1517,7 +1527,9 @@ public class Scene implements Refreshable {
 							level = 8;
 							if (Block.values[0xFF & data] == Block.WATER) {
 								waterAbove = (data >> 12) & 1;
-								level = 8 - (1-waterAbove) * (0xF & data);
+								level = 8 - (1-waterAbove) * (7 & (data >> 8));
+							} else if (!Block.values[0xFF & data].isSolid()) {
+								level = 0;
 							}
 							corner2 += level;
 							
@@ -1525,7 +1537,9 @@ public class Scene implements Refreshable {
 							level = 8;
 							if (Block.values[0xFF & data] == Block.WATER) {
 								waterAbove = (data >> 12) & 1;
-								level = 8 - (1-waterAbove) * (0xF & data);
+								level = 8 - (1-waterAbove) * (7 & (data >> 8));
+							} else if (!Block.values[0xFF & data].isSolid()) {
+								level = 0;
 							}
 							corner2 += level;
 							corner3 += level;
@@ -1534,7 +1548,9 @@ public class Scene implements Refreshable {
 							level = 8;
 							if (Block.values[0xFF & data] == Block.WATER) {
 								waterAbove = (data >> 12) & 1;
-								level = 8 - (1-waterAbove) * (0xF & data);
+								level = 8 - (1-waterAbove) * (7 & (data >> 8));
+							} else if (!Block.values[0xFF & data].isSolid()) {
+								level = 0;
 							}
 							corner3 += level;
 							

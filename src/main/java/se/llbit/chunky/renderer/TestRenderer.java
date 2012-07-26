@@ -55,7 +55,7 @@ public class TestRenderer extends Thread implements ViewListener, Renderer, Refr
 	private final Triangle triangle = new Triangle(new Vector3d(0, 0, 0), new Vector3d(1, 0, 0), new Vector3d(0, 1, 0));
 	private final Quad quad = new Quad(new Vector3d(0, 0, 0), new Vector3d(1, 0, 0), new Vector3d(0, 1, 0), new Vector4d(0, 1, 0, 1));
 	private final AABB aabb = new AABB(0, 1, 0, 1, 0, 1);
-	private final Triangle[] triangles = new Triangle[2];
+	private Triangle[] triangles;
 
 	/**
 	 * Constructor
@@ -94,17 +94,42 @@ public class TestRenderer extends Thread implements ViewListener, Renderer, Refr
 	}
 
 	private void setUpTriangles() {
-		double c0 = 1-2/16.;
-		double c1 = 1-3/16.;
-		double c2 = 1-4/16.;
-		double c3 = 1-5/16.;
-		// t012
-		triangles[0] = new Triangle(
-				new Vector3d(0, c0, 1), new Vector3d(1, c1, 1), new Vector3d(1, c2, 0));
+		double c0 = 14/16.;
+		double c1 = 13/16.;
+		double c2 = 12/16.;
+		double c3 = 10/16.;
 		
-		// t230
-		triangles[1] = new Triangle(
-				new Vector3d(1, c2, 0), new Vector3d(0, c3, 0), new Vector3d(0, c0, 1));
+		triangles = new Triangle[] {
+			// t012
+			new Triangle(new Vector3d(0, c0, 1), new Vector3d(1, c1, 1), new Vector3d(1, c2, 0)),
+		
+			// t230
+			new Triangle(new Vector3d(1, c2, 0), new Vector3d(0, c3, 0), new Vector3d(0, c0, 1)),
+					
+			// westt
+			//new Triangle(new Vector3d(0, 0, 0), new Vector3d(0, c0, 1), new Vector3d(0, c3, 0)),
+					
+			// westb
+			//new Triangle(new Vector3d(0, 0, 0), new Vector3d(0, 0, 1), new Vector3d(0, c0, 1)),
+			
+			// eastt
+			//new Triangle(new Vector3d(1, 0, 0), new Vector3d(1, c2, 0), new Vector3d(1, c1, 1)),
+					
+			// eastb
+			//new Triangle(new Vector3d(1, 0, 0), new Vector3d(1, c1, 1), new Vector3d(1, 0, 1)),
+			
+			// southt
+			//new Triangle(new Vector3d(0, 0, 1), new Vector3d(1, c1, 1), new Vector3d(0, c0, 1)),
+			
+			// southb
+			//new Triangle(new Vector3d(0, 0, 1), new Vector3d(1, 0, 1), new Vector3d(1, c1, 1)),
+			
+			// northt
+			new Triangle(new Vector3d(0, 0, 0), new Vector3d(0, c3, 0), new Vector3d(1, c2, 0)),
+			
+			// northb
+			//new Triangle(new Vector3d(0, 0, 0), new Vector3d(1, c2, 0), new Vector3d(1, 0, 0)),
+		};
 	}
 
 	/**
