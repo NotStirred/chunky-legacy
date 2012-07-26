@@ -1223,7 +1223,7 @@ public class Scene implements Refreshable {
 			World world,
 			Collection<ChunkPosition> chunksToLoad) {
 		
-		String task = "Loading chunks";
+		String task = "Loading regions";
 		controls.setProgress(task, 0, 0, 1);
 		
 		loadedWorld = world;
@@ -1299,6 +1299,7 @@ public class Scene implements Refreshable {
 			world.getRegion(region).parse();
 		}
 
+		task = "Loading chunks";
 		int done = 0;
 		int target = chunksToLoad.size()-1;
 		for (ChunkPosition cp : chunksToLoad) {
@@ -1439,7 +1440,12 @@ public class Scene implements Refreshable {
 			}
 		}
 		
+		task = "Finalizing octree";
+		done = 0;
 		for (ChunkPosition cp : chunksToLoad) {
+			
+			controls.setProgress(task, done, 0, target);
+			done += 1;
 			
 			for (int cy = 0-origin.y; cy < Chunk.Y_MAX-origin.y; ++cy) {
 				for (int cz = 0; cz < 16; ++cz) {
