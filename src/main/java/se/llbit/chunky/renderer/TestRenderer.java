@@ -26,6 +26,7 @@ import se.llbit.chunky.model.LeverModel;
 import se.llbit.chunky.renderer.ui.Chunk3DView;
 import se.llbit.chunky.renderer.ui.RenderCanvas;
 import se.llbit.chunky.renderer.ui.ViewListener;
+import se.llbit.chunky.world.Texture;
 import se.llbit.math.AABB;
 import se.llbit.math.Color;
 import se.llbit.math.Quad;
@@ -101,10 +102,10 @@ public class TestRenderer extends Thread implements ViewListener, Renderer, Refr
 		
 		triangles = new Triangle[] {
 			// t012
-			new Triangle(new Vector3d(0, c0, 1), new Vector3d(1, c1, 1), new Vector3d(1, c2, 0)),
+			new Triangle(new Vector3d(1, c1, 1), new Vector3d(1, c2, 0), new Vector3d(0, c0, 1)),
 		
 			// t230
-			new Triangle(new Vector3d(1, c2, 0), new Vector3d(0, c3, 0), new Vector3d(0, c0, 1)),
+			new Triangle(new Vector3d(0, c3, 0), new Vector3d(0, c0, 1), new Vector3d(1, c2, 0)),
 					
 			// westt
 			//new Triangle(new Vector3d(0, 0, 0), new Vector3d(0, c0, 1), new Vector3d(0, c3, 0)),
@@ -125,7 +126,7 @@ public class TestRenderer extends Thread implements ViewListener, Renderer, Refr
 			//new Triangle(new Vector3d(0, 0, 1), new Vector3d(1, 0, 1), new Vector3d(1, c1, 1)),
 			
 			// northt
-			new Triangle(new Vector3d(0, 0, 0), new Vector3d(0, c3, 0), new Vector3d(1, c2, 0)),
+			//new Triangle(new Vector3d(0, 0, 0), new Vector3d(0, c3, 0), new Vector3d(1, c2, 0)),
 			
 			// northb
 			//new Triangle(new Vector3d(0, 0, 0), new Vector3d(1, c2, 0), new Vector3d(1, 0, 0)),
@@ -235,9 +236,7 @@ public class TestRenderer extends Thread implements ViewListener, Renderer, Refr
 				ray.color.set(1, .9, .9, 1);
 			
 			ray.t = Double.POSITIVE_INFINITY;
-			if (triangleIntersection(ray)) {
-				ray.color.set(0, 0, 1, 1);
-			}
+			triangleIntersection(ray);
 			
 		}
 	}
@@ -247,8 +246,15 @@ public class TestRenderer extends Thread implements ViewListener, Renderer, Refr
 		for (Triangle t: triangles) {
 			if (t.intersect(ray)) {
 				ray.t = ray.tNear;
+				if (t == triangles[1]) {
+					ray.u = 1-ray.u;
+					ray.v = 1-ray.v;
+				}
 				hit = true;
 			}
+		}
+		if (hit) {
+			Texture.lava.getColor(ray);
 		}
 		return hit;
 	}

@@ -88,7 +88,7 @@ public class WaterModel {
 				for (int k = 0; k < 8; ++k) {
 					double c2 = height[k];
 					t012[i][j][k] = new Triangle(
-							new Vector3d(0, c0, 1), new Vector3d(1, c1, 1), new Vector3d(1, c2, 0));
+							new Vector3d(1, c1, 1), new Vector3d(1, c2, 0), new Vector3d(0, c0, 1));
 				}
 			}
 		}
@@ -99,7 +99,7 @@ public class WaterModel {
 				for (int k = 0; k < 8; ++k) {
 					double c0 = height[k];
 					t230[i][j][k] = new Triangle(
-							new Vector3d(1, c2, 0), new Vector3d(0, c3, 0), new Vector3d(0, c0, 1));
+							new Vector3d(0, c3, 0), new Vector3d(0, c0, 1), new Vector3d(1, c2, 0));
 				}
 			}
 		}
@@ -220,6 +220,8 @@ public class WaterModel {
 		if (triangle.intersect(ray)) {
 			ray.n.set(triangle.n);
 			ray.t = ray.tNear;
+			ray.u = 1-ray.u;
+			ray.v = 1-ray.v;
 			hit = true;
 		}
 		triangle = westt[c0][c3];
@@ -232,6 +234,8 @@ public class WaterModel {
 		if (triangle.intersect(ray)) {
 			ray.n.set(triangle.n);
 			ray.t = ray.tNear;
+			ray.u = 1-ray.u;
+			ray.v = 1-ray.v;
 			hit = true;
 		}
 		triangle = eastt[c1][c2];
@@ -244,6 +248,8 @@ public class WaterModel {
 		if (triangle.intersect(ray)) {
 			ray.n.set(triangle.n);
 			ray.t = ray.tNear;
+			ray.u = 1-ray.u;
+			ray.v = 1-ray.v;
 			hit = true;
 		}
 		triangle = southt[c0][c1];
@@ -256,6 +262,8 @@ public class WaterModel {
 		if (triangle.intersect(ray)) {
 			ray.n.set(triangle.n);
 			ray.t = ray.tNear;
+			ray.u = 1-ray.u;
+			ray.v = 1-ray.v;
 			hit = true;
 		}
 		triangle = northt[c2][c3];
@@ -268,6 +276,8 @@ public class WaterModel {
 		if (triangle.intersect(ray)) {
 			ray.n.set(triangle.n);
 			ray.t = ray.tNear;
+			ray.u = 1-ray.u;
+			ray.v = 1-ray.v;
 			hit = true;
 		}
 		if (hit) {

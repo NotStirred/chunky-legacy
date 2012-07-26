@@ -52,14 +52,16 @@ public class LavaModel {
 		Triangle triangle = WaterModel.t012[c0][c1][c2];
 		boolean hit = false;
 		if (triangle.intersect(ray)) {
-			ray.n.set(triangle.n);// don't need this if normal is replaced later
+			ray.n.set(triangle.n);
 			ray.t = ray.tNear;
 			hit = true;
 		}
 		triangle = WaterModel.t230[c2][c3][c0];
 		if (triangle.intersect(ray)) {
-			ray.n.set(triangle.n);// don't need this if normal is replaced later
+			ray.n.set(triangle.n);
 			ray.t = ray.tNear;
+			ray.u = 1-ray.u;
+			ray.v = 1-ray.v;
 			hit = true;
 		}
 		triangle = WaterModel.westt[c0][c3];
@@ -72,6 +74,8 @@ public class LavaModel {
 		if (triangle.intersect(ray)) {
 			ray.n.set(triangle.n);
 			ray.t = ray.tNear;
+			ray.u = 1-ray.u;
+			ray.v = 1-ray.v;
 			hit = true;
 		}
 		triangle = WaterModel.eastt[c1][c2];
@@ -84,6 +88,8 @@ public class LavaModel {
 		if (triangle.intersect(ray)) {
 			ray.n.set(triangle.n);
 			ray.t = ray.tNear;
+			ray.u = 1-ray.u;
+			ray.v = 1-ray.v;
 			hit = true;
 		}
 		triangle = WaterModel.southt[c0][c1];
@@ -96,6 +102,8 @@ public class LavaModel {
 		if (triangle.intersect(ray)) {
 			ray.n.set(triangle.n);
 			ray.t = ray.tNear;
+			ray.u = 1-ray.u;
+			ray.v = 1-ray.v;
 			hit = true;
 		}
 		triangle = WaterModel.northt[c2][c3];
@@ -108,11 +116,12 @@ public class LavaModel {
 		if (triangle.intersect(ray)) {
 			ray.n.set(triangle.n);
 			ray.t = ray.tNear;
+			ray.u = 1-ray.u;
+			ray.v = 1-ray.v;
 			hit = true;
 		}
 		if (hit) {
 			Texture.lava.getColor(ray);
-			Texture.lava.getAvgColorLinear(ray.color);
 			ray.color.w = 1;
 			ray.distance += ray.tNear;
 			ray.x.scaleAdd(ray.tNear, ray.d, ray.x);

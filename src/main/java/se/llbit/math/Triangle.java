@@ -96,6 +96,8 @@ public class Triangle {
 				double ti = (uv*wu - uu*wv) / (uv2 - uu*vv);
 				if ((si >= 0) && (ti >= 0) && (si+ti <= 1)) {
 					ray.tNear = t;
+					ray.u = si;
+					ray.v = ti;
 					return true;
 				}
 			}
