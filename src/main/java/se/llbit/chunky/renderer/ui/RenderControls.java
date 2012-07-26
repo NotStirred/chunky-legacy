@@ -279,7 +279,9 @@ public class RenderControls extends JDialog implements ViewListener {
 		
 		renderTimeLbl = new JLabel();
 		samplesPerSecondLbl = new JLabel();
+		samplesPerSecondLbl.setToolTipText("Samples Per Second");
 		sppLbl = new JLabel();
+		sppLbl.setToolTipText("Samples Per Pixel");
 		
 		setRenderTime(0);
 		setSamplesPerSecond(0);
@@ -1587,7 +1589,7 @@ public class RenderControls extends JDialog implements ViewListener {
 			return;
 		
 		samplesPerSecondLbl.setText(String.format(
-				"Average number of samples per second: %d", samples));
+				"SPS: %d", samples));
 	}
 
 	/**
