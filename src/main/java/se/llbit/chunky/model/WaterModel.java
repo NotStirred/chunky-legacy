@@ -41,8 +41,12 @@ public class WaterModel {
 	private static Triangle[] eastb = new Triangle[8];
 	private static Triangle[][] southt = new Triangle[8][8];
 	private static Triangle[] southb = new Triangle[8];
-	private static final double height[] = {
-		14/16., 12/16., 10/16., 8/16., 6/16., 4.5/16., 3/16., 1.5/16.
+	
+	/**
+	 * Water height levels
+	 */
+	public static final double height[] = {
+		14/16., 12.25/16., 10.5/16, 8.75/16, 7./16, 5.25/16, 3.5/16, 1.75/16
 	};
 	
 	/**

@@ -1461,19 +1461,26 @@ public class Scene implements Refreshable {
 							}
 						}
 						
+						int waterAbove;
+						int data;
+						int level0;
+						int level;
+						int corner0;
+						int corner1;
+						int corner2;
+						int corner3;
+						
 						Block other;
 						switch (block) {
 						case WATER:
-							int waterAbove = (type >> 12) & 1;
+							waterAbove = (type >> 12) & 1;
 							if (waterAbove != 0) break;
 							
-							int data;
-							int level0 = 8 - (0xF & (type >> 8));
-							int level;
-							int corner0 = level0;
-							int corner1 = level0;
-							int corner2 = level0;
-							int corner3 = level0;
+							level0 = 8 - (0xF & (type >> 8));
+							corner0 = level0;
+							corner1 = level0;
+							corner2 = level0;
+							corner3 = level0;
 							
 							data = octree.get(x-1, cy, z);
 							level = level0;
@@ -1552,6 +1559,110 @@ public class Scene implements Refreshable {
 							data = octree.get(x-1, cy, z-1);
 							level = level0;
 							if (Block.values[0xFF & data] == Block.WATER) {
+								waterAbove = (data >> 12) & 1;
+								level = 8 - (1-waterAbove) * (7 & (data >> 8));
+							} else if (!Block.values[0xFF & data].isSolid()) {
+								level = 0;
+							}
+							corner3 += level;
+							
+							corner0 = Math.min(7, 8 - (corner0 / 4));
+							corner1 = Math.min(7, 8 - (corner1 / 4));
+							corner2 = Math.min(7, 8 - (corner2 / 4));
+							corner3 = Math.min(7, 8 - (corner3 / 4));
+							type |= (corner0 << 16);
+							type |= (corner1 << 20);
+							type |= (corner2 << 24);
+							type |= (corner3 << 28);
+							octree.set(type, x, cy, z);
+							break;
+						case LAVA:
+							waterAbove = (type >> 12) & 1;
+							if (waterAbove != 0) break;
+							
+							level0 = 8 - (0xF & (type >> 8));
+							corner0 = level0;
+							corner1 = level0;
+							corner2 = level0;
+							corner3 = level0;
+							
+							data = octree.get(x-1, cy, z);
+							level = level0;
+							if (Block.values[0xFF & data] == Block.LAVA) {
+								waterAbove = (data >> 12) & 1;
+								level = 8 - (1-waterAbove) * (7 & (data >> 8));
+							} else if (!Block.values[0xFF & data].isSolid()) {
+								level = 0;
+							}
+							corner3 += level;
+							corner0 += level;
+							
+							data = octree.get(x-1, cy, z+1);
+							level = level0;
+							if (Block.values[0xFF & data] == Block.LAVA) {
+								waterAbove = (data >> 12) & 1;
+								level = 8 - (1-waterAbove) * (7 & (data >> 8));
+							} else if (!Block.values[0xFF & data].isSolid()) {
+								level = 0;
+							}
+							corner0 += level;
+							
+							data = octree.get(x, cy, z+1);
+							level = level0;
+							if (Block.values[0xFF & data] == Block.LAVA) {
+								waterAbove = (data >> 12) & 1;
+								level = 8 - (1-waterAbove) * (7 & (data >> 8));
+							} else if (!Block.values[0xFF & data].isSolid()) {
+								level = 0;
+							}
+							corner0 += level;
+							corner1 += level;
+							
+							data = octree.get(x+1, cy, z+1);
+							level = level0;
+							if (Block.values[0xFF & data] == Block.LAVA) {
+								waterAbove = (data >> 12) & 1;
+								level = 8 - (1-waterAbove) * (7 & (data >> 8));
+							} else if (!Block.values[0xFF & data].isSolid()) {
+								level = 0;
+							}
+							corner1 += level;
+							
+							data = octree.get(x+1, cy, z);
+							level = level0;
+							if (Block.values[0xFF & data] == Block.LAVA) {
+								waterAbove = (data >> 12) & 1;
+								level = 8 - (1-waterAbove) * (7 & (data >> 8));
+							} else if (!Block.values[0xFF & data].isSolid()) {
+								level = 0;
+							}
+							corner1 += level;
+							corner2 += level;
+							
+							data = octree.get(x+1, cy, z-1);
+							level = level0;
+							if (Block.values[0xFF & data] == Block.LAVA) {
+								waterAbove = (data >> 12) & 1;
+								level = 8 - (1-waterAbove) * (7 & (data >> 8));
+							} else if (!Block.values[0xFF & data].isSolid()) {
+								level = 0;
+							}
+							corner2 += level;
+							
+							data = octree.get(x, cy, z-1);
+							level = level0;
+							if (Block.values[0xFF & data] == Block.LAVA) {
+								waterAbove = (data >> 12) & 1;
+								level = 8 - (1-waterAbove) * (7 & (data >> 8));
+							} else if (!Block.values[0xFF & data].isSolid()) {
+								level = 0;
+							}
+							corner2 += level;
+							corner3 += level;
+							
+							data = octree.get(x-1, cy, z-1);
+							level = level0;
+							if (Block.values[0xFF & data] == Block.LAVA) {
 								waterAbove = (data >> 12) & 1;
 								level = 8 - (1-waterAbove) * (7 & (data >> 8));
 							} else if (!Block.values[0xFF & data].isSolid()) {
