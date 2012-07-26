@@ -168,7 +168,7 @@ public class Scene implements Refreshable {
 	private boolean atmosphereEnabled = false;
 	private boolean volumetricFogEnabled = false;
 	
-	private int waterHeight = World.SEA_LEVEL;
+	private int waterHeight = 0;
 
 	/**
 	 * Current SPP for the scene
@@ -237,6 +237,8 @@ public class Scene implements Refreshable {
 		sky.set(other.sky);
 		sun.set(other.sun);
 		
+		waterHeight = other.waterHeight;
+		
 		spp = other.spp;
 		renderTime = other.renderTime;
 		refresh = other.refresh;
@@ -293,6 +295,7 @@ public class Scene implements Refreshable {
 		worldTag.addItem("pathTrace",
 				new ByteTag(pathTrace ? 1 : 0));
 		worldTag.addItem("emitterIntensity", new DoubleTag(emitterIntensity));
+		worldTag.addItem("waterHeight", new IntTag(waterHeight));
 		sky.save(worldTag);
 
 		ListTag chunkList = new ListTag();
@@ -414,7 +417,7 @@ public class Scene implements Refreshable {
 			volumetricFogEnabled = worldTag.get("volumetricFogEnabled").byteValue() != 0;
 			pathTrace = worldTag.get("pathTrace").byteValue(1) != 0;
 			emitterIntensity = worldTag.get("emitterIntensity").doubleValue(DEFAULT_EMITTER_INTENSITY);
-			waterHeight = worldTag.get("waterHeight").intValue(World.SEA_LEVEL);
+			waterHeight = worldTag.get("waterHeight").intValue(0);
 			sky.load(worldTag);
 		}
 		
@@ -2186,5 +2189,25 @@ public class Scene implements Refreshable {
 	 */
 	public boolean volumetricFogEnabled() {
 		return volumetricFogEnabled;
+	}
+	
+	/**
+	 * Set the ocean water height
+	 * @param value
+	 */
+	public void setWaterHeight(int value) {
+		value = Math.max(0, value);
+		value = Math.min(256, value);
+		if (value != waterHeight) {
+			waterHeight = value;
+			refresh();
+		}
+	}
+
+	/**
+	 * @return The ocean water height
+	 */
+	public int getWaterHeight() {
+		return waterHeight;
 	}
 }

@@ -131,6 +131,10 @@ public class RenderControls extends JDialog implements ViewListener {
 
 	private JLabel etaLbl;
 
+	private JCheckBox waterWorldCB;
+
+	private JTextField waterHeightField;
+
 	/**
 	 * Create a new Render Controls dialog.
 	 * @param chunkyInstance 
@@ -366,35 +370,86 @@ public class RenderControls extends JDialog implements ViewListener {
 		rayDepthSlider.addChangeListener(rayDepthListener);
 		updateRayDepthSlider();
 		
+		JSeparator sep1 = new JSeparator();
+		
+		JLabel waterWorldLbl = new JLabel("Note: Chunks must be reloaded after toggling the water world mode!");
+		JLabel waterHeightLbl = new JLabel("Water height: ");
+		waterHeightField = new JTextField(5);
+		waterHeightField.setText("" + World.SEA_LEVEL);
+		waterHeightField.setEnabled(false);
+		waterHeightField.addActionListener(new ActionListener() {
+			@Override
+			public void actionPerformed(ActionEvent e) {
+				JTextField source = (JTextField) e.getSource();
+				renderManager.scene().setWaterHeight(Integer.parseInt(source.getText()));
+				updateWaterHeight();
+			}
+		});
+		
+		waterWorldCB = new JCheckBox("Water World Mode");
+		waterWorldCB.setSelected(false);
+		waterWorldCB.addActionListener(new ActionListener() {
+			@Override
+			public void actionPerformed(ActionEvent e) {
+				JCheckBox source = (JCheckBox) e.getSource();
+				if (source.isSelected()) {
+					renderManager.scene().setWaterHeight(
+							Integer.parseInt(waterHeightField.getText()));
+				} else {
+					renderManager.scene().setWaterHeight(0);
+				}
+				updateWaterHeight();
+			}
+		});
+		
+		
 		JPanel panel = new JPanel();
 		GroupLayout layout = new GroupLayout(panel);
 		panel.setLayout(layout);
-		layout.setHorizontalGroup(
-				layout.createSequentialGroup()
-					.addContainerGap()
-					.addGroup(layout.createParallelGroup()
-						.addGroup(layout.createSequentialGroup()
-							.addComponent(rayDepthLbl)
-							.addComponent(rayDepthSlider)
-							.addComponent(rayDepthField))
-						.addGroup(layout.createSequentialGroup()
-							.addComponent(gammaLbl)
-							.addComponent(gammaSlider)
-							.addComponent(gammaField)))
-					.addContainerGap());
-		layout.setVerticalGroup(
-			layout.createSequentialGroup()
-				.addContainerGap()
-				.addGroup(layout.createParallelGroup()
+		layout.setHorizontalGroup(layout.createSequentialGroup()
+			.addContainerGap()
+			.addGroup(layout.createParallelGroup()
+				.addGroup(layout.createSequentialGroup()
 					.addComponent(rayDepthLbl)
 					.addComponent(rayDepthSlider)
-					.addComponent(rayDepthField, GroupLayout.PREFERRED_SIZE, GroupLayout.PREFERRED_SIZE, GroupLayout.PREFERRED_SIZE))
-				.addPreferredGap(ComponentPlacement.UNRELATED)
-				.addGroup(layout.createParallelGroup()
+					.addComponent(rayDepthField))
+				.addGroup(layout.createSequentialGroup()
 					.addComponent(gammaLbl)
 					.addComponent(gammaSlider)
-					.addComponent(gammaField, GroupLayout.PREFERRED_SIZE, GroupLayout.PREFERRED_SIZE, GroupLayout.PREFERRED_SIZE))
-				.addContainerGap());
+					.addComponent(gammaField))
+				.addComponent(sep1)
+				.addComponent(waterWorldLbl)
+				.addComponent(waterWorldCB)
+				.addGroup(layout.createSequentialGroup()
+					.addComponent(waterHeightLbl)
+					.addGap(0, 0, Short.MAX_VALUE)
+					.addComponent(waterHeightField, GroupLayout.PREFERRED_SIZE, GroupLayout.PREFERRED_SIZE, GroupLayout.PREFERRED_SIZE))
+			)
+			.addContainerGap()
+		);
+		layout.setVerticalGroup(layout.createSequentialGroup()
+			.addContainerGap()
+			.addGroup(layout.createParallelGroup()
+				.addComponent(rayDepthLbl)
+				.addComponent(rayDepthSlider)
+				.addComponent(rayDepthField, GroupLayout.PREFERRED_SIZE, GroupLayout.PREFERRED_SIZE, GroupLayout.PREFERRED_SIZE))
+			.addPreferredGap(ComponentPlacement.UNRELATED)
+			.addGroup(layout.createParallelGroup()
+				.addComponent(gammaLbl)
+				.addComponent(gammaSlider)
+				.addComponent(gammaField, GroupLayout.PREFERRED_SIZE, GroupLayout.PREFERRED_SIZE, GroupLayout.PREFERRED_SIZE))
+			.addPreferredGap(ComponentPlacement.UNRELATED)
+			.addComponent(sep1)
+			.addPreferredGap(ComponentPlacement.UNRELATED)
+			.addComponent(waterWorldLbl)
+			.addPreferredGap(ComponentPlacement.RELATED)
+			.addComponent(waterWorldCB)
+			.addPreferredGap(ComponentPlacement.RELATED)
+			.addGroup(layout.createParallelGroup()
+				.addComponent(waterHeightLbl, GroupLayout.PREFERRED_SIZE, GroupLayout.PREFERRED_SIZE, GroupLayout.PREFERRED_SIZE)
+				.addComponent(waterHeightField, GroupLayout.PREFERRED_SIZE, GroupLayout.PREFERRED_SIZE, GroupLayout.PREFERRED_SIZE))
+			.addContainerGap(GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+		);
 		return panel;
 	}
 
@@ -861,52 +916,52 @@ public class RenderControls extends JDialog implements ViewListener {
 		JPanel panel = new JPanel();
 		GroupLayout layout = new GroupLayout(panel);
 		panel.setLayout(layout);
-		layout.setHorizontalGroup(
-				layout.createSequentialGroup()
-					.addContainerGap()
-					.addGroup(layout.createParallelGroup()
-						.addComponent(cameraToPlayerBtn)
-						.addComponent(centerCameraBtn)
-						.addComponent(sep1)
-						.addGroup(layout.createSequentialGroup()
-							.addGroup(layout.createParallelGroup()
-								.addComponent(fovLbl)
-								.addComponent(dofLbl)
-								.addComponent(focalOffsetLbl))
-							.addGroup(layout.createParallelGroup()
-								.addComponent(fovSlider)
-								.addComponent(dofSlider)
-								.addComponent(focalOffsetSlider))
-							.addGroup(layout.createParallelGroup()
-								.addComponent(fovField)
-								.addComponent(dofField)
-								.addComponent(focalOffsetField)))
-						.addComponent(autoFocusBtn))
-					.addContainerGap());
-		layout.setVerticalGroup(
-			layout.createSequentialGroup()
-				.addContainerGap()
+		layout.setHorizontalGroup(layout.createSequentialGroup()
+			.addContainerGap()
+			.addGroup(layout.createParallelGroup()
 				.addComponent(cameraToPlayerBtn)
-				.addPreferredGap(ComponentPlacement.RELATED)
 				.addComponent(centerCameraBtn)
-				.addPreferredGap(ComponentPlacement.UNRELATED)
 				.addComponent(sep1)
-				.addPreferredGap(ComponentPlacement.UNRELATED)
-				.addGroup(layout.createParallelGroup()
-					.addComponent(fovLbl)
-					.addComponent(fovSlider)
-					.addComponent(fovField, GroupLayout.PREFERRED_SIZE, GroupLayout.PREFERRED_SIZE, GroupLayout.PREFERRED_SIZE))
-				.addGroup(layout.createParallelGroup()
-					.addComponent(dofLbl)
-					.addComponent(dofSlider)
-					.addComponent(dofField, GroupLayout.PREFERRED_SIZE, GroupLayout.PREFERRED_SIZE, GroupLayout.PREFERRED_SIZE))
-				.addGroup(layout.createParallelGroup()
-					.addComponent(focalOffsetLbl)
-					.addComponent(focalOffsetSlider)
-					.addComponent(focalOffsetField, GroupLayout.PREFERRED_SIZE, GroupLayout.PREFERRED_SIZE, GroupLayout.PREFERRED_SIZE))
-				.addPreferredGap(ComponentPlacement.UNRELATED)
-				.addComponent(autoFocusBtn)
-				.addContainerGap(GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE));
+				.addGroup(layout.createSequentialGroup()
+					.addGroup(layout.createParallelGroup()
+						.addComponent(fovLbl)
+						.addComponent(dofLbl)
+						.addComponent(focalOffsetLbl))
+					.addGroup(layout.createParallelGroup()
+						.addComponent(fovSlider)
+						.addComponent(dofSlider)
+						.addComponent(focalOffsetSlider))
+					.addGroup(layout.createParallelGroup()
+						.addComponent(fovField)
+						.addComponent(dofField)
+						.addComponent(focalOffsetField)))
+				.addComponent(autoFocusBtn))
+			.addContainerGap()
+		);
+		layout.setVerticalGroup(layout.createSequentialGroup()
+			.addContainerGap()
+			.addComponent(cameraToPlayerBtn)
+			.addPreferredGap(ComponentPlacement.RELATED)
+			.addComponent(centerCameraBtn)
+			.addPreferredGap(ComponentPlacement.UNRELATED)
+			.addComponent(sep1)
+			.addPreferredGap(ComponentPlacement.UNRELATED)
+			.addGroup(layout.createParallelGroup()
+				.addComponent(fovLbl)
+				.addComponent(fovSlider)
+				.addComponent(fovField, GroupLayout.PREFERRED_SIZE, GroupLayout.PREFERRED_SIZE, GroupLayout.PREFERRED_SIZE))
+			.addGroup(layout.createParallelGroup()
+				.addComponent(dofLbl)
+				.addComponent(dofSlider)
+				.addComponent(dofField, GroupLayout.PREFERRED_SIZE, GroupLayout.PREFERRED_SIZE, GroupLayout.PREFERRED_SIZE))
+			.addGroup(layout.createParallelGroup()
+				.addComponent(focalOffsetLbl)
+				.addComponent(focalOffsetSlider)
+				.addComponent(focalOffsetField, GroupLayout.PREFERRED_SIZE, GroupLayout.PREFERRED_SIZE, GroupLayout.PREFERRED_SIZE))
+			.addPreferredGap(ComponentPlacement.UNRELATED)
+			.addComponent(autoFocusBtn)
+			.addContainerGap(GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+		);
 		return panel;
 	}
 
@@ -1214,6 +1269,16 @@ public class RenderControls extends JDialog implements ViewListener {
 			}
 		}
 	};
+	
+	protected void updateWaterHeight() {
+		int height = renderManager.scene().getWaterHeight();
+		boolean waterWorld = height > 0;
+		if (waterWorld) {
+			waterHeightField.setText("" + height);
+		}
+		waterWorldCB.setSelected(height > 0);
+		waterHeightField.setEnabled(height > 0);
+	}
 	
 	protected void updateRayDepthSlider() {
 		rayDepthSlider.removeChangeListener(rayDepthListener);

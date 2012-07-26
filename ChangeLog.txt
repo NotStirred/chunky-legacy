@@ -16,6 +16,8 @@
     * Fixed workbench texturing error
     * Improved water rendering for flowing water
     * Save the current render mode with the scene description
+    * Moved the water world option to the Advanced tab of the Render Controls
+      dialog
 
 1.0.10 - 2012-07-13
     * Slightly improved world loading speed (poll for regions rather than

@@ -94,13 +94,9 @@ public class Controls extends JPanel {
 
 	private WorldSelector worldSelector = null;
 
-	private JCheckBox waterWorldCB;
-
 	private JTextField xField;
 
 	private JTextField zField;
-
-//	private JTextField waterHeightField;
 
 	private JTabbedPane tabbedPane;
 	
@@ -342,16 +338,6 @@ public class Controls extends JPanel {
 			}
 		});
 		
-//		JLabel waterHeightLbl = new JLabel("Water height: ");
-//		waterHeightField = new JTextField(5);
-//		waterHeightField.setText("" + World.SEA_LEVEL);
-//		waterHeightField.addActionListener(new ActionListener() {
-//			@Override
-//			public void actionPerformed(ActionEvent e) {
-//				waterHeightField.setText("" + getWaterHeight());
-//			}
-//		});
-		
 		JLabel numThreadsLbl = new JLabel("Render threads: ");
 		numThreadsField = new JTextField(5);
 		numThreadsField.setText("" + RenderManager.NUM_RENDER_THREADS_DEFAULT);
@@ -361,9 +347,6 @@ public class Controls extends JPanel {
 				numThreadsField.setText("" + getNumThreads());
 			}
 		});
-		
-		waterWorldCB = new JCheckBox("Water World Mode");
-		waterWorldCB.setSelected(false);
 		
 		JButton loadSceneBtn = new JButton("Load Scene");
 		loadSceneBtn.addActionListener(new ActionListener() {
@@ -380,11 +363,6 @@ public class Controls extends JPanel {
 			.addGroup(layout.createParallelGroup()
 				.addComponent(newSceneBtn)
 				.addComponent(loadSceneBtn)
-//					.addComponent(waterWorldCB)
-//					.addGroup(layout.createSequentialGroup()
-//						.addComponent(waterHeightLbl)
-//						.addGap(0, 0, Short.MAX_VALUE)
-//						.addComponent(waterHeightField, GroupLayout.PREFERRED_SIZE, GroupLayout.PREFERRED_SIZE, GroupLayout.PREFERRED_SIZE))
 				.addGroup(layout.createSequentialGroup()
 					.addComponent(numThreadsLbl)
 					.addGap(0, 0, Short.MAX_VALUE)
@@ -398,12 +376,6 @@ public class Controls extends JPanel {
 				.addComponent(newSceneBtn)
 				.addPreferredGap(ComponentPlacement.UNRELATED)
 				.addComponent(loadSceneBtn)
-//				.addPreferredGap(ComponentPlacement.UNRELATED)
-//				.addComponent(waterWorldCB)
-//				.addPreferredGap(ComponentPlacement.RELATED)
-//				.addGroup(layout.createParallelGroup()
-//					.addComponent(waterHeightLbl, GroupLayout.PREFERRED_SIZE, GroupLayout.PREFERRED_SIZE, GroupLayout.PREFERRED_SIZE)
-//					.addComponent(waterHeightField, GroupLayout.PREFERRED_SIZE, GroupLayout.PREFERRED_SIZE, GroupLayout.PREFERRED_SIZE))
 				.addPreferredGap(ComponentPlacement.UNRELATED)
 				.addGroup(layout.createParallelGroup()
 					.addComponent(numThreadsLbl, GroupLayout.PREFERRED_SIZE, GroupLayout.PREFERRED_SIZE, GroupLayout.PREFERRED_SIZE)
@@ -965,20 +937,6 @@ public class Controls extends JPanel {
 		}
 	}
 	
-//	/**
-//	 * @return The selected water height
-//	 */
-//	public int getWaterHeight() {
-//		try {
-//			int height = Integer.parseInt(waterHeightField.getText());
-//			height = Math.max(0, height);
-//			height = Math.min(256, height);
-//			return height;
-//		} catch (NumberFormatException e) {
-//			return 63;
-//		}
-//	}
-
 	protected void openWorldSelector() {
 
 		if (worldSelector == null || !worldSelector.isDisplayable())
@@ -987,13 +945,6 @@ public class Controls extends JPanel {
 			worldSelector.requestFocus();
 	}
 
-//	/**
-//	 * @return <code>true</code> if the user has selected the water world option
-//	 */
-//	public boolean getWaterWorld() {
-//		return waterWorldCB.isSelected();
-//	}
-	
 	ActionListener coordinateActionListener = new ActionListener() {
 		@Override
 		public void actionPerformed(ActionEvent e) {
