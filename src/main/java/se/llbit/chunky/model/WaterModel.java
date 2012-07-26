@@ -56,6 +56,11 @@ public class WaterModel {
 	
 	private static final float[][][] normalMap;
 	private static final int normalMapW;
+	
+	/**
+	 * Block data offset for water above flag
+	 */
+	public static final int FLUID_ABOVE = 12;
 
 	static {
 		// precompute normal map
@@ -156,7 +161,7 @@ public class WaterModel {
 		ray.t = Double.POSITIVE_INFINITY;
 		
 		int data = ray.currentMaterial;
-		int waterAbove = (data >> 12) & 1;
+		int waterAbove = (data >> FLUID_ABOVE) & 1;
 		int level = data >> 8;
 		
 		if (waterAbove != 0) {
@@ -217,49 +222,49 @@ public class WaterModel {
 			hit = true;
 		}
 		triangle = westt[c0][c3];
-		if (c3 != 0 && triangle.intersect(ray)) {
+		if (triangle.intersect(ray)) {
 			ray.n.set(triangle.n);
 			ray.t = ray.tNear;
 			hit = true;
 		}
 		triangle = westb[c0];
-		if (c0 != 0 && triangle.intersect(ray)) {
+		if (triangle.intersect(ray)) {
 			ray.n.set(triangle.n);
 			ray.t = ray.tNear;
 			hit = true;
 		}
 		triangle = eastt[c1][c2];
-		if (c2 != 0 && triangle.intersect(ray)) {
+		if (triangle.intersect(ray)) {
 			ray.n.set(triangle.n);
 			ray.t = ray.tNear;
 			hit = true;
 		}
 		triangle = eastb[c1];
-		if (c1 != 0 && triangle.intersect(ray)) {
+		if (triangle.intersect(ray)) {
 			ray.n.set(triangle.n);
 			ray.t = ray.tNear;
 			hit = true;
 		}
 		triangle = southt[c0][c1];
-		if (c0 != 0 && triangle.intersect(ray)) {
+		if (triangle.intersect(ray)) {
 			ray.n.set(triangle.n);
 			ray.t = ray.tNear;
 			hit = true;
 		}
 		triangle = southb[c1];
-		if (c1 != 0 && triangle.intersect(ray)) {
+		if (triangle.intersect(ray)) {
 			ray.n.set(triangle.n);
 			ray.t = ray.tNear;
 			hit = true;
 		}
 		triangle = northt[c2][c3];
-		if (c3 != 0 && triangle.intersect(ray)) {
+		if (triangle.intersect(ray)) {
 			ray.n.set(triangle.n);
 			ray.t = ray.tNear;
 			hit = true;
 		}
 		triangle = northb[c2];
-		if (c2 != 0 && triangle.intersect(ray)) {
+		if (triangle.intersect(ray)) {
 			ray.n.set(triangle.n);
 			ray.t = ray.tNear;
 			hit = true;
