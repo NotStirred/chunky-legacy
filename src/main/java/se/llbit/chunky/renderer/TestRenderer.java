@@ -55,6 +55,7 @@ public class TestRenderer extends Thread implements ViewListener, Renderer, Refr
 	private final Triangle triangle = new Triangle(new Vector3d(0, 0, 0), new Vector3d(1, 0, 0), new Vector3d(0, 1, 0));
 	private final Quad quad = new Quad(new Vector3d(0, 0, 0), new Vector3d(1, 0, 0), new Vector3d(0, 1, 0), new Vector4d(0, 1, 0, 1));
 	private final AABB aabb = new AABB(0, 1, 0, 1, 0, 1);
+	private final Triangle[] triangles = new Triangle[2];
 
 	/**
 	 * Constructor
@@ -80,6 +81,7 @@ public class TestRenderer extends Thread implements ViewListener, Renderer, Refr
 		
 		while (!isInterrupted()) {
 			
+			setUpTriangles();
 			raytrace();
 			synchronized (backBuffer) {
 				Graphics g = backBuffer.getGraphics();
@@ -89,6 +91,17 @@ public class TestRenderer extends Thread implements ViewListener, Renderer, Refr
 			view.getCanvas().repaint();
 			
 		}
+	}
+
+	private void setUpTriangles() {
+		double corner0 = 1-2/16.;
+		double corner1 = 1-3/16.;
+		double corner2 = 1-4/16.;
+		double corner3 = 1-5/16.;
+		triangles[0] = new Triangle(
+				new Vector3d(0, corner0, 0), new Vector3d(0, corner1, 1), new Vector3d(1, corner3, 0));
+		triangles[1] = new Triangle(
+				new Vector3d(1, corner3, 0), new Vector3d(0, corner1, 1), new Vector3d(1, corner2, 1));
 	}
 
 	/**
@@ -194,9 +207,22 @@ public class TestRenderer extends Thread implements ViewListener, Renderer, Refr
 				ray.color.set(1, .9, .9, 1);
 			
 			ray.t = Double.POSITIVE_INFINITY;
-			LeverModel.intersect(ray);
+			if (triangleIntersection(ray)) {
+				ray.color.set(0, 0, 1, 1);
+			}
 			
 		}
+	}
+
+	private boolean triangleIntersection(Ray ray) {
+		boolean hit = false;
+		for (Triangle t: triangles) {
+			if (t.intersect(ray)) {
+				ray.t = ray.tNear;
+				hit = true;
+			}
+		}
+		return hit;
 	}
 
 	@Override

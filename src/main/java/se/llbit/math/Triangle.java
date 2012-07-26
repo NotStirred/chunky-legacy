@@ -90,7 +90,10 @@ public class Triangle {
 				double wv = ix*v.x + iy*v.y + iz*v.z;
 				double si = (uv*wv - vv*wu) / (uv2 - uu*vv);
 				double ti = (uv*wu - uu*wv) / (uv2 - uu*vv);
-				return (si >= 0) && (ti >= 0) && (si+ti <= 1);
+				if ((si >= 0) && (ti >= 0) && (si+ti <= 1)) {
+					ray.tNear = t;
+					return true;
+				}
 			}
 		}
 		
