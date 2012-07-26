@@ -67,8 +67,8 @@ public class TestRenderer extends Thread implements ViewListener, Renderer, Refr
 		backBuffer = new BufferedImage(width, height, BufferedImage.TYPE_INT_ARGB);
 		
 		camera = new Camera(this);
-		camera.setPosition(new Vector3d(0, 0, -2));
-		camera.setView(Math.PI/2, -Math.PI/2);
+		camera.setPosition(new Vector3d(.5, .5, 2));
+		camera.setView(-Math.PI/2, -Math.PI/2);
 		
 		view = new Chunk3DView(this, parent);
 		view.setRenderer(this);
@@ -182,19 +182,20 @@ public class TestRenderer extends Thread implements ViewListener, Renderer, Refr
 			ray.distance += tNear;
 			
 			ray.t = Double.POSITIVE_INFINITY;
-			LeverModel.intersect(ray);
-			
-			ray.t = Double.POSITIVE_INFINITY;
 			if (aabb.intersect(ray))
-				ray.color.set(1, 0, 0, 1);
+				ray.color.set(.9, .9, .9, 1);
 			
 			ray.t = Double.POSITIVE_INFINITY;
 			if (quad.intersect(ray))
-				ray.color.set(0, 1, 0, 1);
+				ray.color.set(.9, 1, .9, 1);
 			
 			ray.t = Double.POSITIVE_INFINITY;
 			if (triangle.intersect(ray))
-				ray.color.set(0, 0, 1, 1);
+				ray.color.set(1, .9, .9, 1);
+			
+			ray.t = Double.POSITIVE_INFINITY;
+			LeverModel.intersect(ray);
+			
 		}
 	}
 

@@ -16,7 +16,11 @@
  */
 package se.llbit.chunky.main;
 
+import java.io.File;
+
 import se.llbit.chunky.renderer.TestRenderer;
+import se.llbit.chunky.resources.TexturePackLoader;
+import se.llbit.util.ProgramProperties;
 
 /**
  * Test renderer application
@@ -29,6 +33,11 @@ public class BlockTestRenderer {
 	 * @param args
 	 */
 	public static void main(String[] args) {
+		String lastTexturePack = ProgramProperties.getProperty("lastTexturePack");
+		if (lastTexturePack != null)
+			TexturePackLoader.loadTexturePack(new File(lastTexturePack));
+		else
+			TexturePackLoader.loadTexturePack(Chunky.getMinecraftJar());
 		TestRenderer renderer = new TestRenderer(null);
 		renderer.start();
 	}
