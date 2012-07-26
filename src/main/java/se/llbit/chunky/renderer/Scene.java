@@ -290,6 +290,8 @@ public class Scene implements Refreshable {
 				new ByteTag(atmosphereEnabled ? 1 : 0));
 		worldTag.addItem("volumetricFogEnabled",
 				new ByteTag(volumetricFogEnabled ? 1 : 0));
+		worldTag.addItem("pathTrace",
+				new ByteTag(pathTrace ? 1 : 0));
 		worldTag.addItem("emitterIntensity", new DoubleTag(emitterIntensity));
 		sky.save(worldTag);
 
@@ -410,6 +412,7 @@ public class Scene implements Refreshable {
 				worldTag.get("biomeColorsEnabled").byteValue() != 0;
 			atmosphereEnabled = worldTag.get("atmosphereEnabled").byteValue() != 0;
 			volumetricFogEnabled = worldTag.get("volumetricFogEnabled").byteValue() != 0;
+			pathTrace = worldTag.get("pathTrace").byteValue(1) != 0;
 			emitterIntensity = worldTag.get("emitterIntensity").doubleValue(DEFAULT_EMITTER_INTENSITY);
 			waterHeight = worldTag.get("waterHeight").intValue(World.SEA_LEVEL);
 			sky.load(worldTag);
@@ -420,8 +423,9 @@ public class Scene implements Refreshable {
 			sun.load((CompoundTag) result.get(cvf_sun));
 		}
 
-		pathTrace = true;
-		pauseRender = true;
+		if (pathTrace)
+			pauseRender = true;
+		
 		refresh = false;
 		
 		manager.loadDump(name + ".dump");
@@ -1554,10 +1558,10 @@ public class Scene implements Refreshable {
 							}
 							corner3 += level;
 							
-							corner0 = 8 - (corner0 / 4);
-							corner1 = 8 - (corner1 / 4);
-							corner2 = 8 - (corner2 / 4);
-							corner3 = 8 - (corner3 / 4);
+							corner0 = Math.min(7, 8 - (corner0 / 4));
+							corner1 = Math.min(7, 8 - (corner1 / 4));
+							corner2 = Math.min(7, 8 - (corner2 / 4));
+							corner3 = Math.min(7, 8 - (corner3 / 4));
 							type |= (corner0 << 16);
 							type |= (corner1 << 20);
 							type |= (corner2 << 24);

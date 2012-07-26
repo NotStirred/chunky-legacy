@@ -42,7 +42,7 @@ public class WaterModel {
 	private static Triangle[][] southt = new Triangle[8][8];
 	private static Triangle[] southb = new Triangle[8];
 	private static final double height[] = {
-		14/16., 12/16., 10/16., 8/16., 6/16., 4/16., 2/16., 0/16.
+		14/16., 12/16., 10/16., 8/16., 6/16., 4.5/16., 3/16., 1.5/16.
 	};
 	
 	/**
@@ -267,9 +267,9 @@ public class WaterModel {
 			ray.x.scaleAdd(ray.t, ray.d, ray.x);
 			
 			// Water normal displacement
-/*			if (waterAbove == 0 && !stillWater && ray.n.y > 0) {
+			if (waterAbove == 0 && !stillWater && ray.n.y > 0) {
 				doWaterDisplacement(ray);
-			}*/
+			}
 			
 			return true;
 		}
