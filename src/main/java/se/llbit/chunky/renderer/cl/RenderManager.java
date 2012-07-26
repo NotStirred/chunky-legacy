@@ -237,6 +237,7 @@ public class RenderManager extends Thread implements Renderer, ProgressListener 
 			origin.x += 2;
 			origin.z += 8;
 	        int[] octreeData = octree.toDataBuffer();
+	        logger.info("octree size: " + (4 * octreeData.length) + " bytes");
 			octreeBuffer = clCreateBuffer(context, CL_MEM_READ_ONLY,
 					octreeData.length * Sizeof.cl_uint, null, null);
 			clEnqueueWriteBuffer(commandQueue, octreeBuffer, CL_TRUE, 0,
