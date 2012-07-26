@@ -22,6 +22,8 @@ import se.llbit.math.Ray;
 import se.llbit.math.Vector3d;
 import se.llbit.math.Vector4d;
 
+import static se.llbit.chunky.model.Model.*;
+
 @SuppressWarnings("javadoc")
 public class TorchModel {
 	private static Quad[] faces = {
@@ -51,28 +53,16 @@ public class TorchModel {
 		rot[5] = faces;
 		
 		// pointing east
-		rot[1] = new Quad[faces.length];
-		for (int i = 0; i < faces.length; ++i) {
-			rot[1][i] = faces[i].getZRotated(- Math.PI / 4);
-		}
+		rot[1] = translate(rotateZ(faces, -Math.PI/4), -.1, 0, 0);
 		
 		// pointing west
-		rot[2] = new Quad[faces.length];
-		for (int i = 0; i < faces.length; ++i) {
-			rot[2][i] = faces[i].getZRotated(Math.PI / 4);
-		}
+		rot[2] = translate(rotateZ(faces, Math.PI/4), .1, 0, 0);
 		
 		// pointing south
-		rot[3] = new Quad[faces.length];
-		for (int i = 0; i < faces.length; ++i) {
-			rot[3][i] = faces[i].getXRotated(Math.PI / 4);
-		}
+		rot[3] = translate(rotateX(faces, Math.PI/4), 0, 0, -.1);
 		
 		// pointing north
-		rot[4] = new Quad[faces.length];
-		for (int i = 0; i < faces.length; ++i) {
-			rot[4][i] = faces[i].getXRotated(- Math.PI / 4);
-		}
+		rot[4] = translate(rotateX(faces, -Math.PI/4), 0, 0, .1);
 	}
 
 	public static boolean intersect(Ray ray, Texture texture) {

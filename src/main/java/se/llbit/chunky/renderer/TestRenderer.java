@@ -23,9 +23,11 @@ import javax.swing.JFrame;
 
 import se.llbit.chunky.main.Chunky;
 import se.llbit.chunky.model.LeverModel;
+import se.llbit.chunky.model.TorchModel;
 import se.llbit.chunky.renderer.ui.Chunk3DView;
 import se.llbit.chunky.renderer.ui.RenderCanvas;
 import se.llbit.chunky.renderer.ui.ViewListener;
+import se.llbit.chunky.world.Block;
 import se.llbit.chunky.world.Texture;
 import se.llbit.math.AABB;
 import se.llbit.math.Color;
@@ -236,8 +238,9 @@ public class TestRenderer extends Thread implements ViewListener, Renderer, Refr
 				ray.color.set(1, .9, .9, 1);
 			
 			ray.t = Double.POSITIVE_INFINITY;
-			triangleIntersection(ray);
-			
+			//triangleIntersection(ray);
+			ray.currentMaterial = Block.TORCH.id | (2<<8);
+			TorchModel.intersect(ray, Texture.torch);
 		}
 	}
 

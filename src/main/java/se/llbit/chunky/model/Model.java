@@ -25,9 +25,22 @@ import se.llbit.math.Quad;
 public class Model {
 	/**
 	 * @param src
+	 * @param angle
+	 * @return Quads rotated about the X axis by some angle
+	 */
+	public static final Quad[] rotateX(Quad[] src, double angle) {
+		Quad[] rot = new Quad[src.length];
+		for (int i = 0; i < src.length; ++i) {
+			rot[i] = src[i].getXRotated(angle);
+		}
+		return rot;
+	}
+	
+	/**
+	 * @param src
 	 * @return Quads rotated about the Y axis
 	 */
-	public static final Quad[] rotateQuadsY(Quad[] src) {
+	public static final Quad[] rotateY(Quad[] src) {
 		Quad[] rot = new Quad[src.length];
 		for (int i = 0; i < src.length; ++i) {
 			rot[i] = src[i].getYRotated();
@@ -39,7 +52,7 @@ public class Model {
 	 * @param src
 	 * @return Quads rotated about the Z axis
 	 */
-	public static final Quad[] rotateQuadsZ(Quad[] src) {
+	public static final Quad[] rotateZ(Quad[] src) {
 		Quad[] rot = new Quad[src.length];
 		for (int i = 0; i < src.length; ++i) {
 			rot[i] = src[i].getZRotated();
@@ -52,7 +65,7 @@ public class Model {
 	 * @param angle
 	 * @return Quads rotated about the Z axis by some angle
 	 */
-	public static final Quad[] rotateQuadsZ(Quad[] src, double angle) {
+	public static final Quad[] rotateZ(Quad[] src, double angle) {
 		Quad[] rot = new Quad[src.length];
 		for (int i = 0; i < src.length; ++i) {
 			rot[i] = src[i].getZRotated(angle);
@@ -62,13 +75,15 @@ public class Model {
 	
 	/**
 	 * @param src
-	 * @param amount
-	 * @return Quads translated along the X axis by some amount
+	 * @param x Distance to translate along the X axis
+	 * @param y Distance to translate along the Y axis
+	 * @param z Distance to translate along the Z axis
+	 * @return Translated copies of the source quads
 	 */
-	public static final Quad[] translateQuadsX(Quad[] src, double amount) {
+	public static final Quad[] translate(Quad[] src, double x, double y, double z) {
 		Quad[] rot = new Quad[src.length];
 		for (int i = 0; i < src.length; ++i) {
-			rot[i] = src[i].getTranslated(amount, 0, 0);
+			rot[i] = src[i].getTranslated(x, y, z);
 		}
 		return rot;
 	}

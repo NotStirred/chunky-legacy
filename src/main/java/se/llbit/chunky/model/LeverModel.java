@@ -81,13 +81,13 @@ public class LeverModel {
 	static {
 		
 		Quad[] groundEW = base;
-		Quad[] groundNS = rotateQuadsY(groundEW);
-		Quad[] wallWest = rotateQuadsZ(groundEW);
-		Quad[] wallNorth = rotateQuadsY(wallWest);
-		Quad[] wallEast = rotateQuadsY(wallNorth);
-		Quad[] wallSouth = rotateQuadsY(wallEast);
-		Quad[] ceilingEW = rotateQuadsZ(wallWest);
-		Quad[] ceilingNS = rotateQuadsY(ceilingEW);
+		Quad[] groundNS = rotateY(groundEW);
+		Quad[] wallWest = rotateZ(groundEW);
+		Quad[] wallNorth = rotateY(wallWest);
+		Quad[] wallEast = rotateY(wallNorth);
+		Quad[] wallSouth = rotateY(wallEast);
+		Quad[] ceilingEW = rotateZ(wallWest);
+		Quad[] ceilingNS = rotateY(ceilingEW);
 		
 		baseRotated[0][0] = ceilingEW;
 		baseRotated[0][1] = ceilingEW;
@@ -106,26 +106,26 @@ public class LeverModel {
 		baseRotated[7][0] = ceilingNS;
 		baseRotated[7][1] = ceilingNS;
 		
-		Quad[] leverEWOff = translateQuadsX(rotateQuadsZ(lever, -Math.PI/4), .35);
-		Quad[] leverEWOn = translateQuadsX(rotateQuadsZ(lever, Math.PI/4), -.35);
-		Quad[] leverNSOn = rotateQuadsY(leverEWOn);
-		Quad[] leverNSOff = rotateQuadsY(leverEWOff);
+		Quad[] leverEWOff = translate(rotateZ(lever, -Math.PI/4), .35, 0, 0);
+		Quad[] leverEWOn = translate(rotateZ(lever, Math.PI/4), -.35, 0, 0);
+		Quad[] leverNSOn = rotateY(leverEWOn);
+		Quad[] leverNSOff = rotateY(leverEWOff);
 		
-		Quad[] leverWallWestOff = rotateQuadsZ(leverEWOff);
-		Quad[] leverWallNorthOff = rotateQuadsY(leverWallWestOff);
-		Quad[] leverWallEastOff = rotateQuadsY(leverWallNorthOff);
-		Quad[] leverWallSouthOff = rotateQuadsY(leverWallEastOff);
+		Quad[] leverWallWestOff = rotateZ(leverEWOff);
+		Quad[] leverWallNorthOff = rotateY(leverWallWestOff);
+		Quad[] leverWallEastOff = rotateY(leverWallNorthOff);
+		Quad[] leverWallSouthOff = rotateY(leverWallEastOff);
 		
-		Quad[] leverWallWestOn = rotateQuadsZ(leverEWOn);
-		Quad[] leverWallNorthOn = rotateQuadsY(leverWallWestOn);
-		Quad[] leverWallEastOn = rotateQuadsY(leverWallNorthOn);
-		Quad[] leverWallSouthOn = rotateQuadsY(leverWallEastOn);
+		Quad[] leverWallWestOn = rotateZ(leverEWOn);
+		Quad[] leverWallNorthOn = rotateY(leverWallWestOn);
+		Quad[] leverWallEastOn = rotateY(leverWallNorthOn);
+		Quad[] leverWallSouthOn = rotateY(leverWallEastOn);
 		
-		Quad[] leverCeilingEWOff = rotateQuadsZ(leverWallWestOn);
-		Quad[] leverCeilingEWOn = rotateQuadsZ(leverWallWestOff);
+		Quad[] leverCeilingEWOff = rotateZ(leverWallWestOn);
+		Quad[] leverCeilingEWOn = rotateZ(leverWallWestOff);
 		
-		Quad[] leverCeilingNSOff = rotateQuadsY(leverCeilingEWOff);
-		Quad[] leverCeilingNSOn = rotateQuadsY(leverCeilingEWOn);
+		Quad[] leverCeilingNSOff = rotateY(leverCeilingEWOff);
+		Quad[] leverCeilingNSOn = rotateY(leverCeilingEWOn);
 		
 		leverRotated[0][0] = leverCeilingEWOff;
 		leverRotated[0][1] = leverCeilingEWOn;
