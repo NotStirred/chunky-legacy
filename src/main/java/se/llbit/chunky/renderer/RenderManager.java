@@ -568,9 +568,10 @@ public class RenderManager extends Thread implements Renderer {
 						g.setFont(infoFont);
 						if (ray.hit) {
 							g.drawString(String.format("target: %.2f m", ray.distance), 5, height-18);
-							g.drawString(String.format("[0x%08X] %s",
+							g.drawString(String.format("[0x%08X] %s (%s)",
 									ray.currentMaterial,
-									ray.getCurrentBlock()), 5, height-5);
+									ray.getCurrentBlock(),
+									ray.getBlockExtraInfo()), 5, height-5);
 						}
 						Vector3d pos = scene.camera().getPosition();
 						g.drawString(String.format("(%.1f, %.1f, %.1f)",

@@ -344,4 +344,15 @@ public class Ray {
 		}
 	}
 
+	/**
+	 * @return String description of the block's extra info
+	 */
+	public String getBlockExtraInfo() {
+		Block block = getCurrentBlock();
+		if (block == Block.WATER) {
+			return "level: " + (0xF & (currentMaterial >> 8));
+		}
+		return "";
+	}
+
 }
