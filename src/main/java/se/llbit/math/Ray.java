@@ -349,10 +349,13 @@ public class Ray {
 	 */
 	public String getBlockExtraInfo() {
 		Block block = getCurrentBlock();
-		if (block == Block.WATER) {
+		switch (block) {
+		case WATER:
+		case LAVA:
 			return "level: " + (0xF & (currentMaterial >> 8));
+		default:
+			return "";
 		}
-		return "";
 	}
 
 }

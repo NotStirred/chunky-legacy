@@ -31,21 +31,22 @@ import se.llbit.math.Vector3d;
 public class WaterModel {
 	private static AABB fullBlock = new AABB(0, 1, 0, 1, 0, 1);
 	private static double opacity = .3;
-	private static Triangle[][][] t012 = new Triangle[8][8][8];
-	private static Triangle[][][] t230 = new Triangle[8][8][8];
-	private static Triangle[][] westt = new Triangle[8][8];
-	private static Triangle[] westb = new Triangle[8];
-	private static Triangle[][] northt = new Triangle[8][8];
-	private static Triangle[] northb = new Triangle[8];
-	private static Triangle[][] eastt = new Triangle[8][8];
-	private static Triangle[] eastb = new Triangle[8];
-	private static Triangle[][] southt = new Triangle[8][8];
-	private static Triangle[] southb = new Triangle[8];
+	
+	static final Triangle[][][] t012 = new Triangle[8][8][8];
+	static final Triangle[][][] t230 = new Triangle[8][8][8];
+	static final Triangle[][] westt = new Triangle[8][8];
+	static final Triangle[] westb = new Triangle[8];
+	static final Triangle[][] northt = new Triangle[8][8];
+	static final Triangle[] northb = new Triangle[8];
+	static final Triangle[][] eastt = new Triangle[8][8];
+	static final Triangle[] eastb = new Triangle[8];
+	static final Triangle[][] southt = new Triangle[8][8];
+	static final Triangle[] southb = new Triangle[8];
 	
 	/**
 	 * Water height levels
 	 */
-	public static final double height[] = {
+	static final double height[] = {
 		14/16., 12.25/16., 10.5/16, 8.75/16, 7./16, 5.25/16, 3.5/16, 1.75/16
 	};
 	
@@ -60,7 +61,7 @@ public class WaterModel {
 	/**
 	 * Block data offset for water above flag
 	 */
-	public static final int FLUID_ABOVE = 12;
+	public static final int FULL_BLOCK = 12;
 
 	static {
 		// precompute normal map
@@ -161,10 +162,10 @@ public class WaterModel {
 		ray.t = Double.POSITIVE_INFINITY;
 		
 		int data = ray.currentMaterial;
-		int waterAbove = (data >> FLUID_ABOVE) & 1;
+		int isFull = (data >> FULL_BLOCK) & 1;
 		int level = data >> 8;
 		
-		if (waterAbove != 0) {
+		if (isFull != 0) {
 			if ((level&8) != 0) {
 				// falling water
 				if (fullBlock.intersect(ray)) {
@@ -211,13 +212,13 @@ public class WaterModel {
 		Triangle triangle = t012[c0][c1][c2];
 		boolean hit = false;
 		if (triangle.intersect(ray)) {
-			ray.n.set(triangle.n);// don't need this if normal is replaced later
+			ray.n.set(triangle.n);
 			ray.t = ray.tNear;
 			hit = true;
 		}
 		triangle = t230[c2][c3][c0];
 		if (triangle.intersect(ray)) {
-			ray.n.set(triangle.n);// don't need this if normal is replaced later
+			ray.n.set(triangle.n);
 			ray.t = ray.tNear;
 			hit = true;
 		}
@@ -276,7 +277,7 @@ public class WaterModel {
 			ray.x.scaleAdd(ray.t, ray.d, ray.x);
 			
 			// Water normal displacement
-			if (waterAbove == 0 && !stillWater && ray.n.y > 0) {
+			if (isFull == 0 && !stillWater && ray.n.y > 0) {
 				doWaterDisplacement(ray);
 			}
 			

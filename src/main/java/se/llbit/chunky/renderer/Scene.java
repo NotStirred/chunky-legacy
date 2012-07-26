@@ -1274,7 +1274,7 @@ public class Scene implements Refreshable {
 			for (int x = 0; x < (1<<octree.depth); ++x) {
 				for (int z = 0; z < (1<<octree.depth); ++z) {
 					for (int y = yroom/2; y < (yroom/2)+waterHeight-1; ++y) {
-						octree.set(Block.WATER.id | (1<<WaterModel.FLUID_ABOVE), x, y, z);
+						octree.set(Block.WATER.id | (1<<WaterModel.FULL_BLOCK), x, y, z);
 					}
 				}
 			}
@@ -1357,7 +1357,7 @@ public class Scene implements Refreshable {
 								index = Chunk.chunkIndex(cx, cy+1, cz);
 								Block above = Block.values[0xFF & blocks[index]];
 								if (BlockType.water.contains(above)) {
-									type = type | (1<<12);
+									type = type | (1<<WaterModel.FULL_BLOCK);
 								} else if (above == Block.LILY_PAD) {
 									type = type | (1<<13);
 								}
@@ -1370,7 +1370,7 @@ public class Scene implements Refreshable {
 								// is there lava above?
 								index = Chunk.chunkIndex(cx, cy+1, cz);
 								if (BlockType.lava.contains(Block.values[0xFF & blocks[index]])) {
-									type = type | (1 << 16);
+									type = type | (1<<WaterModel.FULL_BLOCK);
 								}
 								type |= metadata << 8;
 							}
@@ -1461,7 +1461,7 @@ public class Scene implements Refreshable {
 							}
 						}
 						
-						int waterAbove;
+						int fullBlock;
 						int data;
 						int level0;
 						int level;
@@ -1473,8 +1473,8 @@ public class Scene implements Refreshable {
 						Block other;
 						switch (block) {
 						case WATER:
-							waterAbove = (type >> WaterModel.FLUID_ABOVE) & 1;
-							if (waterAbove != 0) break;
+							fullBlock = (type >> WaterModel.FULL_BLOCK) & 1;
+							if (fullBlock != 0) break;
 							
 							level0 = 8 - (0xF & (type >> 8));
 							corner0 = level0;
@@ -1485,8 +1485,8 @@ public class Scene implements Refreshable {
 							data = octree.get(x-1, cy, z);
 							level = level0;
 							if (Block.values[0xFF & data] == Block.WATER) {
-								waterAbove = (data >> WaterModel.FLUID_ABOVE) & 1;
-								level = 8 - (1-waterAbove) * (7 & (data >> 8));
+								fullBlock = (data >> WaterModel.FULL_BLOCK) & 1;
+								level = 8 - (1-fullBlock) * (7 & (data >> 8));
 							} else if (!Block.values[0xFF & data].isSolid()) {
 								level = 0;
 							}
@@ -1496,8 +1496,8 @@ public class Scene implements Refreshable {
 							data = octree.get(x-1, cy, z+1);
 							level = level0;
 							if (Block.values[0xFF & data] == Block.WATER) {
-								waterAbove = (data >> WaterModel.FLUID_ABOVE) & 1;
-								level = 8 - (1-waterAbove) * (7 & (data >> 8));
+								fullBlock = (data >> WaterModel.FULL_BLOCK) & 1;
+								level = 8 - (1-fullBlock) * (7 & (data >> 8));
 							} else if (!Block.values[0xFF & data].isSolid()) {
 								level = 0;
 							}
@@ -1506,8 +1506,8 @@ public class Scene implements Refreshable {
 							data = octree.get(x, cy, z+1);
 							level = level0;
 							if (Block.values[0xFF & data] == Block.WATER) {
-								waterAbove = (data >> WaterModel.FLUID_ABOVE) & 1;
-								level = 8 - (1-waterAbove) * (7 & (data >> 8));
+								fullBlock = (data >> WaterModel.FULL_BLOCK) & 1;
+								level = 8 - (1-fullBlock) * (7 & (data >> 8));
 							} else if (!Block.values[0xFF & data].isSolid()) {
 								level = 0;
 							}
@@ -1517,8 +1517,8 @@ public class Scene implements Refreshable {
 							data = octree.get(x+1, cy, z+1);
 							level = level0;
 							if (Block.values[0xFF & data] == Block.WATER) {
-								waterAbove = (data >> WaterModel.FLUID_ABOVE) & 1;
-								level = 8 - (1-waterAbove) * (7 & (data >> 8));
+								fullBlock = (data >> WaterModel.FULL_BLOCK) & 1;
+								level = 8 - (1-fullBlock) * (7 & (data >> 8));
 							} else if (!Block.values[0xFF & data].isSolid()) {
 								level = 0;
 							}
@@ -1527,8 +1527,8 @@ public class Scene implements Refreshable {
 							data = octree.get(x+1, cy, z);
 							level = level0;
 							if (Block.values[0xFF & data] == Block.WATER) {
-								waterAbove = (data >> WaterModel.FLUID_ABOVE) & 1;
-								level = 8 - (1-waterAbove) * (7 & (data >> 8));
+								fullBlock = (data >> WaterModel.FULL_BLOCK) & 1;
+								level = 8 - (1-fullBlock) * (7 & (data >> 8));
 							} else if (!Block.values[0xFF & data].isSolid()) {
 								level = 0;
 							}
@@ -1538,8 +1538,8 @@ public class Scene implements Refreshable {
 							data = octree.get(x+1, cy, z-1);
 							level = level0;
 							if (Block.values[0xFF & data] == Block.WATER) {
-								waterAbove = (data >> WaterModel.FLUID_ABOVE) & 1;
-								level = 8 - (1-waterAbove) * (7 & (data >> 8));
+								fullBlock = (data >> WaterModel.FULL_BLOCK) & 1;
+								level = 8 - (1-fullBlock) * (7 & (data >> 8));
 							} else if (!Block.values[0xFF & data].isSolid()) {
 								level = 0;
 							}
@@ -1548,8 +1548,8 @@ public class Scene implements Refreshable {
 							data = octree.get(x, cy, z-1);
 							level = level0;
 							if (Block.values[0xFF & data] == Block.WATER) {
-								waterAbove = (data >> WaterModel.FLUID_ABOVE) & 1;
-								level = 8 - (1-waterAbove) * (7 & (data >> 8));
+								fullBlock = (data >> WaterModel.FULL_BLOCK) & 1;
+								level = 8 - (1-fullBlock) * (7 & (data >> 8));
 							} else if (!Block.values[0xFF & data].isSolid()) {
 								level = 0;
 							}
@@ -1559,8 +1559,8 @@ public class Scene implements Refreshable {
 							data = octree.get(x-1, cy, z-1);
 							level = level0;
 							if (Block.values[0xFF & data] == Block.WATER) {
-								waterAbove = (data >> WaterModel.FLUID_ABOVE) & 1;
-								level = 8 - (1-waterAbove) * (7 & (data >> 8));
+								fullBlock = (data >> WaterModel.FULL_BLOCK) & 1;
+								level = 8 - (1-fullBlock) * (7 & (data >> 8));
 							} else if (!Block.values[0xFF & data].isSolid()) {
 								level = 0;
 							}
@@ -1577,8 +1577,8 @@ public class Scene implements Refreshable {
 							octree.set(type, x, cy, z);
 							break;
 						case LAVA:
-							waterAbove = (type >> WaterModel.FLUID_ABOVE) & 1;
-							if (waterAbove != 0) break;
+							fullBlock = (type >> WaterModel.FULL_BLOCK) & 1;
+							if (fullBlock != 0) break;
 							
 							level0 = 8 - (0xF & (type >> 8));
 							corner0 = level0;
@@ -1589,8 +1589,8 @@ public class Scene implements Refreshable {
 							data = octree.get(x-1, cy, z);
 							level = level0;
 							if (Block.values[0xFF & data] == Block.LAVA) {
-								waterAbove = (data >> WaterModel.FLUID_ABOVE) & 1;
-								level = 8 - (1-waterAbove) * (7 & (data >> 8));
+								fullBlock = (data >> WaterModel.FULL_BLOCK) & 1;
+								level = 8 - (1-fullBlock) * (7 & (data >> 8));
 							} else if (!Block.values[0xFF & data].isSolid()) {
 								level = 0;
 							}
@@ -1600,8 +1600,8 @@ public class Scene implements Refreshable {
 							data = octree.get(x-1, cy, z+1);
 							level = level0;
 							if (Block.values[0xFF & data] == Block.LAVA) {
-								waterAbove = (data >> WaterModel.FLUID_ABOVE) & 1;
-								level = 8 - (1-waterAbove) * (7 & (data >> 8));
+								fullBlock = (data >> WaterModel.FULL_BLOCK) & 1;
+								level = 8 - (1-fullBlock) * (7 & (data >> 8));
 							} else if (!Block.values[0xFF & data].isSolid()) {
 								level = 0;
 							}
@@ -1610,8 +1610,8 @@ public class Scene implements Refreshable {
 							data = octree.get(x, cy, z+1);
 							level = level0;
 							if (Block.values[0xFF & data] == Block.LAVA) {
-								waterAbove = (data >> WaterModel.FLUID_ABOVE) & 1;
-								level = 8 - (1-waterAbove) * (7 & (data >> 8));
+								fullBlock = (data >> WaterModel.FULL_BLOCK) & 1;
+								level = 8 - (1-fullBlock) * (7 & (data >> 8));
 							} else if (!Block.values[0xFF & data].isSolid()) {
 								level = 0;
 							}
@@ -1621,8 +1621,8 @@ public class Scene implements Refreshable {
 							data = octree.get(x+1, cy, z+1);
 							level = level0;
 							if (Block.values[0xFF & data] == Block.LAVA) {
-								waterAbove = (data >> WaterModel.FLUID_ABOVE) & 1;
-								level = 8 - (1-waterAbove) * (7 & (data >> 8));
+								fullBlock = (data >> WaterModel.FULL_BLOCK) & 1;
+								level = 8 - (1-fullBlock) * (7 & (data >> 8));
 							} else if (!Block.values[0xFF & data].isSolid()) {
 								level = 0;
 							}
@@ -1631,8 +1631,8 @@ public class Scene implements Refreshable {
 							data = octree.get(x+1, cy, z);
 							level = level0;
 							if (Block.values[0xFF & data] == Block.LAVA) {
-								waterAbove = (data >> WaterModel.FLUID_ABOVE) & 1;
-								level = 8 - (1-waterAbove) * (7 & (data >> 8));
+								fullBlock = (data >> WaterModel.FULL_BLOCK) & 1;
+								level = 8 - (1-fullBlock) * (7 & (data >> 8));
 							} else if (!Block.values[0xFF & data].isSolid()) {
 								level = 0;
 							}
@@ -1642,8 +1642,8 @@ public class Scene implements Refreshable {
 							data = octree.get(x+1, cy, z-1);
 							level = level0;
 							if (Block.values[0xFF & data] == Block.LAVA) {
-								waterAbove = (data >> WaterModel.FLUID_ABOVE) & 1;
-								level = 8 - (1-waterAbove) * (7 & (data >> 8));
+								fullBlock = (data >> WaterModel.FULL_BLOCK) & 1;
+								level = 8 - (1-fullBlock) * (7 & (data >> 8));
 							} else if (!Block.values[0xFF & data].isSolid()) {
 								level = 0;
 							}
@@ -1652,8 +1652,8 @@ public class Scene implements Refreshable {
 							data = octree.get(x, cy, z-1);
 							level = level0;
 							if (Block.values[0xFF & data] == Block.LAVA) {
-								waterAbove = (data >> WaterModel.FLUID_ABOVE) & 1;
-								level = 8 - (1-waterAbove) * (7 & (data >> 8));
+								fullBlock = (data >> WaterModel.FULL_BLOCK) & 1;
+								level = 8 - (1-fullBlock) * (7 & (data >> 8));
 							} else if (!Block.values[0xFF & data].isSolid()) {
 								level = 0;
 							}
@@ -1663,8 +1663,8 @@ public class Scene implements Refreshable {
 							data = octree.get(x-1, cy, z-1);
 							level = level0;
 							if (Block.values[0xFF & data] == Block.LAVA) {
-								waterAbove = (data >> WaterModel.FLUID_ABOVE) & 1;
-								level = 8 - (1-waterAbove) * (7 & (data >> 8));
+								fullBlock = (data >> WaterModel.FULL_BLOCK) & 1;
+								level = 8 - (1-fullBlock) * (7 & (data >> 8));
 							} else if (!Block.values[0xFF & data].isSolid()) {
 								level = 0;
 							}

@@ -19,6 +19,7 @@ package se.llbit.chunky.model;
 import se.llbit.chunky.world.Texture;
 import se.llbit.math.AABB;
 import se.llbit.math.Ray;
+import se.llbit.math.Triangle;
 
 /**
  * A lava block. The height the top lava block is slightly lower
@@ -27,24 +28,14 @@ import se.llbit.math.Ray;
  */
 public class LavaModel {
 	private static AABB fullBlock = new AABB(0, 1, 0, 1, 0, 1);
-	private static AABB[] block = {
-		new AABB(0, 1, 0, .875, 0, 1),
-		new AABB(0, 1, 0, 14/16., 0, 1),
-		new AABB(0, 1, 0, 12/16., 0, 1),
-		new AABB(0, 1, 0, 10/16., 0, 1),
-		new AABB(0, 1, 0, 8/16., 0, 1),
-		new AABB(0, 1, 0, 6/16., 0, 1),
-		new AABB(0, 1, 0, 4/16., 0, 1),
-		new AABB(0, 1, 0, 2/16., 0, 1),
-	};
 
 	@SuppressWarnings("javadoc")
 	public static boolean intersect(Ray ray) {
 		ray.t = Double.POSITIVE_INFINITY;
-		int lavaAbove = (ray.currentMaterial >> 16) & 1;
-		int level = (ray.currentMaterial >> 8) % 8;
+		int data = ray.currentMaterial;
+		int isFull = (data >> WaterModel.FULL_BLOCK) & 1;
 		
-		if (lavaAbove != 0) {
+		if (isFull != 0) {
 			if (fullBlock.intersect(ray)) {
 				Texture.lava.getColor(ray);
 				ray.distance += ray.tNear;
@@ -54,8 +45,74 @@ public class LavaModel {
 			return false;
 		}
 		
-		if (block[level].intersect(ray)) {
+		int c0 = (0xF & (data >> 16)) % 8;
+		int c1 = (0xF & (data >> 20)) % 8;
+		int c2 = (0xF & (data >> 24)) % 8;
+		int c3 = (0xF & (data >> 28)) % 8;
+		Triangle triangle = WaterModel.t012[c0][c1][c2];
+		boolean hit = false;
+		if (triangle.intersect(ray)) {
+			ray.n.set(triangle.n);// don't need this if normal is replaced later
+			ray.t = ray.tNear;
+			hit = true;
+		}
+		triangle = WaterModel.t230[c2][c3][c0];
+		if (triangle.intersect(ray)) {
+			ray.n.set(triangle.n);// don't need this if normal is replaced later
+			ray.t = ray.tNear;
+			hit = true;
+		}
+		triangle = WaterModel.westt[c0][c3];
+		if (triangle.intersect(ray)) {
+			ray.n.set(triangle.n);
+			ray.t = ray.tNear;
+			hit = true;
+		}
+		triangle = WaterModel.westb[c0];
+		if (triangle.intersect(ray)) {
+			ray.n.set(triangle.n);
+			ray.t = ray.tNear;
+			hit = true;
+		}
+		triangle = WaterModel.eastt[c1][c2];
+		if (triangle.intersect(ray)) {
+			ray.n.set(triangle.n);
+			ray.t = ray.tNear;
+			hit = true;
+		}
+		triangle = WaterModel.eastb[c1];
+		if (triangle.intersect(ray)) {
+			ray.n.set(triangle.n);
+			ray.t = ray.tNear;
+			hit = true;
+		}
+		triangle = WaterModel.southt[c0][c1];
+		if (triangle.intersect(ray)) {
+			ray.n.set(triangle.n);
+			ray.t = ray.tNear;
+			hit = true;
+		}
+		triangle = WaterModel.southb[c1];
+		if (triangle.intersect(ray)) {
+			ray.n.set(triangle.n);
+			ray.t = ray.tNear;
+			hit = true;
+		}
+		triangle = WaterModel.northt[c2][c3];
+		if (triangle.intersect(ray)) {
+			ray.n.set(triangle.n);
+			ray.t = ray.tNear;
+			hit = true;
+		}
+		triangle = WaterModel.northb[c2];
+		if (triangle.intersect(ray)) {
+			ray.n.set(triangle.n);
+			ray.t = ray.tNear;
+			hit = true;
+		}
+		if (hit) {
 			Texture.lava.getColor(ray);
+			Texture.lava.getAvgColorLinear(ray.color);
 			ray.color.w = 1;
 			ray.distance += ray.tNear;
 			ray.x.scaleAdd(ray.tNear, ray.d, ray.x);

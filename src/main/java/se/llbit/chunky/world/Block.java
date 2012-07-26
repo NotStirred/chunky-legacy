@@ -98,13 +98,13 @@ public enum Block {
 			return WaterModel.intersect(ray);
 		}
 	},
-	LAVA			(0x0A, "Lava", Texture.lava, true, true) {
+	LAVA			(0x0A, "Lava", Texture.lava, false, true) {
 		@Override
 		public boolean intersect(Ray ray) {
 			return LavaModel.intersect(ray);
 		}
 	},
-	STATIONARYLAVA	(0x0B, "Stationary Lava", Texture.lava, true, true) {
+	STATIONARYLAVA	(0x0B, "Stationary Lava", Texture.lava, false, true) {
 		@Override
 		public boolean intersect(Ray ray) {
 			return LavaModel.intersect(ray);
