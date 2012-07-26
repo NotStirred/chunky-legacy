@@ -58,6 +58,7 @@ import org.apache.log4j.Logger;
 
 import se.llbit.chunky.main.Chunky;
 import se.llbit.chunky.renderer.Camera;
+import se.llbit.chunky.renderer.ProgressListener;
 import se.llbit.chunky.renderer.RenderContext;
 import se.llbit.chunky.renderer.RenderManager;
 import se.llbit.chunky.renderer.RenderStateListener;
@@ -73,7 +74,8 @@ import se.llbit.util.ProgramProperties;
  * @author Jesper Öqvist <jesper@llbit.se>
  */
 @SuppressWarnings("serial")
-public class RenderControls extends JDialog implements ViewListener {
+public class RenderControls extends JDialog implements ViewListener,
+	ProgressListener {
 	
 	private static final Logger logger =
 			Logger.getLogger(RenderControls.class);
@@ -1603,13 +1605,7 @@ public class RenderControls extends JDialog implements ViewListener {
 		sppLbl.setText(String.format("SPP: %d", spp));
 	}
 	
-	/**
-	 * Update the progress bar
-	 * @param task
-	 * @param done
-	 * @param start 
-	 * @param target
-	 */
+	@Override
 	public void setProgress(String task, int done, int start, int target) {
 		if (progressBar != null && progressLbl != null && etaLbl != null) {
 			progressLbl.setText(String.format("%s: %d of %d",
@@ -1621,14 +1617,7 @@ public class RenderControls extends JDialog implements ViewListener {
 		}
 	}
 	
-	/**
-	 * Update progress bar
-	 * @param task
-	 * @param done
-	 * @param start
-	 * @param target
-	 * @param eta
-	 */
+	@Override
 	public void setProgress(String task, int done, int start, int target, String eta) {
 		if (progressBar != null && progressLbl != null && etaLbl != null) {
 			progressLbl.setText(String.format("%s: %d of %d",

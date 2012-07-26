@@ -1219,7 +1219,7 @@ public class Scene implements Refreshable {
 	 * @param chunksToLoad
 	 */
 	public synchronized void loadChunks(
-			RenderControls controls,
+			ProgressListener controls,
 			World world,
 			Collection<ChunkPosition> chunksToLoad) {
 		

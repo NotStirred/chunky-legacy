@@ -44,6 +44,7 @@ import org.jocl.cl_mem;
 import org.jocl.cl_platform_id;
 import org.jocl.cl_program;
 
+import se.llbit.chunky.renderer.ProgressListener;
 import se.llbit.chunky.renderer.Renderer;
 import se.llbit.chunky.renderer.Scene;
 import se.llbit.chunky.renderer.ui.RenderCanvas;
@@ -75,7 +76,7 @@ import se.llbit.math.Octree;
 import se.llbit.math.Vector3d;
 
 @SuppressWarnings("javadoc")
-public class RenderManager extends Thread implements Renderer {
+public class RenderManager extends Thread implements Renderer, ProgressListener {
 	
 	private static final Logger logger =
 			Logger.getLogger(RenderManager.class);
@@ -93,6 +94,7 @@ public class RenderManager extends Thread implements Renderer {
 	private int bufferWidth;
 	private int bufferHeight;
 	private BufferedImage buffer;
+	private BufferedImage backBuffer;
 	private RenderCanvas canvas;
 	private Octree octree;
 	private final Vector3d origin = new Vector3d();
@@ -112,6 +114,8 @@ public class RenderManager extends Thread implements Renderer {
 		bufferWidth = canvas.getWidth();
 		bufferHeight = canvas.getHeight();
 		buffer = new BufferedImage(bufferWidth, bufferHeight,
+				BufferedImage.TYPE_INT_ARGB);
+		backBuffer = new BufferedImage(bufferWidth, bufferHeight,
 				BufferedImage.TYPE_INT_ARGB);
 		dataBuffer = (DataBufferInt) buffer.getRaster().getDataBuffer();
         imgData = dataBuffer.getData();
@@ -225,7 +229,7 @@ public class RenderManager extends Thread implements Renderer {
 				}
 			}
 			world.setDimension(0);
-			scene.loadChunks(null, world, chunksToLoad);
+			scene.loadChunks(this, world, chunksToLoad);
 			octree = scene.getOctree();
 			origin.set(scene.getOrigin());
 			origin.scale(-1);
@@ -407,11 +411,11 @@ public class RenderManager extends Thread implements Renderer {
     					Math.min(1, samples[i*3+2]));
 	        }
 	        
-			Graphics g = canvas.getGraphics();
-			g.drawImage(buffer,
-					0, 0, canvas.getWidth(), canvas.getHeight(),
-					0, 0, bufferWidth, bufferHeight, null);
-			g.dispose();
+	        synchronized (backBuffer) {
+				Graphics g = backBuffer.getGraphics();
+				g.drawImage(buffer, 0, 0, null);
+				g.dispose();
+	        }
 			canvas.repaint();
 		} catch (IllegalStateException e) {
 			logger.error("Unexpected exception while rendering back buffer", e);
@@ -488,12 +492,26 @@ public class RenderManager extends Thread implements Renderer {
 
 	@Override
 	public void drawBufferedImage(Graphics g, int width, int height) {
-		// TODO Auto-generated method stub
-		
+		synchronized (backBuffer) {
+			g.drawImage(backBuffer, 0, 0, width, height, null);
+		}
 	}
 
 	@Override
 	public void setBufferFinalization(boolean flag) {
 		// TODO Auto-generated method stub
+	}
+
+	@Override
+	public void setProgress(String task, int done, int start, int target) {
+		// TODO Auto-generated method stub
+		
+	}
+
+	@Override
+	public void setProgress(String task, int done, int start, int target,
+			String eta) {
+		// TODO Auto-generated method stub
+		
 	}
 }
