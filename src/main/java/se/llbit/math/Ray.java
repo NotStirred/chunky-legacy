@@ -343,6 +343,10 @@ public class Ray {
 			v = x.y - by;
 		}
 	}
+	
+	private static final String[] torchDir = {
+		"", "east", "west", "south", "north", "on floor"
+	};
 
 	/**
 	 * @return String description of the block's extra info
@@ -353,6 +357,10 @@ public class Ray {
 		case WATER:
 		case LAVA:
 			return "level: " + (0xF & (currentMaterial >> 8));
+		case TORCH:
+		case REDSTONETORCHOFF:
+		case REDSTONETORCHON:
+			return torchDir[(currentMaterial >> 8) % 6];
 		default:
 			return "";
 		}
