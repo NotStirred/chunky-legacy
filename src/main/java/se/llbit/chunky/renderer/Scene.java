@@ -1468,14 +1468,15 @@ public class Scene implements Refreshable {
 							if (waterAbove != 0) break;
 							
 							int data;
-							int level = 8 - (0xF & (type >> 8));
-							int corner0 = level;
-							int corner1 = level;
-							int corner2 = level;
-							int corner3 = level;
+							int level0 = 8 - (0xF & (type >> 8));
+							int level;
+							int corner0 = level0;
+							int corner1 = level0;
+							int corner2 = level0;
+							int corner3 = level0;
 							
 							data = octree.get(x-1, cy, z);
-							level = 8;
+							level = level0;
 							if (Block.values[0xFF & data] == Block.WATER) {
 								waterAbove = (data >> 12) & 1;
 								level = 8 - (1-waterAbove) * (7 & (data >> 8));
@@ -1486,7 +1487,7 @@ public class Scene implements Refreshable {
 							corner0 += level;
 							
 							data = octree.get(x-1, cy, z+1);
-							level = 8;
+							level = level0;
 							if (Block.values[0xFF & data] == Block.WATER) {
 								waterAbove = (data >> 12) & 1;
 								level = 8 - (1-waterAbove) * (7 & (data >> 8));
@@ -1496,7 +1497,7 @@ public class Scene implements Refreshable {
 							corner0 += level;
 							
 							data = octree.get(x, cy, z+1);
-							level = 8;
+							level = level0;
 							if (Block.values[0xFF & data] == Block.WATER) {
 								waterAbove = (data >> 12) & 1;
 								level = 8 - (1-waterAbove) * (7 & (data >> 8));
@@ -1507,7 +1508,7 @@ public class Scene implements Refreshable {
 							corner1 += level;
 							
 							data = octree.get(x+1, cy, z+1);
-							level = 8;
+							level = level0;
 							if (Block.values[0xFF & data] == Block.WATER) {
 								waterAbove = (data >> 12) & 1;
 								level = 8 - (1-waterAbove) * (7 & (data >> 8));
@@ -1517,7 +1518,7 @@ public class Scene implements Refreshable {
 							corner1 += level;
 							
 							data = octree.get(x+1, cy, z);
-							level = 8;
+							level = level0;
 							if (Block.values[0xFF & data] == Block.WATER) {
 								waterAbove = (data >> 12) & 1;
 								level = 8 - (1-waterAbove) * (7 & (data >> 8));
@@ -1528,7 +1529,7 @@ public class Scene implements Refreshable {
 							corner2 += level;
 							
 							data = octree.get(x+1, cy, z-1);
-							level = 8;
+							level = level0;
 							if (Block.values[0xFF & data] == Block.WATER) {
 								waterAbove = (data >> 12) & 1;
 								level = 8 - (1-waterAbove) * (7 & (data >> 8));
@@ -1538,7 +1539,7 @@ public class Scene implements Refreshable {
 							corner2 += level;
 							
 							data = octree.get(x, cy, z-1);
-							level = 8;
+							level = level0;
 							if (Block.values[0xFF & data] == Block.WATER) {
 								waterAbove = (data >> 12) & 1;
 								level = 8 - (1-waterAbove) * (7 & (data >> 8));
@@ -1549,7 +1550,7 @@ public class Scene implements Refreshable {
 							corner3 += level;
 							
 							data = octree.get(x-1, cy, z-1);
-							level = 8;
+							level = level0;
 							if (Block.values[0xFF & data] == Block.WATER) {
 								waterAbove = (data >> 12) & 1;
 								level = 8 - (1-waterAbove) * (7 & (data >> 8));
