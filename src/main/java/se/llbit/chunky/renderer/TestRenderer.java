@@ -94,14 +94,17 @@ public class TestRenderer extends Thread implements ViewListener, Renderer, Refr
 	}
 
 	private void setUpTriangles() {
-		double corner0 = 1-2/16.;
-		double corner1 = 1-3/16.;
-		double corner2 = 1-4/16.;
-		double corner3 = 1-5/16.;
+		double c0 = 1-2/16.;
+		double c1 = 1-3/16.;
+		double c2 = 1-4/16.;
+		double c3 = 1-5/16.;
+		// t012
 		triangles[0] = new Triangle(
-				new Vector3d(0, corner0, 0), new Vector3d(0, corner1, 1), new Vector3d(1, corner3, 0));
+				new Vector3d(0, c0, 1), new Vector3d(1, c1, 1), new Vector3d(1, c2, 0));
+		
+		// t230
 		triangles[1] = new Triangle(
-				new Vector3d(1, corner3, 0), new Vector3d(0, corner1, 1), new Vector3d(1, corner2, 1));
+				new Vector3d(1, c2, 0), new Vector3d(0, c3, 0), new Vector3d(0, c0, 1));
 	}
 
 	/**

@@ -20,6 +20,8 @@ import se.llbit.chunky.world.Texture;
 import se.llbit.math.AABB;
 import se.llbit.math.QuickMath;
 import se.llbit.math.Ray;
+import se.llbit.math.Triangle;
+import se.llbit.math.Vector3d;
 
 /**
  * A water block. The height of the top water block is slightly
@@ -28,17 +30,12 @@ import se.llbit.math.Ray;
  */
 public class WaterModel {
 	private static AABB fullBlock = new AABB(0, 1, 0, 1, 0, 1);
-	private static AABB[] block = {
-		new AABB(0, 1, 0, .875, 0, 1),
-		new AABB(0, 1, 0, 14/16., 0, 1),
-		new AABB(0, 1, 0, 12/16., 0, 1),
-		new AABB(0, 1, 0, 10/16., 0, 1),
-		new AABB(0, 1, 0, 8/16., 0, 1),
-		new AABB(0, 1, 0, 6/16., 0, 1),
-		new AABB(0, 1, 0, 4/16., 0, 1),
-		new AABB(0, 1, 0, 2/16., 0, 1),
-	};
 	private static double opacity = .3;
+	private static Triangle[][][] t012 = new Triangle[8][8][8];
+	private static Triangle[][][] t230 = new Triangle[8][8][8];
+	private static final double height[] = {
+		14/16., 12/16., 10/16., 8/16., 6/16., 4/16., 2/16., 0/16.
+	};
 	
 	/**
 	 * Control variable for still water rendering
@@ -64,17 +61,43 @@ public class WaterModel {
 				normalMap[u][v][1] = hz1-hz0;
 			}
 		}
+		
+		// precompute water triangles
+		for (int i = 0; i < 8; ++i) {
+			double c0 = height[i];
+			for (int j = 0; j < 8; ++j) {
+				double c1 = height[j];
+				for (int k = 0; k < 8; ++k) {
+					double c2 = height[k];
+					t012[i][j][k] = new Triangle(
+							new Vector3d(0, c0, 1), new Vector3d(1, c1, 1), new Vector3d(1, c2, 0));
+				}
+			}
+		}
+		for (int i = 0; i < 8; ++i) {
+			double c2 = height[i];
+			for (int j = 0; j < 8; ++j) {
+				double c3 = height[j];
+				for (int k = 0; k < 8; ++k) {
+					double c0 = height[k];
+					t230[i][j][k] = new Triangle(
+							new Vector3d(1, c2, 0), new Vector3d(0, c3, 0), new Vector3d(0, c0, 1));
+				}
+			}
+		}
 	}
 
 	@SuppressWarnings("javadoc")
 	public static boolean intersect(Ray ray) {
 		ray.t = Double.POSITIVE_INFINITY;
 		
-		int waterAbove = (ray.currentMaterial >> 16) & 1;
-		int level = ray.currentMaterial >> 8;
+		int data = ray.currentMaterial;
+		int waterAbove = (data >> 12) & 1;
+		int level = data >> 8;
 		
 		if (waterAbove != 0) {
 			if ((level&8) != 0) {
+				// falling water
 				if (fullBlock.intersect(ray)) {
 					if (ray.n.y != 0)
 						return false;
@@ -95,6 +118,7 @@ public class WaterModel {
 				}
 				return false;
 			}
+			// stationary full water block
 			if (fullBlock.intersect(ray)) {
 				Texture.water.getAvgColorLinear(ray.color);
 				ray.color.w = opacity;
@@ -105,20 +129,39 @@ public class WaterModel {
 			return false;
 		}
 		
-		if (((ray.currentMaterial >> 17) & 1) != 0) {
+		// lily pad test
+		if (((ray.currentMaterial >> 13) & 1) != 0) {
 			if (LilyPadModel.intersect(ray))
 				return true;
 		}
-		if (block[level%8].intersect(ray)) {
+		
+		int c0 = (0xF & (data >> 16)) % 8;
+		int c1 = (0xF & (data >> 20)) % 8;
+		int c2 = (0xF & (data >> 24)) % 8;
+		int c3 = (0xF & (data >> 28)) % 8;
+		Triangle triangle = t012[c0][c1][c2];
+		boolean hit = false;
+		if (triangle.intersect(ray)) {
+			ray.n.set(triangle.n);// don't need this if normal is replaced later
+			ray.t = ray.tNear;
+			hit = true;
+		}
+		triangle = t230[c2][c3][c0];
+		if (triangle.intersect(ray)) {
+			ray.n.set(triangle.n);// don't need this if normal is replaced later
+			ray.t = ray.tNear;
+			hit = true;
+		}
+		if (hit) {
 			Texture.water.getAvgColorLinear(ray.color);
 			ray.color.w = opacity;
-			ray.distance += ray.tNear;
-			ray.x.scaleAdd(ray.tNear, ray.d, ray.x);
+			ray.distance += ray.t;
+			ray.x.scaleAdd(ray.t, ray.d, ray.x);
 			
 			// Water normal displacement
-			if (waterAbove == 0 && !stillWater && ray.n.y > 0) {
+/*			if (waterAbove == 0 && !stillWater && ray.n.y > 0) {
 				doWaterDisplacement(ray);
-			}
+			}*/
 			
 			return true;
 		}

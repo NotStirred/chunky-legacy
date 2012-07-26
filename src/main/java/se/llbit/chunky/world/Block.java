@@ -966,7 +966,7 @@ public enum Block {
 			return TexturedBlockModel.intersect(ray, tex);
 		}
 	},
-	LILYPAD			(0x6F, "Lily Pad", Texture.lilyPad, false, true) {
+	LILY_PAD			(0x6F, "Lily Pad", Texture.lilyPad, false, true) {
 		@Override
 		public boolean intersect(Ray ray) {
 			return PancakeModel.intersect(ray, Texture.lilyPad);

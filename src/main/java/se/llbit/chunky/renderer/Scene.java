@@ -1342,7 +1342,8 @@ public class Scene implements Refreshable {
 						int type = block.id;
 						// store metadata
 						switch (block) {
-						case LILYPAD:
+						case LILY_PAD:
+							// set lily pad to AIR
 							type = 0;
 							break;
 							
@@ -1352,9 +1353,9 @@ public class Scene implements Refreshable {
 								index = Chunk.chunkIndex(cx, cy+1, cz);
 								Block above = Block.values[0xFF & blocks[index]];
 								if (BlockType.water.contains(above)) {
-									type = type | (1<<16);
-								} else if (above == Block.LILYPAD) {
-									type = type | (1<<17);
+									type = type | (1<<12);
+								} else if (above == Block.LILY_PAD) {
+									type = type | (1<<13);
 								}
 								type |= metadata << 8;
 							}
@@ -1441,6 +1442,7 @@ public class Scene implements Refreshable {
 						int type = octree.get(x, cy, z);
 						Block block = Block.values[type & 0xFF];
 						
+						// set non-visible blocks to be stone, in order to merge large patches
 						if ((cx == 0 || cx == 15 || cz == 0 || cz == 15) &&
 								cy > -origin.y && cy < Chunk.Y_MAX-origin.y-1 &&
 								block != Block.STONE && block.isSolid()) {
@@ -1457,6 +1459,95 @@ public class Scene implements Refreshable {
 						
 						Block other;
 						switch (block) {
+						case WATER:
+							int waterAbove = (type >> 12) & 1;
+							if (waterAbove != 0) break;
+							
+							int data;
+							int level = 8 - (0xF & (type >> 8));
+							int corner0 = level;
+							int corner1 = level;
+							int corner2 = level;
+							int corner3 = level;
+							
+							data = octree.get(x-1, cy, z);
+							level = 8;
+							if (Block.values[0xFF & data] == Block.WATER) {
+								waterAbove = (data >> 12) & 1;
+								level = 8 - (1-waterAbove) * (0xF & data);
+							}
+							corner3 += level;
+							corner0 += level;
+							
+							data = octree.get(x-1, cy, z+1);
+							level = 8;
+							if (Block.values[0xFF & data] == Block.WATER) {
+								waterAbove = (data >> 12) & 1;
+								level = 8 - (1-waterAbove) * (0xF & data);
+							}
+							corner0 += level;
+							
+							data = octree.get(x, cy, z+1);
+							level = 8;
+							if (Block.values[0xFF & data] == Block.WATER) {
+								waterAbove = (data >> 12) & 1;
+								level = 8 - (1-waterAbove) * (0xF & data);
+							}
+							corner0 += level;
+							corner1 += level;
+							
+							data = octree.get(x+1, cy, z+1);
+							level = 8;
+							if (Block.values[0xFF & data] == Block.WATER) {
+								waterAbove = (data >> 12) & 1;
+								level = 8 - (1-waterAbove) * (0xF & data);
+							}
+							corner1 += level;
+							
+							data = octree.get(x+1, cy, z);
+							level = 8;
+							if (Block.values[0xFF & data] == Block.WATER) {
+								waterAbove = (data >> 12) & 1;
+								level = 8 - (1-waterAbove) * (0xF & data);
+							}
+							corner1 += level;
+							corner2 += level;
+							
+							data = octree.get(x+1, cy, z-1);
+							level = 8;
+							if (Block.values[0xFF & data] == Block.WATER) {
+								waterAbove = (data >> 12) & 1;
+								level = 8 - (1-waterAbove) * (0xF & data);
+							}
+							corner2 += level;
+							
+							data = octree.get(x, cy, z-1);
+							level = 8;
+							if (Block.values[0xFF & data] == Block.WATER) {
+								waterAbove = (data >> 12) & 1;
+								level = 8 - (1-waterAbove) * (0xF & data);
+							}
+							corner2 += level;
+							corner3 += level;
+							
+							data = octree.get(x-1, cy, z-1);
+							level = 8;
+							if (Block.values[0xFF & data] == Block.WATER) {
+								waterAbove = (data >> 12) & 1;
+								level = 8 - (1-waterAbove) * (0xF & data);
+							}
+							corner3 += level;
+							
+							corner0 = 8 - (corner0 / 4);
+							corner1 = 8 - (corner1 / 4);
+							corner2 = 8 - (corner2 / 4);
+							corner3 = 8 - (corner3 / 4);
+							type |= (corner0 << 16);
+							type |= (corner1 << 20);
+							type |= (corner2 << 24);
+							type |= (corner3 << 28);
+							octree.set(type, x, cy, z);
+							break;
 						case MELONSTEM:
 							if (Block.values[0xFF & octree.get(x - 1, cy, z)] == Block.MELON)
 								type |= 1 << 16;

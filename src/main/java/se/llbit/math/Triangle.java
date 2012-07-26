@@ -23,7 +23,11 @@ package se.llbit.math;
  */
 public class Triangle {
 	
-	private final Vector3d n;
+	/**
+	 * Normal vector
+	 */
+	public final Vector3d n;
+	
 	private final Vector3d o;
 	private final Vector3d u;
 	private final Vector3d v;
