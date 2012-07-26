@@ -14,6 +14,8 @@
     * The Render Controls dialog can no longer be pushed offscreen by the
       preview window due to a large canvas size
     * Fixed workbench texturing error
+    * Improved water rendering for flowing water
+    * Save the current render mode with the scene description
 
 1.0.10 - 2012-07-13
     * Slightly improved world loading speed (poll for regions rather than
