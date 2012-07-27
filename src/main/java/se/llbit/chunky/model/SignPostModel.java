@@ -27,40 +27,87 @@ import se.llbit.math.Vector4d;
  * @author Jesper Öqvist <jesper@llbit.se>
  */
 public class SignPostModel {
+	// facing south
 	protected static Quad[] sides = {
 		// front
-		new Quad(new Vector3d(.5625, .5, 0), new Vector3d(.4375, .5, 0),
-				new Vector3d(.5625, 1, 0), new Vector4d(.5625, .4375, 0, 1)),
-
-		// back
-		new Quad(new Vector3d(.4375, .5, 1), new Vector3d(.5625, .5, 1),
-				new Vector3d(.4375, 1, 1), new Vector4d(.4375, .5625, 0, 1)),
+		new Quad(new Vector3d(0, .5, 9/16.), new Vector3d(1, .5, 9/16.),
+				new Vector3d(0, 1, 9/16.), new Vector4d(0, 1, 0, 1)),
 		
-		// right
-		new Quad(new Vector3d(.4375, .5, 0), new Vector3d(.4375, .5, 1),
-				new Vector3d(.4375, 1, 0), new Vector4d(0, 1, 0, 1)),
+		// back
+		new Quad(new Vector3d(1, .5, 7/16.), new Vector3d(0, .5, 7/16.),
+				new Vector3d(1, 1, 7/16.), new Vector4d(1, 0, 0, 1)),
 
 		// left
-		new Quad(new Vector3d(.5625, .5, 1), new Vector3d(.5625, .5, 0),
-				new Vector3d(.5625, 1, 1), new Vector4d(1, 0, 0, 1)),
+		new Quad(new Vector3d(0, .5, 7/16.), new Vector3d(0, .5, 9/16.),
+				new Vector3d(0, 1, 7/16.), new Vector4d(7/16., 9/16., 0, 1)),
+
+		// right
+		new Quad(new Vector3d(1, .5, 9/16.), new Vector3d(1, .5, 7/16.),
+				new Vector3d(1, 1, 9/16.), new Vector4d(9/16., 7/16., 0, 1)),
 
 		// top
-		new Quad(new Vector3d(.5625, 1, 0), new Vector3d(.4375, 1, 0),
-				new Vector3d(.5625, 1, 1), new Vector4d(.5625, .4375, 0, 1)),
+		new Quad(new Vector3d(1, 1, 7/16.), new Vector3d(0, 1, 7/16.),
+				new Vector3d(1, 1, 9/16.), new Vector4d(1, 0, 7/16., 9/16.)),
 		
 		// bottom
-		new Quad(new Vector3d(.4375, .5, 0), new Vector3d(.5625, .5, 0),
-				new Vector3d(.4375, .5, 1), new Vector4d(.4375, .5625, 0, 1)),
+		new Quad(new Vector3d(0, .5, 7/16.), new Vector3d(1, .5, 7/16.),
+				new Vector3d(0, .5, 9/16.), new Vector4d(0, 1, 7/16., 9/16.)),
+				
+		// post front
+		new Quad(new Vector3d(7/16., 0, 9/16.), new Vector3d(9/16., 0, 9/16.),
+				new Vector3d(7/16., .5, 9/16.), new Vector4d(7/16., 9/16., 0, 1)),
+		
+		// post back
+		new Quad(new Vector3d(9/16., 0, 7/16.), new Vector3d(7/16., 0, 7/16.),
+				new Vector3d(9/16., .5, 7/16.), new Vector4d(9/16., 7/16., 0, 1)),
+
+		// post left
+		new Quad(new Vector3d(7/16., 0, 7/16.), new Vector3d(7/16., 0, 9/16.),
+				new Vector3d(7/16., .5, 7/16.), new Vector4d(7/16., 9/16., 0, 1)),
+
+		// post right
+		new Quad(new Vector3d(9/16., 0, 9/16.), new Vector3d(9/16., 0, 7/16.),
+				new Vector3d(9/16., .5, 9/16.), new Vector4d(9/16., 7/16., 0, 1)),
+
+		// post bottom
+		new Quad(new Vector3d(7/16., 0, 7/16.), new Vector3d(9/16., 0, 7/16.),
+				new Vector3d(7/16., 0, 9/16.), new Vector4d(7/16., 9/16., 7/16., 9/16.)),
 				
 	};
+
+	private static final Quad[][] rot = new Quad[16][];
+	
+	private static final Texture[] tex = {
+		Texture.oakPlanks,
+		Texture.oakPlanks,
+		Texture.oakPlanks,
+		Texture.oakPlanks,
+		Texture.oakPlanks,
+		Texture.oakPlanks,
+		Texture.oakWood,
+		Texture.oakWood,
+		Texture.oakWood,
+		Texture.oakWood,
+		Texture.oakWood,
+	};
+	
+	static {
+		// rotate the sign post to face the correct direction
+		rot[0] = sides;
+		for (int i = 1; i < 16; ++i) {
+			rot[i] = Model.rotateY(sides, - i * Math.PI/8);
+		}
+	}
 
 	@SuppressWarnings("javadoc")
 	public static boolean intersect(Ray ray) {
 		boolean hit = false;
+		int angle = ray.getBlockMetadata() & 0xF;
 		ray.t = Double.POSITIVE_INFINITY;
-		for (Quad side : sides) {
+		for (int i = 0; i < sides.length; ++i) {
+			Quad side = rot[angle][i];
 			if (side.intersect(ray)) {
-				Texture.oakPlanks.getColor(ray);
+				tex[i].getColor(ray);
 				ray.n.set(side.n);
 				ray.t = ray.tNear;
 				hit = true;

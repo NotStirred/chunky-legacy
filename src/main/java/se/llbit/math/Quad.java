@@ -187,7 +187,7 @@ public class Quad {
 	
 	/**
 	 * @param angle 
-	 * @return A copy of this quad, rotated around the X axis
+	 * @return A copy of this quad, rotated around the X axis by some angle
 	 */
 	public Quad getXRotated(double angle) {
 		Matrix3d transform = new Matrix3d();
@@ -197,7 +197,17 @@ public class Quad {
 	
 	/**
 	 * @param angle 
-	 * @return A copy of this quad, rotated around the Z axis
+	 * @return A copy of this quad, rotated around the Y axis by some angle
+	 */
+	public Quad getYRotated(double angle) {
+		Matrix3d transform = new Matrix3d();
+		transform.rotY(angle);
+		return new Quad(this, transform);
+	}
+	
+	/**
+	 * @param angle 
+	 * @return A copy of this quad, rotated around the Z axis by some angle
 	 */
 	public Quad getZRotated(double angle) {
 		Matrix3d transform = new Matrix3d();

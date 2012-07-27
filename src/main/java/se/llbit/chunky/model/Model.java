@@ -50,6 +50,19 @@ public class Model {
 	
 	/**
 	 * @param src
+	 * @param angle 
+	 * @return Quads rotated about the Y axis by some angle
+	 */
+	public static final Quad[] rotateY(Quad[] src, double angle) {
+		Quad[] rot = new Quad[src.length];
+		for (int i = 0; i < src.length; ++i) {
+			rot[i] = src[i].getYRotated(angle);
+		}
+		return rot;
+	}
+	
+	/**
+	 * @param src
 	 * @return Quads rotated about the Z axis
 	 */
 	public static final Quad[] rotateZ(Quad[] src) {

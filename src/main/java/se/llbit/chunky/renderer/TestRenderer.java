@@ -23,7 +23,9 @@ import javax.swing.JFrame;
 
 import se.llbit.chunky.main.Chunky;
 import se.llbit.chunky.model.LeverModel;
+import se.llbit.chunky.model.SignPostModel;
 import se.llbit.chunky.model.TorchModel;
+import se.llbit.chunky.model.WallSignModel;
 import se.llbit.chunky.renderer.ui.Chunk3DView;
 import se.llbit.chunky.renderer.ui.RenderCanvas;
 import se.llbit.chunky.renderer.ui.ViewListener;
@@ -239,8 +241,8 @@ public class TestRenderer extends Thread implements ViewListener, Renderer, Refr
 			
 			ray.t = Double.POSITIVE_INFINITY;
 			//triangleIntersection(ray);
-			ray.currentMaterial = Block.TORCH.id | (2<<8);
-			TorchModel.intersect(ray, Texture.torch);
+			ray.currentMaterial = Block.TORCH.id | (1<<8);
+			SignPostModel.intersect(ray);
 		}
 	}
 

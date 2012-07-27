@@ -91,12 +91,12 @@ public class RenderManager extends Thread implements Renderer {
 	/**
 	 * Number of job columns
 	 */
-	public static final int SEG_X = 6;
+	public static final int SEG_X = 8;
 	
 	/**
 	 * Number of job rows
 	 */
-	public static final int SEG_Y = 6;
+	public static final int SEG_Y = 8;
 	
 	private static final int NUM_JOBS = SEG_X * SEG_Y;
 	private static final int SPP = 1;
