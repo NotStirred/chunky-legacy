@@ -149,7 +149,7 @@ public class RenderManager extends Thread implements Renderer, ProgressListener 
 			clGetPlatformInfo(platforms[i], CL_PLATFORM_VERSION, 500, dataPtr, dataSize);
 			String version = new String(data, 0, (int) dataSize[0] - 1);
 			
-			System.out.println(String.format("Platform %d: %s (%s)", i, name, version));
+			logger.info(String.format("Platform %d: %s (%s)", i, name, version));
 		}
 		
 		int[] num_devices = new int[1];
@@ -198,10 +198,10 @@ public class RenderManager extends Thread implements Renderer, ProgressListener 
 			
 			int workGroupSize = cl_uint[0];
 
-			System.out.println(String.format("Device %d: Type = %s", i, deviceType));
-			System.out.println(String.format("Device %d: Name = %s", i, name));
-			System.out.println(String.format("Device %d: Max compute units = %d", i, computeUnits));
-			System.out.println(String.format("Device %d: Max work group size = %d", i, workGroupSize));
+			logger.info(String.format("Device %d: Type = %s", i, deviceType));
+			logger.info(String.format("Device %d: Name = %s", i, name));
+			logger.info(String.format("Device %d: Max compute units = %d", i, computeUnits));
+			logger.info(String.format("Device %d: Max work group size = %d", i, workGroupSize));
 			
 			cl_context_properties contextProps = new cl_context_properties();
 			contextProps.addProperty(CL_CONTEXT_PLATFORM, platforms[0]);
