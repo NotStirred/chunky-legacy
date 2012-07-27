@@ -514,7 +514,7 @@ public class TexturePackLoader {
 		Texture.blackWool.setTexture(texture[0x71]);
 		Texture.grayWool.setTexture(texture[0x72]);
 		Texture.redstoneTorchOff.setTexture(texture[0x73]);
-		Texture.pineWood.setTexture(texture[0x74]);
+		Texture.spruceWood.setTexture(texture[0x74]);
 		Texture.birchWood.setTexture(texture[0x75]);
 		Texture.pumpkinSide.setTexture(texture[0x76]);
 		Texture.pumpkinFront.setTexture(texture[0x77]);
@@ -531,7 +531,7 @@ public class TexturePackLoader {
 		Texture.redWool.setTexture(texture[0x81]);
 		Texture.pinkWool.setTexture(texture[0x82]);
 		Texture.redstoneRepeaterOff.setTexture(texture[0x83]);
-		Texture.pineLeaves.setTexture(texture[0x84]);
+		Texture.spruceLeaves.setTexture(texture[0x84]);
 		// skip 85
 		Texture.bedFootTop.setTexture(texture[0x86]);
 		Texture.bedHeadTop.setTexture(texture[0x87]);
@@ -592,7 +592,7 @@ public class TexturePackLoader {
 		Texture.detectorRails.setTexture(texture[0xC3]);
 		Texture.jungleTreeLeaves.setTexture(texture[0xC4]);
 		// skip C5
-		Texture.pinePlanks.setTexture(texture[0xC6]);
+		Texture.sprucePlanks.setTexture(texture[0xC6]);
 		Texture.jungleTreePlanks.setTexture(texture[0xC7]);
 		// skip C8-CC
 		Texture.water.setTexture(texture[0xCD]);

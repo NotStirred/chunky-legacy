@@ -1,6 +1,8 @@
 1.0.12 - TBD
     * Render progress bar displays the chunk finalization progress when
       loading a new set of chunks
+    * Implemented the new stair blocks from snapshot 12w25a:
+      spruce, birch, and jungle wood stairs
 
 1.0.11 - 2012-07-26
     * Added button to load scene in the 3D Render tab of the main window

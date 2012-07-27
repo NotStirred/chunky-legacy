@@ -1031,7 +1031,7 @@ public enum Block {
 		public boolean intersect(Ray ray) {
 			switch (ray.getBlockMetadata() & 7) {
 			case 1:
-				return SlabModel.intersect(ray, Texture.pinePlanks, Texture.pinePlanks);
+				return SlabModel.intersect(ray, Texture.sprucePlanks, Texture.sprucePlanks);
 			case 2:
 				return SlabModel.intersect(ray, Texture.birchPlanks, Texture.birchPlanks);
 			case 3:
@@ -1047,7 +1047,7 @@ public enum Block {
 		public boolean intersect(Ray ray) {
 			switch (ray.getBlockMetadata() & 7) {
 			case 1:
-				return SlabModel.intersect(ray, Texture.pinePlanks, Texture.pinePlanks);
+				return SlabModel.intersect(ray, Texture.sprucePlanks, Texture.sprucePlanks);
 			case 2:
 				return SlabModel.intersect(ray, Texture.birchPlanks, Texture.birchPlanks);
 			case 3:
@@ -1089,9 +1089,24 @@ public enum Block {
 	TRIPWIREHOOK	(0x83, "Tripwire Hook", Texture.tripwireHook, false),
 	TRIPWIRE		(0x84, "Tripwire", Texture.tripwire, false),
 	EMERALDBLOCK	(0x85, "Emerald Block", Texture.emeraldBlock, true),
-	UNKNOWN0x86		(0x86, "Unknown Block 0x86", Texture.unknown, false),
-	UNKNOWN0x87		(0x87, "Unknown Block 0x87", Texture.unknown, false),
-	UNKNOWN0x88		(0x88, "Unknown Block 0x88", Texture.unknown, false),
+	SPRUCEWOODSTAIRS(0x86, "Spruce Wood Stairs", Texture.sprucePlanks, false, true) {
+		@Override
+		public boolean intersect(Ray ray) {
+			return StairModel.intersect(ray, Texture.sprucePlanks);
+		}
+	},
+	BIRCHWOODSTAIRS	(0x87, "Birch Wood Stairs", Texture.birchPlanks, false, true) {
+		@Override
+		public boolean intersect(Ray ray) {
+			return StairModel.intersect(ray, Texture.birchPlanks);
+		}
+	},
+	JUNGLEWOODSTAIRS(0x88, "Jungle Wood Stairs", Texture.jungleTreePlanks, false, true) {
+		@Override
+		public boolean intersect(Ray ray) {
+			return StairModel.intersect(ray, Texture.jungleTreePlanks);
+		}
+	},
 	UNKNOWN0x89		(0x89, "Unknown Block 0x89", Texture.unknown, false),
 	UNKNOWN0x8A		(0x8A, "Unknown Block 0x8A", Texture.unknown, false),
 	UNKNOWN0x8B		(0x8B, "Unknown Block 0x8B", Texture.unknown, false),

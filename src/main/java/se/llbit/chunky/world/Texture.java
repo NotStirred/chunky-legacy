@@ -244,7 +244,7 @@ public class Texture {
 	// Tree variants
 	
 	public static final Texture oakLeaves = new Texture("leaves");// TODO: variants
-	public static final Texture pineLeaves = new Texture("leaves");// TODO: variants
+	public static final Texture spruceLeaves = new Texture("leaves");// TODO: variants
 	public static final Texture birchLeaves = oakLeaves;
 	public static final Texture jungleTreeLeaves = new Texture("leaves");// TODO: variants
 	
@@ -254,23 +254,23 @@ public class Texture {
 	public static final Texture jungleTreeSapling = new Texture("sapling");// TODO: variants
 	
 	public static final Texture oakPlanks = new Texture("wooden-planks");// TODO: variants
-	public static final Texture pinePlanks = new Texture("wooden-planks");// TODO: variants
+	public static final Texture sprucePlanks = new Texture("wooden-planks");// TODO: variants
 	public static final Texture birchPlanks = new Texture("wooden-planks");// TODO: variants
 	public static final Texture jungleTreePlanks = new Texture("wooden-planks");// TODO: variants
 	
 	public static final Texture oakWood = new Texture("wood");// TODO: variants
-	public static final Texture pineWood = new Texture("wood");// TODO: variants
+	public static final Texture spruceWood = new Texture("wood");// TODO: variants
 	public static final Texture birchWood = new Texture("wood");// TODO: variants
 	public static final Texture jungleTreeWood = new Texture("wood");// TODO: variants
 	
 	public static final Texture[] wood =
-		{ oakWood, pineWood, birchWood, jungleTreeWood };
+		{ oakWood, spruceWood, birchWood, jungleTreeWood };
 
 	public static final Texture[] woodPlank =
-		{ oakPlanks, pinePlanks, birchPlanks, jungleTreePlanks };
+		{ oakPlanks, sprucePlanks, birchPlanks, jungleTreePlanks };
 	
 	public static final Texture[] leaves =
-		{ oakLeaves, pineLeaves, birchLeaves, jungleTreeLeaves };
+		{ oakLeaves, spruceLeaves, birchLeaves, jungleTreeLeaves };
 	
 	public static final Texture[] sapling = {
 		oakSapling, pineSapling, birchSapling, jungleTreeSapling };
