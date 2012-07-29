@@ -138,9 +138,9 @@ public class TestRenderer extends Thread implements ViewListener, Renderer, Refr
 				ray.x.set(camera.getPosition());
 				raytrace(ray);
 					
-				ray.color.x = Math.min(1, ray.color.x);
-				ray.color.y = Math.min(1, ray.color.y);
-				ray.color.z = Math.min(1, ray.color.z);
+				ray.color.x = Math.min(1, Math.sqrt(ray.color.x));
+				ray.color.y = Math.min(1, Math.sqrt(ray.color.y));
+				ray.color.z = Math.min(1, Math.sqrt(ray.color.z));
 				buffer.setRGB(x, y, Color.getRGB(ray.color));
 			}
 		}

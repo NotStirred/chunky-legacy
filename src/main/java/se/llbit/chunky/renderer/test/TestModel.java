@@ -35,94 +35,21 @@ public class TestModel {
 	private AABB[] boxes;
 	private Quad[] quads;
 	private Triangle[] triangles;
-	private DoubleSidedQuad stem;
 
 	/**
 	 * Set up the model
 	 */
 	public void setUp() {
-		boxes = new AABB[] { new AABB(7/16., 15/16., 3/16., 12/16., 7/16., 15/16.) };
-		// large
-		quads = new Quad[] {
-			// front
-			new Quad(new Vector3d(4/16., 3/16., 9/16.), new Vector3d(12/16., 3/16., 9/16.),
-					new Vector3d(4/16., 12/16., 9/16.), new Vector4d(7/16., 15/16., 3/16., 12/16.)),
-			
-			// back
-			new Quad(new Vector3d(12/16., 3/16., 1/16.), new Vector3d(4/16., 3/16., 1/16.),
-					new Vector3d(12/16., 12/16., 1/16.), new Vector4d(15/16., 7/16., 3/16., 12/16.)),
-
-			// left
-			new Quad(new Vector3d(4/16., 3/16., 1/16.), new Vector3d(4/16., 3/16., 9/16.),
-					new Vector3d(4/16., 12/16., 1/16.), new Vector4d(7/16., 15/16., 3/16., 12/16.)),
-
-			// right
-			new Quad(new Vector3d(12/16., 3/16., 9/16.), new Vector3d(12/16., 3/16., 1/16.),
-					new Vector3d(12/16., 12/16., 9/16.), new Vector4d(15/16., 7/16., 3/16., 12/16.)),
-
-			// top
-			new Quad(new Vector3d(12/16., 12/16., 1/16.), new Vector3d(4/16., 12/16., 1/16.),
-					new Vector3d(12/16., 12/16., 9/16.), new Vector4d(7/16., 0, 1, 9/16.)),
-			
-			// bottom
-			new Quad(new Vector3d(4/16., 3/16., 1/16.), new Vector3d(12/16., 3/16., 1/16.),
-					new Vector3d(4/16., 3/16., 9/16.), new Vector4d(0, 7/16., 1, 9/16.)),
+		boxes = new AABB[] {
+				new AABB(5/16., 11/16., 0, 1/16., 5/16., 11/16.),
+				new AABB(2/16., 14/16., 1/16., 3/16., 2/16., 14/16.),
+				new AABB(1/16., 15/16., 3/16., 8/16., 1/16., 15/16.),
+				new AABB(2/16., 14/16., 8/16., 11/16., 2/16., 14/16.),
+				new AABB(3/16., 13/16., 11/16., 13/16., 3/16., 13/16.),
+				new AABB(4/16., 12/16., 13/16., 14/16., 4/16., 12/16.),
+				new AABB(5/16., 11/16., 14/16., 15/16., 5/16., 11/16.),
+				new AABB(6/16., 10/16., 15/16., 16/16., 6/16., 10/16.),
 		};
-		// medium
-		quads = new Quad[] {
-			// front
-			new Quad(new Vector3d(5/16., 5/16., 7/16.), new Vector3d(11/16., 5/16., 7/16.),
-					new Vector3d(5/16., 12/16., 7/16.), new Vector4d(9/16., 15/16., 5/16., 12/16.)),
-			
-			// back
-			new Quad(new Vector3d(11/16., 5/16., 1/16.), new Vector3d(5/16., 5/16., 1/16.),
-					new Vector3d(11/16., 12/16., 1/16.), new Vector4d(15/16., 9/16., 5/16., 12/16.)),
-
-			// left
-			new Quad(new Vector3d(5/16., 5/16., 1/16.), new Vector3d(5/16., 5/16., 7/16.),
-					new Vector3d(5/16., 12/16., 1/16.), new Vector4d(9/16., 15/16., 5/16., 12/16.)),
-
-			// right
-			new Quad(new Vector3d(11/16., 5/16., 7/16.), new Vector3d(11/16., 5/16., 1/16.),
-					new Vector3d(11/16., 12/16., 7/16.), new Vector4d(15/16., 9/16., 5/16., 12/16.)),
-
-			// top
-			new Quad(new Vector3d(11/16., 12/16., 1/16.), new Vector3d(5/16., 12/16., 1/16.),
-					new Vector3d(11/16., 12/16., 7/16.), new Vector4d(6/16., 0, 1, 10/16.)),
-			
-			// bottom
-			new Quad(new Vector3d(5/16., 5/16., 1/16.), new Vector3d(11/16., 5/16., 1/16.),
-					new Vector3d(5/16., 5/16., 7/16.), new Vector4d(0, 6/16., 1, 10/16.)),
-		};
-		// small
-		quads = new Quad[] {
-			// front
-			new Quad(new Vector3d(6/16., 7/16., 5/16.), new Vector3d(10/16., 7/16., 5/16.),
-					new Vector3d(6/16., 12/16., 5/16.), new Vector4d(11/16., 15/16., 7/16., 12/16.)),
-			
-			// back
-			new Quad(new Vector3d(10/16., 7/16., 1/16.), new Vector3d(6/16., 7/16., 1/16.),
-					new Vector3d(10/16., 12/16., 1/16.), new Vector4d(15/16., 11/16., 7/16., 12/16.)),
-
-			// left
-			new Quad(new Vector3d(6/16., 7/16., 1/16.), new Vector3d(6/16., 7/16., 5/16.),
-					new Vector3d(6/16., 12/16., 1/16.), new Vector4d(11/16., 15/16., 7/16., 12/16.)),
-
-			// right
-			new Quad(new Vector3d(10/16., 7/16., 5/16.), new Vector3d(10/16., 7/16., 1/16.),
-					new Vector3d(10/16., 12/16., 5/16.), new Vector4d(15/16., 11/16., 7/16., 12/16.)),
-
-			// top
-			new Quad(new Vector3d(10/16., 12/16., 1/16.), new Vector3d(6/16., 12/16., 1/16.),
-					new Vector3d(10/16., 12/16., 5/16.), new Vector4d(4/16., 0, 1, 12/16.)),
-			
-			// bottom
-			new Quad(new Vector3d(6/16., 7/16., 1/16.), new Vector3d(10/16., 7/16., 1/16.),
-					new Vector3d(6/16., 7/16., 5/16.), new Vector4d(0, 4/16., 1, 12/16.)),
-		};
-		quads = Model.rotateY(quads);
-		stem = new DoubleSidedQuad(new Vector3d(.5, 12/16., .5), new Vector3d(.5, 12/16., 0),
-				new Vector3d(.5, 1, .5), new Vector4d(.5, 1, 12/16., 1));
 	}
 	
 	/**
@@ -130,17 +57,10 @@ public class TestModel {
 	 * @param ray
 	 */
 	public void intersect(Ray ray) {
-		for (int i = 0; i < quads.length; ++i) {
-			if (quads[i].intersect(ray)) {
+		for (AABB box: boxes) {
+			if (box.intersect(ray)) {
 				ray.t = ray.tNear;
-				Texture.cocoaPlantSmall.getColor(ray);
-			}
-		}
-		if (stem.intersect(ray)) {
-			float[] color = Texture.cocoaPlantSmall.getColor(ray.u, ray.v);
-			if (color[3] > Ray.EPSILON) {
-				ray.t = ray.tNear;
-				Texture.cocoaPlantLarge.getColor(ray);
+				Texture.dragonEgg.getColor(ray);
 			}
 		}
 	}

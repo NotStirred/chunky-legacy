@@ -27,6 +27,7 @@ import se.llbit.chunky.model.ChestModel;
 import se.llbit.chunky.model.CocoaPlantModel;
 import se.llbit.chunky.model.CropsModel;
 import se.llbit.chunky.model.DoorModel;
+import se.llbit.chunky.model.DragonEggModel;
 import se.llbit.chunky.model.EnchantmentTableModel;
 import se.llbit.chunky.model.EndPortalFrameModel;
 import se.llbit.chunky.model.EndPortalModel;
@@ -1024,7 +1025,12 @@ public enum Block {
 		}
 	},
 	ENDSTONE		(0x79, "End Stone", Texture.endStone, true),
-	DRAGONEGG		(0x7A, "Dragon Egg", Texture.dragonEgg, false),
+	DRAGONEGG		(0x7A, "Dragon Egg", Texture.dragonEgg, false, true) {
+		@Override
+		public boolean intersect(Ray ray) {
+			return DragonEggModel.intersect(ray);
+		}
+	},
 	REDSTONELAMPOFF	(0x7B, "Redstone Lamp (off)", Texture.redstoneLampOff, true),
 	REDSTONELAMPON	(0x7C, "Redstone Lamp (on)", Texture.redstoneLampOn, true),
 	DOUBLEWOODENSLAB(0x7D, "Double Wooden Slab", Texture.oakPlanks, false, true) {
