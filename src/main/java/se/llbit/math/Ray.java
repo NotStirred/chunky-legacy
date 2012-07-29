@@ -347,20 +347,27 @@ public class Ray {
 	private static final String[] torchDir = {
 		"", "east", "west", "south", "north", "on floor"
 	};
+	
+	private static final String[] cocoaSize = {
+		"small", "medium", "large"
+	};
 
 	/**
 	 * @return String description of the block's extra info
 	 */
 	public String getBlockExtraInfo() {
+		int blockdata = (0xF & (currentMaterial >> 8));
 		Block block = getCurrentBlock();
 		switch (block) {
 		case WATER:
 		case LAVA:
-			return "level: " + (0xF & (currentMaterial >> 8));
+			return "level: " + blockdata;
 		case TORCH:
 		case REDSTONETORCHOFF:
 		case REDSTONETORCHON:
-			return torchDir[(currentMaterial >> 8) % 6];
+			return torchDir[blockdata % 6];
+		case COCOAPLANT:
+			return cocoaSize[blockdata>>2];
 		default:
 			return "";
 		}

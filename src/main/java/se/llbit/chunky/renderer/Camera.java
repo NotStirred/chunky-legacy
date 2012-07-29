@@ -75,7 +75,12 @@ public class Camera {
 
 	private double dof = 8;
 	private double fov = 70;
-	double fovTan;
+	
+	/**
+	 * Tangens of the FoV angle
+	 */
+	public double fovTan;
+	
 	private double focalOffset = 2;
 	private boolean infDof = true;
 

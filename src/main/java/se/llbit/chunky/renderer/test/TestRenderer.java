@@ -14,7 +14,7 @@
  * You should have received a copy of the GNU General Public License
  * along with Chunky.  If not, see <http://www.gnu.org/licenses/>.
  */
-package se.llbit.chunky.renderer;
+package se.llbit.chunky.renderer.test;
 
 import java.awt.Graphics;
 import java.awt.image.BufferedImage;
@@ -26,6 +26,9 @@ import se.llbit.chunky.model.LeverModel;
 import se.llbit.chunky.model.SignPostModel;
 import se.llbit.chunky.model.TorchModel;
 import se.llbit.chunky.model.WallSignModel;
+import se.llbit.chunky.renderer.Camera;
+import se.llbit.chunky.renderer.Refreshable;
+import se.llbit.chunky.renderer.Renderer;
 import se.llbit.chunky.renderer.ui.Chunk3DView;
 import se.llbit.chunky.renderer.ui.RenderCanvas;
 import se.llbit.chunky.renderer.ui.ViewListener;
@@ -57,8 +60,19 @@ public class TestRenderer extends Thread implements ViewListener, Renderer, Refr
 	private final RayPool rayPool = new RayPool();
 	private final Camera camera;
 	
-	private final Triangle triangle = new Triangle(new Vector3d(0, 0, 0), new Vector3d(1, 0, 0), new Vector3d(0, 1, 0));
-	private final Quad quad = new Quad(new Vector3d(0, 0, 0), new Vector3d(1, 0, 0), new Vector3d(0, 1, 0), new Vector4d(0, 1, 0, 1));
+	private static final Texture[] tex = {
+		new Texture("east"),
+		new Texture("west"),
+		new Texture("north"),
+		new Texture("south"),
+	};
+	
+	private final Quad[] quads = {
+			new Quad(new Vector3d(1, 0, 0), new Vector3d(1, 0, 1), new Vector3d(1, 1, 0), new Vector4d(0, 1, 0, 1)),
+			new Quad(new Vector3d(0, 0, 1), new Vector3d(0, 0, 0), new Vector3d(0, 1, 1), new Vector4d(0, 1, 0, 1)),
+			new Quad(new Vector3d(0, 0, 0), new Vector3d(1, 0, 0), new Vector3d(0, 1, 0), new Vector4d(0, 1, 0, 1)),
+			new Quad(new Vector3d(1, 0, 1), new Vector3d(0, 0, 1), new Vector3d(1, 1, 1), new Vector4d(0, 1, 0, 1)),
+	};
 	private final AABB aabb = new AABB(0, 1, 0, 1, 0, 1);
 	private Triangle[] triangles;
 
@@ -228,21 +242,17 @@ public class TestRenderer extends Thread implements ViewListener, Renderer, Refr
 			ray.distance += tNear;
 			
 			ray.t = Double.POSITIVE_INFINITY;
-			if (aabb.intersect(ray))
-				ray.color.set(.9, .9, .9, 1);
-			
-			ray.t = Double.POSITIVE_INFINITY;
-			if (quad.intersect(ray))
-				ray.color.set(.9, 1, .9, 1);
-			
-			ray.t = Double.POSITIVE_INFINITY;
-			if (triangle.intersect(ray))
-				ray.color.set(1, .9, .9, 1);
+			for (int i = 0; i < quads.length; ++i) {
+				if (quads[i].intersect(ray)) {
+					ray.t = ray.tNear;
+					tex[i].getColor(ray);
+				}
+			}
 			
 			ray.t = Double.POSITIVE_INFINITY;
 			//triangleIntersection(ray);
-			ray.currentMaterial = Block.TORCH.id | (1<<8);
-			SignPostModel.intersect(ray);
+			ray.currentMaterial = (1<<8);
+			//SignPostModel.intersect(ray);
 		}
 	}
 

@@ -18,7 +18,7 @@ package se.llbit.chunky.main;
 
 import java.io.File;
 
-import se.llbit.chunky.renderer.TestRenderer;
+import se.llbit.chunky.renderer.test.TestRenderer;
 import se.llbit.chunky.resources.TexturePackLoader;
 import se.llbit.util.ProgramProperties;
 

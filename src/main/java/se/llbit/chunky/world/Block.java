@@ -1058,7 +1058,7 @@ public enum Block {
 			}
 		}
 	},
-	COCOAPLANT		(0x7F, "Cocoa Plant", Texture.cocoaPlant3, false),
+	COCOAPLANT		(0x7F, "Cocoa Plant", Texture.cocoaPlantLarge, false),
 	SANDSTONESTAIRS	(0x80, "Sandstone Stairs", Texture.sandstoneSide, false, true) {
 		@Override
 		public boolean intersect(Ray ray) {

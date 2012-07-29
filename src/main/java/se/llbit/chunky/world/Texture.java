@@ -232,9 +232,9 @@ public class Texture {
 	public static final Texture enchantmentTableBottom = new Texture();
 	public static final Texture eyeOfTheEnder = new Texture();
 	public static final Texture dragonEgg = new Texture();
-	public static final Texture cocoaPlant1 = new Texture();
-	public static final Texture cocoaPlant2 = new Texture();
-	public static final Texture cocoaPlant3 = new Texture();
+	public static final Texture cocoaPlantSmall = new Texture();
+	public static final Texture cocoaPlantMedium = new Texture();
+	public static final Texture cocoaPlantLarge = new Texture();
 	public static final Texture emeraldOre = new Texture();
 	public static final Texture emeraldBlock = new Texture();
 	public static final Texture tripwireHook = new Texture();

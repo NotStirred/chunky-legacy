@@ -569,9 +569,9 @@ public class TexturePackLoader {
 		Texture.redstoneWire.setTexture(texture[0xA5]);
 		Texture.enchantmentTableTop.setTexture(texture[0xA6]);
 		Texture.dragonEgg.setTexture(texture[0xA7]);
-		Texture.cocoaPlant3.setTexture(texture[0xA8]);
-		Texture.cocoaPlant2.setTexture(texture[0xA9]);
-		Texture.cocoaPlant1.setTexture(texture[0xAA]);
+		Texture.cocoaPlantLarge.setTexture(texture[0xA8]);
+		Texture.cocoaPlantMedium.setTexture(texture[0xA9]);
+		Texture.cocoaPlantSmall.setTexture(texture[0xAA]);
 		Texture.emeraldOre.setTexture(texture[0xAB]);
 		Texture.tripwireHook.setTexture(texture[0xAC]);
 		Texture.tripwire.setTexture(texture[0xAD]);
