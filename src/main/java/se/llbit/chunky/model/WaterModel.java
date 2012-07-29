@@ -108,52 +108,52 @@ public class WaterModel {
 			for (int j = 0; j < 8; ++j) {
 				double c3 = height[j];
 				westt[i][j] = new Triangle(
-						new Vector3d(0, 0, 0), new Vector3d(0, c0, 1), new Vector3d(0, c3, 0));
+						new Vector3d(0, c3, 0), new Vector3d(0, 0, 0), new Vector3d(0, c0, 1));
 			}
 		}
 		for (int i = 0; i < 8; ++i) {
 			double c0 = height[i];
 			westb[i] = new Triangle(
-					new Vector3d(0, 0, 0), new Vector3d(0, 0, 1), new Vector3d(0, c0, 1));
+					new Vector3d(0, 0, 1), new Vector3d(0, c0, 1), new Vector3d(0, 0, 0));
 		}
 		for (int i = 0; i < 8; ++i) {
 			double c1 = height[i];
 			for (int j = 0; j < 8; ++j) {
 				double c2 = height[j];
 				eastt[i][j] = new Triangle(
-						new Vector3d(1, 0, 0), new Vector3d(1, c2, 0), new Vector3d(1, c1, 1));
+						new Vector3d(1, c2, 0), new Vector3d(1, c1, 1), new Vector3d(1, 0, 0));
 			}
 		}
 		for (int i = 0; i < 8; ++i) {
 			double c1 = height[i];
 			eastb[i] = new Triangle(
-					new Vector3d(1, 0, 0), new Vector3d(1, c1, 1), new Vector3d(1, 0, 1));
+					new Vector3d(1, c1, 1), new Vector3d(1, 0, 1), new Vector3d(1, 0, 0));
 		}
 		for (int i = 0; i < 8; ++i) {
 			double c2 = height[i];
 			for (int j = 0; j < 8; ++j) {
 				double c3 = height[j];
 				northt[i][j] = new Triangle(
-						new Vector3d(0, 0, 0), new Vector3d(0, c3, 0), new Vector3d(1, c2, 0));
+						new Vector3d(0, c3, 0), new Vector3d(1, c2, 0), new Vector3d(0, 0, 0));
 			}
 		}
 		for (int i = 0; i < 8; ++i) {
 			double c2 = height[i];
 			northb[i] = new Triangle(
-					new Vector3d(0, 0, 0), new Vector3d(1, c2, 0), new Vector3d(1, 0, 0));
+					new Vector3d(1, 0, 0), new Vector3d(0, 0, 0), new Vector3d(1, c2, 0));
 		}
 		for (int i = 0; i < 8; ++i) {
 			double c0 = height[i];
 			for (int j = 0; j < 8; ++j) {
 				double c1 = height[j];
 				southt[i][j] = new Triangle(
-						new Vector3d(0, 0, 1), new Vector3d(1, c1, 1), new Vector3d(0, c0, 1));
+						new Vector3d(0, c0, 1), new Vector3d(0, 0, 1), new Vector3d(1, c1, 1));
 			}
 		}
 		for (int i = 0; i < 8; ++i) {
 			double c1 = height[i];
 			southb[i] = new Triangle(
-					new Vector3d(0, 0, 1), new Vector3d(1, 0, 1), new Vector3d(1, c1, 1));
+					new Vector3d(1, 0, 1), new Vector3d(1, c1, 1), new Vector3d(0, 0, 1));
 		}
 	}
 

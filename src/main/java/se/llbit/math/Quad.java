@@ -238,4 +238,14 @@ public class Quad {
 	public Quad getMirrored() {
 		return new Quad(this, Transform.mirrorX);
 	}
+
+	/**
+	 * @param scale
+	 * @return Scaled copy of this quad
+	 */
+	public Quad getScaled(double scale) {
+		Matrix3d transform = new Matrix3d();
+		transform.scale(scale);
+		return new Quad(this, transform);
+	}
 }

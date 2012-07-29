@@ -18,6 +18,7 @@ package se.llbit.chunky.model;
 
 import se.llbit.chunky.world.Texture;
 import se.llbit.math.AABB;
+import se.llbit.math.QuickMath;
 import se.llbit.math.Ray;
 import se.llbit.math.Triangle;
 
@@ -28,7 +29,7 @@ import se.llbit.math.Triangle;
  */
 public class LavaModel {
 	private static AABB fullBlock = new AABB(0, 1, 0, 1, 0, 1);
-
+	
 	@SuppressWarnings("javadoc")
 	public static boolean intersect(Ray ray) {
 		ray.t = Double.POSITIVE_INFINITY;
@@ -68,56 +69,96 @@ public class LavaModel {
 		if (triangle.intersect(ray)) {
 			ray.n.set(triangle.n);
 			ray.t = ray.tNear;
+			double y = ray.t * ray.d.y + ray.x.y;
+			double z = ray.t * ray.d.z + ray.x.z;
+			y -= QuickMath.floor(y);
+			z -= QuickMath.floor(z);
+			ray.u = z;
+			ray.v = y;
 			hit = true;
 		}
 		triangle = WaterModel.westb[c0];
 		if (triangle.intersect(ray)) {
 			ray.n.set(triangle.n);
 			ray.t = ray.tNear;
-			ray.u = 1-ray.u;
-			ray.v = 1-ray.v;
+			double y = ray.t * ray.d.y + ray.x.y;
+			double z = ray.t * ray.d.z + ray.x.z;
+			y -= QuickMath.floor(y);
+			z -= QuickMath.floor(z);
+			ray.u = z;
+			ray.v = y;
 			hit = true;
 		}
 		triangle = WaterModel.eastt[c1][c2];
 		if (triangle.intersect(ray)) {
 			ray.n.set(triangle.n);
 			ray.t = ray.tNear;
+			double y = ray.t * ray.d.y + ray.x.y;
+			double z = ray.t * ray.d.z + ray.x.z;
+			y -= QuickMath.floor(y);
+			z -= QuickMath.floor(z);
+			ray.u = z;
+			ray.v = y;
 			hit = true;
 		}
 		triangle = WaterModel.eastb[c1];
 		if (triangle.intersect(ray)) {
 			ray.n.set(triangle.n);
 			ray.t = ray.tNear;
-			ray.u = 1-ray.u;
-			ray.v = 1-ray.v;
+			double y = ray.t * ray.d.y + ray.x.y;
+			double z = ray.t * ray.d.z + ray.x.z;
+			y -= QuickMath.floor(y);
+			z -= QuickMath.floor(z);
+			ray.u = z;
+			ray.v = y;
 			hit = true;
 		}
 		triangle = WaterModel.southt[c0][c1];
 		if (triangle.intersect(ray)) {
 			ray.n.set(triangle.n);
 			ray.t = ray.tNear;
+			double x = ray.t * ray.d.x + ray.x.x;
+			double y = ray.t * ray.d.y + ray.x.y;
+			x -= QuickMath.floor(x);
+			y -= QuickMath.floor(y);
+			ray.u = x;
+			ray.v = y;
 			hit = true;
 		}
 		triangle = WaterModel.southb[c1];
 		if (triangle.intersect(ray)) {
 			ray.n.set(triangle.n);
 			ray.t = ray.tNear;
-			ray.u = 1-ray.u;
-			ray.v = 1-ray.v;
+			double x = ray.t * ray.d.x + ray.x.x;
+			double y = ray.t * ray.d.y + ray.x.y;
+			x -= QuickMath.floor(x);
+			y -= QuickMath.floor(y);
+			ray.u = x;
+			ray.v = y;
 			hit = true;
 		}
 		triangle = WaterModel.northt[c2][c3];
 		if (triangle.intersect(ray)) {
 			ray.n.set(triangle.n);
 			ray.t = ray.tNear;
+			double x = ray.t * ray.d.x + ray.x.x;
+			double y = ray.t * ray.d.y + ray.x.y;
+			x -= QuickMath.floor(x);
+			y -= QuickMath.floor(y);
+			ray.u = 1-x;
+			ray.v = y;
 			hit = true;
 		}
 		triangle = WaterModel.northb[c2];
 		if (triangle.intersect(ray)) {
 			ray.n.set(triangle.n);
 			ray.t = ray.tNear;
-			ray.u = 1-ray.u;
-			ray.v = 1-ray.v;
+			double x = ray.t * ray.d.x + ray.x.x;
+			double y = ray.t * ray.d.y + ray.x.y;
+			x -= QuickMath.floor(x);
+			y -= QuickMath.floor(y);
+			ray.u = 1-x;
+			ray.v = y;
 			hit = true;
 		}
 		if (hit) {

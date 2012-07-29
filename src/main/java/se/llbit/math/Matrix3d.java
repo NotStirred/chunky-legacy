@@ -144,4 +144,15 @@ public class Matrix3d {
 		m32 = t32;
 		m33 = t33;
 	}
+
+	/**
+	 * Set this matrix to a uniform scaling matrix with the given scale factor
+	 * @param scale
+	 */
+	public void scale(double scale) {
+		m11 = m22 = m33 = scale;
+		m12 = m13 = 0;
+		m21 = m23 = 0;
+		m31 = m32 = 0;
+	}
 }

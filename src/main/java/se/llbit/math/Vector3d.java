@@ -185,4 +185,9 @@ public class Vector3d {
 		y = a.y;
 		z = a.z;
 	}
+	
+	@Override
+	public String toString() {
+		return String.format("(%f, %f, %f)", x, y, z);
+	}
 }

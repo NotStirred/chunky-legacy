@@ -1689,6 +1689,17 @@ public class Scene implements Refreshable {
 							type |= (corner3 << 28);
 							octree.set(type, x, cy, z);
 							break;
+						case TRIPWIRE:
+							other = Block.values[0xFF & octree.get(x - 1, cy, z)];
+							if (other == Block.TRIPWIRE || other == Block.TRIPWIREHOOK) {
+								type |= 1 << 12;
+							}
+							other = Block.values[0xFF & octree.get(x + 1, cy, z)];
+							if (other == Block.TRIPWIRE || other == Block.TRIPWIREHOOK) {
+								type |= 1 << 12;
+							}
+							octree.set(type, x, cy, z);
+							break;
 						case MELONSTEM:
 							if (Block.values[0xFF & octree.get(x - 1, cy, z)] == Block.MELON)
 								type |= 1 << 16;

@@ -94,11 +94,24 @@ public class Model {
 	 * @return Translated copies of the source quads
 	 */
 	public static final Quad[] translate(Quad[] src, double x, double y, double z) {
-		Quad[] rot = new Quad[src.length];
+		Quad[] out = new Quad[src.length];
 		for (int i = 0; i < src.length; ++i) {
-			rot[i] = src[i].getTranslated(x, y, z);
+			out[i] = src[i].getTranslated(x, y, z);
 		}
-		return rot;
+		return out;
+	}
+
+	/**
+	 * @param src
+	 * @param scale
+	 * @return Scaled copies of the source quads
+	 */
+	public static Quad[] scale(Quad[] src, double scale) {
+		Quad[] out = new Quad[src.length];
+		for (int i = 0; i < src.length; ++i) {
+			out[i] = src[i].getScaled(scale);
+		}
+		return out;
 	}
 
 }

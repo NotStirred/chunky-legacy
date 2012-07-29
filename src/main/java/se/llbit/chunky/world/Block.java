@@ -60,6 +60,8 @@ import se.llbit.chunky.model.TexturedBlockModel;
 import se.llbit.chunky.model.TallGrassModel;
 import se.llbit.chunky.model.TorchModel;
 import se.llbit.chunky.model.TrapdoorModel;
+import se.llbit.chunky.model.TripwireHookModel;
+import se.llbit.chunky.model.TripwireModel;
 import se.llbit.chunky.model.VineModel;
 import se.llbit.chunky.model.WallSignModel;
 import se.llbit.chunky.model.WaterModel;
@@ -1099,8 +1101,18 @@ public enum Block {
 			return ChestModel.intersect(ray, tex);
 		}
 	},
-	TRIPWIREHOOK	(0x83, "Tripwire Hook", Texture.tripwireHook, false),
-	TRIPWIRE		(0x84, "Tripwire", Texture.tripwire, false),
+	TRIPWIREHOOK	(0x83, "Tripwire Hook", Texture.tripwireHook, false, true) {
+		@Override
+		public boolean intersect(Ray ray) {
+			return TripwireHookModel.intersect(ray);
+		}
+	},
+	TRIPWIRE		(0x84, "Tripwire", Texture.tripwire, false, true) {
+		@Override
+		public boolean intersect(Ray ray) {
+			return TripwireModel.intersection(ray);
+		}
+	},
 	EMERALDBLOCK	(0x85, "Emerald Block", Texture.emeraldBlock, true),
 	SPRUCEWOODSTAIRS(0x86, "Spruce Wood Stairs", Texture.sprucePlanks, false, true) {
 		@Override
