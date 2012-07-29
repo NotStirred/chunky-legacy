@@ -16,6 +16,7 @@
  */
 package se.llbit.chunky.renderer.test;
 
+import se.llbit.chunky.model.Model;
 import se.llbit.chunky.world.Texture;
 import se.llbit.math.AABB;
 import se.llbit.math.DoubleSidedQuad;
@@ -119,6 +120,7 @@ public class TestModel {
 			new Quad(new Vector3d(6/16., 7/16., 1/16.), new Vector3d(10/16., 7/16., 1/16.),
 					new Vector3d(6/16., 7/16., 5/16.), new Vector4d(0, 4/16., 1, 12/16.)),
 		};
+		quads = Model.rotateY(quads);
 		stem = new DoubleSidedQuad(new Vector3d(.5, 12/16., .5), new Vector3d(.5, 12/16., 0),
 				new Vector3d(.5, 1, .5), new Vector4d(.5, 1, 12/16., 1));
 	}

@@ -24,6 +24,7 @@ import se.llbit.chunky.model.CactusModel;
 import se.llbit.chunky.model.CakeModel;
 import se.llbit.chunky.model.CauldronModel;
 import se.llbit.chunky.model.ChestModel;
+import se.llbit.chunky.model.CocoaPlantModel;
 import se.llbit.chunky.model.CropsModel;
 import se.llbit.chunky.model.DoorModel;
 import se.llbit.chunky.model.EnchantmentTableModel;
@@ -1058,7 +1059,12 @@ public enum Block {
 			}
 		}
 	},
-	COCOAPLANT		(0x7F, "Cocoa Plant", Texture.cocoaPlantLarge, false),
+	COCOAPLANT		(0x7F, "Cocoa Plant", Texture.cocoaPlantLarge, false, true) {
+		@Override
+		public boolean intersect(Ray ray) {
+			return CocoaPlantModel.intersect(ray);
+		}
+	},
 	SANDSTONESTAIRS	(0x80, "Sandstone Stairs", Texture.sandstoneSide, false, true) {
 		@Override
 		public boolean intersect(Ray ray) {
