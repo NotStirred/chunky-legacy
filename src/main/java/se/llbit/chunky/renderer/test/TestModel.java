@@ -42,7 +42,7 @@ public class TestModel {
 	 * Set up the model
 	 */
 	public void setUp() {
-		boxes = new AABB[] {
+		/*boxes = new AABB[] {
 				new AABB(7/16., 9/16., 0, 14/16., 7/16., 9/16.),
 				new AABB(9/16., 15/16., 0, 2/16., 5/16., 11/16.),
 				new AABB(2/16., 8/16., 0, 2/16., 9/16., 15/16.),
@@ -60,6 +60,9 @@ public class TestModel {
 			// northwest 330
 			new DoubleSidedQuad(new Vector3d(.46, 0, 7/16.), new Vector3d(.25, 0, .067),
 				new Vector3d(.46, 1, 7/16.), new Vector4d(9/16., 1, 0, 1)),
+		};*/
+		boxes = new AABB[] {
+			new AABB(6/16., 10/16., 1/16., 9/16., 0, 2/16.)
 		};
 	}
 	
@@ -87,8 +90,12 @@ public class TestModel {
 				}
 			}
 		}*/
-		ray.currentMaterial = 1<<10;
-		BrewingStandModel.intersect(ray);
+		for (AABB box: boxes) {
+			if (box.intersect(ray)) {
+				ray.t = ray.tNear;
+				Texture.oakPlanks.getColor(ray);
+			}
+		}
 	}
 
 }
