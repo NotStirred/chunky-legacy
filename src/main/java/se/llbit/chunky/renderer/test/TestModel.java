@@ -16,7 +16,9 @@
  */
 package se.llbit.chunky.renderer.test;
 
+import se.llbit.chunky.model.BrewingStandModel;
 import se.llbit.chunky.model.Model;
+import se.llbit.chunky.model.SpriteModel;
 import se.llbit.chunky.world.Texture;
 import se.llbit.math.AABB;
 import se.llbit.math.DoubleSidedQuad;
@@ -41,14 +43,23 @@ public class TestModel {
 	 */
 	public void setUp() {
 		boxes = new AABB[] {
-				new AABB(5/16., 11/16., 0, 1/16., 5/16., 11/16.),
-				new AABB(2/16., 14/16., 1/16., 3/16., 2/16., 14/16.),
-				new AABB(1/16., 15/16., 3/16., 8/16., 1/16., 15/16.),
-				new AABB(2/16., 14/16., 8/16., 11/16., 2/16., 14/16.),
-				new AABB(3/16., 13/16., 11/16., 13/16., 3/16., 13/16.),
-				new AABB(4/16., 12/16., 13/16., 14/16., 4/16., 12/16.),
-				new AABB(5/16., 11/16., 14/16., 15/16., 5/16., 11/16.),
-				new AABB(6/16., 10/16., 15/16., 16/16., 6/16., 10/16.),
+				new AABB(7/16., 9/16., 0, 14/16., 7/16., 9/16.),
+				new AABB(9/16., 15/16., 0, 2/16., 5/16., 11/16.),
+				new AABB(2/16., 8/16., 0, 2/16., 9/16., 15/16.),
+				new AABB(2/16., 8/16., 0, 2/16., 1/16., 7/16.),
+		};
+		quads = new Quad[] {
+			// east
+			new DoubleSidedQuad(new Vector3d(9/16., 0, .5), new Vector3d(1, 0, .5),
+				new Vector3d(.5, 1, .5), new Vector4d(9/16., 1, 0, 1)),
+				
+			// southwest 210
+			new DoubleSidedQuad(new Vector3d(.46, 0, 9/16.), new Vector3d(.25, 0, .933),
+				new Vector3d(.46, 1, 9/16.), new Vector4d(9/16., 1, 0, 1)),
+				
+			// northwest 330
+			new DoubleSidedQuad(new Vector3d(.46, 0, 7/16.), new Vector3d(.25, 0, .067),
+				new Vector3d(.46, 1, 7/16.), new Vector4d(9/16., 1, 0, 1)),
 		};
 	}
 	
@@ -57,12 +68,27 @@ public class TestModel {
 	 * @param ray
 	 */
 	public void intersect(Ray ray) {
-		for (AABB box: boxes) {
+		/*for (AABB box: boxes) {
 			if (box.intersect(ray)) {
 				ray.t = ray.tNear;
-				Texture.dragonEgg.getColor(ray);
+				if (box == boxes[0]) {
+					Texture.brewingStandSide.getColor(ray);
+				} else {
+					Texture.brewingStandBase.getColor(ray);
+				}
 			}
 		}
+		for (Quad quad: quads) {
+			if (quad.intersect(ray)) {
+				float[] color = Texture.brewingStandSide.getColor(ray.u, ray.v);
+				if (color[3] > Ray.EPSILON) {
+					ray.t = ray.tNear;
+					ray.color.set(color);
+				}
+			}
+		}*/
+		ray.currentMaterial = 1<<10;
+		BrewingStandModel.intersect(ray);
 	}
 
 }

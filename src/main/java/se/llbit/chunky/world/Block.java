@@ -19,6 +19,7 @@ package se.llbit.chunky.world;
 import se.llbit.chunky.model.BedModel;
 import se.llbit.chunky.model.BlockModel;
 import se.llbit.chunky.model.BookshelfModel;
+import se.llbit.chunky.model.BrewingStandModel;
 import se.llbit.chunky.model.ButtonModel;
 import se.llbit.chunky.model.CactusModel;
 import se.llbit.chunky.model.CakeModel;
@@ -1003,7 +1004,7 @@ public enum Block {
 	BREWINGSTAND	(0x75, "Brewing Stand", Texture.brewingStandSide, false, true) {
 		@Override
 		public boolean intersect(Ray ray) {
-			return SpriteModel.intersect(ray, Texture.brewingStandSide);
+			return BrewingStandModel.intersect(ray);
 		}
 	},
 	CAULDRON		(0x76, "Cauldron", Texture.cauldronSide, false, true) {
