@@ -101,8 +101,8 @@ public class TestRenderer extends Thread implements ViewListener, Renderer, Refr
 		while (!isInterrupted()) {
 			
 			testModel.setUp();
-			raytrace();
 			synchronized (backBuffer) {
+				raytrace();
 				Graphics g = backBuffer.getGraphics();
 				g.drawImage(buffer, 0, 0, null);
 				g.dispose();
@@ -217,23 +217,23 @@ public class TestRenderer extends Thread implements ViewListener, Renderer, Refr
 
 	@Override
 	public void onStrafeLeft() {
-        camera.strafeLeft(1);
+        camera.strafeLeft(.5);
 	}
 	
 	@Override
 	public void onStrafeRight() {
-        camera.strafeRight(1);
+        camera.strafeRight(.5);
 	}
 
 	@Override
 	public void onMoveForward() {
-        camera.moveForward(1);
+        camera.moveForward(.5);
 		
 	}
 
 	@Override
 	public void onMoveBackward() {
-        camera.moveBackward(1);
+        camera.moveBackward(.5);
 		
 	}
 
@@ -251,13 +251,13 @@ public class TestRenderer extends Thread implements ViewListener, Renderer, Refr
 
 	@Override
 	public void onMoveUp() {
-        camera.moveUp(1);
+        camera.moveUp(.5);
 		
 	}
 
 	@Override
 	public void onMoveDown() {
-        camera.moveDown(1);
+        camera.moveDown(.5);
 		
 	}
 
