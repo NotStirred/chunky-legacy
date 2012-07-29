@@ -73,8 +73,8 @@ public class TestRenderer extends Thread implements ViewListener, Renderer, Refr
 			new Quad(new Vector3d(0, 0, 0), new Vector3d(1, 0, 0), new Vector3d(0, 1, 0), new Vector4d(0, 1, 0, 1)),
 			new Quad(new Vector3d(1, 0, 1), new Vector3d(0, 0, 1), new Vector3d(1, 1, 1), new Vector4d(0, 1, 0, 1)),
 	};
-	private final AABB aabb = new AABB(0, 1, 0, 1, 0, 1);
-	private Triangle[] triangles;
+	
+	private TestModel testModel = new TestModel();
 
 	/**
 	 * Constructor
@@ -100,7 +100,7 @@ public class TestRenderer extends Thread implements ViewListener, Renderer, Refr
 		
 		while (!isInterrupted()) {
 			
-			setUpTriangles();
+			testModel.setUp();
 			raytrace();
 			synchronized (backBuffer) {
 				Graphics g = backBuffer.getGraphics();
@@ -110,45 +110,6 @@ public class TestRenderer extends Thread implements ViewListener, Renderer, Refr
 			view.getCanvas().repaint();
 			
 		}
-	}
-
-	private void setUpTriangles() {
-		double c0 = 14/16.;
-		double c1 = 13/16.;
-		double c2 = 12/16.;
-		double c3 = 10/16.;
-		
-		triangles = new Triangle[] {
-			// t012
-			new Triangle(new Vector3d(1, c1, 1), new Vector3d(1, c2, 0), new Vector3d(0, c0, 1)),
-		
-			// t230
-			new Triangle(new Vector3d(0, c3, 0), new Vector3d(0, c0, 1), new Vector3d(1, c2, 0)),
-					
-			// westt
-			//new Triangle(new Vector3d(0, 0, 0), new Vector3d(0, c0, 1), new Vector3d(0, c3, 0)),
-					
-			// westb
-			//new Triangle(new Vector3d(0, 0, 0), new Vector3d(0, 0, 1), new Vector3d(0, c0, 1)),
-			
-			// eastt
-			//new Triangle(new Vector3d(1, 0, 0), new Vector3d(1, c2, 0), new Vector3d(1, c1, 1)),
-					
-			// eastb
-			//new Triangle(new Vector3d(1, 0, 0), new Vector3d(1, c1, 1), new Vector3d(1, 0, 1)),
-			
-			// southt
-			//new Triangle(new Vector3d(0, 0, 1), new Vector3d(1, c1, 1), new Vector3d(0, c0, 1)),
-			
-			// southb
-			//new Triangle(new Vector3d(0, 0, 1), new Vector3d(1, 0, 1), new Vector3d(1, c1, 1)),
-			
-			// northt
-			//new Triangle(new Vector3d(0, 0, 0), new Vector3d(0, c3, 0), new Vector3d(1, c2, 0)),
-			
-			// northb
-			//new Triangle(new Vector3d(0, 0, 0), new Vector3d(1, c2, 0), new Vector3d(1, 0, 0)),
-		};
 	}
 
 	/**
@@ -250,28 +211,8 @@ public class TestRenderer extends Thread implements ViewListener, Renderer, Refr
 			}
 			
 			ray.t = Double.POSITIVE_INFINITY;
-			//triangleIntersection(ray);
-			ray.currentMaterial = (1<<8);
-			//SignPostModel.intersect(ray);
+			testModel.intersect(ray);
 		}
-	}
-
-	private boolean triangleIntersection(Ray ray) {
-		boolean hit = false;
-		for (Triangle t: triangles) {
-			if (t.intersect(ray)) {
-				ray.t = ray.tNear;
-				if (t == triangles[1]) {
-					ray.u = 1-ray.u;
-					ray.v = 1-ray.v;
-				}
-				hit = true;
-			}
-		}
-		if (hit) {
-			Texture.lava.getColor(ray);
-		}
-		return hit;
 	}
 
 	@Override
