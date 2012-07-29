@@ -128,7 +128,7 @@ public class FenceModel {
 			hit = true;
 		}
 		for (int i = 0; i < 4; ++i) {
-			if ((ray.getBlockMetadata() & (1 << i)) != 0) {
+			if ((ray.getBlockData() & (1 << i)) != 0) {
 				for (Quad quad : rotPlank[i]) {
 					if (quad.intersect(ray)) {
 						texture.getColor(ray);

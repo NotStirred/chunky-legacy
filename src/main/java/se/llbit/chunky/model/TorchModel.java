@@ -68,7 +68,7 @@ public class TorchModel {
 	public static boolean intersect(Ray ray, Texture texture) {
 		boolean hit = false;
 		ray.t = Double.POSITIVE_INFINITY;
-		for (Quad quad : rot[ray.getBlockMetadata() % 6]) {
+		for (Quad quad : rot[ray.getBlockData() % 6]) {
 			if (quad.intersect(ray)) {
 				float[] color = texture.getColor(ray.u, ray.v);
 				if (color[3] > Ray.EPSILON) {

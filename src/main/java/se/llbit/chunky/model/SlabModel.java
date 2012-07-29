@@ -31,7 +31,7 @@ public class SlabModel {
 	};
 
 	public static boolean intersect(Ray ray, Texture sideTexture, Texture topTexture) {
-		int which = (ray.getBlockMetadata() & 0x8) >> 3;
+		int which = (ray.getBlockData() & 0x8) >> 3;
 		ray.t = Double.POSITIVE_INFINITY;
 		if (aabb[which].intersect(ray)) {
 			if (ray.n.y != 0)

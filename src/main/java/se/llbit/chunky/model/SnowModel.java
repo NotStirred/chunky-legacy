@@ -59,7 +59,7 @@ public class SnowModel {
 	public static boolean intersect(Ray ray) {
 		boolean hit = false;
 		ray.t = Double.POSITIVE_INFINITY;
-		for (Quad quad : quads[ray.getBlockMetadata() & 7]) {
+		for (Quad quad : quads[ray.getBlockData() & 7]) {
 			if (quad.intersect(ray)) {
 				Texture.snowBlock.getColor(ray);
 				ray.n.set(quad.n);

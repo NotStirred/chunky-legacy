@@ -182,7 +182,7 @@ public enum Block {
 		@Override
 		public boolean intersect(Ray ray) {
 			return TexturedBlockModel.intersect(ray,
-					tex[ray.getBlockMetadata() % 3]);
+					tex[ray.getBlockData() % 3]);
 		}
 	},
 	NOTEBLOCK		(0x19, "Note Block", Icon.noteBlock, Texture.jukeboxSide, true),
@@ -196,15 +196,15 @@ public enum Block {
 		@Override
 		public boolean intersect(Ray ray) {
 			return RailModel.intersect(ray,
-					Texture.poweredRails[ray.getBlockMetadata() >>> 3],
-					(ray.getBlockMetadata() & 7) % 6);
+					Texture.poweredRails[ray.getBlockData() >>> 3],
+					(ray.getBlockData() & 7) % 6);
 		}
 	},
 	DETECTORRAIL	(0x1C, "Detector Rail", Texture.detectorRails, false, true) {
 		@Override
 		public boolean intersect(Ray ray) {
 			return RailModel.intersect(ray, Texture.detectorRails,
-					ray.getBlockMetadata() % 6);
+					ray.getBlockData() % 6);
 		}
 	},
 	STICKYPISTON	(0x1D, "Sticky Piston", Texture.stickyPistonArm, true, true) {
@@ -330,7 +330,7 @@ public enum Block {
 		
 		@Override
 		public boolean intersect(Ray ray) {
-			switch (ray.getBlockMetadata() & 7) {
+			switch (ray.getBlockData() & 7) {
 			case 1:
 				return TexturedBlockModel.intersect(ray, sandstone);
 			case 2:
@@ -350,7 +350,7 @@ public enum Block {
 	SLAB			(0x2C, "Stone Slab", Texture.slabTop, false, true) {
 		@Override
 		public boolean intersect(Ray ray) {
-			switch (ray.getBlockMetadata() & 7) {
+			switch (ray.getBlockData() & 7) {
 			case 1:
 				return SlabModel.intersect(ray, Texture.sandstoneSide, Texture.sandstoneTop);
 			case 2:
@@ -484,7 +484,7 @@ public enum Block {
 		@Override
 		public boolean intersect(Ray ray) {
 			return CropsModel.intersect(ray,
-					Texture.wheat[ray.getBlockMetadata() % 8]);
+					Texture.wheat[ray.getBlockData() % 8]);
 		}
 	},
 	SOIL			(0x3C, "Soil", Texture.farmlandWet, true, true) {
@@ -531,7 +531,7 @@ public enum Block {
 		@Override
 		public boolean intersect(Ray ray) {
 			return DoorModel.intersect(ray,
-					Texture.woodenDoor[ray.getBlockMetadata() >>> 3]);
+					Texture.woodenDoor[ray.getBlockData() >>> 3]);
 		}
 	},
 	LADDER			(0x41, "Ladder", Texture.ladder, false, true) {
@@ -543,7 +543,7 @@ public enum Block {
 	MINECARTTRACKS	(0x42, "Minecart Tracks", Texture.rails, false, true) {
 		@Override
 		public boolean intersect(Ray ray) {
-			int type = ray.getBlockMetadata() % 10;
+			int type = ray.getBlockData() % 10;
 			return RailModel.intersect(ray, Texture.railsType[type], type);
 		}
 	},
@@ -575,7 +575,7 @@ public enum Block {
 		@Override
 		public boolean intersect(Ray ray) {
 			return DoorModel.intersect(ray,
-					Texture.ironDoor[ray.getBlockMetadata() >>> 3]);
+					Texture.ironDoor[ray.getBlockData() >>> 3]);
 		}
 	},
 	WOODENPRESSUREPLATE(0x48, "Wooden Pressure Plate", Icon.woodenPressurePlate, false, true) {
@@ -809,7 +809,7 @@ public enum Block {
 		};
 		@Override
 		public boolean intersect(Ray ray) {
-			return TexturedBlockModel.intersect(ray, tex[ray.getBlockMetadata() % 11]);
+			return TexturedBlockModel.intersect(ray, tex[ray.getBlockData() % 11]);
 		}
 	},
 	HUGEREDMUSHROOM	(0x64, "Huge Red Mushroom", Texture.hugeRedMushroom, true, true) {
@@ -893,7 +893,7 @@ public enum Block {
 		};
 		@Override
 		public boolean intersect(Ray ray) {
-			return TexturedBlockModel.intersect(ray, tex[ray.getBlockMetadata() % 11]);
+			return TexturedBlockModel.intersect(ray, tex[ray.getBlockData() % 11]);
 		}
 	},
 	IRONBARS		(0x65, "Iron Bars", Texture.ironBars, false, true) {
@@ -991,7 +991,7 @@ public enum Block {
 		@Override
 		public boolean intersect(Ray ray) {
 			return CropsModel.intersect(ray,
-					Texture.netherWart[ray.getBlockMetadata() & 3]);
+					Texture.netherWart[ray.getBlockData() & 3]);
 		}
 	},
 	ENCHNATMENTTABLE(0x74, "Enchantment Table", Texture.enchantmentTableSide, false, true) {
@@ -1036,7 +1036,7 @@ public enum Block {
 	DOUBLEWOODENSLAB(0x7D, "Double Wooden Slab", Texture.oakPlanks, false, true) {
 		@Override
 		public boolean intersect(Ray ray) {
-			switch (ray.getBlockMetadata() & 7) {
+			switch (ray.getBlockData() & 7) {
 			case 1:
 				return SlabModel.intersect(ray, Texture.sprucePlanks, Texture.sprucePlanks);
 			case 2:
@@ -1052,7 +1052,7 @@ public enum Block {
 	SINGLEWOODENSLAB(0x7E, "Single Wooden Slab", Texture.oakPlanks, false, true) {
 		@Override
 		public boolean intersect(Ray ray) {
-			switch (ray.getBlockMetadata() & 7) {
+			switch (ray.getBlockData() & 7) {
 			case 1:
 				return SlabModel.intersect(ray, Texture.sprucePlanks, Texture.sprucePlanks);
 			case 2:

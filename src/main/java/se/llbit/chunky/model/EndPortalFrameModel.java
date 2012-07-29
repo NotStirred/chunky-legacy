@@ -38,7 +38,7 @@ public class EndPortalFrameModel {
 			ray.t = ray.tNear;
 			hit = true;
 		}
-		if ((ray.getBlockMetadata() & 4) != 0 && eyeOfTheEnder.intersect(ray)) {
+		if ((ray.getBlockData() & 4) != 0 && eyeOfTheEnder.intersect(ray)) {
 			if (ray.n.y > 0)
 				Texture.eyeOfTheEnder.getColor(ray);
 			else

@@ -25,7 +25,7 @@ public class LeafModel extends BlockModel {
 	public static boolean intersect(Ray ray) {
 		ray.t = Double.POSITIVE_INFINITY;
 		if (block.intersect(ray)) {
-			float[] color = Texture.leaves[ray.getBlockMetadata() & 3].getColor(ray.u, ray.v);
+			float[] color = Texture.leaves[ray.getBlockData() & 3].getColor(ray.u, ray.v);
 			if (color[3] > Ray.EPSILON) {
 				ray.color.set(color);
 				float[] biomeColor = ray.getBiomeColor();

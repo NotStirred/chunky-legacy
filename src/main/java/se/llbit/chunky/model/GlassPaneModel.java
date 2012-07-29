@@ -88,7 +88,7 @@ public class GlassPaneModel {
 	}
 
 	public static boolean intersect(Ray ray, Texture texture, Texture sideTexture) {
-		int metadata = ray.getBlockMetadata();
+		int metadata = ray.getBlockData();
 		boolean hit = false;
 		ray.t = Double.POSITIVE_INFINITY;
 		for (int i = 0; i < 4; ++i) {

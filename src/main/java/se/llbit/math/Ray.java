@@ -243,7 +243,7 @@ public class Ray {
 	/**
 	 * @return Current block metadata
 	 */
-	public final int getBlockMetadata() {
+	public final int getBlockData() {
 		return 0xF & (currentMaterial >> 8);
 	}
 
@@ -351,23 +351,29 @@ public class Ray {
 	private static final String[] cocoaSize = {
 		"small", "medium", "large"
 	};
+	
+	private static final String[] woodType = {
+		"oak", "spruce", "birch", "jungle"
+	};
 
 	/**
 	 * @return String description of the block's extra info
 	 */
 	public String getBlockExtraInfo() {
-		int blockdata = (0xF & (currentMaterial >> 8));
+		int data = getBlockData();
 		Block block = getCurrentBlock();
 		switch (block) {
 		case WATER:
 		case LAVA:
-			return "level: " + blockdata;
+			return "level: " + data;
 		case TORCH:
 		case REDSTONETORCHOFF:
 		case REDSTONETORCHON:
-			return torchDir[blockdata % 6];
+			return torchDir[data % 6];
 		case COCOAPLANT:
-			return cocoaSize[blockdata>>2];
+			return cocoaSize[data>>2];
+		case WOOD:
+			return woodType[data & 3];
 		default:
 			return "";
 		}

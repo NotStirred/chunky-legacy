@@ -102,7 +102,7 @@ public class SignPostModel {
 	@SuppressWarnings("javadoc")
 	public static boolean intersect(Ray ray) {
 		boolean hit = false;
-		int angle = ray.getBlockMetadata() & 0xF;
+		int angle = ray.getBlockData() & 0xF;
 		ray.t = Double.POSITIVE_INFINITY;
 		for (int i = 0; i < sides.length; ++i) {
 			Quad side = rot[angle][i];

@@ -53,7 +53,7 @@ public class VineModel {
 		boolean hit = false;
 		ray.t = Double.POSITIVE_INFINITY;
 		for (int i = 0; i < quads.length; ++i) {
-			if ((ray.getBlockMetadata() & (1<<i)) != 0) {
+			if ((ray.getBlockData() & (1<<i)) != 0) {
 				Quad quad = quads[i];
 				if (quad.intersect(ray)) {
 					float[] color = Texture.vines.getColor(ray.u, ray.v);

@@ -27,7 +27,7 @@ import se.llbit.math.Vector4d;
  * @author Jesper Öqvist <jesper@llbit.se>
  */
 public class WoodModel {
-	protected static Quad[] sides = {
+	private static final Quad[] sides = {
 		// north
 		new Quad(new Vector3d(1, 0, 0), new Vector3d(0, 0, 0),
 				new Vector3d(1, 1, 0), new Vector4d(1, 0, 0, 1)),
@@ -53,17 +53,45 @@ public class WoodModel {
 				new Vector3d(0, 0, 1), new Vector4d(0, 1, 0, 1)),
 				
 	};
+	
+	private static final Texture[][] texture = {
+		{ Texture.oakWood, Texture.woodTop },
+		{ Texture.spruceWood, Texture.woodTop },
+		{ Texture.birchWood, Texture.woodTop },
+		{ Texture.jungleTreeWood, Texture.woodTop }
+	};
+	
+	private static final int[][] textureIndex = {
+		{ 0, 0, 0, 0, 1, 1 },
+		{ 0, 0, 1, 1, 0, 0 },
+		{ 1, 1, 0, 0, 0, 0 },
+		{ 0, 0, 0, 0, 0, 0 }
+	};
+	
+	private static final int[][] uv = {
+		{ 0, 0, 0, 0, 0, 0 },
+		{ 1, 1, 0, 0, 1, 1 },
+		{ 0, 0, 1, 1, 0, 0 },
+		{ 0, 0, 0, 0, 0, 0 },
+	};
 
 	@SuppressWarnings("javadoc")
 	public static boolean intersect(Ray ray) {
+		int data = ray.getBlockData();
+		int direction = data >> 2;
+		int type = data & 3;
 		boolean hit = false;
 		ray.t = Double.POSITIVE_INFINITY;
-		for (Quad side : sides) {
+		for (int i = 0; i < sides.length; ++i) {
+			Quad side = sides[i];
+			
 			if (side.intersect(ray)) {
-				if (side.n.y != 0)
-					Texture.woodTop.getColor(ray.u, ray.v, ray.color);
-				else
-					Texture.wood[ray.getBlockMetadata() & 3].getColor(ray.u, ray.v, ray.color);
+				
+				double u = ray.u;
+				int uv_x = uv[direction][i];
+				ray.u = (1-uv_x) * ray.u + uv_x * ray.v;
+				ray.v = uv_x * u  + (1-uv_x) * ray.v;
+				texture[type][textureIndex[direction][i]].getColor(ray);
 				ray.n.set(side.n);
 				ray.t = ray.tNear;
 				hit = true;

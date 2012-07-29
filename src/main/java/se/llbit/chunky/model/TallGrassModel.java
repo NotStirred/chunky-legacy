@@ -31,7 +31,7 @@ public class TallGrassModel extends SpriteModel {
 		ray.t = Double.POSITIVE_INFINITY;
 		for (Quad quad : quads) {
 			if (quad.intersect(ray)) {
-				int kind = ray.getBlockMetadata() % 3;
+				int kind = ray.getBlockData() % 3;
 				float[] color = tex[kind].getColor(ray.u, ray.v);
 				if (color[3] > Ray.EPSILON) {
 					ray.color.set(color);

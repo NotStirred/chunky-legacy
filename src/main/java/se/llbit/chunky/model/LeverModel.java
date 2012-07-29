@@ -150,7 +150,7 @@ public class LeverModel {
 		boolean hit = false;
 		ray.t = Double.POSITIVE_INFINITY;
 		
-		int metadata = ray.getBlockMetadata();
+		int metadata = ray.getBlockData();
 		int activated = (metadata >> 3) & 1;
 		int direction = (metadata & 7);
 		

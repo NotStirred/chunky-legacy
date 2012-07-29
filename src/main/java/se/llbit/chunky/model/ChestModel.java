@@ -187,7 +187,7 @@ public class ChestModel {
 	public static boolean intersect(Ray ray, Texture[] texture) {
 		boolean hit = false;
 		Quad[] rot = variants[(ray.currentMaterial >> 16) % 3]
-				[ray.getBlockMetadata() % 6];
+				[ray.getBlockData() % 6];
 		ray.t = Double.POSITIVE_INFINITY;
 		for (int i = 0; i < rot.length; ++i) {
 			Quad side = rot[i];

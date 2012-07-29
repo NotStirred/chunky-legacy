@@ -84,7 +84,7 @@ public class WallSignModel {
 	public static boolean intersect(Ray ray) {
 		boolean hit = false;
 		ray.t = Double.POSITIVE_INFINITY;
-		for (Quad face : faces[ray.getBlockMetadata() % 6]) {
+		for (Quad face : faces[ray.getBlockData() % 6]) {
 			if (face.intersect(ray)) {
 				Texture.oakPlanks.getColor(ray);
 				ray.n.set(face.n);

@@ -63,8 +63,8 @@ public class FenceGateModel {
 
 	public static boolean intersect(Ray ray) {
 		boolean hit = false;
-		int isOpen = (ray.getBlockMetadata() >> 2) & 1;
-		int direction = ray.getBlockMetadata() & 3;
+		int isOpen = (ray.getBlockData() >> 2) & 1;
+		int direction = ray.getBlockData() & 3;
 		ray.t = Double.POSITIVE_INFINITY;
 		for (AABB box : rot[isOpen][direction]) {
 			if (box.intersect(ray)) {

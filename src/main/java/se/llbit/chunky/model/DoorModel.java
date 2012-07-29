@@ -110,7 +110,7 @@ public class DoorModel {
 		boolean hit = false;
 		int bottom = ray.getBiomeId();
 		int rotation = ((bottom & 3) + (bottom >> 2)) % 4;
-		int mirror = ((ray.getBlockMetadata() & 1) + ((bottom >> 2) & 1)) % 2;
+		int mirror = ((ray.getBlockData() & 1) + ((bottom >> 2) & 1)) % 2;
 		ray.t = Double.POSITIVE_INFINITY;
 		for (Quad quad : rot[mirror][rotation]) {
 			if (quad.intersect(ray)) {

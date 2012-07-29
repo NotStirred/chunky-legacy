@@ -66,7 +66,7 @@ public class ButtonModel {
 
 	public static boolean intersect(Ray ray) {
 		boolean hit = false;
-		Quad[] rotated = rot[index[ray.getBlockMetadata() & 3]];
+		Quad[] rotated = rot[index[ray.getBlockData() & 3]];
 		ray.t = Double.POSITIVE_INFINITY;
 		for (Quad quad : rotated) {
 			if (quad.intersect(ray)) {

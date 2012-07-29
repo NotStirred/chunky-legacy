@@ -84,7 +84,7 @@ public class FurnaceModel {
 	@SuppressWarnings("javadoc")
 	public static boolean intersect(Ray ray, Texture[] texture) {
 		boolean hit = false;
-		Quad[] rot = sides[ray.getBlockMetadata() % 6];
+		Quad[] rot = sides[ray.getBlockData() % 6];
 		ray.t = Double.POSITIVE_INFINITY;
 		for (int i = 0; i < rot.length; ++i) {
 			Quad side = rot[i];

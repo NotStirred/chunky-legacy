@@ -28,7 +28,7 @@ public class SaplingModel extends SpriteModel {
 		ray.t = Double.POSITIVE_INFINITY;
 		for (Quad quad : quads) {
 			if (quad.intersect(ray)) {
-				float[] color = Texture.sapling[ray.getBlockMetadata() & 3].getColor(ray.u, ray.v);
+				float[] color = Texture.sapling[ray.getBlockData() & 3].getColor(ray.u, ray.v);
 				if (color[3] > Ray.EPSILON) {
 					ray.color.set(color);
 					ray.n.set(quad.n);

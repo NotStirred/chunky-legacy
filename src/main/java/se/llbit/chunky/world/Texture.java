@@ -263,9 +263,6 @@ public class Texture {
 	public static final Texture birchWood = new Texture("wood");// TODO: variants
 	public static final Texture jungleTreeWood = new Texture("wood");// TODO: variants
 	
-	public static final Texture[] wood =
-		{ oakWood, spruceWood, birchWood, jungleTreeWood };
-
 	public static final Texture[] woodPlank =
 		{ oakPlanks, sprucePlanks, birchPlanks, jungleTreePlanks };
 	
@@ -380,9 +377,7 @@ public class Texture {
 	
 	/**
 	 * Get linear color values
-	 * @param u
-	 * @param v
-	 * @param c
+	 * @param ray
 	 */
 	public void getColor(Ray ray) {
 		getColor(ray.u, ray.v, ray.color);

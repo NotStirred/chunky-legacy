@@ -227,10 +227,10 @@ public class PistonModel {
 	@SuppressWarnings("javadoc")
 	public static boolean intersect(Ray ray, int isSticky) {
 		boolean hit = false;
-		int isExtended = ray.getBlockMetadata() >> 3;
+		int isExtended = ray.getBlockData() >> 3;
 		Quad[] rot = isExtended == 1 ?
-				extended[(ray.getBlockMetadata() & 7) % 6] :
-				retracted[(ray.getBlockMetadata() & 7) % 6];
+				extended[(ray.getBlockData() & 7) % 6] :
+				retracted[(ray.getBlockData() & 7) % 6];
 		ray.t = Double.POSITIVE_INFINITY;
 		for (int i = 0; i < rot.length; ++i) {
 			Quad side = rot[i];

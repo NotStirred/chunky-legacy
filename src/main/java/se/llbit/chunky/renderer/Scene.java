@@ -792,11 +792,11 @@ public class Scene implements Refreshable {
 		Block block = ray.getCurrentBlock();
 		switch (block) {
 		case WOODENPLANKS:
-			Texture.woodPlank[ray.getBlockMetadata() % 4].
+			Texture.woodPlank[ray.getBlockData() % 4].
 				getColor(ray.u, ray.v, ray.color);
 			break;
 		case WOOL:
-			Texture.wool[ray.getBlockMetadata()].
+			Texture.wool[ray.getBlockData()].
 				getColor(ray.u, ray.v, ray.color);
 			break;
 		default:

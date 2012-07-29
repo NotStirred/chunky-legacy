@@ -165,10 +165,10 @@ public class TrapdoorModel {
 		boolean hit = false;
 		Quad[] state;
 		ray.t = Double.POSITIVE_INFINITY;
-		if ((ray.getBlockMetadata() & 4) == 0) {
+		if ((ray.getBlockData() & 4) == 0) {
 			state = faces[0];
 		} else {
-			state = faces[(ray.getBlockMetadata() & 3) + 1];
+			state = faces[(ray.getBlockData() & 3) + 1];
 		}
 		for (Quad face : state) {
 			if (face.intersect(ray)) {

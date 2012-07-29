@@ -40,7 +40,7 @@ public class FarmlandModel {
 		ray.t = Double.POSITIVE_INFINITY;
 		if (block.intersect(ray)) {
 			if (ray.n.y == 1)
-				tex[ray.getBlockMetadata() % 9].getColor(ray);
+				tex[ray.getBlockData() % 9].getColor(ray);
 			else
 				Texture.dirt.getColor(ray);
 			ray.color.w = 1;

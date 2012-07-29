@@ -45,7 +45,7 @@ public class LadderModel {
 	};
 
 	public static boolean intersect(Ray ray) {
-		Quad quad = quads[ray.getBlockMetadata() % 4];
+		Quad quad = quads[ray.getBlockData() % 4];
 		ray.t = Double.POSITIVE_INFINITY;
 		if (quad.intersect(ray)) {
 			float[] color = Texture.ladder.getColor(ray.u, ray.v);

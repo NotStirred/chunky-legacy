@@ -70,7 +70,7 @@ public class MelonStemModel {
 		int connected = (ray.currentMaterial >> 16) % 5;
 		ray.t = Double.POSITIVE_INFINITY;
 		if (connected == 0) {
-			int height = ray.getBlockMetadata() & 7;
+			int height = ray.getBlockData() & 7;
 			for (Quad quad : growth[height]) {
 				if (quad.intersect(ray)) {
 					float[] color = Texture.melonStem.getColor(ray.u, ray.v);
