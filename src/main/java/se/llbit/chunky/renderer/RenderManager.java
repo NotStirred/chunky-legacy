@@ -539,9 +539,16 @@ public class RenderManager extends Thread implements Renderer {
 	public synchronized void updateCanvas(String warningText) {
 		synchronized (backBuffer) {
 			try {
-				// paint to back buffer
+				// flip buffers
+				BufferedImage tmp = buffer;
+				buffer = backBuffer;
+				backBuffer = tmp;
+		
+				Raster raster = buffer.getRaster();
+				DataBufferInt dataBuffer = (DataBufferInt) raster.getDataBuffer();
+				bufferData = dataBuffer.getData();
+				
 				Graphics g = backBuffer.getGraphics();
-				g.drawImage(buffer, 0, 0, null);
 	
 				int width = canvasWidth;
 				int height = canvasHeight;

@@ -17,7 +17,9 @@
 package se.llbit.chunky.renderer.test;
 
 import java.awt.Graphics;
+import java.awt.Image;
 import java.awt.image.BufferedImage;
+import java.awt.image.ImageObserver;
 
 import javax.swing.JFrame;
 
@@ -49,10 +51,12 @@ import se.llbit.util.VectorPool;
  * @author Jesper Öqvist <jesper@llbit.se>
  */
 @SuppressWarnings("unused")
-public class TestRenderer extends Thread implements ViewListener, Renderer, Refreshable {
+public class TestRenderer extends Thread implements ViewListener,
+	Renderer, Refreshable, ImageObserver {
 
 	private Chunk3DView view;
-	private final BufferedImage buffer;
+	private BufferedImage buffer;
+	private BufferedImage backBuffer;
 	private final int width;
 	private final int height;
 	private final VectorPool vectorPool = new VectorPool();
@@ -84,6 +88,7 @@ public class TestRenderer extends Thread implements ViewListener, Renderer, Refr
 		width = RenderCanvas.WIDTH;
 		height = RenderCanvas.HEIGHT;
 		buffer = new BufferedImage(width, height, BufferedImage.TYPE_INT_ARGB);
+		backBuffer = new BufferedImage(width, height, BufferedImage.TYPE_INT_ARGB);
 		
 		camera = new Camera(this);
 		camera.setPosition(new Vector3d(.5, .5, 2));
@@ -102,9 +107,16 @@ public class TestRenderer extends Thread implements ViewListener, Renderer, Refr
 				
 				testModel.setUp();
 				waitRefresh();
-				synchronized (buffer) {
+				
+				synchronized (backBuffer) {
 					raytrace();
+					
+					// flip buffers
+					BufferedImage tmp = backBuffer;
+					backBuffer = buffer;
+					buffer = tmp;
 				}
+				
 				view.getCanvas().repaint();
 				
 			}
@@ -284,8 +296,8 @@ public class TestRenderer extends Thread implements ViewListener, Renderer, Refr
 
 	@Override
 	public void drawBufferedImage(Graphics g, int width, int height) {
-		synchronized (buffer) {
-			g.drawImage(buffer, 0, 0, width, height, null);
+		synchronized (backBuffer) {
+			g.drawImage(backBuffer, 0, 0, width, height, null);
 		}
 	}
 
@@ -304,5 +316,12 @@ public class TestRenderer extends Thread implements ViewListener, Renderer, Refr
 		while (!refresh)
 			wait();
 		refresh = false;
+	}
+
+	@Override
+	public boolean imageUpdate(Image img, int infoflags, int x, int y,
+			int width, int height) {
+		// TODO Auto-generated method stub
+		return false;
 	}
 }
