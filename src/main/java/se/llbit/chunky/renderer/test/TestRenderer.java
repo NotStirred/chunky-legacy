@@ -53,12 +53,12 @@ public class TestRenderer extends Thread implements ViewListener, Renderer, Refr
 
 	private Chunk3DView view;
 	private final BufferedImage buffer;
-	private final BufferedImage backBuffer;
 	private final int width;
 	private final int height;
 	private final VectorPool vectorPool = new VectorPool();
 	private final RayPool rayPool = new RayPool();
 	private final Camera camera;
+	private boolean refresh = true;
 	
 	private static final Texture[] tex = {
 		new Texture("east"),
@@ -84,7 +84,6 @@ public class TestRenderer extends Thread implements ViewListener, Renderer, Refr
 		width = RenderCanvas.WIDTH;
 		height = RenderCanvas.HEIGHT;
 		buffer = new BufferedImage(width, height, BufferedImage.TYPE_INT_ARGB);
-		backBuffer = new BufferedImage(width, height, BufferedImage.TYPE_INT_ARGB);
 		
 		camera = new Camera(this);
 		camera.setPosition(new Vector3d(.5, .5, 2));
@@ -98,17 +97,18 @@ public class TestRenderer extends Thread implements ViewListener, Renderer, Refr
 	@Override
 	public void run() {
 		
-		while (!isInterrupted()) {
-			
-			testModel.setUp();
-			synchronized (backBuffer) {
-				raytrace();
-				Graphics g = backBuffer.getGraphics();
-				g.drawImage(buffer, 0, 0, null);
-				g.dispose();
+		try {
+			while (!isInterrupted()) {
+				
+				testModel.setUp();
+				waitRefresh();
+				synchronized (buffer) {
+					raytrace();
+				}
+				view.getCanvas().repaint();
+				
 			}
-			view.getCanvas().repaint();
-			
+		} catch (InterruptedException e) {
 		}
 	}
 
@@ -218,47 +218,47 @@ public class TestRenderer extends Thread implements ViewListener, Renderer, Refr
 	@Override
 	public void onStrafeLeft() {
         camera.strafeLeft(.5);
+        refresh();
 	}
 	
 	@Override
 	public void onStrafeRight() {
         camera.strafeRight(.5);
+        refresh();
 	}
 
 	@Override
 	public void onMoveForward() {
         camera.moveForward(.5);
-		
+        refresh();
 	}
 
 	@Override
 	public void onMoveBackward() {
         camera.moveBackward(.5);
-		
+        refresh();
 	}
 
 	@Override
 	public void onMoveForwardFar() {
-	    camera.moveForward(100);
-		
+		// do nothing
 	}
 
 	@Override
 	public void onMoveBackwardFar() {
-        camera.moveBackward(100);
-		
+        // do nothing
 	}
 
 	@Override
 	public void onMoveUp() {
         camera.moveUp(.5);
-		
+        refresh();
 	}
 
 	@Override
 	public void onMoveDown() {
         camera.moveDown(.5);
-		
+        refresh();
 	}
 
 	@Override
@@ -266,7 +266,7 @@ public class TestRenderer extends Thread implements ViewListener, Renderer, Refr
         camera.rotateView(
                 - (Math.PI / 250) * dx,
                 (Math.PI / 250) * dy);
-		
+        refresh();
 	}
 
 	@Override
@@ -284,8 +284,8 @@ public class TestRenderer extends Thread implements ViewListener, Renderer, Refr
 
 	@Override
 	public void drawBufferedImage(Graphics g, int width, int height) {
-		synchronized (backBuffer) {
-			g.drawImage(backBuffer, 0, 0, width, height, null);
+		synchronized (buffer) {
+			g.drawImage(buffer, 0, 0, width, height, null);
 		}
 	}
 
@@ -295,7 +295,14 @@ public class TestRenderer extends Thread implements ViewListener, Renderer, Refr
 	}
 
 	@Override
-	public void refresh() {
-		// do nothing
+	public synchronized void refresh() {
+		refresh = true;
+		notifyAll();
+	}
+	
+	private synchronized void waitRefresh() throws InterruptedException {
+		while (!refresh)
+			wait();
+		refresh = false;
 	}
 }
