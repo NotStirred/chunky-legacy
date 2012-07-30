@@ -236,11 +236,12 @@ public class CLRenderManager extends Thread implements Renderer,
 			world.setDimension(0);
 			scene.loadChunks(this, world, chunksToLoad);
 			octree = scene.getOctree();
-			origin.set(scene.getOrigin());
-			origin.scale(-1);
-			origin.y = 90;
-			origin.x += 2;
-			origin.z += 8;
+			origin.set(scene.calcCenterCamera());
+			origin.sub(scene.getOrigin());
+//			origin.scale(-1);
+//			origin.y = 90;
+//			origin.x += 2;
+//			origin.z += 8;
 	        int[] octreeData = octree.toDataBuffer();
 	        logger.info("octree size: " + (4 * octreeData.length) + " bytes");
 			octreeBuffer = clCreateBuffer(context, CL_MEM_READ_ONLY,
