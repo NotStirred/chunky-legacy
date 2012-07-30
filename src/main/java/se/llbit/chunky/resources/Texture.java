@@ -241,6 +241,8 @@ public class Texture {
 	public static final Texture tripwire = new Texture();
 	public static final Texture unknown = new Texture("unknown");
 	
+	public static final Texture signPost = new Texture();
+	
 	// Tree variants
 	
 	public static final Texture oakLeaves = new Texture("leaves");// TODO: variants

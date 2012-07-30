@@ -31,65 +31,51 @@ public class SignPostModel {
 	protected static Quad[] sides = {
 		// front
 		new Quad(new Vector3d(0, .5, 9/16.), new Vector3d(1, .5, 9/16.),
-				new Vector3d(0, 1, 9/16.), new Vector4d(0, 1, 0, 1)),
+				new Vector3d(0, 1, 9/16.), new Vector4d(2/64., 26/64., 18/32., 30/32.)),
 		
 		// back
 		new Quad(new Vector3d(1, .5, 7/16.), new Vector3d(0, .5, 7/16.),
-				new Vector3d(1, 1, 7/16.), new Vector4d(1, 0, 0, 1)),
+				new Vector3d(1, 1, 7/16.), new Vector4d(28/64., 52/64., 18/32., 30/32.)),
 
 		// left
 		new Quad(new Vector3d(0, .5, 7/16.), new Vector3d(0, .5, 9/16.),
-				new Vector3d(0, 1, 7/16.), new Vector4d(7/16., 9/16., 0, 1)),
+				new Vector3d(0, 1, 7/16.), new Vector4d(0, 2/64., 18/32., 30/32.)),
 
 		// right
 		new Quad(new Vector3d(1, .5, 9/16.), new Vector3d(1, .5, 7/16.),
-				new Vector3d(1, 1, 9/16.), new Vector4d(9/16., 7/16., 0, 1)),
+				new Vector3d(1, 1, 9/16.), new Vector4d(26/64., 28/64., 18/32., 30/32.)),
 
 		// top
 		new Quad(new Vector3d(1, 1, 7/16.), new Vector3d(0, 1, 7/16.),
-				new Vector3d(1, 1, 9/16.), new Vector4d(1, 0, 7/16., 9/16.)),
+				new Vector3d(1, 1, 9/16.), new Vector4d(2/64., 26/64., 1, 30/32.)),
 		
 		// bottom
 		new Quad(new Vector3d(0, .5, 7/16.), new Vector3d(1, .5, 7/16.),
-				new Vector3d(0, .5, 9/16.), new Vector4d(0, 1, 7/16., 9/16.)),
+				new Vector3d(0, .5, 9/16.), new Vector4d(26/64., 50/64., 1, 30/32.)),
 				
 		// post front
 		new Quad(new Vector3d(7/16., 0, 9/16.), new Vector3d(9/16., 0, 9/16.),
-				new Vector3d(7/16., .5, 9/16.), new Vector4d(7/16., 9/16., 0, 1)),
+				new Vector3d(7/16., .5, 9/16.), new Vector4d(2/64., 4/64., 2/32., 16/32.)),
 		
 		// post back
 		new Quad(new Vector3d(9/16., 0, 7/16.), new Vector3d(7/16., 0, 7/16.),
-				new Vector3d(9/16., .5, 7/16.), new Vector4d(9/16., 7/16., 0, 1)),
+				new Vector3d(9/16., .5, 7/16.), new Vector4d(4/64., 6/64., 2/32., 16/32.)),
 
 		// post left
 		new Quad(new Vector3d(7/16., 0, 7/16.), new Vector3d(7/16., 0, 9/16.),
-				new Vector3d(7/16., .5, 7/16.), new Vector4d(7/16., 9/16., 0, 1)),
+				new Vector3d(7/16., .5, 7/16.), new Vector4d(0, 2/64., 2/32., 16/32.)),
 
 		// post right
 		new Quad(new Vector3d(9/16., 0, 9/16.), new Vector3d(9/16., 0, 7/16.),
-				new Vector3d(9/16., .5, 9/16.), new Vector4d(9/16., 7/16., 0, 1)),
+				new Vector3d(9/16., .5, 9/16.), new Vector4d(6/64., 8/64., 2/32., 16/32.)),
 
 		// post bottom
 		new Quad(new Vector3d(7/16., 0, 7/16.), new Vector3d(9/16., 0, 7/16.),
-				new Vector3d(7/16., 0, 9/16.), new Vector4d(7/16., 9/16., 7/16., 9/16.)),
+				new Vector3d(7/16., 0, 9/16.), new Vector4d(4/64., 6/64., 16/32., 18/32.)),
 				
 	};
 
 	private static final Quad[][] rot = new Quad[16][];
-	
-	private static final Texture[] tex = {
-		Texture.oakPlanks,
-		Texture.oakPlanks,
-		Texture.oakPlanks,
-		Texture.oakPlanks,
-		Texture.oakPlanks,
-		Texture.oakPlanks,
-		Texture.oakWood,
-		Texture.oakWood,
-		Texture.oakWood,
-		Texture.oakWood,
-		Texture.oakWood,
-	};
 	
 	static {
 		// rotate the sign post to face the correct direction
@@ -107,7 +93,7 @@ public class SignPostModel {
 		for (int i = 0; i < sides.length; ++i) {
 			Quad side = rot[angle][i];
 			if (side.intersect(ray)) {
-				tex[i].getColor(ray);
+				Texture.signPost.getColor(ray);
 				ray.n.set(side.n);
 				ray.t = ray.tNear;
 				hit = true;

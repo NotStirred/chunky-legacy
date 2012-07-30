@@ -18,6 +18,7 @@ package se.llbit.chunky.renderer.test;
 
 import se.llbit.chunky.model.BrewingStandModel;
 import se.llbit.chunky.model.Model;
+import se.llbit.chunky.model.SignPostModel;
 import se.llbit.chunky.model.SpriteModel;
 import se.llbit.chunky.model.TripwireHookModel;
 import se.llbit.chunky.resources.Texture;
@@ -43,15 +44,6 @@ public class TestModel {
 	 * Set up the model
 	 */
 	public void setUp() {
-		quads = new Quad[] {
-		// north-south
-		new Quad(new Vector3d(8.25/16, 1/16., 1), new Vector3d(8.25/16, 1/16., 0),
-				new Vector3d(7.75/16, 1/16., 1), new Vector4d(0, 1, 14/16., 1)),
-				
-		// east-west
-		new Quad(new Vector3d(1, 1/16., 7.75/16), new Vector3d(0, 1/16., 7.75/16),
-				new Vector3d(1, 1/16., 8.25/16), new Vector4d(0, 1, 14/16., 1)),
-		};
 	}
 	
 	/**
@@ -59,17 +51,7 @@ public class TestModel {
 	 * @param ray
 	 */
 	public void intersect(Ray ray) {
-		for (Quad quad: quads) {
-			if (quad.intersect(ray)) {
-				ray.u *= 4;
-				ray.u -= (int) ray.u;
-				float[] color = Texture.tripwire.getColor(ray.u, ray.v);
-				if (color[3] > Ray.EPSILON) {
-					ray.t = ray.tNear;
-					ray.color.set(color);
-				}
-			}
-		}
+		SignPostModel.intersect(ray);
 	}
 
 }

@@ -48,7 +48,8 @@ public class TexturePackLoader {
 		CHEST,
 		LARGECHEST,
 		ENDERCHEST,
-		SUN
+		SUN,
+		SIGN,
 	}
 	
 	/**
@@ -105,6 +106,15 @@ public class TexturePackLoader {
 						logger.info("Could not load file terrain/sun.png from default texture pack!");
 					} else {
 						loadSunTexture(imageStream);
+					}
+					break;
+					
+				case SIGN:
+					imageStream = tpZip.getInputStream(new ZipEntry("item/sign.png"));
+					if (imageStream == null) {
+						logger.info("Could not load file item/sign.png from default texture pack!");
+					} else {
+						loadSignTexture(imageStream);
 					}
 					break;
 				}
@@ -170,6 +180,14 @@ public class TexturePackLoader {
 				loadSunTexture(imageStream);
 			}
 			
+			imageStream = tpZip.getInputStream(new ZipEntry("item/sign.png"));
+			if (imageStream == null) {
+				logger.info("Could not load file item/sign.png from texture pack!");
+				defaultTextures.add(TextureFile.SIGN);
+			} else {
+				loadSignTexture(imageStream);
+			}
+			
 			tpZip.close();
 			
 			ProgramProperties.setProperty("lastTexturePack", tpFile.getAbsolutePath());
@@ -180,6 +198,11 @@ public class TexturePackLoader {
 		if (!defaultTextures.isEmpty()) {
 			loadDefaultTextures(defaultTextures);
 		}
+	}
+	
+	private static void loadSignTexture(InputStream imageStream) throws IOException {
+		BufferedImage image = ImageIO.read(imageStream);
+		Texture.signPost.setTexture(image);
 	}
 	
 	private static void loadSunTexture(InputStream imageStream) throws IOException {
