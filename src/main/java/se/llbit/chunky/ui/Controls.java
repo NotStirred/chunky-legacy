@@ -55,6 +55,8 @@ import se.llbit.chunky.main.BlockTypeListCellRenderer;
 import se.llbit.chunky.main.Chunky;
 import se.llbit.chunky.main.Messages;
 import se.llbit.chunky.renderer.RenderManager;
+import se.llbit.chunky.renderer.cl.CLRenderManager;
+import se.llbit.chunky.renderer.ui.Chunk3DView;
 import se.llbit.chunky.resources.MiscImages;
 import se.llbit.chunky.resources.TexturePackLoader;
 import se.llbit.chunky.world.Block;
@@ -352,9 +354,11 @@ public class Controls extends JPanel {
 		testCLBtn.addActionListener(new ActionListener() {
 			@Override
 			public void actionPerformed(ActionEvent e) {
-				// TODO Auto-generated method stub
-				//se.llbit.chunky.renderer.cl.RenderManager renderer =
-						//new se.llbit.chunky.renderer.cl.RenderManager(canvas, args);
+				CLRenderManager renderer = new CLRenderManager(
+						chunky.getFrame(),
+						chunky.getWorld(),
+						chunky.getSelectedChunks());
+				renderer.start();
 			}
 		});
 		

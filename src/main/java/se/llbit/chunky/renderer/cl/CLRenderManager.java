@@ -111,21 +111,27 @@ public class CLRenderManager extends Thread implements Renderer,
 	private int[] imgData;
 	
 	public CLRenderManager(JFrame parent, World world,
-			Collection<ChunkPosition> chunks)
-			throws InterruptedException {
+			Collection<ChunkPosition> chunks) {
 		
 		super("Render Manager");
 		
 		view = new Chunk3DView(this, parent);
 		bufferWidth = view.getCanvas().getWidth();
 		bufferHeight = view.getCanvas().getHeight();
+		view.setVisible(true);
+		view.getCanvas().setRenderer(this);
 		buffer = new BufferedImage(bufferWidth, bufferHeight,
 				BufferedImage.TYPE_INT_ARGB);
 		backBuffer = new BufferedImage(bufferWidth, bufferHeight,
 				BufferedImage.TYPE_INT_ARGB);
 		dataBuffer = (DataBufferInt) buffer.getRaster().getDataBuffer();
         imgData = dataBuffer.getData();
-		setupOpenCL(world, chunks);
+        
+        try {
+			setupOpenCL(world, chunks);
+        } catch (InterruptedException e) {
+        	logger.warn("OpenCL renderer setup was interrupted", e);
+        }
 	}
 	
 	@SuppressWarnings("unused")
@@ -273,14 +279,19 @@ public class CLRenderManager extends Thread implements Renderer,
 
 		try {
 
-			String sourceFn = "pathtrace.c";
+			String resourceName = "kernel.c";
 			String basePath = "";
-			InputStream in = new FileInputStream(sourceFn);
+			InputStream in = CLRenderManager.class.getClassLoader()
+					.getResourceAsStream(resourceName);
+			if (in == null) {
+				logger.warn("Could not load OpenCL kernel!");
+				throw new Error("Could not load OpenCL kernel!");
+			}
 			ByteArrayOutputStream out = new ByteArrayOutputStream();
 
 			ArrayList<CompileProblem> problems = new ArrayList<CompileProblem>();
 			IFragmenter fragmenter = new CommentFragmenter(new LineSplicer(new TrigraphReplacer(
-							new LineFragmenter(sourceFn, in))), problems);
+							new LineFragmenter(resourceName, in))), problems);
 
 			PPState state = new PPState();
 			state.setProblemCollection(problems);
@@ -291,7 +302,7 @@ public class CLRenderManager extends Thread implements Renderer,
 					new ObjMacro(new Identifier("_WIN32_"),
 					new se.llbit.j99.pp.List<se.llbit.j99.pp.Token>()));
 
-			IFragment processed = preprocess(fragmenter, state, sourceFn, basePath);
+			IFragment processed = preprocess(fragmenter, state, resourceName, basePath);
 			
 			in.close();
 
