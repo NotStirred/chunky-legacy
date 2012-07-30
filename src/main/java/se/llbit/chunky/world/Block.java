@@ -66,6 +66,7 @@ import se.llbit.chunky.model.VineModel;
 import se.llbit.chunky.model.WallSignModel;
 import se.llbit.chunky.model.WaterModel;
 import se.llbit.chunky.model.WoodModel;
+import se.llbit.chunky.resources.Texture;
 import se.llbit.math.Ray;
 
 /**

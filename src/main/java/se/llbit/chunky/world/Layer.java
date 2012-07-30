@@ -23,6 +23,7 @@ import java.io.OutputStream;
 
 import se.llbit.chunky.map.RenderBuffer;
 import se.llbit.chunky.resources.MiscImages;
+import se.llbit.chunky.resources.Texture;
 import se.llbit.math.Color;
 import se.llbit.util.ImageTools;
 

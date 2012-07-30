@@ -16,6 +16,7 @@
  */
 package se.llbit.chunky.world;
 
+import se.llbit.chunky.resources.Texture;
 import se.llbit.resources.ImageLoader;
 
 /**

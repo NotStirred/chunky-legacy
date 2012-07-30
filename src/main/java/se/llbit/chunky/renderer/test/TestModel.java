@@ -20,7 +20,7 @@ import se.llbit.chunky.model.BrewingStandModel;
 import se.llbit.chunky.model.Model;
 import se.llbit.chunky.model.SpriteModel;
 import se.llbit.chunky.model.TripwireHookModel;
-import se.llbit.chunky.world.Texture;
+import se.llbit.chunky.resources.Texture;
 import se.llbit.math.AABB;
 import se.llbit.math.DoubleSidedQuad;
 import se.llbit.math.Quad;

@@ -19,7 +19,7 @@ package se.llbit.chunky.renderer;
 import java.awt.Color;
 import java.util.Random;
 
-import se.llbit.chunky.world.Texture;
+import se.llbit.chunky.resources.Texture;
 import se.llbit.math.Ray;
 import se.llbit.math.Vector3d;
 import se.llbit.math.Vector4d;

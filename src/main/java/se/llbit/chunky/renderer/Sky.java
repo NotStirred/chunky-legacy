@@ -23,8 +23,8 @@ import javax.imageio.ImageIO;
 
 import org.apache.log4j.Logger;
 
+import se.llbit.chunky.resources.Texture;
 import se.llbit.chunky.world.SkymapTexture;
-import se.llbit.chunky.world.Texture;
 import se.llbit.math.Ray;
 import se.llbit.nbt.AnyTag;
 import se.llbit.nbt.CompoundTag;
