@@ -1,3 +1,6 @@
+1.1 - TBD
+    * Improved the responsiveness of the 3D render preview
+
 1.0.12 - 2012-07-30
     * Render progress bar displays the chunk finalization progress when
       loading a new set of chunks
