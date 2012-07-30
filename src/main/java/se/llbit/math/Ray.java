@@ -355,6 +355,25 @@ public class Ray {
 	private static final String[] woodType = {
 		"oak", "spruce", "birch", "jungle"
 	};
+	
+	private static final String[] woolColor = {
+		"white",
+		"orange",
+		"magenta",
+		"light blue",
+		"yellow",
+		"lime",
+		"pink",
+		"gray",
+		"light gray",
+		"cyan",
+		"purple",
+		"blue",
+		"brown",
+		"green",
+		"red",
+		"black"
+	};
 
 	/**
 	 * @return String description of the block's extra info
@@ -374,6 +393,8 @@ public class Ray {
 			return cocoaSize[data>>2];
 		case WOOD:
 			return woodType[data & 3];
+		case WOOL:
+			return woolColor[data];
 		default:
 			return "";
 		}

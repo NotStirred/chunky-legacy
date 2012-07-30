@@ -484,7 +484,7 @@ public enum Block {
 			return TexturedBlockModel.intersect(ray, tex);
 		}
 	},
-	CROPS			(0x3B, "Crops", Texture.wheat8, false, true) {
+	CROPS			(0x3B, "Wheat", Texture.wheat8, false, true) {
 		@Override
 		public boolean intersect(Ray ray) {
 			return CropsModel.intersect(ray,
