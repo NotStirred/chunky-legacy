@@ -348,6 +348,16 @@ public class Controls extends JPanel {
 			}
 		});
 		
+		JButton testCLBtn = new JButton("Test OpenCL");
+		testCLBtn.addActionListener(new ActionListener() {
+			@Override
+			public void actionPerformed(ActionEvent e) {
+				// TODO Auto-generated method stub
+				//se.llbit.chunky.renderer.cl.RenderManager renderer =
+						//new se.llbit.chunky.renderer.cl.RenderManager(canvas, args);
+			}
+		});
+		
 		JButton loadSceneBtn = new JButton("Load Scene");
 		loadSceneBtn.addActionListener(new ActionListener() {
 			@Override
@@ -368,6 +378,7 @@ public class Controls extends JPanel {
 					.addGap(0, 0, Short.MAX_VALUE)
 					.addComponent(numThreadsField, GroupLayout.PREFERRED_SIZE, GroupLayout.PREFERRED_SIZE, GroupLayout.PREFERRED_SIZE)
 				)
+				.addComponent(testCLBtn)
 			)
 			.addContainerGap()
 		);
@@ -381,6 +392,7 @@ public class Controls extends JPanel {
 					.addComponent(numThreadsLbl, GroupLayout.PREFERRED_SIZE, GroupLayout.PREFERRED_SIZE, GroupLayout.PREFERRED_SIZE)
 					.addComponent(numThreadsField, GroupLayout.PREFERRED_SIZE, GroupLayout.PREFERRED_SIZE, GroupLayout.PREFERRED_SIZE))
 				.addPreferredGap(ComponentPlacement.UNRELATED)
+				.addComponent(testCLBtn)
 				.addContainerGap());
 		
 		return renderPanel;
