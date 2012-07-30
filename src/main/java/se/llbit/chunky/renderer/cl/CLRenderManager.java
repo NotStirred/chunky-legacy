@@ -22,7 +22,6 @@ import java.awt.Graphics;
 import java.awt.image.BufferedImage;
 import java.awt.image.DataBufferInt;
 import java.io.ByteArrayOutputStream;
-import java.io.FileInputStream;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.Reader;
@@ -280,9 +279,9 @@ public class CLRenderManager extends Thread implements Renderer,
 
 		try {
 
-			String resourceName = "kernel.c";
+			String resourceName = "/kernel.c";
 			String basePath = "";
-			InputStream in = CLRenderManager.class.getClassLoader()
+			InputStream in = CLRenderManager.class
 					.getResourceAsStream(resourceName);
 			if (in == null) {
 				logger.warn("Could not load OpenCL kernel!");
