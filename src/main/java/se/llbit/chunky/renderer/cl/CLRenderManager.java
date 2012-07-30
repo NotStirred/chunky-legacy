@@ -76,10 +76,10 @@ import se.llbit.math.Octree;
 import se.llbit.math.Vector3d;
 
 @SuppressWarnings("javadoc")
-public class RenderManager extends Thread implements Renderer, ProgressListener {
+public class CLRenderManager extends Thread implements Renderer, ProgressListener {
 	
 	private static final Logger logger =
-			Logger.getLogger(RenderManager.class);
+			Logger.getLogger(CLRenderManager.class);
 	
 	private static final int WORK_X = 50;
 	private static final int WORK_Y = 50;
@@ -107,7 +107,7 @@ public class RenderManager extends Thread implements Renderer, ProgressListener 
 	private DataBufferInt dataBuffer;
 	private int[] imgData;
 	
-	public RenderManager(RenderCanvas canvas, String[] args) throws InterruptedException {
+	public CLRenderManager(RenderCanvas canvas, String[] args) throws InterruptedException {
 		super("Render Manager");
 		
 		this.canvas = canvas;

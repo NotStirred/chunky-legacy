@@ -26,7 +26,7 @@ import java.awt.event.MouseMotionListener;
 import javax.swing.JFrame;
 import javax.swing.JPanel;
 
-import se.llbit.chunky.renderer.cl.RenderManager;
+import se.llbit.chunky.renderer.cl.CLRenderManager;
 import se.llbit.chunky.renderer.ui.RenderCanvas;
 
 @SuppressWarnings({ "serial", "javadoc" })
@@ -34,7 +34,7 @@ public class TestCL extends JFrame implements MouseListener,
 	MouseMotionListener, KeyListener {
 	
 	private RenderCanvas canvas;
-	private RenderManager manager;
+	private CLRenderManager manager;
 	
 	private int x0 = 0;
 	private int y0 = 0;
@@ -53,7 +53,7 @@ public class TestCL extends JFrame implements MouseListener,
 		setDefaultCloseOperation(javax.swing.WindowConstants.EXIT_ON_CLOSE);
 		
 		try {
-			manager = new RenderManager(canvas, args);
+			manager = new CLRenderManager(canvas, args);
 			canvas.setRenderer(manager);
 			manager.start();
 		} catch (Throwable t) {
