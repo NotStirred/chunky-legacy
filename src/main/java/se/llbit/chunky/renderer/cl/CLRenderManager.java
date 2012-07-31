@@ -119,8 +119,8 @@ public class CLRenderManager extends Thread implements Renderer,
 		super("Render Manager");
 		
 		view = new Chunk3DView(this, parent);
-		bufferWidth = 512;
-		bufferHeight = 512;
+		bufferWidth = 400;
+		bufferHeight = 400;
 		globalWorkSize = new long[] { bufferWidth, bufferHeight };
 		localWorkSize = new long[] { 16, 16 };
 		workItems = (int) (globalWorkSize[0] * globalWorkSize[1]);
@@ -374,6 +374,7 @@ public class CLRenderManager extends Thread implements Renderer,
 	}
 	
 	public void run() {
+		float[] samples;
 		long frameStart;
 
 		while (!isInterrupted()) {
@@ -391,19 +392,25 @@ public class CLRenderManager extends Thread implements Renderer,
 	
 		        clEnqueueNDRangeKernel(commandQueue, kernel, 2, null, 
 		                globalWorkSize, localWorkSize, 0, null, null);
+		        samples = new float[bufferWidth*bufferHeight*3];
+		        clEnqueueReadBuffer(commandQueue, sampleBuffer, CL_TRUE, 0,
+		        		3 * bufferWidth * bufferHeight * Sizeof.cl_float, Pointer.to(samples),
+		        		0, null, null);
+		        
 		        renderTime += System.currentTimeMillis() - frameStart;
 	        }
 	        
 	        numSamples += 1;
 	        if (numSamples % 10 == 0) {
-	        	logger.info("SPS: " + (int) (numSamples * workItems / Math.max(1, (renderTime/1000))));
+	        	logger.info("SPS: " + (int) ((numSamples * workItems) / Math.max(1, (renderTime/1000.))));
 	        }
-	        updateCanvas();
+	        updateCanvas(samples);
 		}
 	}
 	
 	public synchronized void refresh() {
 		numSamples = 0;
+		renderTime = 0;
 	}
 	
 	public synchronized void updateTransform() {
@@ -435,7 +442,7 @@ public class CLRenderManager extends Thread implements Renderer,
         		0, null, null);
 	}
 
-	private void updateCanvas() {
+	private void updateCanvas(float[] samples) {
 		try {
 	        synchronized (buffer) {
 				DataBufferInt dataBuffer =
@@ -443,10 +450,6 @@ public class CLRenderManager extends Thread implements Renderer,
 		        int[] imgData = dataBuffer.getData();
 		        
 				// paint the back buffer
-		        float[] samples = new float[bufferWidth*bufferHeight*3];
-		        clEnqueueReadBuffer(commandQueue, sampleBuffer, CL_TRUE, 0,
-		        		3 * bufferWidth * bufferHeight * Sizeof.cl_float, Pointer.to(samples),
-		        		0, null, null);
 		        for (int i = 0; i < bufferWidth*bufferHeight; ++i) {
 		        	imgData[i] = Color.getRGB(
 		        			Math.min(1, Math.pow(samples[i*3], 1/2.2)),
