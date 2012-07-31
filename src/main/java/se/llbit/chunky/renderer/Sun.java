@@ -399,11 +399,11 @@ public class Sun {
 	 * @param vectorPool
 	 */
 	public void getRandomSunDirection(Ray reflected, Random random, VectorPool vectorPool) {
-		double eps1 = random.nextDouble();
-		double eps2 = random.nextDouble();
-		double cos_a = 1-eps1 + eps1*RADIUS_COS;
+		double x1 = random.nextDouble();
+		double x2 = random.nextDouble();
+		double cos_a = 1-x1 + x1*RADIUS_COS;
 		double sin_a = Math.sqrt(1 - cos_a*cos_a);
-		double phi = 2 * Math.PI * eps2;
+		double phi = 2 * Math.PI * x2;
 
 		Vector3d u = vectorPool.get(su);
 		Vector3d v = vectorPool.get(sv);
