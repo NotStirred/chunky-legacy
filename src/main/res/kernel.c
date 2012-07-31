@@ -6,8 +6,12 @@
 #define absf(f) (f > 0 ? f : -f)
 #define OCTREE (0)
 #define FOV (100)
+#define RAY_DEPTH (4)
 //#define RNGTEST
 
+/**
+ * Ray-octree intersection test
+ */
 bool intersect(__global int* octree, uint depth,
 	float* d, float* o, float* n)
 {
@@ -51,44 +55,52 @@ bool intersect(__global int* octree, uint depth,
 		}
 
 		if (type != 0) {
+			// hit a non-air node
 			return true;
 		}
+
+		// exit current octree node:
 
 		t = ((lx<<level) - o[0]) / d[0];
 		if (t > EPSILON) {
 			tNear = t;
 			n[0] = 1;
 			n[1] = n[2] = 0;
+		} else {
+			t = (((lx+1)<<level) - o[0]) / d[0];
+			if (t < tNear && t > EPSILON) {
+				tNear = t;
+				n[0] = -1;
+				n[1] = n[2] = 0;
+			}
 		}
-		t = (((lx+1)<<level) - o[0]) / d[0];
-		if (t < tNear && t > EPSILON) {
-			tNear = t;
-			n[0] = -1;
-			n[1] = n[2] = 0;
-		}
+
 		t = ((ly<<level) - o[1]) / d[1];
 		if (t < tNear && t > EPSILON) {
 			tNear = t;
 			n[1] = 1;
 			n[0] = n[2] = 0;
+		} else {
+			t = (((ly+1)<<level) - o[1]) / d[1];
+			if (t < tNear && t > EPSILON) {
+				tNear = t;
+				n[1] = -1;
+				n[0] = n[2] = 0;
+			}
 		}
-		t = (((ly+1)<<level) - o[1]) / d[1];
-		if (t < tNear && t > EPSILON) {
-			tNear = t;
-			n[1] = -1;
-			n[0] = n[2] = 0;
-		}
+
 		t = ((lz<<level) - o[2]) / d[2];
 		if (t < tNear && t > EPSILON) {
 			tNear = t;
 			n[2] = 1;
 			n[0] = n[1] = 0;
-		}
-		t = (((lz+1)<<level) - o[2]) / d[2];
-		if (t < tNear && t > EPSILON) {
-			tNear = t;
-			n[2] = -1;
-			n[0] = n[1] = 0;
+		} else {
+			t = (((lz+1)<<level) - o[2]) / d[2];
+			if (t < tNear && t > EPSILON) {
+				tNear = t;
+				n[2] = -1;
+				n[0] = n[1] = 0;
+			}
 		}
 
 		o[0] += d[0] * tNear;
@@ -98,10 +110,12 @@ bool intersect(__global int* octree, uint depth,
 	}
 }
 
-/* The MWC64X function is Copyright (c) 2011, David Thomas
- * Found at:
- * http://cas.ee.ic.ac.uk/people/dt10/research/rngs-gpu-mwc64x.html
+/**
+ * The MWC64X function is Copyright (c) 2011, David Thomas
  * See MWC64X.txt for the license terms affecting this function.
+ *
+ * See also
+ * http://cas.ee.ic.ac.uk/people/dt10/research/rngs-gpu-mwc64x.html
  */
 uint MWC64X(uint2 *state)
 {
@@ -133,32 +147,37 @@ void reflect(float* o, float* d, float* n)
 
 void reflect_diffuse(float* o, float* d, float* n, uint2* state)
 {
-	float r1 = 2 * PI * rand_float(state);
-	float r2 = rand_float(state);
-	float r2s = sqrt(r2);
-	float uw = cos(r1) * r2s;
-	float vw = sin(r1) * r2s;
-	float ww = sqrt(1 - r2);
+	// random point on unit disk
+	float x1 = rand_float(state);
+	float x2 = rand_float(state);
+	float r = sqrt(x1);
+	float theta = 2 * PI * x2;
+
+	// project point on hemisphere in tangent space
+	float tx = r * cos(theta);
+	float ty = r * sin(theta);
+	float tz = sqrt(1 - x1);
 	
-	float tx, ty, tz;
+	// transform from tangent space to world space
+	float xx, xy, xz;
 	float ux, uy, uz;
 	float vx, vy, vz;
 	
 	if (fabs(n[0]) > .1f) {
-		tx = 0;
-		ty = 1;
-		tz = 0;
+		xx = 0;
+		xy = 1;
+		xz = 0;
 	} else {
-		tx = 1;
-		ty = 0;
-		tz = 0;
+		xx = 1;
+		xy = 0;
+		xz = 0;
 	}
 	
-	ux = ty * n[2] - tz * n[1];
-	uy = tz * n[0] - tx * n[2];
-	uz = tx * n[1] - ty * n[0];
+	ux = xy * n[2] - xz * n[1];
+	uy = xz * n[0] - xx * n[2];
+	uz = xx * n[1] - xy * n[0];
 	
-	float r = 1 / sqrt(ux*ux + uy*uy + uz*uz);
+	r = 1 / sqrt(ux*ux + uy*uy + uz*uz);
 	
 	ux *= r;
 	uy *= r;
@@ -168,9 +187,10 @@ void reflect_diffuse(float* o, float* d, float* n, uint2* state)
 	vy = uz * n[0] - ux * n[2];
 	vz = ux * n[1] - uy * n[0];
 	
-	d[0] = ux * uw + vx * vw + n[0] * ww;
-	d[1] = uy * uw + vy * vw + n[1] * ww;
-	d[2] = uz * uw + vz * vw + n[2] * ww;
+	d[0] = ux * tx + vx * ty + n[0] * tz;
+	d[1] = uy * tx + vy * ty + n[1] * tz;
+	d[2] = uz * tx + vz * ty + n[2] * tz;
+
 	r = 1 / sqrt(d[0]*d[0] + d[1]*d[1] + d[2]*d[2]);
 	d[0] *= r;
 	d[1] *= r;
@@ -181,12 +201,36 @@ void reflect_diffuse(float* o, float* d, float* n, uint2* state)
 	o[2] = mad(RAY_OFFSET, d[2], o[2]);
 }
 
-uint to_rgb(float* c)
+uint sample_to_rgb(float* c)
 {
 	c[0] = max(1.f, c[0]);
 	c[1] = max(1.f, c[1]);
 	c[2] = max(1.f, c[2]);
-	return (uint) (0xFF<<24) | ((0xFF*(uint)c[0])<<16) | ((0xFF*(uint)c[1])<<8) | (0xFF*(uint)c[2]);
+	return (uint) (0xFF<<24) |
+		((0xFF*(uint)c[0])<<16) |
+		((0xFF*(uint)c[1])<<8) |
+		(0xFF*(uint)c[2]);
+}
+
+/**
+ * Calculate buffer size given the size, tile index (i) and
+ * number of tiles (n).
+ */
+static uint buffer_size(uint size, uint i, uint n)
+{
+	if (i < n-1)
+		return size / n;
+	else
+		return size - (size / n) * (n-1);
+
+}
+
+/**
+ * Russian Roulette kill function
+ */
+static bool kill(uint ray_depth, uint2* state)
+{
+	return (ray_depth >= RAY_DEPTH) && (MWC64X(state) % 2);
 }
 
 __kernel void path_trace(__global float* output,
@@ -206,18 +250,10 @@ __kernel void path_trace(__global float* output,
 	uint xoff = ix * (buff_w / nx);
 	uint yoff = iy * (buff_h / ny);
 	
-	// calculate buffer width
-	if (ix < nx-1)
-		width = buff_w / nx;
-	else
-		width = buff_w - (buff_w / nx) * (nx-1);
-
-	// calculate buffer height
-	if (iy < ny-1)
-		height = buff_h / ny;
-	else
-		height = buff_h - (buff_h / ny) * (ny-1);
-		
+	// calculate buffer width & height
+	width = buffer_size(buff_w, ix, nx);
+	height = buffer_size(buff_h, iy, ny);
+	
 	float d[3];
 	float o[3];
 	float n[3];
@@ -229,6 +265,7 @@ __kernel void path_trace(__global float* output,
 	float dx, dy, dz;
 	float r;
 	
+	// set sun vector
 	s[0] = .1f;
 	s[1] = 1.f;
 	s[2] = -0.5f;
@@ -269,21 +306,22 @@ __kernel void path_trace(__global float* output,
 			o[2] = origin[2];
 			
 			ray_depth = 0;
-			float attenuation = 1;
+			float light = 0;
 			hit = false;
 			while (intersect(octree, depth, d, o, n)) {
+				if (kill(ray_depth, &seed))
+					break;
 				ray_depth += 1;
-				if (ray_depth >= 5) break;
 				float dot = n[0]*s[0] + n[1]*s[1] + n[2]*s[2];
-				dot = absf(dot);
-				attenuation *= dot;
+				if (dot > 0)
+					light += dot;
 				reflect_diffuse(o, d, n, &seed);
 				hit = true;
 			}
 			if (hit) {
-				c[0] = c[1] = c[2] = attenuation;
+				c[0] = c[1] = c[2] = light;
 			} else {
-				c[0] = c[1] = c[2] = 1;
+				c[0] = c[1] = c[2] = 0;
 			}
 			output[index] = sinv * (output[index] * num_samples + c[0]);
 			output[index+1] = sinv * (output[index+1] * num_samples + c[1]);
