@@ -48,6 +48,7 @@ import se.llbit.chunky.renderer.ProgressListener;
 import se.llbit.chunky.renderer.Renderer;
 import se.llbit.chunky.renderer.Scene;
 import se.llbit.chunky.renderer.ui.Chunk3DView;
+import se.llbit.chunky.renderer.ui.RenderCanvas;
 import se.llbit.chunky.renderer.ui.ViewListener;
 import se.llbit.chunky.world.ChunkPosition;
 import se.llbit.chunky.world.World;
@@ -83,9 +84,12 @@ public class CLRenderManager extends Thread implements Renderer,
 	private static final Logger logger =
 			Logger.getLogger(CLRenderManager.class);
 	
-	private static final int WORK_X = 50;
-	private static final int WORK_Y = 50;
-	private static final int WORK_SIZE = WORK_X*WORK_Y;
+	private static final int WORK_X = 64;
+	private static final int WORK_Y = 64;
+	private static final int WORK_SIZE = WORK_X * WORK_Y;
+	private static final long globalWorkSize[] = { WORK_X, WORK_Y };
+	private static final long localWorkSize[] = { 16, 16 };
+
 	private cl_kernel kernel;
 	private cl_mem sampleBuffer;
 	private cl_mem octreeBuffer;
@@ -113,8 +117,8 @@ public class CLRenderManager extends Thread implements Renderer,
 		super("Render Manager");
 		
 		view = new Chunk3DView(this, parent);
-		bufferWidth = view.getCanvas().getWidth();
-		bufferHeight = view.getCanvas().getHeight();
+		bufferWidth = RenderCanvas.WIDTH;
+		bufferHeight = RenderCanvas.HEIGHT;
 		view.setVisible(true);
 		view.getCanvas().setRenderer(this);
 		buffer = new BufferedImage(bufferWidth, bufferHeight,
@@ -339,10 +343,6 @@ public class CLRenderManager extends Thread implements Renderer,
 	public void run() {
 
 		while (!isInterrupted()) {
-			long globalWorkSize[] = new long[2];
-	        globalWorkSize[0] = WORK_X;
-	        globalWorkSize[1] = WORK_Y;
-	        
 	        synchronized (this) {
 	        
 		        clSetKernelArg(kernel, 0, Sizeof.cl_mem, Pointer.to(sampleBuffer));
@@ -358,7 +358,7 @@ public class CLRenderManager extends Thread implements Renderer,
 		        clSetKernelArg(kernel, 10, Sizeof.cl_uint, Pointer.to(new int[] {numSamples}));
 	
 		        clEnqueueNDRangeKernel(commandQueue, kernel, 2, null, 
-		                globalWorkSize, null, 0, null, null);
+		                globalWorkSize, localWorkSize, 0, null, null);
 		        
 		        numSamples += 1;
 	        }
