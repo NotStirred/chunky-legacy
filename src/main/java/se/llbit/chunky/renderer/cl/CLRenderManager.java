@@ -106,8 +106,6 @@ public class CLRenderManager extends Thread implements Renderer,
 	private final Matrix3d transform = new Matrix3d();
 	private final Matrix3d tmpTransform = new Matrix3d();
 	private int numSamples = 0;
-	private DataBufferInt dataBuffer;
-	private int[] imgData;
 	
 	public CLRenderManager(JFrame parent, World world,
 			Collection<ChunkPosition> chunks) {
@@ -123,8 +121,6 @@ public class CLRenderManager extends Thread implements Renderer,
 				BufferedImage.TYPE_INT_ARGB);
 		backBuffer = new BufferedImage(bufferWidth, bufferHeight,
 				BufferedImage.TYPE_INT_ARGB);
-		dataBuffer = (DataBufferInt) buffer.getRaster().getDataBuffer();
-        imgData = dataBuffer.getData();
         
         try {
 			setupOpenCL(world, chunks);
@@ -410,22 +406,27 @@ public class CLRenderManager extends Thread implements Renderer,
 
 	private void updateCanvas() {
 		try {
-			// paint the back buffer
-	        float[] samples = new float[bufferWidth*bufferHeight*3];
-	        clEnqueueReadBuffer(commandQueue, sampleBuffer, CL_TRUE, 0,
-	        		3 * bufferWidth * bufferHeight * Sizeof.cl_float, Pointer.to(samples),
-	        		0, null, null);
-	        for (int i = 0; i < bufferWidth*bufferHeight; ++i) {
-	        	imgData[i] = Color.getRGB(
-	        			Math.min(1, samples[i*3]),
-	        			Math.min(1, samples[i*3+1]),
-    					Math.min(1, samples[i*3+2]));
-	        }
+	        synchronized (buffer) {
+				DataBufferInt dataBuffer =
+						(DataBufferInt) backBuffer.getRaster().getDataBuffer();
+		        int[] imgData = dataBuffer.getData();
+		        
+				// paint the back buffer
+		        float[] samples = new float[bufferWidth*bufferHeight*3];
+		        clEnqueueReadBuffer(commandQueue, sampleBuffer, CL_TRUE, 0,
+		        		3 * bufferWidth * bufferHeight * Sizeof.cl_float, Pointer.to(samples),
+		        		0, null, null);
+		        for (int i = 0; i < bufferWidth*bufferHeight; ++i) {
+		        	imgData[i] = Color.getRGB(
+		        			Math.min(1, samples[i*3]),
+		        			Math.min(1, samples[i*3+1]),
+	    					Math.min(1, samples[i*3+2]));
+		        }
 	        
-	        synchronized (backBuffer) {
-				Graphics g = backBuffer.getGraphics();
-				g.drawImage(buffer, 0, 0, null);
-				g.dispose();
+	        	// flip buffers
+		        BufferedImage tmp = buffer;
+		        buffer = backBuffer;
+		        backBuffer = tmp;
 	        }
 			view.getCanvas().repaint();
 		} catch (IllegalStateException e) {
@@ -435,8 +436,8 @@ public class CLRenderManager extends Thread implements Renderer,
 
 	@Override
 	public void drawBufferedImage(Graphics g, int width, int height) {
-		synchronized (backBuffer) {
-			g.drawImage(backBuffer, 0, 0, width, height, null);
+		synchronized (buffer) {
+			g.drawImage(buffer, 0, 0, width, height, null);
 		}
 	}
 
