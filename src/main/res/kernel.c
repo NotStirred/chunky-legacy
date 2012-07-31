@@ -177,19 +177,6 @@ uint sample_to_rgb(float* c)
 }
 
 /**
- * Calculate buffer size given the size, tile index (i) and
- * number of tiles (n).
- */
-static uint buffer_size(uint size, uint i, uint n)
-{
-	if (i < n-1)
-		return size / n;
-	else
-		return size - (size / n) * (n-1);
-
-}
-
-/**
  * Russian Roulette kill function
  */
 static bool kill(uint ray_depth, uint2* state)
@@ -198,7 +185,6 @@ static bool kill(uint ray_depth, uint2* state)
 }
 
 __kernel void path_trace(__global float* output,
-		uint buff_w, uint buff_h, uint nx, uint ny,
 		__global float* origin,
 		__global int* octree, uint depth,
 		__global float* transform,
@@ -208,15 +194,11 @@ __kernel void path_trace(__global float* output,
 
 	uint ix = get_global_id(0);
 	uint iy = get_global_id(1);
-	uint2 seed = seeds[ix + iy*nx];
-	uint width;
-	uint height;
-	uint xoff = ix * (buff_w / nx);
-	uint yoff = iy * (buff_h / ny);
-	
-	// calculate buffer width & height
-	width = buffer_size(buff_w, ix, nx);
-	height = buffer_size(buff_h, iy, ny);
+	uint width = get_global_size(0);
+	uint height = get_global_size(1);
+	uint seed_index = ix + iy * width;
+	uint output_index = seed_index*3;
+	uint2 seed = seeds[seed_index];
 	
 	float3 d;
 	float3 o;
@@ -225,7 +207,6 @@ __kernel void path_trace(__global float* output,
 	float3 rn;
 	float3 n;
 	float3 s;
-	float3 c;
 
 	float3 t0 = (float3) (transform[0], transform[1], transform[2]);
 	float3 t1 = (float3) (transform[3], transform[4], transform[5]);
@@ -241,53 +222,48 @@ __kernel void path_trace(__global float* output,
 	
 	float sinv = 1.f / (num_samples + 1);
 
-	for (int x = 0; x < width; ++x) {
-		for (int y = 0; y < height; ++y) {
-			uint index = ((yoff + y) * buff_w + (xoff + x))*3;
+	#ifdef RNGTEST
+	output[output_index] = rand_float(&seed);
+	output[output_index+1] = rand_float(&seed);
+	output[output_index+2] = rand_float(&seed);
+	#else
+	d.x = fov_tan * (-.5f + (float) iy / height);
+	d.y = -1;
+	d.z = fov_tan * (.5f - (float) ix / width);
 
-			#ifdef RNGTEST
-			output[index] = rand_float(&seed);
-			output[index+1] = rand_float(&seed);
-			output[index+2] = rand_float(&seed);
-			#else
-			d.x = fov_tan * (-.5f + (float) (y + yoff) / buff_h);
-			d.y = -1;
-			d.z = fov_tan * (.5f - (float) (x + xoff) / buff_w);
-
-			d = normalize(d);
-			
-			d = (float3) (dot(d, t0), dot(d, t1), dot(d, t2));
-			o = (float3) (origin[0], origin[1], origin[2]);
-			
-			ray_depth = 0;
-			float light = 0;
-			while (intersect(octree, depth, &d, &o, &n)) {
-				if (kill(ray_depth, &seed))
-					break;
-				ray_depth += 1;
-				
-				// test sun visibility
-				rd = s;
-				ro = o + s * RAY_OFFSET;
-				rn = n;
-
-				bool sun_visible =
-					!intersect(octree, depth, &rd, &ro, &rn);
-
-				if (sun_visible) {
-					float direct_light = dot(n, s);
-					if (direct_light > 0)
-						light += direct_light;
-				}
-
-				reflect_diffuse(&o, &d, &n, &seed);
-			}
-			output[index] = sinv * (output[index] * num_samples + light);
-			output[index+1] = sinv * (output[index+1] * num_samples + light);
-			output[index+2] = sinv * (output[index+2] * num_samples + light);
-			#endif
-		}
-	}
+	d = normalize(d);
 	
-	seeds[ix + iy*nx] = seed;
+	d = (float3) (dot(d, t0), dot(d, t1), dot(d, t2));
+	o = (float3) (origin[0], origin[1], origin[2]);
+	
+	ray_depth = 0;
+	float light = 0;
+	while (intersect(octree, depth, &d, &o, &n)) {
+		if (kill(ray_depth, &seed))
+			break;
+		ray_depth += 1;
+		
+		// test sun visibility
+		rd = s;
+		ro = o + s * RAY_OFFSET;
+		rn = n;
+
+		bool sun_visible =
+			!intersect(octree, depth, &rd, &ro, &rn);
+
+		if (sun_visible) {
+			float direct_light = dot(n, s);
+			if (direct_light > 0)
+				light += direct_light;
+		}
+
+		reflect_diffuse(&o, &d, &n, &seed);
+	}
+
+	output[output_index] = sinv * (output[output_index] * num_samples + light);
+	output[output_index+1] = sinv * (output[output_index+1] * num_samples + light);
+	output[output_index+2] = sinv * (output[output_index+2] * num_samples + light);
+	#endif
+	
+	seeds[seed_index] = seed;
 }

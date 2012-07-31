@@ -18,6 +18,7 @@ package se.llbit.chunky.renderer.cl;
 
 import static org.jocl.CL.*;
 
+import java.awt.Dimension;
 import java.awt.Graphics;
 import java.awt.image.BufferedImage;
 import java.awt.image.DataBufferInt;
@@ -48,7 +49,6 @@ import se.llbit.chunky.renderer.ProgressListener;
 import se.llbit.chunky.renderer.Renderer;
 import se.llbit.chunky.renderer.Scene;
 import se.llbit.chunky.renderer.ui.Chunk3DView;
-import se.llbit.chunky.renderer.ui.RenderCanvas;
 import se.llbit.chunky.renderer.ui.ViewListener;
 import se.llbit.chunky.world.ChunkPosition;
 import se.llbit.chunky.world.World;
@@ -84,11 +84,9 @@ public class CLRenderManager extends Thread implements Renderer,
 	private static final Logger logger =
 			Logger.getLogger(CLRenderManager.class);
 	
-	private static final int WORK_X = 64;
-	private static final int WORK_Y = 64;
-	private static final int WORK_SIZE = WORK_X * WORK_Y;
-	private static final long globalWorkSize[] = { WORK_X, WORK_Y };
-	private static final long localWorkSize[] = { 16, 16 };
+	private int workItems;
+	private long[] globalWorkSize;
+	private long[] localWorkSize;
 
 	private cl_kernel kernel;
 	private cl_mem sampleBuffer;
@@ -117,8 +115,13 @@ public class CLRenderManager extends Thread implements Renderer,
 		super("Render Manager");
 		
 		view = new Chunk3DView(this, parent);
-		bufferWidth = RenderCanvas.WIDTH;
-		bufferHeight = RenderCanvas.HEIGHT;
+		bufferWidth = 512;
+		bufferHeight = 512;
+		globalWorkSize = new long[] { bufferWidth, bufferHeight };
+		localWorkSize = new long[] { 16, 16 };
+		workItems = (int) (globalWorkSize[0] * globalWorkSize[1]);
+		view.setPreferredSize(new Dimension(bufferWidth, bufferHeight));
+		view.pack();
 		view.setVisible(true);
 		view.getCanvas().setRenderer(this);
 		buffer = new BufferedImage(bufferWidth, bufferHeight,
@@ -249,20 +252,20 @@ public class CLRenderManager extends Thread implements Renderer,
 			originBuffer = clCreateBuffer(context, CL_MEM_READ_ONLY,
 					3 * Sizeof.cl_float, null, null);
 			seedBuffer = clCreateBuffer(context, CL_MEM_READ_WRITE,
-					WORK_SIZE * Sizeof.cl_uint2, null, null);
+					workItems * Sizeof.cl_uint2, null, null);
 			
 			Random random = new Random(System.currentTimeMillis());
 			// seed the RNGs
-	        int[] buf = new int[WORK_SIZE*2];
-	        for (int y = 0; y < WORK_Y; ++y) {
-	        	for (int x = 0; x < WORK_X; ++x) {
-	        		buf[(x + y*WORK_X)*2] = random.nextInt();
-	        		buf[(x + y*WORK_X)*2 + 1] = random.nextInt();
+	        int[] buf = new int[workItems*2];
+	        for (int y = 0; y < globalWorkSize[1]; ++y) {
+	        	for (int x = 0; x < globalWorkSize[0]; ++x) {
+	        		buf[(int) ((x + y*globalWorkSize[0])*2)] = random.nextInt();
+	        		buf[(int) ((x + y*globalWorkSize[1])*2 + 1)] = random.nextInt();
 	        	}
 	        }
 	        
 	        clEnqueueWriteBuffer(commandQueue, seedBuffer, CL_TRUE, 0,
-	        		WORK_SIZE * Sizeof.cl_uint2, Pointer.to(buf),
+	        		workItems * Sizeof.cl_uint2, Pointer.to(buf),
 	        		0, null, null);
 			updateTransform();
 			updateOrigin();
@@ -346,16 +349,12 @@ public class CLRenderManager extends Thread implements Renderer,
 	        synchronized (this) {
 	        
 		        clSetKernelArg(kernel, 0, Sizeof.cl_mem, Pointer.to(sampleBuffer));
-		        clSetKernelArg(kernel, 1, Sizeof.cl_uint, Pointer.to(new int[] {bufferWidth}));
-		        clSetKernelArg(kernel, 2, Sizeof.cl_uint, Pointer.to(new int[] {bufferHeight}));
-		        clSetKernelArg(kernel, 3, Sizeof.cl_uint, Pointer.to(new int[] {WORK_X}));
-		        clSetKernelArg(kernel, 4, Sizeof.cl_uint, Pointer.to(new int[] {WORK_Y}));
-		        clSetKernelArg(kernel, 5, Sizeof.cl_mem, Pointer.to(originBuffer));
-		        clSetKernelArg(kernel, 6, Sizeof.cl_mem, Pointer.to(octreeBuffer));
-		        clSetKernelArg(kernel, 7, Sizeof.cl_uint, Pointer.to(new int[] {octree.depth}));
-		        clSetKernelArg(kernel, 8, Sizeof.cl_mem, Pointer.to(transformBuffer));
-		        clSetKernelArg(kernel, 9, Sizeof.cl_mem, Pointer.to(seedBuffer));
-		        clSetKernelArg(kernel, 10, Sizeof.cl_uint, Pointer.to(new int[] {numSamples}));
+		        clSetKernelArg(kernel, 1, Sizeof.cl_mem, Pointer.to(originBuffer));
+		        clSetKernelArg(kernel, 2, Sizeof.cl_mem, Pointer.to(octreeBuffer));
+		        clSetKernelArg(kernel, 3, Sizeof.cl_uint, Pointer.to(new int[] {octree.depth}));
+		        clSetKernelArg(kernel, 4, Sizeof.cl_mem, Pointer.to(transformBuffer));
+		        clSetKernelArg(kernel, 5, Sizeof.cl_mem, Pointer.to(seedBuffer));
+		        clSetKernelArg(kernel, 6, Sizeof.cl_uint, Pointer.to(new int[] {numSamples}));
 	
 		        clEnqueueNDRangeKernel(commandQueue, kernel, 2, null, 
 		                globalWorkSize, localWorkSize, 0, null, null);
