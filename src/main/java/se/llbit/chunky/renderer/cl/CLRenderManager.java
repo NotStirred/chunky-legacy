@@ -111,6 +111,7 @@ public class CLRenderManager extends Thread implements Renderer,
 	private final Matrix3d transform = new Matrix3d();
 	private final Matrix3d tmpTransform = new Matrix3d();
 	private int numSamples = 0;
+	private long renderTime = 0;
 	
 	public CLRenderManager(JFrame parent, World world,
 			Collection<ChunkPosition> chunks) {
@@ -373,10 +374,12 @@ public class CLRenderManager extends Thread implements Renderer,
 	}
 	
 	public void run() {
+		long frameStart;
 
 		while (!isInterrupted()) {
 	        synchronized (this) {
 	        
+	        	frameStart = System.currentTimeMillis();
 		        clSetKernelArg(kernel, 0, Sizeof.cl_mem, Pointer.to(sampleBuffer));
 		        clSetKernelArg(kernel, 1, Sizeof.cl_mem, Pointer.to(originBuffer));
 		        clSetKernelArg(kernel, 2, Sizeof.cl_mem, Pointer.to(octreeBuffer));
@@ -388,10 +391,13 @@ public class CLRenderManager extends Thread implements Renderer,
 	
 		        clEnqueueNDRangeKernel(commandQueue, kernel, 2, null, 
 		                globalWorkSize, localWorkSize, 0, null, null);
-		        
-		        numSamples += 1;
+		        renderTime += System.currentTimeMillis() - frameStart;
 	        }
 	        
+	        numSamples += 1;
+	        if (numSamples % 10 == 0) {
+	        	logger.info("SPS: " + (int) (numSamples * workItems / Math.max(1, (renderTime/1000))));
+	        }
 	        updateCanvas();
 		}
 	}

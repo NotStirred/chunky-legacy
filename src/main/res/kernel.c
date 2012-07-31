@@ -6,7 +6,7 @@
 #define absf(f) (f > 0 ? f : -f)
 #define OCTREE (0)
 #define FOV (100)
-#define RAY_DEPTH (4)
+#define RAY_DEPTH (5)
 #define LIGHT_INTENSITY (3.f)
 
 /**
