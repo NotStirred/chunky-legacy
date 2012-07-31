@@ -9,6 +9,18 @@
 #define RAY_DEPTH (5)
 #define LIGHT_INTENSITY (3.f)
 
+#define SUN_POLAR_ANGLE (PI / 2.5f)
+#define SUN_THETA (PI / 3)
+#define RADIUS_COS (cos(.03f))
+
+float3 cross_fp3(float3 a, float3 b)
+{
+	return (float3) (
+			a.y * b.z - a.z * b.y,
+			a.z * b.x - a.x * b.z,
+			a.x * b.y - a.y * b.x);
+}
+
 /**
  * Ray-octree intersection test
  */
@@ -127,6 +139,25 @@ void reflect(float3* o, float3* d, float3* n)
 	(*o) = mad(RAY_OFFSET, *d, *o);
 }
 
+float3 get_sun_direction(float3* su, float3* sv, float3* sw, uint2* state)
+{
+	float x1 = rand_float(state);
+	float x2 = rand_float(state);
+	float cos_a = 1-x1 + x1*RADIUS_COS;
+	float sin_a = sqrt(1 - cos_a*cos_a);
+	float phi = 2 * PI * x2;
+
+	float3 u = *su;
+	float3 v = *sv;
+	float3 w = *sw;
+
+	u *= cos(phi) * sin_a;
+	v *= sin(phi) * sin_a;
+	w *= cos_a;
+
+	return normalize(u + v + w);
+}
+
 void reflect_diffuse(float3* o, float3* d, float3* n, uint2* state)
 {
 	// random point on unit disk
@@ -149,15 +180,8 @@ void reflect_diffuse(float3* o, float3* d, float3* n, uint2* state)
 		x = (float3) (1, 0, 0);
 	}
 	
-	u.x = x.y * (*n).z - x.z * (*n).y;
-	u.y = x.z * (*n).x - x.x * (*n).z;
-	u.z = x.x * (*n).y - x.y * (*n).x;
-	
-	u = normalize(u);
-	
-	v.x = u.y * (*n).z - u.z * (*n).y;
-	v.y = u.z * (*n).x - u.x * (*n).z;
-	v.z = u.x * (*n).y - u.y * (*n).x;
+	u = cross_fp3(x, *n);
+	v = cross_fp3(u, *n);
 	
 	(*d) = u * t.x + v * t.y + (*n) * t.z;
 	(*d) = normalize(*d);
@@ -179,7 +203,7 @@ uint sample_to_rgb(float* c)
 /**
  * Russian Roulette kill function
  */
-static bool kill(uint ray_depth, uint2* state)
+bool kill(uint ray_depth, uint2* state)
 {
 	return (ray_depth >= RAY_DEPTH) && (MWC64X(state) % 2);
 }
@@ -208,7 +232,6 @@ __kernel void path_trace(
 	float3 ro;
 	float3 rn;
 	float3 n;
-	float3 s;
 
 	float3 t0 = (float3) (transform[0], transform[1], transform[2]);
 	float3 t1 = (float3) (transform[3], transform[4], transform[5]);
@@ -217,9 +240,28 @@ __kernel void path_trace(
 	float fov_tan = tanpi(FOV / 360.f);
 
 	// set sun vector
-	s = (float3) (.1f, 1.f, -.5f);
-	s = normalize(s);
-	
+	float3 su, sv, sw;
+	float theta = SUN_POLAR_ANGLE;
+	float phi = SUN_THETA;
+
+	sw.x = cos(theta);
+	sw.y = sin(phi);
+	sw.z = sin(theta);
+
+	float r = sqrt(sw.x*sw.x + sw.z*sw.z);
+	r = fabs(cos(phi) / r);
+
+	sw.x *= r;
+	sw.z *= r;
+
+	if (fabs(sw.x) > .1f)
+		su = (float3) (0, 1, 0);
+	else
+		su = (float3) (1, 0, 0);
+
+	sv = normalize(cross_fp3(sw, su));
+	su = cross_fp3(sv, sw);
+
 	uint ray_depth;
 	
 	float sinv = 1.f / (num_samples + 1);
@@ -250,8 +292,8 @@ __kernel void path_trace(
 		if (!block)
 			break;
 		
-		rd = s;
-		ro = o + s * RAY_OFFSET;
+		rd = get_sun_direction(&su, &sv, &sw, &seed);
+		ro = o + rd * RAY_OFFSET;
 		rn = n;
 
 		attenuation.x *= block_color[block*3];
@@ -260,7 +302,7 @@ __kernel void path_trace(
 
 		// test sun visibility
 		if (!intersect(octree, depth, &rd, &ro, &rn)) {
-			float direct_light = dot(n, s);
+			float direct_light = dot(n, rd);
 			if (direct_light > 0) {
 				light += direct_light * LIGHT_INTENSITY * attenuation;
 			}
