@@ -240,7 +240,6 @@ __kernel void path_trace(__global float* output,
 	uint ray_depth;
 	
 	float sinv = 1.f / (num_samples + 1);
-	bool hit;
 
 	for (int x = 0; x < width; ++x) {
 		for (int y = 0; y < height; ++y) {
@@ -262,7 +261,6 @@ __kernel void path_trace(__global float* output,
 			
 			ray_depth = 0;
 			float light = 0;
-			hit = false;
 			while (intersect(octree, depth, &d, &o, &n)) {
 				if (kill(ray_depth, &seed))
 					break;
@@ -283,16 +281,10 @@ __kernel void path_trace(__global float* output,
 				}
 
 				reflect_diffuse(&o, &d, &n, &seed);
-				hit = true;
 			}
-			if (hit) {
-				c = (float3) (light, light, light);
-			} else {
-				c = (float3) (0, 0, 0);
-			}
-			output[index] = sinv * (output[index] * num_samples + c.x);
-			output[index+1] = sinv * (output[index+1] * num_samples + c.y);
-			output[index+2] = sinv * (output[index+2] * num_samples + c.z);
+			output[index] = sinv * (output[index] * num_samples + light);
+			output[index+1] = sinv * (output[index+1] * num_samples + light);
+			output[index+2] = sinv * (output[index+2] * num_samples + light);
 			#endif
 		}
 	}
