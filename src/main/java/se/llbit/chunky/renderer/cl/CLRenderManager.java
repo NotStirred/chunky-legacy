@@ -50,6 +50,8 @@ import se.llbit.chunky.renderer.Renderer;
 import se.llbit.chunky.renderer.Scene;
 import se.llbit.chunky.renderer.ui.Chunk3DView;
 import se.llbit.chunky.renderer.ui.ViewListener;
+import se.llbit.chunky.world.Biomes;
+import se.llbit.chunky.world.Block;
 import se.llbit.chunky.world.ChunkPosition;
 import se.llbit.chunky.world.World;
 
@@ -91,6 +93,7 @@ public class CLRenderManager extends Thread implements Renderer,
 	private cl_kernel kernel;
 	private cl_mem sampleBuffer;
 	private cl_mem octreeBuffer;
+	private cl_mem blockColorBuffer;
 	private cl_mem transformBuffer;
 	private cl_mem originBuffer;
 	private cl_mem seedBuffer;
@@ -120,7 +123,7 @@ public class CLRenderManager extends Thread implements Renderer,
 		globalWorkSize = new long[] { bufferWidth, bufferHeight };
 		localWorkSize = new long[] { 16, 16 };
 		workItems = (int) (globalWorkSize[0] * globalWorkSize[1]);
-		view.setPreferredSize(new Dimension(bufferWidth, bufferHeight));
+		view.getCanvas().setPreferredSize(new Dimension(bufferWidth, bufferHeight));
 		view.pack();
 		view.setVisible(true);
 		view.getCanvas().setRenderer(this);
@@ -247,6 +250,8 @@ public class CLRenderManager extends Thread implements Renderer,
 			clEnqueueWriteBuffer(commandQueue, octreeBuffer, CL_TRUE, 0,
 					octreeData.length * Sizeof.cl_int, Pointer.to(octreeData),
 	        		0, null, null);
+			blockColorBuffer = clCreateBuffer(context, CL_MEM_READ_ONLY,
+					3 * 256 * Sizeof.cl_float, null, null);
 			transformBuffer = clCreateBuffer(context, CL_MEM_READ_ONLY,
 					9 * Sizeof.cl_float, null, null);
 			originBuffer = clCreateBuffer(context, CL_MEM_READ_ONLY,
@@ -263,10 +268,31 @@ public class CLRenderManager extends Thread implements Renderer,
 	        		buf[(int) ((x + y*globalWorkSize[1])*2 + 1)] = random.nextInt();
 	        	}
 	        }
-	        
 	        clEnqueueWriteBuffer(commandQueue, seedBuffer, CL_TRUE, 0,
 	        		workItems * Sizeof.cl_uint2, Pointer.to(buf),
 	        		0, null, null);
+	        
+	        float[] blockColor = new float[256*3];
+	        for (int j = 0; j < 256; ++j) {
+	        	Block block = Block.values[j];
+	        	float[] color;
+	        	switch (block) {
+	        	case LEAVES:
+	        	case GRASS:
+	        	case TALLGRASS:
+	        		color = Biomes.getColorCorrected(0);
+	        		break;
+        		default:
+		        	color = block.getTexture().getAvgColorLinear();
+	        	}
+	        	blockColor[j*3] = color[0];
+	        	blockColor[j*3 + 1] = color[1];
+	        	blockColor[j*3 + 2] = color[2];
+	        }
+	        clEnqueueWriteBuffer(commandQueue, blockColorBuffer, CL_TRUE, 0,
+	        		3 * 256 * Sizeof.cl_float, Pointer.to(blockColor),
+	        		0, null, null);
+	        
 			updateTransform();
 			updateOrigin();
 			break;
@@ -300,6 +326,9 @@ public class CLRenderManager extends Thread implements Renderer,
 			state.define(new Identifier("_WIN32_"),
 					new ObjMacro(new Identifier("_WIN32_"),
 					new se.llbit.j99.pp.List<se.llbit.j99.pp.Token>()));
+			/*state.define(new Identifier("RNGTEST"),
+					new ObjMacro(new Identifier("RNGTEST"),
+					new se.llbit.j99.pp.List<se.llbit.j99.pp.Token>()));*/
 
 			IFragment processed = preprocess(fragmenter, state, resourceName, basePath);
 			
@@ -355,6 +384,7 @@ public class CLRenderManager extends Thread implements Renderer,
 		        clSetKernelArg(kernel, 4, Sizeof.cl_mem, Pointer.to(transformBuffer));
 		        clSetKernelArg(kernel, 5, Sizeof.cl_mem, Pointer.to(seedBuffer));
 		        clSetKernelArg(kernel, 6, Sizeof.cl_uint, Pointer.to(new int[] {numSamples}));
+		        clSetKernelArg(kernel, 7, Sizeof.cl_mem, Pointer.to(blockColorBuffer));
 	
 		        clEnqueueNDRangeKernel(commandQueue, kernel, 2, null, 
 		                globalWorkSize, localWorkSize, 0, null, null);
@@ -413,9 +443,9 @@ public class CLRenderManager extends Thread implements Renderer,
 		        		0, null, null);
 		        for (int i = 0; i < bufferWidth*bufferHeight; ++i) {
 		        	imgData[i] = Color.getRGB(
-		        			Math.min(1, samples[i*3]),
-		        			Math.min(1, samples[i*3+1]),
-	    					Math.min(1, samples[i*3+2]));
+		        			Math.min(1, Math.pow(samples[i*3], 1/2.2)),
+		        			Math.min(1, Math.pow(samples[i*3+1], 1/2.2)),
+	    					Math.min(1, Math.pow(samples[i*3+2], 1/2.2)));
 		        }
 	        
 	        	// flip buffers

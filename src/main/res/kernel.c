@@ -7,12 +7,12 @@
 #define OCTREE (0)
 #define FOV (100)
 #define RAY_DEPTH (4)
-//#define RNGTEST
+#define LIGHT_INTENSITY (3.f)
 
 /**
  * Ray-octree intersection test
  */
-bool intersect(__global int* octree, uint depth,
+uint intersect(__global int* octree, uint depth,
 	float3* d, float3* o, float3* n)
 {
 	
@@ -37,7 +37,7 @@ bool intersect(__global int* octree, uint depth,
 		
 		if (l.x != 0 || l.y != 0 || l.z != 0) {
 			// outside octree!
-			return false;
+			return 0;
 		}
 		
 		type = octree[node];
@@ -50,7 +50,7 @@ bool intersect(__global int* octree, uint depth,
 
 		if (type != 0) {
 			// hit a non-air node
-			return true;
+			return type;
 		}
 
 		// exit current octree node:
@@ -184,21 +184,23 @@ static bool kill(uint ray_depth, uint2* state)
 	return (ray_depth >= RAY_DEPTH) && (MWC64X(state) % 2);
 }
 
-__kernel void path_trace(__global float* output,
-		__global float* origin,
-		__global int* octree, uint depth,
+__kernel void path_trace(
+		__global float* output,
+		__global float3* origin,
+		__global int* octree,
+		uint depth,
 		__global float* transform,
 		__global uint2* seeds,
-		uint num_samples)
+		uint num_samples,
+		__global float* block_color)
 {
 
 	uint ix = get_global_id(0);
 	uint iy = get_global_id(1);
 	uint width = get_global_size(0);
 	uint height = get_global_size(1);
-	uint seed_index = ix + iy * width;
-	uint output_index = seed_index*3;
-	uint2 seed = seeds[seed_index];
+	uint index = ix + iy * width;
+	uint2 seed = seeds[index];
 	
 	float3 d;
 	float3 o;
@@ -223,47 +225,60 @@ __kernel void path_trace(__global float* output,
 	float sinv = 1.f / (num_samples + 1);
 
 	#ifdef RNGTEST
-	output[output_index] = rand_float(&seed);
-	output[output_index+1] = rand_float(&seed);
-	output[output_index+2] = rand_float(&seed);
+	output[index*3] = rand_float(&seed);
+	output[index*3+1] = rand_float(&seed);
+	output[index*3+2] = rand_float(&seed);
 	#else
-	d.x = fov_tan * (-.5f + (float) iy / height);
+	float ox = 2 * rand_float(&seed);
+	float oy = 2 * rand_float(&seed);
+	ox = ox<1 ? sqrt(ox)-1 : 1-sqrt(2-ox);
+	oy = oy<1 ? sqrt(oy)-1 : 1-sqrt(2-oy);
+	d.x = fov_tan * (-.5f + (iy + oy) / height);
 	d.y = -1;
-	d.z = fov_tan * (.5f - (float) ix / width);
+	d.z = fov_tan * (.5f - (ix + ox) / width);
 
 	d = normalize(d);
 	
 	d = (float3) (dot(d, t0), dot(d, t1), dot(d, t2));
-	o = (float3) (origin[0], origin[1], origin[2]);
+	o = *origin;
 	
 	ray_depth = 0;
-	float light = 0;
-	while (intersect(octree, depth, &d, &o, &n)) {
-		if (kill(ray_depth, &seed))
+	float3 light = 0;
+	float3 attenuation = 1;
+	while (1) {
+		uint block = 0xFF & intersect(octree, depth, &d, &o, &n);
+		if (!block)
 			break;
-		ray_depth += 1;
 		
-		// test sun visibility
 		rd = s;
 		ro = o + s * RAY_OFFSET;
 		rn = n;
 
-		bool sun_visible =
-			!intersect(octree, depth, &rd, &ro, &rn);
+		attenuation.x *= block_color[block*3];
+		attenuation.y *= block_color[block*3+1];
+		attenuation.z *= block_color[block*3+2];
 
-		if (sun_visible) {
+		// test sun visibility
+		if (!intersect(octree, depth, &rd, &ro, &rn)) {
 			float direct_light = dot(n, s);
-			if (direct_light > 0)
-				light += direct_light;
+			if (direct_light > 0) {
+				light += direct_light * LIGHT_INTENSITY * attenuation;
+			}
 		}
 
 		reflect_diffuse(&o, &d, &n, &seed);
+
+		// kill ray
+		if (kill(ray_depth, &seed))
+			break;
+		ray_depth += 1;
+
 	}
 
-	output[output_index] = sinv * (output[output_index] * num_samples + light);
-	output[output_index+1] = sinv * (output[output_index+1] * num_samples + light);
-	output[output_index+2] = sinv * (output[output_index+2] * num_samples + light);
+	output[index*3] = sinv * (output[index*3] * num_samples + light.x);
+	output[index*3+1] = sinv * (output[index*3+1] * num_samples + light.y);
+	output[index*3+2] = sinv * (output[index*3+2] * num_samples + light.z);
 	#endif
 	
-	seeds[seed_index] = seed;
+	seeds[index] = seed;
 }
