@@ -541,8 +541,9 @@ public class CLRenderManager extends Thread implements Renderer,
 
 	@Override
 	public void setViewVisible(boolean visible) {
-		// TODO Auto-generated method stub
-		
+		if (!visible) {
+			interrupt();
+		}
 	}
 
 	@Override

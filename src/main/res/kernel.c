@@ -256,6 +256,9 @@ __kernel void path_trace(__global float* output,
 	
 	float d[3];
 	float o[3];
+	float rd[3];
+	float ro[3];
+	float rn[3];
 	float n[3];
 	float s[3];
 	float c[3];
@@ -312,9 +315,27 @@ __kernel void path_trace(__global float* output,
 				if (kill(ray_depth, &seed))
 					break;
 				ray_depth += 1;
-				float dot = n[0]*s[0] + n[1]*s[1] + n[2]*s[2];
-				if (dot > 0)
-					light += dot;
+				
+				// test sun visibility
+				rd[0] = s[0];
+				rd[1] = s[1];
+				rd[2] = s[2];
+				ro[0] = o[0] + s[0] * RAY_OFFSET;
+				ro[1] = o[1] + s[1] * RAY_OFFSET;
+				ro[2] = o[2] + s[2] * RAY_OFFSET;
+				rn[0] = n[0];
+				rn[1] = n[1];
+				rn[2] = n[2];
+				bool sun_visible =
+					!intersect(octree, depth, rd, ro, rn);
+
+				if (sun_visible) {
+					float direct_light =
+						n[0]*s[0] + n[1]*s[1] + n[2]*s[2];
+					if (direct_light > 0)
+						light += direct_light;
+				}
+
 				reflect_diffuse(o, d, n, &seed);
 				hit = true;
 			}
