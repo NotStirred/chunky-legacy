@@ -13,15 +13,15 @@
  * Ray-octree intersection test
  */
 bool intersect(__global int* octree, uint depth,
-	float* d, float* o, float* n)
+	float3* d, float3* o, float3* n)
 {
 	
 	int node;
 	int level;
 	int type = -1;
 	
-	int lx, ly, lz;
-	int x, y, z;
+	int3 x;
+	int3 l;
 	float tNear = INFINITY;
 	float t;
 	
@@ -29,17 +29,13 @@ bool intersect(__global int* octree, uint depth,
 		
 		// add small offset past the intersection to avoid
 		// recursion to the same octree node!
-		x = floor(o[0] + d[0] * RAY_OFFSET);
-		y = floor(o[1] + d[1] * RAY_OFFSET);
-		z = floor(o[2] + d[2] * RAY_OFFSET);
+		x = convert_int3(floor((*o) + (*d) * RAY_OFFSET));
 		
 		node = 0;
 		level = depth;
-		lx = x >> level;
-		ly = y >> level;
-		lz = z >> level;
+		l = x >> level;
 		
-		if (lx != 0 || ly != 0 || lz != 0) {
+		if (l.x != 0 || l.y != 0 || l.z != 0) {
 			// outside octree!
 			return false;
 		}
@@ -47,10 +43,8 @@ bool intersect(__global int* octree, uint depth,
 		type = octree[node];
 		while (type == -1) {
 			level -= 1;
-			lx = x >> level;
-			ly = y >> level;
-			lz = z >> level;
-			node = octree[node + 1 + (((lx&1)<<2) | ((ly&1)<<1) | (lz&1))];
+			l = x >> level;
+			node = octree[node + 1 + (((l.x&1)<<2) | ((l.y&1)<<1) | (l.z&1))];
 			type = octree[node];
 		}
 
@@ -61,51 +55,43 @@ bool intersect(__global int* octree, uint depth,
 
 		// exit current octree node:
 
-		t = ((lx<<level) - o[0]) / d[0];
+		t = ((l.x<<level) - (*o).x) / (*d).x;
 		if (t > EPSILON) {
 			tNear = t;
-			n[0] = 1;
-			n[1] = n[2] = 0;
+			(*n) = (float3) (1, 0, 0);
 		} else {
-			t = (((lx+1)<<level) - o[0]) / d[0];
+			t = (((l.x+1)<<level) - (*o).x) / (*d).x;
 			if (t < tNear && t > EPSILON) {
 				tNear = t;
-				n[0] = -1;
-				n[1] = n[2] = 0;
+				(*n) = (float3) (-1, 0, 0);
 			}
 		}
 
-		t = ((ly<<level) - o[1]) / d[1];
+		t = ((l.y<<level) - (*o).y) / (*d).y;
 		if (t < tNear && t > EPSILON) {
 			tNear = t;
-			n[1] = 1;
-			n[0] = n[2] = 0;
+			(*n) = (float3) (0, 1, 0);
 		} else {
-			t = (((ly+1)<<level) - o[1]) / d[1];
+			t = (((l.y+1)<<level) - (*o).y) / (*d).y;
 			if (t < tNear && t > EPSILON) {
 				tNear = t;
-				n[1] = -1;
-				n[0] = n[2] = 0;
+				(*n) = (float3) (0, -1, 0);
 			}
 		}
 
-		t = ((lz<<level) - o[2]) / d[2];
+		t = ((l.z<<level) - (*o).z) / (*d).z;
 		if (t < tNear && t > EPSILON) {
 			tNear = t;
-			n[2] = 1;
-			n[0] = n[1] = 0;
+			(*n) = (float3) (0, 0, 1);
 		} else {
-			t = (((lz+1)<<level) - o[2]) / d[2];
+			t = (((l.z+1)<<level) - (*o).z) / (*d).z;
 			if (t < tNear && t > EPSILON) {
 				tNear = t;
-				n[2] = -1;
-				n[0] = n[1] = 0;
+				(*n) = (float3) (0, 0, -1);
 			}
 		}
 
-		o[0] += d[0] * tNear;
-		o[1] += d[1] * tNear;
-		o[2] += d[2] * tNear;
+		(*o) = (*d) * tNear + (*o);
 		tNear = INFINITY;
 	}
 }
@@ -134,18 +120,14 @@ float rand_float(uint2* state)
 	return MWC64X(state) / (float)(0xFFFFFFFF);
 }
 
-void reflect(float* o, float* d, float* n)
+void reflect(float3* o, float3* d, float3* n)
 {
-	float dot = d[0]*n[0] + d[1]*n[1] + d[2]*n[2];
-	d[0] -= 2 * dot * n[0];
-	d[1] -= 2 * dot * n[1];
-	d[2] -= 2 * dot * n[2];
-	o[0] = mad(RAY_OFFSET, d[0], o[0]);
-	o[1] = mad(RAY_OFFSET, d[1], o[1]);
-	o[2] = mad(RAY_OFFSET, d[2], o[2]);
+	float x = dot(*d, *n);
+	(*d) = (*d) - 2 * x * (*n);
+	(*o) = mad(RAY_OFFSET, *d, *o);
 }
 
-void reflect_diffuse(float* o, float* d, float* n, uint2* state)
+void reflect_diffuse(float3* o, float3* d, float3* n, uint2* state)
 {
 	// random point on unit disk
 	float x1 = rand_float(state);
@@ -154,51 +136,33 @@ void reflect_diffuse(float* o, float* d, float* n, uint2* state)
 	float theta = 2 * PI * x2;
 
 	// project point on hemisphere in tangent space
-	float tx = r * cos(theta);
-	float ty = r * sin(theta);
-	float tz = sqrt(1 - x1);
+	float3 t = (float3) (r * cos(theta), r * sin(theta), sqrt(1 - x1));
 	
 	// transform from tangent space to world space
-	float xx, xy, xz;
-	float ux, uy, uz;
-	float vx, vy, vz;
+	float3 x;
+	float3 u;
+	float3 v;
 	
-	if (fabs(n[0]) > .1f) {
-		xx = 0;
-		xy = 1;
-		xz = 0;
+	if (fabs((*n).x) > .1f) {
+		x = (float3) (0, 1, 0);
 	} else {
-		xx = 1;
-		xy = 0;
-		xz = 0;
+		x = (float3) (1, 0, 0);
 	}
 	
-	ux = xy * n[2] - xz * n[1];
-	uy = xz * n[0] - xx * n[2];
-	uz = xx * n[1] - xy * n[0];
+	u.x = x.y * (*n).z - x.z * (*n).y;
+	u.y = x.z * (*n).x - x.x * (*n).z;
+	u.z = x.x * (*n).y - x.y * (*n).x;
 	
-	r = 1 / sqrt(ux*ux + uy*uy + uz*uz);
+	u = normalize(u);
 	
-	ux *= r;
-	uy *= r;
-	uz *= r;
+	v.x = u.y * (*n).z - u.z * (*n).y;
+	v.y = u.z * (*n).x - u.x * (*n).z;
+	v.z = u.x * (*n).y - u.y * (*n).x;
 	
-	vx = uy * n[2] - uz * n[1];
-	vy = uz * n[0] - ux * n[2];
-	vz = ux * n[1] - uy * n[0];
-	
-	d[0] = ux * tx + vx * ty + n[0] * tz;
-	d[1] = uy * tx + vy * ty + n[1] * tz;
-	d[2] = uz * tx + vz * ty + n[2] * tz;
+	(*d) = u * t.x + v * t.y + (*n) * t.z;
+	(*d) = normalize(*d);
 
-	r = 1 / sqrt(d[0]*d[0] + d[1]*d[1] + d[2]*d[2]);
-	d[0] *= r;
-	d[1] *= r;
-	d[2] *= r;
-	
-	o[0] = mad(RAY_OFFSET, d[0], o[0]);
-	o[1] = mad(RAY_OFFSET, d[1], o[1]);
-	o[2] = mad(RAY_OFFSET, d[2], o[2]);
+	(*o) = mad(RAY_OFFSET, *d, *o);
 }
 
 uint sample_to_rgb(float* c)
@@ -254,28 +218,24 @@ __kernel void path_trace(__global float* output,
 	width = buffer_size(buff_w, ix, nx);
 	height = buffer_size(buff_h, iy, ny);
 	
-	float d[3];
-	float o[3];
-	float rd[3];
-	float ro[3];
-	float rn[3];
-	float n[3];
-	float s[3];
-	float c[3];
+	float3 d;
+	float3 o;
+	float3 rd;
+	float3 ro;
+	float3 rn;
+	float3 n;
+	float3 s;
+	float3 c;
+
+	float3 t0 = (float3) (transform[0], transform[1], transform[2]);
+	float3 t1 = (float3) (transform[3], transform[4], transform[5]);
+	float3 t2 = (float3) (transform[6], transform[7], transform[8]);
 	
 	float fov_tan = tanpi(FOV / 360.f);
 
-	float dx, dy, dz;
-	float r;
-	
 	// set sun vector
-	s[0] = .1f;
-	s[1] = 1.f;
-	s[2] = -0.5f;
-	r = 1 / sqrt(s[0]*s[0] + s[1]*s[1] + s[2]*s[2]);
-	s[0] *= r;
-	s[1] *= r;
-	s[2] *= r;
+	s = (float3) (.1f, 1.f, -.5f);
+	s = normalize(s);
 	
 	uint ray_depth;
 	
@@ -291,62 +251,48 @@ __kernel void path_trace(__global float* output,
 			output[index+1] = rand_float(&seed);
 			output[index+2] = rand_float(&seed);
 			#else
-			dx = fov_tan * (-.5f + (float) (y + yoff) / buff_h);
-			dy = -1;
-			dz = fov_tan * (.5f - (float) (x + xoff) / buff_w);
+			d.x = fov_tan * (-.5f + (float) (y + yoff) / buff_h);
+			d.y = -1;
+			d.z = fov_tan * (.5f - (float) (x + xoff) / buff_w);
 
-			r = 1 / sqrt(dx*dx + dy*dy + dz*dz);
-
-			dx *= r;
-			dy *= r;
-			dz *= r;
+			d = normalize(d);
 			
-			d[0] = dx*transform[0] + dy*transform[1] + dz*transform[2];
-			d[1] = dx*transform[3] + dy*transform[4] + dz*transform[5];
-			d[2] = dx*transform[6] + dy*transform[7] + dz*transform[8];
-			o[0] = origin[0];
-			o[1] = origin[1];
-			o[2] = origin[2];
+			d = (float3) (dot(d, t0), dot(d, t1), dot(d, t2));
+			o = (float3) (origin[0], origin[1], origin[2]);
 			
 			ray_depth = 0;
 			float light = 0;
 			hit = false;
-			while (intersect(octree, depth, d, o, n)) {
+			while (intersect(octree, depth, &d, &o, &n)) {
 				if (kill(ray_depth, &seed))
 					break;
 				ray_depth += 1;
 				
 				// test sun visibility
-				rd[0] = s[0];
-				rd[1] = s[1];
-				rd[2] = s[2];
-				ro[0] = o[0] + s[0] * RAY_OFFSET;
-				ro[1] = o[1] + s[1] * RAY_OFFSET;
-				ro[2] = o[2] + s[2] * RAY_OFFSET;
-				rn[0] = n[0];
-				rn[1] = n[1];
-				rn[2] = n[2];
+				rd = s;
+				ro = o + s * RAY_OFFSET;
+				rn = n;
+
 				bool sun_visible =
-					!intersect(octree, depth, rd, ro, rn);
+					!intersect(octree, depth, &rd, &ro, &rn);
 
 				if (sun_visible) {
-					float direct_light =
-						n[0]*s[0] + n[1]*s[1] + n[2]*s[2];
+					float direct_light = dot(n, s);
 					if (direct_light > 0)
 						light += direct_light;
 				}
 
-				reflect_diffuse(o, d, n, &seed);
+				reflect_diffuse(&o, &d, &n, &seed);
 				hit = true;
 			}
 			if (hit) {
-				c[0] = c[1] = c[2] = light;
+				c = (float3) (light, light, light);
 			} else {
-				c[0] = c[1] = c[2] = 0;
+				c = (float3) (0, 0, 0);
 			}
-			output[index] = sinv * (output[index] * num_samples + c[0]);
-			output[index+1] = sinv * (output[index+1] * num_samples + c[1]);
-			output[index+2] = sinv * (output[index+2] * num_samples + c[2]);
+			output[index] = sinv * (output[index] * num_samples + c.x);
+			output[index+1] = sinv * (output[index+1] * num_samples + c.y);
+			output[index+2] = sinv * (output[index+2] * num_samples + c.z);
 			#endif
 		}
 	}
