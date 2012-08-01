@@ -251,12 +251,18 @@ public class Scene implements Refreshable {
 
 	/**
 	 * Save the scene description
+	 * @param progressListener 
 	 * @param targetFile
 	 * @throws IOException
 	 * @throws InterruptedException
 	 */
-	public synchronized void saveSceneDescription(File targetFile)
+	public synchronized void saveSceneDescription(
+			ProgressListener progressListener,
+			File targetFile)
 		throws IOException, InterruptedException {
+		
+		String task = "Saving scene";
+		progressListener.setProgress(task, 0, 0, 2);
 		
 		name = getFrameName(targetFile.getName());
 		DataOutputStream out = new DataOutputStream(
@@ -312,7 +318,10 @@ public class Scene implements Refreshable {
 		rootTag.write(out);
 		out.close();
 		
+		progressListener.setProgress(task, 1, 0, 2);
 		manager.saveDump(name + ".dump");
+		
+		progressListener.setProgress(task, 2, 0, 2);
 	}
 	
 	/**

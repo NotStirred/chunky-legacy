@@ -681,7 +681,7 @@ public class RenderManager extends Thread implements Renderer {
 				
 				logger.info("Saving scene description " + targetFile.getName());
 		
-				bufferedScene.saveSceneDescription(targetFile);
+				bufferedScene.saveSceneDescription(renderControls, targetFile);
 				
 				logger.info("Scene saved");
 			}
