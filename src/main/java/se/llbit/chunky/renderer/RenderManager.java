@@ -151,7 +151,7 @@ public class RenderManager extends Thread implements Renderer {
 	/**
 	 * Number of completed jobs.
 	 */
-	private int finishedJobs;
+	private final AtomicInteger finishedJobs;
 	
 	private RayPool rayPool;
 	
@@ -198,7 +198,7 @@ public class RenderManager extends Thread implements Renderer {
 		rayPool = new RayPool();
 		
 		nextJob = new AtomicInteger(NUM_JOBS);
-		finishedJobs = NUM_JOBS;
+		finishedJobs = new AtomicInteger(NUM_JOBS);
 			
 		// start worker threads
 		long seed = System.currentTimeMillis();
@@ -624,7 +624,7 @@ public class RenderManager extends Thread implements Renderer {
 	}
 	
 	private synchronized void waitOnWorkers() throws InterruptedException {
-		while (finishedJobs < NUM_JOBS)
+		while (finishedJobs.get() < NUM_JOBS)
 			wait();
 	}
 	
@@ -634,7 +634,7 @@ public class RenderManager extends Thread implements Renderer {
 		finalizeBuffer = updateBuffer;
 		
 		nextJob.set(0);
-		finishedJobs = 0;
+		finishedJobs.set(0);
 		notifyAll();
 	}
 
@@ -659,9 +659,13 @@ public class RenderManager extends Thread implements Renderer {
 	/**
 	 * Report finished job
 	 */
-	public final synchronized void jobDone() {
-		finishedJobs++;
-		notifyAll();
+	public void jobDone() {
+		int finished = finishedJobs.incrementAndGet();
+		if (finished >= NUM_JOBS) {
+			synchronized (this) {
+				notifyAll();
+			}
+		}
 	}
 	
 	/**
