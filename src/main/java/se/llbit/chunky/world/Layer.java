@@ -418,7 +418,7 @@ public class Layer {
 						y -= 1;
 						
 						for (; y >= 0; --y) {
-							if (Block.values[blocksArray[Chunk.chunkIndex(x, y, z)] & 0xFF].isSolid()) {
+							if (Block.values[blocksArray[Chunk.chunkIndex(x, y, z)] & 0xFF].isSolid) {
 								Color.getRGBAComponents(block.getAvgTopRGB(), blockColor);
 								break;
 							}
@@ -443,7 +443,7 @@ public class Layer {
 					default:
 						Color.getRGBAComponents(block.getAvgTopRGB(), blockColor);
 						
-						if (block.isSolid() && y > 64) {
+						if (block.isSolid && y > 64) {
 							float fade = Math.min(0.6f, (y-World.SEA_LEVEL) / 60.f);
 							fade = Math.max(0.f, fade);
 							blockColor[0] = (1-fade)*blockColor[0] + fade;
@@ -457,7 +457,7 @@ public class Layer {
 					
 					color = blend(color, blockColor);
 					
-					if (block.isSolid())
+					if (block.isSolid)
 						break colorloop;
 				}
 				

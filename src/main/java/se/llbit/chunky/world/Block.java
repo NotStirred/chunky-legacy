@@ -1501,7 +1501,15 @@ public class Block {
 	public final float refractionIndex;
 	public final boolean localIntersect;
 	private final String name;
-	private final boolean solid;
+	
+	/**
+	 * A block is solid if it occupies an entire one meter cube of space
+	 * and no light can pass through it.
+	 * 
+	 * @return {@code true} if the block is solid
+	 */
+	public boolean isSolid;
+	
 	private Texture frontTexture;
 	private Texture icon;
 	public boolean isWater = false;
@@ -1545,7 +1553,7 @@ public class Block {
 
 		this.id = id;
 		this.name = name;
-		this.solid = solid;
+		this.isSolid = solid;
 		this.localIntersect = localIntersect;
 		this.refractionIndex = refractionIndex;
 		this.icon = icon;
@@ -1558,16 +1566,6 @@ public class Block {
 		setTexture(texture);
 	}
 
-	/**
-	 * A block is solid if it occupies an entire one meter cube of space
-	 * and no light can pass through it.
-	 * 
-	 * @return {@code true} if the block is solid
-	 */
-	public boolean isSolid() {
-		return solid;
-	}
-	
 	/**
 	 * The name of the block.
 	 * 
