@@ -184,7 +184,6 @@ void reflect_diffuse(float3* o, float3* d, float3* n, uint2* state)
 	v = cross_fp3(u, *n);
 	
 	(*d) = u * t.x + v * t.y + (*n) * t.z;
-	(*d) = normalize(*d);
 
 	(*o) = mad(RAY_OFFSET, *d, *o);
 }

@@ -1188,7 +1188,6 @@ public class Scene implements Refreshable {
 		d.x = ux * tx + vx * ty + n.x * tz;
 		d.y = uy * tx + vy * ty + n.y * tz;
 		d.z = uz * tx + vz * ty + n.z * tz;
-		d.normalize();
 		
 		reflected.x.scaleAdd(Ray.OFFSET, reflected.d, reflected.x);
 		reflected.currentMaterial = reflected.prevMaterial;
