@@ -7,7 +7,12 @@
 #define OCTREE (0)
 #define FOV (100)
 #define RAY_DEPTH (5)
+
+#ifdef AMBIENT_OCCLUSION
 #define LIGHT_INTENSITY (3.f)
+#else
+#define LIGHT_INTENSITY (1.f)
+#endif
 
 #define SUN_POLAR_ANGLE (PI / 2.5f)
 #define SUN_THETA (PI / 3)
@@ -295,9 +300,15 @@ __kernel void path_trace(
 		ro = o + rd * RAY_OFFSET;
 		rn = n;
 
+#ifdef AMBIENT_OCCLUSION
+		attenuation.x *= .8f;
+		attenuation.y *= .8f;
+		attenuation.z *= .8f;
+#else
 		attenuation.x *= block_color[block*3];
 		attenuation.y *= block_color[block*3+1];
 		attenuation.z *= block_color[block*3+2];
+#endif
 
 		// test sun visibility
 		if (!intersect(octree, depth, &rd, &ro, &rn)) {
