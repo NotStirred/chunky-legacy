@@ -534,6 +534,7 @@ public class Chunky implements ChunkDiscoveryListener {
 	 */
 	public void setHighlightEnable(boolean value) {
 		if (value != worldRenderer.isHighlightEnabled()) {
+		
 			worldRenderer.setHighlightEnabled(value);
 			getMap().redraw();
 		}

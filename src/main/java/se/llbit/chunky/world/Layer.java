@@ -164,8 +164,6 @@ public class Layer {
 			Block hlBlock, java.awt.Color highlight) {
 		
 		ChunkView view = rbuff.getView();
-		int width = rbuff.getWidth();
-		int height = rbuff.getHeight();
 		int x0 = view.chunkScale * (cx - view.ix0);
 		int z0 = view.chunkScale * (cz - view.iz0);
 		
@@ -180,18 +178,10 @@ public class Layer {
 		if (view.chunkScale == 16) {
 			
 			for (int x = 0; x < 16; ++x) {
-				int yp = x0 + x;
-				if (yp < 0)
-					continue;
-				if (yp >= height)
-					break;
+				int xp = x0 + x;
 
 				for (int z = 0; z < 16; ++z) {
-					int xp = width - z0 - (z+1);
-					if (xp < 0)
-						break;
-					if (xp >= width)
-						continue;
+					int yp = z0 + z;
 					
 					if (hlBlock.id == (0xFF & blocks[x * 16 + z])) {
 						rbuff.setRGB(xp, yp, highlight.getRGB());
@@ -202,20 +192,12 @@ public class Layer {
 			int blockScale = view.chunkScale / 16;
 			
 			for (int x = 0; x < 16; ++x) {
-				int yp0 = x0 + x * blockScale;
-				if (yp0 >= height)
-					break;
-				int yp1 = yp0 + blockScale;
-				if (yp1 < 0)
-					continue;
+				int xp0 = x0 + x * blockScale;
+				int xp1 = xp0 + blockScale;
 
 				for (int z = 0; z < 16; ++z) {
-					int xp0 = width - z0 - (z+1) * blockScale;
-					if (xp0 >= width)
-						continue;
-					int xp1 = xp0 + blockScale;
-					if (xp1 < 0)
-						break;
+					int yp0 = z0 + z * blockScale;
+					int yp1 = yp0 + blockScale;
 
 					if (hlBlock.id == (0xFF & blocks[x * 16 + z])) {
 						g.fillRect(xp0, yp0, xp1 - xp0, yp1 - yp0);
