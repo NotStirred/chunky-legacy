@@ -1355,7 +1355,7 @@ public class Scene implements Refreshable {
 								// is there water above?
 								index = Chunk.chunkIndex(cx, cy+1, cz);
 								Block above = Block.values[0xFF & blocks[index]];
-								if (above == Block.WATER) {
+								if (above.isWater) {
 									type = type | (1<<WaterModel.FULL_BLOCK);
 								} else if (above == Block.LILY_PAD) {
 									type = type | (1<<13);
@@ -1368,7 +1368,8 @@ public class Scene implements Refreshable {
 							if (cy < 255) {
 								// is there lava above?
 								index = Chunk.chunkIndex(cx, cy+1, cz);
-								if (Block.values[0xFF & blocks[index]] == Block.LAVA) {
+								Block above = Block.values[0xFF & blocks[index]];
+								if (above.isLava) {
 									type = type | (1<<WaterModel.FULL_BLOCK);
 								}
 								type |= metadata << 8;

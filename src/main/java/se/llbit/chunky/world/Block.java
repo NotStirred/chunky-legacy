@@ -152,6 +152,7 @@ public class Block {
 	public static final Block LAVA = new Block(LAVA_ID, "Lava", Texture.lava, false, true) {
 		{
 			isEmitter = true;
+			isLava = true;
 		}
 		@Override
 		public boolean intersect(Ray ray) {
@@ -161,6 +162,7 @@ public class Block {
 	public static final Block STATIONARYLAVA = new Block(0x0B, "Stationary Lava", Texture.lava, false, true) {
 		{
 			isEmitter = true;
+			isLava = true;
 		}
 		@Override
 		public boolean intersect(Ray ray) {
@@ -1520,6 +1522,7 @@ public class Block {
 	public boolean isGlassPaneConnector;
 	public boolean isFenceConnector;
 	public boolean isNetherBrickFenceConnector;
+	public boolean isLava = false;
 
 	Block(int id, String name, Texture icon, float refractionIndex) {
 		this(id, name, icon, icon, false, refractionIndex, false);
