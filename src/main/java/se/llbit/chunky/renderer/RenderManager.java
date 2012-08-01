@@ -661,7 +661,7 @@ public class RenderManager extends Thread implements Renderer {
 	 * Report finished job
 	 * @param jobId
 	 */
-	public final synchronized void jobDone(int workerId) {
+	public final synchronized void jobDone(int jobId) {
 		done += 1;
 		notifyAll();
 	}
