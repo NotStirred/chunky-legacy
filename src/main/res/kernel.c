@@ -9,9 +9,9 @@
 #define RAY_DEPTH (5)
 
 #ifdef AMBIENT_OCCLUSION
-#define LIGHT_INTENSITY (3.f)
+#define LIGHT_INTENSITY (.8f)
 #else
-#define LIGHT_INTENSITY (1.f)
+#define LIGHT_INTENSITY (3.f)
 #endif
 
 #define SUN_POLAR_ANGLE (PI / 2.5f)

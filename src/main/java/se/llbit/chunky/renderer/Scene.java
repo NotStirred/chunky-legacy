@@ -35,7 +35,6 @@ import org.apache.log4j.Logger;
 
 import se.llbit.chunky.model.WaterModel;
 import se.llbit.chunky.renderer.ui.RenderControls;
-import se.llbit.chunky.resources.Texture;
 import se.llbit.chunky.world.Biomes;
 import se.llbit.chunky.world.Block;
 import se.llbit.chunky.world.BlockType;
@@ -790,18 +789,7 @@ public class Scene implements Refreshable {
 		ray.calcUVCoords(x, y, z);
 
 		Block block = ray.getCurrentBlock();
-		switch (block) {
-		case WOODENPLANKS:
-			Texture.woodPlank[ray.getBlockData() % 4].
-				getColor(ray.u, ray.v, ray.color);
-			break;
-		case WOOL:
-			Texture.wool[ray.getBlockData()].
-				getColor(ray.u, ray.v, ray.color);
-			break;
-		default:
-			block.getTexture().getColor(ray.u, ray.v, ray.color);
-		}
+		block.getTexture().getColor(ray.u, ray.v, ray.color);
 	}
 	
 	/**

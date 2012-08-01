@@ -84,7 +84,13 @@ public enum Block {
 	},
 	DIRT			(0x03, "Dirt", Texture.dirt, true),
 	COBBLESTONE		(0x04, "Cobblestone", Texture.cobblestone, true),
-	WOODENPLANKS	(0x05, "Wooden Planks", Texture.oakPlanks, true),
+	WOODENPLANKS	(0x05, "Wooden Planks", Texture.oakPlanks, true, true) {
+		@Override
+		public boolean intersect(Ray ray) {
+			return TexturedBlockModel.intersect(ray,
+					Texture.woodPlank[ray.getBlockData() % 4]);
+		}
+	},
 	SAPLING			(0x06, "Sapling", Texture.oakSapling, false, true) {
 		@Override
 		public boolean intersect(Ray ray) {
@@ -248,7 +254,13 @@ public enum Block {
 			return PistonExtensionModel.intersect(ray);
 		}
 	},
-	WOOL			(0x23, "Wool", Texture.lightGrayWool, true),
+	WOOL			(0x23, "Wool", Texture.lightGrayWool, true, true) {
+		@Override
+		public boolean intersect(Ray ray) {
+			return TexturedBlockModel.intersect(ray,
+					Texture.wool[ray.getBlockData()]);
+		}
+	},
 	MOVEDBYPISTON	(0x24, "Block moved by Piston", Texture.unknown, false),
 	YELLOWFLOWER	(0x25, "Yellow Flower", Texture.yellowFlower, false, true) {
 		@Override
