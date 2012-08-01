@@ -98,7 +98,11 @@ public class Block {
 	public static final int COCOAPLANT_ID = 0x7F;
 	public static final int WOOD_ID = 0x11;
 	
-	public static final Block AIR = new Block(0x00, "Air", Texture.air, 1.000293f);
+	public static final Block AIR = new Block(0x00, "Air", Texture.air, 1.000293f) {
+		{
+			isOccupied = false;
+		}
+	};
 	public static final Block STONE = new Block(0x01, "Stone", Texture.stone, true);
 	public static final Block GRASS = new Block(GRASS_ID, "Grass", Texture.grassTop, true, true) {
 		@Override
@@ -116,6 +120,9 @@ public class Block {
 		}
 	};
 	public static final Block SAPLING = new Block(0x06, "Sapling", Texture.oakSapling, false, true) {
+		{
+			isOccupied = false;
+		}
 		@Override
 		public boolean intersect(Ray ray) {
 			return SaplingModel.intersect(ray);
@@ -123,24 +130,38 @@ public class Block {
 	};
 	public static final Block BEDROCK = new Block(0x07, "Bedrock", Texture.bedrock, true);
 	public static final Block WATER = new Block(WATER_ID, "Water", Texture.water, 1.333f, true) {
+		{
+			isWater = true;
+			isShiny = true;
+		}
 		@Override
 		public boolean intersect(Ray ray) {
 			return WaterModel.intersect(ray);
 		}
 	};
 	public static final Block STATIONARYWATER = new Block(STATIONARYWATER_ID, "Stationary Water", Texture.water, 1.333f, true) {
+		{
+			isWater = true;
+			isShiny = true;
+		}
 		@Override
 		public boolean intersect(Ray ray) {
 			return WaterModel.intersect(ray);
 		}
 	};
 	public static final Block LAVA = new Block(LAVA_ID, "Lava", Texture.lava, false, true) {
+		{
+			isEmitter = true;
+		}
 		@Override
 		public boolean intersect(Ray ray) {
 			return LavaModel.intersect(ray);
 		}
 	};
 	public static final Block STATIONARYLAVA = new Block(0x0B, "Stationary Lava", Texture.lava, false, true) {
+		{
+			isEmitter = true;
+		}
 		@Override
 		public boolean intersect(Ray ray) {
 			return LavaModel.intersect(ray);
@@ -287,31 +308,51 @@ public class Block {
 	};
 	public static final Block MOVEDBYPISTON = new Block(0x24, "Block moved by Piston", Texture.unknown, false);
 	public static final Block YELLOWFLOWER = new Block(0x25, "Yellow Flower", Texture.yellowFlower, false, true) {
+		{
+			isOccupied = false;
+		}
 		@Override
 		public boolean intersect(Ray ray) {
 			return SpriteModel.intersect(ray, Texture.yellowFlower);
 		}
 	};
 	public static final Block REDROSE = new Block(0x26, "Red Rose", Texture.redRose, false, true) {
+		{
+			isOccupied = false;
+		}
 		@Override
 		public boolean intersect(Ray ray) {
 			return SpriteModel.intersect(ray, Texture.redRose);
 		}
 	};
 	public static final Block BROWNMUSHROOM = new Block(0x27, "Brown Mushroom", Texture.brownMushroom, false, true) {
+		{
+			isOccupied = false;
+		}
 		@Override
 		public boolean intersect(Ray ray) {
 			return SpriteModel.intersect(ray, Texture.brownMushroom);
 		}
 	};
 	public static final Block REDMUSHROOM = new Block(0x28, "Red Mushroom", Texture.redMushroom, false, true) {
+		{
+			isOccupied = false;
+		}
 		@Override
 		public boolean intersect(Ray ray) {
 			return SpriteModel.intersect(ray, Texture.redMushroom);
 		}
 	};
-	public static final Block GOLDBLOCK = new Block(0x29, "Gold Block", Texture.goldBlock, true);
-	public static final Block IRONBLOCK = new Block(0x2A, "Iron Block", Texture.ironBlock, true);
+	public static final Block GOLDBLOCK = new Block(0x29, "Gold Block", Texture.goldBlock, true) {
+		{
+			isShiny = true;
+		}
+	};
+	public static final Block IRONBLOCK = new Block(0x2A, "Iron Block", Texture.ironBlock, true) {
+		{
+			isShiny = true;
+		}
+	};
 	public static final Block DOUBLESLAB = new Block(0x2B, "Double Stone Slab", Texture.slabTop, true, true) {
 		
 		final Texture[] sandstone = {
@@ -439,12 +480,20 @@ public class Block {
 	public static final Block MOSSSTONE = new Block(0x30, "Moss Stone", Texture.mossStone, true);
 	public static final Block OBSIDIAN = new Block(0x31, "Obsidian", Texture.obsidian, true);
 	public static final Block TORCH = new Block(TORCH_ID, "Torch", Texture.torch, false, true) {
+		{
+			isOccupied = false;
+			isEmitter = true;
+		}
 		@Override
 		public boolean intersect(Ray ray) {
 			return TorchModel.intersect(ray, Texture.torch);
 		}
 	};
 	public static final Block FIRE = new Block(0x33, "Fire", Texture.fire, false, true) {
+		{
+			isOccupied = false;
+			isEmitter = true;
+		}
 		@Override
 		public boolean intersect(Ray ray) {
 			return SpriteModel.intersect(ray, Texture.fire);
@@ -506,13 +555,20 @@ public class Block {
 		}
 	};
 	public static final Block REDSTONEWIRE = new Block(0x37, "Redstone Wire", Texture.redstoneWireCross, false, true) {
+		{
+			isOccupied = false;
+		}
 		@Override
 		public boolean intersect(Ray ray) {
 			return PancakeModel.intersect(ray, Texture.redstoneWireCross);
 		}
 	};
 	public static final Block DIAMONDORE = new Block(0x38, "Diamond Ore", Texture.diamondOre, true);
-	public static final Block DIAMONDBLOCK = new Block(0x39, "Diamond Block", Texture.diamondBlock, true);
+	public static final Block DIAMONDBLOCK = new Block(0x39, "Diamond Block", Texture.diamondBlock, true) {
+		{
+			isShiny = true;
+		}
+	};
 	public static final Block WORKBENCH = new Block(0x3A, "Workbench", Texture.workbenchFront, true, true) {
 		final Texture[] tex = {
 			Texture.workbenchFront,
@@ -529,6 +585,9 @@ public class Block {
 		}
 	};
 	public static final Block CROPS = new Block(0x3B, "Wheat", Texture.wheat8, false, true) {
+		{
+			isOccupied = false;
+		}
 		@Override
 		public boolean intersect(Ray ray) {
 			return CropsModel.intersect(ray,
@@ -570,12 +629,18 @@ public class Block {
 		}
 	};
 	public static final Block SIGNPOST = new Block(0x3F, "Sign Post", Icon.signPost, false, true) {
+		{
+			isOccupied = false;
+		}
 		@Override
 		public boolean intersect(Ray ray) {
 			return SignPostModel.intersect(ray);
 		}
 	};
 	public static final Block WOODENDOOR = new Block(WOODENDOOR_ID, "Wooden Door", Icon.woodenDoor, false, true) {
+		{
+			isOccupied = false;
+		}
 		@Override
 		public boolean intersect(Ray ray) {
 			return DoorModel.intersect(ray,
@@ -583,12 +648,18 @@ public class Block {
 		}
 	};
 	public static final Block LADDER = new Block(0x41, "Ladder", Texture.ladder, false, true) {
+		{
+			isOccupied = false;
+		}
 		@Override
 		public boolean intersect(Ray ray) {
 			return LadderModel.intersect(ray);
 		}
 	};
 	public static final Block MINECARTTRACKS = new Block(0x42, "Minecart Tracks", Texture.rails, false, true) {
+		{
+			isOccupied = false;
+		}
 		@Override
 		public boolean intersect(Ray ray) {
 			int type = ray.getBlockData() % 10;
@@ -602,24 +673,36 @@ public class Block {
 		}
 	};
 	public static final Block WALLSIGN = new Block(0x44, "Wall Sign", Icon.wallSign, false, true) {
+		{
+			isOccupied = false;
+		}
 		@Override
 		public boolean intersect(Ray ray) {
 			return WallSignModel.intersect(ray);
 		}
 	};
 	public static final Block LEVER = new Block(0x45, "Lever", Texture.lever, false, true) {
+		{
+			isOccupied = false;
+		}
 		@Override
 		public boolean intersect(Ray ray) {
 			return LeverModel.intersect(ray);
 		}
 	};
 	public static final Block STONEPRESSUREPLATE = new Block(0x46, "Stone Pressure Plate", Icon.stonePressurePlate, false, true) {
+		{
+			isOccupied = false;
+		}
 		@Override
 		public boolean intersect(Ray ray) {
 			return PressurePlateModel.intersect(ray, Texture.stone);
 		}
 	};
 	public static final Block IRONDOOR = new Block(IRONDOOR_ID, "Iron Door", Icon.ironDoor, false, true) {
+		{
+			isOccupied = false;
+		}
 		@Override
 		public boolean intersect(Ray ray) {
 			return DoorModel.intersect(ray,
@@ -627,6 +710,9 @@ public class Block {
 		}
 	};
 	public static final Block WOODENPRESSUREPLATE = new Block(0x48, "Wooden Pressure Plate", Icon.woodenPressurePlate, false, true) {
+		{
+			isOccupied = false;
+		}
 		@Override
 		public boolean intersect(Ray ray) {
 			return PressurePlateModel.intersect(ray, Texture.oakPlanks);
@@ -635,24 +721,37 @@ public class Block {
 	public static final Block REDSTONEORE = new Block(0x49, "Redstone Ore", Texture.redstoneOre, true);
 	public static final Block GLOWINGREDSTONEORE = new Block(0x4A, "Glowing Redstone Ore", Texture.redstoneOre, true);
 	public static final Block REDSTONETORCHOFF = new Block(REDSTONETORCHOFF_ID, "Redstone Torch (off)", Texture.redstoneTorchOff, false, true) {
+		{
+			isOccupied = false;
+		}
 		@Override
 		public boolean intersect(Ray ray) {
 			return TorchModel.intersect(ray, Texture.redstoneTorchOff);
 		}
 	};
 	public static final Block REDSTONETORCHON = new Block(REDSTONETORCHON_ID, "Redstone Torch (on)", Texture.redstoneTorchOn, false, true) {
+		{
+			isOccupied = false;
+			isEmitter = true;
+		}
 		@Override
 		public boolean intersect(Ray ray) {
 			return TorchModel.intersect(ray, Texture.redstoneTorchOn);
 		}
 	};
 	public static final Block STONEBUTTON = new Block(0x4D, "Stone Button", Icon.stoneButton, false, true) {
+		{
+			isOccupied = false;
+		}
 		@Override
 		public boolean intersect(Ray ray) {
 			return ButtonModel.intersect(ray);
 		}
 	};
 	public static final Block SNOW = new Block(0x4E, "Snow", Texture.snowBlock, false, true) {
+		{
+			isOccupied = false;
+		}
 		@Override
 		public boolean intersect(Ray ray) {
 			return SnowModel.intersect(ray);
@@ -668,6 +767,9 @@ public class Block {
 	};
 	public static final Block CLAY = new Block(0x52, "Clay", Texture.clay, true);
 	public static final Block SUGARCANE = new Block(0x53, "Sugar Cane", Texture.sugarCane, false, true) {
+		{
+			isOccupied = false;
+		}
 		@Override
 		public boolean intersect(Ray ray) {
 			return SpriteModel.intersect(ray, Texture.sugarCane);
@@ -689,6 +791,9 @@ public class Block {
 		}
 	};
 	public static final Block FENCE = new Block(FENCE_ID, "Fence", Icon.fence, false, true) {
+		{
+			isFenceConnector = true;
+		}
 		@Override
 		public boolean intersect(Ray ray) {
 			return FenceModel.intersect(ray, Texture.oakPlanks);
@@ -710,9 +815,16 @@ public class Block {
 	};
 	public static final Block NETHERRACK = new Block(0x57, "Netherrack", Texture.netherrack, true);
 	public static final Block SOULSAND = new Block(0x58, "Soul Sand", Texture.soulsand, true);
-	public static final Block GLOWSTONE = new Block(0x59, "Glowstone", Texture.glowstone, true);
+	public static final Block GLOWSTONE = new Block(0x59, "Glowstone", Texture.glowstone, true) {
+		{
+			isEmitter = true;
+		}
+	};
 	public static final Block PORTAL = new Block(0x5A, "Portal", Texture.portal, false);
 	public static final Block JACKOLANTERN = new Block(0x5B, "Jack-O-Lantern", Texture.jackolanternFront, true, true) {
+		{
+			isEmitter = true;
+		}
 		final Texture[] tex = {
 				Texture.jackolanternFront,
 				Texture.pumpkinSide,
@@ -945,12 +1057,18 @@ public class Block {
 		}
 	};
 	public static final Block IRONBARS = new Block(IRONBARS_ID, "Iron Bars", Texture.ironBars, false, true) {
+		{
+			isIronBarConnector = true;
+		}
 		@Override
 		public boolean intersect(Ray ray) {
 			return GlassPaneModel.intersect(ray, Texture.ironBars, Texture.ironBars);
 		}
 	};
 	public static final Block GLASSPANE = new Block(GLASSPANE_ID, "Glass Pane", Texture.glass, 1.520f, true) {
+		{
+			isGlassPaneConnector = true;
+		}
 		@Override
 		public boolean intersect(Ray ray) {
 			return GlassPaneModel.intersect(ray, Texture.glass, Texture.glassPaneSide);
@@ -987,6 +1105,10 @@ public class Block {
 		}
 	};
 	public static final Block FENCEGATE = new Block(0x6B, "Fence Gate", Texture.unknown, false, true) {
+		{
+			isFenceConnector = true;
+			isNetherBrickFenceConnector = true;
+		}
 		@Override
 		public boolean intersect(Ray ray) {
 			return FenceGateModel.intersect(ray);
@@ -1024,6 +1146,9 @@ public class Block {
 	};
 	public static final Block NETHERBRICK = new Block(0x70, "Nether Brick", Texture.netherBrick, true);
 	public static final Block NETHERBRICKFENCE = new Block(NETHERBRICKFENCE_ID, "Nether Brick Fence", Texture.unknown, false, true) {
+		{
+			isNetherBrickFenceConnector = true;
+		}
 		@Override
 		public boolean intersect(Ray ray) {
 			return FenceModel.intersect(ray, Texture.netherBrick);
@@ -1080,7 +1205,11 @@ public class Block {
 		}
 	};
 	public static final Block REDSTONELAMPOFF = new Block(0x7B, "Redstone Lamp (off)", Texture.redstoneLampOff, true);
-	public static final Block REDSTONELAMPON = new Block(0x7C, "Redstone Lamp (on)", Texture.redstoneLampOn, true);
+	public static final Block REDSTONELAMPON = new Block(0x7C, "Redstone Lamp (on)", Texture.redstoneLampOn, true) {
+		{
+			isEmitter = true;
+		}
+	};
 	public static final Block DOUBLEWOODENSLAB = new Block(0x7D, "Double Wooden Slab", Texture.oakPlanks, false, true) {
 		@Override
 		public boolean intersect(Ray ray) {
@@ -1158,7 +1287,11 @@ public class Block {
 			return TripwireModel.intersection(ray);
 		}
 	};
-	public static final Block EMERALDBLOCK = new Block(0x85, "Emerald Block", Texture.emeraldBlock, true);
+	public static final Block EMERALDBLOCK = new Block(0x85, "Emerald Block", Texture.emeraldBlock, true) {
+		{
+			isShiny = true;
+		}
+	};
 	public static final Block SPRUCEWOODSTAIRS = new Block(0x86, "Spruce Wood Stairs", Texture.sprucePlanks, false, true) {
 		@Override
 		public boolean intersect(Ray ray) {
@@ -1371,6 +1504,14 @@ public class Block {
 	private final boolean solid;
 	private Texture frontTexture;
 	private Texture icon;
+	public boolean isWater = false;
+	public boolean isOccupied = true;
+	public boolean isShiny = false;
+	public boolean isEmitter = false;
+	public boolean isIronBarConnector;
+	public boolean isGlassPaneConnector;
+	public boolean isFenceConnector;
+	public boolean isNetherBrickFenceConnector;
 
 	Block(int id, String name, Texture icon, float refractionIndex) {
 		this(id, name, icon, icon, false, refractionIndex, false);
@@ -1408,6 +1549,11 @@ public class Block {
 		this.localIntersect = localIntersect;
 		this.refractionIndex = refractionIndex;
 		this.icon = icon;
+		
+		isIronBarConnector = solid;
+		isGlassPaneConnector = solid;
+		isFenceConnector = solid;
+		isNetherBrickFenceConnector = solid;
 		
 		setTexture(texture);
 	}

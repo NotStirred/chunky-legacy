@@ -431,7 +431,7 @@ public class Layer {
 						y -= 1;
 						for (; y >= 0; --y) {
 							Block block1 = Block.values[blocksArray[Chunk.chunkIndex(x, y, z)]];
-							if (!BlockType.water.contains(block1))
+							if (!block1.isWater)
 								break;
 							depth += 1;
 						}
@@ -567,10 +567,10 @@ public class Layer {
 				int luftspalt = 0; 
 				for (; y > 1; --y) {
 					Block block = Block.values[blocksArray[Chunk.chunkIndex(x, y, z)] & 0xFF];
-					if (BlockType.unoccupiedBlock.contains(block)) {
+					if (!block.isOccupied) {
 						y -= 1;
 						Block block1 = Block.values[blocksArray[Chunk.chunkIndex(x, y, z)] & 0xFF];
-						if (BlockType.unoccupiedBlock.contains(block1)) {
+						if (!block1.isOccupied) {
 							luftspalt++;
 							y -= 1;
 						}
@@ -606,7 +606,7 @@ public class Layer {
 				y = Math.max(1, y-1);
 				for (; y > 1; --y) {
 					Block block = Block.values[0xFF & blocksArray[Chunk.chunkIndex(x, y, z)]];
-					if (block != Block.AIR && !BlockType.water.contains(block))
+					if (block != Block.AIR && !block.isWater)
 						break;
 				}
 				heightmap.set(y, pos.x*16+x, pos.z*16+z);

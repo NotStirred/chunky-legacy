@@ -37,7 +37,6 @@ import se.llbit.chunky.model.WaterModel;
 import se.llbit.chunky.renderer.ui.RenderControls;
 import se.llbit.chunky.world.Biomes;
 import se.llbit.chunky.world.Block;
-import se.llbit.chunky.world.BlockType;
 import se.llbit.chunky.world.Chunk;
 import se.llbit.chunky.world.ChunkPosition;
 import se.llbit.chunky.world.World;
@@ -847,7 +846,7 @@ public class Scene implements Refreshable {
 			double pSpecular = 0;
 
 			Block currentBlock = ray.getCurrentBlock();
-			if (BlockType.shiny.contains(currentBlock)) {
+			if (currentBlock.isShiny) {
 				if (currentBlock == Block.WATER)
 					pSpecular = WATER_SPECULAR;
 				else
@@ -867,7 +866,7 @@ public class Scene implements Refreshable {
 				first = false;
 			}
 			
-			if (BlockType.shiny.contains(currentBlock) &&
+			if (currentBlock.isShiny &&
 					random.nextDouble() < pSpecular) {
 
 				getSpecularReflectedRay(ray, reflected);
@@ -891,7 +890,7 @@ public class Scene implements Refreshable {
 
 						double emittance = 0;
 
-						if (emittersEnabled && BlockType.emitter.contains(currentBlock)) {
+						if (emittersEnabled && currentBlock.isEmitter) {
 
 							emittance = addEmitted;
 							ray.emittance.x = ray.color.x * ray.color.x * emitterIntensity;
@@ -1347,7 +1346,7 @@ public class Scene implements Refreshable {
 								// is there water above?
 								index = Chunk.chunkIndex(cx, cy+1, cz);
 								Block above = Block.values[0xFF & blocks[index]];
-								if (BlockType.water.contains(above)) {
+								if (above == Block.WATER) {
 									type = type | (1<<WaterModel.FULL_BLOCK);
 								} else if (above == Block.LILY_PAD) {
 									type = type | (1<<13);
@@ -1360,7 +1359,7 @@ public class Scene implements Refreshable {
 							if (cy < 255) {
 								// is there lava above?
 								index = Chunk.chunkIndex(cx, cy+1, cz);
-								if (BlockType.lava.contains(Block.values[0xFF & blocks[index]])) {
+								if (Block.values[0xFF & blocks[index]] == Block.LAVA) {
 									type = type | (1<<WaterModel.FULL_BLOCK);
 								}
 								type |= metadata << 8;
@@ -1416,7 +1415,7 @@ public class Scene implements Refreshable {
 						default:
 							 type |= metadata << 8;
 						}
-						if (BlockType.emitter.contains(block))
+						if (block.isEmitter)
 							emitters += 1;
 						if (block == Block.AIR)
 							type = 0;// air should always have type 0
@@ -1728,62 +1727,62 @@ public class Scene implements Refreshable {
 							break;
 						case Block.IRONBARS_ID:
 							other = Block.values[0xFF & octree.get(x, cy, z - 1)];
-							if (BlockType.ironBarConnector.contains(other))
+							if (other.isIronBarConnector)
 								type |= 1 << 8;
 							other = Block.values[0xFF & octree.get(x, cy, z + 1)];
-							if (BlockType.ironBarConnector.contains(other))
+							if (other.isIronBarConnector)
 								type |= 2 << 8;
 							other = Block.values[0xFF & octree.get(x + 1, cy, z)];
-							if (BlockType.ironBarConnector.contains(other))
+							if (other.isIronBarConnector)
 								type |= 4 << 8;
 							other = Block.values[0xFF & octree.get(x - 1, cy, z)];
-							if (BlockType.ironBarConnector.contains(other))
+							if (other.isIronBarConnector)
 								type |= 8 << 8;
 							octree.set(type, x, cy, z);
 							break;
 						case Block.GLASSPANE_ID:
 							other = Block.values[0xFF & octree.get(x, cy, z - 1)];
-							if (BlockType.glassPaneConnector.contains(other))
+							if (other.isGlassPaneConnector)
 								type |= 1 << 8;
 							other = Block.values[0xFF & octree.get(x, cy, z + 1)];
-							if (BlockType.glassPaneConnector.contains(other))
+							if (other.isGlassPaneConnector)
 								type |= 2 << 8;
 							other = Block.values[0xFF & octree.get(x + 1, cy, z)];
-							if (BlockType.glassPaneConnector.contains(other))
+							if (other.isGlassPaneConnector)
 								type |= 4 << 8;
 							other = Block.values[0xFF & octree.get(x - 1, cy, z)];
-							if (BlockType.glassPaneConnector.contains(other))
+							if (other.isGlassPaneConnector)
 								type |= 8 << 8;
 							octree.set(type, x, cy, z);
 							break;
 						case Block.FENCE_ID:
 							other = Block.values[0xFF & octree.get(x, cy, z - 1)];
-							if (BlockType.fenceConnector.contains(other))
+							if (other.isFenceConnector)
 								type |= 1 << 8;
 							other = Block.values[0xFF & octree.get(x, cy, z + 1)];
-							if (BlockType.fenceConnector.contains(other))
+							if (other.isFenceConnector)
 								type |= 2 << 8;
 							other = Block.values[0xFF & octree.get(x + 1, cy, z)];
-							if (BlockType.fenceConnector.contains(other))
+							if (other.isFenceConnector)
 								type |= 4 << 8;
 							other = Block.values[0xFF & octree.get(x - 1, cy, z)];
-							if (BlockType.fenceConnector.contains(other))
+							if (other.isFenceConnector)
 								type |= 8 << 8;
 							octree.set(type, x, cy, z);
 							fence++;
 							break;
 						case Block.NETHERBRICKFENCE_ID:
 							other = Block.values[0xFF & octree.get(x, cy, z - 1)];
-							if (BlockType.netherBrickFenceConnector.contains(other))
+							if (other.isNetherBrickFenceConnector)
 								type |= 1 << 8;
 							other = Block.values[0xFF & octree.get(x, cy, z + 1)];
-							if (BlockType.netherBrickFenceConnector.contains(other))
+							if (other.isNetherBrickFenceConnector)
 								type |= 2 << 8;
 							other = Block.values[0xFF & octree.get(x + 1, cy, z)];
-							if (BlockType.netherBrickFenceConnector.contains(other))
+							if (other.isNetherBrickFenceConnector)
 								type |= 4 << 8;
 							other = Block.values[0xFF & octree.get(x - 1, cy, z)];
-							if (BlockType.netherBrickFenceConnector.contains(other))
+							if (other.isNetherBrickFenceConnector)
 								type |= 8 << 8;
 							octree.set(type, x, cy, z);
 							fence++;
