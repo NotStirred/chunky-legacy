@@ -180,7 +180,7 @@ void reflect_diffuse(float3* o, float3* d, float3* n, uint2* state)
 		x = (float3) (1, 0, 0);
 	}
 	
-	u = cross_fp3(x, *n);
+	u = normalize(cross_fp3(x, *n));
 	v = cross_fp3(u, *n);
 	
 	(*d) = u * t.x + v * t.y + (*n) * t.z;
