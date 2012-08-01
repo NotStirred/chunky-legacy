@@ -32,6 +32,7 @@ import java.io.FilenameFilter;
 import java.io.IOException;
 import java.util.Collection;
 import java.util.LinkedList;
+import java.util.concurrent.atomic.AtomicInteger;
 import java.util.zip.GZIPInputStream;
 import java.util.zip.GZIPOutputStream;
 
@@ -143,14 +144,14 @@ public class RenderManager extends Thread implements Renderer {
 	private Scene bufferedScene;
 	
 	/**
-	 * Bitmask for worker threads.
+	 * Next job on the job queue.
 	 */
-	private boolean[] tickets = new boolean[NUM_JOBS];
+	private final AtomicInteger nextJob;
 	
 	/**
-	 * Bitmask for done tiles.
+	 * Number of completed jobs.
 	 */
-	private long done;
+	private int finishedJobs;
 	
 	private RayPool rayPool;
 	
@@ -196,6 +197,9 @@ public class RenderManager extends Thread implements Renderer {
 		// init worker data pools
 		rayPool = new RayPool();
 		
+		nextJob = new AtomicInteger(NUM_JOBS);
+		finishedJobs = NUM_JOBS;
+			
 		// start worker threads
 		long seed = System.currentTimeMillis();
 		workers = new Thread[numThreads];
@@ -208,8 +212,6 @@ public class RenderManager extends Thread implements Renderer {
 	public void run() {
 		try {
 
-			done = NUM_JOBS;
-			
 			while (!isInterrupted()) {
 				
 				scene.waitOnRefreshRequest();
@@ -622,7 +624,7 @@ public class RenderManager extends Thread implements Renderer {
 	}
 	
 	private synchronized void waitOnWorkers() throws InterruptedException {
-		while (done < NUM_JOBS)
+		while (finishedJobs < NUM_JOBS)
 			wait();
 	}
 	
@@ -631,38 +633,34 @@ public class RenderManager extends Thread implements Renderer {
 		bufferedScene.gamma = scene.gamma;
 		finalizeBuffer = updateBuffer;
 		
-		for (int i = 0; i < NUM_JOBS; ++i)
-			tickets[i] = true;
-		done = 0;
+		nextJob.set(0);
+		finishedJobs = 0;
 		notifyAll();
 	}
 
 	/**
-	 * Get a worker ticket
-	 * @return Ticket ID
+	 * Get a job from the job queue
+	 * @return Next job Id
 	 * @throws InterruptedException
 	 */
-	public final synchronized int getTicket() throws InterruptedException {
-		while (true) {
-			if (done < NUM_JOBS) {
-				for (int jobId = 0; jobId < NUM_JOBS; ++jobId) {
-					if (tickets[jobId]) {
-						tickets[jobId] = false;
-						return jobId;
-					}
-				}
+	public int getNextJob() throws InterruptedException {
+		int jobId = nextJob.getAndIncrement();
+		if (jobId >= NUM_JOBS) {
+			synchronized (this) {
+				do {
+					wait();
+					jobId = nextJob.getAndIncrement();
+				} while (jobId >= NUM_JOBS);
 			}
-		
-			wait();
 		}
+		return jobId;
 	}
 	
 	/**
 	 * Report finished job
-	 * @param jobId
 	 */
-	public final synchronized void jobDone(int jobId) {
-		done += 1;
+	public final synchronized void jobDone() {
+		finishedJobs++;
 		notifyAll();
 	}
 	

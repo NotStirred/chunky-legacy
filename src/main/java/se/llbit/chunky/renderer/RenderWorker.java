@@ -65,11 +65,9 @@ public class RenderWorker extends Thread {
 	public void run() {
 		try {
 			try {
-				int jobId;
 				while (!isInterrupted()) {
-					jobId = manager.getTicket();
-					work(jobId);
-					manager.jobDone(jobId);
+					work(manager.getNextJob());
+					manager.jobDone();
 				}
 			} catch (InterruptedException e) {
 			}
