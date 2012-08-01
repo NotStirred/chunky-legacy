@@ -308,13 +308,13 @@ __kernel void path_trace(
 			}
 		}
 
-		reflect_diffuse(&o, &d, &n, &seed);
-
 		// kill ray
 		if (kill(ray_depth, &seed))
 			break;
 		ray_depth += 1;
 
+		// find diffuse reflected ray
+		reflect_diffuse(&o, &d, &n, &seed);
 	}
 
 	output[index*3] = sinv * (output[index*3] * num_samples + light.x);
