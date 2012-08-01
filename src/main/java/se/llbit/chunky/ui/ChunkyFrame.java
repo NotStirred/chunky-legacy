@@ -149,9 +149,9 @@ public class ChunkyFrame extends JFrame {
 			case KeyEvent.VK_SHIFT:
 				chunky.setShiftModifier(true);
 				break;
-			case KeyEvent.VK_C:
+			/*case KeyEvent.VK_C:
 				chunky.openCLTestRenderer();
-				break;
+				break;*/
 			}
 		}
 		
