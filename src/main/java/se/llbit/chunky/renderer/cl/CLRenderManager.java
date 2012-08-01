@@ -277,10 +277,10 @@ public class CLRenderManager extends Thread implements Renderer,
 	        for (int j = 0; j < 256; ++j) {
 	        	Block block = Block.values[j];
 	        	float[] color;
-	        	switch (block) {
-	        	case LEAVES:
-	        	case GRASS:
-	        	case TALLGRASS:
+	        	switch (block.id) {
+	        	case Block.LEAVES_ID:
+	        	case Block.GRASS_ID:
+	        	case Block.TALLGRASS_ID:
 	        		color = Biomes.getColorCorrected(0);
 	        		break;
         		default:

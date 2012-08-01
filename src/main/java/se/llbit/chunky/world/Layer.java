@@ -389,11 +389,11 @@ public class Layer {
 					Block block = Block.values[blockId];
 					float[] blockColor = new float[4];
 					
-					switch (block) {
+					switch (block.id) {
 					
-					case LEAVES:
-					case GRASS:
-					case TALLGRASS:
+					case Block.LEAVES_ID:
+					case Block.GRASS_ID:
+					case Block.TALLGRASS_ID:
 						int biomeId = 0xFF & biomes[Chunk.chunkXZIndex(x, z)];
 						Color.getRGBComponents(Biomes.getColor(biomeId), blockColor);
 						blockColor[3] = 1.f;// grass colors don't include alpha
@@ -401,7 +401,7 @@ public class Layer {
 						y -= 1;
 						break;
 						
-					case WOOL:
+					case Block.WOOL_ID:
 						int woolType = 0xFF & blockData[Chunk.chunkIndex(x, y, z)/2];
 						woolType >>= (x % 2) * 4;
 						woolType &= 0xF;
@@ -412,7 +412,7 @@ public class Layer {
 						y -= 1;
 						break;
 						
-					case ICE:
+					case Block.ICE_ID:
 						Color.getRGBAComponents(Block.ICE.getAvgTopRGB(), blockColor);
 						color = blend(color, blockColor);
 						y -= 1;
@@ -425,8 +425,8 @@ public class Layer {
 						}
 						break;
 						
-					case WATER:
-					case STATIONARYWATER:
+					case Block.WATER_ID:
+					case Block.STATIONARYWATER_ID:
 						int depth = 1;
 						y -= 1;
 						for (; y >= 0; --y) {

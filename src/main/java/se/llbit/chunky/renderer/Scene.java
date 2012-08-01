@@ -1336,13 +1336,13 @@ public class Scene implements Refreshable {
 						
 						int type = block.id;
 						// store metadata
-						switch (block) {
-						case LILY_PAD:
+						switch (block.id) {
+						case Block.LILY_PAD_ID:
 							// set lily pad to AIR
 							type = 0;
 							break;
 							
-						case WATER:
+						case Block.WATER_ID:
 							if (cy < 255) {
 								// is there water above?
 								index = Chunk.chunkIndex(cx, cy+1, cz);
@@ -1356,7 +1356,7 @@ public class Scene implements Refreshable {
 							}
 							break;
 							
-						case LAVA:
+						case Block.LAVA_ID:
 							if (cy < 255) {
 								// is there lava above?
 								index = Chunk.chunkIndex(cx, cy+1, cz);
@@ -1367,7 +1367,7 @@ public class Scene implements Refreshable {
 							}
 							break;
 							
-						case GRASS:
+						case Block.GRASS_ID:
 							if (cy < 255) {
 								// is it snow covered?
 								index = Chunk.chunkIndex(cx, cy+1, cz);
@@ -1378,16 +1378,16 @@ public class Scene implements Refreshable {
 							}
 							// fallthrough!
 							
-						case TALLGRASS:
-						case LEAVES:
+						case Block.TALLGRASS_ID:
+						case Block.LEAVES_ID:
 							// save biome ID
 							int biomeId = 0xFF & biomes[Chunk.chunkXZIndex(cx, cz)];
 							type |= biomeId << 24;
 							type |= metadata << 8;
 							break;
 							
-						case WOODENDOOR:
-						case IRONDOOR:
+						case Block.WOODENDOOR_ID:
+						case Block.IRONDOOR_ID:
 							if ((metadata & 8) != 0) {
 								// top
 								int bottom = 0;
@@ -1467,8 +1467,8 @@ public class Scene implements Refreshable {
 						int corner3;
 						
 						Block other;
-						switch (block) {
-						case WATER:
+						switch (block.id) {
+						case Block.WATER_ID:
 							fullBlock = (type >> WaterModel.FULL_BLOCK) & 1;
 							if (fullBlock != 0) break;
 							
@@ -1572,7 +1572,7 @@ public class Scene implements Refreshable {
 							type |= (corner3 << 28);
 							octree.set(type, x, cy, z);
 							break;
-						case LAVA:
+						case Block.LAVA_ID:
 							fullBlock = (type >> WaterModel.FULL_BLOCK) & 1;
 							if (fullBlock != 0) break;
 							
@@ -1676,7 +1676,7 @@ public class Scene implements Refreshable {
 							type |= (corner3 << 28);
 							octree.set(type, x, cy, z);
 							break;
-						case TRIPWIRE:
+						case Block.TRIPWIRE_ID:
 							other = Block.values[0xFF & octree.get(x - 1, cy, z)];
 							if (other == Block.TRIPWIRE || other == Block.TRIPWIREHOOK) {
 								type |= 1 << 12;
@@ -1687,7 +1687,7 @@ public class Scene implements Refreshable {
 							}
 							octree.set(type, x, cy, z);
 							break;
-						case MELONSTEM:
+						case Block.MELONSTEM_ID:
 							if (Block.values[0xFF & octree.get(x - 1, cy, z)] == Block.MELON)
 								type |= 1 << 16;
 							else if (Block.values[0xFF & octree.get(x + 1, cy, z)] == Block.MELON)
@@ -1698,7 +1698,7 @@ public class Scene implements Refreshable {
 								type |= 4 << 16;
 							octree.set(type, x, cy, z);
 							break;
-						case PUMPKINSTEM:
+						case Block.PUMPKINSTEM_ID:
 							if (Block.values[0xFF & octree.get(x - 1, cy, z)] == Block.PUMPKIN)
 								type |= 1 << 16;
 							else if (Block.values[0xFF & octree.get(x + 1, cy, z)] == Block.PUMPKIN)
@@ -1709,7 +1709,7 @@ public class Scene implements Refreshable {
 								type |= 4 << 16;
 							octree.set(type, x, cy, z);
 							break;
-						case CHEST:
+						case Block.CHEST_ID:
 							int dir = type >> 8;
 							int tex = 0;
 							if (dir < 4) {
@@ -1726,7 +1726,7 @@ public class Scene implements Refreshable {
 							type |= tex << 16;
 							octree.set(type, x, cy, z);
 							break;
-						case IRONBARS:
+						case Block.IRONBARS_ID:
 							other = Block.values[0xFF & octree.get(x, cy, z - 1)];
 							if (BlockType.ironBarConnector.contains(other))
 								type |= 1 << 8;
@@ -1741,7 +1741,7 @@ public class Scene implements Refreshable {
 								type |= 8 << 8;
 							octree.set(type, x, cy, z);
 							break;
-						case GLASSPANE:
+						case Block.GLASSPANE_ID:
 							other = Block.values[0xFF & octree.get(x, cy, z - 1)];
 							if (BlockType.glassPaneConnector.contains(other))
 								type |= 1 << 8;
@@ -1756,7 +1756,7 @@ public class Scene implements Refreshable {
 								type |= 8 << 8;
 							octree.set(type, x, cy, z);
 							break;
-						case FENCE:
+						case Block.FENCE_ID:
 							other = Block.values[0xFF & octree.get(x, cy, z - 1)];
 							if (BlockType.fenceConnector.contains(other))
 								type |= 1 << 8;
@@ -1772,7 +1772,7 @@ public class Scene implements Refreshable {
 							octree.set(type, x, cy, z);
 							fence++;
 							break;
-						case NETHERBRICKFENCE:
+						case Block.NETHERBRICKFENCE_ID:
 							other = Block.values[0xFF & octree.get(x, cy, z - 1)];
 							if (BlockType.netherBrickFenceConnector.contains(other))
 								type |= 1 << 8;

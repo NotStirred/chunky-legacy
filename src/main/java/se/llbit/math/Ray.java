@@ -381,19 +381,19 @@ public class Ray {
 	public String getBlockExtraInfo() {
 		int data = getBlockData();
 		Block block = getCurrentBlock();
-		switch (block) {
-		case WATER:
-		case LAVA:
+		switch (block.id) {
+		case Block.WATER_ID:
+		case Block.LAVA_ID:
 			return "level: " + data;
-		case TORCH:
-		case REDSTONETORCHOFF:
-		case REDSTONETORCHON:
+		case Block.TORCH_ID:
+		case Block.REDSTONETORCHOFF_ID:
+		case Block.REDSTONETORCHON_ID:
 			return torchDir[data % 6];
-		case COCOAPLANT:
+		case Block.COCOAPLANT_ID:
 			return cocoaSize[data>>2];
-		case WOOD:
+		case Block.WOOD_ID:
 			return woodType[data & 3];
-		case WOOL:
+		case Block.WOOL_ID:
 			return woolColor[data];
 		default:
 			return "";
