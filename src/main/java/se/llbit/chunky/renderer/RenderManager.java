@@ -143,14 +143,14 @@ public class RenderManager extends Thread implements Renderer {
 	private Scene bufferedScene;
 	
 	/**
-	 * Bitmask for worker threads.
+	 * Next render job.
 	 */
-	private boolean[] tickets = new boolean[NUM_JOBS];
+	private int nextJob;
 	
 	/**
-	 * Bitmask for done tiles.
+	 * Finished render jobs.
 	 */
-	private long done;
+	private int finishedJobs;
 	
 	private RayPool rayPool;
 	
@@ -208,7 +208,7 @@ public class RenderManager extends Thread implements Renderer {
 	public void run() {
 		try {
 
-			done = NUM_JOBS;
+			finishedJobs = NUM_JOBS;
 			
 			while (!isInterrupted()) {
 				
@@ -622,7 +622,7 @@ public class RenderManager extends Thread implements Renderer {
 	}
 	
 	private synchronized void waitOnWorkers() throws InterruptedException {
-		while (done < NUM_JOBS)
+		while (finishedJobs < NUM_JOBS)
 			wait();
 	}
 	
@@ -631,9 +631,8 @@ public class RenderManager extends Thread implements Renderer {
 		bufferedScene.gamma = scene.gamma;
 		finalizeBuffer = updateBuffer;
 		
-		for (int i = 0; i < NUM_JOBS; ++i)
-			tickets[i] = true;
-		done = 0;
+		nextJob = 0;
+		finishedJobs = 0;
 		notifyAll();
 	}
 
@@ -643,18 +642,10 @@ public class RenderManager extends Thread implements Renderer {
 	 * @throws InterruptedException
 	 */
 	public final synchronized int getTicket() throws InterruptedException {
-		while (true) {
-			if (done < NUM_JOBS) {
-				for (int jobId = 0; jobId < NUM_JOBS; ++jobId) {
-					if (tickets[jobId]) {
-						tickets[jobId] = false;
-						return jobId;
-					}
-				}
-			}
-		
+		while (nextJob >= NUM_JOBS) {
 			wait();
 		}
+		return nextJob++;
 	}
 	
 	/**
@@ -662,7 +653,7 @@ public class RenderManager extends Thread implements Renderer {
 	 * @param workerId
 	 */
 	public final synchronized void jobDone(int workerId) {
-		done += 1;
+		finishedJobs += 1;
 		notifyAll();
 	}
 	
