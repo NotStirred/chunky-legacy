@@ -368,13 +368,13 @@ public class Camera {
 	 * Calculate a ray shooting out of the camera
 	 * @param ray
 	 * @param d
-	 * @param ro
+	 * @param o
 	 * @param random
 	 * @param aspect
 	 * @param x
 	 * @param y
 	 */
-	public void calcViewRay(Ray ray, Vector3d d, Vector3d ro, Random random,
+	public void calcViewRay(Ray ray, Vector3d d, Vector3d o, Random random,
 			double aspect, double x, double y) {
 		
 		if (infDof) {
@@ -386,11 +386,11 @@ public class Camera {
 			// image plane coordinates flipped to account for
 			// the flipped image through lens simulation
 			d.set(fovTan * y, -1, aspect * x);
-			doLens(random, d, ro, - fovTan * y, - aspect * fovTan * x);
+			doLens(random, d, o, - fovTan * y, - aspect * fovTan * x);
 			transform.transform(d);
-			transform.transform(ro);
-			ro.add(pos);
-			ray.set(ro, d);
+			transform.transform(o);
+			o.add(pos);
+			ray.set(o, d);
 		}
 	}
 	

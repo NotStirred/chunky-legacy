@@ -16,7 +16,14 @@
  */
 package se.llbit.chunky.renderer;
 
+import java.util.Random;
+
 import org.apache.log4j.Logger;
+
+import se.llbit.math.Ray;
+import se.llbit.math.Ray.RayPool;
+import se.llbit.math.Vector3d;
+import se.llbit.util.VectorPool;
 
 /**
  * Performs rendering work.
@@ -30,17 +37,29 @@ public class RenderWorker extends Thread {
 	
 	private int id;
 	private RenderManager manager;
+	
+	private final Vector3d d = new Vector3d();
+	private final Vector3d o = new Vector3d();
+	private final Ray ray;
+	private final RayPool rayPool;
+	private final VectorPool vectorPool;
+	private final Random random;
 
 	/**
 	 * Create a new render worker, slave to a given render manager.
 	 * @param manager
 	 * @param id
+	 * @param seed 
 	 */
-	public RenderWorker(RenderManager manager, int id) {
+	public RenderWorker(RenderManager manager, int id, long seed) {
 		super("3D Render Worker " + id);
 		
 		this.manager = manager;
 		this.id = id;
+		vectorPool = new VectorPool();
+		rayPool = new RayPool();
+		ray = rayPool.get();
+		random = new Random(seed);
 	}
 	
 	public void run() {
@@ -49,7 +68,7 @@ public class RenderWorker extends Thread {
 				int jobId;
 				while (!isInterrupted()) {
 					jobId = manager.getTicket();
-					manager.work(id, jobId);
+					work(jobId);
 					manager.jobDone(jobId);
 				}
 			} catch (InterruptedException e) {
@@ -58,6 +77,117 @@ public class RenderWorker extends Thread {
 			logger.error("Render worker " + id +
 					" crashed with uncaught exception.", e);
 		}
+	}
+	
+	/**
+	 * Perform work
+	 * @param jobId
+	 */
+	private final void work(int jobId) {
+
+		int canvasWidth = manager.getCanvasWidth();
+		int canvasHeight = manager.getCanvasHeight();
+		Scene bufferedScene = manager.bufferedScene();
+		int width = manager.getJobWidth(jobId);
+		int height = manager.getJobHeight(jobId);
+		int xoffset = manager.getXOffset(jobId);
+		int yoffset = manager.getYOffset(jobId);
+		double aspect = canvasWidth / (double) canvasHeight;
+		double[][][] samples = manager.getSampleBuffer(jobId);
+		double sr;
+		double sg;
+		double sb;
+		
+		if (bufferedScene.pathTrace()) {
+			
+			for (int x = 0; x < width; ++x) {
+				for (int y = 0; y < height; ++y) {
+					sr = sg = sb = 0;
+					for (int i = 0; i < RenderManager.SPP; ++i) {
+						double oy = 2 * random.nextDouble();
+						double ox = 2 * random.nextDouble();
+						if (oy < 1)
+							oy = Math.sqrt(oy) - 1;
+						else
+							oy = 1 - Math.sqrt(2 - oy);
+						if (ox < 1)
+							ox = Math.sqrt(ox) - 1;
+						else
+							ox = 1 - Math.sqrt(2 - ox);
+						
+						bufferedScene.camera().calcViewRay(ray, d, o,
+								random, aspect,
+								(.5 - (x + xoffset + ox) / canvasWidth),
+								(-.5 + (y + yoffset + oy) / canvasHeight));
+						
+						bufferedScene.pathTrace(ray, rayPool, vectorPool, random);
+
+						sr += ray.color.x;
+						sg += ray.color.y;
+						sb += ray.color.z;
+					}
+					double sinv = 1.0 / (bufferedScene.spp + RenderManager.SPP);
+					samples[x][y][0] = (samples[x][y][0] *
+							bufferedScene.spp + sr) * sinv;
+					samples[x][y][1] = (samples[x][y][1] *
+							bufferedScene.spp + sg) * sinv;
+					samples[x][y][2] = (samples[x][y][2] *
+							bufferedScene.spp + sb) * sinv;
+				}
+			}
+				
+		} else {
+			
+
+			boolean needSecond = bufferedScene.previewCount > 1;
+			for (int x = 0; x < width; ++x) {
+				double rayx = bufferedScene.camera().fovTan * aspect *
+						(.5 - (double) (x + xoffset) / canvasWidth);
+				for (int y = 0; y < height; ++y) {
+					if (!needSecond && ((x+y)%2 == 0)) {
+						continue;
+					} else if (needSecond) {
+						if ((x+y)%2 == 1) {
+							if (y%2 == 0) {
+								samples[x][y][0] = samples[x-1][y][0];
+								samples[x][y][1] = samples[x-1][y][1];
+								samples[x][y][2] = samples[x-1][y][2];
+							}
+							continue;
+						}
+					} 
+					ray.setDefault();
+					ray.d.set(bufferedScene.camera().fovTan *
+							(-.5 + (double) (y + yoffset) / canvasHeight),
+							-1, rayx);
+					ray.d.normalize();
+					bufferedScene.camera().transform(ray.d);
+					
+					ray.x.set(bufferedScene.camera().getPosition());
+					bufferedScene.quickTrace(ray);
+						
+					samples[x][y][0] = ray.color.x;
+					samples[x][y][1] = ray.color.y;
+					samples[x][y][2] = ray.color.z;
+					if (needSecond && y%2 == 1) {
+						if (x > 0) {
+							samples[x-1][y][0] = ray.color.x;
+							samples[x-1][y][1] = ray.color.y;
+							samples[x-1][y][2] = ray.color.z;
+						}
+						if (x+2 == width) {
+							samples[x+1][y][0] = ray.color.x;
+							samples[x+1][y][1] = ray.color.y;
+							samples[x+1][y][2] = ray.color.z;
+						}
+					}
+				}
+			}
+
+		}
+		
+		if (manager.finalizeBuffer)
+			manager.finalizeJob(jobId);
 	}
 
 }
