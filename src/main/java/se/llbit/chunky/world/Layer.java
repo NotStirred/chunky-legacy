@@ -175,6 +175,7 @@ public class Layer {
 		Graphics g = rbuff.getGraphics();
 		g.setColor(new java.awt.Color(1,1,1,0.35f));
 		g.fillRect(x0, z0, view.chunkScale, view.chunkScale);
+		g.setColor(highlight);
 		
 		if (view.chunkScale == 16) {
 			
@@ -217,7 +218,6 @@ public class Layer {
 						break;
 
 					if (hlBlock.id == (0xFF & blocks[x * 16 + z])) {
-						g.setColor(highlight);
 						g.fillRect(xp0, yp0, xp1 - xp0, yp1 - yp0);
 					}
 				}
