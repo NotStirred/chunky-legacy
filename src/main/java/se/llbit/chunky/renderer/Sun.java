@@ -210,14 +210,17 @@ public class Sun {
 	private void initSun() {
 		double theta = polarAngle;
 		double phi = thetaZ;
+		
 		sw.x = Math.cos(theta);
+		sw.y = Math.sin(phi);
 		sw.z = Math.sin(theta);
+
 		double r = Math.sqrt(sw.x*sw.x + sw.z*sw.z);
 		r = Math.abs(Math.cos(phi) / r);
+		
 		sw.x *= r;
 		sw.z *= r;
-		sw.y = Math.sin(phi);
-
+		
 		if (Math.abs(sw.x) > .1)
 			su.set(0, 1, 0);
 		else
@@ -399,11 +402,11 @@ public class Sun {
 	 * @param vectorPool
 	 */
 	public void getRandomSunDirection(Ray reflected, Random random, VectorPool vectorPool) {
-		double eps1 = random.nextDouble();
-		double eps2 = random.nextDouble();
-		double cos_a = 1-eps1 + eps1*RADIUS_COS;
+		double x1 = random.nextDouble();
+		double x2 = random.nextDouble();
+		double cos_a = 1-x1 + x1*RADIUS_COS;
 		double sin_a = Math.sqrt(1 - cos_a*cos_a);
-		double phi = 2 * Math.PI * eps2;
+		double phi = 2 * Math.PI * x2;
 
 		Vector3d u = vectorPool.get(su);
 		Vector3d v = vectorPool.get(sv);

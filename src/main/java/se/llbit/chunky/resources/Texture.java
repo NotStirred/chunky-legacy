@@ -445,10 +445,17 @@ public class Texture {
 	}
 	
 	/**
-	 * @return The average color of this texture
+	 * Get the average linear color of this texture
 	 */
 	public void getAvgColorLinear(Vector4d c) {
 		c.set(avgColorLinear);
+	}
+	
+	/**
+	 * @return The average color of this texture
+	 */
+	public float[] getAvgColorLinear() {
+		return avgColorLinear;
 	}
 
 	public BufferedImage getImage() {

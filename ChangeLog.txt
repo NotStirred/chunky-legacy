@@ -9,6 +9,7 @@
       Minecraft worlds
     * Small stability improvements
     * Fixed block highlight rendering bug
+    * Improved the responsiveness of the 3D render preview
 
 1.0.12 - 2012-07-30
     * Render progress bar displays the chunk finalization progress when

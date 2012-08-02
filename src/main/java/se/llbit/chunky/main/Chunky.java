@@ -29,6 +29,7 @@ import javax.swing.UIManager;
 
 import se.llbit.chunky.renderer.RenderContext;
 import se.llbit.chunky.renderer.RenderManager;
+import se.llbit.chunky.renderer.cl.CLRenderManager;
 import se.llbit.chunky.renderer.ui.NewSceneDialog;
 import se.llbit.chunky.renderer.ui.RenderControls;
 import se.llbit.chunky.renderer.ui.SceneDirectoryPicker;
@@ -881,5 +882,16 @@ public class Chunky implements ChunkDiscoveryListener {
 				}
 			}
 		}
+	}
+
+	/**
+	 * Open the OpenCL test renderer
+	 */
+	public void openCLTestRenderer() {
+		CLRenderManager renderer = new CLRenderManager(
+				getFrame(),
+				getWorld(),
+				getSelectedChunks());
+		renderer.start();
 	}
 }

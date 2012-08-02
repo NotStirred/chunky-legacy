@@ -32,7 +32,7 @@ import java.io.FilenameFilter;
 import java.io.IOException;
 import java.util.Collection;
 import java.util.LinkedList;
-import java.util.Random;
+import java.util.concurrent.atomic.AtomicInteger;
 import java.util.zip.GZIPInputStream;
 import java.util.zip.GZIPOutputStream;
 
@@ -53,7 +53,6 @@ import se.llbit.math.Ray;
 import se.llbit.math.Vector3d;
 import se.llbit.math.Ray.RayPool;
 import se.llbit.resources.ImageLoader;
-import se.llbit.util.VectorPool;
 
 /**
  * Manages the 3D render worker threads.
@@ -99,7 +98,7 @@ public class RenderManager extends Thread implements Renderer {
 	public static final int SEG_Y = 8;
 	
 	private static final int NUM_JOBS = SEG_X * SEG_Y;
-	private static final int SPP = 1;
+	static final int SPP = 1;
 	private final int numThreads;
 	
 	private static final Logger logger =
@@ -116,7 +115,7 @@ public class RenderManager extends Thread implements Renderer {
 	public boolean saveDumps = true;
 	
 	private boolean updateBuffer = false;
-	private boolean finalizeBuffer = false;
+	boolean finalizeBuffer = false;
 	
 	private RenderCanvas canvas;
 	private Thread[] workers;
@@ -145,18 +144,16 @@ public class RenderManager extends Thread implements Renderer {
 	private Scene bufferedScene;
 	
 	/**
-	 * Bitmask for worker threads.
+	 * Next job on the job queue.
 	 */
-	private boolean[] tickets = new boolean[NUM_JOBS];
+	private final AtomicInteger nextJob;
 	
 	/**
-	 * Bitmask for done tiles.
+	 * Number of completed jobs.
 	 */
-	private long done;
+	private final AtomicInteger finishedJobs;
 	
-	private RayPool[] rayPool;
-	private VectorPool[] vectorPool;
-	private Random[] random;
+	private RayPool rayPool;
 	
 	private static BufferedImage watermark = ImageLoader.get("watermark.png");
 	
@@ -198,23 +195,16 @@ public class RenderManager extends Thread implements Renderer {
 		initBuffers();
 		
 		// init worker data pools
-		rayPool = new RayPool[numThreads];
-		vectorPool = new VectorPool[numThreads+1];
-		random = new Random[numThreads+1];
+		rayPool = new RayPool();
 		
-		long seed = System.currentTimeMillis();
-		for (int i = 0; i < numThreads; ++i) {
-			rayPool[i] = new Ray.RayPool();
-			vectorPool[i] = new VectorPool();
-			random[i] = new Random(seed + i);
-		}
-		vectorPool[numThreads] = new VectorPool();
-		random[numThreads] = new Random(seed + numThreads);
-		
+		nextJob = new AtomicInteger(NUM_JOBS);
+		finishedJobs = new AtomicInteger(NUM_JOBS);
+			
 		// start worker threads
+		long seed = System.currentTimeMillis();
 		workers = new Thread[numThreads];
 		for (int i = 0; i < numThreads; ++i) {
-			workers[i] = new RenderWorker(this, i);
+			workers[i] = new RenderWorker(this, i, seed + i);
 			workers[i].start();
 		}
 	}
@@ -222,8 +212,6 @@ public class RenderManager extends Thread implements Renderer {
 	public void run() {
 		try {
 
-			done = NUM_JOBS;
-			
 			while (!isInterrupted()) {
 				
 				scene.waitOnRefreshRequest();
@@ -539,9 +527,16 @@ public class RenderManager extends Thread implements Renderer {
 	public synchronized void updateCanvas(String warningText) {
 		synchronized (backBuffer) {
 			try {
-				// paint to back buffer
+				// flip buffers
+				BufferedImage tmp = buffer;
+				buffer = backBuffer;
+				backBuffer = tmp;
+		
+				Raster raster = buffer.getRaster();
+				DataBufferInt dataBuffer = (DataBufferInt) raster.getDataBuffer();
+				bufferData = dataBuffer.getData();
+				
 				Graphics g = backBuffer.getGraphics();
-				g.drawImage(buffer, 0, 0, null);
 	
 				int width = canvasWidth;
 				int height = canvasHeight;
@@ -563,7 +558,7 @@ public class RenderManager extends Thread implements Renderer {
 						g.setColor(java.awt.Color.white);
 						g.drawLine(x0, y0-4, x0, y0+4);
 						g.drawLine(x0-4, y0, x0+4, y0);
-						Ray ray = rayPool[0].get();
+						Ray ray = rayPool.get();
 						bufferedScene.trace(ray);
 						g.setFont(infoFont);
 						if (ray.hit) {
@@ -576,7 +571,7 @@ public class RenderManager extends Thread implements Renderer {
 						Vector3d pos = scene.camera().getPosition();
 						g.drawString(String.format("(%.1f, %.1f, %.1f)",
 								pos.x, pos.y, pos.z), 5, 11);
-						rayPool[0].dispose(ray);
+						rayPool.dispose(ray);
 					}
 				}
 				
@@ -595,7 +590,7 @@ public class RenderManager extends Thread implements Renderer {
 	 * corresponding to the collected samples.
 	 * @param jobId
 	 */
-	private void finalizeJob(int jobId) {
+	void finalizeJob(int jobId) {
 		double r=0, g=0, b=0;
 		for (int x = 0; x < width[jobId]; ++x) {
 			for (int y = 0; y < height[jobId]; ++y) {
@@ -629,7 +624,7 @@ public class RenderManager extends Thread implements Renderer {
 	}
 	
 	private synchronized void waitOnWorkers() throws InterruptedException {
-		while (done < NUM_JOBS)
+		while (finishedJobs.get() < NUM_JOBS)
 			wait();
 	}
 	
@@ -638,152 +633,39 @@ public class RenderManager extends Thread implements Renderer {
 		bufferedScene.gamma = scene.gamma;
 		finalizeBuffer = updateBuffer;
 		
-		for (int i = 0; i < NUM_JOBS; ++i)
-			tickets[i] = true;
-		done = 0;
+		nextJob.set(0);
+		finishedJobs.set(0);
 		notifyAll();
 	}
 
 	/**
-	 * Get a worker ticket
-	 * @return Ticket ID
+	 * Get a job from the job queue
+	 * @return Next job Id
 	 * @throws InterruptedException
 	 */
-	public final synchronized int getTicket() throws InterruptedException {
-		while (true) {
-			if (done < NUM_JOBS) {
-				for (int jobId = 0; jobId < NUM_JOBS; ++jobId) {
-					if (tickets[jobId]) {
-						tickets[jobId] = false;
-						return jobId;
-					}
-				}
+	public int getNextJob() throws InterruptedException {
+		int jobId = nextJob.getAndIncrement();
+		if (jobId >= NUM_JOBS) {
+			synchronized (this) {
+				do {
+					wait();
+					jobId = nextJob.getAndIncrement();
+				} while (jobId >= NUM_JOBS);
 			}
-		
-			wait();
 		}
+		return jobId;
 	}
 	
 	/**
 	 * Report finished job
-	 * @param workerId
 	 */
-	public final synchronized void jobDone(int workerId) {
-		done += 1;
-		notifyAll();
-	}
-	
-	/**
-	 * Perform work
-	 * @param workerId
-	 * @param jobId
-	 */
-	public final void work(int workerId, int jobId) {
-
-		Vector3d d = vectorPool[workerId].get();
-		Vector3d ro = vectorPool[workerId].get();
-		Vector3d sample = vectorPool[workerId].get();
-		double aspect = canvasWidth / (double) canvasHeight;
-		
-		Ray ray = rayPool[workerId].get();
-
-		if (bufferedScene.pathTrace()) {
-			
-			for (int x = 0; x < width[jobId]; ++x) {
-				for (int y = 0; y < height[jobId]; ++y) {
-					sample.set(0, 0, 0);
-					for (int i = 0; i < SPP; ++i) {
-						double oy = 2 * random[workerId].nextDouble();
-						double ox = 2 * random[workerId].nextDouble();
-						if (oy < 1)
-							oy = Math.sqrt(oy) - 1;
-						else
-							oy = 1 - Math.sqrt(2 - oy);
-						if (ox < 1)
-							ox = Math.sqrt(ox) - 1;
-						else
-							ox = 1 - Math.sqrt(2 - ox);
-						
-						bufferedScene.camera().calcViewRay(ray, d, ro,
-								random[numThreads], aspect,
-								(.5 - (x + xoffset[jobId] + ox) / canvasWidth),
-								(-.5 + (y + yoffset[jobId] + oy) / canvasHeight));
-						
-						bufferedScene.pathTrace(ray,
-								rayPool[workerId], vectorPool[workerId],
-								random[workerId]);
-
-						sample.x += ray.color.x;
-						sample.y += ray.color.y;
-						sample.z += ray.color.z;
-					}
-					double sinv = 1.0 / (bufferedScene.spp + SPP);
-					samples[jobId][x][y][0] = (samples[jobId][x][y][0] *
-							bufferedScene.spp + sample.x) * sinv;
-					samples[jobId][x][y][1] = (samples[jobId][x][y][1] *
-							bufferedScene.spp + sample.y) * sinv;
-					samples[jobId][x][y][2] = (samples[jobId][x][y][2] *
-							bufferedScene.spp + sample.z) * sinv;
-				}
+	public void jobDone() {
+		int finished = finishedJobs.incrementAndGet();
+		if (finished >= NUM_JOBS) {
+			synchronized (this) {
+				notifyAll();
 			}
-				
-		} else {
-			
-
-			boolean needSecond = bufferedScene.previewCount > 1;
-			for (int x = 0; x < width[jobId]; ++x) {
-				double rayx = bufferedScene.camera().fovTan * aspect *
-						(.5 - (double) (x + xoffset[jobId]) / canvasWidth);
-				for (int y = 0; y < height[jobId]; ++y) {
-					if (!needSecond && ((x+y)%2 == 0)) {
-						continue;
-					} else if (needSecond) {
-						if ((x+y)%2 == 1) {
-							if (y%2 == 0) {
-								samples[jobId][x][y][0] = samples[jobId][x-1][y][0];
-								samples[jobId][x][y][1] = samples[jobId][x-1][y][1];
-								samples[jobId][x][y][2] = samples[jobId][x-1][y][2];
-							}
-							continue;
-						}
-					} 
-					ray.setDefault();
-					ray.d.set(bufferedScene.camera().fovTan *
-							(-.5 + (double) (y + yoffset[jobId]) / canvasHeight),
-							-1, rayx);
-					ray.d.normalize();
-					bufferedScene.camera().transform(ray.d);
-					
-					ray.x.set(bufferedScene.camera().getPosition());
-					bufferedScene.quickTrace(ray);
-						
-					samples[jobId][x][y][0] = ray.color.x;
-					samples[jobId][x][y][1] = ray.color.y;
-					samples[jobId][x][y][2] = ray.color.z;
-					if (needSecond && y%2 == 1) {
-						if (x > 0) {
-							samples[jobId][x-1][y][0] = ray.color.x;
-							samples[jobId][x-1][y][1] = ray.color.y;
-							samples[jobId][x-1][y][2] = ray.color.z;
-						}
-						if (x+2 == width[jobId]) {
-							samples[jobId][x+1][y][0] = ray.color.x;
-							samples[jobId][x+1][y][1] = ray.color.y;
-							samples[jobId][x+1][y][2] = ray.color.z;
-						}
-					}
-				}
-			}
-
 		}
-		
-		rayPool[workerId].dispose(ray);
-		vectorPool[workerId].dispose(d);
-		vectorPool[workerId].dispose(ro);
-		vectorPool[workerId].dispose(sample);
-		
-		if (finalizeBuffer)
-			finalizeJob(jobId);
 	}
 	
 	/**
@@ -799,7 +681,7 @@ public class RenderManager extends Thread implements Renderer {
 				
 				logger.info("Saving scene description " + targetFile.getName());
 		
-				bufferedScene.saveSceneDescription(targetFile);
+				bufferedScene.saveSceneDescription(renderControls, targetFile);
 				
 				logger.info("Scene saved");
 			}
@@ -997,5 +879,52 @@ public class RenderManager extends Thread implements Renderer {
 		scene.loadChunks(renderControls, world, chunksToLoad);
 		scene.moveCameraToCenter();
 		renderControls.show3DView();
+	}
+
+	/**
+	 * @return The buffered scene object
+	 */
+	public Scene bufferedScene() {
+		return bufferedScene;
+	}
+
+	/**
+	 * @param jobId
+	 * @return The job width
+	 */
+	public int getJobWidth(int jobId) {
+		return width[jobId];
+	}
+
+	/**
+	 * @param jobId
+	 * @return The job height
+	 */
+	public int getJobHeight(int jobId) {
+		return height[jobId];
+	}
+
+	/**
+	 * @param jobId
+	 * @return The Y-offset for the given job
+	 */
+	public int getXOffset(int jobId) {
+		return xoffset[jobId];
+	}
+
+	/**
+	 * @param jobId
+	 * @return The X-offset for the given job
+	 */
+	public int getYOffset(int jobId) {
+		return yoffset[jobId];
+	}
+
+	/**
+	 * @param jobId
+	 * @return The sample buffer for the given job
+	 */
+	public double[][][] getSampleBuffer(int jobId) {
+		return samples[jobId];
 	}
 }

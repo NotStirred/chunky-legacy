@@ -18,12 +18,11 @@ package se.llbit.chunky.renderer.cl;
 
 import static org.jocl.CL.*;
 
+import java.awt.Dimension;
 import java.awt.Graphics;
 import java.awt.image.BufferedImage;
 import java.awt.image.DataBufferInt;
 import java.io.ByteArrayOutputStream;
-import java.io.File;
-import java.io.FileInputStream;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.Reader;
@@ -31,6 +30,8 @@ import java.util.ArrayList;
 import java.util.Collection;
 import java.util.LinkedList;
 import java.util.Random;
+
+import javax.swing.JFrame;
 
 import org.apache.log4j.Logger;
 import org.jocl.Pointer;
@@ -47,7 +48,10 @@ import org.jocl.cl_program;
 import se.llbit.chunky.renderer.ProgressListener;
 import se.llbit.chunky.renderer.Renderer;
 import se.llbit.chunky.renderer.Scene;
-import se.llbit.chunky.renderer.ui.RenderCanvas;
+import se.llbit.chunky.renderer.ui.Chunk3DView;
+import se.llbit.chunky.renderer.ui.ViewListener;
+import se.llbit.chunky.world.Biomes;
+import se.llbit.chunky.world.Block;
 import se.llbit.chunky.world.ChunkPosition;
 import se.llbit.chunky.world.World;
 
@@ -76,17 +80,20 @@ import se.llbit.math.Octree;
 import se.llbit.math.Vector3d;
 
 @SuppressWarnings("javadoc")
-public class RenderManager extends Thread implements Renderer, ProgressListener {
+public class CLRenderManager extends Thread implements Renderer,
+	ProgressListener, ViewListener {
 	
 	private static final Logger logger =
-			Logger.getLogger(RenderManager.class);
+			Logger.getLogger(CLRenderManager.class);
 	
-	private static final int WORK_X = 50;
-	private static final int WORK_Y = 50;
-	private static final int WORK_SIZE = WORK_X*WORK_Y;
+	private int workItems;
+	private long[] globalWorkSize;
+	private long[] localWorkSize;
+
 	private cl_kernel kernel;
 	private cl_mem sampleBuffer;
 	private cl_mem octreeBuffer;
+	private cl_mem blockColorBuffer;
 	private cl_mem transformBuffer;
 	private cl_mem originBuffer;
 	private cl_mem seedBuffer;
@@ -95,7 +102,7 @@ public class RenderManager extends Thread implements Renderer, ProgressListener 
 	private int bufferHeight;
 	private BufferedImage buffer;
 	private BufferedImage backBuffer;
-	private RenderCanvas canvas;
+	private final Chunk3DView view;
 	private Octree octree;
 	private final Vector3d origin = new Vector3d();
 	private final Vector3d up = new Vector3d(0, 1, 0);
@@ -104,26 +111,39 @@ public class RenderManager extends Thread implements Renderer, ProgressListener 
 	private final Matrix3d transform = new Matrix3d();
 	private final Matrix3d tmpTransform = new Matrix3d();
 	private int numSamples = 0;
-	private DataBufferInt dataBuffer;
-	private int[] imgData;
+	private long renderTime = 0;
 	
-	public RenderManager(RenderCanvas canvas, String[] args) throws InterruptedException {
+	public CLRenderManager(JFrame parent, World world,
+			Collection<ChunkPosition> chunks) {
+		
 		super("Render Manager");
 		
-		this.canvas = canvas;
-		bufferWidth = canvas.getWidth();
-		bufferHeight = canvas.getHeight();
+		view = new Chunk3DView(this, parent);
+		bufferWidth = 400;
+		bufferHeight = 400;
+		globalWorkSize = new long[] { bufferWidth, bufferHeight };
+		localWorkSize = new long[] { 16, 16 };
+		workItems = (int) (globalWorkSize[0] * globalWorkSize[1]);
+		view.getCanvas().setPreferredSize(new Dimension(bufferWidth, bufferHeight));
+		view.pack();
+		view.setVisible(true);
+		view.getCanvas().setRenderer(this);
 		buffer = new BufferedImage(bufferWidth, bufferHeight,
 				BufferedImage.TYPE_INT_ARGB);
 		backBuffer = new BufferedImage(bufferWidth, bufferHeight,
 				BufferedImage.TYPE_INT_ARGB);
-		dataBuffer = (DataBufferInt) buffer.getRaster().getDataBuffer();
-        imgData = dataBuffer.getData();
-		setupOpenCL(args);
+        
+        try {
+			setupOpenCL(world, chunks);
+        } catch (InterruptedException e) {
+        	logger.warn("OpenCL renderer setup was interrupted", e);
+        }
 	}
 	
 	@SuppressWarnings("unused")
-	private void setupOpenCL(String[] args) throws InterruptedException {
+	private void setupOpenCL(World world, Collection<ChunkPosition> chunksToLoad)
+			throws InterruptedException {
+		
 		// don't want to do error checks
 		setExceptionsEnabled(true);
 		
@@ -218,24 +238,12 @@ public class RenderManager extends Thread implements Renderer, ProgressListener 
 			sampleBuffer = clCreateBuffer(context, CL_MEM_READ_WRITE,
 					3 * bufferWidth * bufferHeight * Sizeof.cl_float, null, null);
 			
-//			RenderContext renderContext = new RenderContext(
-//					ProgramProperties.getDefaultSceneDirectory(), 4);
-			World world = new World(new File(args[0]));
 			Scene scene = new Scene((se.llbit.chunky.renderer.RenderManager) null);
-			Collection<ChunkPosition> chunksToLoad = new LinkedList<ChunkPosition>();
-			for (int x = 0; x < 10; ++x) {
-				for (int y = 0; y < 10; ++y) {
-					chunksToLoad.add(ChunkPosition.get(x, y));
-				}
-			}
 			world.setDimension(0);
 			scene.loadChunks(this, world, chunksToLoad);
 			octree = scene.getOctree();
-			origin.set(scene.getOrigin());
-			origin.scale(-1);
-			origin.y = 90;
-			origin.x += 2;
-			origin.z += 8;
+			origin.set(scene.calcCenterCamera());
+			origin.sub(scene.getOrigin());
 	        int[] octreeData = octree.toDataBuffer();
 	        logger.info("octree size: " + (4 * octreeData.length) + " bytes");
 			octreeBuffer = clCreateBuffer(context, CL_MEM_READ_ONLY,
@@ -243,26 +251,49 @@ public class RenderManager extends Thread implements Renderer, ProgressListener 
 			clEnqueueWriteBuffer(commandQueue, octreeBuffer, CL_TRUE, 0,
 					octreeData.length * Sizeof.cl_int, Pointer.to(octreeData),
 	        		0, null, null);
+			blockColorBuffer = clCreateBuffer(context, CL_MEM_READ_ONLY,
+					3 * 256 * Sizeof.cl_float, null, null);
 			transformBuffer = clCreateBuffer(context, CL_MEM_READ_ONLY,
 					9 * Sizeof.cl_float, null, null);
 			originBuffer = clCreateBuffer(context, CL_MEM_READ_ONLY,
 					3 * Sizeof.cl_float, null, null);
 			seedBuffer = clCreateBuffer(context, CL_MEM_READ_WRITE,
-					WORK_SIZE * Sizeof.cl_uint2, null, null);
+					workItems * Sizeof.cl_uint2, null, null);
 			
 			Random random = new Random(System.currentTimeMillis());
 			// seed the RNGs
-	        int[] buf = new int[WORK_SIZE*2];
-	        for (int y = 0; y < WORK_Y; ++y) {
-	        	for (int x = 0; x < WORK_X; ++x) {
-	        		buf[(x + y*WORK_X)*2] = random.nextInt();
-	        		buf[(x + y*WORK_X)*2 + 1] = random.nextInt();
+	        int[] buf = new int[workItems*2];
+	        for (int y = 0; y < globalWorkSize[1]; ++y) {
+	        	for (int x = 0; x < globalWorkSize[0]; ++x) {
+	        		buf[(int) ((x + y*globalWorkSize[0])*2)] = random.nextInt();
+	        		buf[(int) ((x + y*globalWorkSize[1])*2 + 1)] = random.nextInt();
 	        	}
 	        }
-	        
 	        clEnqueueWriteBuffer(commandQueue, seedBuffer, CL_TRUE, 0,
-	        		WORK_SIZE * Sizeof.cl_uint2, Pointer.to(buf),
+	        		workItems * Sizeof.cl_uint2, Pointer.to(buf),
 	        		0, null, null);
+	        
+	        float[] blockColor = new float[256*3];
+	        for (int j = 0; j < 256; ++j) {
+	        	Block block = Block.values[j];
+	        	float[] color;
+	        	switch (block.id) {
+	        	case Block.LEAVES_ID:
+	        	case Block.GRASS_ID:
+	        	case Block.TALLGRASS_ID:
+	        		color = Biomes.getColorCorrected(0);
+	        		break;
+        		default:
+		        	color = block.getTexture().getAvgColorLinear();
+	        	}
+	        	blockColor[j*3] = color[0];
+	        	blockColor[j*3 + 1] = color[1];
+	        	blockColor[j*3 + 2] = color[2];
+	        }
+	        clEnqueueWriteBuffer(commandQueue, blockColorBuffer, CL_TRUE, 0,
+	        		3 * 256 * Sizeof.cl_float, Pointer.to(blockColor),
+	        		0, null, null);
+	        
 			updateTransform();
 			updateOrigin();
 			break;
@@ -274,14 +305,19 @@ public class RenderManager extends Thread implements Renderer, ProgressListener 
 
 		try {
 
-			String sourceFn = "pathtrace.c";
+			String resourceName = "/kernel.c";
 			String basePath = "";
-			InputStream in = new FileInputStream(sourceFn);
+			InputStream in = CLRenderManager.class
+					.getResourceAsStream(resourceName);
+			if (in == null) {
+				logger.warn("Could not load OpenCL kernel!");
+				throw new Error("Could not load OpenCL kernel!");
+			}
 			ByteArrayOutputStream out = new ByteArrayOutputStream();
 
 			ArrayList<CompileProblem> problems = new ArrayList<CompileProblem>();
 			IFragmenter fragmenter = new CommentFragmenter(new LineSplicer(new TrigraphReplacer(
-							new LineFragmenter(sourceFn, in))), problems);
+							new LineFragmenter(resourceName, in))), problems);
 
 			PPState state = new PPState();
 			state.setProblemCollection(problems);
@@ -291,8 +327,14 @@ public class RenderManager extends Thread implements Renderer, ProgressListener 
 			state.define(new Identifier("_WIN32_"),
 					new ObjMacro(new Identifier("_WIN32_"),
 					new se.llbit.j99.pp.List<se.llbit.j99.pp.Token>()));
+			state.define(new Identifier("AMBIENT_OCCLUSION"),
+					new ObjMacro(new Identifier("AMBIENT_OCCLUSION"),
+					new se.llbit.j99.pp.List<se.llbit.j99.pp.Token>()));
+			/*state.define(new Identifier("RNGTEST"),
+					new ObjMacro(new Identifier("RNGTEST"),
+					new se.llbit.j99.pp.List<se.llbit.j99.pp.Token>()));*/
 
-			IFragment processed = preprocess(fragmenter, state, sourceFn, basePath);
+			IFragment processed = preprocess(fragmenter, state, resourceName, basePath);
 			
 			in.close();
 
@@ -335,38 +377,43 @@ public class RenderManager extends Thread implements Renderer, ProgressListener 
 	}
 	
 	public void run() {
+		float[] samples;
+		long frameStart;
 
 		while (!isInterrupted()) {
-			long globalWorkSize[] = new long[2];
-	        globalWorkSize[0] = WORK_X;
-	        globalWorkSize[1] = WORK_Y;
-	        
 	        synchronized (this) {
 	        
+	        	frameStart = System.currentTimeMillis();
 		        clSetKernelArg(kernel, 0, Sizeof.cl_mem, Pointer.to(sampleBuffer));
-		        clSetKernelArg(kernel, 1, Sizeof.cl_uint, Pointer.to(new int[] {bufferWidth}));
-		        clSetKernelArg(kernel, 2, Sizeof.cl_uint, Pointer.to(new int[] {bufferHeight}));
-		        clSetKernelArg(kernel, 3, Sizeof.cl_uint, Pointer.to(new int[] {WORK_X}));
-		        clSetKernelArg(kernel, 4, Sizeof.cl_uint, Pointer.to(new int[] {WORK_Y}));
-		        clSetKernelArg(kernel, 5, Sizeof.cl_mem, Pointer.to(originBuffer));
-		        clSetKernelArg(kernel, 6, Sizeof.cl_mem, Pointer.to(octreeBuffer));
-		        clSetKernelArg(kernel, 7, Sizeof.cl_uint, Pointer.to(new int[] {octree.depth}));
-		        clSetKernelArg(kernel, 8, Sizeof.cl_mem, Pointer.to(transformBuffer));
-		        clSetKernelArg(kernel, 9, Sizeof.cl_mem, Pointer.to(seedBuffer));
-		        clSetKernelArg(kernel, 10, Sizeof.cl_uint, Pointer.to(new int[] {numSamples}));
+		        clSetKernelArg(kernel, 1, Sizeof.cl_mem, Pointer.to(originBuffer));
+		        clSetKernelArg(kernel, 2, Sizeof.cl_mem, Pointer.to(octreeBuffer));
+		        clSetKernelArg(kernel, 3, Sizeof.cl_uint, Pointer.to(new int[] {octree.depth}));
+		        clSetKernelArg(kernel, 4, Sizeof.cl_mem, Pointer.to(transformBuffer));
+		        clSetKernelArg(kernel, 5, Sizeof.cl_mem, Pointer.to(seedBuffer));
+		        clSetKernelArg(kernel, 6, Sizeof.cl_uint, Pointer.to(new int[] {numSamples}));
+		        clSetKernelArg(kernel, 7, Sizeof.cl_mem, Pointer.to(blockColorBuffer));
 	
 		        clEnqueueNDRangeKernel(commandQueue, kernel, 2, null, 
-		                globalWorkSize, null, 0, null, null);
+		                globalWorkSize, localWorkSize, 0, null, null);
+		        samples = new float[bufferWidth*bufferHeight*3];
+		        clEnqueueReadBuffer(commandQueue, sampleBuffer, CL_TRUE, 0,
+		        		3 * bufferWidth * bufferHeight * Sizeof.cl_float, Pointer.to(samples),
+		        		0, null, null);
 		        
-		        numSamples += 1;
+		        renderTime += System.currentTimeMillis() - frameStart;
 	        }
 	        
-	        updateCanvas();
+	        numSamples += 1;
+	        if (numSamples % 10 == 0) {
+	        	logger.info("SPS: " + (int) ((numSamples * workItems) / Math.max(1, (renderTime/1000.))));
+	        }
+	        updateCanvas(samples);
 		}
 	}
 	
 	public synchronized void refresh() {
 		numSamples = 0;
+		renderTime = 0;
 	}
 	
 	public synchronized void updateTransform() {
@@ -398,86 +445,124 @@ public class RenderManager extends Thread implements Renderer, ProgressListener 
         		0, null, null);
 	}
 
-	private void updateCanvas() {
+	private void updateCanvas(float[] samples) {
 		try {
-			// paint the back buffer
-	        float[] samples = new float[bufferWidth*bufferHeight*3];
-	        clEnqueueReadBuffer(commandQueue, sampleBuffer, CL_TRUE, 0,
-	        		3 * bufferWidth * bufferHeight * Sizeof.cl_float, Pointer.to(samples),
-	        		0, null, null);
-	        for (int i = 0; i < bufferWidth*bufferHeight; ++i) {
-	        	imgData[i] = Color.getRGB(
-	        			Math.min(1, samples[i*3]),
-	        			Math.min(1, samples[i*3+1]),
-    					Math.min(1, samples[i*3+2]));
-	        }
+	        synchronized (buffer) {
+				DataBufferInt dataBuffer =
+						(DataBufferInt) backBuffer.getRaster().getDataBuffer();
+		        int[] imgData = dataBuffer.getData();
+		        
+				// paint the back buffer
+		        for (int i = 0; i < bufferWidth*bufferHeight; ++i) {
+		        	imgData[i] = Color.getRGB(
+		        			Math.min(1, Math.pow(samples[i*3], 1/2.2)),
+		        			Math.min(1, Math.pow(samples[i*3+1], 1/2.2)),
+	    					Math.min(1, Math.pow(samples[i*3+2], 1/2.2)));
+		        }
 	        
-	        synchronized (backBuffer) {
-				Graphics g = backBuffer.getGraphics();
-				g.drawImage(buffer, 0, 0, null);
-				g.dispose();
+	        	// flip buffers
+		        BufferedImage tmp = buffer;
+		        buffer = backBuffer;
+		        backBuffer = tmp;
 	        }
-			canvas.repaint();
+			view.getCanvas().repaint();
 		} catch (IllegalStateException e) {
 			logger.error("Unexpected exception while rendering back buffer", e);
 		}
 	}
 
-	public synchronized void moveForward(double v) {
-		Vector3d d = new Vector3d(0, -1, 0);
-		transform.transform(d);
-		origin.scaleAdd(v, d, origin);
-		updateOrigin();
-		refresh();
+	@Override
+	public void drawBufferedImage(Graphics g, int width, int height) {
+		synchronized (buffer) {
+			g.drawImage(buffer, 0, 0, width, height, null);
+		}
 	}
-	
-	public synchronized void moveBackward(double v) {
-		Vector3d d = new Vector3d(0, -1, 0);
-		transform.transform(d);
-		origin.scaleAdd(-v, d, origin);
-		updateOrigin();
-		refresh();
+
+	@Override
+	public void setBufferFinalization(boolean flag) {
 	}
-	
-	public synchronized void moveUp(double v) {
-		origin.scaleAdd(v, up, origin);
-		updateOrigin();
-		refresh();
+
+	@Override
+	public void setProgress(String task, int done, int start, int target) {
 	}
-	
-	public synchronized void moveDown(double v) {
-		origin.scaleAdd(-v, up, origin);
-		updateOrigin();
-		refresh();
+
+	@Override
+	public void setProgress(String task, int done, int start, int target,
+			String eta) {
 	}
-	
-	public synchronized void strafeLeft(double v) {
+
+	@Override
+	public synchronized void onStrafeLeft() {
 		Vector3d d = new Vector3d(1, 0, 0);
 		tmpTransform.rotY(yaw);
 		tmpTransform.transform(d);
 		Vector3d right = new Vector3d();
 		right.cross(up, d);
-		origin.scaleAdd(-v, right, origin);
+		origin.scaleAdd(-1, right, origin);
 		updateOrigin();
 		refresh();
 	}
-	
-	public synchronized void strafeRight(double v) {
+
+	@Override
+	public synchronized void onStrafeRight() {
 		Vector3d d = new Vector3d(1, 0, 0);
 		tmpTransform.rotY(yaw);
 		tmpTransform.transform(d);
 		Vector3d right = new Vector3d();
 		right.cross(up, d);
-		origin.scaleAdd(v, right, origin);
+		origin.scaleAdd(1, right, origin);
 		updateOrigin();
 		refresh();
 	}
-	
-	public synchronized void rotateView(double yaw, double pitch) {
+
+	@Override
+	public synchronized void onMoveForward() {
+		Vector3d d = new Vector3d(0, -1, 0);
+		transform.transform(d);
+		origin.scaleAdd(1, d, origin);
+		updateOrigin();
+		refresh();
+	}
+
+	@Override
+	public synchronized void onMoveBackward() {
+		Vector3d d = new Vector3d(0, -1, 0);
+		transform.transform(d);
+		origin.scaleAdd(-1, d, origin);
+		updateOrigin();
+		refresh();
+	}
+
+	@Override
+	public void onMoveForwardFar() {
+	}
+
+	@Override
+	public void onMoveBackwardFar() {
+	}
+
+	@Override
+	public synchronized void onMoveUp() {
+		origin.scaleAdd(1, up, origin);
+		updateOrigin();
+		refresh();
+	}
+
+	@Override
+	public synchronized void onMoveDown() {
+		origin.scaleAdd(-1, up, origin);
+		updateOrigin();
+		refresh();
+	}
+
+	@Override
+	public void onMouseDragged(int dx, int dy) {
+		double dyaw = - (Math.PI / 250) * dx;
+		double dpitch = (Math.PI / 250) * dy;
 		double fov = 70;
 		double fovRad = (fov / 360) * Math.PI;
-		this.yaw += yaw * fovRad;
-		this.pitch += pitch * fovRad;
+		this.yaw += dyaw * fovRad;
+		this.pitch += dpitch * fovRad;
 		
 		this.pitch = Math.min(0, this.pitch);
 		this.pitch = Math.max(-Math.PI, this.pitch);
@@ -492,26 +577,14 @@ public class RenderManager extends Thread implements Renderer, ProgressListener 
 	}
 
 	@Override
-	public void drawBufferedImage(Graphics g, int width, int height) {
-		synchronized (backBuffer) {
-			g.drawImage(backBuffer, 0, 0, width, height, null);
+	public void setViewVisible(boolean visible) {
+		if (!visible) {
+			interrupt();
 		}
 	}
 
 	@Override
-	public void setBufferFinalization(boolean flag) {
-		// TODO Auto-generated method stub
-	}
-
-	@Override
-	public void setProgress(String task, int done, int start, int target) {
-		// TODO Auto-generated method stub
-		
-	}
-
-	@Override
-	public void setProgress(String task, int done, int start, int target,
-			String eta) {
+	public void zoom(int diff) {
 		// TODO Auto-generated method stub
 		
 	}

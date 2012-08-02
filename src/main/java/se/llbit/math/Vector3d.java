@@ -177,6 +177,16 @@ public class Vector3d {
 	}
 
 	/**
+	 * Subtract a from this vector
+	 * @param a
+	 */
+	public final void sub(Vector3i a) {
+		x -= a.x;
+		y -= a.y;
+		z -= a.z;
+	}
+
+	/**
 	 * Set this vector equal to a
 	 * @param a
 	 */

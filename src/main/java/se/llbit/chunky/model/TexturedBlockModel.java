@@ -21,7 +21,7 @@ import se.llbit.math.AABB;
 import se.llbit.math.Ray;
 
 /**
- * A block with unique texture on each face.
+ * A textured block.
  * @author Jesper Öqvist <jesper@llbit.se>
  */
 public class TexturedBlockModel {
@@ -51,6 +51,26 @@ public class TexturedBlockModel {
 			else
 				color = texture[5].getColor(ray.u, ray.v);
 			
+			if (color[3] > Ray.EPSILON) {
+				ray.color.set(color);
+				ray.distance += ray.tNear;
+				ray.x.scaleAdd(ray.tNear, ray.d, ray.x);
+				return true;
+			}
+		}
+		return false;
+	}
+	
+	/**
+	 * Find intersection between ray and block
+	 * @param ray
+	 * @param texture Block texture
+	 * @return <code>true</code> if the ray intersected the block
+	 */
+	public static boolean intersect(Ray ray, Texture texture) {
+		ray.t = Double.POSITIVE_INFINITY;
+		if (block.intersect(ray)) {
+			float[] color = texture.getColor(ray.u, ray.v);
 			if (color[3] > Ray.EPSILON) {
 				ray.color.set(color);
 				ray.distance += ray.tNear;

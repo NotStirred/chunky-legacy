@@ -28,6 +28,7 @@ import java.awt.event.WindowListener;
 import java.io.File;
 import java.io.FilenameFilter;
 import java.io.IOException;
+import java.text.DecimalFormat;
 import java.text.NumberFormat;
 import java.text.ParseException;
 import java.util.Collection;
@@ -136,6 +137,8 @@ public class RenderControls extends JDialog implements ViewListener,
 	private JCheckBox waterWorldCB;
 
 	private JTextField waterHeightField;
+	
+	private final DecimalFormat decimalFormat;
 
 	/**
 	 * Create a new Render Controls dialog.
@@ -145,6 +148,10 @@ public class RenderControls extends JDialog implements ViewListener,
 	public RenderControls(Chunky chunkyInstance, RenderContext renderContext) {
 		
 		super(chunkyInstance.getFrame());
+		
+		decimalFormat = new DecimalFormat();
+		decimalFormat.setGroupingSize(3);
+		decimalFormat.setGroupingUsed(true);
 		
 		context = renderContext;
 		chunky = chunkyInstance;
@@ -1584,14 +1591,13 @@ public class RenderControls extends JDialog implements ViewListener,
 
 	/**
 	 * Update samples per second status label
-	 * @param samples Samples per second
+	 * @param sps Samples per second
 	 */
-	public void setSamplesPerSecond(int samples) {
+	public void setSamplesPerSecond(int sps) {
 		if (samplesPerSecondLbl == null)
 			return;
 		
-		samplesPerSecondLbl.setText(String.format(
-				"SPS: %d", samples));
+		samplesPerSecondLbl.setText("SPS: " + decimalFormat.format(sps));
 	}
 
 	/**
@@ -1602,7 +1608,7 @@ public class RenderControls extends JDialog implements ViewListener,
 		if (sppLbl == null)
 			return;
 		
-		sppLbl.setText(String.format("SPP: %d", spp));
+		sppLbl.setText("SPP: " + decimalFormat.format(spp));
 	}
 	
 	@Override

@@ -78,8 +78,7 @@ public final class ImageLoader {
 	 * @param resourceName
 	 */
 	private static synchronized void loadImage(String resourceName) {
-		ClassLoader cl = ImageLoader.class.getClassLoader();
-		URL url = cl.getResource(resourceName);
+		URL url = ImageLoader.class.getResource("/" + resourceName);
 		if (url == null) {
 			logger.info("Could not load image: " + resourceName);
 			map.put(resourceName, missingImage);
