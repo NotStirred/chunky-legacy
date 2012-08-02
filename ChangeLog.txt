@@ -8,6 +8,7 @@
     * The user can select the directory where Chunky looks for
       Minecraft worlds
     * Small stability improvements
+    * Fixed block highlight rendering bug
 
 1.0.12 - 2012-07-30
     * Render progress bar displays the chunk finalization progress when

@@ -541,8 +541,11 @@ public class Chunky implements ChunkDiscoveryListener {
 	 * @param value
 	 */
 	public void setHighlightEnable(boolean value) {
-		worldRenderer.setHighlightEnabled(value);
-		getMap().redraw();
+		if (value != worldRenderer.isHighlightEnabled()) {
+		
+			worldRenderer.setHighlightEnabled(value);
+			getMap().redraw();
+		}
 	}
 	
 	/**
@@ -558,7 +561,8 @@ public class Chunky implements ChunkDiscoveryListener {
 	 */
 	public void highlightBlock(Block hlBlock) {
 		worldRenderer.highlightBlock(hlBlock);
-		getMap().redraw();
+		if (worldRenderer.isHighlightEnabled())
+			getMap().redraw();
 	}
 
 	/**
@@ -567,7 +571,8 @@ public class Chunky implements ChunkDiscoveryListener {
 	 */
 	public void setHighlightColor(Color newColor) {
 		worldRenderer.setHighlightColor(newColor);
-		getMap().redraw();
+		if (worldRenderer.isHighlightEnabled())
+			getMap().redraw();
 	}
 
 	/**
