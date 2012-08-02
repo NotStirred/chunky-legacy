@@ -1,13 +1,11 @@
 #!/bin/sh
 
-if ant build; then
-    mkdir test
-    cd test
-    #java -XX:+UnlockDiagnosticVMOptions \
-    #    -XX:+PrintAssembly \
-    #    -XX:CompileCommand=print,Octree.intersect \
-    #java -XX:+PrintCompilation \
-    java \
-        -cp ../bin se.llbit.chunky.main.Chunky
+#JAVA_OPTS=-XX:+UnlockDiagnosticVMOptions \
+#    -XX:+PrintAssembly \
+#    -XX:CompileCommand=print,Octree.intersect
+#JAVA_OPTS=-XX:+PrintCompilation
+
+if ant clean && ant -Ddebug=true jar; then
+    java $JAVA_OPTS -jar build/Chunky.jar
 fi
 

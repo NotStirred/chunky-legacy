@@ -1,5 +1,6 @@
 <project name="se.llbit.chunky.nbt" default="build">
 
+	<property name="debug"			value="false"/>
 	<property name="src.dir"		value="src"/>
 	<property name="bin.dir"		value="bin"/>
 	<property name="tools.dir"		value="tools"/>
@@ -26,7 +27,7 @@
 			package="${nbt.package}"
 			rewrite="false"
 			novisitcheck="false"
-			debug="false">
+			debug="${debug}">
 			<fileset dir="${src.dir}/main/jastadd">
 				<include name="*.ast"/>
 				<include name="*.jrag"/>
@@ -42,7 +43,7 @@
 	<target name="build" depends="gen">
 		<mkdir dir="${bin.dir}"/>
 		<javac
-			debug="false"
+			debug="${debug}"
 			nowarn="true"
 			destdir="${bin.dir}"
 			includes="**/*.java"
