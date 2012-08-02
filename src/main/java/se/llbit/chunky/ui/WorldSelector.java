@@ -99,7 +99,9 @@ public class WorldSelector extends JDialog implements ListSelectionListener {
 		}
 		if (worldDirs != null) {
 			for (File worldDir : worldDirs) {
-				listModel.addElement(new World(worldDir, false));
+				if (World.isWorldDir(worldDir)) {
+					listModel.addElement(new World(worldDir, false));
+				}
 			}
 		}
 		pack();
