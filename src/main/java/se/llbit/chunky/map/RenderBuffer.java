@@ -61,8 +61,8 @@ public class RenderBuffer implements ChunkUpdateListener {
 	 */
 	public RenderBuffer(ChunkView view) {
 		this.view = view;
-		buffW = (int) (view.chunkScale * 16 * (view.ix1 - view.ix0 + 1));
-		buffH = (int) (view.chunkScale * 16 * (view.iz1 - view.iz0 + 1));
+		buffW = (int) (view.chunkScale * (view.ix1 - view.ix0 + 1));
+		buffH = (int) (view.chunkScale * (view.iz1 - view.iz0 + 1));
 		buffer = new BufferedImage(buffW, buffH,
 				BufferedImage.TYPE_INT_RGB);
 		graphics = buffer.getGraphics();
