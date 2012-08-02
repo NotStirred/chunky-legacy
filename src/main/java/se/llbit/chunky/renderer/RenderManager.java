@@ -480,8 +480,6 @@ public class RenderManager extends Thread implements Renderer {
 			}
 		}
 		}
-		
-		updateCanvas("Loading chunks...");
 	}
 
 	private void initBuffers() {
@@ -705,7 +703,6 @@ public class RenderManager extends Thread implements Renderer {
 		synchronized (this) {
 			waitOnWorkers();
 	
-			updateCanvas("Loading scene description...");
 			renderControls.setProgress("Loading scene", 0, 0, 1);
 			
 			scene.loadSceneDescription(renderControls, targetFile);
