@@ -7,6 +7,7 @@
       cause a warning message to be displayed
     * The user can select the directory where Chunky looks for
       Minecraft worlds
+    * Additional small stability improvements
 
 1.0.12 - 2012-07-30
     * Render progress bar displays the chunk finalization progress when
