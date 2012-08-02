@@ -64,6 +64,8 @@ import se.llbit.util.VectorPool;
  */
 public class Scene implements Refreshable {
 	
+	private static final int DEFAULT_DUMP_FREQUENCY = 500;
+	
 	private static final Logger logger =
 			Logger.getLogger(Scene.class);
 	
@@ -165,6 +167,10 @@ public class Scene implements Refreshable {
 	private double emitterIntensity = DEFAULT_EMITTER_INTENSITY;
 	private boolean atmosphereEnabled = false;
 	private boolean volumetricFogEnabled = false;
+	
+	private boolean saveDumps = true;
+	
+	private int dumpFrequency = DEFAULT_DUMP_FREQUENCY;
 	
 	private int waterHeight = 0;
 
@@ -298,8 +304,11 @@ public class Scene implements Refreshable {
 				new ByteTag(volumetricFogEnabled ? 1 : 0));
 		worldTag.addItem("pathTrace",
 				new ByteTag(pathTrace ? 1 : 0));
+		worldTag.addItem("saveDumps",
+				new ByteTag(saveDumps ? 1 : 0));
 		worldTag.addItem("emitterIntensity", new DoubleTag(emitterIntensity));
 		worldTag.addItem("waterHeight", new IntTag(waterHeight));
+		worldTag.addItem("dumpFrequency", new IntTag(dumpFrequency));
 		sky.save(worldTag);
 
 		ListTag chunkList = new ListTag();
@@ -423,8 +432,10 @@ public class Scene implements Refreshable {
 			atmosphereEnabled = worldTag.get("atmosphereEnabled").byteValue() != 0;
 			volumetricFogEnabled = worldTag.get("volumetricFogEnabled").byteValue() != 0;
 			pathTrace = worldTag.get("pathTrace").byteValue(1) != 0;
+			saveDumps = worldTag.get("saveDumps").byteValue(1) != 0;
 			emitterIntensity = worldTag.get("emitterIntensity").doubleValue(DEFAULT_EMITTER_INTENSITY);
 			waterHeight = worldTag.get("waterHeight").intValue(0);
+			dumpFrequency = worldTag.get("dumpFrequency").intValue(DEFAULT_DUMP_FREQUENCY);
 			sky.load(worldTag);
 		}
 		
@@ -2222,5 +2233,46 @@ public class Scene implements Refreshable {
 	 */
 	public int getWaterHeight() {
 		return waterHeight;
+	}
+
+	/**
+	 * @return the dumpFrequency
+	 */
+	public int getDumpFrequency() {
+		return dumpFrequency;
+	}
+
+	/**
+	 * @param value the dumpFrequency to set
+	 */
+	public void setDumpFrequency(int value) {
+		value = Math.max(1, value);
+		if (value != dumpFrequency) {
+			dumpFrequency = value;
+		}
+	}
+
+	/**
+	 * @return the saveDumps
+	 */
+	public boolean saveDumps() {
+		return saveDumps;
+	}
+
+	/**
+	 * @param saveDumps the saveDumps to set
+	 */
+	public void setSaveDumps(boolean saveDumps) {
+		this.saveDumps = saveDumps;
+	}
+
+	/**
+	 * @param other
+	 */
+	public void copyTransients(Scene other) {
+		gammaCorrection = other.gammaCorrection;
+		gamma = other.gamma;
+		saveDumps = other.saveDumps;
+		dumpFrequency = other.dumpFrequency;
 	}
 }

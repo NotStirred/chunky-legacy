@@ -104,18 +104,9 @@ public class RenderManager extends Thread implements Renderer {
 	private static final Logger logger =
 			Logger.getLogger(RenderManager.class);
 	
-	/**
-	 * The number of frames between render dumps
-	 */
-	public int dumpInterval = 500;
-	
-	/**
-	 * Whether to save render dumps or not
-	 */
-	public boolean saveDumps = true;
-	
 	private boolean updateBuffer = false;
 	boolean finalizeBuffer = false;
+	private boolean dumpNextFrame = false;
 	
 	private RenderCanvas canvas;
 	private Thread[] workers;
@@ -277,17 +268,19 @@ public class RenderManager extends Thread implements Renderer {
 			renderControls.setSPP(bufferedScene.spp);
 			
 			// Notify progress listener
-			int interval = dumpInterval;
+			int interval = bufferedScene.getDumpFrequency();
 			int start = (bufferedScene.spp / interval) * interval;
 			int target = start + interval;
-			long etaSeconds = (long) (((target-bufferedScene.spp) * pixelsPerFrame) / samplesPerSecond);
+			long etaSeconds = (long) (((target-bufferedScene.spp) *
+					pixelsPerFrame) / samplesPerSecond);
 			int seconds = (int) ((etaSeconds) % 60);
 			int minutes = (int) ((etaSeconds / 60) % 60);
 			int hours = (int) (etaSeconds / 3600);
 			String eta = String.format("%d:%02d:%02d", hours, minutes, seconds);
-			renderControls.setProgress("Rendering", bufferedScene.spp, start, target, eta);
+			renderControls.setProgress("Rendering", bufferedScene.spp,
+					start, target, eta);
 
-			if (saveDumps && (bufferedScene.spp % dumpInterval == 0)) {
+			if (dumpNextFrame) {
 				// save the current frame
 				saveFrame(bufferedScene.spp);
 
@@ -627,10 +620,10 @@ public class RenderManager extends Thread implements Renderer {
 	}
 	
 	private synchronized void giveTickets() {
-		bufferedScene.gammaCorrection = scene.gammaCorrection;
-		bufferedScene.gamma = scene.gamma;
-		boolean dumpNextFrame = saveDumps &&
-				((bufferedScene.spp + SPP) % dumpInterval == 0);
+		bufferedScene.copyTransients(scene);
+		dumpNextFrame = bufferedScene.saveDumps() &&
+				((bufferedScene.spp + SPP) %
+						bufferedScene.getDumpFrequency() == 0);
 		finalizeBuffer = updateBuffer || dumpNextFrame;
 		
 		nextJob.set(0);
@@ -681,6 +674,12 @@ public class RenderManager extends Thread implements Renderer {
 				
 				logger.info("Saving scene description " + targetFile.getName());
 		
+				// create backup of scene description
+				backupFile(targetFile.getName());
+				
+				// synchronize the transients
+				bufferedScene.copyTransients(scene);
+				
 				bufferedScene.saveSceneDescription(renderControls, targetFile);
 				
 				logger.info("Scene saved");
@@ -710,10 +709,12 @@ public class RenderManager extends Thread implements Renderer {
 			scene.loadSceneDescription(renderControls, targetFile);
 			
 			// Update progress bar
-			int interval = dumpInterval;
+			int interval = scene.getDumpFrequency();
 			int start = (scene.spp / interval) * interval;
 			int target = start + interval;
 			renderControls.setProgress("Rendering", scene.spp, start, target);
+			
+			bufferedScene.set(scene);
 			
 			updateCanvas();
 		}

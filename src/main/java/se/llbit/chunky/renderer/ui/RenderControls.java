@@ -81,6 +81,8 @@ public class RenderControls extends JDialog implements ViewListener,
 	private static final Logger logger =
 			Logger.getLogger(RenderControls.class);
 	
+	private static final int[] dumpFrequencies = { 50, 100, 500, 1000 };
+	
 	private final RenderManager renderManager;
 	private final SceneManager sceneManager;
 	private final Chunk3DView view;
@@ -139,6 +141,10 @@ public class RenderControls extends JDialog implements ViewListener,
 	private JTextField waterHeightField;
 	
 	private final DecimalFormat decimalFormat;
+
+	private JCheckBox saveDumpsCB;
+
+	private JComboBox dumpFrequency;
 
 	/**
 	 * Create a new Render Controls dialog.
@@ -595,31 +601,18 @@ public class RenderControls extends JDialog implements ViewListener,
 			}
 		});
 		
-		final JCheckBox saveDumps = new JCheckBox("save dump once every ");
-		saveDumps.setSelected(true);
+		saveDumpsCB = new JCheckBox("save dump once every ");
+		saveDumpsCB.addActionListener(saveDumpsListener);
+		updateSaveDumpsCheckBox();
+		
 		JLabel dumpFrequencyLbl = new JLabel(" frame");
-		final int[] frequencies = { 50, 100, 500, 1000 };
-		String[] frequencyStrings = new String[frequencies.length];
-		for (int i = 0; i < frequencies.length; ++i)
-			frequencyStrings[i] = frequencies[i] + "th";
-		final JComboBox dumpFrequency = new JComboBox(frequencyStrings);
-		dumpFrequency.setSelectedIndex(2);
-		dumpFrequency.addActionListener(new ActionListener() {
-			@Override
-			public void actionPerformed(ActionEvent e) {
-				int index = dumpFrequency.getSelectedIndex();
-				index = Math.max(0, index);
-				index = Math.min(frequencies.length, index);
-				renderManager.dumpInterval = frequencies[index];
-			}
-		});
-		saveDumps.addActionListener(new ActionListener() {
-			@Override
-			public void actionPerformed(ActionEvent e) {
-				renderManager.saveDumps = saveDumps.isSelected();
-				dumpFrequency.setEnabled(renderManager.saveDumps);
-			}
-		});
+		String[] frequencyStrings = new String[dumpFrequencies.length];
+		for (int i = 0; i < dumpFrequencies.length; ++i)
+			frequencyStrings[i] = dumpFrequencies[i] + "th";
+		dumpFrequency = new JComboBox(frequencyStrings);
+		dumpFrequency.setEditable(false);
+		dumpFrequency.addActionListener(dumpFrequencyListener);
+		updateDumpFrequencyField();
 		
 		JPanel panel = new JPanel();
 		GroupLayout layout = new GroupLayout(panel);
@@ -660,7 +653,7 @@ public class RenderControls extends JDialog implements ViewListener,
 						.addComponent(clearWaterCB)
 						.addComponent(biomeColorsCB)
 						.addGroup(layout.createSequentialGroup()
-							.addComponent(saveDumps)
+							.addComponent(saveDumpsCB)
 							.addComponent(dumpFrequency, GroupLayout.PREFERRED_SIZE, GroupLayout.PREFERRED_SIZE, GroupLayout.PREFERRED_SIZE)
 							.addComponent(dumpFrequencyLbl)
 							.addGap(0, 0, Short.MAX_VALUE)))
@@ -701,7 +694,7 @@ public class RenderControls extends JDialog implements ViewListener,
 				.addComponent(clearWaterCB)
 				.addComponent(biomeColorsCB)
 				.addGroup(layout.createParallelGroup(Alignment.BASELINE)
-					.addComponent(saveDumps)
+					.addComponent(saveDumpsCB)
 					.addComponent(dumpFrequency)
 					.addComponent(dumpFrequencyLbl))
 				.addContainerGap());
@@ -993,8 +986,8 @@ public class RenderControls extends JDialog implements ViewListener,
 	
 	protected void updateBiomeColorsCB() {
 		biomeColorsCB.removeActionListener(biomeColorsCBListener);
-		biomeColorsCB.setSelected(renderManager.scene().biomeColorsEnabled());
 		biomeColorsCB.addActionListener(biomeColorsCBListener);
+		biomeColorsCB.setSelected(renderManager.scene().biomeColorsEnabled());
 	}
 	
 	protected void updateAtmosphereCheckBox() {
@@ -1005,13 +998,36 @@ public class RenderControls extends JDialog implements ViewListener,
 
 	protected void updateVolumetricFogCheckBox() {
 		volumetricFogEnabled.removeActionListener(volumetricFogListener);
-		volumetricFogEnabled.setSelected(renderManager.scene().volumetricFogEnabled());
 		volumetricFogEnabled.addActionListener(volumetricFogListener);
+		volumetricFogEnabled.setSelected(renderManager.scene().volumetricFogEnabled());
 	}
 	
 	private void updateTitle() {
 		setTitle("Render Controls - " + renderManager.scene().name());
 	}
+	
+	ActionListener dumpFrequencyListener = new ActionListener() {
+		@Override
+		public void actionPerformed(ActionEvent e) {
+			try {
+				int index = dumpFrequency.getSelectedIndex();
+				index = Math.max(0, index);
+				index = Math.min(dumpFrequencies.length-1, index);
+				renderManager.scene().setDumpFrequency(dumpFrequencies[index]);
+			} catch (NumberFormatException e1) {
+			}
+			updateDumpFrequencyField();
+		}
+	};
+	
+	ActionListener saveDumpsListener = new ActionListener() {
+		@Override
+		public void actionPerformed(ActionEvent e) {
+			boolean enabled = saveDumpsCB.isSelected();
+			renderManager.scene().setSaveDumps(enabled);
+			dumpFrequency.setEnabled(enabled);
+		}
+	};
 
 	ActionListener canvasSizeListener = new ActionListener() {
 		@Override
@@ -1412,6 +1428,26 @@ public class RenderControls extends JDialog implements ViewListener,
 	protected void updateHeightField() {
 		heightField.setText("" + renderManager.getCanvasHeight());
 	}
+	
+	protected void updateSaveDumpsCheckBox() {
+		saveDumpsCB.removeActionListener(saveDumpsListener);
+		saveDumpsCB.setSelected(renderManager.scene().saveDumps());
+		saveDumpsCB.addActionListener(saveDumpsListener);
+	}
+
+	protected void updateDumpFrequencyField() {
+		dumpFrequency.removeActionListener(dumpFrequencyListener);
+		dumpFrequency.setEnabled(renderManager.scene().saveDumps());
+		int frequency = renderManager.scene().getDumpFrequency();
+		dumpFrequency.setSelectedIndex(0);
+		for (int i = 0; i < dumpFrequencies.length; ++i) {
+			if (frequency == dumpFrequencies[i]) {
+				dumpFrequency.setSelectedIndex(i);
+				break;
+			}
+		}
+		dumpFrequency.addActionListener(dumpFrequencyListener);
+	}
 
 	/**
 	 * Load the scene with the given name
@@ -1562,6 +1598,8 @@ public class RenderControls extends JDialog implements ViewListener,
 		updateTitle();
 		updateGammaField();
 		updateGammaSlider();
+		updateSaveDumpsCheckBox();
+		updateDumpFrequencyField();
 		sceneNameField.setText(renderManager.scene().name());
 		enableEmitters.setSelected(renderManager.scene().getEmittersEnabled());
 		directLight.setSelected(renderManager.scene().getDirectLight());
