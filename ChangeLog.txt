@@ -6,7 +6,7 @@
     * Opening a world that was saved in an unsupported format will
       cause a warning message to be displayed
     * The user can select the directory where Chunky looks for
-      Minecraft worlds
+      Minecraft worlds in the World Selector dialog
     * Small stability improvements
     * Fixed block highlight rendering bug
     * Improved the responsiveness of the 3D render preview
