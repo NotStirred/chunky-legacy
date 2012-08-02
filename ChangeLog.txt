@@ -1,3 +1,7 @@
+1.0.13 - TBD
+    * Chunky does not crash if it can not locate the default
+      Minecraft saves directory
+
 1.0.12 - 2012-07-30
     * Render progress bar displays the chunk finalization progress when
       loading a new set of chunks

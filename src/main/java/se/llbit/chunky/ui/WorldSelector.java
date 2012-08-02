@@ -21,6 +21,7 @@ import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
 import java.io.File;
 import java.io.FileFilter;
+import org.apache.log4j.Logger;
 
 import javax.swing.DefaultListModel;
 import javax.swing.GroupLayout;
@@ -51,6 +52,8 @@ import se.llbit.chunky.world.World;
 @SuppressWarnings("serial")
 public class WorldSelector extends JDialog implements ListSelectionListener {
 
+	private static final Logger logger =
+			Logger.getLogger(WorldSelector.class);
 	private Chunky chunky;
 	private DefaultListModel listModel;
 	private JList worldList;
@@ -88,12 +91,19 @@ public class WorldSelector extends JDialog implements ListSelectionListener {
 		worldList.setVisibleRowCount(15);
 		worldList.setSelectionMode(ListSelectionModel.SINGLE_SELECTION);
 		worldList.addListSelectionListener(this);
-		File[] worldDirs = saveDir.listFiles(new FileFilter() {
-			@Override
-			public boolean accept(File file) {
-				return file.isDirectory();
-			}
-		});
+		File[] worldDirs = null;
+		if (saveDir != null) {
+			worldDirs = saveDir.listFiles(new FileFilter() {
+				@Override
+				public boolean accept(File file) {
+					return file.isDirectory();
+				}
+			});
+		}
+		if (worldDirs == null) {
+			worldDirs = new File[0];
+			logger.warn("Could not locate default Minecraft saves directory!");
+		}
 		for (File worldDir : worldDirs) {
 			listModel.addElement(new World(worldDir));
 		}
