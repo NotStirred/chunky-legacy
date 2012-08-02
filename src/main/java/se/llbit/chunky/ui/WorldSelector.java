@@ -99,7 +99,7 @@ public class WorldSelector extends JDialog implements ListSelectionListener {
 		}
 		if (worldDirs != null) {
 			for (File worldDir : worldDirs) {
-				listModel.addElement(new World(worldDir));
+				listModel.addElement(new World(worldDir, false));
 			}
 		}
 		pack();
@@ -142,7 +142,7 @@ public class WorldSelector extends JDialog implements ListSelectionListener {
 				fileChooser.setFileSelectionMode(JFileChooser.DIRECTORIES_ONLY);
 				int result = fileChooser.showOpenDialog(null);
 				if (result == JFileChooser.APPROVE_OPTION) {
-					chunky.loadWorld(new World(fileChooser.getSelectedFile()));
+					chunky.loadWorld(new World(fileChooser.getSelectedFile(), false));
 					WorldSelector.this.dispose();
 				}
 			}

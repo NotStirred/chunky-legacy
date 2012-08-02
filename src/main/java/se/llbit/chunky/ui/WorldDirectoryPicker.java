@@ -192,7 +192,7 @@ public class WorldDirectoryPicker extends JDialog {
 	}
     
     private static boolean isValidSelection(File worldDir) {
-    	return worldDir.exists() && worldDir.isDirectory();
+    	return worldDir != null && worldDir.exists() && worldDir.isDirectory();
     }
 
 }

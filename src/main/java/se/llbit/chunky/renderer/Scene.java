@@ -419,7 +419,7 @@ public class Scene implements Refreshable {
 								loadedWorld.getWorldDirectory() == null ||
 								!loadedWorld.getWorldDirectory().getAbsolutePath().equals(worldDirectoryPath)) {
 							
-							loadedWorld = new World(worldDirectory);
+							loadedWorld = new World(worldDirectory, true);
 							loadedWorld.setDimension(dimension);
 							
 						} else if (loadedWorld.currentDimension() != dimension) {

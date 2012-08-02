@@ -195,12 +195,12 @@ public class Chunky implements ChunkDiscoveryListener {
 		
 		// load the world
 		if (worldDir != null && World.isWorldDir(worldDir)) {
-			loadWorld(new World(worldDir));
+			loadWorld(new World(worldDir, false));
 		} else {
 			String lastWorld = ProgramProperties.getProperty("lastWorld");
 			File lastWorldDir = lastWorld != null ? new File(lastWorld) : null;
 			if (lastWorldDir != null && World.isWorldDir(lastWorldDir)) {
-				loadWorld(new World(lastWorldDir));
+				loadWorld(new World(lastWorldDir, false));
 			}
 		}
 		
@@ -264,10 +264,7 @@ public class Chunky implements ChunkDiscoveryListener {
 	 */
 	public synchronized void loadWorld(World newWorld) {
 		
-		if (!newWorld.isSupportedVersion()) {
-			logger.warn("The world format for the current world is not supported by Chunky.\n" +
-					"Will attempt to load the world anyway.");
-		}
+		newWorld.reload();
 		
 		regionParser.clearQueue();
 		chunkParser.clearQueue();

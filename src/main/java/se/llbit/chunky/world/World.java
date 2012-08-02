@@ -116,16 +116,16 @@ public class World {
     private int spawnX;
     private int spawnY;
     private int spawnZ;
-	private int levelVersion;
 	
 	/**
 	 * Create new world.
 	 * @param worldDir
+	 * @param logWarnings 
 	 */
-	public World(File worldDir) {
+	public World(File worldDir, boolean logWarnings) {
 		this.worldDirectory = worldDir;
 		this.levelName = worldDir.getName();
-		loadAdditionalData();
+		loadAdditionalData(logWarnings);
 	}
 	
 	protected World() {
@@ -189,7 +189,7 @@ public class World {
 	/**
 	 * Parse player location and level name.
 	 */
-	private void loadAdditionalData() {
+	private void loadAdditionalData(boolean logWarnings) {
 		havePlayerPos = false;
 		haveSpawnPos = false;
 		try {
@@ -213,7 +213,11 @@ public class World {
 			playerDimension = dim.intValue();
 			
 			AnyTag version = result.get(".Data.version");
-			levelVersion = version.intValue();
+			if (logWarnings && version.intValue() != NBT_VERSION) {
+				logger.warn("The world format for the world " + levelName +
+						" is not supported by Chunky.\n" +
+						"Will attempt to load the world anyway.");
+			}
 			AnyTag posX = result.get(".Data.Player.Pos.0");
 			AnyTag posY = result.get(".Data.Player.Pos.1");
 			AnyTag posZ = result.get(".Data.Player.Pos.2");
@@ -243,9 +247,11 @@ public class World {
 			in.close();
 			
 		} catch (FileNotFoundException e) {
-			logger.warn("Could not find the level.dat file for the current world!");
+			if (logWarnings)
+				logger.warn("Could not find level.dat file for the world " + levelName + "!");
 		} catch (IOException e) {
-			logger.warn("Could not read the level.dat file for the current world!");
+			if (logWarnings)
+				logger.warn("Could not read the level.dat file for the world " + levelName + "!");
 		}
 	}
 
@@ -867,13 +873,6 @@ public class World {
 	 */
 	public void reload() {
 		regionMap.clear();
-		loadAdditionalData();
-	}
-	
-	/**
-	 * @return <code>true</code> if the world level.dat has a supported version tag
-	 */
-	public boolean isSupportedVersion() {
-		return levelVersion == NBT_VERSION;
+		loadAdditionalData(true);
 	}
 }
