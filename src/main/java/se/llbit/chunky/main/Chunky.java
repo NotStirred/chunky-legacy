@@ -31,7 +31,7 @@ import se.llbit.chunky.renderer.RenderContext;
 import se.llbit.chunky.renderer.RenderManager;
 import se.llbit.chunky.renderer.ui.NewSceneDialog;
 import se.llbit.chunky.renderer.ui.RenderControls;
-import se.llbit.chunky.renderer.ui.SceneDirectorySelector;
+import se.llbit.chunky.renderer.ui.SceneDirectoryPicker;
 import se.llbit.chunky.renderer.ui.SceneSelector;
 import se.llbit.chunky.resources.TexturePackLoader;
 import se.llbit.chunky.ui.ChunkMap;
@@ -373,7 +373,7 @@ public class Chunky implements ChunkDiscoveryListener {
 	 */
 	public synchronized void open3DView() {
 		if (renderControls == null || !renderControls.isDisplayable()) {
-			File sceneDir = SceneDirectorySelector.getSceneDirectory(frame);
+			File sceneDir = SceneDirectoryPicker.getSceneDirectory(frame);
 			RenderContext context = new RenderContext(sceneDir,
 					getControls().getNumThreads());
 			if (sceneDir != null) {
@@ -860,7 +860,7 @@ public class Chunky implements ChunkDiscoveryListener {
 	 */
 	public void loadScene() {
 		if (renderControls == null || !renderControls.isDisplayable()) {
-			File sceneDir = SceneDirectorySelector.getSceneDirectory(frame);
+			File sceneDir = SceneDirectoryPicker.getSceneDirectory(frame);
 			if (sceneDir != null) {
 				RenderContext context = new RenderContext(sceneDir, getControls().getNumThreads());
 				SceneSelector sceneSelector = new SceneSelector(null, context);
