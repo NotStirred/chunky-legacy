@@ -234,6 +234,10 @@ public class Chunky implements ChunkDiscoveryListener {
 		frame = new ChunkyFrame(this);
 		frame.initComponents();
 		frame.setVisible(true);
+		
+		if (world.isEmptyWorld())
+			getControls().openWorldSelector();
+		
 	}
 	
 	/**

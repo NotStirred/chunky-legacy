@@ -35,6 +35,7 @@ import javax.swing.JScrollPane;
 import javax.swing.JSeparator;
 import javax.swing.LayoutStyle.ComponentPlacement;
 import javax.swing.ListSelectionModel;
+import javax.swing.WindowConstants;
 import javax.swing.event.ListSelectionEvent;
 import javax.swing.event.ListSelectionListener;
 
@@ -52,8 +53,10 @@ import se.llbit.chunky.world.World;
 @SuppressWarnings("serial")
 public class WorldSelector extends JDialog implements ListSelectionListener {
 
+	@SuppressWarnings("unused")
 	private static final Logger logger =
 			Logger.getLogger(WorldSelector.class);
+	
 	private Chunky chunky;
 	private DefaultListModel listModel;
 	private JList worldList;
@@ -68,45 +71,63 @@ public class WorldSelector extends JDialog implements ListSelectionListener {
 		
 		initComponents();
 
-		setDefaultCloseOperation(javax.swing.WindowConstants.DISPOSE_ON_CLOSE);
+		setDefaultCloseOperation(WindowConstants.DISPOSE_ON_CLOSE);
 		setModalityType(Dialog.ModalityType.MODELESS);
 		
 		setTitle(Messages.getString("WorldSelector.0")); //$NON-NLS-1$
 		pack();
 		setLocationRelativeTo(chunky.getFrame());
 		setVisible(true);
-		requestFocus();
+		
+		fillWorldList();
+	}
+	
+	private void fillWorldList() {
+		fillWorldList(WorldDirectoryPicker.getWorldDirectory(chunky.getFrame()));
 	}
 
-	private void initComponents() {
-
-		File saveDir = Chunky.getSavesDirectory();
-		
-		selectWorldLbl = new javax.swing.JLabel();
-		browseBtn = new javax.swing.JButton();
-		sep1 = new javax.swing.JSeparator();
-
-		listModel = new DefaultListModel();
-		worldList = new JList(listModel);
-		worldList.setVisibleRowCount(15);
-		worldList.setSelectionMode(ListSelectionModel.SINGLE_SELECTION);
-		worldList.addListSelectionListener(this);
+	private void fillWorldList(File worldSavesDir) {
+		listModel.clear();
 		File[] worldDirs = null;
-		if (saveDir != null) {
-			worldDirs = saveDir.listFiles(new FileFilter() {
+		if (worldSavesDir != null) {
+			worldDirs = worldSavesDir.listFiles(new FileFilter() {
 				@Override
 				public boolean accept(File file) {
 					return file.isDirectory();
 				}
 			});
 		}
-		if (worldDirs == null) {
-			worldDirs = new File[0];
-			logger.warn("Could not locate default Minecraft saves directory!");
+		if (worldDirs != null) {
+			for (File worldDir : worldDirs) {
+				listModel.addElement(new World(worldDir));
+			}
 		}
-		for (File worldDir : worldDirs) {
-			listModel.addElement(new World(worldDir));
-		}
+		pack();
+	}
+
+	private void initComponents() {
+
+		JLabel selectWorldLbl = new JLabel();
+		JButton selectWorldDirBtn = new JButton("Select World Directory");
+		selectWorldDirBtn.setToolTipText("Select the directory where your Minecraft worlds are saved");
+		selectWorldDirBtn.addActionListener(new ActionListener() {
+			@Override
+			public void actionPerformed(ActionEvent arg0) {
+				WorldDirectoryPicker dialog = new WorldDirectoryPicker(chunky.getFrame());
+				dialog.setVisible(true);
+				if (dialog.isAccepted()) {
+					fillWorldList(dialog.getSelectedDirectory());
+				}
+			}
+		});
+		JButton browseBtn = new JButton();
+		JSeparator sep1 = new JSeparator();
+
+		listModel = new DefaultListModel();
+		worldList = new JList(listModel);
+		worldList.setVisibleRowCount(15);
+		worldList.setSelectionMode(ListSelectionModel.SINGLE_SELECTION);
+		worldList.addListSelectionListener(this);
 		JScrollPane scrollPane = new JScrollPane(worldList);
 		
 		selectWorldLbl.setText(Messages.getString("WorldSelector.1")); //$NON-NLS-1$
@@ -129,19 +150,20 @@ public class WorldSelector extends JDialog implements ListSelectionListener {
 
 		GroupLayout layout = new GroupLayout(getContentPane());
 		getContentPane().setLayout(layout);
-		layout.setHorizontalGroup(
-			layout.createParallelGroup()
+		layout.setHorizontalGroup(layout.createParallelGroup()
 			.addGroup(layout.createSequentialGroup()
 				.addContainerGap()
 				.addGroup(layout.createParallelGroup(Alignment.LEADING)
 					.addComponent(selectWorldLbl, GroupLayout.DEFAULT_SIZE, 231, Short.MAX_VALUE)
 					.addComponent(scrollPane, GroupLayout.DEFAULT_SIZE, 231, Short.MAX_VALUE)
 					.addComponent(browseBtn, GroupLayout.DEFAULT_SIZE, 231, Short.MAX_VALUE)
-					.addComponent(sep1, GroupLayout.Alignment.TRAILING, GroupLayout.DEFAULT_SIZE, 231, Short.MAX_VALUE))
-				.addContainerGap())
+					.addComponent(sep1, GroupLayout.Alignment.TRAILING, GroupLayout.DEFAULT_SIZE, 231, Short.MAX_VALUE)
+					.addComponent(selectWorldDirBtn, GroupLayout.DEFAULT_SIZE, 231, Short.MAX_VALUE)
+				)
+				.addContainerGap()
+			)
 		);
-		layout.setVerticalGroup(
-			layout.createParallelGroup()
+		layout.setVerticalGroup(layout.createParallelGroup()
 			.addGroup(layout.createSequentialGroup()
 				.addContainerGap()
 				.addComponent(selectWorldLbl)
@@ -151,16 +173,15 @@ public class WorldSelector extends JDialog implements ListSelectionListener {
 				.addComponent(sep1, GroupLayout.PREFERRED_SIZE, 10, GroupLayout.PREFERRED_SIZE)
 				.addPreferredGap(ComponentPlacement.RELATED)
 				.addComponent(browseBtn)
-				.addContainerGap())
+				.addPreferredGap(ComponentPlacement.UNRELATED)
+				.addComponent(selectWorldDirBtn)
+				.addContainerGap()
+			)
 		);
 
 		pack();
 	}
 
-	private JButton browseBtn;
-	private JLabel selectWorldLbl;
-	private JSeparator sep1;
-	
 	@Override
 	public void valueChanged(ListSelectionEvent event) {
 		int selected = event.getFirstIndex();

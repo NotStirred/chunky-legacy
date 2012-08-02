@@ -937,12 +937,17 @@ public class Controls extends JPanel {
 		}
 	}
 	
-	protected void openWorldSelector() {
+	/**
+	 * Open the World Selector dialog.
+	 */
+	public void openWorldSelector() {
 
-		if (worldSelector == null || !worldSelector.isDisplayable())
+		if (worldSelector == null || !worldSelector.isDisplayable()) {
 			worldSelector = new WorldSelector(chunky);
-		else if (worldSelector != null)
+		} else if (worldSelector != null) {
 			worldSelector.requestFocus();
+			worldSelector.toFront();
+		}
 	}
 
 	ActionListener coordinateActionListener = new ActionListener() {

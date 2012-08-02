@@ -130,9 +130,6 @@ public class ChunkyFrame extends JFrame {
 		
 		requestFocus();
 
-		if (chunky.getWorld().isEmptyWorld())
-			controls.openWorldSelector();
-		
 		worldLoaded(chunky.getWorld());
 	}
 	

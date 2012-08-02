@@ -164,8 +164,7 @@ public class SceneDirectoryPicker extends JDialog {
      * Ask user for the directory to place scene descriptions and
      * render dumps in.
      * @param parent
-     * @return The selected scene directory, or <code>null</code> if the user
-     * declined to select a scene directory
+     * @return The selected scene directory
      */
     public static File getSceneDirectory(JFrame parent) {
     	File sceneDir;

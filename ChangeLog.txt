@@ -5,6 +5,8 @@
       the map view
     * Opening a world that was saved in an unsupported format will
       cause a warning message to be displayed
+    * The user can select the directory where Chunky looks for
+      Minecraft worlds
 
 1.0.12 - 2012-07-30
     * Render progress bar displays the chunk finalization progress when
