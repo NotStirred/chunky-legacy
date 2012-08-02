@@ -222,6 +222,8 @@ public class RenderControls extends JDialog implements ViewListener,
 		tabbedPane.addTab("Advanced", buildAdvancedPane());
 		
 		JLabel sppTargetLbl = new JLabel("SPP Target: ");
+		sppTargetLbl.setToolTipText("The render will be paused at this SPP count");
+		
 		sppTargetField = new JTextField(10);
 		sppTargetField.getDocument().addDocumentListener(sppTargetListener);
 		
