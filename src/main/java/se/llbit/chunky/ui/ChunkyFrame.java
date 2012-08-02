@@ -186,10 +186,10 @@ public class ChunkyFrame extends JFrame {
 	 * Refresh the map and minimap if necessary.
 	 */
 	public void refresh() {
-		if (map.haveUpdatedChunks())
+		if (map != null && map.haveUpdatedChunks())
 			map.repaint();
 		
-		if (minimap.haveUpdatedChunks())
+		if (minimap != null && minimap.haveUpdatedChunks())
 			minimap.repaint();
 	}
 
