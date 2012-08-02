@@ -1755,4 +1755,11 @@ public class RenderControls extends JDialog implements ViewListener,
 		updateFovField();
 		updateFovSlider();
 	}
+
+	/**
+	 * @return The render context for this Render Controls dialog
+	 */
+	public RenderContext getContext() {
+		return context;
+	}
 }

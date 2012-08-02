@@ -881,6 +881,13 @@ public class Chunky implements ChunkDiscoveryListener {
 					renderControls.loadScene(scene);
 				}
 			}
+		} else {
+				SceneSelector sceneSelector = new SceneSelector(null, renderControls.getContext());
+				sceneSelector.setLocationRelativeTo(frame);
+				if (sceneSelector.isAccepted()) {
+					String scene = sceneSelector.getSelectedScene();
+					renderControls.loadScene(scene);
+				}
 		}
 	}
 
