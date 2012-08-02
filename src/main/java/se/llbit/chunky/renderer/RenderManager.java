@@ -629,7 +629,9 @@ public class RenderManager extends Thread implements Renderer {
 	private synchronized void giveTickets() {
 		bufferedScene.gammaCorrection = scene.gammaCorrection;
 		bufferedScene.gamma = scene.gamma;
-		finalizeBuffer = updateBuffer;
+		boolean dumpNextFrame = saveDumps &&
+				((bufferedScene.spp + SPP) % dumpInterval == 0);
+		finalizeBuffer = updateBuffer || dumpNextFrame;
 		
 		nextJob.set(0);
 		finishedJobs.set(0);

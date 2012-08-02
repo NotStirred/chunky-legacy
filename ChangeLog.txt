@@ -10,6 +10,8 @@
     * Small stability improvements
     * Fixed block highlight rendering bug
     * Improved the responsiveness of the 3D render preview
+    * When a render is dumped the saved frame represents the current
+      state of the render (was bugged in 1.0.11 and 1.0.12)
 
 1.0.12 - 2012-07-30
     * Render progress bar displays the chunk finalization progress when

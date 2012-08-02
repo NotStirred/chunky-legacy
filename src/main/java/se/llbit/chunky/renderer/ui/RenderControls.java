@@ -213,6 +213,9 @@ public class RenderControls extends JDialog implements ViewListener,
 		tabbedPane.addTab("Camera", buildCameraPane());
 		tabbedPane.addTab("Advanced", buildAdvancedPane());
 		
+		/*JLabel targetLbl = new JLabel("Target: ");
+		JTextField targetField = new JTextField(15);*/
+		
 		JLabel renderLbl = new JLabel("Render: ");
 		
 		showPreviewBtn = new JButton();
