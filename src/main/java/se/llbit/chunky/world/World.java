@@ -57,6 +57,11 @@ public class World {
 	
 	private static final Logger logger =
 			Logger.getLogger(World.class);
+	
+	/**
+	 * The currently supported NBT version of level.dat files.
+	 */
+	public static final int NBT_VERSION = 19133;
 
 	/**
 	 * Overworld dimension index
@@ -111,6 +116,7 @@ public class World {
     private int spawnX;
     private int spawnY;
     private int spawnZ;
+	private int levelVersion;
 	
 	/**
 	 * Create new world.
@@ -190,6 +196,7 @@ public class World {
 			DataInputStream in = new DataInputStream(new GZIPInputStream(
 				new FileInputStream(new File(worldDirectory, "level.dat")))); //$NON-NLS-1$
 			Set<String> request = new HashSet<String>();
+			request.add(".Data.version");
 			request.add(".Data.Player.Dimension");
 			request.add(".Data.Player.Pos.0");
 			request.add(".Data.Player.Pos.1");
@@ -205,6 +212,8 @@ public class World {
 			AnyTag dim = result.get(".Data.Player.Dimension"); 
 			playerDimension = dim.intValue();
 			
+			AnyTag version = result.get(".Data.version");
+			levelVersion = version.intValue();
 			AnyTag posX = result.get(".Data.Player.Pos.0");
 			AnyTag posY = result.get(".Data.Player.Pos.1");
 			AnyTag posZ = result.get(".Data.Player.Pos.2");
@@ -859,5 +868,12 @@ public class World {
 	public void reload() {
 		regionMap.clear();
 		loadAdditionalData();
+	}
+	
+	/**
+	 * @return <code>true</code> if the world level.dat has a supported version tag
+	 */
+	public boolean isSupportedVersion() {
+		return levelVersion == NBT_VERSION;
 	}
 }

@@ -259,6 +259,11 @@ public class Chunky implements ChunkDiscoveryListener {
 	 */
 	public synchronized void loadWorld(World newWorld) {
 		
+		if (!newWorld.isSupportedVersion()) {
+			logger.warn("The world format for the current world is not supported by Chunky.\n" +
+					"Will attempt to load the world anyway.");
+		}
+		
 		regionParser.clearQueue();
 		chunkParser.clearQueue();
 		

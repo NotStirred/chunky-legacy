@@ -3,6 +3,8 @@
       Minecraft saves directory
     * Fixed error causing a large redundant image to be allocated for
       the map view
+    * Opening a world that was saved in an unsupported format will
+      cause a warning message to be displayed
 
 1.0.12 - 2012-07-30
     * Render progress bar displays the chunk finalization progress when
