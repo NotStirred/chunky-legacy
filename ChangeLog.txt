@@ -1,4 +1,4 @@
-1.0.13 - TBD
+1.0.13 - 2012-08-02
     * Chunky does not crash if it can not locate the default
       Minecraft saves directory
     * Fixed error that caused a large redundant image to be allocated for
@@ -14,6 +14,9 @@
       state of the render (was bugged in 1.0.11 and 1.0.12)
     * The scene description file is automatically backed up when a manual
       scene save is performed
+    * The renderer will stop at a user selected target SPP count.
+      Render progress is now tracked relative to this SPP count, rather
+      than the intermediate render dumps.
 
 1.0.12 - 2012-07-30
     * Render progress bar displays the chunk finalization progress when

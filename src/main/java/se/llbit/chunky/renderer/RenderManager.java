@@ -269,9 +269,7 @@ public class RenderManager extends Thread implements Renderer {
 			renderControls.setSPP(bufferedScene.spp);
 			
 			// Notify progress listener
-			int interval = bufferedScene.getDumpFrequency();
-			int start = (bufferedScene.spp / interval) * interval;
-			int target = start + interval;
+			int target = bufferedScene.getTargetSPP();
 			long etaSeconds = (long) (((target-bufferedScene.spp) *
 					pixelsPerFrame) / samplesPerSecond);
 			int seconds = (int) ((etaSeconds) % 60);
@@ -279,7 +277,7 @@ public class RenderManager extends Thread implements Renderer {
 			int hours = (int) (etaSeconds / 3600);
 			String eta = String.format("%d:%02d:%02d", hours, minutes, seconds);
 			renderControls.setProgress("Rendering", bufferedScene.spp,
-					start, target, eta);
+					0, target, eta);
 
 			if (dumpNextFrame) {
 				// save the current frame
@@ -291,6 +289,11 @@ public class RenderManager extends Thread implements Renderer {
 				// save scene description and render dump
 				saveScene(new File(context.getSceneDirectory(),
 						scene.name() + ".cvf"));
+			}
+			
+			if (bufferedScene.spp >= bufferedScene.getTargetSPP()) {
+				scene.pauseRender();
+				fireRenderStateEvent(scene.pathTrace(), scene.isPaused());
 			}
 		}
 		
@@ -624,9 +627,10 @@ public class RenderManager extends Thread implements Renderer {
 	
 	private synchronized void giveTickets() {
 		bufferedScene.copyTransients(scene);
-		dumpNextFrame = bufferedScene.saveDumps() &&
-				((bufferedScene.spp + SPP) %
-						bufferedScene.getDumpFrequency() == 0);
+		int nextSpp = bufferedScene.spp + SPP;
+		dumpNextFrame = nextSpp >= bufferedScene.getTargetSPP() ||
+				bufferedScene.saveDumps() &&
+				(nextSpp % bufferedScene.getDumpFrequency() == 0);
 		finalizeBuffer = updateBuffer || dumpNextFrame;
 		
 		nextJob.set(0);
@@ -712,10 +716,8 @@ public class RenderManager extends Thread implements Renderer {
 			scene.loadSceneDescription(renderControls, targetFile);
 			
 			// Update progress bar
-			int interval = scene.getDumpFrequency();
-			int start = (scene.spp / interval) * interval;
-			int target = start + interval;
-			renderControls.setProgress("Rendering", scene.spp, start, target);
+			renderControls.setProgress("Rendering", scene.spp, 0,
+					scene.getTargetSPP());
 			
 			bufferedScene.set(scene);
 			

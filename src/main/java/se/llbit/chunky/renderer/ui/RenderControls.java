@@ -146,6 +146,8 @@ public class RenderControls extends JDialog implements ViewListener,
 
 	private JComboBox dumpFrequency;
 
+	private JTextField sppTargetField;
+
 	/**
 	 * Create a new Render Controls dialog.
 	 * @param chunkyInstance 
@@ -219,8 +221,11 @@ public class RenderControls extends JDialog implements ViewListener,
 		tabbedPane.addTab("Camera", buildCameraPane());
 		tabbedPane.addTab("Advanced", buildAdvancedPane());
 		
-		/*JLabel targetLbl = new JLabel("Target: ");
-		JTextField targetField = new JTextField(15);*/
+		JLabel sppTargetLbl = new JLabel("SPP Target: ");
+		sppTargetField = new JTextField(10);
+		sppTargetField.getDocument().addDocumentListener(sppTargetListener);
+		
+		updateSPPTargetField();
 		
 		JLabel renderLbl = new JLabel("Render: ");
 		
@@ -321,13 +326,19 @@ public class RenderControls extends JDialog implements ViewListener,
 				.addComponent(tabbedPane)
 				.addComponent(showPreviewBtn)
 				.addGroup(layout.createSequentialGroup()
+					.addComponent(sppTargetLbl)
+					.addPreferredGap(ComponentPlacement.RELATED)
+					.addComponent(sppTargetField, GroupLayout.PREFERRED_SIZE, GroupLayout.PREFERRED_SIZE, GroupLayout.PREFERRED_SIZE)
+				)
+				.addGroup(layout.createSequentialGroup()
 					.addComponent(renderLbl)
 					.addPreferredGap(ComponentPlacement.UNRELATED)
 					.addComponent(startRenderBtn)
 					.addPreferredGap(ComponentPlacement.UNRELATED)
 					.addComponent(stopRenderBtn)
 					.addPreferredGap(ComponentPlacement.UNRELATED)
-					.addComponent(saveFrameBtn))
+					.addComponent(saveFrameBtn)
+				)
 				.addComponent(renderTimeLbl)
 				.addComponent(samplesPerSecondLbl)
 				.addComponent(sppLbl)
@@ -346,10 +357,16 @@ public class RenderControls extends JDialog implements ViewListener,
 			.addComponent(showPreviewBtn)
 			.addPreferredGap(ComponentPlacement.UNRELATED)
 			.addGroup(layout.createParallelGroup(Alignment.BASELINE)
+				.addComponent(sppTargetLbl)
+				.addComponent(sppTargetField)
+			)
+			.addPreferredGap(ComponentPlacement.UNRELATED)
+			.addGroup(layout.createParallelGroup(Alignment.BASELINE)
 				.addComponent(renderLbl)
 				.addComponent(startRenderBtn)
 				.addComponent(stopRenderBtn)
-				.addComponent(saveFrameBtn))
+				.addComponent(saveFrameBtn)
+			)
 			.addPreferredGap(ComponentPlacement.UNRELATED)
 			.addComponent(renderTimeLbl)
 			.addComponent(samplesPerSecondLbl)
@@ -555,30 +572,8 @@ public class RenderControls extends JDialog implements ViewListener,
 		
 		sceneNameLbl = new JLabel("Scene name: ");
 		sceneNameField = new JTextField(15); 
-		sceneNameField.setText(renderManager.scene().name());
-		sceneNameField.getDocument().addDocumentListener(new DocumentListener() {
-			@Override
-			public void removeUpdate(DocumentEvent e) {
-				updateName(e);
-			}
-			@Override
-			public void insertUpdate(DocumentEvent e) {
-				updateName(e);
-			}
-			@Override
-			public void changedUpdate(DocumentEvent e) {
-				updateName(e);
-			}
-			private void updateName(DocumentEvent e) {
-				try {
-					Document d = e.getDocument();
-					renderManager.scene().setName(d.getText(0, d.getLength()));
-					updateTitle();
-				} catch (BadLocationException e1) {
-					e1.printStackTrace();
-				}
-			}
-		});
+		sceneNameField.getDocument().addDocumentListener(sceneNameListener);
+		updateSceneNameField();
 		
 		stillWaterCB = new JCheckBox("still water");
 		stillWaterCB.addActionListener(stillWaterListener);
@@ -637,8 +632,8 @@ public class RenderControls extends JDialog implements ViewListener,
 								.addComponent(widthLbl)
 								.addComponent(heightLbl))
 							.addGroup(layout.createParallelGroup()
-								.addComponent(widthField)
-								.addComponent(heightField)))
+								.addComponent(widthField, GroupLayout.PREFERRED_SIZE, GroupLayout.PREFERRED_SIZE, GroupLayout.PREFERRED_SIZE)
+								.addComponent(heightField, GroupLayout.PREFERRED_SIZE, GroupLayout.PREFERRED_SIZE, GroupLayout.PREFERRED_SIZE)))
 						.addGroup(layout.createSequentialGroup()
 							.addComponent(setCanvasSizeBtn)
 							.addPreferredGap(ComponentPlacement.RELATED)
@@ -676,10 +671,10 @@ public class RenderControls extends JDialog implements ViewListener,
 				.addPreferredGap(ComponentPlacement.UNRELATED)
 				.addGroup(layout.createParallelGroup(Alignment.BASELINE)
 					.addComponent(widthLbl)
-					.addComponent(widthField, GroupLayout.PREFERRED_SIZE, GroupLayout.PREFERRED_SIZE, GroupLayout.PREFERRED_SIZE))
+					.addComponent(widthField))
 				.addGroup(layout.createParallelGroup(Alignment.BASELINE)
 					.addComponent(heightLbl)
-					.addComponent(heightField, GroupLayout.PREFERRED_SIZE, GroupLayout.PREFERRED_SIZE, GroupLayout.PREFERRED_SIZE))
+					.addComponent(heightField))
 				.addPreferredGap(ComponentPlacement.RELATED)
 				.addGroup(layout.createParallelGroup()
 					.addComponent(setCanvasSizeBtn)
@@ -1041,6 +1036,57 @@ public class RenderControls extends JDialog implements ViewListener,
 			}
 		}
 	};
+	
+	DocumentListener sceneNameListener = new DocumentListener() {
+		@Override
+		public void removeUpdate(DocumentEvent e) {
+			updateName(e);
+		}
+		@Override
+		public void insertUpdate(DocumentEvent e) {
+			updateName(e);
+		}
+		@Override
+		public void changedUpdate(DocumentEvent e) {
+			updateName(e);
+		}
+		private void updateName(DocumentEvent e) {
+			try {
+				Document d = e.getDocument();
+				renderManager.scene().setName(d.getText(0, d.getLength()));
+				updateTitle();
+			} catch (BadLocationException e1) {
+				e1.printStackTrace();
+			}
+		}
+	};
+	
+	DocumentListener sppTargetListener = new DocumentListener() {
+		@Override
+		public void removeUpdate(DocumentEvent e) {
+			updateName(e);
+		}
+		@Override
+		public void insertUpdate(DocumentEvent e) {
+			updateName(e);
+		}
+		@Override
+		public void changedUpdate(DocumentEvent e) {
+			updateName(e);
+		}
+		private void updateName(DocumentEvent e) {
+			try {
+				Document d = e.getDocument();
+				String value = d.getText(0, d.getLength());
+				renderManager.scene().setTargetSPP(Integer.parseInt(value));
+				updateTitle();
+			} catch (NumberFormatException e1) {
+			} catch (BadLocationException e1) {
+				e1.printStackTrace();
+			}
+		}
+	};
+	
 	ActionListener saveSceneListener = new ActionListener() {
 		@Override
 		public void actionPerformed(ActionEvent e) {
@@ -1448,6 +1494,18 @@ public class RenderControls extends JDialog implements ViewListener,
 		}
 		dumpFrequency.addActionListener(dumpFrequencyListener);
 	}
+	
+	protected void updateSceneNameField() {
+		sceneNameField.getDocument().removeDocumentListener(sceneNameListener);
+		sceneNameField.setText(renderManager.scene().name());
+		sceneNameField.getDocument().addDocumentListener(sceneNameListener);
+	}
+	
+	protected void updateSPPTargetField() {
+		sppTargetField.getDocument().removeDocumentListener(sppTargetListener);
+		sppTargetField.setText("" + renderManager.scene().getTargetSPP());
+		sppTargetField.getDocument().addDocumentListener(sppTargetListener);
+	}
 
 	/**
 	 * Load the scene with the given name
@@ -1600,7 +1658,8 @@ public class RenderControls extends JDialog implements ViewListener,
 		updateGammaSlider();
 		updateSaveDumpsCheckBox();
 		updateDumpFrequencyField();
-		sceneNameField.setText(renderManager.scene().name());
+		updateSPPTargetField();
+		updateSceneNameField();
 		enableEmitters.setSelected(renderManager.scene().getEmittersEnabled());
 		directLight.setSelected(renderManager.scene().getDirectLight());
 		startRenderBtn.setText("RESUME");
@@ -1655,8 +1714,8 @@ public class RenderControls extends JDialog implements ViewListener,
 	@Override
 	public void setProgress(String task, int done, int start, int target) {
 		if (progressBar != null && progressLbl != null && etaLbl != null) {
-			progressLbl.setText(String.format("%s: %d of %d",
-					task, done, target));
+			progressLbl.setText(String.format("%s: %s of %s",
+					task, decimalFormat.format(done), decimalFormat.format(target)));
 			progressBar.setMinimum(start);
 			progressBar.setMaximum(target);
 			progressBar.setValue(Math.min(target, done));
@@ -1667,8 +1726,8 @@ public class RenderControls extends JDialog implements ViewListener,
 	@Override
 	public void setProgress(String task, int done, int start, int target, String eta) {
 		if (progressBar != null && progressLbl != null && etaLbl != null) {
-			progressLbl.setText(String.format("%s: %d of %d",
-					task, done, target));
+			progressLbl.setText(String.format("%s: %s of %s",
+					task, decimalFormat.format(done), decimalFormat.format(target)));
 			progressBar.setMinimum(start);
 			progressBar.setMaximum(target);
 			progressBar.setValue(Math.min(target, done));

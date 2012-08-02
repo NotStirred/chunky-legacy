@@ -64,10 +64,12 @@ import se.llbit.util.VectorPool;
  */
 public class Scene implements Refreshable {
 	
-	private static final int DEFAULT_DUMP_FREQUENCY = 500;
-	
 	private static final Logger logger =
 			Logger.getLogger(Scene.class);
+	
+	private static final int DEFAULT_DUMP_FREQUENCY = 500;
+	
+	private static final int DEFAULT_SPP_TARGET = 1000;
 	
 	/**
 	 * Default specular reflection coefficient
@@ -178,6 +180,11 @@ public class Scene implements Refreshable {
 	 * Current SPP for the scene
 	 */
 	public int spp = 0;
+	
+	/**
+	 * Target SPP for the scene
+	 */
+	private int sppTarget = DEFAULT_SPP_TARGET;
 	
 	/**
 	 * Total rendering time in milliseconds.
@@ -309,6 +316,7 @@ public class Scene implements Refreshable {
 		worldTag.addItem("emitterIntensity", new DoubleTag(emitterIntensity));
 		worldTag.addItem("waterHeight", new IntTag(waterHeight));
 		worldTag.addItem("dumpFrequency", new IntTag(dumpFrequency));
+		worldTag.addItem("sppTarget", new IntTag(sppTarget));
 		sky.save(worldTag);
 
 		ListTag chunkList = new ListTag();
@@ -436,6 +444,7 @@ public class Scene implements Refreshable {
 			emitterIntensity = worldTag.get("emitterIntensity").doubleValue(DEFAULT_EMITTER_INTENSITY);
 			waterHeight = worldTag.get("waterHeight").intValue(0);
 			dumpFrequency = worldTag.get("dumpFrequency").intValue(DEFAULT_DUMP_FREQUENCY);
+			sppTarget = worldTag.get("sppTarget").intValue(DEFAULT_SPP_TARGET);
 			sky.load(worldTag);
 		}
 		
@@ -2274,5 +2283,20 @@ public class Scene implements Refreshable {
 		gamma = other.gamma;
 		saveDumps = other.saveDumps;
 		dumpFrequency = other.dumpFrequency;
+		sppTarget = other.sppTarget;
+	}
+
+	/**
+	 * @return The target SPP
+	 */
+	public int getTargetSPP() {
+		return sppTarget;
+	}
+
+	/**
+	 * @param value Target SPP value
+	 */
+	public void setTargetSPP(int value) {
+		sppTarget = value;
 	}
 }
