@@ -106,6 +106,7 @@ public class RenderManager extends Thread implements Renderer {
 	
 	private boolean updateBuffer = false;
 	boolean finalizeBuffer = false;
+	private boolean finalized = false;
 	private boolean dumpNextFrame = false;
 	
 	private RenderCanvas canvas;
@@ -516,6 +517,7 @@ public class RenderManager extends Thread implements Renderer {
 	 * @param warningText
 	 */
 	public synchronized void updateCanvas(String warningText) {
+		finalized = false;
 		synchronized (backBuffer) {
 			try {
 				// flip buffers
@@ -582,6 +584,7 @@ public class RenderManager extends Thread implements Renderer {
 	 * @param jobId
 	 */
 	void finalizeJob(int jobId) {
+		finalized = true;
 		double r=0, g=0, b=0;
 		for (int x = 0; x < width[jobId]; ++x) {
 			for (int y = 0; y < height[jobId]; ++y) {
@@ -845,6 +848,8 @@ public class RenderManager extends Thread implements Renderer {
 	 * Update the canvas
 	 */
 	public void updateCanvas() {
+		if (!finalized)
+			return;
 		updateCanvas(scene.haveLoadedChunks() ? "" : "No chunks loaded!");
 	}
 
