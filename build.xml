@@ -27,7 +27,7 @@
 			package="${nbt.package}"
 			rewrite="false"
 			novisitcheck="false"
-			debug="${debug}">
+			debug="false">
 			<fileset dir="${src.dir}/main/jastadd">
 				<include name="*.ast"/>
 				<include name="*.jrag"/>
