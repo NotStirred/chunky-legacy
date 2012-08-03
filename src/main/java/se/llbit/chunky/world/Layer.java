@@ -418,7 +418,7 @@ public class Layer {
 						y -= 1;
 						
 						for (; y >= 0; --y) {
-							if (Block.values[blocksArray[Chunk.chunkIndex(x, y, z)] & 0xFF].isSolid) {
+							if (Block.values[blocksArray[Chunk.chunkIndex(x, y, z)] & 0xFF].isOpaque) {
 								Color.getRGBAComponents(block.getAvgTopRGB(), blockColor);
 								break;
 							}
@@ -431,7 +431,7 @@ public class Layer {
 						y -= 1;
 						for (; y >= 0; --y) {
 							Block block1 = Block.values[blocksArray[Chunk.chunkIndex(x, y, z)]];
-							if (!block1.isWater)
+							if (!block1.isWater())
 								break;
 							depth += 1;
 						}
@@ -443,7 +443,7 @@ public class Layer {
 					default:
 						Color.getRGBAComponents(block.getAvgTopRGB(), blockColor);
 						
-						if (block.isSolid && y > 64) {
+						if (block.isOpaque && y > 64) {
 							float fade = Math.min(0.6f, (y-World.SEA_LEVEL) / 60.f);
 							fade = Math.max(0.f, fade);
 							blockColor[0] = (1-fade)*blockColor[0] + fade;
@@ -457,7 +457,7 @@ public class Layer {
 					
 					color = blend(color, blockColor);
 					
-					if (block.isSolid)
+					if (block.isOpaque)
 						break colorloop;
 				}
 				
@@ -567,10 +567,10 @@ public class Layer {
 				int luftspalt = 0; 
 				for (; y > 1; --y) {
 					Block block = Block.values[blocksArray[Chunk.chunkIndex(x, y, z)] & 0xFF];
-					if (!block.isOccupied) {
+					if (!block.isSolid) {
 						y -= 1;
 						Block block1 = Block.values[blocksArray[Chunk.chunkIndex(x, y, z)] & 0xFF];
-						if (!block1.isOccupied) {
+						if (!block1.isSolid) {
 							luftspalt++;
 							y -= 1;
 						}
@@ -606,7 +606,7 @@ public class Layer {
 				y = Math.max(1, y-1);
 				for (; y > 1; --y) {
 					Block block = Block.values[0xFF & blocksArray[Chunk.chunkIndex(x, y, z)]];
-					if (block != Block.AIR && !block.isWater)
+					if (block != Block.AIR && !block.isWater())
 						break;
 				}
 				heightmap.set(y, pos.x*16+x, pos.z*16+z);

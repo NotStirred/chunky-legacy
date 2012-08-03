@@ -98,99 +98,196 @@ public class Block {
 	public static final int COCOAPLANT_ID = 0x7F;
 	public static final int WOOD_ID = 0x11;
 	
-	public static final Block AIR = new Block(0x00, "Air", Texture.air, 1.000293f) {
+	public static final Block AIR = new Block(0x00, "Air", Texture.air) {
 		{
-			isOccupied = false;
+			isOpaque = false;
+			isSolid = false;
 		}
 	};
-	public static final Block STONE = new Block(0x01, "Stone", Texture.stone, true);
-	public static final Block GRASS = new Block(GRASS_ID, "Grass", Texture.grassTop, true, true) {
+	public static final Block STONE = new Block(0x01, "Stone", Texture.stone) {
+		{
+			isOpaque = true;
+			isSolid = true;
+		}
+	};
+	public static final Block GRASS = new Block(GRASS_ID, "Grass", Texture.grassTop) {
+		{
+			isOpaque = true;
+			isSolid = true;
+			localIntersect = true;
+		}
 		@Override
 		public boolean intersect(Ray ray) {
 			return GrassModel.intersect(ray);
 		}
 	};
-	public static final Block DIRT = new Block(0x03, "Dirt", Texture.dirt, true);
-	public static final Block COBBLESTONE = new Block(0x04, "Cobblestone", Texture.cobblestone, true);
-	public static final Block WOODENPLANKS = new Block(0x05, "Wooden Planks", Texture.oakPlanks, true, true) {
+	public static final Block DIRT = new Block(0x03, "Dirt", Texture.dirt) {
+		{
+			isOpaque = true;
+			isSolid = true;
+		}
+	};
+	public static final Block COBBLESTONE = new Block(0x04, "Cobblestone", Texture.cobblestone) {
+		{
+			isOpaque = true;
+			isSolid = true;
+		}
+	};
+	public static final Block WOODENPLANKS = new Block(0x05, "Wooden Planks", Texture.oakPlanks) {
+		{
+			isOpaque = true;
+			isSolid = true;
+			localIntersect = true;
+		}
 		@Override
 		public boolean intersect(Ray ray) {
 			return TexturedBlockModel.intersect(ray,
 					Texture.woodPlank[ray.getBlockData() % 4]);
 		}
 	};
-	public static final Block SAPLING = new Block(0x06, "Sapling", Texture.oakSapling, false, true) {
+	public static final Block SAPLING = new Block(0x06, "Sapling", Texture.oakSapling) {
 		{
-			isOccupied = false;
+			isOpaque = false;
+			isSolid = false;
+			localIntersect = true;
 		}
 		@Override
 		public boolean intersect(Ray ray) {
 			return SaplingModel.intersect(ray);
 		}
 	};
-	public static final Block BEDROCK = new Block(0x07, "Bedrock", Texture.bedrock, true);
-	public static final Block WATER = new Block(WATER_ID, "Water", Texture.water, 1.333f, true) {
+	public static final Block BEDROCK = new Block(0x07, "Bedrock", Texture.bedrock);
+	public static final Block WATER = new Block(WATER_ID, "Water", Texture.water) {
 		{
-			isWater = true;
+			isOpaque = false;
+			isSolid = false;
 			isShiny = true;
+			localIntersect = true;
+			ior = 1.333f;
 		}
 		@Override
 		public boolean intersect(Ray ray) {
 			return WaterModel.intersect(ray);
 		}
 	};
-	public static final Block STATIONARYWATER = new Block(STATIONARYWATER_ID, "Stationary Water", Texture.water, 1.333f, true) {
+	public static final Block STATIONARYWATER = new Block(STATIONARYWATER_ID, "Stationary Water", Texture.water) {
 		{
-			isWater = true;
+			isOpaque = false;
+			isSolid = false;
 			isShiny = true;
+			localIntersect = true;
+			ior = 1.333f;
 		}
 		@Override
 		public boolean intersect(Ray ray) {
 			return WaterModel.intersect(ray);
 		}
 	};
-	public static final Block LAVA = new Block(LAVA_ID, "Lava", Texture.lava, false, true) {
+	public static final Block LAVA = new Block(LAVA_ID, "Lava", Texture.lava) {
 		{
+			isOpaque = false;
+			isSolid = false;
 			isEmitter = true;
-			isLava = true;
 		}
 		@Override
 		public boolean intersect(Ray ray) {
 			return LavaModel.intersect(ray);
 		}
 	};
-	public static final Block STATIONARYLAVA = new Block(0x0B, "Stationary Lava", Texture.lava, false, true) {
+	public static final Block STATIONARYLAVA = new Block(0x0B, "Stationary Lava", Texture.lava) {
 		{
+			isOpaque = false;
+			isSolid = false;
 			isEmitter = true;
-			isLava = true;
 		}
 		@Override
 		public boolean intersect(Ray ray) {
 			return LavaModel.intersect(ray);
 		}
 	};
-	public static final Block SAND = new Block(0x0C, "Sand", Texture.sand, true);
-	public static final Block GRAVEL = new Block(0x0D, "Gravel", Texture.gravel, true);
-	public static final Block GOLDORE = new Block(0x0E, "Gold Ore", Texture.goldOre, true);
-	public static final Block IRONORE = new Block(0x0F, "Iron Ore", Texture.ironOre, true);
-	public static final Block COALORE = new Block(0x10, "Coal Ore", Texture.coalOre, true);
-	public static final Block WOOD = new Block(WOOD_ID, "Wood Log", Texture.oakWood, true, true) {
+	public static final Block SAND = new Block(0x0C, "Sand", Texture.sand) {
+		{
+			isOpaque = true;
+			isSolid = true;
+		}
+	};
+	public static final Block GRAVEL = new Block(0x0D, "Gravel", Texture.gravel) {
+		{
+			isOpaque = true;
+			isSolid = true;
+		}
+	};
+	public static final Block GOLDORE = new Block(0x0E, "Gold Ore", Texture.goldOre) {
+		{
+			isOpaque = true;
+			isSolid = true;
+		}
+	};
+	public static final Block IRONORE = new Block(0x0F, "Iron Ore", Texture.ironOre) {
+		{
+			isOpaque = true;
+			isSolid = true;
+		}
+	};
+	public static final Block COALORE = new Block(0x10, "Coal Ore", Texture.coalOre) {
+		{
+			isOpaque = true;
+			isSolid = true;
+		}
+	};
+	public static final Block WOOD = new Block(WOOD_ID, "Wood Log", Texture.oakWood) {
+		{
+			isOpaque = true;
+			isSolid = true;
+			localIntersect = true;
+		}
 		@Override
 		public boolean intersect(Ray ray) {
 			return WoodModel.intersect(ray);
 		}
 	};
-	public static final Block LEAVES = new Block(LEAVES_ID, "Leaves", Texture.oakLeaves, false, true) {
+	public static final Block LEAVES = new Block(LEAVES_ID, "Leaves", Texture.oakLeaves) {
+		{
+			isOpaque = false;
+			isSolid = true;
+			localIntersect = true;
+		}
 		@Override
 		public boolean intersect(Ray ray) {
 			return LeafModel.intersect(ray);
 		}
 	};
-	public static final Block SPONGE = new Block(0x13, "Sponge", Texture.sponge, true);
-	public static final Block GLASS = new Block(0x14, "Glass", Texture.glass, 1.520f, false);
-	public static final Block LAPISLAZULIORE = new Block(0x15, "Lapis Lazuli Ore", Texture.lapislazuliOre, true);
-	public static final Block LAPISLAZULIBLOCK = new Block(0x16, "Lapis Lazuli Block", Texture.lapislazuliBlock, true);
-	public static final Block DISPENSER = new Block(0x17, "Dispenser", Texture.dispenserFront, true, true) {
+	public static final Block SPONGE = new Block(0x13, "Sponge", Texture.sponge) {
+		{
+			isOpaque = true;
+			isSolid = true;
+		}
+	};
+	public static final Block GLASS = new Block(0x14, "Glass", Texture.glass) {
+		{
+			isOpaque = false;
+			isSolid = true;
+			ior = 1.520f;
+		}
+	};
+	public static final Block LAPISLAZULIORE = new Block(0x15, "Lapis Lazuli Ore", Texture.lapislazuliOre) {
+		{
+			isOpaque = true;
+			isSolid = true;
+		}
+	};
+	public static final Block LAPISLAZULIBLOCK = new Block(0x16, "Lapis Lazuli Block", Texture.lapislazuliBlock) {
+		{
+			isOpaque = true;
+			isSolid = true;
+		}
+	};
+	public static final Block DISPENSER = new Block(0x17, "Dispenser", Texture.dispenserFront) {
+		{
+			isOpaque = true;
+			isSolid = true;
+			localIntersect = true;
+		}
 		final Texture[] tex = {
 				Texture.dispenserFront,
 				Texture.furnaceSide,
@@ -204,7 +301,12 @@ public class Block {
 			return FurnaceModel.intersect(ray, tex);
 		}
 	};
-	public static final Block SANDSTONE = new Block(0x18, "Sandstone", Texture.sandstoneSide, true, true) {
+	public static final Block SANDSTONE = new Block(0x18, "Sandstone", Texture.sandstoneSide) {
+		{
+			isOpaque = true;
+			isSolid = true;
+			localIntersect = true;
+		}
 		final Texture[][] tex = {
 			// normal
 			{
@@ -242,14 +344,29 @@ public class Block {
 					tex[ray.getBlockData() % 3]);
 		}
 	};
-	public static final Block NOTEBLOCK = new Block(0x19, "Note Block", Icon.noteBlock, Texture.jukeboxSide, true);
-	public static final Block BED = new Block(0x1A, "Bed", Icon.bed, false, true) {
+	public static final Block NOTEBLOCK = new Block(0x19, "Note Block", Icon.noteBlock, Texture.jukeboxSide) {
+		{
+			isOpaque = true;
+			isSolid = true;
+		}
+	};
+	public static final Block BED = new Block(0x1A, "Bed", Icon.bed) {
+		{
+			isOpaque = false;
+			isSolid = false;
+			localIntersect = true;
+		}
 		@Override
 		public boolean intersect(Ray ray) {
 			return BedModel.intersect(ray);
 		}
 	};
-	public static final Block POWEREDRAIL = new Block(0x1B, "Powered Rail", Texture.poweredRailsOn, false, true) {
+	public static final Block POWEREDRAIL = new Block(0x1B, "Powered Rail", Texture.poweredRailsOn) {
+		{
+			isOpaque = false;
+			isSolid = false;
+			localIntersect = true;
+		}
 		@Override
 		public boolean intersect(Ray ray) {
 			return RailModel.intersect(ray,
@@ -257,105 +374,166 @@ public class Block {
 					(ray.getBlockData() & 7) % 6);
 		}
 	};
-	public static final Block DETECTORRAIL = new Block(0x1C, "Detector Rail", Texture.detectorRails, false, true) {
+	public static final Block DETECTORRAIL = new Block(0x1C, "Detector Rail", Texture.detectorRails) {
+		{
+			isOpaque = false;
+			isSolid = false;
+			localIntersect = true;
+		}
 		@Override
 		public boolean intersect(Ray ray) {
 			return RailModel.intersect(ray, Texture.detectorRails,
 					ray.getBlockData() % 6);
 		}
 	};
-	public static final Block STICKYPISTON = new Block(0x1D, "Sticky Piston", Texture.stickyPistonArm, true, true) {
-		
+	public static final Block STICKYPISTON = new Block(0x1D, "Sticky Piston", Texture.stickyPistonArm) {
+		{
+			isOpaque = false;
+			isSolid = false;
+			localIntersect = true;
+		}
 		@Override
 		public boolean intersect(Ray ray) {
 			return PistonModel.intersect(ray, 1);
 		}
 	};
-	public static final Block COBWEB = new Block(0x1E, "Cobweb", Texture.cobweb, false, true) {
+	public static final Block COBWEB = new Block(0x1E, "Cobweb", Texture.cobweb) {
+		{
+			isOpaque = false;
+			isSolid = false;
+			localIntersect = true;
+		}
 		@Override
 		public boolean intersect(Ray ray) {
 			return SpriteModel.intersect(ray, Texture.cobweb);
 		}
 	};
-	public static final Block TALLGRASS = new Block(TALLGRASS_ID, "Tall Grass", Texture.tallGrass, false, true) {
+	public static final Block TALLGRASS = new Block(TALLGRASS_ID, "Tall Grass", Texture.tallGrass) {
+		{
+			isOpaque = false;
+			isSolid = false;
+			localIntersect = true;
+		}
 		@Override
 		public boolean intersect(Ray ray) {
 			return TallGrassModel.intersect(ray);
 		}
 	};
-	public static final Block DEADBUSH = new Block(0x20, "Dead Bush", Texture.deadBush, false, true) {
+	public static final Block DEADBUSH = new Block(0x20, "Dead Bush", Texture.deadBush) {
+		{
+			isOpaque = false;
+			isSolid = false;
+			localIntersect = true;
+		}
 		@Override
 		public boolean intersect(Ray ray) {
 			return SpriteModel.intersect(ray, Texture.deadBush);
 		}
 	};
-	public static final Block PISTON = new Block(0x21, "Piston", Texture.pistonArm, true, true) {
+	public static final Block PISTON = new Block(0x21, "Piston", Texture.pistonArm) {
+		{
+			isOpaque = false;
+			isSolid = false;
+			localIntersect = true;
+		}
 		@Override
 		public boolean intersect(Ray ray) {
 			return PistonModel.intersect(ray, 0);
 		}
 	};
-	public static final Block PISTONEXTENSION = new Block(0x22, "Piston Extension", Texture.pistonArm, false, true) {
+	public static final Block PISTONEXTENSION = new Block(0x22, "Piston Extension", Texture.pistonArm) {
+		{
+			isOpaque = false;
+			isSolid = false;
+			localIntersect = true;
+		}
 		@Override
 		public boolean intersect(Ray ray) {
 			return PistonExtensionModel.intersect(ray);
 		}
 	};
-	public static final Block WOOL = new Block(WOOL_ID, "Wool", Texture.lightGrayWool, true, true) {
+	public static final Block WOOL = new Block(WOOL_ID, "Wool", Texture.lightGrayWool) {
+		{
+			isOpaque = true;
+			isSolid = true;
+			localIntersect = true;
+		}
 		@Override
 		public boolean intersect(Ray ray) {
 			return TexturedBlockModel.intersect(ray,
 					Texture.wool[ray.getBlockData()]);
 		}
 	};
-	public static final Block MOVEDBYPISTON = new Block(0x24, "Block moved by Piston", Texture.unknown, false);
-	public static final Block YELLOWFLOWER = new Block(0x25, "Yellow Flower", Texture.yellowFlower, false, true) {
+	public static final Block MOVEDBYPISTON = new Block(0x24, "Block moved by Piston", Texture.unknown) {
 		{
-			isOccupied = false;
+			isOpaque = false;
+			isSolid = false;
+		}
+	};
+	public static final Block YELLOWFLOWER = new Block(0x25, "Yellow Flower", Texture.yellowFlower) {
+		{
+			isOpaque = false;
+			isSolid = false;
+			localIntersect = true;
 		}
 		@Override
 		public boolean intersect(Ray ray) {
 			return SpriteModel.intersect(ray, Texture.yellowFlower);
 		}
 	};
-	public static final Block REDROSE = new Block(0x26, "Red Rose", Texture.redRose, false, true) {
+	public static final Block REDROSE = new Block(0x26, "Red Rose", Texture.redRose) {
 		{
-			isOccupied = false;
+			isOpaque = false;
+			isSolid = false;
+			localIntersect = true;
 		}
 		@Override
 		public boolean intersect(Ray ray) {
 			return SpriteModel.intersect(ray, Texture.redRose);
 		}
 	};
-	public static final Block BROWNMUSHROOM = new Block(0x27, "Brown Mushroom", Texture.brownMushroom, false, true) {
+	public static final Block BROWNMUSHROOM = new Block(0x27, "Brown Mushroom", Texture.brownMushroom) {
 		{
-			isOccupied = false;
+			isOpaque = false;
+			isSolid = false;
+			localIntersect = true;
 		}
 		@Override
 		public boolean intersect(Ray ray) {
 			return SpriteModel.intersect(ray, Texture.brownMushroom);
 		}
 	};
-	public static final Block REDMUSHROOM = new Block(0x28, "Red Mushroom", Texture.redMushroom, false, true) {
+	public static final Block REDMUSHROOM = new Block(0x28, "Red Mushroom", Texture.redMushroom) {
 		{
-			isOccupied = false;
+			isOpaque = false;
+			isSolid = false;
+			localIntersect = true;
 		}
 		@Override
 		public boolean intersect(Ray ray) {
 			return SpriteModel.intersect(ray, Texture.redMushroom);
 		}
 	};
-	public static final Block GOLDBLOCK = new Block(0x29, "Gold Block", Texture.goldBlock, true) {
+	public static final Block GOLDBLOCK = new Block(0x29, "Gold Block", Texture.goldBlock) {
 		{
+			isOpaque = true;
+			isSolid = true;
 			isShiny = true;
 		}
 	};
-	public static final Block IRONBLOCK = new Block(0x2A, "Iron Block", Texture.ironBlock, true) {
+	public static final Block IRONBLOCK = new Block(0x2A, "Iron Block", Texture.ironBlock) {
 		{
+			isOpaque = true;
+			isSolid = true;
 			isShiny = true;
 		}
 	};
-	public static final Block DOUBLESLAB = new Block(0x2B, "Double Stone Slab", Texture.slabTop, true, true) {
+	public static final Block DOUBLESLAB = new Block(0x2B, "Double Stone Slab", Texture.slabTop) {
+		{
+			isOpaque = true;
+			isSolid = true;
+			localIntersect = true;
+		}
 		
 		final Texture[] sandstone = {
 			Texture.sandstoneSide,
@@ -430,7 +608,12 @@ public class Block {
 			}
 		}
 	};
-	public static final Block SLAB = new Block(0x2C, "Stone Slab", Texture.slabTop, false, true) {
+	public static final Block SLAB = new Block(0x2C, "Stone Slab", Texture.slabTop) {
+		{
+			isOpaque = false;
+			isSolid = false;
+			localIntersect = true;
+		}
 		@Override
 		public boolean intersect(Ray ray) {
 			switch (ray.getBlockData() & 7) {
@@ -450,8 +633,18 @@ public class Block {
 			}
 		}
 	};
-	public static final Block BRICKS = new Block(0x2D, "Bricks", Texture.brick, true);
-	public static final Block TNT = new Block(0x2E, "TNT", Texture.tntSide, true, true) {
+	public static final Block BRICKS = new Block(0x2D, "Bricks", Texture.brick) {
+		{
+			isOpaque = true;
+			isSolid = true;
+		}
+	};
+	public static final Block TNT = new Block(0x2E, "TNT", Texture.tntSide) {
+		{
+			isOpaque = true;
+			isSolid = true;
+			localIntersect = true;
+		}
 		final Texture[] tex = {
 			Texture.tntSide,
 			Texture.tntSide,
@@ -465,7 +658,12 @@ public class Block {
 			return TexturedBlockModel.intersect(ray, tex);
 		}
 	};
-	public static final Block BOOKSHELF = new Block(0x2F, "Bookshelf", Texture.bookshelf, true, true) {
+	public static final Block BOOKSHELF = new Block(0x2F, "Bookshelf", Texture.bookshelf) {
+		{
+			isOpaque = true;
+			isSolid = true;
+			localIntersect = true;
+		}
 		final Texture[] tex = {
 			Texture.bookshelf,
 			Texture.bookshelf,
@@ -479,36 +677,65 @@ public class Block {
 			return TexturedBlockModel.intersect(ray, tex);
 		}
 	};
-	public static final Block MOSSSTONE = new Block(0x30, "Moss Stone", Texture.mossStone, true);
-	public static final Block OBSIDIAN = new Block(0x31, "Obsidian", Texture.obsidian, true);
-	public static final Block TORCH = new Block(TORCH_ID, "Torch", Texture.torch, false, true) {
+	public static final Block MOSSSTONE = new Block(0x30, "Moss Stone", Texture.mossStone) {
 		{
-			isOccupied = false;
+			isOpaque = true;
+			isSolid = true;
+		}
+	};
+	public static final Block OBSIDIAN = new Block(0x31, "Obsidian", Texture.obsidian) {
+		{
+			isOpaque = true;
+			isSolid = true;
+		}
+	};
+	public static final Block TORCH = new Block(TORCH_ID, "Torch", Texture.torch) {
+		{
+			isOpaque = false;
+			isSolid = false;
 			isEmitter = true;
+			localIntersect = true;
 		}
 		@Override
 		public boolean intersect(Ray ray) {
 			return TorchModel.intersect(ray, Texture.torch);
 		}
 	};
-	public static final Block FIRE = new Block(0x33, "Fire", Texture.fire, false, true) {
+	public static final Block FIRE = new Block(0x33, "Fire", Texture.fire) {
 		{
-			isOccupied = false;
+			isOpaque = false;
+			isSolid = false;
 			isEmitter = true;
+			localIntersect = true;
 		}
 		@Override
 		public boolean intersect(Ray ray) {
 			return SpriteModel.intersect(ray, Texture.fire);
 		}
 	};
-	public static final Block MONSTERSPAWNER = new Block(0x34, "Monster Spawner", Texture.monsterSpawner, false);
-	public static final Block WOODENSTAIRS = new Block(0x35, "Wooden Stairs", Icon.woodenStairs, Texture.oakPlanks, false, true) {
+	public static final Block MONSTERSPAWNER = new Block(0x34, "Monster Spawner", Texture.monsterSpawner) {
+		{
+			isOpaque = false;
+			isSolid = true;
+		}
+	};
+	public static final Block WOODENSTAIRS = new Block(0x35, "Wooden Stairs", Icon.woodenStairs, Texture.oakPlanks) {
+		{
+			isOpaque = false;
+			isSolid = false;
+			localIntersect = true;
+		}
 		@Override
 		public boolean intersect(Ray ray) {
 			return StairModel.intersect(ray, Texture.oakPlanks);
 		}
 	};
-	public static final Block CHEST = new Block(CHEST_ID, "Chest", Texture.chestFront, false, true) {
+	public static final Block CHEST = new Block(CHEST_ID, "Chest", Texture.chestFront) {
+		{
+			isOpaque = false;
+			isSolid = false;
+			localIntersect = true;
+		}
 		final Texture[][] tex = {
 				// single
 				{
@@ -556,22 +783,36 @@ public class Block {
 			return ChestModel.intersect(ray, tex[(ray.currentMaterial >> 16) % 3]);
 		}
 	};
-	public static final Block REDSTONEWIRE = new Block(0x37, "Redstone Wire", Texture.redstoneWireCross, false, true) {
+	public static final Block REDSTONEWIRE = new Block(0x37, "Redstone Wire", Texture.redstoneWireCross) {
 		{
-			isOccupied = false;
+			isOpaque = false;
+			isSolid = false;
+			localIntersect = true;
 		}
 		@Override
 		public boolean intersect(Ray ray) {
 			return PancakeModel.intersect(ray, Texture.redstoneWireCross);
 		}
 	};
-	public static final Block DIAMONDORE = new Block(0x38, "Diamond Ore", Texture.diamondOre, true);
-	public static final Block DIAMONDBLOCK = new Block(0x39, "Diamond Block", Texture.diamondBlock, true) {
+	public static final Block DIAMONDORE = new Block(0x38, "Diamond Ore", Texture.diamondOre) {
 		{
+			isOpaque = true;
+			isSolid = true;
+		}
+	};
+	public static final Block DIAMONDBLOCK = new Block(0x39, "Diamond Block", Texture.diamondBlock) {
+		{
+			isOpaque = true;
+			isSolid = true;
 			isShiny = true;
 		}
 	};
-	public static final Block WORKBENCH = new Block(0x3A, "Workbench", Texture.workbenchFront, true, true) {
+	public static final Block WORKBENCH = new Block(0x3A, "Workbench", Texture.workbenchFront) {
+		{
+			isOpaque = true;
+			isSolid = true;
+			localIntersect = true;
+		}
 		final Texture[] tex = {
 			Texture.workbenchFront,
 			Texture.workbenchSide,
@@ -586,9 +827,11 @@ public class Block {
 			return TexturedBlockModel.intersect(ray, tex);
 		}
 	};
-	public static final Block CROPS = new Block(0x3B, "Wheat", Texture.wheat8, false, true) {
+	public static final Block CROPS = new Block(0x3B, "Wheat", Texture.wheat8) {
 		{
-			isOccupied = false;
+			isOpaque = false;
+			isSolid = false;
+			localIntersect = true;
 		}
 		@Override
 		public boolean intersect(Ray ray) {
@@ -596,13 +839,23 @@ public class Block {
 					Texture.wheat[ray.getBlockData() % 8]);
 		}
 	};
-	public static final Block SOIL = new Block(0x3C, "Soil", Texture.farmlandWet, true, true) {
+	public static final Block SOIL = new Block(0x3C, "Soil", Texture.farmlandWet) {
+		{
+			isOpaque = true;
+			isSolid = true;
+			localIntersect = true;
+		}
 		@Override
 		public boolean intersect(Ray ray) {
 			return FarmlandModel.intersect(ray);
 		}
 	};
-	public static final Block FURNACEUNLIT = new Block(0x3D, "Furnace", Texture.furnaceUnlitFront, true, true) {
+	public static final Block FURNACEUNLIT = new Block(0x3D, "Furnace", Texture.furnaceUnlitFront) {
+		{
+			isOpaque = true;
+			isSolid = true;
+			localIntersect = true;
+		}
 		final Texture[] tex = {
 				Texture.furnaceUnlitFront,
 				Texture.furnaceSide,
@@ -616,7 +869,12 @@ public class Block {
 			return FurnaceModel.intersect(ray, tex);
 		}
 	};
-	public static final Block FURNACELIT = new Block(0x3E, "Burning Furnace", Texture.furnaceLitFront, true, true) {
+	public static final Block FURNACELIT = new Block(0x3E, "Burning Furnace", Texture.furnaceLitFront) {
+		{
+			isOpaque = true;
+			isSolid = true;
+			localIntersect = true;
+		}
 		final Texture[] tex = {
 				Texture.furnaceLitFront,
 				Texture.furnaceSide,
@@ -630,18 +888,22 @@ public class Block {
 			return FurnaceModel.intersect(ray, tex);
 		}
 	};
-	public static final Block SIGNPOST = new Block(0x3F, "Sign Post", Icon.signPost, false, true) {
+	public static final Block SIGNPOST = new Block(0x3F, "Sign Post", Icon.signPost) {
 		{
-			isOccupied = false;
+			isOpaque = false;
+			isSolid = false;
+			localIntersect = true;
 		}
 		@Override
 		public boolean intersect(Ray ray) {
 			return SignPostModel.intersect(ray);
 		}
 	};
-	public static final Block WOODENDOOR = new Block(WOODENDOOR_ID, "Wooden Door", Icon.woodenDoor, false, true) {
+	public static final Block WOODENDOOR = new Block(WOODENDOOR_ID, "Wooden Door", Icon.woodenDoor) {
 		{
-			isOccupied = false;
+			isOpaque = false;
+			isSolid = false;
+			localIntersect = true;
 		}
 		@Override
 		public boolean intersect(Ray ray) {
@@ -649,18 +911,22 @@ public class Block {
 					Texture.woodenDoor[ray.getBlockData() >>> 3]);
 		}
 	};
-	public static final Block LADDER = new Block(0x41, "Ladder", Texture.ladder, false, true) {
+	public static final Block LADDER = new Block(0x41, "Ladder", Texture.ladder) {
 		{
-			isOccupied = false;
+			isOpaque = false;
+			isSolid = false;
+			localIntersect = true;
 		}
 		@Override
 		public boolean intersect(Ray ray) {
 			return LadderModel.intersect(ray);
 		}
 	};
-	public static final Block MINECARTTRACKS = new Block(0x42, "Minecart Tracks", Texture.rails, false, true) {
+	public static final Block MINECARTTRACKS = new Block(0x42, "Minecart Tracks", Texture.rails) {
 		{
-			isOccupied = false;
+			isOpaque = false;
+			isSolid = false;
+			localIntersect = true;
 		}
 		@Override
 		public boolean intersect(Ray ray) {
@@ -668,42 +934,55 @@ public class Block {
 			return RailModel.intersect(ray, Texture.railsType[type], type);
 		}
 	};
-	public static final Block STONESTAIRS = new Block(0x43, "Stone Stairs", Icon.stoneStairs, Texture.stone, false, true) {
+	public static final Block STONESTAIRS = new Block(0x43, "Stone Stairs", Icon.stoneStairs, Texture.stone) {
+		{
+			isOpaque = false;
+			isSolid = false;
+			localIntersect = true;
+		}
 		@Override
 		public boolean intersect(Ray ray) {
 			return StairModel.intersect(ray, Texture.stone);
 		}
 	};
-	public static final Block WALLSIGN = new Block(0x44, "Wall Sign", Icon.wallSign, false, true) {
+	public static final Block WALLSIGN = new Block(0x44, "Wall Sign", Icon.wallSign) {
 		{
-			isOccupied = false;
+			isOpaque = false;
+			isSolid = false;
+			localIntersect = true;
 		}
 		@Override
 		public boolean intersect(Ray ray) {
 			return WallSignModel.intersect(ray);
 		}
 	};
-	public static final Block LEVER = new Block(0x45, "Lever", Texture.lever, false, true) {
+	public static final Block LEVER = new Block(0x45, "Lever", Texture.lever) {
 		{
-			isOccupied = false;
+			isOpaque = false;
+			isSolid = false;
+			localIntersect = true;
 		}
 		@Override
 		public boolean intersect(Ray ray) {
 			return LeverModel.intersect(ray);
 		}
 	};
-	public static final Block STONEPRESSUREPLATE = new Block(0x46, "Stone Pressure Plate", Icon.stonePressurePlate, false, true) {
+	public static final Block STONEPRESSUREPLATE = new Block(0x46, "Stone Pressure Plate", Icon.stonePressurePlate) {
 		{
-			isOccupied = false;
+			isOpaque = false;
+			isSolid = false;
+			localIntersect = true;
 		}
 		@Override
 		public boolean intersect(Ray ray) {
 			return PressurePlateModel.intersect(ray, Texture.stone);
 		}
 	};
-	public static final Block IRONDOOR = new Block(IRONDOOR_ID, "Iron Door", Icon.ironDoor, false, true) {
+	public static final Block IRONDOOR = new Block(IRONDOOR_ID, "Iron Door", Icon.ironDoor) {
 		{
-			isOccupied = false;
+			isOpaque = false;
+			isSolid = false;
+			localIntersect = true;
 		}
 		@Override
 		public boolean intersect(Ray ray) {
@@ -711,73 +990,122 @@ public class Block {
 					Texture.ironDoor[ray.getBlockData() >>> 3]);
 		}
 	};
-	public static final Block WOODENPRESSUREPLATE = new Block(0x48, "Wooden Pressure Plate", Icon.woodenPressurePlate, false, true) {
+	public static final Block WOODENPRESSUREPLATE = new Block(0x48, "Wooden Pressure Plate", Icon.woodenPressurePlate) {
 		{
-			isOccupied = false;
+			isOpaque = false;
+			isSolid = false;
+			localIntersect = true;
 		}
 		@Override
 		public boolean intersect(Ray ray) {
 			return PressurePlateModel.intersect(ray, Texture.oakPlanks);
 		}
 	};
-	public static final Block REDSTONEORE = new Block(0x49, "Redstone Ore", Texture.redstoneOre, true);
-	public static final Block GLOWINGREDSTONEORE = new Block(0x4A, "Glowing Redstone Ore", Texture.redstoneOre, true);
-	public static final Block REDSTONETORCHOFF = new Block(REDSTONETORCHOFF_ID, "Redstone Torch (off)", Texture.redstoneTorchOff, false, true) {
+	public static final Block REDSTONEORE = new Block(0x49, "Redstone Ore", Texture.redstoneOre) {
 		{
-			isOccupied = false;
+			isOpaque = true;
+			isSolid = true;
+		}
+	};
+	public static final Block GLOWINGREDSTONEORE = new Block(0x4A, "Glowing Redstone Ore", Texture.redstoneOre) {
+		{
+			isOpaque = true;
+			isSolid = true;
+		}
+	};
+	public static final Block REDSTONETORCHOFF = new Block(REDSTONETORCHOFF_ID, "Redstone Torch (off)", Texture.redstoneTorchOff) {
+		{
+			isOpaque = false;
+			isSolid = false;
+			localIntersect = true;
 		}
 		@Override
 		public boolean intersect(Ray ray) {
 			return TorchModel.intersect(ray, Texture.redstoneTorchOff);
 		}
 	};
-	public static final Block REDSTONETORCHON = new Block(REDSTONETORCHON_ID, "Redstone Torch (on)", Texture.redstoneTorchOn, false, true) {
+	public static final Block REDSTONETORCHON = new Block(REDSTONETORCHON_ID, "Redstone Torch (on)", Texture.redstoneTorchOn) {
 		{
-			isOccupied = false;
+			isOpaque = false;
+			isSolid = false;
 			isEmitter = true;
+			localIntersect = true;
 		}
 		@Override
 		public boolean intersect(Ray ray) {
 			return TorchModel.intersect(ray, Texture.redstoneTorchOn);
 		}
 	};
-	public static final Block STONEBUTTON = new Block(0x4D, "Stone Button", Icon.stoneButton, false, true) {
+	public static final Block STONEBUTTON = new Block(0x4D, "Stone Button", Icon.stoneButton) {
 		{
-			isOccupied = false;
+			isOpaque = false;
+			isSolid = false;
+			localIntersect = true;
 		}
 		@Override
 		public boolean intersect(Ray ray) {
 			return ButtonModel.intersect(ray);
 		}
 	};
-	public static final Block SNOW = new Block(0x4E, "Snow", Texture.snowBlock, false, true) {
+	public static final Block SNOW = new Block(0x4E, "Snow", Texture.snowBlock) {
 		{
-			isOccupied = false;
+			isOpaque = false;
+			isSolid = false;
+			localIntersect = true;
 		}
 		@Override
 		public boolean intersect(Ray ray) {
 			return SnowModel.intersect(ray);
 		}
 	};
-	public static final Block ICE = new Block(ICE_ID, "Ice", Texture.ice, 1.31f);
-	public static final Block SNOWBLOCK = new Block(0x50, "Snow Block", Texture.snowBlock, true);
-	public static final Block CACTUS = new Block(0x51, "Cactus", Texture.cactusSide, false, true) {
+	public static final Block ICE = new Block(ICE_ID, "Ice", Texture.ice) {
+		{
+			isOpaque = false;
+			isSolid = true;
+			localIntersect = true;
+			ior = 1.31f;
+		}
+	};
+	public static final Block SNOWBLOCK = new Block(0x50, "Snow Block", Texture.snowBlock) {
+		{
+			isOpaque = true;
+			isSolid = true;
+		}
+	};
+	public static final Block CACTUS = new Block(0x51, "Cactus", Texture.cactusSide) {
+		{
+			isOpaque = false;
+			isSolid = false;
+			localIntersect = true;
+		}
 		@Override
 		public boolean intersect(Ray ray) {
 			return CactusModel.intersect(ray);
 		}
 	};
-	public static final Block CLAY = new Block(0x52, "Clay", Texture.clay, true);
-	public static final Block SUGARCANE = new Block(0x53, "Sugar Cane", Texture.sugarCane, false, true) {
+	public static final Block CLAY = new Block(0x52, "Clay", Texture.clay) {
 		{
-			isOccupied = false;
+			isOpaque = true;
+			isSolid = true;
+		}
+	};
+	public static final Block SUGARCANE = new Block(0x53, "Sugar Cane", Texture.sugarCane) {
+		{
+			isOpaque = false;
+			isSolid = false;
+			localIntersect = true;
 		}
 		@Override
 		public boolean intersect(Ray ray) {
 			return SpriteModel.intersect(ray, Texture.sugarCane);
 		}
 	};
-	public static final Block JUKEBOX = new Block(0x54, "Jukebox", Texture.jukeboxSide, true, true) {
+	public static final Block JUKEBOX = new Block(0x54, "Jukebox", Texture.jukeboxSide) {
+		{
+			isOpaque = true;
+			isSolid = true;
+			localIntersect = true;
+		}
 		final Texture[] tex = {
 			Texture.jukeboxSide,
 			Texture.jukeboxSide,
@@ -792,16 +1120,23 @@ public class Block {
 			return TexturedBlockModel.intersect(ray, tex);
 		}
 	};
-	public static final Block FENCE = new Block(FENCE_ID, "Fence", Icon.fence, false, true) {
+	public static final Block FENCE = new Block(FENCE_ID, "Fence", Icon.fence) {
 		{
-			isFenceConnector = true;
+			isOpaque = false;
+			isSolid = false;
+			localIntersect = true;
 		}
 		@Override
 		public boolean intersect(Ray ray) {
 			return FenceModel.intersect(ray, Texture.oakPlanks);
 		}
 	};
-	public static final Block PUMPKIN = new Block(0x56, "Pumpkin", Texture.pumpkinSide, true, true) {
+	public static final Block PUMPKIN = new Block(0x56, "Pumpkin", Texture.pumpkinSide) {
+		{
+			isOpaque = true;
+			isSolid = true;
+			localIntersect = true;
+		}
 		final Texture[] tex = {
 				Texture.pumpkinFront,
 				Texture.pumpkinSide,
@@ -815,17 +1150,37 @@ public class Block {
 			return PumpkinModel.intersect(ray, tex);
 		}
 	};
-	public static final Block NETHERRACK = new Block(0x57, "Netherrack", Texture.netherrack, true);
-	public static final Block SOULSAND = new Block(0x58, "Soul Sand", Texture.soulsand, true);
-	public static final Block GLOWSTONE = new Block(0x59, "Glowstone", Texture.glowstone, true) {
+	public static final Block NETHERRACK = new Block(0x57, "Netherrack", Texture.netherrack) {
 		{
+			isOpaque = true;
+			isSolid = true;
+		}
+	};
+	public static final Block SOULSAND = new Block(0x58, "Soul Sand", Texture.soulsand) {
+		{
+			isOpaque = true;
+			isSolid = true;
+		}
+	};
+	public static final Block GLOWSTONE = new Block(0x59, "Glowstone", Texture.glowstone) {
+		{
+			isOpaque = true;
+			isSolid = true;
 			isEmitter = true;
 		}
 	};
-	public static final Block PORTAL = new Block(0x5A, "Portal", Texture.portal, false);
-	public static final Block JACKOLANTERN = new Block(0x5B, "Jack-O-Lantern", Texture.jackolanternFront, true, true) {
+	public static final Block PORTAL = new Block(0x5A, "Portal", Texture.portal) {
 		{
+			isOpaque = false;
+			isSolid = false;
+		}
+	};
+	public static final Block JACKOLANTERN = new Block(0x5B, "Jack-O-Lantern", Texture.jackolanternFront) {
+		{
+			isOpaque = true;
+			isSolid = true;
 			isEmitter = true;
+			localIntersect = true;
 		}
 		final Texture[] tex = {
 				Texture.jackolanternFront,
@@ -840,25 +1195,45 @@ public class Block {
 			return PumpkinModel.intersect(ray, tex);
 		}
 	};
-	public static final Block CAKE = new Block(0x5C, "Cake Block", Icon.cake, false, true) {
+	public static final Block CAKE = new Block(0x5C, "Cake Block", Icon.cake) {
+		{
+			isOpaque = false;
+			isSolid = false;
+			localIntersect = true;
+		}
 		@Override
 		public boolean intersect(Ray ray) {
 			return CakeModel.intersect(ray);
 		}
 	};
-	public static final Block REDSTONEREPEATEROFF = new Block(0x5D, "Redstone Repeater (off)", Texture.redstoneRepeaterOff, false, true) {
+	public static final Block REDSTONEREPEATEROFF = new Block(0x5D, "Redstone Repeater (off)", Texture.redstoneRepeaterOff) {
+		{
+			isOpaque = false;
+			isSolid = false;
+			localIntersect = true;
+		}
 		@Override
 		public boolean intersect(Ray ray) {
 			return RedstoneRepeaterModel.intersect(ray, Texture.redstoneRepeaterOff);
 		}
 	};
-	public static final Block REDSTONEREPEATERON = new Block(0x5E, "Redstone Repeater (on)", Texture.redstoneRepeaterOn, false, true) {
+	public static final Block REDSTONEREPEATERON = new Block(0x5E, "Redstone Repeater (on)", Texture.redstoneRepeaterOn) {
+		{
+			isOpaque = false;
+			isSolid = false;
+			localIntersect = true;
+		}
 		@Override
 		public boolean intersect(Ray ray) {
 			return RedstoneRepeaterModel.intersect(ray, Texture.redstoneRepeaterOn);
 		}
 	};
-	public static final Block LOCKEDCHEST = new Block(0x5F, "Locked Chest", Texture.chestFront, true, true) {
+	public static final Block LOCKEDCHEST = new Block(0x5F, "Locked Chest", Texture.chestFront) {
+		{
+			isOpaque = false;
+			isSolid = false;
+			localIntersect = true;
+		}
 		final Texture[] tex = {
 				Texture.chestFront,
 				Texture.chestBack,
@@ -877,206 +1252,242 @@ public class Block {
 			return ChestModel.intersect(ray, tex);
 		}
 	};
-	public static final Block TRAPDOOR = new Block(0x60, "Trapdoor", Texture.trapdoor, false, true) {
+	public static final Block TRAPDOOR = new Block(0x60, "Trapdoor", Texture.trapdoor) {
+		{
+			isOpaque = false;
+			isSolid = false;
+			localIntersect = true;
+		}
 		@Override
 		public boolean intersect(Ray ray) {
 			return TrapdoorModel.intersect(ray);
 		}
 	};
-	public static final Block HIDDENSILVERFISH = new Block(0x61, "Hidden Silverfish", Texture.stone, true);
-	public static final Block STONEBRICKS = new Block(0x62, "Stone Bricks", Texture.stoneBrick, true, true) {
+	public static final Block HIDDENSILVERFISH = new Block(0x61, "Hidden Silverfish", Texture.stone) {
+		{
+			isOpaque = true;
+			isSolid = true;
+			// TODO: localIntersect = true;
+		}
+	};
+	public static final Block STONEBRICKS = new Block(0x62, "Stone Bricks", Texture.stoneBrick) {
+		{
+			isOpaque = true;
+			isSolid = true;
+			localIntersect = true;
+		}
 		@Override
 		public boolean intersect(Ray ray) {
 			return BlockModel.intersect(ray, Texture.stoneBrickType[(ray.currentMaterial>>8)&3]);
 		}
 	};
-	public static final Block HUGEBROWNMUSHROOM = new Block(0x63, "Huge Brown Mushroom", Texture.hugeBrownMushroom, true, true) {
-		final Texture[][] tex =  {
-				// fleshy
-				{
-					Texture.mushroomPores, Texture.mushroomPores,
-					Texture.mushroomPores, Texture.mushroomPores,
-					Texture.mushroomPores, Texture.mushroomPores
-				},
-				
-				// cap on top, west, north
-				{
-					Texture.hugeBrownMushroom, Texture.mushroomPores,
-					Texture.mushroomPores, Texture.hugeBrownMushroom,
-					Texture.hugeBrownMushroom, Texture.mushroomPores
-				},
-				
-				// cap on top, north
-				{
-					Texture.hugeBrownMushroom, Texture.mushroomPores,
-					Texture.mushroomPores, Texture.mushroomPores,
-					Texture.hugeBrownMushroom, Texture.mushroomPores
-				},
-				
-				// cap on top, east, north
-				{
-					Texture.hugeBrownMushroom, Texture.mushroomPores,
-					Texture.hugeBrownMushroom, Texture.mushroomPores,
-					Texture.hugeBrownMushroom, Texture.mushroomPores
-				},
-				
-				// cap on top, west
-				{
-					Texture.mushroomPores, Texture.mushroomPores,
-					Texture.mushroomPores, Texture.hugeBrownMushroom,
-					Texture.hugeBrownMushroom, Texture.mushroomPores
-				},
-				
-				// cap on top
-				{
-					Texture.mushroomPores, Texture.mushroomPores,
-					Texture.mushroomPores, Texture.mushroomPores,
-					Texture.hugeBrownMushroom, Texture.mushroomPores
-				},
-				
-				// cap on top, east
-				{
-					Texture.mushroomPores, Texture.mushroomPores,
-					Texture.hugeBrownMushroom, Texture.mushroomPores,
-					Texture.hugeBrownMushroom, Texture.mushroomPores
-				},
-				
-				// cap on top, west, south
-				{
-					Texture.mushroomPores, Texture.hugeBrownMushroom,
-					Texture.mushroomPores, Texture.hugeBrownMushroom,
-					Texture.hugeBrownMushroom, Texture.mushroomPores
-				},
-				
-				// cap on top, south
-				{
-					Texture.mushroomPores, Texture.hugeBrownMushroom,
-					Texture.mushroomPores, Texture.mushroomPores,
-					Texture.hugeBrownMushroom, Texture.mushroomPores
-				},
-				
-				// cap on top, east, south
-				{
-					Texture.mushroomPores, Texture.hugeBrownMushroom,
-					Texture.hugeBrownMushroom, Texture.mushroomPores,
-					Texture.hugeBrownMushroom, Texture.mushroomPores
-				},
-				
-				// stem
-				{
-					Texture.mushroomStem, Texture.mushroomStem,
-					Texture.mushroomStem, Texture.mushroomStem,
-					Texture.mushroomPores, Texture.mushroomPores
-				},
-		};
-		@Override
-		public boolean intersect(Ray ray) {
-			return TexturedBlockModel.intersect(ray, tex[ray.getBlockData() % 11]);
-		}
-	};
-	public static final Block HUGEREDMUSHROOM = new Block(0x64, "Huge Red Mushroom", Texture.hugeRedMushroom, true, true) {
-		final Texture[][] tex =  {
-				// fleshy
-				{
-					Texture.mushroomPores, Texture.mushroomPores,
-					Texture.mushroomPores, Texture.mushroomPores,
-					Texture.mushroomPores, Texture.mushroomPores
-				},
-				
-				// cap on top, west, north
-				{
-					Texture.hugeRedMushroom, Texture.mushroomPores,
-					Texture.mushroomPores, Texture.hugeRedMushroom,
-					Texture.hugeRedMushroom, Texture.mushroomPores
-				},
-				
-				// cap on top, north
-				{
-					Texture.hugeRedMushroom, Texture.mushroomPores,
-					Texture.mushroomPores, Texture.mushroomPores,
-					Texture.hugeRedMushroom, Texture.mushroomPores
-				},
-				
-				// cap on top, east, north
-				{
-					Texture.hugeRedMushroom, Texture.mushroomPores,
-					Texture.hugeRedMushroom, Texture.mushroomPores,
-					Texture.hugeRedMushroom, Texture.mushroomPores
-				},
-				
-				// cap on top, west
-				{
-					Texture.mushroomPores, Texture.mushroomPores,
-					Texture.mushroomPores, Texture.hugeRedMushroom,
-					Texture.hugeRedMushroom, Texture.mushroomPores
-				},
-				
-				// cap on top
-				{
-					Texture.mushroomPores, Texture.mushroomPores,
-					Texture.mushroomPores, Texture.mushroomPores,
-					Texture.hugeRedMushroom, Texture.mushroomPores
-				},
-				
-				// cap on top, east
-				{
-					Texture.mushroomPores, Texture.mushroomPores,
-					Texture.hugeRedMushroom, Texture.mushroomPores,
-					Texture.hugeRedMushroom, Texture.mushroomPores
-				},
-				
-				// cap on top, west, south
-				{
-					Texture.mushroomPores, Texture.hugeRedMushroom,
-					Texture.mushroomPores, Texture.hugeRedMushroom,
-					Texture.hugeRedMushroom, Texture.mushroomPores
-				},
-				
-				// cap on top, south
-				{
-					Texture.mushroomPores, Texture.hugeRedMushroom,
-					Texture.mushroomPores, Texture.mushroomPores,
-					Texture.hugeRedMushroom, Texture.mushroomPores
-				},
-				
-				// cap on top, east, south
-				{
-					Texture.mushroomPores, Texture.hugeRedMushroom,
-					Texture.hugeRedMushroom, Texture.mushroomPores,
-					Texture.hugeRedMushroom, Texture.mushroomPores
-				},
-				
-				// stem
-				{
-					Texture.mushroomStem, Texture.mushroomStem,
-					Texture.mushroomStem, Texture.mushroomStem,
-					Texture.mushroomPores, Texture.mushroomPores
-				},
-		};
-		@Override
-		public boolean intersect(Ray ray) {
-			return TexturedBlockModel.intersect(ray, tex[ray.getBlockData() % 11]);
-		}
-	};
-	public static final Block IRONBARS = new Block(IRONBARS_ID, "Iron Bars", Texture.ironBars, false, true) {
+	public static final Block HUGEBROWNMUSHROOM = new Block(0x63, "Huge Brown Mushroom", Texture.hugeBrownMushroom) {
 		{
-			isIronBarConnector = true;
+			isOpaque = true;
+			isSolid = true;
+			localIntersect = true;
+		}
+		final Texture[][] tex =  {
+				// fleshy
+				{
+					Texture.mushroomPores, Texture.mushroomPores,
+					Texture.mushroomPores, Texture.mushroomPores,
+					Texture.mushroomPores, Texture.mushroomPores
+				},
+				
+				// cap on top, west, north
+				{
+					Texture.hugeBrownMushroom, Texture.mushroomPores,
+					Texture.mushroomPores, Texture.hugeBrownMushroom,
+					Texture.hugeBrownMushroom, Texture.mushroomPores
+				},
+				
+				// cap on top, north
+				{
+					Texture.hugeBrownMushroom, Texture.mushroomPores,
+					Texture.mushroomPores, Texture.mushroomPores,
+					Texture.hugeBrownMushroom, Texture.mushroomPores
+				},
+				
+				// cap on top, east, north
+				{
+					Texture.hugeBrownMushroom, Texture.mushroomPores,
+					Texture.hugeBrownMushroom, Texture.mushroomPores,
+					Texture.hugeBrownMushroom, Texture.mushroomPores
+				},
+				
+				// cap on top, west
+				{
+					Texture.mushroomPores, Texture.mushroomPores,
+					Texture.mushroomPores, Texture.hugeBrownMushroom,
+					Texture.hugeBrownMushroom, Texture.mushroomPores
+				},
+				
+				// cap on top
+				{
+					Texture.mushroomPores, Texture.mushroomPores,
+					Texture.mushroomPores, Texture.mushroomPores,
+					Texture.hugeBrownMushroom, Texture.mushroomPores
+				},
+				
+				// cap on top, east
+				{
+					Texture.mushroomPores, Texture.mushroomPores,
+					Texture.hugeBrownMushroom, Texture.mushroomPores,
+					Texture.hugeBrownMushroom, Texture.mushroomPores
+				},
+				
+				// cap on top, west, south
+				{
+					Texture.mushroomPores, Texture.hugeBrownMushroom,
+					Texture.mushroomPores, Texture.hugeBrownMushroom,
+					Texture.hugeBrownMushroom, Texture.mushroomPores
+				},
+				
+				// cap on top, south
+				{
+					Texture.mushroomPores, Texture.hugeBrownMushroom,
+					Texture.mushroomPores, Texture.mushroomPores,
+					Texture.hugeBrownMushroom, Texture.mushroomPores
+				},
+				
+				// cap on top, east, south
+				{
+					Texture.mushroomPores, Texture.hugeBrownMushroom,
+					Texture.hugeBrownMushroom, Texture.mushroomPores,
+					Texture.hugeBrownMushroom, Texture.mushroomPores
+				},
+				
+				// stem
+				{
+					Texture.mushroomStem, Texture.mushroomStem,
+					Texture.mushroomStem, Texture.mushroomStem,
+					Texture.mushroomPores, Texture.mushroomPores
+				},
+		};
+		@Override
+		public boolean intersect(Ray ray) {
+			return TexturedBlockModel.intersect(ray, tex[ray.getBlockData() % 11]);
+		}
+	};
+	public static final Block HUGEREDMUSHROOM = new Block(0x64, "Huge Red Mushroom", Texture.hugeRedMushroom) {
+		{
+			isOpaque = true;
+			isSolid = true;
+			localIntersect = true;
+		}
+		final Texture[][] tex =  {
+				// fleshy
+				{
+					Texture.mushroomPores, Texture.mushroomPores,
+					Texture.mushroomPores, Texture.mushroomPores,
+					Texture.mushroomPores, Texture.mushroomPores
+				},
+				
+				// cap on top, west, north
+				{
+					Texture.hugeRedMushroom, Texture.mushroomPores,
+					Texture.mushroomPores, Texture.hugeRedMushroom,
+					Texture.hugeRedMushroom, Texture.mushroomPores
+				},
+				
+				// cap on top, north
+				{
+					Texture.hugeRedMushroom, Texture.mushroomPores,
+					Texture.mushroomPores, Texture.mushroomPores,
+					Texture.hugeRedMushroom, Texture.mushroomPores
+				},
+				
+				// cap on top, east, north
+				{
+					Texture.hugeRedMushroom, Texture.mushroomPores,
+					Texture.hugeRedMushroom, Texture.mushroomPores,
+					Texture.hugeRedMushroom, Texture.mushroomPores
+				},
+				
+				// cap on top, west
+				{
+					Texture.mushroomPores, Texture.mushroomPores,
+					Texture.mushroomPores, Texture.hugeRedMushroom,
+					Texture.hugeRedMushroom, Texture.mushroomPores
+				},
+				
+				// cap on top
+				{
+					Texture.mushroomPores, Texture.mushroomPores,
+					Texture.mushroomPores, Texture.mushroomPores,
+					Texture.hugeRedMushroom, Texture.mushroomPores
+				},
+				
+				// cap on top, east
+				{
+					Texture.mushroomPores, Texture.mushroomPores,
+					Texture.hugeRedMushroom, Texture.mushroomPores,
+					Texture.hugeRedMushroom, Texture.mushroomPores
+				},
+				
+				// cap on top, west, south
+				{
+					Texture.mushroomPores, Texture.hugeRedMushroom,
+					Texture.mushroomPores, Texture.hugeRedMushroom,
+					Texture.hugeRedMushroom, Texture.mushroomPores
+				},
+				
+				// cap on top, south
+				{
+					Texture.mushroomPores, Texture.hugeRedMushroom,
+					Texture.mushroomPores, Texture.mushroomPores,
+					Texture.hugeRedMushroom, Texture.mushroomPores
+				},
+				
+				// cap on top, east, south
+				{
+					Texture.mushroomPores, Texture.hugeRedMushroom,
+					Texture.hugeRedMushroom, Texture.mushroomPores,
+					Texture.hugeRedMushroom, Texture.mushroomPores
+				},
+				
+				// stem
+				{
+					Texture.mushroomStem, Texture.mushroomStem,
+					Texture.mushroomStem, Texture.mushroomStem,
+					Texture.mushroomPores, Texture.mushroomPores
+				},
+		};
+		@Override
+		public boolean intersect(Ray ray) {
+			return TexturedBlockModel.intersect(ray, tex[ray.getBlockData() % 11]);
+		}
+	};
+	public static final Block IRONBARS = new Block(IRONBARS_ID, "Iron Bars", Texture.ironBars) {
+		{
+			isOpaque = false;
+			isSolid = false;
+			localIntersect = true;
 		}
 		@Override
 		public boolean intersect(Ray ray) {
 			return GlassPaneModel.intersect(ray, Texture.ironBars, Texture.ironBars);
 		}
 	};
-	public static final Block GLASSPANE = new Block(GLASSPANE_ID, "Glass Pane", Texture.glass, 1.520f, true) {
+	public static final Block GLASSPANE = new Block(GLASSPANE_ID, "Glass Pane", Texture.glass) {
 		{
-			isGlassPaneConnector = true;
+			isOpaque = false;
+			isSolid = false;
+			localIntersect = true;
+			ior = 1.520f;
 		}
 		@Override
 		public boolean intersect(Ray ray) {
 			return GlassPaneModel.intersect(ray, Texture.glass, Texture.glassPaneSide);
 		}
 	};
-	public static final Block MELON = new Block(0x67, "Melon", Texture.melonSide, true, true) {
+	public static final Block MELON = new Block(0x67, "Melon", Texture.melonSide) {
+		{
+			isOpaque = true;
+			isSolid = true;
+			localIntersect = true;
+		}
 		final Texture tex[] = {
 				Texture.melonSide, Texture.melonSide,
 				Texture.melonSide, Texture.melonSide,
@@ -1088,47 +1499,78 @@ public class Block {
 			return TexturedBlockModel.intersect(ray, tex);
 		}
 	};
-	public static final Block PUMPKINSTEM = new Block(PUMPKINSTEM_ID, "Pumpkin Stem", Texture.melonStem, false, true) {
+	public static final Block PUMPKINSTEM = new Block(PUMPKINSTEM_ID, "Pumpkin Stem", Texture.melonStem) {
+		{
+			isOpaque = false;
+			isSolid = false;
+			localIntersect = true;
+		}
 		@Override
 		public boolean intersect(Ray ray) {
 			return MelonStemModel.intersect(ray);
 		}
 	};
-	public static final Block MELONSTEM = new Block(MELONSTEM_ID, "Melon Stem", Texture.melonStem, false, true) {
+	public static final Block MELONSTEM = new Block(MELONSTEM_ID, "Melon Stem", Texture.melonStem) {
+		{
+			isOpaque = false;
+			isSolid = false;
+			localIntersect = true;
+		}
 		@Override
 		public boolean intersect(Ray ray) {
 			return MelonStemModel.intersect(ray);
 		}
 	};
-	public static final Block VINES = new Block(0x6A, "Vines", Texture.vines, false, true) {
+	public static final Block VINES = new Block(0x6A, "Vines", Texture.vines) {
+		{
+			isOpaque = false;
+			isSolid = false;
+			localIntersect = true;
+		}
 		@Override
 		public boolean intersect(Ray ray) {
 			return VineModel.intersect(ray);
 		}
 	};
-	public static final Block FENCEGATE = new Block(0x6B, "Fence Gate", Texture.unknown, false, true) {
+	public static final Block FENCEGATE = new Block(0x6B, "Fence Gate", Texture.unknown) {
 		{
-			isFenceConnector = true;
-			isNetherBrickFenceConnector = true;
+			isOpaque = false;
+			isSolid = false;
+			localIntersect = true;
 		}
 		@Override
 		public boolean intersect(Ray ray) {
 			return FenceGateModel.intersect(ray);
 		}
 	};
-	public static final Block BRICKSTAIRS = new Block(0x6C, "Brick Stairs", Texture.unknown, false, true) {
+	public static final Block BRICKSTAIRS = new Block(0x6C, "Brick Stairs", Texture.unknown) {
+		{
+			isOpaque = false;
+			isSolid = false;
+			localIntersect = true;
+		}
 		@Override
 		public boolean intersect(Ray ray) {
 			return StairModel.intersect(ray, Texture.brick);
 		}
 	};
-	public static final Block STONEBRICKSTAIRS = new Block(0x6D, "Stone Brick Stairs", Icon.stoneBrickStairs, false, true) {
+	public static final Block STONEBRICKSTAIRS = new Block(0x6D, "Stone Brick Stairs", Icon.stoneBrickStairs) {
+		{
+			isOpaque = false;
+			isSolid = false;
+			localIntersect = true;
+		}
 		@Override
 		public boolean intersect(Ray ray) {
 			return StairModel.intersect(ray, Texture.stoneBrick);
 		}
 	};
-	public static final Block MYCELIUM = new Block(0x6E, "Mycelium", Texture.myceliumSide, Texture.myceliumTop, true, true) {
+	public static final Block MYCELIUM = new Block(0x6E, "Mycelium", Texture.myceliumSide, Texture.myceliumTop) {
+		{
+			isOpaque = true;
+			isSolid = true;
+			localIntersect = true;
+		}
 		final Texture tex[] = {
 				Texture.myceliumSide, Texture.myceliumSide,
 				Texture.myceliumSide, Texture.myceliumSide,
@@ -1140,79 +1582,149 @@ public class Block {
 			return TexturedBlockModel.intersect(ray, tex);
 		}
 	};
-	public static final Block LILY_PAD = new Block(LILY_PAD_ID, "Lily Pad", Texture.lilyPad, false, true) {
+	public static final Block LILY_PAD = new Block(LILY_PAD_ID, "Lily Pad", Texture.lilyPad) {
+		{
+			isOpaque = false;
+			isSolid = false;
+			localIntersect = true;
+		}
 		@Override
 		public boolean intersect(Ray ray) {
 			return PancakeModel.intersect(ray, Texture.lilyPad);
 		}
 	};
-	public static final Block NETHERBRICK = new Block(0x70, "Nether Brick", Texture.netherBrick, true);
-	public static final Block NETHERBRICKFENCE = new Block(NETHERBRICKFENCE_ID, "Nether Brick Fence", Texture.unknown, false, true) {
+	public static final Block NETHERBRICK = new Block(0x70, "Nether Brick", Texture.netherBrick) {
 		{
-			isNetherBrickFenceConnector = true;
+			isOpaque = true;
+			isSolid = true;
+		}
+	};
+	public static final Block NETHERBRICKFENCE = new Block(NETHERBRICKFENCE_ID, "Nether Brick Fence", Texture.unknown) {
+		{
+			isOpaque = false;
+			isSolid = false;
+			localIntersect = true;
 		}
 		@Override
 		public boolean intersect(Ray ray) {
 			return FenceModel.intersect(ray, Texture.netherBrick);
 		}
 	};
-	public static final Block NETHERBRICKSTAIRS = new Block(0x72, "Nether Brick Stairs", Texture.unknown, false, true) {
+	public static final Block NETHERBRICKSTAIRS = new Block(0x72, "Nether Brick Stairs", Texture.unknown) {
+		{
+			isOpaque = false;
+			isSolid = false;
+			localIntersect = true;
+		}
 		@Override
 		public boolean intersect(Ray ray) {
 			return StairModel.intersect(ray, Texture.netherBrick);
 		}
 	};
-	public static final Block NETHERWART = new Block(0x73, "Nether Wart", Texture.netherWart3, false, true) {
+	public static final Block NETHERWART = new Block(0x73, "Nether Wart", Texture.netherWart3) {
+		{
+			isOpaque = false;
+			isSolid = false;
+			localIntersect = true;
+		}
 		@Override
 		public boolean intersect(Ray ray) {
 			return CropsModel.intersect(ray,
 					Texture.netherWart[ray.getBlockData() & 3]);
 		}
 	};
-	public static final Block ENCHNATMENTTABLE = new Block(0x74, "Enchantment Table", Texture.enchantmentTableSide, false, true) {
+	public static final Block ENCHNATMENTTABLE = new Block(0x74, "Enchantment Table", Texture.enchantmentTableSide) {
+		{
+			isOpaque = false;
+			isSolid = false;
+			localIntersect = true;
+		}
 		@Override
 		public boolean intersect(Ray ray) {
 			return EnchantmentTableModel.intersect(ray);
 		}
 	};
-	public static final Block BREWINGSTAND = new Block(0x75, "Brewing Stand", Texture.brewingStandSide, false, true) {
+	public static final Block BREWINGSTAND = new Block(0x75, "Brewing Stand", Texture.brewingStandSide) {
+		{
+			isOpaque = false;
+			isSolid = false;
+			localIntersect = true;
+		}
 		@Override
 		public boolean intersect(Ray ray) {
 			return BrewingStandModel.intersect(ray);
 		}
 	};
-	public static final Block CAULDRON = new Block(0x76, "Cauldron", Texture.cauldronSide, false, true) {
+	public static final Block CAULDRON = new Block(0x76, "Cauldron", Texture.cauldronSide) {
+		{
+			isOpaque = false;
+			isSolid = false;
+			localIntersect = true;
+		}
 		@Override
 		public boolean intersect(Ray ray) {
 			return CauldronModel.intersect(ray);
 		}
 	};
-	public static final Block ENDPORTAL = new Block(0x77, "End Portal", Texture.endPortal, false, true) {
+	public static final Block ENDPORTAL = new Block(0x77, "End Portal", Texture.endPortal) {
+		{
+			isOpaque = false;
+			isSolid = false;
+			localIntersect = true;
+		}
 		@Override
 		public boolean intersect(Ray ray) {
 			return EndPortalModel.intersect(ray);
 		}
 	};
-	public static final Block ENDPORTALFRAME = new Block(0x78, "End Portal Frame", Texture.endPortalFrameTop, false, true) {
+	public static final Block ENDPORTALFRAME = new Block(0x78, "End Portal Frame", Texture.endPortalFrameTop) {
+		{
+			isOpaque = false;
+			isSolid = false;
+			localIntersect = true;
+		}
 		@Override
 		public boolean intersect(Ray ray) {
 			return EndPortalFrameModel.intersect(ray);
 		}
 	};
-	public static final Block ENDSTONE = new Block(0x79, "End Stone", Texture.endStone, true);
-	public static final Block DRAGONEGG = new Block(0x7A, "Dragon Egg", Texture.dragonEgg, false, true) {
+	public static final Block ENDSTONE = new Block(0x79, "End Stone", Texture.endStone) {
+		{
+			isOpaque = true;
+			isSolid = true;
+			localIntersect = true;
+		}
+	};
+	public static final Block DRAGONEGG = new Block(0x7A, "Dragon Egg", Texture.dragonEgg) {
+		{
+			isOpaque = false;
+			isSolid = false;
+			localIntersect = true;
+		}
 		@Override
 		public boolean intersect(Ray ray) {
 			return DragonEggModel.intersect(ray);
 		}
 	};
-	public static final Block REDSTONELAMPOFF = new Block(0x7B, "Redstone Lamp (off)", Texture.redstoneLampOff, true);
-	public static final Block REDSTONELAMPON = new Block(0x7C, "Redstone Lamp (on)", Texture.redstoneLampOn, true) {
+	public static final Block REDSTONELAMPOFF = new Block(0x7B, "Redstone Lamp (off)", Texture.redstoneLampOff) {
 		{
+			isOpaque = true;
+			isSolid = true;
+		}
+	};
+	public static final Block REDSTONELAMPON = new Block(0x7C, "Redstone Lamp (on)", Texture.redstoneLampOn) {
+		{
+			isOpaque = true;
+			isSolid = true;
 			isEmitter = true;
 		}
 	};
-	public static final Block DOUBLEWOODENSLAB = new Block(0x7D, "Double Wooden Slab", Texture.oakPlanks, false, true) {
+	public static final Block DOUBLEWOODENSLAB = new Block(0x7D, "Double Wooden Slab", Texture.oakPlanks) {
+		{
+			isOpaque = true;
+			isSolid = true;
+			localIntersect = true;
+		}
 		@Override
 		public boolean intersect(Ray ray) {
 			switch (ray.getBlockData() & 7) {
@@ -1228,7 +1740,12 @@ public class Block {
 			}
 		}
 	};
-	public static final Block SINGLEWOODENSLAB = new Block(0x7E, "Single Wooden Slab", Texture.oakPlanks, false, true) {
+	public static final Block SINGLEWOODENSLAB = new Block(0x7E, "Single Wooden Slab", Texture.oakPlanks) {
+		{
+			isOpaque = false;
+			isSolid = false;
+			localIntersect = true;
+		}
 		@Override
 		public boolean intersect(Ray ray) {
 			switch (ray.getBlockData() & 7) {
@@ -1244,21 +1761,41 @@ public class Block {
 			}
 		}
 	};
-	public static final Block COCOAPLANT = new Block(COCOAPLANT_ID, "Cocoa Plant", Texture.cocoaPlantLarge, false, true) {
+	public static final Block COCOAPLANT = new Block(COCOAPLANT_ID, "Cocoa Plant", Texture.cocoaPlantLarge) {
+		{
+			isOpaque = false;
+			isSolid = false;
+			localIntersect = true;
+		}
 		@Override
 		public boolean intersect(Ray ray) {
 			return CocoaPlantModel.intersect(ray);
 		}
 	};
-	public static final Block SANDSTONESTAIRS = new Block(0x80, "Sandstone Stairs", Texture.sandstoneSide, false, true) {
+	public static final Block SANDSTONESTAIRS = new Block(0x80, "Sandstone Stairs", Texture.sandstoneSide) {
+		{
+			isOpaque = false;
+			isSolid = false;
+			localIntersect = true;
+		}
 		@Override
 		public boolean intersect(Ray ray) {
 			return StairModel.intersect(ray, Texture.sandstoneSide,
 					Texture.sandstoneTop, Texture.sandstoneBottom);
 		}
 	};
-	public static final Block EMERALDORE = new Block(0x81, "Emerald Ore", Texture.emeraldOre, true);
-	public static final Block ENDERCHEST = new Block(0x82, "Ender Chest", Texture.unknown, false, true) {
+	public static final Block EMERALDORE = new Block(0x81, "Emerald Ore", Texture.emeraldOre) {
+		{
+			isOpaque = true;
+			isSolid = true;
+		}
+	};
+	public static final Block ENDERCHEST = new Block(0x82, "Ender Chest", Texture.unknown) {
+		{
+			isOpaque = false;
+			isSolid = false;
+			localIntersect = true;
+		}
 		final Texture[] tex = {
 				Texture.enderChestFront,
 				Texture.enderChestBack,
@@ -1277,160 +1814,782 @@ public class Block {
 			return ChestModel.intersect(ray, tex);
 		}
 	};
-	public static final Block TRIPWIREHOOK = new Block(0x83, "Tripwire Hook", Texture.tripwireHook, false, true) {
+	public static final Block TRIPWIREHOOK = new Block(0x83, "Tripwire Hook", Texture.tripwireHook) {
+		{
+			isOpaque = false;
+			isSolid = false;
+			localIntersect = true;
+		}
 		@Override
 		public boolean intersect(Ray ray) {
 			return TripwireHookModel.intersect(ray);
 		}
 	};
-	public static final Block TRIPWIRE = new Block(TRIPWIRE_ID, "Tripwire", Texture.tripwire, false, true) {
+	public static final Block TRIPWIRE = new Block(TRIPWIRE_ID, "Tripwire", Texture.tripwire) {
+		{
+			isOpaque = false;
+			isSolid = false;
+			localIntersect = true;
+		}
 		@Override
 		public boolean intersect(Ray ray) {
 			return TripwireModel.intersection(ray);
 		}
 	};
-	public static final Block EMERALDBLOCK = new Block(0x85, "Emerald Block", Texture.emeraldBlock, true) {
+	public static final Block EMERALDBLOCK = new Block(0x85, "Emerald Block", Texture.emeraldBlock) {
 		{
+			isOpaque = true;
+			isSolid = true;
 			isShiny = true;
 		}
 	};
-	public static final Block SPRUCEWOODSTAIRS = new Block(0x86, "Spruce Wood Stairs", Texture.sprucePlanks, false, true) {
+	public static final Block SPRUCEWOODSTAIRS = new Block(0x86, "Spruce Wood Stairs", Texture.sprucePlanks) {
+		{
+			isOpaque = false;
+			isSolid = false;
+			localIntersect = true;
+		}
 		@Override
 		public boolean intersect(Ray ray) {
 			return StairModel.intersect(ray, Texture.sprucePlanks);
 		}
 	};
-	public static final Block BIRCHWOODSTAIRS = new Block(0x87, "Birch Wood Stairs", Texture.birchPlanks, false, true) {
+	public static final Block BIRCHWOODSTAIRS = new Block(0x87, "Birch Wood Stairs", Texture.birchPlanks) {
+		{
+			isOpaque = false;
+			isSolid = false;
+			localIntersect = true;
+		}
 		@Override
 		public boolean intersect(Ray ray) {
 			return StairModel.intersect(ray, Texture.birchPlanks);
 		}
 	};
-	public static final Block JUNGLEWOODSTAIRS = new Block(0x88, "Jungle Wood Stairs", Texture.jungleTreePlanks, false, true) {
+	public static final Block JUNGLEWOODSTAIRS = new Block(0x88, "Jungle Wood Stairs", Texture.jungleTreePlanks) {
+		{
+			isOpaque = false;
+			isSolid = false;
+			localIntersect = true;
+		}
 		@Override
 		public boolean intersect(Ray ray) {
 			return StairModel.intersect(ray, Texture.jungleTreePlanks);
 		}
 	};
-	public static final Block UNKNOWN0x89 = new Block(0x89, "Unknown Block 0x89", Texture.unknown, false);
-	public static final Block UNKNOWN0x8A = new Block(0x8A, "Unknown Block 0x8A", Texture.unknown, false);
-	public static final Block UNKNOWN0x8B = new Block(0x8B, "Unknown Block 0x8B", Texture.unknown, false);
-	public static final Block UNKNOWN0x8C = new Block(0x8C, "Unknown Block 0x8C", Texture.unknown, false);
-	public static final Block UNKNOWN0x8D = new Block(0x8D, "Unknown Block 0x8D", Texture.unknown, false);
-	public static final Block UNKNOWN0x8E = new Block(0x8E, "Unknown Block 0x8E", Texture.unknown, false);
-	public static final Block UNKNOWN0x8F = new Block(0x8F, "Unknown Block 0x8F", Texture.unknown, false);
-	public static final Block UNKNOWN0x90 = new Block(0x90, "Unknown Block 0x90", Texture.unknown, false);
-	public static final Block UNKNOWN0x91 = new Block(0x91, "Unknown Block 0x91", Texture.unknown, false);
-	public static final Block UNKNOWN0x92 = new Block(0x92, "Unknown Block 0x92", Texture.unknown, false);
-	public static final Block UNKNOWN0x93 = new Block(0x93, "Unknown Block 0x93", Texture.unknown, false);
-	public static final Block UNKNOWN0x94 = new Block(0x94, "Unknown Block 0x94", Texture.unknown, false);
-	public static final Block UNKNOWN0x95 = new Block(0x95, "Unknown Block 0x95", Texture.unknown, false);
-	public static final Block UNKNOWN0x96 = new Block(0x96, "Unknown Block 0x96", Texture.unknown, false);
-	public static final Block UNKNOWN0x97 = new Block(0x97, "Unknown Block 0x97", Texture.unknown, false);
-	public static final Block UNKNOWN0x98 = new Block(0x98, "Unknown Block 0x98", Texture.unknown, false);
-	public static final Block UNKNOWN0x99 = new Block(0x99, "Unknown Block 0x99", Texture.unknown, false);
-	public static final Block UNKNOWN0x9A = new Block(0x9A, "Unknown Block 0x9A", Texture.unknown, false);
-	public static final Block UNKNOWN0x9B = new Block(0x9B, "Unknown Block 0x9B", Texture.unknown, false);
-	public static final Block UNKNOWN0x9C = new Block(0x9C, "Unknown Block 0x9C", Texture.unknown, false);
-	public static final Block UNKNOWN0x9D = new Block(0x9D, "Unknown Block 0x9D", Texture.unknown, false);
-	public static final Block UNKNOWN0x9E = new Block(0x9E, "Unknown Block 0x9E", Texture.unknown, false);
-	public static final Block UNKNOWN0x9F = new Block(0x9F, "Unknown Block 0x9F", Texture.unknown, false);
-	public static final Block UNKNOWN0xA0 = new Block(0xA0, "Unknown Block 0xA0", Texture.unknown, false);
-	public static final Block UNKNOWN0xA1 = new Block(0xA1, "Unknown Block 0xA1", Texture.unknown, false);
-	public static final Block UNKNOWN0xA2 = new Block(0xA2, "Unknown Block 0xA2", Texture.unknown, false);
-	public static final Block UNKNOWN0xA3 = new Block(0xA3, "Unknown Block 0xA3", Texture.unknown, false);
-	public static final Block UNKNOWN0xA4 = new Block(0xA4, "Unknown Block 0xA4", Texture.unknown, false);
-	public static final Block UNKNOWN0xA5 = new Block(0xA5, "Unknown Block 0xA5", Texture.unknown, false);
-	public static final Block UNKNOWN0xA6 = new Block(0xA6, "Unknown Block 0xA6", Texture.unknown, false);
-	public static final Block UNKNOWN0xA7 = new Block(0xA7, "Unknown Block 0xA7", Texture.unknown, false);
-	public static final Block UNKNOWN0xA8 = new Block(0xA8, "Unknown Block 0xA8", Texture.unknown, false);
-	public static final Block UNKNOWN0xA9 = new Block(0xA9, "Unknown Block 0xA9", Texture.unknown, false);
-	public static final Block UNKNOWN0xAA = new Block(0xAA, "Unknown Block 0xAA", Texture.unknown, false);
-	public static final Block UNKNOWN0xAB = new Block(0xAB, "Unknown Block 0xAB", Texture.unknown, false);
-	public static final Block UNKNOWN0xAC = new Block(0xAC, "Unknown Block 0xAC", Texture.unknown, false);
-	public static final Block UNKNOWN0xAD = new Block(0xAD, "Unknown Block 0xAD", Texture.unknown, false);
-	public static final Block UNKNOWN0xAE = new Block(0xAE, "Unknown Block 0xAE", Texture.unknown, false);
-	public static final Block UNKNOWN0xAF = new Block(0xAF, "Unknown Block 0xAF", Texture.unknown, false);
-	public static final Block UNKNOWN0xB0 = new Block(0xB0, "Unknown Block 0xB0", Texture.unknown, false);
-	public static final Block UNKNOWN0xB1 = new Block(0xB1, "Unknown Block 0xB1", Texture.unknown, false);
-	public static final Block UNKNOWN0xB2 = new Block(0xB2, "Unknown Block 0xB2", Texture.unknown, false);
-	public static final Block UNKNOWN0xB3 = new Block(0xB3, "Unknown Block 0xB3", Texture.unknown, false);
-	public static final Block UNKNOWN0xB4 = new Block(0xB4, "Unknown Block 0xB4", Texture.unknown, false);
-	public static final Block UNKNOWN0xB5 = new Block(0xB5, "Unknown Block 0xB5", Texture.unknown, false);
-	public static final Block UNKNOWN0xB6 = new Block(0xB6, "Unknown Block 0xB6", Texture.unknown, false);
-	public static final Block UNKNOWN0xB7 = new Block(0xB7, "Unknown Block 0xB7", Texture.unknown, false);
-	public static final Block UNKNOWN0xB8 = new Block(0xB8, "Unknown Block 0xB8", Texture.unknown, false);
-	public static final Block UNKNOWN0xB9 = new Block(0xB9, "Unknown Block 0xB9", Texture.unknown, false);
-	public static final Block UNKNOWN0xBA = new Block(0xBA, "Unknown Block 0xBA", Texture.unknown, false);
-	public static final Block UNKNOWN0xBB = new Block(0xBB, "Unknown Block 0xBB", Texture.unknown, false);
-	public static final Block UNKNOWN0xBC = new Block(0xBC, "Unknown Block 0xBC", Texture.unknown, false);
-	public static final Block UNKNOWN0xBD = new Block(0xBD, "Unknown Block 0xBD", Texture.unknown, false);
-	public static final Block UNKNOWN0xBE = new Block(0xBE, "Unknown Block 0xBE", Texture.unknown, false);
-	public static final Block UNKNOWN0xBF = new Block(0xBF, "Unknown Block 0xBF", Texture.unknown, false);
-	public static final Block UNKNOWN0xC0 = new Block(0xC0, "Unknown Block 0xC0", Texture.unknown, false);
-	public static final Block UNKNOWN0xC1 = new Block(0xC1, "Unknown Block 0xC1", Texture.unknown, false);
-	public static final Block UNKNOWN0xC2 = new Block(0xC2, "Unknown Block 0xC2", Texture.unknown, false);
-	public static final Block UNKNOWN0xC3 = new Block(0xC3, "Unknown Block 0xC3", Texture.unknown, false);
-	public static final Block UNKNOWN0xC4 = new Block(0xC4, "Unknown Block 0xC4", Texture.unknown, false);
-	public static final Block UNKNOWN0xC5 = new Block(0xC5, "Unknown Block 0xC5", Texture.unknown, false);
-	public static final Block UNKNOWN0xC6 = new Block(0xC6, "Unknown Block 0xC6", Texture.unknown, false);
-	public static final Block UNKNOWN0xC7 = new Block(0xC7, "Unknown Block 0xC7", Texture.unknown, false);
-	public static final Block UNKNOWN0xC8 = new Block(0xC8, "Unknown Block 0xC8", Texture.unknown, false);
-	public static final Block UNKNOWN0xC9 = new Block(0xC9, "Unknown Block 0xC9", Texture.unknown, false);
-	public static final Block UNKNOWN0xCA = new Block(0xCA, "Unknown Block 0xCA", Texture.unknown, false);
-	public static final Block UNKNOWN0xCB = new Block(0xCB, "Unknown Block 0xCB", Texture.unknown, false);
-	public static final Block UNKNOWN0xCC = new Block(0xCC, "Unknown Block 0xCC", Texture.unknown, false);
-	public static final Block UNKNOWN0xCD = new Block(0xCD, "Unknown Block 0xCD", Texture.unknown, false);
-	public static final Block UNKNOWN0xCE = new Block(0xCE, "Unknown Block 0xCE", Texture.unknown, false);
-	public static final Block UNKNOWN0xCF = new Block(0xCF, "Unknown Block 0xCF", Texture.unknown, false);
-	public static final Block UNKNOWN0xD0 = new Block(0xD0, "Unknown Block 0xD0", Texture.unknown, false);
-	public static final Block UNKNOWN0xD1 = new Block(0xD1, "Unknown Block 0xD1", Texture.unknown, false);
-	public static final Block UNKNOWN0xD2 = new Block(0xD2, "Unknown Block 0xD2", Texture.unknown, false);
-	public static final Block UNKNOWN0xD3 = new Block(0xD3, "Unknown Block 0xD3", Texture.unknown, false);
-	public static final Block UNKNOWN0xD4 = new Block(0xD4, "Unknown Block 0xD4", Texture.unknown, false);
-	public static final Block UNKNOWN0xD5 = new Block(0xD5, "Unknown Block 0xD5", Texture.unknown, false);
-	public static final Block UNKNOWN0xD6 = new Block(0xD6, "Unknown Block 0xD6", Texture.unknown, false);
-	public static final Block UNKNOWN0xD7 = new Block(0xD7, "Unknown Block 0xD7", Texture.unknown, false);
-	public static final Block UNKNOWN0xD8 = new Block(0xD8, "Unknown Block 0xD8", Texture.unknown, false);
-	public static final Block UNKNOWN0xD9 = new Block(0xD9, "Unknown Block 0xD9", Texture.unknown, false);
-	public static final Block UNKNOWN0xDA = new Block(0xDA, "Unknown Block 0xDA", Texture.unknown, false);
-	public static final Block UNKNOWN0xDB = new Block(0xDB, "Unknown Block 0xDB", Texture.unknown, false);
-	public static final Block UNKNOWN0xDC = new Block(0xDC, "Unknown Block 0xDC", Texture.unknown, false);
-	public static final Block UNKNOWN0xDD = new Block(0xDD, "Unknown Block 0xDD", Texture.unknown, false);
-	public static final Block UNKNOWN0xDE = new Block(0xDE, "Unknown Block 0xDE", Texture.unknown, false);
-	public static final Block UNKNOWN0xDF = new Block(0xDF, "Unknown Block 0xDF", Texture.unknown, false);
-	public static final Block UNKNOWN0xE0 = new Block(0xE0, "Unknown Block 0xE0", Texture.unknown, false);
-	public static final Block UNKNOWN0xE1 = new Block(0xE1, "Unknown Block 0xE1", Texture.unknown, false);
-	public static final Block UNKNOWN0xE2 = new Block(0xE2, "Unknown Block 0xE2", Texture.unknown, false);
-	public static final Block UNKNOWN0xE3 = new Block(0xE3, "Unknown Block 0xE3", Texture.unknown, false);
-	public static final Block UNKNOWN0xE4 = new Block(0xE4, "Unknown Block 0xE4", Texture.unknown, false);
-	public static final Block UNKNOWN0xE5 = new Block(0xE5, "Unknown Block 0xE5", Texture.unknown, false);
-	public static final Block UNKNOWN0xE6 = new Block(0xE6, "Unknown Block 0xE6", Texture.unknown, false);
-	public static final Block UNKNOWN0xE7 = new Block(0xE7, "Unknown Block 0xE7", Texture.unknown, false);
-	public static final Block UNKNOWN0xE8 = new Block(0xE8, "Unknown Block 0xE8", Texture.unknown, false);
-	public static final Block UNKNOWN0xE9 = new Block(0xE9, "Unknown Block 0xE9", Texture.unknown, false);
-	public static final Block UNKNOWN0xEA = new Block(0xEA, "Unknown Block 0xEA", Texture.unknown, false);
-	public static final Block UNKNOWN0xEB = new Block(0xEB, "Unknown Block 0xEB", Texture.unknown, false);
-	public static final Block UNKNOWN0xEC = new Block(0xEC, "Unknown Block 0xEC", Texture.unknown, false);
-	public static final Block UNKNOWN0xED = new Block(0xED, "Unknown Block 0xED", Texture.unknown, false);
-	public static final Block UNKNOWN0xEE = new Block(0xEE, "Unknown Block 0xEE", Texture.unknown, false);
-	public static final Block UNKNOWN0xEF = new Block(0xEF, "Unknown Block 0xEF", Texture.unknown, false);
-	public static final Block UNKNOWN0xF0 = new Block(0xF0, "Unknown Block 0xF0", Texture.unknown, false);
-	public static final Block UNKNOWN0xF1 = new Block(0xF1, "Unknown Block 0xF1", Texture.unknown, false);
-	public static final Block UNKNOWN0xF2 = new Block(0xF2, "Unknown Block 0xF2", Texture.unknown, false);
-	public static final Block UNKNOWN0xF3 = new Block(0xF3, "Unknown Block 0xF3", Texture.unknown, false);
-	public static final Block UNKNOWN0xF4 = new Block(0xF4, "Unknown Block 0xF4", Texture.unknown, false);
-	public static final Block UNKNOWN0xF5 = new Block(0xF5, "Unknown Block 0xF5", Texture.unknown, false);
-	public static final Block UNKNOWN0xF6 = new Block(0xF6, "Unknown Block 0xF6", Texture.unknown, false);
-	public static final Block UNKNOWN0xF7 = new Block(0xF7, "Unknown Block 0xF7", Texture.unknown, false);
-	public static final Block UNKNOWN0xF8 = new Block(0xF8, "Unknown Block 0xF8", Texture.unknown, false);
-	public static final Block UNKNOWN0xF9 = new Block(0xF9, "Unknown Block 0xF9", Texture.unknown, false);
-	public static final Block UNKNOWN0xFA = new Block(0xFA, "Unknown Block 0xFA", Texture.unknown, false);
-	public static final Block UNKNOWN0xFB = new Block(0xFB, "Unknown Block 0xFB", Texture.unknown, false);
-	public static final Block UNKNOWN0xFC = new Block(0xFC, "Unknown Block 0xFC", Texture.unknown, false);
-	public static final Block UNKNOWN0xFD = new Block(0xFD, "Unknown Block 0xFD", Texture.unknown, false);
-	public static final Block UNKNOWN0xFE = new Block(0xFE, "Unknown Block 0xFE", Texture.unknown, false);
-	public static final Block UNKNOWN0xFF = new Block(0xFF, "Unknown Block 0xFF", Texture.unknown, false);
+	public static final Block UNKNOWN0x89 = new Block(0x89, "Unknown Block 0x89", Texture.unknown) {
+		{
+			isOpaque = false;
+			isSolid = false;
+		}
+	};
+	public static final Block UNKNOWN0x8A = new Block(0x8A, "Unknown Block 0x8A", Texture.unknown) {
+		{
+			isOpaque = false;
+			isSolid = false;
+		}
+	};
+	public static final Block UNKNOWN0x8B = new Block(0x8B, "Unknown Block 0x8B", Texture.unknown) {
+		{
+			isOpaque = false;
+			isSolid = false;
+		}
+	};
+	public static final Block UNKNOWN0x8C = new Block(0x8C, "Unknown Block 0x8C", Texture.unknown) {
+		{
+			isOpaque = false;
+			isSolid = false;
+		}
+	};
+	public static final Block UNKNOWN0x8D = new Block(0x8D, "Unknown Block 0x8D", Texture.unknown) {
+		{
+			isOpaque = false;
+			isSolid = false;
+		}
+	};
+	public static final Block UNKNOWN0x8E = new Block(0x8E, "Unknown Block 0x8E", Texture.unknown) {
+		{
+			isOpaque = false;
+			isSolid = false;
+		}
+	};
+	public static final Block UNKNOWN0x8F = new Block(0x8F, "Unknown Block 0x8F", Texture.unknown) {
+		{
+			isOpaque = false;
+			isSolid = false;
+		}
+	};
+	public static final Block UNKNOWN0x90 = new Block(0x90, "Unknown Block 0x90", Texture.unknown) {
+		{
+			isOpaque = false;
+			isSolid = false;
+		}
+	};
+	public static final Block UNKNOWN0x91 = new Block(0x91, "Unknown Block 0x91", Texture.unknown) {
+		{
+			isOpaque = false;
+			isSolid = false;
+		}
+	};
+	public static final Block UNKNOWN0x92 = new Block(0x92, "Unknown Block 0x92", Texture.unknown) {
+		{
+			isOpaque = false;
+			isSolid = false;
+		}
+	};
+	public static final Block UNKNOWN0x93 = new Block(0x93, "Unknown Block 0x93", Texture.unknown) {
+		{
+			isOpaque = false;
+			isSolid = false;
+		}
+	};
+	public static final Block UNKNOWN0x94 = new Block(0x94, "Unknown Block 0x94", Texture.unknown) {
+		{
+			isOpaque = false;
+			isSolid = false;
+		}
+	};
+	public static final Block UNKNOWN0x95 = new Block(0x95, "Unknown Block 0x95", Texture.unknown) {
+		{
+			isOpaque = false;
+			isSolid = false;
+		}
+	};
+	public static final Block UNKNOWN0x96 = new Block(0x96, "Unknown Block 0x96", Texture.unknown) {
+		{
+			isOpaque = false;
+			isSolid = false;
+		}
+	};
+	public static final Block UNKNOWN0x97 = new Block(0x97, "Unknown Block 0x97", Texture.unknown) {
+		{
+			isOpaque = false;
+			isSolid = false;
+		}
+	};
+	public static final Block UNKNOWN0x98 = new Block(0x98, "Unknown Block 0x98", Texture.unknown) {
+		{
+			isOpaque = false;
+			isSolid = false;
+		}
+	};
+	public static final Block UNKNOWN0x99 = new Block(0x99, "Unknown Block 0x99", Texture.unknown) {
+		{
+			isOpaque = false;
+			isSolid = false;
+		}
+	};
+	public static final Block UNKNOWN0x9A = new Block(0x9A, "Unknown Block 0x9A", Texture.unknown) {
+		{
+			isOpaque = false;
+			isSolid = false;
+		}
+	};
+	public static final Block UNKNOWN0x9B = new Block(0x9B, "Unknown Block 0x9B", Texture.unknown) {
+		{
+			isOpaque = false;
+			isSolid = false;
+		}
+	};
+	public static final Block UNKNOWN0x9C = new Block(0x9C, "Unknown Block 0x9C", Texture.unknown) {
+		{
+			isOpaque = false;
+			isSolid = false;
+		}
+	};
+	public static final Block UNKNOWN0x9D = new Block(0x9D, "Unknown Block 0x9D", Texture.unknown) {
+		{
+			isOpaque = false;
+			isSolid = false;
+		}
+	};
+	public static final Block UNKNOWN0x9E = new Block(0x9E, "Unknown Block 0x9E", Texture.unknown) {
+		{
+			isOpaque = false;
+			isSolid = false;
+		}
+	};
+	public static final Block UNKNOWN0x9F = new Block(0x9F, "Unknown Block 0x9F", Texture.unknown) {
+		{
+			isOpaque = false;
+			isSolid = false;
+		}
+	};
+	public static final Block UNKNOWN0xA0 = new Block(0xA0, "Unknown Block 0xA0", Texture.unknown) {
+		{
+			isOpaque = false;
+			isSolid = false;
+		}
+	};
+	public static final Block UNKNOWN0xA1 = new Block(0xA1, "Unknown Block 0xA1", Texture.unknown) {
+		{
+			isOpaque = false;
+			isSolid = false;
+		}
+	};
+	public static final Block UNKNOWN0xA2 = new Block(0xA2, "Unknown Block 0xA2", Texture.unknown) {
+		{
+			isOpaque = false;
+			isSolid = false;
+		}
+	};
+	public static final Block UNKNOWN0xA3 = new Block(0xA3, "Unknown Block 0xA3", Texture.unknown) {
+		{
+			isOpaque = false;
+			isSolid = false;
+		}
+	};
+	public static final Block UNKNOWN0xA4 = new Block(0xA4, "Unknown Block 0xA4", Texture.unknown) {
+		{
+			isOpaque = false;
+			isSolid = false;
+		}
+	};
+	public static final Block UNKNOWN0xA5 = new Block(0xA5, "Unknown Block 0xA5", Texture.unknown) {
+		{
+			isOpaque = false;
+			isSolid = false;
+		}
+	};
+	public static final Block UNKNOWN0xA6 = new Block(0xA6, "Unknown Block 0xA6", Texture.unknown) {
+		{
+			isOpaque = false;
+			isSolid = false;
+		}
+	};
+	public static final Block UNKNOWN0xA7 = new Block(0xA7, "Unknown Block 0xA7", Texture.unknown) {
+		{
+			isOpaque = false;
+			isSolid = false;
+		}
+	};
+	public static final Block UNKNOWN0xA8 = new Block(0xA8, "Unknown Block 0xA8", Texture.unknown) {
+		{
+			isOpaque = false;
+			isSolid = false;
+		}
+	};
+	public static final Block UNKNOWN0xA9 = new Block(0xA9, "Unknown Block 0xA9", Texture.unknown) {
+		{
+			isOpaque = false;
+			isSolid = false;
+		}
+	};
+	public static final Block UNKNOWN0xAA = new Block(0xAA, "Unknown Block 0xAA", Texture.unknown) {
+		{
+			isOpaque = false;
+			isSolid = false;
+		}
+	};
+	public static final Block UNKNOWN0xAB = new Block(0xAB, "Unknown Block 0xAB", Texture.unknown) {
+		{
+			isOpaque = false;
+			isSolid = false;
+		}
+	};
+	public static final Block UNKNOWN0xAC = new Block(0xAC, "Unknown Block 0xAC", Texture.unknown) {
+		{
+			isOpaque = false;
+			isSolid = false;
+		}
+	};
+	public static final Block UNKNOWN0xAD = new Block(0xAD, "Unknown Block 0xAD", Texture.unknown) {
+		{
+			isOpaque = false;
+			isSolid = false;
+		}
+	};
+	public static final Block UNKNOWN0xAE = new Block(0xAE, "Unknown Block 0xAE", Texture.unknown) {
+		{
+			isOpaque = false;
+			isSolid = false;
+		}
+	};
+	public static final Block UNKNOWN0xAF = new Block(0xAF, "Unknown Block 0xAF", Texture.unknown) {
+		{
+			isOpaque = false;
+			isSolid = false;
+		}
+	};
+	public static final Block UNKNOWN0xB0 = new Block(0xB0, "Unknown Block 0xB0", Texture.unknown) {
+		{
+			isOpaque = false;
+			isSolid = false;
+		}
+	};
+	public static final Block UNKNOWN0xB1 = new Block(0xB1, "Unknown Block 0xB1", Texture.unknown) {
+		{
+			isOpaque = false;
+			isSolid = false;
+		}
+	};
+	public static final Block UNKNOWN0xB2 = new Block(0xB2, "Unknown Block 0xB2", Texture.unknown) {
+		{
+			isOpaque = false;
+			isSolid = false;
+		}
+	};
+	public static final Block UNKNOWN0xB3 = new Block(0xB3, "Unknown Block 0xB3", Texture.unknown) {
+		{
+			isOpaque = false;
+			isSolid = false;
+		}
+	};
+	public static final Block UNKNOWN0xB4 = new Block(0xB4, "Unknown Block 0xB4", Texture.unknown) {
+		{
+			isOpaque = false;
+			isSolid = false;
+		}
+	};
+	public static final Block UNKNOWN0xB5 = new Block(0xB5, "Unknown Block 0xB5", Texture.unknown) {
+		{
+			isOpaque = false;
+			isSolid = false;
+		}
+	};
+	public static final Block UNKNOWN0xB6 = new Block(0xB6, "Unknown Block 0xB6", Texture.unknown) {
+		{
+			isOpaque = false;
+			isSolid = false;
+		}
+	};
+	public static final Block UNKNOWN0xB7 = new Block(0xB7, "Unknown Block 0xB7", Texture.unknown) {
+		{
+			isOpaque = false;
+			isSolid = false;
+		}
+	};
+	public static final Block UNKNOWN0xB8 = new Block(0xB8, "Unknown Block 0xB8", Texture.unknown) {
+		{
+			isOpaque = false;
+			isSolid = false;
+		}
+	};
+	public static final Block UNKNOWN0xB9 = new Block(0xB9, "Unknown Block 0xB9", Texture.unknown) {
+		{
+			isOpaque = false;
+			isSolid = false;
+		}
+	};
+	public static final Block UNKNOWN0xBA = new Block(0xBA, "Unknown Block 0xBA", Texture.unknown) {
+		{
+			isOpaque = false;
+			isSolid = false;
+		}
+	};
+	public static final Block UNKNOWN0xBB = new Block(0xBB, "Unknown Block 0xBB", Texture.unknown) {
+		{
+			isOpaque = false;
+			isSolid = false;
+		}
+	};
+	public static final Block UNKNOWN0xBC = new Block(0xBC, "Unknown Block 0xBC", Texture.unknown) {
+		{
+			isOpaque = false;
+			isSolid = false;
+		}
+	};
+	public static final Block UNKNOWN0xBD = new Block(0xBD, "Unknown Block 0xBD", Texture.unknown) {
+		{
+			isOpaque = false;
+			isSolid = false;
+		}
+	};
+	public static final Block UNKNOWN0xBE = new Block(0xBE, "Unknown Block 0xBE", Texture.unknown) {
+		{
+			isOpaque = false;
+			isSolid = false;
+		}
+	};
+	public static final Block UNKNOWN0xBF = new Block(0xBF, "Unknown Block 0xBF", Texture.unknown) {
+		{
+			isOpaque = false;
+			isSolid = false;
+		}
+	};
+	public static final Block UNKNOWN0xC0 = new Block(0xC0, "Unknown Block 0xC0", Texture.unknown) {
+		{
+			isOpaque = false;
+			isSolid = false;
+		}
+	};
+	public static final Block UNKNOWN0xC1 = new Block(0xC1, "Unknown Block 0xC1", Texture.unknown) {
+		{
+			isOpaque = false;
+			isSolid = false;
+		}
+	};
+	public static final Block UNKNOWN0xC2 = new Block(0xC2, "Unknown Block 0xC2", Texture.unknown) {
+		{
+			isOpaque = false;
+			isSolid = false;
+		}
+	};
+	public static final Block UNKNOWN0xC3 = new Block(0xC3, "Unknown Block 0xC3", Texture.unknown) {
+		{
+			isOpaque = false;
+			isSolid = false;
+		}
+	};
+	public static final Block UNKNOWN0xC4 = new Block(0xC4, "Unknown Block 0xC4", Texture.unknown) {
+		{
+			isOpaque = false;
+			isSolid = false;
+		}
+	};
+	public static final Block UNKNOWN0xC5 = new Block(0xC5, "Unknown Block 0xC5", Texture.unknown) {
+		{
+			isOpaque = false;
+			isSolid = false;
+		}
+	};
+	public static final Block UNKNOWN0xC6 = new Block(0xC6, "Unknown Block 0xC6", Texture.unknown) {
+		{
+			isOpaque = false;
+			isSolid = false;
+		}
+	};
+	public static final Block UNKNOWN0xC7 = new Block(0xC7, "Unknown Block 0xC7", Texture.unknown) {
+		{
+			isOpaque = false;
+			isSolid = false;
+		}
+	};
+	public static final Block UNKNOWN0xC8 = new Block(0xC8, "Unknown Block 0xC8", Texture.unknown) {
+		{
+			isOpaque = false;
+			isSolid = false;
+		}
+	};
+	public static final Block UNKNOWN0xC9 = new Block(0xC9, "Unknown Block 0xC9", Texture.unknown) {
+		{
+			isOpaque = false;
+			isSolid = false;
+		}
+	};
+	public static final Block UNKNOWN0xCA = new Block(0xCA, "Unknown Block 0xCA", Texture.unknown) {
+		{
+			isOpaque = false;
+			isSolid = false;
+		}
+	};
+	public static final Block UNKNOWN0xCB = new Block(0xCB, "Unknown Block 0xCB", Texture.unknown) {
+		{
+			isOpaque = false;
+			isSolid = false;
+		}
+	};
+	public static final Block UNKNOWN0xCC = new Block(0xCC, "Unknown Block 0xCC", Texture.unknown) {
+		{
+			isOpaque = false;
+			isSolid = false;
+		}
+	};
+	public static final Block UNKNOWN0xCD = new Block(0xCD, "Unknown Block 0xCD", Texture.unknown) {
+		{
+			isOpaque = false;
+			isSolid = false;
+		}
+	};
+	public static final Block UNKNOWN0xCE = new Block(0xCE, "Unknown Block 0xCE", Texture.unknown) {
+		{
+			isOpaque = false;
+			isSolid = false;
+		}
+	};
+	public static final Block UNKNOWN0xCF = new Block(0xCF, "Unknown Block 0xCF", Texture.unknown) {
+		{
+			isOpaque = false;
+			isSolid = false;
+		}
+	};
+	public static final Block UNKNOWN0xD0 = new Block(0xD0, "Unknown Block 0xD0", Texture.unknown) {
+		{
+			isOpaque = false;
+			isSolid = false;
+		}
+	};
+	public static final Block UNKNOWN0xD1 = new Block(0xD1, "Unknown Block 0xD1", Texture.unknown) {
+		{
+			isOpaque = false;
+			isSolid = false;
+		}
+	};
+	public static final Block UNKNOWN0xD2 = new Block(0xD2, "Unknown Block 0xD2", Texture.unknown) {
+		{
+			isOpaque = false;
+			isSolid = false;
+		}
+	};
+	public static final Block UNKNOWN0xD3 = new Block(0xD3, "Unknown Block 0xD3", Texture.unknown) {
+		{
+			isOpaque = false;
+			isSolid = false;
+		}
+	};
+	public static final Block UNKNOWN0xD4 = new Block(0xD4, "Unknown Block 0xD4", Texture.unknown) {
+		{
+			isOpaque = false;
+			isSolid = false;
+		}
+	};
+	public static final Block UNKNOWN0xD5 = new Block(0xD5, "Unknown Block 0xD5", Texture.unknown) {
+		{
+			isOpaque = false;
+			isSolid = false;
+		}
+	};
+	public static final Block UNKNOWN0xD6 = new Block(0xD6, "Unknown Block 0xD6", Texture.unknown) {
+		{
+			isOpaque = false;
+			isSolid = false;
+		}
+	};
+	public static final Block UNKNOWN0xD7 = new Block(0xD7, "Unknown Block 0xD7", Texture.unknown) {
+		{
+			isOpaque = false;
+			isSolid = false;
+		}
+	};
+	public static final Block UNKNOWN0xD8 = new Block(0xD8, "Unknown Block 0xD8", Texture.unknown) {
+		{
+			isOpaque = false;
+			isSolid = false;
+		}
+	};
+	public static final Block UNKNOWN0xD9 = new Block(0xD9, "Unknown Block 0xD9", Texture.unknown) {
+		{
+			isOpaque = false;
+			isSolid = false;
+		}
+	};
+	public static final Block UNKNOWN0xDA = new Block(0xDA, "Unknown Block 0xDA", Texture.unknown) {
+		{
+			isOpaque = false;
+			isSolid = false;
+		}
+	};
+	public static final Block UNKNOWN0xDB = new Block(0xDB, "Unknown Block 0xDB", Texture.unknown) {
+		{
+			isOpaque = false;
+			isSolid = false;
+		}
+	};
+	public static final Block UNKNOWN0xDC = new Block(0xDC, "Unknown Block 0xDC", Texture.unknown) {
+		{
+			isOpaque = false;
+			isSolid = false;
+		}
+	};
+	public static final Block UNKNOWN0xDD = new Block(0xDD, "Unknown Block 0xDD", Texture.unknown) {
+		{
+			isOpaque = false;
+			isSolid = false;
+		}
+	};
+	public static final Block UNKNOWN0xDE = new Block(0xDE, "Unknown Block 0xDE", Texture.unknown) {
+		{
+			isOpaque = false;
+			isSolid = false;
+		}
+	};
+	public static final Block UNKNOWN0xDF = new Block(0xDF, "Unknown Block 0xDF", Texture.unknown) {
+		{
+			isOpaque = false;
+			isSolid = false;
+		}
+	};
+	public static final Block UNKNOWN0xE0 = new Block(0xE0, "Unknown Block 0xE0", Texture.unknown) {
+		{
+			isOpaque = false;
+			isSolid = false;
+		}
+	};
+	public static final Block UNKNOWN0xE1 = new Block(0xE1, "Unknown Block 0xE1", Texture.unknown) {
+		{
+			isOpaque = false;
+			isSolid = false;
+		}
+	};
+	public static final Block UNKNOWN0xE2 = new Block(0xE2, "Unknown Block 0xE2", Texture.unknown) {
+		{
+			isOpaque = false;
+			isSolid = false;
+		}
+	};
+	public static final Block UNKNOWN0xE3 = new Block(0xE3, "Unknown Block 0xE3", Texture.unknown) {
+		{
+			isOpaque = false;
+			isSolid = false;
+		}
+	};
+	public static final Block UNKNOWN0xE4 = new Block(0xE4, "Unknown Block 0xE4", Texture.unknown) {
+		{
+			isOpaque = false;
+			isSolid = false;
+		}
+	};
+	public static final Block UNKNOWN0xE5 = new Block(0xE5, "Unknown Block 0xE5", Texture.unknown) {
+		{
+			isOpaque = false;
+			isSolid = false;
+		}
+	};
+	public static final Block UNKNOWN0xE6 = new Block(0xE6, "Unknown Block 0xE6", Texture.unknown) {
+		{
+			isOpaque = false;
+			isSolid = false;
+		}
+	};
+	public static final Block UNKNOWN0xE7 = new Block(0xE7, "Unknown Block 0xE7", Texture.unknown) {
+		{
+			isOpaque = false;
+			isSolid = false;
+		}
+	};
+	public static final Block UNKNOWN0xE8 = new Block(0xE8, "Unknown Block 0xE8", Texture.unknown) {
+		{
+			isOpaque = false;
+			isSolid = false;
+		}
+	};
+	public static final Block UNKNOWN0xE9 = new Block(0xE9, "Unknown Block 0xE9", Texture.unknown) {
+		{
+			isOpaque = false;
+			isSolid = false;
+		}
+	};
+	public static final Block UNKNOWN0xEA = new Block(0xEA, "Unknown Block 0xEA", Texture.unknown) {
+		{
+			isOpaque = false;
+			isSolid = false;
+		}
+	};
+	public static final Block UNKNOWN0xEB = new Block(0xEB, "Unknown Block 0xEB", Texture.unknown) {
+		{
+			isOpaque = false;
+			isSolid = false;
+		}
+	};
+	public static final Block UNKNOWN0xEC = new Block(0xEC, "Unknown Block 0xEC", Texture.unknown) {
+		{
+			isOpaque = false;
+			isSolid = false;
+		}
+	};
+	public static final Block UNKNOWN0xED = new Block(0xED, "Unknown Block 0xED", Texture.unknown) {
+		{
+			isOpaque = false;
+			isSolid = false;
+		}
+	};
+	public static final Block UNKNOWN0xEE = new Block(0xEE, "Unknown Block 0xEE", Texture.unknown) {
+		{
+			isOpaque = false;
+			isSolid = false;
+		}
+	};
+	public static final Block UNKNOWN0xEF = new Block(0xEF, "Unknown Block 0xEF", Texture.unknown) {
+		{
+			isOpaque = false;
+			isSolid = false;
+		}
+	};
+	public static final Block UNKNOWN0xF0 = new Block(0xF0, "Unknown Block 0xF0", Texture.unknown) {
+		{
+			isOpaque = false;
+			isSolid = false;
+		}
+	};
+	public static final Block UNKNOWN0xF1 = new Block(0xF1, "Unknown Block 0xF1", Texture.unknown) {
+		{
+			isOpaque = false;
+			isSolid = false;
+		}
+	};
+	public static final Block UNKNOWN0xF2 = new Block(0xF2, "Unknown Block 0xF2", Texture.unknown) {
+		{
+			isOpaque = false;
+			isSolid = false;
+		}
+	};
+	public static final Block UNKNOWN0xF3 = new Block(0xF3, "Unknown Block 0xF3", Texture.unknown) {
+		{
+			isOpaque = false;
+			isSolid = false;
+		}
+	};
+	public static final Block UNKNOWN0xF4 = new Block(0xF4, "Unknown Block 0xF4", Texture.unknown) {
+		{
+			isOpaque = false;
+			isSolid = false;
+		}
+	};
+	public static final Block UNKNOWN0xF5 = new Block(0xF5, "Unknown Block 0xF5", Texture.unknown) {
+		{
+			isOpaque = false;
+			isSolid = false;
+		}
+	};
+	public static final Block UNKNOWN0xF6 = new Block(0xF6, "Unknown Block 0xF6", Texture.unknown) {
+		{
+			isOpaque = false;
+			isSolid = false;
+		}
+	};
+	public static final Block UNKNOWN0xF7 = new Block(0xF7, "Unknown Block 0xF7", Texture.unknown) {
+		{
+			isOpaque = false;
+			isSolid = false;
+		}
+	};
+	public static final Block UNKNOWN0xF8 = new Block(0xF8, "Unknown Block 0xF8", Texture.unknown) {
+		{
+			isOpaque = false;
+			isSolid = false;
+		}
+	};
+	public static final Block UNKNOWN0xF9 = new Block(0xF9, "Unknown Block 0xF9", Texture.unknown) {
+		{
+			isOpaque = false;
+			isSolid = false;
+		}
+	};
+	public static final Block UNKNOWN0xFA = new Block(0xFA, "Unknown Block 0xFA", Texture.unknown) {
+		{
+			isOpaque = false;
+			isSolid = false;
+		}
+	};
+	public static final Block UNKNOWN0xFB = new Block(0xFB, "Unknown Block 0xFB", Texture.unknown) {
+		{
+			isOpaque = false;
+			isSolid = false;
+		}
+	};
+	public static final Block UNKNOWN0xFC = new Block(0xFC, "Unknown Block 0xFC", Texture.unknown) {
+		{
+			isOpaque = false;
+			isSolid = false;
+		}
+	};
+	public static final Block UNKNOWN0xFD = new Block(0xFD, "Unknown Block 0xFD", Texture.unknown) {
+		{
+			isOpaque = false;
+			isSolid = false;
+		}
+	};
+	public static final Block UNKNOWN0xFE = new Block(0xFE, "Unknown Block 0xFE", Texture.unknown) {
+		{
+			isOpaque = false;
+			isSolid = false;
+		}
+	};
+	public static final Block UNKNOWN0xFF = new Block(0xFF, "Unknown Block 0xFF", Texture.unknown) {
+		{
+			isOpaque = false;
+			isSolid = false;
+		}
+	};
 
 	public static final Block[] values = {
 		AIR, STONE, GRASS, DIRT,
@@ -1499,77 +2658,63 @@ public class Block {
 		UNKNOWN0xFC, UNKNOWN0xFD, UNKNOWN0xFE, UNKNOWN0xFF,
 	};
 	
+	/**
+	 * Block ID
+	 */
 	public final int id;
 	
 	/**
-	 * Index of refraction
+	 * Block name
 	 */
-	public final float ior;
-	
-	public final boolean localIntersect;
 	private final String name;
 	
 	/**
-	 * A block is solid if it occupies an entire one meter cube of space
+	 * Index of refraction.
+	 * Default value is equal to the IoR for air.
+	 */
+	public float ior = 1.000293f;
+	
+	/**
+	 * True if there is a specific local intersection model
+	 * for this block
+	 */
+	public boolean localIntersect = false;
+	
+	/**
+	 * A block is opaque if it occupies an entire voxel
 	 * and no light can pass through it.
 	 * 
 	 * @return {@code true} if the block is solid
 	 */
-	public boolean isSolid;
+	public boolean isOpaque = false;
+	
+	/**
+	 * A block is solid if the block occupies an entire voxel.
+	 */
+	public boolean isSolid = true;
+	
+	/**
+	 * A block is shiny if it has a specular reflection.
+	 */
+	public boolean isShiny = false;
+	
+	/**
+	 * Emitter blocks emit light.
+	 */
+	public boolean isEmitter = false;
 	
 	private Texture frontTexture;
 	private Texture icon;
-	public boolean isWater = false;
-	public boolean isOccupied = true;
-	public boolean isShiny = false;
-	public boolean isEmitter = false;
-	public boolean isIronBarConnector;
-	public boolean isGlassPaneConnector;
-	public boolean isFenceConnector;
-	public boolean isNetherBrickFenceConnector;
-	public boolean isLava = false;
 
-	Block(int id, String name, Texture icon, float refractionIndex) {
-		this(id, name, icon, icon, false, refractionIndex, false);
+	Block(int id, String name, Texture texture) {
+		this(id, name, texture, texture);
 	}
 	
-	Block(int id, String name, Texture icon, float refractionIndex,
-			boolean localIntersect) {
-		this(id, name, icon, icon, false, refractionIndex, localIntersect);
-	}
-	
-	Block(int id, String name, Texture icon, boolean solid) {
-		this(id, name, icon, icon, solid);
-	}
-
-	Block(int id, String name, Texture icon, boolean solid,
-			boolean localIntersect) {
-		this(id, name, icon, icon, solid, 1.000293f, localIntersect);
-	}
-
-	Block(int id, String name, Texture icon, Texture texture, boolean solid) {
-		this(id, name, icon, texture, solid, 1.000293f, false);
-	}
-	
-	Block(int id, String name, Texture icon, Texture texture, boolean solid,
-			boolean localIntersect) {
-		this(id, name, icon, texture, solid, 1.000293f, localIntersect);
-	}
-	
-	Block(int id, String name, Texture icon, Texture texture,
-			boolean solid, float refractionIndex, boolean localIntersect) {
+	Block(int id, String name, Texture icon, Texture texture) {
 
 		this.id = id;
 		this.name = name;
-		this.isSolid = solid;
-		this.localIntersect = localIntersect;
-		this.ior = refractionIndex;
 		this.icon = icon;
-		
-		isIronBarConnector = solid;
-		isGlassPaneConnector = solid;
-		isFenceConnector = solid;
-		isNetherBrickFenceConnector = solid;
 		
 		setTexture(texture);
 	}
@@ -1618,5 +2763,29 @@ public class Block {
 
 	public Texture getTexture() {
 		return frontTexture;
+	}
+	
+	public boolean isWater() {
+		return this == WATER || this == STATIONARYWATER;
+	}
+	
+	public boolean isLava() {
+		return this == LAVA || this == STATIONARYLAVA;
+	}
+	
+	public boolean isNetherBrickFenceConnector() {
+		return isOpaque || this == FENCEGATE || this == NETHERBRICKFENCE;
+	}
+	
+	public boolean isFenceConnector() {
+		return isOpaque || this == FENCEGATE || this == FENCE;
+	}
+	
+	public boolean isGlassPaneConnector() {
+		return isOpaque || this == GLASSPANE;
+	}
+	
+	public boolean isIronBarsConnector() {
+		return isOpaque || this == IRONBARS;
 	}
 }

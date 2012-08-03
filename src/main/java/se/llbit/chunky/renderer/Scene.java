@@ -1339,15 +1339,15 @@ public class Scene implements Refreshable {
 						Block block = Block.values[0xFF & blocks[index]];
 						
 						if (cx > 0 && cx < 15 && cz > 0 && cz < 15 && cy > 0 && cy < 255 &&
-								block != Block.STONE && block.isSolid) {
+								block != Block.STONE && block.isOpaque) {
 							
 							// set obscured blocks to stone
-							if (Block.values[0xFF & blocks[index-1]].isSolid &&
-									Block.values[0xFF & blocks[index+1]].isSolid &&
-									Block.values[0xFF & blocks[index-Chunk.X_MAX]].isSolid &&
-									Block.values[0xFF & blocks[index+Chunk.X_MAX]].isSolid &&
-									Block.values[0xFF & blocks[index-Chunk.X_MAX*Chunk.Z_MAX]].isSolid &&
-									Block.values[0xFF & blocks[index+Chunk.X_MAX*Chunk.Z_MAX]].isSolid) {
+							if (Block.values[0xFF & blocks[index-1]].isOpaque &&
+									Block.values[0xFF & blocks[index+1]].isOpaque &&
+									Block.values[0xFF & blocks[index-Chunk.X_MAX]].isOpaque &&
+									Block.values[0xFF & blocks[index+Chunk.X_MAX]].isOpaque &&
+									Block.values[0xFF & blocks[index-Chunk.X_MAX*Chunk.Z_MAX]].isOpaque &&
+									Block.values[0xFF & blocks[index+Chunk.X_MAX*Chunk.Z_MAX]].isOpaque) {
 								octree.set(Block.STONE.id, x, cy - origin.y, z);
 								continue;
 							}
@@ -1375,7 +1375,7 @@ public class Scene implements Refreshable {
 								// is there water above?
 								index = Chunk.chunkIndex(cx, cy+1, cz);
 								Block above = Block.values[0xFF & blocks[index]];
-								if (above.isWater) {
+								if (above.isWater()) {
 									type = type | (1<<WaterModel.FULL_BLOCK);
 								} else if (above == Block.LILY_PAD) {
 									type = type | (1<<13);
@@ -1389,7 +1389,7 @@ public class Scene implements Refreshable {
 								// is there lava above?
 								index = Chunk.chunkIndex(cx, cy+1, cz);
 								Block above = Block.values[0xFF & blocks[index]];
-								if (above.isLava) {
+								if (above.isLava()) {
 									type = type | (1<<WaterModel.FULL_BLOCK);
 								}
 								type |= metadata << 8;
@@ -1474,13 +1474,13 @@ public class Scene implements Refreshable {
 						// set non-visible blocks to be stone, in order to merge large patches
 						if ((cx == 0 || cx == 15 || cz == 0 || cz == 15) &&
 								cy > -origin.y && cy < Chunk.Y_MAX-origin.y-1 &&
-								block != Block.STONE && block.isSolid) {
-							if (Block.values[0xFF & octree.get(x-1, cy, z)].isSolid &&
-									Block.values[0xFF & octree.get(x+1, cy, z)].isSolid &&
-									Block.values[0xFF & octree.get(x, cy-1, z)].isSolid &&
-									Block.values[0xFF & octree.get(x, cy+1, z)].isSolid &&
-									Block.values[0xFF & octree.get(x, cy, z-1)].isSolid &&
-									Block.values[0xFF & octree.get(x, cy, z+1)].isSolid) {
+								block != Block.STONE && block.isOpaque) {
+							if (Block.values[0xFF & octree.get(x-1, cy, z)].isOpaque &&
+									Block.values[0xFF & octree.get(x+1, cy, z)].isOpaque &&
+									Block.values[0xFF & octree.get(x, cy-1, z)].isOpaque &&
+									Block.values[0xFF & octree.get(x, cy+1, z)].isOpaque &&
+									Block.values[0xFF & octree.get(x, cy, z-1)].isOpaque &&
+									Block.values[0xFF & octree.get(x, cy, z+1)].isOpaque) {
 								octree.set(Block.STONE.id, x, cy, z);
 								continue;
 							}
@@ -1512,7 +1512,7 @@ public class Scene implements Refreshable {
 							if (Block.values[0xFF & data] == Block.WATER) {
 								fullBlock = (data >> WaterModel.FULL_BLOCK) & 1;
 								level = 8 - (1-fullBlock) * (7 & (data >> 8));
-							} else if (!Block.values[0xFF & data].isSolid) {
+							} else if (!Block.values[0xFF & data].isOpaque) {
 								level = 0;
 							}
 							corner3 += level;
@@ -1523,7 +1523,7 @@ public class Scene implements Refreshable {
 							if (Block.values[0xFF & data] == Block.WATER) {
 								fullBlock = (data >> WaterModel.FULL_BLOCK) & 1;
 								level = 8 - (1-fullBlock) * (7 & (data >> 8));
-							} else if (!Block.values[0xFF & data].isSolid) {
+							} else if (!Block.values[0xFF & data].isOpaque) {
 								level = 0;
 							}
 							corner0 += level;
@@ -1533,7 +1533,7 @@ public class Scene implements Refreshable {
 							if (Block.values[0xFF & data] == Block.WATER) {
 								fullBlock = (data >> WaterModel.FULL_BLOCK) & 1;
 								level = 8 - (1-fullBlock) * (7 & (data >> 8));
-							} else if (!Block.values[0xFF & data].isSolid) {
+							} else if (!Block.values[0xFF & data].isOpaque) {
 								level = 0;
 							}
 							corner0 += level;
@@ -1544,7 +1544,7 @@ public class Scene implements Refreshable {
 							if (Block.values[0xFF & data] == Block.WATER) {
 								fullBlock = (data >> WaterModel.FULL_BLOCK) & 1;
 								level = 8 - (1-fullBlock) * (7 & (data >> 8));
-							} else if (!Block.values[0xFF & data].isSolid) {
+							} else if (!Block.values[0xFF & data].isOpaque) {
 								level = 0;
 							}
 							corner1 += level;
@@ -1554,7 +1554,7 @@ public class Scene implements Refreshable {
 							if (Block.values[0xFF & data] == Block.WATER) {
 								fullBlock = (data >> WaterModel.FULL_BLOCK) & 1;
 								level = 8 - (1-fullBlock) * (7 & (data >> 8));
-							} else if (!Block.values[0xFF & data].isSolid) {
+							} else if (!Block.values[0xFF & data].isOpaque) {
 								level = 0;
 							}
 							corner1 += level;
@@ -1565,7 +1565,7 @@ public class Scene implements Refreshable {
 							if (Block.values[0xFF & data] == Block.WATER) {
 								fullBlock = (data >> WaterModel.FULL_BLOCK) & 1;
 								level = 8 - (1-fullBlock) * (7 & (data >> 8));
-							} else if (!Block.values[0xFF & data].isSolid) {
+							} else if (!Block.values[0xFF & data].isOpaque) {
 								level = 0;
 							}
 							corner2 += level;
@@ -1575,7 +1575,7 @@ public class Scene implements Refreshable {
 							if (Block.values[0xFF & data] == Block.WATER) {
 								fullBlock = (data >> WaterModel.FULL_BLOCK) & 1;
 								level = 8 - (1-fullBlock) * (7 & (data >> 8));
-							} else if (!Block.values[0xFF & data].isSolid) {
+							} else if (!Block.values[0xFF & data].isOpaque) {
 								level = 0;
 							}
 							corner2 += level;
@@ -1586,7 +1586,7 @@ public class Scene implements Refreshable {
 							if (Block.values[0xFF & data] == Block.WATER) {
 								fullBlock = (data >> WaterModel.FULL_BLOCK) & 1;
 								level = 8 - (1-fullBlock) * (7 & (data >> 8));
-							} else if (!Block.values[0xFF & data].isSolid) {
+							} else if (!Block.values[0xFF & data].isOpaque) {
 								level = 0;
 							}
 							corner3 += level;
@@ -1616,7 +1616,7 @@ public class Scene implements Refreshable {
 							if (Block.values[0xFF & data] == Block.LAVA) {
 								fullBlock = (data >> WaterModel.FULL_BLOCK) & 1;
 								level = 8 - (1-fullBlock) * (7 & (data >> 8));
-							} else if (!Block.values[0xFF & data].isSolid) {
+							} else if (!Block.values[0xFF & data].isOpaque) {
 								level = 0;
 							}
 							corner3 += level;
@@ -1627,7 +1627,7 @@ public class Scene implements Refreshable {
 							if (Block.values[0xFF & data] == Block.LAVA) {
 								fullBlock = (data >> WaterModel.FULL_BLOCK) & 1;
 								level = 8 - (1-fullBlock) * (7 & (data >> 8));
-							} else if (!Block.values[0xFF & data].isSolid) {
+							} else if (!Block.values[0xFF & data].isOpaque) {
 								level = 0;
 							}
 							corner0 += level;
@@ -1637,7 +1637,7 @@ public class Scene implements Refreshable {
 							if (Block.values[0xFF & data] == Block.LAVA) {
 								fullBlock = (data >> WaterModel.FULL_BLOCK) & 1;
 								level = 8 - (1-fullBlock) * (7 & (data >> 8));
-							} else if (!Block.values[0xFF & data].isSolid) {
+							} else if (!Block.values[0xFF & data].isOpaque) {
 								level = 0;
 							}
 							corner0 += level;
@@ -1648,7 +1648,7 @@ public class Scene implements Refreshable {
 							if (Block.values[0xFF & data] == Block.LAVA) {
 								fullBlock = (data >> WaterModel.FULL_BLOCK) & 1;
 								level = 8 - (1-fullBlock) * (7 & (data >> 8));
-							} else if (!Block.values[0xFF & data].isSolid) {
+							} else if (!Block.values[0xFF & data].isOpaque) {
 								level = 0;
 							}
 							corner1 += level;
@@ -1658,7 +1658,7 @@ public class Scene implements Refreshable {
 							if (Block.values[0xFF & data] == Block.LAVA) {
 								fullBlock = (data >> WaterModel.FULL_BLOCK) & 1;
 								level = 8 - (1-fullBlock) * (7 & (data >> 8));
-							} else if (!Block.values[0xFF & data].isSolid) {
+							} else if (!Block.values[0xFF & data].isOpaque) {
 								level = 0;
 							}
 							corner1 += level;
@@ -1669,7 +1669,7 @@ public class Scene implements Refreshable {
 							if (Block.values[0xFF & data] == Block.LAVA) {
 								fullBlock = (data >> WaterModel.FULL_BLOCK) & 1;
 								level = 8 - (1-fullBlock) * (7 & (data >> 8));
-							} else if (!Block.values[0xFF & data].isSolid) {
+							} else if (!Block.values[0xFF & data].isOpaque) {
 								level = 0;
 							}
 							corner2 += level;
@@ -1679,7 +1679,7 @@ public class Scene implements Refreshable {
 							if (Block.values[0xFF & data] == Block.LAVA) {
 								fullBlock = (data >> WaterModel.FULL_BLOCK) & 1;
 								level = 8 - (1-fullBlock) * (7 & (data >> 8));
-							} else if (!Block.values[0xFF & data].isSolid) {
+							} else if (!Block.values[0xFF & data].isOpaque) {
 								level = 0;
 							}
 							corner2 += level;
@@ -1690,7 +1690,7 @@ public class Scene implements Refreshable {
 							if (Block.values[0xFF & data] == Block.LAVA) {
 								fullBlock = (data >> WaterModel.FULL_BLOCK) & 1;
 								level = 8 - (1-fullBlock) * (7 & (data >> 8));
-							} else if (!Block.values[0xFF & data].isSolid) {
+							} else if (!Block.values[0xFF & data].isOpaque) {
 								level = 0;
 							}
 							corner3 += level;
@@ -1757,62 +1757,62 @@ public class Scene implements Refreshable {
 							break;
 						case Block.IRONBARS_ID:
 							other = Block.values[0xFF & octree.get(x, cy, z - 1)];
-							if (other.isIronBarConnector)
+							if (other.isIronBarsConnector())
 								type |= 1 << 8;
 							other = Block.values[0xFF & octree.get(x, cy, z + 1)];
-							if (other.isIronBarConnector)
+							if (other.isIronBarsConnector())
 								type |= 2 << 8;
 							other = Block.values[0xFF & octree.get(x + 1, cy, z)];
-							if (other.isIronBarConnector)
+							if (other.isIronBarsConnector())
 								type |= 4 << 8;
 							other = Block.values[0xFF & octree.get(x - 1, cy, z)];
-							if (other.isIronBarConnector)
+							if (other.isIronBarsConnector())
 								type |= 8 << 8;
 							octree.set(type, x, cy, z);
 							break;
 						case Block.GLASSPANE_ID:
 							other = Block.values[0xFF & octree.get(x, cy, z - 1)];
-							if (other.isGlassPaneConnector)
+							if (other.isGlassPaneConnector())
 								type |= 1 << 8;
 							other = Block.values[0xFF & octree.get(x, cy, z + 1)];
-							if (other.isGlassPaneConnector)
+							if (other.isGlassPaneConnector())
 								type |= 2 << 8;
 							other = Block.values[0xFF & octree.get(x + 1, cy, z)];
-							if (other.isGlassPaneConnector)
+							if (other.isGlassPaneConnector())
 								type |= 4 << 8;
 							other = Block.values[0xFF & octree.get(x - 1, cy, z)];
-							if (other.isGlassPaneConnector)
+							if (other.isGlassPaneConnector())
 								type |= 8 << 8;
 							octree.set(type, x, cy, z);
 							break;
 						case Block.FENCE_ID:
 							other = Block.values[0xFF & octree.get(x, cy, z - 1)];
-							if (other.isFenceConnector)
+							if (other.isFenceConnector())
 								type |= 1 << 8;
 							other = Block.values[0xFF & octree.get(x, cy, z + 1)];
-							if (other.isFenceConnector)
+							if (other.isFenceConnector())
 								type |= 2 << 8;
 							other = Block.values[0xFF & octree.get(x + 1, cy, z)];
-							if (other.isFenceConnector)
+							if (other.isFenceConnector())
 								type |= 4 << 8;
 							other = Block.values[0xFF & octree.get(x - 1, cy, z)];
-							if (other.isFenceConnector)
+							if (other.isFenceConnector())
 								type |= 8 << 8;
 							octree.set(type, x, cy, z);
 							fence++;
 							break;
 						case Block.NETHERBRICKFENCE_ID:
 							other = Block.values[0xFF & octree.get(x, cy, z - 1)];
-							if (other.isNetherBrickFenceConnector)
+							if (other.isNetherBrickFenceConnector())
 								type |= 1 << 8;
 							other = Block.values[0xFF & octree.get(x, cy, z + 1)];
-							if (other.isNetherBrickFenceConnector)
+							if (other.isNetherBrickFenceConnector())
 								type |= 2 << 8;
 							other = Block.values[0xFF & octree.get(x + 1, cy, z)];
-							if (other.isNetherBrickFenceConnector)
+							if (other.isNetherBrickFenceConnector())
 								type |= 4 << 8;
 							other = Block.values[0xFF & octree.get(x - 1, cy, z)];
-							if (other.isNetherBrickFenceConnector)
+							if (other.isNetherBrickFenceConnector())
 								type |= 8 << 8;
 							octree.set(type, x, cy, z);
 							fence++;
