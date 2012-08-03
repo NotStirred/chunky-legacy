@@ -194,6 +194,11 @@ public class Chunky implements ChunkDiscoveryListener {
 		
 			try {
 				renderManager.loadScene(new File(sceneName));
+				if (!renderManager.scene().pathTrace()) {
+					renderManager.scene().startRender();
+				} else {
+					renderManager.scene().resumeRender();
+				}
 			} catch (IOException e) {
 				logger.error("IO error while loading scene", e);
 			} catch (SceneLoadingError e) {
