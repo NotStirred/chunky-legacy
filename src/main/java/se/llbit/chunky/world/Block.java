@@ -2774,18 +2774,18 @@ public class Block {
 	}
 	
 	public boolean isNetherBrickFenceConnector() {
-		return isOpaque || this == FENCEGATE || this == NETHERBRICKFENCE;
+		return isSolid || this == FENCEGATE || this == NETHERBRICKFENCE;
 	}
 	
 	public boolean isFenceConnector() {
-		return isOpaque || this == FENCEGATE || this == FENCE;
+		return isSolid || this == FENCEGATE || this == FENCE;
 	}
 	
 	public boolean isGlassPaneConnector() {
-		return isOpaque || this == GLASSPANE;
+		return isSolid || this == GLASSPANE;
 	}
 	
 	public boolean isIronBarsConnector() {
-		return isOpaque || this == IRONBARS;
+		return isSolid || this == IRONBARS;
 	}
 }
