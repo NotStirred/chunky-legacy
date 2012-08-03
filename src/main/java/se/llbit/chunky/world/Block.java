@@ -1267,7 +1267,17 @@ public class Block {
 		{
 			isOpaque = true;
 			isSolid = true;
-			// TODO: localIntersect = true;
+			localIntersect = true;
+		}
+		final Texture[] tex = {
+			Texture.stone,
+			Texture.cobblestone,
+			Texture.stoneBrick
+		};
+		@Override
+		public boolean intersect(Ray ray) {
+			return TexturedBlockModel.intersect(ray,
+					tex[ray.getBlockData() % tex.length]);
 		}
 	};
 	public static final Block STONEBRICKS = new Block(0x62, "Stone Bricks", Texture.stoneBrick) {
