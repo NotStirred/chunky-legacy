@@ -59,10 +59,9 @@ import org.apache.log4j.Logger;
 
 import se.llbit.chunky.main.Chunky;
 import se.llbit.chunky.renderer.Camera;
-import se.llbit.chunky.renderer.ProgressListener;
 import se.llbit.chunky.renderer.RenderContext;
 import se.llbit.chunky.renderer.RenderManager;
-import se.llbit.chunky.renderer.RenderStateListener;
+import se.llbit.chunky.renderer.RenderStatusListener;
 import se.llbit.chunky.renderer.Scene;
 import se.llbit.chunky.renderer.SceneManager;
 import se.llbit.chunky.ui.CenteredFileDialog;
@@ -76,7 +75,7 @@ import se.llbit.util.ProgramProperties;
  */
 @SuppressWarnings("serial")
 public class RenderControls extends JDialog implements ViewListener,
-	ProgressListener {
+	RenderStatusListener {
 	
 	private static final Logger logger =
 			Logger.getLogger(RenderControls.class);
@@ -224,6 +223,8 @@ public class RenderControls extends JDialog implements ViewListener,
 		JLabel sppTargetLbl = new JLabel("SPP Target: ");
 		sppTargetLbl.setToolTipText("The render will be paused at this SPP count");
 		
+		JButton setDefaultBtn = new JButton("Set Default");
+		
 		sppTargetField = new JTextField(10);
 		sppTargetField.getDocument().addDocumentListener(sppTargetListener);
 		
@@ -282,23 +283,6 @@ public class RenderControls extends JDialog implements ViewListener,
 			}
 		});
 		
-		renderManager.addRenderStateListener(new RenderStateListener() {
-			@Override
-			public void renderStateChanged(boolean pathTrace, boolean paused) {
-				if (pathTrace) {
-					if (paused) {
-						startRenderBtn.setText("RESUME");
-					} else {
-						startRenderBtn.setText("PAUSE");
-					}
-					stopRenderBtn.setEnabled(true);
-				} else {
-					startRenderBtn.setText("START");
-					stopRenderBtn.setEnabled(false);
-				}
-			}
-		});
-		
 		saveFrameBtn = new JButton("Save Current Frame");
 		saveFrameBtn.addActionListener(saveFrameListener);
 		
@@ -331,6 +315,8 @@ public class RenderControls extends JDialog implements ViewListener,
 					.addComponent(sppTargetLbl)
 					.addPreferredGap(ComponentPlacement.RELATED)
 					.addComponent(sppTargetField, GroupLayout.PREFERRED_SIZE, GroupLayout.PREFERRED_SIZE, GroupLayout.PREFERRED_SIZE)
+					.addPreferredGap(ComponentPlacement.RELATED)
+					.addComponent(setDefaultBtn)
 				)
 				.addGroup(layout.createSequentialGroup()
 					.addComponent(renderLbl)
@@ -361,6 +347,7 @@ public class RenderControls extends JDialog implements ViewListener,
 			.addGroup(layout.createParallelGroup(Alignment.BASELINE)
 				.addComponent(sppTargetLbl)
 				.addComponent(sppTargetField)
+				.addComponent(setDefaultBtn)
 			)
 			.addPreferredGap(ComponentPlacement.UNRELATED)
 			.addGroup(layout.createParallelGroup(Alignment.BASELINE)
@@ -1761,5 +1748,20 @@ public class RenderControls extends JDialog implements ViewListener,
 	 */
 	public RenderContext getContext() {
 		return context;
+	}
+
+	@Override
+	public void renderStateChanged(boolean pathTrace, boolean paused) {
+		if (pathTrace) {
+			if (paused) {
+				startRenderBtn.setText("RESUME");
+			} else {
+				startRenderBtn.setText("PAUSE");
+			}
+			stopRenderBtn.setEnabled(true);
+		} else {
+			startRenderBtn.setText("START");
+			stopRenderBtn.setEnabled(false);
+		}
 	}
 }

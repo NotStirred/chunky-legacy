@@ -18,6 +18,7 @@ package se.llbit.chunky.main;
 
 import java.awt.Color;
 import java.io.File;
+import java.io.IOException;
 import java.lang.reflect.InvocationTargetException;
 import java.util.Collection;
 import org.apache.log4j.Logger;
@@ -27,8 +28,11 @@ import javax.swing.JOptionPane;
 import javax.swing.SwingUtilities;
 import javax.swing.UIManager;
 
+import se.llbit.chunky.renderer.PlaceholderRenderCanvas;
+import se.llbit.chunky.renderer.PlaceholderRenderStatusListener;
 import se.llbit.chunky.renderer.RenderContext;
 import se.llbit.chunky.renderer.RenderManager;
+import se.llbit.chunky.renderer.SceneLoadingError;
 import se.llbit.chunky.renderer.cl.CLRenderManager;
 import se.llbit.chunky.renderer.ui.NewSceneDialog;
 import se.llbit.chunky.renderer.ui.RenderControls;
@@ -143,11 +147,9 @@ public class Chunky implements ChunkDiscoveryListener {
 	public void run(String[] args) {
 		
 		boolean selectedWorld = false;
-		@SuppressWarnings("unused")
 		String sceneName = null;
 		String texturePack = null;
-		@SuppressWarnings("unused")
-		int numThreads = 6;
+		int renderThreads = Runtime.getRuntime().availableProcessors();
 		File worldDir = null;
 		for (int i = 0; i < args.length; ++i) {
 			if (args[i].equals("-texture") && args.length > i+1) {
@@ -160,8 +162,8 @@ public class Chunky implements ChunkDiscoveryListener {
 				sceneName = args[i];
 			} else if (args[i].equals("-threads")) {
 				i += 1;
-				numThreads = Math.max(1, Integer.parseInt(args[i]));
-				numThreads = Math.min(1, 20);
+				renderThreads = Math.max(1, Integer.parseInt(args[i]));
+				renderThreads = Math.min(1, 20);
 			} else if (!selectedWorld) {
 				worldDir = new File(args[i]);
 			}
@@ -177,21 +179,30 @@ public class Chunky implements ChunkDiscoveryListener {
 				TexturePackLoader.loadTexturePack(getMinecraftJar());
 		}
 		
-		// TODO
-		/*if (sceneName != null) {
-			chunk3DView = new Chunk3DView(Chunky.this,
-					new LinkedList<ChunkPosition>(), numThreads, 0);
+		if (sceneName != null) {
+			// start headless mode
+			
+			// use the current working directory as scene directory
+			// TODO: use command-line flag to specify scene directory
+			File sceneDir = new File(System.getProperty("user.dir"));
+			
+			RenderContext renderContext = new RenderContext(sceneDir, renderThreads);
+			RenderManager renderManager = new RenderManager(
+					new PlaceholderRenderCanvas(),
+					renderContext, new PlaceholderRenderStatusListener());
+			renderManager.start();
+		
 			try {
-				chunk3DView.getRenderController().loadScene(null, new File("Scenes/" + sceneName + ".cvf"));
+				renderManager.loadScene(new File(sceneName));
 			} catch (IOException e) {
-				e.printStackTrace();
+				logger.error("IO error while loading scene", e);
 			} catch (SceneLoadingError e) {
-				e.printStackTrace();
+				logger.error("Scene loading error", e);
 			} catch (InterruptedException e) {
-				e.printStackTrace();
+				logger.error("Interrupted while loading scene", e);
 			}
 			return;
-		}*/
+		}
 		
 		// load the world
 		if (worldDir != null && World.isWorldDir(worldDir)) {

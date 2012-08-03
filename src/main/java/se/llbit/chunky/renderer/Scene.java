@@ -34,7 +34,6 @@ import javax.swing.JOptionPane;
 import org.apache.log4j.Logger;
 
 import se.llbit.chunky.model.WaterModel;
-import se.llbit.chunky.renderer.ui.RenderControls;
 import se.llbit.chunky.world.Biomes;
 import se.llbit.chunky.world.Block;
 import se.llbit.chunky.world.Chunk;
@@ -350,7 +349,7 @@ public class Scene implements Refreshable {
 	 * @throws InterruptedException
 	 */
 	public synchronized void loadSceneDescription(
-			RenderControls controls, File targetFile)
+			RenderStatusListener controls, File targetFile)
 			throws IOException, SceneLoadingError, InterruptedException {
 		
 		DataInputStream in = new DataInputStream(

@@ -22,6 +22,7 @@ import java.awt.Graphics;
 
 import javax.swing.JPanel;
 
+import se.llbit.chunky.renderer.RenderableCanvas;
 import se.llbit.chunky.renderer.Renderer;
 import se.llbit.util.ProgramProperties;
 
@@ -30,17 +31,7 @@ import se.llbit.util.ProgramProperties;
  * @author Jesper Öqvist <jesper@llbit.se>
  */
 @SuppressWarnings("serial")
-public class RenderCanvas extends JPanel {
-	
-	/**
-	 * Default canvas width
-	 */
-	public static final int WIDTH = 400;
-	
-	/**
-	 * Default canvas height
-	 */
-	public static final int HEIGHT = 400;
+public class RenderCanvas extends JPanel implements RenderableCanvas {
 	
 	private Renderer renderer;
 	
