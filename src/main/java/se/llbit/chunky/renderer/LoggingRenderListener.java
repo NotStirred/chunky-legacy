@@ -16,18 +16,40 @@
  */
 package se.llbit.chunky.renderer;
 
+import java.text.DecimalFormat;
+
+import org.apache.log4j.Logger;
+
 /**
  * @author Jesper Öqvist <jesper@llbit.se>
  */
-public class PlaceholderRenderStatusListener implements RenderStatusListener {
-
-	@Override
-	public void setProgress(String task, int done, int start, int target) {
+public class LoggingRenderListener implements RenderStatusListener {
+	
+	private static final Logger logger =
+			Logger.getLogger(LoggingRenderListener.class);
+	
+	private final DecimalFormat decimalFormat;
+	
+	/**
+	 * Constructor
+	 */
+	public LoggingRenderListener() {
+		decimalFormat = new DecimalFormat();
+		decimalFormat.setGroupingSize(3);
+		decimalFormat.setGroupingUsed(true);
 	}
 
 	@Override
-	public void setProgress(String task, int done, int start, int target,
-			String eta) {
+	public void setProgress(String task, int done, int start, int target) {
+		logger.info(String.format("%s: %s of %s",
+				task, decimalFormat.format(done), decimalFormat.format(target)));
+	}
+	
+	@Override
+	public void setProgress(String task, int done, int start, int target, String eta) {
+		logger.info(String.format("%s: %s of %s",
+				task, decimalFormat.format(done), decimalFormat.format(target)));
+		logger.info("ETA: " + eta);
 	}
 
 	@Override
@@ -36,14 +58,22 @@ public class PlaceholderRenderStatusListener implements RenderStatusListener {
 
 	@Override
 	public void setRenderTime(long time) {
+		int seconds = (int) ((time / 1000) % 60);
+		int minutes = (int) ((time / 60000) % 60);
+		int hours = (int) (time / 3600000);
+		logger.info(String.format(
+				"Render time: %d hours, %d minutes, %d seconds",
+				hours, minutes, seconds));
 	}
 
 	@Override
 	public void setSamplesPerSecond(int sps) {
+		logger.info("SPS: " + decimalFormat.format(sps));
 	}
 
 	@Override
 	public void setSPP(int spp) {
+		logger.info("SPP: " + decimalFormat.format(spp));
 	}
 
 	@Override

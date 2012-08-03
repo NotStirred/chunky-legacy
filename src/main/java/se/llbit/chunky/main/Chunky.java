@@ -28,8 +28,8 @@ import javax.swing.JOptionPane;
 import javax.swing.SwingUtilities;
 import javax.swing.UIManager;
 
+import se.llbit.chunky.renderer.LoggingRenderListener;
 import se.llbit.chunky.renderer.PlaceholderRenderCanvas;
-import se.llbit.chunky.renderer.PlaceholderRenderStatusListener;
 import se.llbit.chunky.renderer.RenderContext;
 import se.llbit.chunky.renderer.RenderManager;
 import se.llbit.chunky.renderer.SceneLoadingError;
@@ -189,7 +189,7 @@ public class Chunky implements ChunkDiscoveryListener {
 			RenderContext renderContext = new RenderContext(sceneDir, renderThreads);
 			RenderManager renderManager = new RenderManager(
 					new PlaceholderRenderCanvas(),
-					renderContext, new PlaceholderRenderStatusListener());
+					renderContext, new LoggingRenderListener());
 			renderManager.start();
 		
 			try {
