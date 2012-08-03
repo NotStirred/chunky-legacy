@@ -508,7 +508,7 @@ public class Block {
 			return StairModel.intersect(ray, Texture.oakPlanks);
 		}
 	};
-	public static final Block CHEST = new Block(CHEST_ID, "Chest", Texture.chestFront, true, true) {
+	public static final Block CHEST = new Block(CHEST_ID, "Chest", Texture.chestFront, false, true) {
 		final Texture[][] tex = {
 				// single
 				{
@@ -1500,7 +1500,12 @@ public class Block {
 	};
 	
 	public final int id;
-	public final float refractionIndex;
+	
+	/**
+	 * Index of refraction
+	 */
+	public final float ior;
+	
 	public final boolean localIntersect;
 	private final String name;
 	
@@ -1558,7 +1563,7 @@ public class Block {
 		this.name = name;
 		this.isSolid = solid;
 		this.localIntersect = localIntersect;
-		this.refractionIndex = refractionIndex;
+		this.ior = refractionIndex;
 		this.icon = icon;
 		
 		isIronBarConnector = solid;

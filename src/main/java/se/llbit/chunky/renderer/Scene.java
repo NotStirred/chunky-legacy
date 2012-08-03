@@ -884,8 +884,8 @@ public class Scene implements Refreshable {
 
 			double pDiffuse = ray.color.w;
 			
-			float n1 = ray.getPrevBlock().refractionIndex;
-			float n2 = ray.getCurrentBlock().refractionIndex;
+			float n1 = ray.getPrevBlock().ior;
+			float n2 = ray.getCurrentBlock().ior;
 			
 			if (pDiffuse + pSpecular < Ray.EPSILON && n1 == n2)
 				continue;
