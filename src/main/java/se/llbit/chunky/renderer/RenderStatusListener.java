@@ -17,10 +17,44 @@
 package se.llbit.chunky.renderer;
 
 /**
- * A listener that is notified whenever the rendering status is changed.
  * @author Jesper Öqvist <jesper@llbit.se>
  */
-public interface RenderStateListener {
+public interface RenderStatusListener extends ProgressListener {
+
+	/**
+	 * Show the 3D preview window.
+	 */
+	public void show3DView();
+	
+	/**
+	 * Update render time status label
+	 * @param time Total render time in milliseconds
+	 */
+	public void setRenderTime(long time);
+
+	/**
+	 * Update samples per second status label
+	 * @param sps Samples per second
+	 */
+	public void setSamplesPerSecond(int sps);
+
+	/**
+	 * Update SPP status label
+	 * @param spp Samples per pixel
+	 */
+	public void setSPP(int spp);
+
+	/**
+	 * Called when the current scene has been saved
+	 */
+	public void sceneSaved();
+
+	/**
+	 * Method to notify the render controls dialog that a scene has been loaded.
+	 * Causes canvas size to be updated.
+	 */
+	public void sceneLoaded();
+	
 	/**
 	 * Called when the rendering activity has changed state
 	 * @param pathTrace

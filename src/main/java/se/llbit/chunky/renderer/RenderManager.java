@@ -31,7 +31,6 @@ import java.io.FileOutputStream;
 import java.io.FilenameFilter;
 import java.io.IOException;
 import java.util.Collection;
-import java.util.LinkedList;
 import java.util.concurrent.atomic.AtomicInteger;
 import java.util.zip.GZIPInputStream;
 import java.util.zip.GZIPOutputStream;
@@ -43,8 +42,6 @@ import org.apache.log4j.Logger;
 
 import se.llbit.chunky.main.Messages;
 import se.llbit.chunky.renderer.RenderWorker;
-import se.llbit.chunky.renderer.ui.RenderCanvas;
-import se.llbit.chunky.renderer.ui.RenderControls;
 import se.llbit.chunky.ui.CenteredFileDialog;
 import se.llbit.chunky.world.ChunkPosition;
 import se.llbit.chunky.world.World;
@@ -109,7 +106,7 @@ public class RenderManager extends Thread implements Renderer {
 	private boolean finalized = false;
 	private boolean dumpNextFrame = false;
 	
-	private RenderCanvas canvas;
+	private RenderableCanvas canvas;
 	private Thread[] workers;
 	private BufferedImage buffer;
 	private int[] bufferData;
@@ -122,8 +119,6 @@ public class RenderManager extends Thread implements Renderer {
 	private int[] xoffset = new int[NUM_JOBS];
 	private int[] yoffset = new int[NUM_JOBS];
 	
-	Collection<RenderStateListener> listeners = new LinkedList<RenderStateListener>();
-
 	/**
  	 * The modifiable scene.
  	 */
@@ -159,7 +154,7 @@ public class RenderManager extends Thread implements Renderer {
 	
 	private RenderContext context;
 
-	private RenderControls renderControls;
+	private RenderStatusListener renderListener;
 	
 	private Object canvasMonitor = new Object();
 
@@ -169,15 +164,15 @@ public class RenderManager extends Thread implements Renderer {
 	 * @param context 
 	 * @param controls 
 	 */
-	public RenderManager(RenderCanvas canvas, RenderContext context,
-			RenderControls controls) {
+	public RenderManager(RenderableCanvas canvas, RenderContext context,
+			RenderStatusListener controls) {
 		
 		super("Render Manager");
 		
 		this.numThreads = context.numRenderThreads();
 		this.canvas = canvas;
 		this.context = context;
-		renderControls = controls;
+		renderListener = controls;
 		
 		scene = new Scene(this);
 		bufferedScene = new Scene(scene);
@@ -209,7 +204,7 @@ public class RenderManager extends Thread implements Renderer {
 				scene.waitOnRefreshRequest();
 				
 				synchronized (scene) {
-					fireRenderStateEvent(scene.pathTrace(), scene.isPaused());
+					renderListener.renderStateChanged(scene.pathTrace(), scene.isPaused());
 					bufferedScene.set(scene);
 				}
 				
@@ -264,9 +259,9 @@ public class RenderManager extends Thread implements Renderer {
 					(bufferedScene.renderTime / 1000.0);
 			
 			// Update render status display
-			renderControls.setRenderTime(bufferedScene.renderTime);
-			renderControls.setSamplesPerSecond((int) samplesPerSecond);
-			renderControls.setSPP(bufferedScene.spp);
+			renderListener.setRenderTime(bufferedScene.renderTime);
+			renderListener.setSamplesPerSecond((int) samplesPerSecond);
+			renderListener.setSPP(bufferedScene.spp);
 			
 			// Notify progress listener
 			int target = bufferedScene.getTargetSPP();
@@ -276,7 +271,7 @@ public class RenderManager extends Thread implements Renderer {
 			int minutes = (int) ((etaSeconds / 60) % 60);
 			int hours = (int) (etaSeconds / 3600);
 			String eta = String.format("%d:%02d:%02d", hours, minutes, seconds);
-			renderControls.setProgress("Rendering", bufferedScene.spp,
+			renderListener.setProgress("Rendering", bufferedScene.spp,
 					0, target, eta);
 
 			if (dumpNextFrame) {
@@ -293,7 +288,7 @@ public class RenderManager extends Thread implements Renderer {
 			
 			if (bufferedScene.spp >= bufferedScene.getTargetSPP()) {
 				scene.pauseRender();
-				fireRenderStateEvent(scene.pathTrace(), scene.isPaused());
+				renderListener.renderStateChanged(scene.pathTrace(), scene.isPaused());
 			}
 		}
 		
@@ -304,7 +299,7 @@ public class RenderManager extends Thread implements Renderer {
 		long frameStart;
 		long totalSamples;
 		
-		renderControls.setProgress("Preview", 0, 0, 2);
+		renderListener.setProgress("Preview", 0, 0, 2);
 		
 		while (true) {
 			if (bufferedScene.previewCount <= 0 ||
@@ -328,13 +323,13 @@ public class RenderManager extends Thread implements Renderer {
 				* ((long) (canvasWidth * canvasHeight));
 			
 			// Update render status display
-			renderControls.setRenderTime(bufferedScene.renderTime);
-			renderControls.setSamplesPerSecond(
+			renderListener.setRenderTime(bufferedScene.renderTime);
+			renderListener.setSamplesPerSecond(
 					(int) (totalSamples / (bufferedScene.renderTime / 1000.0)));
-			renderControls.setSPP(bufferedScene.spp);
+			renderListener.setSPP(bufferedScene.spp);
 			
 			// Notify progress listener
-			renderControls.setProgress("Preview", bufferedScene.spp, 0, 2);
+			renderListener.setProgress("Preview", bufferedScene.spp, 0, 2);
 		}
 	}
 
@@ -423,7 +418,7 @@ public class RenderManager extends Thread implements Renderer {
 		DataInputStream in = null;
 		try {
 			String task = "Loading render dump";
-			renderControls.setProgress(task, 0, 0, 1);
+			renderListener.setProgress(task, 0, 0, 1);
 			logger.info("Loading render dump " + fileName);
 			in = new DataInputStream(
 					new GZIPInputStream(new FileInputStream(
@@ -439,16 +434,16 @@ public class RenderManager extends Thread implements Renderer {
 			scene.renderTime = in.readLong();
 			
 			// Update render status
-			renderControls.setSPP(scene.spp);
-			renderControls.setRenderTime(scene.renderTime);
+			renderListener.setSPP(scene.spp);
+			renderListener.setRenderTime(scene.renderTime);
 			long totalSamples = scene.spp * ((long) (canvasWidth * canvasHeight));
-			renderControls.setSamplesPerSecond(
+			renderListener.setSamplesPerSecond(
 					(int) (totalSamples / (scene.renderTime / 1000.0)));
 			
 			int jobW = canvasWidth / SEG_X;
 			int jobH = canvasHeight / SEG_Y;
 			for (int y = 0; y < canvasHeight; ++y) {
-				renderControls.setProgress(task, y, 0, canvasHeight-1);
+				renderListener.setProgress(task, y, 0, canvasHeight-1);
 				int jobOffset = SEG_X * Math.min(SEG_Y-1, y/jobH);
 				for (int x = 0; x < canvasWidth; ++x) {
 					int jobId = jobOffset + Math.min(SEG_X-1, x/jobW);
@@ -462,10 +457,10 @@ public class RenderManager extends Thread implements Renderer {
 			logger.info("Render dump loaded");
 			bufferedScene.set(scene);
 			for (int jobId = 0; jobId < NUM_JOBS; ++jobId) {
-				renderControls.setProgress(task, jobId, 0, NUM_JOBS-1);
+				renderListener.setProgress(task, jobId, 0, NUM_JOBS-1);
 				finalizeJob(jobId);
 			}
-			renderControls.show3DView();
+			renderListener.show3DView();
 		} catch (IOException e) {
 			logger.warn("Could not load render dump: Missing file or incorrect format!", e);
 		} finally {
@@ -687,12 +682,12 @@ public class RenderManager extends Thread implements Renderer {
 				// synchronize the transients
 				bufferedScene.copyTransients(scene);
 				
-				bufferedScene.saveSceneDescription(renderControls, targetFile);
+				bufferedScene.saveSceneDescription(renderListener, targetFile);
 				
 				logger.info("Scene saved");
 			}
 			
-			renderControls.sceneSaved();
+			renderListener.sceneSaved();
 		} catch (IOException e) {
 			logger.warn("Failed to save scene. Reason: " + e.getMessage(), e);
 		}
@@ -711,12 +706,12 @@ public class RenderManager extends Thread implements Renderer {
 		synchronized (this) {
 			waitOnWorkers();
 	
-			renderControls.setProgress("Loading scene", 0, 0, 1);
+			renderListener.setProgress("Loading scene", 0, 0, 1);
 			
-			scene.loadSceneDescription(renderControls, targetFile);
+			scene.loadSceneDescription(renderListener, targetFile);
 			
 			// Update progress bar
-			renderControls.setProgress("Rendering", scene.spp, 0,
+			renderListener.setProgress("Rendering", scene.spp, 0,
 					scene.getTargetSPP());
 			
 			bufferedScene.set(scene);
@@ -814,39 +809,6 @@ public class RenderManager extends Thread implements Renderer {
 	}
 
 	/**
-	 * Add a render state listener
-	 * @param listener
-	 */
-	public void addRenderStateListener(RenderStateListener listener) {
-		synchronized (listeners) {
-			listeners.add(listener);
-		}
-	}
-	
-	/**
-	 * Remove a render state listener
-	 * @param listener
-	 */
-	public void removeRenderStateListener(RenderStateListener listener) {
-		synchronized (listeners) {
-			listeners.remove(listener);
-		}
-	}
-	
-	/**
-	 * Notify the listeners that the render state has changed
-	 * @param pathTrace
-	 * @param paused
-	 */
-	public void fireRenderStateEvent(boolean pathTrace, boolean paused) {
-		synchronized (listeners) {
-			for (RenderStateListener listener : listeners) {
-				listener.renderStateChanged(pathTrace, paused);
-			}
-		}
-	}
-
-	/**
 	 * Update the canvas
 	 */
 	public void updateCanvas() {
@@ -883,9 +845,9 @@ public class RenderManager extends Thread implements Renderer {
 	 * @param chunksToLoad
 	 */
 	public void loadChunks(World world, Collection<ChunkPosition> chunksToLoad) {
-		scene.loadChunks(renderControls, world, chunksToLoad);
+		scene.loadChunks(renderListener, world, chunksToLoad);
 		scene.moveCameraToCenter();
-		renderControls.show3DView();
+		renderListener.show3DView();
 	}
 
 	/**
