@@ -30,6 +30,7 @@ import se.llbit.chunky.model.TorchModel;
 import se.llbit.chunky.model.WallSignModel;
 import se.llbit.chunky.renderer.Camera;
 import se.llbit.chunky.renderer.Refreshable;
+import se.llbit.chunky.renderer.RenderableCanvas;
 import se.llbit.chunky.renderer.Renderer;
 import se.llbit.chunky.renderer.ui.Chunk3DView;
 import se.llbit.chunky.renderer.ui.RenderCanvas;
@@ -85,8 +86,8 @@ public class TestRenderer extends Thread implements ViewListener,
 	 * @param parent 
 	 */
 	public TestRenderer(JFrame parent) {
-		width = RenderCanvas.WIDTH;
-		height = RenderCanvas.HEIGHT;
+		width = RenderableCanvas.DEFAULT_WIDTH;
+		height = RenderableCanvas.DEFAULT_HEIGHT;
 		buffer = new BufferedImage(width, height, BufferedImage.TYPE_INT_ARGB);
 		backBuffer = new BufferedImage(width, height, BufferedImage.TYPE_INT_ARGB);
 		

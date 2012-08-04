@@ -42,8 +42,8 @@ public class RenderCanvas extends JPanel implements RenderableCanvas {
     	
         setBackground(Color.white);
         setPreferredSize(new Dimension(
-        		ProgramProperties.getIntProperty("3dcanvas.width", WIDTH),
-        		ProgramProperties.getIntProperty("3dcanvas.height", HEIGHT)));
+        		ProgramProperties.getIntProperty("3dcanvas.width", RenderableCanvas.DEFAULT_WIDTH),
+        		ProgramProperties.getIntProperty("3dcanvas.height", RenderableCanvas.DEFAULT_HEIGHT)));
         setMinimumSize(new Dimension(100, 100));
         setIgnoreRepaint(false);
     }
