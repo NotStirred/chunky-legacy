@@ -93,6 +93,7 @@ public class SceneDirectoryPicker extends JDialog {
 		okBtn.addActionListener(new ActionListener() {
 			@Override
 			public void actionPerformed(ActionEvent arg0) {
+				selectedDirectory = new File(scenePath.getText());
 				if (nopester.isSelected()) {
 					ProgramProperties.setProperty("sceneDirectory",
 							selectedDirectory.getAbsolutePath());
