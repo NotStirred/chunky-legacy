@@ -156,7 +156,7 @@ public class Scene implements Refreshable {
 	/**
  	 * Preview frame interlacing counter.
  	 */
-	int previewCount = 2;
+	int previewCount;
 	
 	private RenderManager manager;
 	private boolean clearWater = false;
@@ -2047,7 +2047,6 @@ public class Scene implements Refreshable {
 		pauseRender = false;
 		spp = 0;
 		renderTime = 0;
-		previewCount = 2;
 		notifyAll();
 	}
 
@@ -2365,7 +2364,6 @@ public class Scene implements Refreshable {
 		saveDumps = other.saveDumps;
 		dumpFrequency = other.dumpFrequency;
 		sppTarget = other.sppTarget;
-		previewCount = other.previewCount;
 	}
 
 	/**

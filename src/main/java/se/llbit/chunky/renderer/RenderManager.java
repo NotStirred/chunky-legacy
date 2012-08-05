@@ -288,10 +288,11 @@ public class RenderManager extends Thread implements Renderer {
 		long totalSamples;
 		
 		renderListener.setProgress("Preview", 0, 0, 2);
+		bufferedScene.previewCount = 2;
 		
 		while (true) {
 			if (!updateBuffer ||
-					scene.previewCount <= 0 ||
+					bufferedScene.previewCount <= 0 ||
 					scene.shouldRefresh()) {
 				
 				return;
@@ -305,7 +306,7 @@ public class RenderManager extends Thread implements Renderer {
 				bufferedScene.renderTime += System.currentTimeMillis() - frameStart;
 			}
 			
-			scene.previewCount -= 1;
+			bufferedScene.previewCount -= 1;
 			bufferedScene.spp += 1;
 			
 			totalSamples = bufferedScene.spp
