@@ -241,7 +241,9 @@ public class Ray {
 	}
 	
 	/**
-	 * @return Current block metadata
+	 * The block data value is a 4-bit integer value describing
+	 * properties of the current block.
+	 * @return Current block data (sometimes called metadata)
 	 */
 	public final int getBlockData() {
 		return 0xF & (currentMaterial >> 8);
@@ -395,6 +397,8 @@ public class Ray {
 			return woodType[data & 3];
 		case Block.WOOL_ID:
 			return woolColor[data];
+		case Block.REDSTONEWIRE_ID:
+			return "power: " + data;
 		default:
 			return "";
 		}

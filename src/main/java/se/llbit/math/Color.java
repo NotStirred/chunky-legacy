@@ -16,6 +16,8 @@
  */
 package se.llbit.math;
 
+import se.llbit.chunky.renderer.Scene;
+
 /**
  * Color utility methods.
  * @author Jesper Öqvist <jesper@llbit.se>
@@ -227,5 +229,15 @@ public final class Color {
 		out.x = 3.2410*in.x - 1.5374*in.y - 0.4986*in.z;
 	    out.y = -0.9692*in.x + 1.8760*in.y + 0.0416*in.z;
 	    out.z = 0.0556*in.x - 0.2040*in.y + 1.0570*in.z;
+	}
+
+	/**
+	 * Convert color components to linear color space
+	 * @param components
+	 */
+	public static void toLinear(float[] components) {
+		for (int i = 0; i < components.length; ++i) {
+			components[i] = (float) Math.pow(components[i], Scene.DEFAULT_GAMMA);
+		}
 	}
 }

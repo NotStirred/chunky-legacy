@@ -49,6 +49,7 @@ import se.llbit.chunky.model.PressurePlateModel;
 import se.llbit.chunky.model.PumpkinModel;
 import se.llbit.chunky.model.RailModel;
 import se.llbit.chunky.model.RedstoneRepeaterModel;
+import se.llbit.chunky.model.RedstoneWireModel;
 import se.llbit.chunky.model.SaplingModel;
 import se.llbit.chunky.model.SignPostModel;
 import se.llbit.chunky.model.SlabModel;
@@ -783,7 +784,9 @@ public class Block {
 			return ChestModel.intersect(ray, tex[(ray.currentMaterial >> 16) % 3]);
 		}
 	};
-	public static final Block REDSTONEWIRE = new Block(0x37, "Redstone Wire", Texture.redstoneWireCross) {
+	
+	public static final int REDSTONEWIRE_ID = 0x37;
+	public static final Block REDSTONEWIRE = new Block(REDSTONEWIRE_ID, "Redstone Wire", Texture.redstoneWireCross) {
 		{
 			isOpaque = false;
 			isSolid = false;
@@ -791,7 +794,7 @@ public class Block {
 		}
 		@Override
 		public boolean intersect(Ray ray) {
-			return PancakeModel.intersect(ray, Texture.redstoneWireCross);
+			return RedstoneWireModel.intersect(ray);
 		}
 	};
 	public static final Block DIAMONDORE = new Block(0x38, "Diamond Ore", Texture.diamondOre) {
