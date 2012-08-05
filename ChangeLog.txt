@@ -1,5 +1,11 @@
-1.0.14 - TBD
+1.0.14 - 2012-08-05
     * Silverfish blocks are now rendered with the correct texture
+    * Fixed a case where blocks behind chests would be replaced by
+      stone blocks
+    * Redstone wire is now rendered with correct color and direction in
+      most cases
+    * Redstone repeater is rendered with correct direction and with the
+      two attached redstone torches
     
 1.0.13 - 2012-08-02
     * Chunky does not crash if it can not locate the default
