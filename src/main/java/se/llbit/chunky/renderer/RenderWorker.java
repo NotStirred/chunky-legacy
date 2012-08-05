@@ -83,17 +83,18 @@ public class RenderWorker extends Thread {
 	 */
 	private final void work(int jobId) {
 
-		int canvasWidth = manager.getCanvasWidth();
-		int canvasHeight = manager.getCanvasHeight();
+		Scene scene = manager.bufferedScene();
+		
+		int canvasWidth = scene.canvasWidth();
+		int canvasHeight = scene.canvasHeight();
 		
 		int x = jobId % canvasWidth;
 		int y = jobId / canvasWidth;
 		
-		Scene bufferedScene = manager.bufferedScene();
 		double aspect = canvasWidth / (double) canvasHeight;
-		double[][][] samples = manager.getSampleBuffer();
+		double[][][] samples = scene.getSampleBuffer();
 		
-		if (bufferedScene.pathTrace()) {
+		if (scene.pathTrace()) {
 			double sr = 0;
 			double sg = 0;
 			double sb = 0;
@@ -110,69 +111,69 @@ public class RenderWorker extends Thread {
 				else
 					ox = 1 - Math.sqrt(2 - ox);
 				
-				bufferedScene.camera().calcViewRay(ray, d, o,
+				scene.camera().calcViewRay(ray, d, o,
 						random, aspect,
 						(.5 - (x + ox) / canvasWidth),
 						(-.5 + (y + oy) / canvasHeight));
 				
-				bufferedScene.pathTrace(ray, rayPool, vectorPool, random);
+				scene.pathTrace(ray, rayPool, vectorPool, random);
 
 				sr += ray.color.x;
 				sg += ray.color.y;
 				sb += ray.color.z;
 			}
-			double sinv = 1.0 / (bufferedScene.spp + RenderManager.SPP);
+			double sinv = 1.0 / (scene.spp + RenderManager.SPP);
 			samples[x][y][0] = (samples[x][y][0] *
-					bufferedScene.spp + sr) * sinv;
+					scene.spp + sr) * sinv;
 			samples[x][y][1] = (samples[x][y][1] *
-					bufferedScene.spp + sg) * sinv;
+					scene.spp + sg) * sinv;
 			samples[x][y][2] = (samples[x][y][2] *
-					bufferedScene.spp + sb) * sinv;
+					scene.spp + sb) * sinv;
 			
-			if (manager.finalizeBuffer)
-				manager.finalizePixel(x, y);
+			if (scene.finalizeBuffer())
+				scene.finalizePixel(x, y);
 				
 		} else {
 			
 
-			boolean firstFrame = bufferedScene.previewCount > 1;
+			boolean firstFrame = scene.previewCount > 1;
 			if (firstFrame) {
 				if (((x+y)%2) == 0) {
 					return;
 				}
 			} else {
 				if (((x+y)%2) != 0) {
-					manager.finalizePixel(x, y);
+					scene.finalizePixel(x, y);
 					return;
 				}
 			}
 			
-			double rayx = bufferedScene.camera().fovTan * aspect *
+			double rayx = scene.camera().fovTan * aspect *
 					(.5 - (double) (x) / canvasWidth);
 			
 			ray.setDefault();
-			ray.d.set(bufferedScene.camera().fovTan *
+			ray.d.set(scene.camera().fovTan *
 					(-.5 + (double) (y) / canvasHeight),
 					-1, rayx);
 			ray.d.normalize();
-			bufferedScene.camera().transform(ray.d);
+			scene.camera().transform(ray.d);
 			
-			ray.x.set(bufferedScene.camera().getPosition());
-			bufferedScene.quickTrace(ray);
+			ray.x.set(scene.camera().getPosition());
+			scene.quickTrace(ray);
 				
 			samples[x][y][0] = ray.color.x;
 			samples[x][y][1] = ray.color.y;
 			samples[x][y][2] = ray.color.z;
 
-			manager.finalizePixel(x, y);
+			scene.finalizePixel(x, y);
 			
 			if (firstFrame) {
 				if (y%2 == 0 && x < (canvasWidth-1)) {
 					// copy forward
-					manager.copyPixel(jobId, 1);
+					scene.copyPixel(jobId, 1);
 				} else if (y%2 != 0 && x > 0) {
 					// copy backward
-					manager.copyPixel(jobId, -1);
+					scene.copyPixel(jobId, -1);
 				}
 			}
 		}

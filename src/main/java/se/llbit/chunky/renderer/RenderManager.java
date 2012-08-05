@@ -17,25 +17,14 @@
 package se.llbit.chunky.renderer;
 
 import java.awt.FileDialog;
-import java.awt.Font;
-import java.awt.FontMetrics;
 import java.awt.Graphics;
 import java.awt.image.BufferedImage;
-import java.awt.image.DataBufferInt;
-import java.awt.image.Raster;
-import java.io.DataInputStream;
-import java.io.DataOutputStream;
 import java.io.File;
-import java.io.FileInputStream;
-import java.io.FileOutputStream;
 import java.io.FilenameFilter;
 import java.io.IOException;
 import java.util.Collection;
 import java.util.concurrent.atomic.AtomicInteger;
-import java.util.zip.GZIPInputStream;
-import java.util.zip.GZIPOutputStream;
 
-import javax.imageio.ImageIO;
 import javax.swing.JOptionPane;
 
 import org.apache.log4j.Logger;
@@ -45,10 +34,6 @@ import se.llbit.chunky.renderer.RenderWorker;
 import se.llbit.chunky.ui.CenteredFileDialog;
 import se.llbit.chunky.world.ChunkPosition;
 import se.llbit.chunky.world.World;
-import se.llbit.math.Color;
-import se.llbit.math.Ray;
-import se.llbit.math.Vector3d;
-import se.llbit.math.Ray.RayPool;
 import se.llbit.resources.ImageLoader;
 
 /**
@@ -91,18 +76,10 @@ public class RenderManager extends Thread implements Renderer {
 			Logger.getLogger(RenderManager.class);
 	
 	private boolean updateBuffer = false;
-	boolean finalizeBuffer = false;
-	private boolean finalized = false;
 	private boolean dumpNextFrame = false;
 	
 	private RenderableCanvas canvas;
 	private Thread[] workers;
-	private BufferedImage buffer;
-	private int[] bufferData;
-	private BufferedImage backBuffer;
-	private double[][][] samples;
-	int canvasWidth;
-	int canvasHeight;
 	
 	private int numJobs;
 	
@@ -127,17 +104,15 @@ public class RenderManager extends Thread implements Renderer {
 	 */
 	private final AtomicInteger finishedJobs;
 	
-	private RayPool rayPool;
-	
-	private static BufferedImage watermark = ImageLoader.get("watermark.png");
+	/**
+	 * Render watermark image
+	 */
+	public static BufferedImage watermark = ImageLoader.get("watermark.png");
 	
 	/**
 	 * Whether to use the watermark in the saved frames
 	 */
 	public static boolean useWatermark = false;
-	
-	private static final Font infoFont = new Font("Sans serif", Font.BOLD, 11);
-	private static FontMetrics fontMetrics;
 	
 	private RenderContext context;
 
@@ -161,19 +136,12 @@ public class RenderManager extends Thread implements Renderer {
 		this.context = context;
 		renderListener = controls;
 		
-		scene = new Scene(this);
+		scene = new Scene();
 		bufferedScene = new Scene(scene);
 		
-		canvasWidth = canvas.getWidth();
-		canvasHeight = canvas.getHeight();
-		initBuffers();
-		
-		// init worker data pools
-		rayPool = new RayPool();
-		
-		numJobs = canvasWidth * canvasHeight;
-		nextJob = new AtomicInteger(numJobs);
-		finishedJobs = new AtomicInteger(numJobs);
+		numJobs = 0;
+		nextJob = new AtomicInteger(0);
+		finishedJobs = new AtomicInteger(0);
 			
 		// start worker threads
 		long seed = System.currentTimeMillis();
@@ -194,6 +162,10 @@ public class RenderManager extends Thread implements Renderer {
 				synchronized (scene) {
 					renderListener.renderStateChanged(scene.pathTrace(), scene.isPaused());
 					bufferedScene.set(scene);
+					
+					int canvasWidth = bufferedScene.canvasWidth();
+					int canvasHeight = bufferedScene.canvasHeight();
+					numJobs = canvasWidth * canvasHeight;
 				}
 				
 				if (bufferedScene.pathTrace()) {
@@ -233,8 +205,11 @@ public class RenderManager extends Thread implements Renderer {
 				long frameStart = System.currentTimeMillis();
 				giveTickets();
 				waitOnWorkers();
-				updateCanvas();
+				bufferedScene.updateCanvas();
 				bufferedScene.renderTime += System.currentTimeMillis() - frameStart;
+				
+				// repaint canvas
+				canvas.repaint();
 			}
 			
 			// disable JIT for subsequent frames
@@ -242,6 +217,8 @@ public class RenderManager extends Thread implements Renderer {
 			
 			bufferedScene.spp += SPP;
 			
+			int canvasWidth = bufferedScene.canvasWidth();
+			int canvasHeight = bufferedScene.canvasHeight();
 			long pixelsPerFrame = (long) (canvasWidth * canvasHeight);
 			double samplesPerSecond = (bufferedScene.spp * pixelsPerFrame) /
 					(bufferedScene.renderTime / 1000.0);
@@ -264,7 +241,7 @@ public class RenderManager extends Thread implements Renderer {
 
 			if (dumpNextFrame) {
 				// save the current frame
-				saveFrame(bufferedScene.spp);
+				bufferedScene.saveSnapshot(context.getSceneDirectory(), useWatermark);
 
 				backupFile(scene.name() + ".dump");
 				backupFile(scene.name() + ".cvf");
@@ -302,13 +279,18 @@ public class RenderManager extends Thread implements Renderer {
 				frameStart = System.currentTimeMillis();
 				giveTickets();
 				waitOnWorkers();
-				updateCanvas();
+				bufferedScene.updateCanvas();
 				bufferedScene.renderTime += System.currentTimeMillis() - frameStart;
+				
+				// repaint canvas
+				canvas.repaint();
 			}
 			
 			bufferedScene.previewCount -= 1;
 			bufferedScene.spp += 1;
 			
+			int canvasWidth = bufferedScene.canvasWidth();
+			int canvasHeight = bufferedScene.canvasHeight();
 			totalSamples = bufferedScene.spp
 				* ((long) (canvasWidth * canvasHeight));
 			
@@ -338,232 +320,6 @@ public class RenderManager extends Thread implements Renderer {
 		}
 	}
 	
-	private void saveFrame(int sampleCount) {
-		
-		try {
-			String fileName = scene.name() + "-" + sampleCount + ".png";
-			logger.info("Saving frame " + fileName);
-			addWatermark();
-			ImageIO.write(buffer, "png",
-					new File(context.getSceneDirectory(), fileName));
-			logger.info("Frame saved");
-		} catch (IOException e) {
-			logger.warn("Failed to save current frame. Reason: " +
-				e.getMessage(), e);
-		}
-	}
-
-	/**
-	 * Add a watermark to the image buffer.
-	 */
-	private void addWatermark() {
-		if (useWatermark) {
-			Graphics g = buffer.getGraphics();
-			g.drawImage(watermark, buffer.getWidth() - watermark.getWidth(),
-					buffer.getHeight() - watermark.getHeight(), null);
-			g.dispose();
-		}
-	}
-
-	void saveDump(String fileName) {
-		DataOutputStream out = null;
-		try {
-			logger.info("Saving render dump " + fileName);
-			out = new DataOutputStream(
-					new GZIPOutputStream(new FileOutputStream(
-					new File(context.getSceneDirectory(), fileName))));
-			out.writeInt(canvasWidth);
-			out.writeInt(canvasHeight);
-			out.writeInt(bufferedScene.spp);
-			out.writeLong(bufferedScene.renderTime);
-			for (int y = 0; y < canvasHeight; ++y) {
-				for (int x = 0; x < canvasWidth; ++x) {
-					out.writeDouble(samples[x][y][0]);
-					out.writeDouble(samples[x][y][1]);
-					out.writeDouble(samples[x][y][2]);
-				}
-			}
-			logger.info("Render dump saved");
-		} catch (IOException e) {
-			logger.warn("IO exception while saving render dump!", e);
-		} finally {
-			if (out != null) {
-				try {
-					out.close();
-				} catch (IOException e) {
-				}
-			}
-		}
-	}
-	
-	void loadDump(String fileName) {
-		
-		synchronized (scene) {
-		DataInputStream in = null;
-		try {
-			String task = "Loading render dump";
-			renderListener.setProgress(task, 0, 0, 1);
-			logger.info("Loading render dump " + fileName);
-			in = new DataInputStream(
-					new GZIPInputStream(new FileInputStream(
-					new File(context.getSceneDirectory(), fileName))));
-			int dumpWidth = in.readInt();
-			int dumpHeight= in.readInt();
-			if (dumpWidth != canvasWidth || dumpHeight != canvasHeight) {
-				logger.warn("Render dump discarded: incorrect widht or height!");
-				in.close();
-				return;
-			}
-			scene.spp = in.readInt();
-			scene.renderTime = in.readLong();
-			
-			// Update render status
-			renderListener.setSPP(scene.spp);
-			renderListener.setRenderTime(scene.renderTime);
-			long totalSamples = scene.spp * ((long) (canvasWidth * canvasHeight));
-			renderListener.setSamplesPerSecond(
-					(int) (totalSamples / (scene.renderTime / 1000.0)));
-			
-			for (int y = 0; y < canvasHeight; ++y) {
-				renderListener.setProgress(task, y, 0, canvasHeight-1);
-				for (int x = 0; x < canvasWidth; ++x) {
-					samples[x][y][0] = in.readDouble();
-					samples[x][y][1] = in.readDouble();
-					samples[x][y][2] = in.readDouble();
-					finalizePixel(x, y);
-				}
-			}
-			logger.info("Render dump loaded");
-			bufferedScene.set(scene);
-			renderListener.show3DView();
-		} catch (IOException e) {
-			logger.warn("Could not load render dump: Missing file or incorrect format!", e);
-		} finally {
-			if (in != null) {
-				try {
-					in.close();
-				} catch (IOException e) {
-				}
-			}
-		}
-		}
-	}
-
-	private void initBuffers() {
-		samples = new double[canvasWidth][canvasHeight][3];
-		
-		buffer = new BufferedImage(canvasWidth, canvasHeight,
-				BufferedImage.TYPE_INT_RGB);
-		backBuffer = new BufferedImage(canvasWidth, canvasHeight,
-				BufferedImage.TYPE_INT_RGB);
-		
-		Raster raster = buffer.getRaster();
-		DataBufferInt dataBuffer = (DataBufferInt) raster.getDataBuffer();
-		bufferData = dataBuffer.getData();
-	}
-	
-	/**
-	 * Update the canvas - draw the latest rendered frame
-	 * @param warningText
-	 */
-	public synchronized void updateCanvas(String warningText) {
-		finalized = false;
-		synchronized (backBuffer) {
-			try {
-				// flip buffers
-				BufferedImage tmp = buffer;
-				buffer = backBuffer;
-				backBuffer = tmp;
-		
-				Raster raster = buffer.getRaster();
-				DataBufferInt dataBuffer = (DataBufferInt) raster.getDataBuffer();
-				bufferData = dataBuffer.getData();
-				
-				Graphics g = backBuffer.getGraphics();
-	
-				int width = canvasWidth;
-				int height = canvasHeight;
-				if (!warningText.isEmpty()) {
-					g.setColor(java.awt.Color.red);
-					int x0 = width/2;
-					int y0 = height/2;
-					g.setFont(infoFont);
-					if (fontMetrics == null) {
-						fontMetrics = g.getFontMetrics();
-					}
-					g.drawString(warningText,
-							x0 - fontMetrics.stringWidth(warningText)/2, y0);
-				} else {
-				
-					if (!bufferedScene.pathTrace()) {
-						int x0 = width/2;
-						int y0 = height/2;
-						g.setColor(java.awt.Color.white);
-						g.drawLine(x0, y0-4, x0, y0+4);
-						g.drawLine(x0-4, y0, x0+4, y0);
-						Ray ray = rayPool.get();
-						bufferedScene.trace(ray);
-						g.setFont(infoFont);
-						if (ray.hit) {
-							g.drawString(String.format("target: %.2f m", ray.distance), 5, height-18);
-							g.drawString(String.format("[0x%08X] %s (%s)",
-									ray.currentMaterial,
-									ray.getCurrentBlock(),
-									ray.getBlockExtraInfo()), 5, height-5);
-						}
-						Vector3d pos = scene.camera().getPosition();
-						g.drawString(String.format("(%.1f, %.1f, %.1f)",
-								pos.x, pos.y, pos.z), 5, 11);
-						rayPool.dispose(ray);
-					}
-				}
-				
-				g.dispose();
-				
-				// repaint canvas
-				canvas.repaint();
-			} catch (IllegalStateException e) {
-				logger.error("Unexpected exception while rendering back buffer", e);
-			}
-		}
-	}
-
-	/**
-	 * Finalize the job. Fills in raster image with RGB color values
-	 * corresponding to the collected samples.
-	 * @param jobId
-	 */
-	void finalizePixel(int x, int y) {
-		finalized = true;
-		
-		double r = samples[x][y][0];
-		double g = samples[x][y][1];
-		double b = samples[x][y][2];
-		
-		if (bufferedScene.pathTrace()) {
-			if (bufferedScene.gammaCorrection) {
-				double corr = 1/bufferedScene.gamma;
-				r = Math.pow(r, corr);
-				g = Math.pow(g, corr);
-				b = Math.pow(b, corr);
-			}
-		} else {
-			r = Math.sqrt(r);
-			g = Math.sqrt(g);
-			b = Math.sqrt(b);
-		}
-		
-		r = Math.min(1, r);
-		g = Math.min(1, g);
-		b = Math.min(1, b);
-		
-		bufferData[x + y * canvasWidth] = Color.getRGB(r, g, b);
-	}
-	
-	void copyPixel(int jobId, int offset) {
-		bufferData[jobId + offset] = bufferData[jobId];
-	}
-	
 	private synchronized void waitOnWorkers() throws InterruptedException {
 		while (finishedJobs.get() < numJobs)
 			wait();
@@ -575,7 +331,7 @@ public class RenderManager extends Thread implements Renderer {
 		dumpNextFrame = nextSpp >= bufferedScene.getTargetSPP() ||
 				bufferedScene.saveDumps() &&
 				(nextSpp % bufferedScene.getDumpFrequency() == 0);
-		finalizeBuffer = updateBuffer || dumpNextFrame;
+		bufferedScene.setBufferFinalization(updateBuffer || dumpNextFrame);
 		
 		nextJob.set(0);
 		finishedJobs.set(0);
@@ -631,7 +387,7 @@ public class RenderManager extends Thread implements Renderer {
 				// synchronize the transients
 				bufferedScene.copyTransients(scene);
 				
-				bufferedScene.saveSceneDescription(renderListener, targetFile);
+				bufferedScene.saveSceneDescription(context, renderListener, targetFile);
 				
 				logger.info("Scene saved");
 			}
@@ -657,15 +413,16 @@ public class RenderManager extends Thread implements Renderer {
 	
 			renderListener.setProgress("Loading scene", 0, 0, 1);
 			
-			scene.loadSceneDescription(renderListener, targetFile);
+			scene.loadSceneDescription(context, renderListener, targetFile);
 			
 			// Update progress bar
 			renderListener.setProgress("Rendering", scene.spp, 0,
 					scene.getTargetSPP());
 			
 			bufferedScene.set(scene);
-			
-			updateCanvas();
+			bufferedScene.updateCanvas();
+			canvas.repaint();
+			renderListener.show3DView();
 		}
 	}
 	
@@ -706,8 +463,7 @@ public class RenderManager extends Thread implements Renderer {
 					return;
 			}
 			try {
-				addWatermark();
-				ImageIO.write(buffer, "png", targetFile);
+				bufferedScene.saveFrame(targetFile, useWatermark);
 			} catch (IOException e) {
 				e.printStackTrace();
 			}
@@ -715,62 +471,15 @@ public class RenderManager extends Thread implements Renderer {
 	}
 
 	/**
-	 * Change the canvas size
-	 * @param width
-	 * @param height
-	 * @throws InterruptedException
-	 */
-	public synchronized void setCanvasSize(int width, int height)
-		throws InterruptedException {
-
-		if (width != canvasWidth || height != canvasHeight) {
-			waitOnWorkers();
-			
-			synchronized (canvasMonitor) {
-				canvasWidth = Math.max(MIN_CANVAS_WIDTH, width);
-				canvasHeight = Math.max(MIN_CANVAS_HEIGHT, height);
-				initBuffers();
-			}
-			
-			scene.refresh();
-		}
-	}
-
-	/**
-	 * @return The current canvas width
-	 */
-	public int getCanvasWidth() {
-		return canvasWidth;
-	}
-
-	/**
-	 * @return The current canvas height
-	 */
-	public int getCanvasHeight() {
-		return canvasHeight;
-	}
-	
-	/**
 	 * @return The current scene object
 	 */
 	public Scene scene() {
 		return scene;
 	}
 
-	/**
-	 * Update the canvas
-	 */
-	public void updateCanvas() {
-		if (!finalized)
-			return;
-		updateCanvas(scene.haveLoadedChunks() ? "" : "No chunks loaded!");
-	}
-
 	@Override
 	public void drawBufferedImage(Graphics g, int width, int height) {
-		synchronized (backBuffer) {
-			g.drawImage(backBuffer, 0, 0, width, height, null);
-		}
+		bufferedScene.drawBufferedImage(g, width, height);
 	}
 
 	@Override
@@ -804,12 +513,5 @@ public class RenderManager extends Thread implements Renderer {
 	 */
 	public Scene bufferedScene() {
 		return bufferedScene;
-	}
-
-	/**
-	 * @return The sample buffer for the given job
-	 */
-	public double[][][] getSampleBuffer() {
-		return samples;
 	}
 }

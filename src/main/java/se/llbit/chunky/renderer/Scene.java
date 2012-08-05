@@ -16,6 +16,11 @@
  */
 package se.llbit.chunky.renderer;
 
+import java.awt.Font;
+import java.awt.FontMetrics;
+import java.awt.Graphics;
+import java.awt.image.BufferedImage;
+import java.awt.image.DataBufferInt;
 import java.io.DataInputStream;
 import java.io.DataOutputStream;
 import java.io.File;
@@ -28,7 +33,10 @@ import java.util.LinkedList;
 import java.util.Map;
 import java.util.Random;
 import java.util.Set;
+import java.util.zip.GZIPInputStream;
+import java.util.zip.GZIPOutputStream;
 
+import javax.imageio.ImageIO;
 import javax.swing.JOptionPane;
 
 import org.apache.log4j.Logger;
@@ -40,6 +48,7 @@ import se.llbit.chunky.world.BlockData;
 import se.llbit.chunky.world.Chunk;
 import se.llbit.chunky.world.ChunkPosition;
 import se.llbit.chunky.world.World;
+import se.llbit.math.Color;
 import se.llbit.math.Octree;
 import se.llbit.math.QuickMath;
 import se.llbit.math.Ray;
@@ -66,6 +75,11 @@ public class Scene implements Refreshable {
 	
 	private static final Logger logger =
 			Logger.getLogger(Scene.class);
+	
+	private static final Font infoFont = new Font("Sans serif", Font.BOLD, 11);
+	private static FontMetrics fontMetrics;
+	
+	private RayPool rayPool = new RayPool();
 	
 	private static final int DEFAULT_DUMP_FREQUENCY = 500;
 	
@@ -136,7 +150,7 @@ public class Scene implements Refreshable {
  	 */
 	private Octree octree;
 
-	double gamma = DEFAULT_GAMMA;
+	private double gamma = DEFAULT_GAMMA;
 	private boolean stillWater = false;
 	private boolean biomeColors = true;
 	private boolean sunEnabled = true;
@@ -151,20 +165,19 @@ public class Scene implements Refreshable {
 
 	private boolean refresh = false;
 	private boolean pathTrace = false;
-	boolean pauseRender = true;
+	private boolean pauseRender = true;
 	
 	/**
  	 * Preview frame interlacing counter.
  	 */
 	int previewCount;
 	
-	private RenderManager manager;
 	private boolean clearWater = false;
 	
 	/**
-	 * Enable gamma correction?
+	 * Gamma correction flag.
 	 */
-	public boolean gammaCorrection = true;
+	private boolean gammaCorrection = true;
 	
 	private double emitterIntensity = DEFAULT_EMITTER_INTENSITY;
 	private boolean atmosphereEnabled = false;
@@ -179,7 +192,7 @@ public class Scene implements Refreshable {
 	/**
 	 * Current SPP for the scene
 	 */
-	public int spp = 0;
+	int spp = 0;
 	
 	/**
 	 * Target SPP for the scene
@@ -189,34 +202,48 @@ public class Scene implements Refreshable {
 	/**
 	 * Total rendering time in milliseconds.
 	 */
-	public long renderTime = 0;
+	long renderTime = 0;
 	
-	/*private BufferedImage buffer;
+	private BufferedImage buffer;
 	
 	private BufferedImage backBuffer;
 	
-	private int width;
+	private double[][][] samples;
 	
-	private int height;*/
+	private int[] bufferData;
+	
+	private int width = RenderableCanvas.DEFAULT_WIDTH;
+	
+	private int height = RenderableCanvas.DEFAULT_HEIGHT;
+	
+	private boolean finalized = false;
+	
+	private boolean finalizeBuffer = false;
 	
 	/**
-	 * Create an empty scene
-	 * @param renderManager 
+	 * Create an empty scene with default canvas width and height.
 	 */
-	public Scene(RenderManager renderManager) {
-		this.manager = renderManager;
+	public Scene() {
 		octree = new Octree(1);// empty octree
+		
+		initBuffers();
 		
 		if (ProgramProperties.getProperty("skymap") != null)
 			sky.loadSkyMap(ProgramProperties.getProperty("skymap"));
 	}
 	
+	private void initBuffers() {
+		buffer = new BufferedImage(width, height, BufferedImage.TYPE_INT_RGB);
+		backBuffer = new BufferedImage(width, height, BufferedImage.TYPE_INT_RGB);
+		bufferData = ((DataBufferInt) backBuffer.getRaster().getDataBuffer()).getData();
+		samples = new double[width][height][3];
+	}
+
 	/**
 	 * Clone other scene
 	 * @param other
 	 */
 	public Scene(Scene other) {
-		this.manager = other.manager;
 		set(other);
 	}
 
@@ -261,6 +288,15 @@ public class Scene implements Refreshable {
 		renderTime = other.renderTime;
 		refresh = other.refresh;
 		
+		finalized = false;
+		
+		width = other.width;
+		height = other.height;
+		backBuffer = other.backBuffer;
+		buffer = other.buffer;
+		samples = other.samples;
+		bufferData = other.bufferData;
+		
 		WaterModel.stillWater = stillWater;
 		Biomes.biomeColorsEnabled = biomeColors;
 	}
@@ -271,12 +307,14 @@ public class Scene implements Refreshable {
 
 	/**
 	 * Save the scene description
+	 * @param context 
 	 * @param progressListener 
-	 * @param targetFile
+	 * @param targetFile 
 	 * @throws IOException
 	 * @throws InterruptedException
 	 */
 	public synchronized void saveSceneDescription(
+			RenderContext context,
 			ProgressListener progressListener,
 			File targetFile)
 		throws IOException, InterruptedException {
@@ -294,8 +332,8 @@ public class Scene implements Refreshable {
 		CompoundTag canvas = new CompoundTag();
 		CompoundTag worldTag = new CompoundTag();
 		
-		canvas.addItem("width", new IntTag(manager.canvasWidth));
-		canvas.addItem("height", new IntTag(manager.canvasHeight));
+		canvas.addItem("width", new IntTag(width));
+		canvas.addItem("height", new IntTag(height));
 		canvas.addItem("gamma", new DoubleTag(gamma));
 		
 		worldTag.addItem("worldDirectoryPath",
@@ -343,21 +381,23 @@ public class Scene implements Refreshable {
 		out.close();
 		
 		progressListener.setProgress(task, 1, 0, 2);
-		manager.saveDump(name + ".dump");
+		saveDump(context);
 		
 		progressListener.setProgress(task, 2, 0, 2);
 	}
 	
 	/**
 	 * Load scene description
-	 * @param controls
+	 * @param context 
+	 * @param renderListener
 	 * @param targetFile
 	 * @throws IOException
 	 * @throws SceneLoadingError
 	 * @throws InterruptedException
 	 */
 	public synchronized void loadSceneDescription(
-			RenderStatusListener controls, File targetFile)
+			RenderContext context,
+			RenderStatusListener renderListener, File targetFile)
 			throws IOException, SceneLoadingError, InterruptedException {
 		
 		DataInputStream in = new DataInputStream(
@@ -400,7 +440,7 @@ public class Scene implements Refreshable {
 			
 			int width = tag.get("width").intValue();
 			int height = tag.get("height").intValue();
-			manager.setCanvasSize(width, height);
+			setCanvasSize(width, height);
 			gamma = tag.get("gamma").doubleValue(DEFAULT_GAMMA);
 		}
 		
@@ -465,10 +505,10 @@ public class Scene implements Refreshable {
 		
 		refresh = false;
 		
-		manager.loadDump(name + ".dump");
+		loadDump(context, renderListener);
 		
-		if (controls != null)
-			controls.sceneLoaded();
+		if (renderListener != null)
+			renderListener.sceneLoaded();
 		
 		// Load the chunks from the world
 		if (result.containsKey(cvf_chunkList)) {
@@ -481,7 +521,7 @@ public class Scene implements Refreshable {
 							chunkList.getItem(i).longValue()));
 			}
 			
-			loadChunks(controls, loadedWorld, chunksToLoad);
+			loadChunks(renderListener, loadedWorld, chunksToLoad);
 		}
 		
 		notifyAll();
@@ -2379,4 +2419,296 @@ public class Scene implements Refreshable {
 	public void setTargetSPP(int value) {
 		sppTarget = value;
 	}
+	
+	/**
+	 * Change the canvas size
+	 * @param canvasWidth
+	 * @param canvasHeight
+	 */
+	public void setCanvasSize(int canvasWidth, int canvasHeight) {
+		width = canvasWidth();
+		height = canvasWidth();
+		initBuffers();
+		refresh();
+	}
+
+	/**
+	 * @return Canvas width
+	 */
+	public int canvasWidth() {
+		return width;
+	}
+	
+	/**
+	 * @return Canvas height
+	 */
+	public int canvasHeight() {
+		return height;
+	}
+	
+	/**
+	 * Save a snapshot
+	 * @param directory 
+	 * @param watermark 
+	 */
+	public void saveSnapshot(File directory, boolean watermark) {
+		
+		try {
+			String fileName = name + "-" + spp + ".png";
+			logger.info("Saving frame " + fileName);
+			if (watermark)
+				addWatermark();
+			ImageIO.write(buffer, "png", new File(directory, fileName));
+			logger.info("Frame saved");
+		} catch (IOException e) {
+			logger.warn("Failed to save current frame. Reason: " +
+				e.getMessage(), e);
+		}
+	}
+	
+	/**
+	 * @param targetFile
+	 * @param watermark 
+	 * @throws IOException 
+	 */
+	public synchronized void saveFrame(File targetFile, boolean watermark) throws IOException {
+		if (watermark)
+			addWatermark();
+		ImageIO.write(buffer, "png", targetFile);
+	}
+
+	/**
+	 * Add a watermark to the image buffer.
+	 */
+	private void addWatermark() {
+		Graphics g = buffer.getGraphics();
+		BufferedImage watermark = RenderManager.watermark;
+		g.drawImage(watermark, buffer.getWidth() - watermark.getWidth(),
+				buffer.getHeight() - watermark.getHeight(), null);
+		g.dispose();
+	}
+
+	private synchronized void saveDump(RenderContext context) {
+		String fileName = name + ".dump";
+		DataOutputStream out = null;
+		try {
+			logger.info("Saving render dump " + fileName);
+			out = new DataOutputStream(
+					new GZIPOutputStream(new FileOutputStream(
+					new File(context.getSceneDirectory(), fileName))));
+			out.writeInt(width);
+			out.writeInt(height);
+			out.writeInt(spp);
+			out.writeLong(renderTime);
+			for (int y = 0; y < width; ++y) {
+				for (int x = 0; x < height; ++x) {
+					out.writeDouble(samples[x][y][0]);
+					out.writeDouble(samples[x][y][1]);
+					out.writeDouble(samples[x][y][2]);
+				}
+			}
+			logger.info("Render dump saved");
+		} catch (IOException e) {
+			logger.warn("IO exception while saving render dump!", e);
+		} finally {
+			if (out != null) {
+				try {
+					out.close();
+				} catch (IOException e) {
+				}
+			}
+		}
+	}
+	
+	private synchronized void loadDump(
+			RenderContext context,
+			RenderStatusListener renderListener) {
+		
+		String fileName = name + ".dump";
+		
+		DataInputStream in = null;
+		try {
+			String task = "Loading render dump";
+			renderListener.setProgress(task, 0, 0, 1);
+			logger.info("Loading render dump " + fileName);
+			in = new DataInputStream(
+					new GZIPInputStream(new FileInputStream(
+					new File(context.getSceneDirectory(), fileName))));
+			int dumpWidth = in.readInt();
+			int dumpHeight= in.readInt();
+			if (dumpWidth != width || dumpHeight != height) {
+				logger.warn("Render dump discarded: incorrect widht or height!");
+				in.close();
+				return;
+			}
+			spp = in.readInt();
+			renderTime = in.readLong();
+			
+			// Update render status
+			renderListener.setSPP(spp);
+			renderListener.setRenderTime(renderTime);
+			long totalSamples = spp * ((long) (width * height));
+			renderListener.setSamplesPerSecond(
+					(int) (totalSamples / (renderTime / 1000.0)));
+			
+			for (int y = 0; y < height; ++y) {
+				renderListener.setProgress(task, y, 0, height-1);
+				for (int x = 0; x < width; ++x) {
+					samples[x][y][0] = in.readDouble();
+					samples[x][y][1] = in.readDouble();
+					samples[x][y][2] = in.readDouble();
+					finalizePixel(x, y);
+				}
+			}
+			logger.info("Render dump loaded");
+		} catch (IOException e) {
+			logger.warn("Could not load render dump: Missing file or incorrect format!", e);
+		} finally {
+			if (in != null) {
+				try {
+					in.close();
+				} catch (IOException e) {
+				}
+			}
+		}
+	}
+
+	/**
+	 * Finalize the job. Fills in raster image with RGB color values
+	 * corresponding to the collected samples.
+	 * @param jobId
+	 */
+	void finalizePixel(int x, int y) {
+		finalized = true;
+		
+		double r = samples[x][y][0];
+		double g = samples[x][y][1];
+		double b = samples[x][y][2];
+		
+		if (pathTrace()) {
+			if (gammaCorrection) {
+				double corr = 1/gamma;
+				r = Math.pow(r, corr);
+				g = Math.pow(g, corr);
+				b = Math.pow(b, corr);
+			}
+		} else {
+			r = Math.sqrt(r);
+			g = Math.sqrt(g);
+			b = Math.sqrt(b);
+		}
+		
+		r = Math.min(1, r);
+		g = Math.min(1, g);
+		b = Math.min(1, b);
+		
+		bufferData[x + y * width] = Color.getRGB(r, g, b);
+	}
+	
+	void copyPixel(int jobId, int offset) {
+		bufferData[jobId + offset] = bufferData[jobId];
+	}
+	
+	/**
+	 * Update the canvas - draw the latest rendered frame
+	 * @param warningText
+	 */
+	public synchronized void updateCanvas(String warningText) {
+		finalized = false;
+		
+		synchronized (backBuffer) {
+			try {
+				// flip buffers
+				BufferedImage tmp = buffer;
+				buffer = backBuffer;
+				backBuffer = tmp;
+		
+				bufferData = ((DataBufferInt) backBuffer.getRaster().getDataBuffer()).getData();
+				
+				Graphics g = buffer.getGraphics();
+	
+				if (!warningText.isEmpty()) {
+					g.setColor(java.awt.Color.red);
+					int x0 = width/2;
+					int y0 = height/2;
+					g.setFont(infoFont);
+					if (fontMetrics == null) {
+						fontMetrics = g.getFontMetrics();
+					}
+					g.drawString(warningText,
+							x0 - fontMetrics.stringWidth(warningText)/2, y0);
+				} else {
+				
+					if (!pathTrace()) {
+						int x0 = width/2;
+						int y0 = height/2;
+						g.setColor(java.awt.Color.white);
+						g.drawLine(x0, y0-4, x0, y0+4);
+						g.drawLine(x0-4, y0, x0+4, y0);
+						Ray ray = rayPool.get();
+						trace(ray);
+						g.setFont(infoFont);
+						if (ray.hit) {
+							g.drawString(String.format("target: %.2f m", ray.distance), 5, height-18);
+							g.drawString(String.format("[0x%08X] %s (%s)",
+									ray.currentMaterial,
+									ray.getCurrentBlock(),
+									ray.getBlockExtraInfo()), 5, height-5);
+						}
+						Vector3d pos = camera.getPosition();
+						g.drawString(String.format("(%.1f, %.1f, %.1f)",
+								pos.x, pos.y, pos.z), 5, 11);
+						rayPool.dispose(ray);
+					}
+				}
+				
+				g.dispose();
+			} catch (IllegalStateException e) {
+				logger.error("Unexpected exception while rendering back buffer", e);
+			}
+		}
+	}
+
+	/**
+	 * Update the canvas
+	 */
+	public void updateCanvas() {
+		if (!finalized)
+			return;
+		updateCanvas(haveLoadedChunks() ? "" : "No chunks loaded!");
+	}
+
+	/**
+	 * Draw the buffered image to a canvas
+	 * @param g The graphics object of the canvas to draw on
+	 * @param canvasWidth The canvas width
+	 * @param canvasHeight The canvas height
+	 */
+	public void drawBufferedImage(Graphics g, int canvasWidth, int canvasHeight) {
+		g.drawImage(buffer, 0, 0, canvasWidth, canvasHeight, null);
+	}
+
+	/**
+	 * Get direct access to the sample buffer
+	 * @return The sample buffer for this scene
+	 */
+	public double[][][] getSampleBuffer() {
+		return samples;
+	}
+
+	/**
+	 * @return <code>true</code> if the rendered buffer should be finalized
+	 */
+	public boolean finalizeBuffer() {
+		return finalizeBuffer;
+	}
+
+	/**
+	 * Enable or disable buffer finalization
+	 * @param value
+	 */
+	public void setBufferFinalization(boolean value) {
+		finalizeBuffer = value;
+	}
+
 }

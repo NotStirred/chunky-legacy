@@ -238,7 +238,7 @@ public class CLRenderManager extends Thread implements Renderer,
 			sampleBuffer = clCreateBuffer(context, CL_MEM_READ_WRITE,
 					3 * bufferWidth * bufferHeight * Sizeof.cl_float, null, null);
 			
-			Scene scene = new Scene((se.llbit.chunky.renderer.RenderManager) null);
+			Scene scene = new Scene();
 			world.setDimension(0);
 			scene.loadChunks(this, world, chunksToLoad);
 			octree = scene.getOctree();

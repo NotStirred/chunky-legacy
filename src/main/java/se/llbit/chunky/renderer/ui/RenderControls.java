@@ -527,8 +527,8 @@ public class RenderControls extends JDialog implements ViewListener,
 		halfCanvasSizeBtn.addActionListener(new ActionListener() {
 			@Override
 			public void actionPerformed(ActionEvent e) {
-				int width = renderManager.getCanvasWidth() / 2;
-				int height = renderManager.getCanvasHeight() / 2;
+				int width = renderManager.scene().canvasWidth() / 2;
+				int height = renderManager.scene().canvasHeight() / 2;
 				setCanvasSize(width, height);
 			}
 		});
@@ -537,8 +537,8 @@ public class RenderControls extends JDialog implements ViewListener,
 		doubleCanvasSizeBtn.addActionListener(new ActionListener() {
 			@Override
 			public void actionPerformed(ActionEvent e) {
-				int width = renderManager.getCanvasWidth() * 2;
-				int height = renderManager.getCanvasHeight() * 2;
+				int width = renderManager.scene().canvasWidth() * 2;
+				int height = renderManager.scene().canvasHeight() * 2;
 				setCanvasSize(width, height);
 			}
 		});
@@ -549,9 +549,9 @@ public class RenderControls extends JDialog implements ViewListener,
 			@Override
 			public void actionPerformed(ActionEvent arg0) {
 				ProgramProperties.setProperty("3dcanvas.width",
-						"" + renderManager.getCanvasWidth());
+						"" + renderManager.scene().canvasWidth());
 				ProgramProperties.setProperty("3dcanvas.height",
-						"" + renderManager.getCanvasHeight());
+						"" + renderManager.scene().canvasHeight());
 				ProgramProperties.saveProperties();
 			}
 		});
@@ -1457,11 +1457,11 @@ public class RenderControls extends JDialog implements ViewListener,
 	}
 
 	protected void updateWidthField() {
-		widthField.setText("" + renderManager.getCanvasWidth());
+		widthField.setText("" + renderManager.scene().canvasWidth());
 	}
 	
 	protected void updateHeightField() {
-		heightField.setText("" + renderManager.getCanvasHeight());
+		heightField.setText("" + renderManager.scene().canvasHeight());
 	}
 	
 	protected void updateSaveDumpsCheckBox() {
@@ -1606,17 +1606,13 @@ public class RenderControls extends JDialog implements ViewListener,
 	}
 	
 	protected void setCanvasSize(int width, int height) {
-		try {
-			renderManager.setCanvasSize(width, height);
-			width = renderManager.getCanvasWidth();
-			height = renderManager.getCanvasHeight();
-			widthField.setText("" + width);
-			heightField.setText("" + height);
-			view.getCanvas().setPreferredSize(new Dimension(width, height));
-			view.pack();
-		} catch (InterruptedException e) {
-			logger.info("Canvas size update interrupted");
-		}
+		renderManager.scene().setCanvasSize(width, height);
+		width = renderManager.scene().canvasWidth();
+		height = renderManager.scene().canvasHeight();
+		widthField.setText("" + width);
+		heightField.setText("" + height);
+		view.getCanvas().setPreferredSize(new Dimension(width, height));
+		view.pack();
 	}
 
 	/**
@@ -1654,8 +1650,8 @@ public class RenderControls extends JDialog implements ViewListener,
 		startRenderBtn.setText("RESUME");
 		stopRenderBtn.setEnabled(true);
 		
-		int width = renderManager.getCanvasWidth();
-		int height = renderManager.getCanvasHeight();
+		int width = renderManager.scene().canvasWidth();
+		int height = renderManager.scene().canvasHeight();
 		widthField.setText("" + width);
 		heightField.setText("" + height);
 		view.getCanvas().setPreferredSize(new Dimension(width, height));
