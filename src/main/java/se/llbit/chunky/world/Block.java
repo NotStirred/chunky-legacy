@@ -189,6 +189,7 @@ public class Block {
 			isOpaque = false;
 			isSolid = false;
 			isEmitter = true;
+			localIntersect = true;
 		}
 		@Override
 		public boolean intersect(Ray ray) {
@@ -200,6 +201,7 @@ public class Block {
 			isOpaque = false;
 			isSolid = false;
 			isEmitter = true;
+			localIntersect = true;
 		}
 		@Override
 		public boolean intersect(Ray ray) {
