@@ -1572,7 +1572,15 @@ public class RenderControls extends JDialog implements ViewListener,
 	}
 	
 	public void onKeyFrame(){
-		logger.debug(renderManager.scene().camera().keyFrame());
+		renderManager.scene().camera().keyFrame();
+	}
+	
+	public void onPlayFrames(){
+		new Thread() {
+			public void run() {
+				renderManager.scene().camera().playKeyFrames();
+			}
+		}.start();
 	}
 
 	/**

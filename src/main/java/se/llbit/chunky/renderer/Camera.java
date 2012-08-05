@@ -17,6 +17,7 @@
 package se.llbit.chunky.renderer;
 
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Random;
 
 import se.llbit.chunky.world.World;
@@ -26,6 +27,7 @@ import se.llbit.math.Vector3d;
 import se.llbit.nbt.ByteTag;
 import se.llbit.nbt.CompoundTag;
 import se.llbit.nbt.DoubleTag;
+import toxi.geom.Quaternion;
 
 /**
  * Camera model for 3D rendering
@@ -152,7 +154,7 @@ public class Camera {
 		updateTransform();
 	}
 	
-	public String keyFrame(){
+	public void keyFrame(){
 		String csv = "";
 		csv += (pos.x) + ",";
 		csv += (pos.y) + ",";
@@ -164,39 +166,93 @@ public class Camera {
 		csv += (infDof ? 1 : 0) + ",";
 		csv += (focalOffset);
 		keyFrames.add(csv);
+	}
+	
+	public void playKeyFrames(){
+		Object[] tmp_keys = keyFrames.toArray();
+		double tmp_x;
+		double tmp_y;
+		double tmp_z;
+		double tmp_pitch;
+		double tmp_yaw;
+		//double tmp_fov;
+		//double tmp_dof;
+		//double tmp_infDof;
+		String[] temp_frame;
 		
-		Object[] temp_keys = keyFrames.toArray();
+		// set the first frame
+		temp_frame = tmp_keys[0].toString().split(",");
+		tmp_x = Double.parseDouble(temp_frame[0]);
+		tmp_y = Double.parseDouble(temp_frame[1]);
+		tmp_z = Double.parseDouble(temp_frame[2]);
+		tmp_pitch = Double.parseDouble(temp_frame[3]);
+		tmp_yaw = Double.parseDouble(temp_frame[4]);
 		
-		if(temp_keys.length == 2){
-			String[] temp_frame = temp_keys[1].toString().split(",");
-			double tmp_x = Double.parseDouble(temp_frame[0]);
-			double tmp_y = Double.parseDouble(temp_frame[1]);
-			double tmp_z = Double.parseDouble(temp_frame[2]);
-			double tmp_pitch = Double.parseDouble(temp_frame[3]);
-			double tmp_yaw = Double.parseDouble(temp_frame[4]);
-			double tmp_fov = Double.parseDouble(temp_frame[5]);
-			double tmp_dof = Double.parseDouble(temp_frame[6]);
-			double tmp_infDof = Double.parseDouble(temp_frame[7]);
-			
-			int intf = 100;
-			
-			for(int i = 0; i < intf; i++){
-				
-				pos.set((pos.x-(((pos.x-tmp_x)/intf))*i), (pos.y-(((pos.y-tmp_y)/intf))*i), (pos.z-(((pos.z-tmp_z)/intf))*i));
-				System.out.println("Frame: "+(pos.x-(((pos.x-tmp_x)/intf))*i)+", "+(pos.y-(((pos.y-tmp_y)/intf))*i)+", "+(pos.z-(((pos.z-tmp_z)/intf))*i));
-				scene.refresh();
-				//pitch = tmp_pitch/i;
-				//yaw = tmp_yaw/i;
-				try {
-					Thread.sleep(100);
-				} catch (InterruptedException e) {
-					// TODO Auto-generated catch block
-					e.printStackTrace();
-				}
-			}
+		pos.set(tmp_x, tmp_y, tmp_z);
+		this.pitch = tmp_pitch;
+		this.yaw = tmp_yaw;
+		
+		updateTransform();
+		scene.refresh();
+		
+		try {
+			Thread.sleep(100);
+		} catch (InterruptedException e1) {
+			// TODO Auto-generated catch block
+			e1.printStackTrace();
 		}
 		
-		return csv;
+		for(int f = 1; f < tmp_keys.length; f++){
+			
+			// copy keyframe source
+			Vector3d key_pos = new Vector3d(pos);
+			double key_pitch = this.pitch;
+			double key_yaw = this.yaw;
+			temp_frame = tmp_keys[f].toString().split(",");
+			tmp_x = Double.parseDouble(temp_frame[0]);
+			tmp_y = Double.parseDouble(temp_frame[1]);
+			tmp_z = Double.parseDouble(temp_frame[2]);
+			tmp_pitch = Double.parseDouble(temp_frame[3]);
+			tmp_yaw = Double.parseDouble(temp_frame[4]);
+			
+			Quaternion qbase = Quaternion.createFromEuler( (float)key_pitch, (float)key_yaw, 0.0f);
+			
+			int intf = 30;
+			for(int i = 0; i <= intf; i++){
+				pos.set(
+						(key_pos.x- ((key_pos.x - tmp_x) / (intf) ) * i ),
+						(key_pos.y- ((key_pos.y - tmp_y) / (intf) ) * i ),
+						(key_pos.z- ((key_pos.z - tmp_z) / (intf) ) * i )
+				);
+				
+				//the old way
+				//this.pitch = (key_pitch - ((key_pitch - tmp_pitch) / (intf) ) * i );
+				//this.yaw = (key_yaw - ((key_yaw - tmp_yaw) / (intf) ) * i );
+
+				Quaternion qint = qbase.interpolateToSelf(
+					Quaternion.createFromEuler(
+						(float)tmp_pitch,
+						(float)tmp_yaw,
+						0f),
+						(float)((float)i/(float)intf)
+					);
+				
+				this.pitch = Math.atan2(2*qint.y*qint.w-2*qint.x*qint.z , 1 - 2* Math.pow(qint.y, 2) - 2*Math.pow(qint.z,2));
+						   //Math.atan2(2*(qint.y*qint.z + qint.w*qint.x), qint.w*qint.w - qint.x*qint.x - qint.y*qint.y + qint.z*qint.z); 
+				this.yaw = Math.asin(2*qint.x*qint.y + 2*qint.z*qint.w);
+						 //Math.asin(-2*(qint.x*qint.z - qint.w*qint.y));
+				
+				updateTransform();
+				scene.refresh();
+				
+				try {
+					Thread.sleep(50);
+				} catch (InterruptedException e) {
+					e.printStackTrace();
+				}
+				
+			}
+		}
 	}
 
 	private void calcFovTan() {

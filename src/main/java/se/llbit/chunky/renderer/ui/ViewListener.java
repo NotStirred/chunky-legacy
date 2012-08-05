@@ -65,6 +65,11 @@ public interface ViewListener {
 	 * Save a key frame.
 	 */
 	void onKeyFrame();
+	
+	/**
+	 * Play back key frames.
+	 */
+	void onPlayFrames();
 
 	/**
 	 * Mouse was dragged

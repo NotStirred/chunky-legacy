@@ -594,4 +594,10 @@ public class CLRenderManager extends Thread implements Renderer,
 		// TODO Auto-generated method stub
 		
 	}
+
+	@Override
+	public void onPlayFrames() {
+		// TODO Auto-generated method stub
+		
+	}
 }

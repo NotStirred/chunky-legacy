@@ -328,4 +328,10 @@ public class TestRenderer extends Thread implements ViewListener,
 		// TODO Auto-generated method stub
 		return false;
 	}
+
+	@Override
+	public void onPlayFrames() {
+		// TODO Auto-generated method stub
+		
+	}
 }
