@@ -17,14 +17,12 @@
 package se.llbit.chunky.renderer.ui;
 
 import java.awt.Color;
-import java.awt.Dimension;
 import java.awt.Graphics;
 
 import javax.swing.JPanel;
 
 import se.llbit.chunky.renderer.RenderableCanvas;
 import se.llbit.chunky.renderer.Renderer;
-import se.llbit.util.ProgramProperties;
 
 /**
  * Canvas that draws rendered images.
@@ -41,10 +39,12 @@ public class RenderCanvas extends JPanel implements RenderableCanvas {
     public RenderCanvas() {
     	
         setBackground(Color.white);
-        setPreferredSize(new Dimension(
+        // apparently setting the same preferred size twice will cancel all
+        // other calls to setPreferredSize
+        /*setPreferredSize(new Dimension(
         		ProgramProperties.getIntProperty("3dcanvas.width", RenderableCanvas.DEFAULT_WIDTH),
         		ProgramProperties.getIntProperty("3dcanvas.height", RenderableCanvas.DEFAULT_HEIGHT)));
-        setMinimumSize(new Dimension(100, 100));
+        setMinimumSize(new Dimension(100, 100));*/
         setIgnoreRepaint(false);
     }
 

@@ -223,9 +223,9 @@ public class Scene implements Refreshable {
 	
 	private int[] bufferData;
 	
-	private int width = RenderableCanvas.DEFAULT_WIDTH;
+	private int width;
 	
-	private int height = RenderableCanvas.DEFAULT_HEIGHT;
+	private int height;
 	
 	private boolean finalized = false;
 	
@@ -236,6 +236,11 @@ public class Scene implements Refreshable {
 	 */
 	public Scene() {
 		octree = new Octree(1);// empty octree
+		
+        width = ProgramProperties.getIntProperty("3dcanvas.width",
+        		RenderableCanvas.DEFAULT_WIDTH);
+        height = ProgramProperties.getIntProperty("3dcanvas.height",
+        		RenderableCanvas.DEFAULT_HEIGHT);
 		
 		initBuffers();
 		

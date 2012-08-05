@@ -16,7 +16,6 @@
  */
 package se.llbit.chunky.renderer.ui;
 
-import java.awt.BorderLayout;
 import java.awt.Point;
 import java.awt.event.ComponentEvent;
 import java.awt.event.ComponentListener;

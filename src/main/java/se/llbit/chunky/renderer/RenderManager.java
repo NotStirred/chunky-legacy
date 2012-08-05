@@ -152,10 +152,6 @@ public class RenderManager extends Thread implements Renderer {
 				synchronized (scene) {
 					renderListener.renderStateChanged(scene.pathTrace(), scene.isPaused());
 					bufferedScene.set(scene);
-					
-					int canvasWidth = bufferedScene.canvasWidth();
-					int canvasHeight = bufferedScene.canvasHeight();
-					numJobs = canvasWidth * canvasHeight;
 				}
 				
 				if (bufferedScene.pathTrace()) {
@@ -183,12 +179,12 @@ public class RenderManager extends Thread implements Renderer {
 		
 		while (true) {
 			
-			if (scene.shouldRefresh()) {
-				return;
-			}
-			
 			if (scene.isPaused()) {
 				scene.pauseWait();
+			}
+			
+			if (scene.shouldRefresh()) {
+				return;
 			}
 			
 			synchronized (bufferMonitor) {
@@ -316,6 +312,9 @@ public class RenderManager extends Thread implements Renderer {
 				(nextSpp % bufferedScene.getDumpFrequency() == 0);
 		bufferedScene.setBufferFinalization(updateBuffer || dumpNextFrame);
 		
+		int canvasWidth = bufferedScene.canvasWidth();
+		int canvasHeight = bufferedScene.canvasHeight();
+		numJobs = canvasWidth * canvasHeight;
 		nextJob.set(0);
 		finishedJobs.set(0);
 		notifyAll();
@@ -360,8 +359,6 @@ public class RenderManager extends Thread implements Renderer {
 		
 		try {
 			synchronized (bufferMonitor) {
-				waitOnWorkers();
-				
 				logger.info("Saving scene description " + targetFile.getName());
 		
 				// create backup of scene description
@@ -392,8 +389,6 @@ public class RenderManager extends Thread implements Renderer {
 			throws IOException, SceneLoadingError, InterruptedException {
 		
 		synchronized (bufferMonitor) {
-			waitOnWorkers();
-	
 			renderListener.setProgress("Loading scene", 0, 0, 1);
 			
 			bufferedScene.loadSceneDescription(context, renderListener, targetFile);
