@@ -191,6 +191,14 @@ public class Scene implements Refreshable {
 	 */
 	public long renderTime = 0;
 	
+	/*private BufferedImage buffer;
+	
+	private BufferedImage backBuffer;
+	
+	private int width;
+	
+	private int height;*/
+	
 	/**
 	 * Create an empty scene
 	 * @param renderManager 
@@ -240,7 +248,6 @@ public class Scene implements Refreshable {
 		atmosphereEnabled = other.atmosphereEnabled;
 		volumetricFogEnabled = other.volumetricFogEnabled;
 		
-		previewCount = 2;
 		pathTrace = other.pathTrace;
 		pauseRender = other.pauseRender;
 		
@@ -2040,6 +2047,7 @@ public class Scene implements Refreshable {
 		pauseRender = false;
 		spp = 0;
 		renderTime = 0;
+		previewCount = 2;
 		notifyAll();
 	}
 
@@ -2357,6 +2365,7 @@ public class Scene implements Refreshable {
 		saveDumps = other.saveDumps;
 		dumpFrequency = other.dumpFrequency;
 		sppTarget = other.sppTarget;
+		previewCount = other.previewCount;
 	}
 
 	/**

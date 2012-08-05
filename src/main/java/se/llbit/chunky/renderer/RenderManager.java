@@ -84,17 +84,6 @@ public class RenderManager extends Thread implements Renderer {
 	 */
 	public static final int MIN_CANVAS_HEIGHT = 20;
 
-	/**
-	 * Number of job columns
-	 */
-	public static final int SEG_X = 8;
-	
-	/**
-	 * Number of job rows
-	 */
-	public static final int SEG_Y = 8;
-	
-	private static final int NUM_JOBS = SEG_X * SEG_Y;
 	static final int SPP = 1;
 	private final int numThreads;
 	
@@ -111,13 +100,11 @@ public class RenderManager extends Thread implements Renderer {
 	private BufferedImage buffer;
 	private int[] bufferData;
 	private BufferedImage backBuffer;
-	private double[][][][] samples = new double[NUM_JOBS][][][];
+	private double[][][] samples;
 	int canvasWidth;
 	int canvasHeight;
-	private int[] width = new int[NUM_JOBS];
-	private int[] height = new int[NUM_JOBS];
-	private int[] xoffset = new int[NUM_JOBS];
-	private int[] yoffset = new int[NUM_JOBS];
+	
+	private int numJobs;
 	
 	/**
  	 * The modifiable scene.
@@ -184,8 +171,9 @@ public class RenderManager extends Thread implements Renderer {
 		// init worker data pools
 		rayPool = new RayPool();
 		
-		nextJob = new AtomicInteger(NUM_JOBS);
-		finishedJobs = new AtomicInteger(NUM_JOBS);
+		numJobs = canvasWidth * canvasHeight;
+		nextJob = new AtomicInteger(numJobs);
+		finishedJobs = new AtomicInteger(numJobs);
 			
 		// start worker threads
 		long seed = System.currentTimeMillis();
@@ -302,7 +290,8 @@ public class RenderManager extends Thread implements Renderer {
 		renderListener.setProgress("Preview", 0, 0, 2);
 		
 		while (true) {
-			if (bufferedScene.previewCount <= 0 ||
+			if (!updateBuffer ||
+					scene.previewCount <= 0 ||
 					scene.shouldRefresh()) {
 				
 				return;
@@ -316,7 +305,7 @@ public class RenderManager extends Thread implements Renderer {
 				bufferedScene.renderTime += System.currentTimeMillis() - frameStart;
 			}
 			
-			bufferedScene.previewCount -= 1;
+			scene.previewCount -= 1;
 			bufferedScene.spp += 1;
 			
 			totalSamples = bufferedScene.spp
@@ -386,17 +375,11 @@ public class RenderManager extends Thread implements Renderer {
 			out.writeInt(canvasHeight);
 			out.writeInt(bufferedScene.spp);
 			out.writeLong(bufferedScene.renderTime);
-			int jobW = canvasWidth / SEG_X;
-			int jobH = canvasHeight / SEG_Y;
 			for (int y = 0; y < canvasHeight; ++y) {
-				int jobOffset = SEG_X * Math.min(SEG_Y-1, y/jobH);
 				for (int x = 0; x < canvasWidth; ++x) {
-					int jobId = jobOffset + Math.min(SEG_X-1, x/jobW);
-					int xo = xoffset[jobId];
-					int yo = yoffset[jobId];
-					for (int i = 0; i < 3; ++i) {
-						out.writeDouble(samples[jobId][x-xo][y-yo][i]);
-					}
+					out.writeDouble(samples[x][y][0]);
+					out.writeDouble(samples[x][y][1]);
+					out.writeDouble(samples[x][y][2]);
 				}
 			}
 			logger.info("Render dump saved");
@@ -440,26 +423,17 @@ public class RenderManager extends Thread implements Renderer {
 			renderListener.setSamplesPerSecond(
 					(int) (totalSamples / (scene.renderTime / 1000.0)));
 			
-			int jobW = canvasWidth / SEG_X;
-			int jobH = canvasHeight / SEG_Y;
 			for (int y = 0; y < canvasHeight; ++y) {
 				renderListener.setProgress(task, y, 0, canvasHeight-1);
-				int jobOffset = SEG_X * Math.min(SEG_Y-1, y/jobH);
 				for (int x = 0; x < canvasWidth; ++x) {
-					int jobId = jobOffset + Math.min(SEG_X-1, x/jobW);
-					int xo = xoffset[jobId];
-					int yo = yoffset[jobId];
-					for (int i = 0; i < 3; ++i) {
-						samples[jobId][x-xo][y-yo][i] = in.readDouble();
-					}
+					samples[x][y][0] = in.readDouble();
+					samples[x][y][1] = in.readDouble();
+					samples[x][y][2] = in.readDouble();
+					finalizePixel(x, y);
 				}
 			}
 			logger.info("Render dump loaded");
 			bufferedScene.set(scene);
-			for (int jobId = 0; jobId < NUM_JOBS; ++jobId) {
-				renderListener.setProgress(task, jobId, 0, NUM_JOBS-1);
-				finalizeJob(jobId);
-			}
 			renderListener.show3DView();
 		} catch (IOException e) {
 			logger.warn("Could not load render dump: Missing file or incorrect format!", e);
@@ -475,30 +449,7 @@ public class RenderManager extends Thread implements Renderer {
 	}
 
 	private void initBuffers() {
-		int h = canvasHeight/SEG_Y;
-		int w = canvasWidth/SEG_X;
-		
-		for (int y = 0; y < SEG_Y; ++y) {
-			for (int x = 0; x < SEG_X; ++x) {
-				int i = x + y * SEG_X;
-				xoffset[i] = x * w;
-				yoffset[i] = y * h;
-				
-				if (x < SEG_X-1)
-					width[i] = w;
-				else
-					width[i] = canvasWidth - xoffset[i];
-				
-				if (y < SEG_Y-1)
-					height[i] = h;
-				else
-					height[i] = canvasHeight - yoffset[i];
-			}
-		}
-
-		for (int i = 0; i < NUM_JOBS; ++i) {
-			samples[i] = new double[width[i]][height[i]][3];
-		}
+		samples = new double[canvasWidth][canvasHeight][3];
 		
 		buffer = new BufferedImage(canvasWidth, canvasHeight,
 				BufferedImage.TYPE_INT_RGB);
@@ -581,42 +532,39 @@ public class RenderManager extends Thread implements Renderer {
 	 * corresponding to the collected samples.
 	 * @param jobId
 	 */
-	void finalizeJob(int jobId) {
+	void finalizePixel(int x, int y) {
 		finalized = true;
-		double r=0, g=0, b=0;
-		for (int x = 0; x < width[jobId]; ++x) {
-			for (int y = 0; y < height[jobId]; ++y) {
-				int xp = xoffset[jobId] + x;
-				int yp = yoffset[jobId] + y;
-				
-				r = samples[jobId][x][y][0];
-				g = samples[jobId][x][y][1];
-				b = samples[jobId][x][y][2];
-				
-				if (bufferedScene.pathTrace()) {
-					if (bufferedScene.gammaCorrection) {
-						double corr = 1/bufferedScene.gamma;
-						r = Math.pow(r, corr);
-						g = Math.pow(g, corr);
-						b = Math.pow(b, corr);
-					}
-				} else {
-					r = Math.sqrt(r);
-					g = Math.sqrt(g);
-					b = Math.sqrt(b);
-				}
-				
-				r = Math.min(1, r);
-				g = Math.min(1, g);
-				b = Math.min(1, b);
-				
-				bufferData[xp + yp * canvasWidth] = Color.getRGB(r, g, b);
+		
+		double r = samples[x][y][0];
+		double g = samples[x][y][1];
+		double b = samples[x][y][2];
+		
+		if (bufferedScene.pathTrace()) {
+			if (bufferedScene.gammaCorrection) {
+				double corr = 1/bufferedScene.gamma;
+				r = Math.pow(r, corr);
+				g = Math.pow(g, corr);
+				b = Math.pow(b, corr);
 			}
+		} else {
+			r = Math.sqrt(r);
+			g = Math.sqrt(g);
+			b = Math.sqrt(b);
 		}
+		
+		r = Math.min(1, r);
+		g = Math.min(1, g);
+		b = Math.min(1, b);
+		
+		bufferData[x + y * canvasWidth] = Color.getRGB(r, g, b);
+	}
+	
+	void copyPixel(int jobId, int offset) {
+		bufferData[jobId + offset] = bufferData[jobId];
 	}
 	
 	private synchronized void waitOnWorkers() throws InterruptedException {
-		while (finishedJobs.get() < NUM_JOBS)
+		while (finishedJobs.get() < numJobs)
 			wait();
 	}
 	
@@ -640,12 +588,12 @@ public class RenderManager extends Thread implements Renderer {
 	 */
 	public int getNextJob() throws InterruptedException {
 		int jobId = nextJob.getAndIncrement();
-		if (jobId >= NUM_JOBS) {
+		if (jobId >= numJobs) {
 			synchronized (this) {
 				do {
 					wait();
 					jobId = nextJob.getAndIncrement();
-				} while (jobId >= NUM_JOBS);
+				} while (jobId >= numJobs);
 			}
 		}
 		return jobId;
@@ -656,7 +604,7 @@ public class RenderManager extends Thread implements Renderer {
 	 */
 	public void jobDone() {
 		int finished = finishedJobs.incrementAndGet();
-		if (finished >= NUM_JOBS) {
+		if (finished >= numJobs) {
 			synchronized (this) {
 				notifyAll();
 			}
@@ -858,42 +806,9 @@ public class RenderManager extends Thread implements Renderer {
 	}
 
 	/**
-	 * @param jobId
-	 * @return The job width
-	 */
-	public int getJobWidth(int jobId) {
-		return width[jobId];
-	}
-
-	/**
-	 * @param jobId
-	 * @return The job height
-	 */
-	public int getJobHeight(int jobId) {
-		return height[jobId];
-	}
-
-	/**
-	 * @param jobId
-	 * @return The Y-offset for the given job
-	 */
-	public int getXOffset(int jobId) {
-		return xoffset[jobId];
-	}
-
-	/**
-	 * @param jobId
-	 * @return The X-offset for the given job
-	 */
-	public int getYOffset(int jobId) {
-		return yoffset[jobId];
-	}
-
-	/**
-	 * @param jobId
 	 * @return The sample buffer for the given job
 	 */
-	public double[][][] getSampleBuffer(int jobId) {
-		return samples[jobId];
+	public double[][][] getSampleBuffer() {
+		return samples;
 	}
 }
