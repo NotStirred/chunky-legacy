@@ -1607,11 +1607,11 @@ public class RenderControls extends JDialog implements ViewListener,
 	
 	protected void setCanvasSize(int width, int height) {
 		renderManager.scene().setCanvasSize(width, height);
-		width = renderManager.scene().canvasWidth();
-		height = renderManager.scene().canvasHeight();
-		widthField.setText("" + width);
-		heightField.setText("" + height);
-		view.getCanvas().setPreferredSize(new Dimension(width, height));
+		final int canvasWidth = renderManager.scene().canvasWidth();
+		final int canvasHeight = renderManager.scene().canvasHeight();
+		widthField.setText("" + canvasWidth);
+		heightField.setText("" + canvasHeight);
+		view.getCanvas().setPreferredSize(new Dimension(canvasWidth, canvasHeight));
 		view.pack();
 	}
 

@@ -59,16 +59,6 @@ public class RenderManager extends Thread implements Renderer {
 	public static final int NUM_RENDER_THREADS_DEFAULT =
 			Runtime.getRuntime().availableProcessors();
 	
-	/**
-	 * Minimum canvas width
-	 */
-	public static final int MIN_CANVAS_WIDTH = 20;
-	
-	/**
-	 * Minimum canvas height
-	 */
-	public static final int MIN_CANVAS_HEIGHT = 20;
-
 	static final int SPP = 1;
 	private final int numThreads;
 	
@@ -118,8 +108,8 @@ public class RenderManager extends Thread implements Renderer {
 
 	private RenderStatusListener renderListener;
 	
-	private Object canvasMonitor = new Object();
-
+	private Object bufferMonitor = new Object();
+	
 	/**
 	 * Constructor
 	 * @param canvas
@@ -201,16 +191,16 @@ public class RenderManager extends Thread implements Renderer {
 				scene.pauseWait();
 			}
 			
-			synchronized (canvasMonitor) {
+			synchronized (bufferMonitor) {
 				long frameStart = System.currentTimeMillis();
 				giveTickets();
 				waitOnWorkers();
 				bufferedScene.updateCanvas();
 				bufferedScene.renderTime += System.currentTimeMillis() - frameStart;
-				
-				// repaint canvas
-				canvas.repaint();
 			}
+			
+			// repaint canvas
+			canvas.repaint();
 			
 			// disable JIT for subsequent frames
 			java.lang.Compiler.disable();
@@ -262,7 +252,6 @@ public class RenderManager extends Thread implements Renderer {
 	
 	private void previewLoop() throws InterruptedException {
 		long frameStart;
-		long totalSamples;
 		
 		renderListener.setProgress("Preview", 0, 0, 2);
 		bufferedScene.previewCount = 2;
@@ -275,33 +264,27 @@ public class RenderManager extends Thread implements Renderer {
 				return;
 			}
 			
-			synchronized (canvasMonitor) {
+			synchronized (bufferMonitor) {
 				frameStart = System.currentTimeMillis();
 				giveTickets();
 				waitOnWorkers();
 				bufferedScene.updateCanvas();
 				bufferedScene.renderTime += System.currentTimeMillis() - frameStart;
-				
-				// repaint canvas
-				canvas.repaint();
 			}
 			
-			bufferedScene.previewCount -= 1;
-			bufferedScene.spp += 1;
+			// repaint canvas
+			canvas.repaint();
 			
-			int canvasWidth = bufferedScene.canvasWidth();
-			int canvasHeight = bufferedScene.canvasHeight();
-			totalSamples = bufferedScene.spp
-				* ((long) (canvasWidth * canvasHeight));
+			bufferedScene.previewCount -= 1;
+			bufferedScene.spp = 0;
 			
 			// Update render status display
 			renderListener.setRenderTime(bufferedScene.renderTime);
-			renderListener.setSamplesPerSecond(
-					(int) (totalSamples / (bufferedScene.renderTime / 1000.0)));
-			renderListener.setSPP(bufferedScene.spp);
+			renderListener.setSamplesPerSecond(0);
+			renderListener.setSPP(0);
 			
 			// Notify progress listener
-			renderListener.setProgress("Preview", bufferedScene.spp, 0, 2);
+			renderListener.setProgress("Preview", 2 - bufferedScene.previewCount, 0, 2);
 		}
 	}
 
@@ -376,7 +359,7 @@ public class RenderManager extends Thread implements Renderer {
 	public void saveScene(File targetFile) throws InterruptedException {
 		
 		try {
-			synchronized (this) {
+			synchronized (bufferMonitor) {
 				waitOnWorkers();
 				
 				logger.info("Saving scene description " + targetFile.getName());
@@ -408,22 +391,33 @@ public class RenderManager extends Thread implements Renderer {
 	public void loadScene(File targetFile)
 			throws IOException, SceneLoadingError, InterruptedException {
 		
-		synchronized (this) {
+		synchronized (bufferMonitor) {
 			waitOnWorkers();
 	
 			renderListener.setProgress("Loading scene", 0, 0, 1);
 			
-			scene.loadSceneDescription(context, renderListener, targetFile);
+			bufferedScene.loadSceneDescription(context, renderListener, targetFile);
+			
+			synchronized (this) {
+				int canvasWidth = bufferedScene.canvasWidth();
+				int canvasHeight = bufferedScene.canvasHeight();
+				numJobs = canvasWidth * canvasHeight;
+			}
 			
 			// Update progress bar
-			renderListener.setProgress("Rendering", scene.spp, 0,
-					scene.getTargetSPP());
+			renderListener.setProgress("Rendering",
+					bufferedScene.spp, 0,
+					bufferedScene.getTargetSPP());
 			
-			scene.updateCanvas();
+			scene.set(bufferedScene);
+			scene.copyTransients(bufferedScene);
+			scene.softRefresh();
+			bufferedScene.updateCanvas();
 			canvas.repaint();
-			renderListener.show3DView();
 			
-			bufferedScene.set(scene);
+			renderListener.sceneLoaded();
+			renderListener.renderStateChanged(scene.pathTrace(), scene.isPaused());
+			renderListener.show3DView();
 		}
 	}
 	

@@ -86,6 +86,17 @@ public class Scene implements Refreshable {
 	private static final int DEFAULT_SPP_TARGET = 1000;
 	
 	/**
+	 * Minimum canvas width
+	 */
+	public static final int MIN_CANVAS_WIDTH = 20;
+	
+	/**
+	 * Minimum canvas height
+	 */
+	public static final int MIN_CANVAS_HEIGHT = 20;
+
+	
+	/**
 	 * Default specular reflection coefficient
 	 */
 	private static final float SPECULAR_COEFF = 0.31f;
@@ -232,7 +243,7 @@ public class Scene implements Refreshable {
 			sky.loadSkyMap(ProgramProperties.getProperty("skymap"));
 	}
 	
-	private void initBuffers() {
+	private synchronized void initBuffers() {
 		buffer = new BufferedImage(width, height, BufferedImage.TYPE_INT_RGB);
 		backBuffer = new BufferedImage(width, height, BufferedImage.TYPE_INT_RGB);
 		bufferData = ((DataBufferInt) backBuffer.getRaster().getDataBuffer()).getData();
@@ -275,9 +286,6 @@ public class Scene implements Refreshable {
 		atmosphereEnabled = other.atmosphereEnabled;
 		volumetricFogEnabled = other.volumetricFogEnabled;
 		
-		pathTrace = other.pathTrace;
-		pauseRender = other.pauseRender;
-		
 		camera.set(other.camera);
 		sky.set(other.sky);
 		sun.set(other.sun);
@@ -286,16 +294,21 @@ public class Scene implements Refreshable {
 		
 		spp = other.spp;
 		renderTime = other.renderTime;
+		
+		pathTrace = other.pathTrace;
+		pauseRender = other.pauseRender;
 		refresh = other.refresh;
 		
 		finalized = false;
 		
-		width = other.width;
-		height = other.height;
-		backBuffer = other.backBuffer;
-		buffer = other.buffer;
-		samples = other.samples;
-		bufferData = other.bufferData;
+		if (samples != other.samples) {
+			width = other.width;
+			height = other.height;
+			backBuffer = other.backBuffer;
+			buffer = other.buffer;
+			samples = other.samples;
+			bufferData = other.bufferData;
+		}
 		
 		WaterModel.stillWater = stillWater;
 		Biomes.biomeColorsEnabled = biomeColors;
@@ -308,19 +321,19 @@ public class Scene implements Refreshable {
 	/**
 	 * Save the scene description
 	 * @param context 
-	 * @param progressListener 
+	 * @param renderListener 
 	 * @param targetFile 
 	 * @throws IOException
 	 * @throws InterruptedException
 	 */
 	public synchronized void saveSceneDescription(
 			RenderContext context,
-			ProgressListener progressListener,
+			RenderStatusListener renderListener,
 			File targetFile)
 		throws IOException, InterruptedException {
 		
 		String task = "Saving scene";
-		progressListener.setProgress(task, 0, 0, 2);
+		renderListener.setProgress(task, 0, 0, 2);
 		
 		name = getFrameName(targetFile.getName());
 		DataOutputStream out = new DataOutputStream(
@@ -380,10 +393,11 @@ public class Scene implements Refreshable {
 		rootTag.write(out);
 		out.close();
 		
-		progressListener.setProgress(task, 1, 0, 2);
+		renderListener.setProgress(task, 1, 0, 2);
 		saveDump(context);
 		
-		progressListener.setProgress(task, 2, 0, 2);
+		renderListener.setProgress(task, 2, 0, 2);
+		renderListener.sceneSaved();
 	}
 	
 	/**
@@ -2423,9 +2437,9 @@ public class Scene implements Refreshable {
 	 * @param canvasWidth
 	 * @param canvasHeight
 	 */
-	public void setCanvasSize(int canvasWidth, int canvasHeight) {
-		width = canvasWidth();
-		height = canvasWidth();
+	public synchronized void setCanvasSize(int canvasWidth, int canvasHeight) {
+		width = Math.max(MIN_CANVAS_WIDTH, canvasWidth);
+		height = Math.max(MIN_CANVAS_HEIGHT, canvasHeight);
 		initBuffers();
 		refresh();
 	}
@@ -2666,7 +2680,8 @@ public class Scene implements Refreshable {
 	}
 
 	/**
-	 * Update the canvas
+	 * Prepare the front buffer for rendering by flipping the back and front buffer.
+	 * Draw status text on the front buffer.
 	 */
 	public void updateCanvas() {
 		if (!finalized)
@@ -2705,6 +2720,13 @@ public class Scene implements Refreshable {
 	 */
 	public void setBufferFinalization(boolean value) {
 		finalizeBuffer = value;
+	}
+
+	/**
+	 * Refresh without resetting SPP count.
+	 */
+	public void softRefresh() {
+		refresh = true;
 	}
 
 }
