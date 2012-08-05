@@ -16,6 +16,9 @@
  */
 package se.llbit.chunky.world;
 
+import java.util.HashSet;
+import java.util.Set;
+
 import se.llbit.chunky.model.BedModel;
 import se.llbit.chunky.model.BlockModel;
 import se.llbit.chunky.model.BrewingStandModel;
@@ -2720,6 +2723,19 @@ public class Block {
 	
 	private Texture frontTexture;
 	private Texture icon;
+	
+	private static final Set<Block> redstoneConnectors = new HashSet<Block>();
+	static {
+		redstoneConnectors.add(REDSTONEWIRE);
+		redstoneConnectors.add(REDSTONETORCHOFF);
+		redstoneConnectors.add(REDSTONETORCHON);
+		redstoneConnectors.add(REDSTONEREPEATEROFF);
+		redstoneConnectors.add(REDSTONEREPEATERON);
+		redstoneConnectors.add(LEVER);
+		redstoneConnectors.add(STONEBUTTON);
+		redstoneConnectors.add(TRIPWIREHOOK);
+		redstoneConnectors.add(TRIPWIREHOOK);
+	}
 
 	Block(int id, String name, Texture texture) {
 		this(id, name, texture, texture);
@@ -2802,5 +2818,9 @@ public class Block {
 	
 	public boolean isIronBarsConnector() {
 		return isSolid || this == IRONBARS;
+	}
+	
+	public boolean isRedstoneWireConnector() {
+		return redstoneConnectors.contains(this);
 	}
 }

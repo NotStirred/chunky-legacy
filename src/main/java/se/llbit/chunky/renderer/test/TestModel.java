@@ -18,6 +18,7 @@ package se.llbit.chunky.renderer.test;
 
 import se.llbit.chunky.model.BrewingStandModel;
 import se.llbit.chunky.model.Model;
+import se.llbit.chunky.model.RedstoneWireModel;
 import se.llbit.chunky.model.SignPostModel;
 import se.llbit.chunky.model.SpriteModel;
 import se.llbit.chunky.model.TripwireHookModel;
@@ -51,7 +52,8 @@ public class TestModel {
 	 * @param ray
 	 */
 	public void intersect(Ray ray) {
-		SignPostModel.intersect(ray);
+		ray.currentMaterial = 1 << 12;
+		RedstoneWireModel.intersect(ray);
 	}
 
 }

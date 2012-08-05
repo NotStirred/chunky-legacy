@@ -9,9 +9,30 @@ import se.llbit.math.Vector4d;
 
 @SuppressWarnings("javadoc")
 public class RedstoneWireModel {
-	private static final Quad quad =
-			new Quad(new Vector3d(1, 0, 0), new Vector3d(0, 0, 0),
-				new Vector3d(1, 0, 1), new Vector4d(1, 0, 0, 1));
+	private static final Quad[] quads = {
+		// no connection
+		new Quad(new Vector3d(11/16., 0, 5/16.), new Vector3d(5/16., 0, 5/16.),
+			new Vector3d(11/16., 0, 11/16.), new Vector4d(11/16., 5/16., 11/16., 5/16.)),
+		
+		// EW connection
+		new Quad(new Vector3d(1, 0, 0), new Vector3d(0, 0, 0),
+			new Vector3d(1, 0, 1), new Vector4d(1, 0, 0, 1)),
+		
+		// NS connection
+		new Quad(new Vector3d(1, 0, 1), new Vector3d(1, 0, 0),
+			new Vector3d(0, 0, 1), new Vector4d(1, 0, 1, 0)),
+		
+		// NSEW connection
+		new Quad(new Vector3d(1, 0, 0), new Vector3d(0, 0, 0),
+			new Vector3d(1, 0, 1), new Vector4d(1, 0, 0, 1)),
+	};
+	
+	private static final Texture[] tex = {
+		Texture.redstoneWireCross,
+		Texture.redstoneWire,
+		Texture.redstoneWire,
+		Texture.redstoneWireCross,
+	};
 	
 	private static final float[][] wireColor = new float[16][3];
 	
@@ -31,9 +52,11 @@ public class RedstoneWireModel {
 
 	public static boolean intersect(Ray ray) {
 		int power = ray.getBlockData();
+		int connection = 3 & (ray.currentMaterial >> 12);
 		ray.t = Double.POSITIVE_INFINITY;
+		Quad quad = quads[connection];
 		if (quad.intersect(ray)) {
-			float[] color = Texture.redstoneWireCross.getColor(ray.u, ray.v);
+			float[] color = tex[connection].getColor(ray.u, ray.v);
 			if (color[3] > Ray.EPSILON) {
 				ray.color.x = color[0] * wireColor[power][0];
 				ray.color.y = color[1] * wireColor[power][1];

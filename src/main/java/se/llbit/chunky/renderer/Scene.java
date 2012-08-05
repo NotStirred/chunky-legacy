@@ -1708,10 +1708,32 @@ public class Scene implements Refreshable {
 							other = Block.values[0xFF & octree.get(x - 1, cy, z)];
 							if (other == Block.TRIPWIRE || other == Block.TRIPWIREHOOK) {
 								type |= 1 << 12;
+							} else {
+								other = Block.values[0xFF & octree.get(x + 1, cy, z)];
+								if (other == Block.TRIPWIRE || other == Block.TRIPWIREHOOK) {
+									type |= 1 << 12;
+								}
 							}
-							other = Block.values[0xFF & octree.get(x + 1, cy, z)];
-							if (other == Block.TRIPWIRE || other == Block.TRIPWIREHOOK) {
+							octree.set(type, x, cy, z);
+							break;
+						case Block.REDSTONEWIRE_ID:
+							other = Block.values[0xFF & octree.get(x - 1, cy, z)];
+							if (other.isRedstoneWireConnector()) {
 								type |= 1 << 12;
+							} else {
+								other = Block.values[0xFF & octree.get(x + 1, cy, z)];
+								if (other.isRedstoneWireConnector()) {
+									type |= 1 << 12;
+								}
+							}
+							other = Block.values[0xFF & octree.get(x, cy, z - 1)];
+							if (other.isRedstoneWireConnector()) {
+								type |= 1 << 13;
+							} else {
+								other = Block.values[0xFF & octree.get(x, cy, z + 1)];
+								if (other.isRedstoneWireConnector()) {
+									type |= 1 << 13;
+								}
 							}
 							octree.set(type, x, cy, z);
 							break;
