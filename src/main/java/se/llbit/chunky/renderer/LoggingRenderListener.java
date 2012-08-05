@@ -53,7 +53,7 @@ public class LoggingRenderListener implements RenderStatusListener {
 	}
 
 	@Override
-	public void show3DView() {
+	public void chunksLoaded() {
 	}
 
 	@Override

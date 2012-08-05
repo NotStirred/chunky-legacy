@@ -6,6 +6,7 @@
       most cases
     * Redstone repeater is rendered with correct direction and with the
       two attached redstone torches
+    * Fixed possible deadlock when changing canvas size
     
 1.0.13 - 2012-08-02
     * Chunky does not crash if it can not locate the default

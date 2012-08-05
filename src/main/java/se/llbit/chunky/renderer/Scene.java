@@ -521,9 +521,6 @@ public class Scene implements Refreshable {
 		
 		loadDump(context, renderListener);
 		
-		if (renderListener != null)
-			renderListener.sceneLoaded();
-		
 		// Load the chunks from the world
 		if (result.containsKey(cvf_chunkList)) {
 			ListTag chunkList = (ListTag) result.get(cvf_chunkList);

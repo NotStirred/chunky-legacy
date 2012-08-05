@@ -1656,6 +1656,7 @@ public class RenderControls extends JDialog implements ViewListener,
 		heightField.setText("" + height);
 		view.getCanvas().setPreferredSize(new Dimension(width, height));
 		view.pack();
+		show3DView();
 	}
 
 	/**
@@ -1759,5 +1760,10 @@ public class RenderControls extends JDialog implements ViewListener,
 			startRenderBtn.setText("START");
 			stopRenderBtn.setEnabled(false);
 		}
+	}
+
+	@Override
+	public void chunksLoaded() {
+		show3DView();
 	}
 }

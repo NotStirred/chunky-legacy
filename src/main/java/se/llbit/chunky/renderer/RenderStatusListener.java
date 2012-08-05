@@ -22,9 +22,9 @@ package se.llbit.chunky.renderer;
 public interface RenderStatusListener extends ProgressListener {
 
 	/**
-	 * Show the 3D preview window.
+	 * Called when chunks have been loaded.
 	 */
-	public void show3DView();
+	public void chunksLoaded();
 	
 	/**
 	 * Update render time status label

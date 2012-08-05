@@ -32,7 +32,6 @@ import java.awt.event.WindowListener;
 
 import javax.swing.JDialog;
 import javax.swing.JFrame;
-import javax.swing.JPanel;
 
 import se.llbit.chunky.renderer.Renderer;
 
@@ -57,12 +56,9 @@ public class Chunk3DView extends JDialog {
     	
     	super(parentFrame, "3D Chunk View");
         
-        JPanel panel = new JPanel(new BorderLayout());
-        getContentPane().add(panel);
-        
         canvas = new RenderCanvas();
         
-        panel.add(canvas, BorderLayout.CENTER);
+        setContentPane(canvas);
         
         setDefaultCloseOperation(JDialog.DO_NOTHING_ON_CLOSE);
         setModalityType(ModalityType.MODELESS);

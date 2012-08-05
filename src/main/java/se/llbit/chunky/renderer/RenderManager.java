@@ -417,7 +417,6 @@ public class RenderManager extends Thread implements Renderer {
 			
 			renderListener.sceneLoaded();
 			renderListener.renderStateChanged(scene.pathTrace(), scene.isPaused());
-			renderListener.show3DView();
 		}
 	}
 	
@@ -500,7 +499,7 @@ public class RenderManager extends Thread implements Renderer {
 	public void loadChunks(World world, Collection<ChunkPosition> chunksToLoad) {
 		scene.loadChunks(renderListener, world, chunksToLoad);
 		scene.moveCameraToCenter();
-		renderListener.show3DView();
+		renderListener.chunksLoaded();
 	}
 
 	/**
