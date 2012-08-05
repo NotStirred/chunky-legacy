@@ -149,8 +149,18 @@ public class Chunky implements ChunkDiscoveryListener {
 		boolean selectedWorld = false;
 		String sceneName = null;
 		String texturePack = null;
+		String scenePath = null;
 		int renderThreads = Runtime.getRuntime().availableProcessors();
 		File worldDir = null;
+		
+		// headless stuff
+		float yaw = 0;
+		float pitch = 0;
+		int fov = 0;
+		int tspp = 200;
+		boolean moveToPlayer = false;
+		String dumpName = null;
+		
 		for (int i = 0; i < args.length; ++i) {
 			if (args[i].equals("-texture") && args.length > i+1) {
 				i += 1;
@@ -160,6 +170,26 @@ public class Chunky implements ChunkDiscoveryListener {
 			} else if (args[i].equals("-render")) {
 				i += 1;
 				sceneName = args[i];
+			} else if (args[i].equals("-yaw")) {
+				i += 1;
+				yaw = Float.parseFloat(args[i]);
+			} else if (args[i].equals("-pitch")) {
+				i += 1;
+				pitch = Float.parseFloat(args[i]);
+			} else if (args[i].equals("-fov")) {
+				i += 1;
+				fov = Integer.parseInt(args[i]);
+			} else if (args[i].equals("-tspp")) {
+				i += 1;
+				tspp = Integer.parseInt(args[i]);
+			} else if (args[i].equals("-toplayer")) {
+				moveToPlayer  = true;
+			} else if (args[i].equals("-scene")) {
+				i += 1;
+				scenePath = args[i];
+			} else if (args[i].equals("-dump")) {
+				i += 1;
+				dumpName = args[i];
 			} else if (args[i].equals("-threads")) {
 				i += 1;
 				renderThreads = Math.max(1, Integer.parseInt(args[i]));
@@ -179,26 +209,62 @@ public class Chunky implements ChunkDiscoveryListener {
 				TexturePackLoader.loadTexturePack(getMinecraftJar());
 		}
 		
+		
 		if (sceneName != null) {
-			// start headless mode
 			
-			// use the current working directory as scene directory
-			// TODO: use command-line flag to specify scene directory
-			File sceneDir = new File(System.getProperty("user.dir"));
+			// Start Headless
+			
+			if (scenePath == null) {
+				scenePath = System.getProperty("user.dir");
+			}
+			File sceneDir = new File(scenePath);
+			
+			logger.info("Scene Directory: " + scenePath);
 			
 			RenderContext renderContext = new RenderContext(sceneDir, renderThreads);
 			RenderManager renderManager = new RenderManager(
 					new PlaceholderRenderCanvas(),
 					renderContext, new PlaceholderRenderStatusListener());
 			renderManager.start();
-		
+			renderManager.setHeadless();
+			
 			try {
-				renderManager.loadScene(new File(sceneName));
-				if (!renderManager.scene().pathTrace()) {
-					renderManager.scene().startRender();
-				} else {
-					renderManager.scene().resumeRender();
+				
+				// load scene
+				renderManager.loadScene(new File(scenePath + sceneName));
+				
+				if(dumpName != null){
+					renderManager.scene().setName(dumpName);
 				}
+				
+				// set sps
+				renderManager.scene().setTargetSPP(tspp);
+				logger.info("Setting Target SPP to " + tspp);
+				
+				// hackish thing to make it actually dump the targeted render
+				renderManager.scene().setDumpFrequency(renderManager.scene().getTargetSPP()-1);
+				renderManager.scene().refresh();
+				
+				if(moveToPlayer){
+					logger.info("Moving camera to player.");
+					renderManager.scene().camera().moveToPlayer(getWorld());
+				}
+				
+				if(fov != 0){
+					logger.info("Setting FoV to: " + fov);
+					
+					renderManager.scene().moveCameraToPlayer();
+					renderManager.scene().camera().setFoV(fov);
+				}
+				
+				if(pitch != 0 || yaw != 0){
+					logger.info("Setting View to: yaw-" + yaw + " pitch-" + pitch);
+					renderManager.scene().camera().rotateView(yaw, pitch);
+				}
+				
+				renderManager.scene().refresh();
+				renderManager.scene().startRender();
+				
 			} catch (IOException e) {
 				logger.error("IO error while loading scene", e);
 			} catch (SceneLoadingError e) {

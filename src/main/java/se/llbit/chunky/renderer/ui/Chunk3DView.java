@@ -127,6 +127,9 @@ public class Chunk3DView extends JDialog {
                 case KeyEvent.VK_F:
                 	listener.onMoveDown();
                     break;
+                case KeyEvent.VK_Y:
+                	listener.onKeyFrame();
+                    break;
                 }
             }
         });

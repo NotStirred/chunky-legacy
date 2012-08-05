@@ -16,6 +16,7 @@
  */
 package se.llbit.chunky.renderer;
 
+import java.util.ArrayList;
 import java.util.Random;
 
 import se.llbit.chunky.world.World;
@@ -83,6 +84,8 @@ public class Camera {
 	
 	private double focalOffset = 2;
 	private boolean infDof = true;
+	
+	public ArrayList<String> keyFrames = new ArrayList<String>();
 
 	/**
 	 * Create a new camera
@@ -147,6 +150,53 @@ public class Camera {
 		infDof = tag.get("infDof").byteValue() != 0;
 		calcFovTan();
 		updateTransform();
+	}
+	
+	public String keyFrame(){
+		String csv = "";
+		csv += (pos.x) + ",";
+		csv += (pos.y) + ",";
+		csv += (pos.z) + ",";
+		csv += (pitch) + ",";
+		csv += (yaw) + ",";
+		csv += (fov) + ",";
+		csv += (dof) + ",";
+		csv += (infDof ? 1 : 0) + ",";
+		csv += (focalOffset);
+		keyFrames.add(csv);
+		
+		Object[] temp_keys = keyFrames.toArray();
+		
+		if(temp_keys.length == 2){
+			String[] temp_frame = temp_keys[1].toString().split(",");
+			double tmp_x = Double.parseDouble(temp_frame[0]);
+			double tmp_y = Double.parseDouble(temp_frame[1]);
+			double tmp_z = Double.parseDouble(temp_frame[2]);
+			double tmp_pitch = Double.parseDouble(temp_frame[3]);
+			double tmp_yaw = Double.parseDouble(temp_frame[4]);
+			double tmp_fov = Double.parseDouble(temp_frame[5]);
+			double tmp_dof = Double.parseDouble(temp_frame[6]);
+			double tmp_infDof = Double.parseDouble(temp_frame[7]);
+			
+			int intf = 100;
+			
+			for(int i = 0; i < intf; i++){
+				
+				pos.set((pos.x-(((pos.x-tmp_x)/intf))*i), (pos.y-(((pos.y-tmp_y)/intf))*i), (pos.z-(((pos.z-tmp_z)/intf))*i));
+				System.out.println("Frame: "+(pos.x-(((pos.x-tmp_x)/intf))*i)+", "+(pos.y-(((pos.y-tmp_y)/intf))*i)+", "+(pos.z-(((pos.z-tmp_z)/intf))*i));
+				scene.refresh();
+				//pitch = tmp_pitch/i;
+				//yaw = tmp_yaw/i;
+				try {
+					Thread.sleep(100);
+				} catch (InterruptedException e) {
+					// TODO Auto-generated catch block
+					e.printStackTrace();
+				}
+			}
+		}
+		
+		return csv;
 	}
 
 	private void calcFovTan() {

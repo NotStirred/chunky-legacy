@@ -312,6 +312,10 @@ public class TestRenderer extends Thread implements ViewListener,
 		notifyAll();
 	}
 	
+	public void onKeyFrame(){
+		
+	}
+	
 	private synchronized void waitRefresh() throws InterruptedException {
 		while (!refresh)
 			wait();

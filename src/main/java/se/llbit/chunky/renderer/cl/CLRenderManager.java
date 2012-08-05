@@ -588,4 +588,10 @@ public class CLRenderManager extends Thread implements Renderer,
 		// TODO Auto-generated method stub
 		
 	}
+
+	@Override
+	public void onKeyFrame() {
+		// TODO Auto-generated method stub
+		
+	}
 }

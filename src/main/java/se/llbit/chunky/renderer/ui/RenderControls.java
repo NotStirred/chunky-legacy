@@ -1570,6 +1570,10 @@ public class RenderControls extends JDialog implements ViewListener,
                 (Math.PI / 250) * dy);
 		
 	}
+	
+	public void onKeyFrame(){
+		logger.debug(renderManager.scene().camera().keyFrame());
+	}
 
 	/**
 	 * Set the name of the current scene

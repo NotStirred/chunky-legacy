@@ -60,6 +60,11 @@ public interface ViewListener {
 	 * Camera moved down
 	 */
 	void onMoveDown();
+	
+	/**
+	 * Save a key frame.
+	 */
+	void onKeyFrame();
 
 	/**
 	 * Mouse was dragged

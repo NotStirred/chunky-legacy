@@ -106,6 +106,8 @@ public class RenderManager extends Thread implements Renderer {
 	private boolean finalized = false;
 	private boolean dumpNextFrame = false;
 	
+	public static boolean headless = false;
+	
 	private RenderableCanvas canvas;
 	private Thread[] workers;
 	private BufferedImage buffer;
@@ -273,8 +275,10 @@ public class RenderManager extends Thread implements Renderer {
 			String eta = String.format("%d:%02d:%02d", hours, minutes, seconds);
 			renderListener.setProgress("Rendering", bufferedScene.spp,
 					0, target, eta);
+			
+			//printProgBar(Math.round( ((bufferedScene.spp/(float)target)*100) * 100.0f) / 100.0f);
 
-			if (dumpNextFrame) {
+			if (dumpNextFrame && !headless) {
 				// save the current frame
 				saveFrame(bufferedScene.spp);
 
@@ -289,10 +293,31 @@ public class RenderManager extends Thread implements Renderer {
 			if (bufferedScene.spp >= bufferedScene.getTargetSPP()) {
 				scene.pauseRender();
 				renderListener.renderStateChanged(scene.pathTrace(), scene.isPaused());
+				if(headless){
+					saveFrame(bufferedScene.spp);
+					interrupt();
+				}
 			}
 		}
 		
 		
+	}
+	
+	public static void printProgBar(float percent){
+	    StringBuilder bar = new StringBuilder("[");
+	    
+	    for(int i = 0; i < 50; i++){
+	        if( i < (percent/2)){
+	            bar.append("=");
+	        }else if( i == (percent/2)){
+	            bar.append("=");
+	        }else{
+	            bar.append(" ");
+	        }
+	    }
+
+	    bar.append("]   " + percent + "%     ");
+	    System.out.print("\rRender Progress: " + bar.toString());
 	}
 	
 	private void previewLoop() throws InterruptedException {
@@ -896,4 +921,13 @@ public class RenderManager extends Thread implements Renderer {
 	public double[][][] getSampleBuffer(int jobId) {
 		return samples[jobId];
 	}
+	
+	public void setHeadless(){
+		headless = true;
+	}
+	
+	public boolean getHeadless(){
+		return headless;
+	}
+	
 }

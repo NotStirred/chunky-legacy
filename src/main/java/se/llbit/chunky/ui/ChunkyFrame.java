@@ -32,6 +32,7 @@ import org.apache.log4j.Logger;
 
 import se.llbit.chunky.main.Chunky;
 import se.llbit.chunky.main.Messages;
+import se.llbit.chunky.renderer.RenderManager;
 import se.llbit.chunky.world.World;
 import se.llbit.util.ProgramProperties;
 
@@ -128,8 +129,11 @@ public class ChunkyFrame extends JFrame {
 		map.repaint();
 		minimap.repaint();
 		
-		requestFocus();
-
+		rootLogger.debug("Headless: " + RenderManager.headless);
+		if(!RenderManager.headless){
+			requestFocus();
+		}
+		
 		worldLoaded(chunky.getWorld());
 	}
 	
