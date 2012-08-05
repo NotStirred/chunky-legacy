@@ -61,6 +61,8 @@ public class SceneSelector extends JDialog implements ListSelectionListener {
 	 * @param context 
 	 */
 	public SceneSelector(RenderControls controls, RenderContext context) {
+		super(controls, "Load Scene");
+		
 		this.controls = controls;
 		this.context = context;
 		
@@ -69,12 +71,11 @@ public class SceneSelector extends JDialog implements ListSelectionListener {
 		setDefaultCloseOperation(WindowConstants.DISPOSE_ON_CLOSE);
 		
 		if (controls != null) {
-			setModalityType(Dialog.ModalityType.DOCUMENT_MODAL);
+			setModalityType(Dialog.ModalityType.MODELESS);
 		} else {
 			setModalityType(Dialog.ModalityType.APPLICATION_MODAL);
 		}
 		
-		setTitle("Load Scene");
 		pack();
 		setLocationRelativeTo(controls);
 		setVisible(true);
