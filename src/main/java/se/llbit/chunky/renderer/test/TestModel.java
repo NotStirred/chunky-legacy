@@ -71,8 +71,8 @@ public class TestModel {
 	 * @param ray
 	 */
 	public void intersect(Ray ray) {
-		ray.currentMaterial = 3<<8;
-		RedstoneRepeaterModel.intersect(ray, Texture.redstoneRepeaterOff);
+		ray.currentMaterial = (2<<10) | (3<<8);
+		RedstoneRepeaterModel.intersect(ray, 1);
 	}
 
 }

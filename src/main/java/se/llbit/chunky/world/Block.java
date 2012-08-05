@@ -1222,7 +1222,7 @@ public class Block {
 		}
 		@Override
 		public boolean intersect(Ray ray) {
-			return RedstoneRepeaterModel.intersect(ray, Texture.redstoneRepeaterOff);
+			return RedstoneRepeaterModel.intersect(ray, 0);
 		}
 	};
 	public static final Block REDSTONEREPEATERON = new Block(0x5E, "Redstone Repeater (on)", Texture.redstoneRepeaterOn) {
@@ -1233,7 +1233,7 @@ public class Block {
 		}
 		@Override
 		public boolean intersect(Ray ray) {
-			return RedstoneRepeaterModel.intersect(ray, Texture.redstoneRepeaterOn);
+			return RedstoneRepeaterModel.intersect(ray, 1);
 		}
 	};
 	public static final Block LOCKEDCHEST = new Block(0x5F, "Locked Chest", Texture.chestFront) {
