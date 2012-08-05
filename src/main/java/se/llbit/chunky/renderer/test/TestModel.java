@@ -18,6 +18,7 @@ package se.llbit.chunky.renderer.test;
 
 import se.llbit.chunky.model.BrewingStandModel;
 import se.llbit.chunky.model.Model;
+import se.llbit.chunky.model.RedstoneRepeaterModel;
 import se.llbit.chunky.model.RedstoneWireModel;
 import se.llbit.chunky.model.SignPostModel;
 import se.llbit.chunky.model.SpriteModel;
@@ -70,10 +71,8 @@ public class TestModel {
 	 * @param ray
 	 */
 	public void intersect(Ray ray) {
-		if (quads[3].intersect(ray)) {
-			Texture.redstoneWire.getColor(ray);
-			return;
-		}
+		ray.currentMaterial = 3<<8;
+		RedstoneRepeaterModel.intersect(ray, Texture.redstoneRepeaterOff);
 	}
 
 }

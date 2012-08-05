@@ -24,7 +24,7 @@ import se.llbit.math.Vector4d;
 
 @SuppressWarnings("javadoc")
 public class RedstoneRepeaterModel {
-	private static Quad[] faces = {
+	private static Quad[] north = {
 		// front
 		new Quad(new Vector3d(1, 0, 0), new Vector3d(0, 0, 0),
 				new Vector3d(1, .125, 0), new Vector4d(1, 0, 0, .125)),
@@ -43,16 +43,22 @@ public class RedstoneRepeaterModel {
 	
 		// top
 		new Quad(new Vector3d(1, .125, 0), new Vector3d(0, .125, 0),
-				new Vector3d(1, .125, 1), new Vector4d(1, 0, 0, 1)),
-		
-		// bottom
-		new Quad(new Vector3d(0, 0, 0), new Vector3d(1, 0, 0),
-				new Vector3d(0, 0, 1), new Vector4d(0, 1, 0, 1)),
+				new Vector3d(1, .125, 1), new Vector4d(1, 0, 1, 0)),
 	};
+	
+	private static final Quad[][] rot = new Quad[4][];
+	
+	static {
+		rot[0] = north;
+		rot[1] = Model.rotateY(rot[0]);
+		rot[2] = Model.rotateY(rot[1]);
+		rot[3] = Model.rotateY(rot[2]);
+	}
 
 	public static boolean intersect(Ray ray, Texture texture) {
 		boolean hit = false;
 		ray.t = Double.POSITIVE_INFINITY;
+		Quad[] faces = rot[ray.getBlockData() & 3];
 		for (Quad face : faces) {
 			if (face.intersect(ray)) {
 				texture.getColor(ray);
