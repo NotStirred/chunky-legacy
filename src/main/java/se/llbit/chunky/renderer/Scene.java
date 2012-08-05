@@ -2095,10 +2095,8 @@ public class Scene implements Refreshable {
 	 * @throws InterruptedException
 	 */
 	public synchronized void pauseWait() throws InterruptedException {
-		synchronized (this) {
-			while (pauseRender)
-				wait();
-		}
+		while (pauseRender)
+			wait();
 	}
 	
 	/**
@@ -2616,56 +2614,54 @@ public class Scene implements Refreshable {
 	public synchronized void updateCanvas(String warningText) {
 		finalized = false;
 		
-		synchronized (backBuffer) {
-			try {
-				// flip buffers
-				BufferedImage tmp = buffer;
-				buffer = backBuffer;
-				backBuffer = tmp;
-		
-				bufferData = ((DataBufferInt) backBuffer.getRaster().getDataBuffer()).getData();
-				
-				Graphics g = buffer.getGraphics();
+		try {
+			// flip buffers
+			BufferedImage tmp = buffer;
+			buffer = backBuffer;
+			backBuffer = tmp;
 	
-				if (!warningText.isEmpty()) {
-					g.setColor(java.awt.Color.red);
+			bufferData = ((DataBufferInt) backBuffer.getRaster().getDataBuffer()).getData();
+			
+			Graphics g = buffer.getGraphics();
+
+			if (!warningText.isEmpty()) {
+				g.setColor(java.awt.Color.red);
+				int x0 = width/2;
+				int y0 = height/2;
+				g.setFont(infoFont);
+				if (fontMetrics == null) {
+					fontMetrics = g.getFontMetrics();
+				}
+				g.drawString(warningText,
+						x0 - fontMetrics.stringWidth(warningText)/2, y0);
+			} else {
+			
+				if (!pathTrace()) {
 					int x0 = width/2;
 					int y0 = height/2;
+					g.setColor(java.awt.Color.white);
+					g.drawLine(x0, y0-4, x0, y0+4);
+					g.drawLine(x0-4, y0, x0+4, y0);
+					Ray ray = rayPool.get();
+					trace(ray);
 					g.setFont(infoFont);
-					if (fontMetrics == null) {
-						fontMetrics = g.getFontMetrics();
+					if (ray.hit) {
+						g.drawString(String.format("target: %.2f m", ray.distance), 5, height-18);
+						g.drawString(String.format("[0x%08X] %s (%s)",
+								ray.currentMaterial,
+								ray.getCurrentBlock(),
+								ray.getBlockExtraInfo()), 5, height-5);
 					}
-					g.drawString(warningText,
-							x0 - fontMetrics.stringWidth(warningText)/2, y0);
-				} else {
-				
-					if (!pathTrace()) {
-						int x0 = width/2;
-						int y0 = height/2;
-						g.setColor(java.awt.Color.white);
-						g.drawLine(x0, y0-4, x0, y0+4);
-						g.drawLine(x0-4, y0, x0+4, y0);
-						Ray ray = rayPool.get();
-						trace(ray);
-						g.setFont(infoFont);
-						if (ray.hit) {
-							g.drawString(String.format("target: %.2f m", ray.distance), 5, height-18);
-							g.drawString(String.format("[0x%08X] %s (%s)",
-									ray.currentMaterial,
-									ray.getCurrentBlock(),
-									ray.getBlockExtraInfo()), 5, height-5);
-						}
-						Vector3d pos = camera.getPosition();
-						g.drawString(String.format("(%.1f, %.1f, %.1f)",
-								pos.x, pos.y, pos.z), 5, 11);
-						rayPool.dispose(ray);
-					}
+					Vector3d pos = camera.getPosition();
+					g.drawString(String.format("(%.1f, %.1f, %.1f)",
+							pos.x, pos.y, pos.z), 5, 11);
+					rayPool.dispose(ray);
 				}
-				
-				g.dispose();
-			} catch (IllegalStateException e) {
-				logger.error("Unexpected exception while rendering back buffer", e);
 			}
+			
+			g.dispose();
+		} catch (IllegalStateException e) {
+			logger.error("Unexpected exception while rendering back buffer", e);
 		}
 	}
 
@@ -2684,7 +2680,7 @@ public class Scene implements Refreshable {
 	 * @param canvasWidth The canvas width
 	 * @param canvasHeight The canvas height
 	 */
-	public void drawBufferedImage(Graphics g, int canvasWidth, int canvasHeight) {
+	public synchronized void drawBufferedImage(Graphics g, int canvasWidth, int canvasHeight) {
 		g.drawImage(buffer, 0, 0, canvasWidth, canvasHeight, null);
 	}
 

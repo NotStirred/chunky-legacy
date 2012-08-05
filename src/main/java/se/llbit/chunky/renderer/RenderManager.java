@@ -419,10 +419,11 @@ public class RenderManager extends Thread implements Renderer {
 			renderListener.setProgress("Rendering", scene.spp, 0,
 					scene.getTargetSPP());
 			
-			bufferedScene.set(scene);
-			bufferedScene.updateCanvas();
+			scene.updateCanvas();
 			canvas.repaint();
 			renderListener.show3DView();
+			
+			bufferedScene.set(scene);
 		}
 	}
 	
