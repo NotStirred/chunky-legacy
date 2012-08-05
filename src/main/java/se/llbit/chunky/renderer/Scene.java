@@ -36,6 +36,7 @@ import org.apache.log4j.Logger;
 import se.llbit.chunky.model.WaterModel;
 import se.llbit.chunky.world.Biomes;
 import se.llbit.chunky.world.Block;
+import se.llbit.chunky.world.BlockData;
 import se.llbit.chunky.world.Chunk;
 import se.llbit.chunky.world.ChunkPosition;
 import se.llbit.chunky.world.World;
@@ -1717,24 +1718,75 @@ public class Scene implements Refreshable {
 							octree.set(type, x, cy, z);
 							break;
 						case Block.REDSTONEWIRE_ID:
-							other = Block.values[0xFF & octree.get(x - 1, cy, z)];
-							if (other.isRedstoneWireConnector()) {
-								type |= 1 << 12;
-							} else {
-								other = Block.values[0xFF & octree.get(x + 1, cy, z)];
-								if (other.isRedstoneWireConnector()) {
-									type |= 1 << 12;
+							Block above = Block.values[0xFF & octree.get(x, cy + 1, z)];
+							Block west = Block.values[0xFF & octree.get(x - 1, cy, z)];
+							Block east = Block.values[0xFF & octree.get(x + 1, cy, z)];
+							Block north = Block.values[0xFF & octree.get(x, cy, z - 1)];
+							Block south = Block.values[0xFF & octree.get(x, cy, z + 1)];
+							
+							if (above == Block.AIR) {
+								Block westAbove = Block.values[0xFF & octree.get(x - 1, cy + 1, z)];
+								if (west.isSolid && westAbove == Block.REDSTONEWIRE) {
+									// wire on west block side
+									type |= 1 << BlockData.RSW_WEST_CONNECTION;
+									type |= 1 << BlockData.RSW_WEST_SIDE;
+								}
+								Block eastAbove = Block.values[0xFF & octree.get(x + 1, cy + 1, z)];
+								if (east.isSolid && eastAbove == Block.REDSTONEWIRE) {
+									// wire on east block side
+									type |= 1 << BlockData.RSW_EAST_CONNECTION;
+									type |= 1 << BlockData.RSW_EAST_SIDE;
+								}
+								Block northAbove = Block.values[0xFF & octree.get(x, cy + 1, z - 1)];
+								if (north.isSolid && northAbove == Block.REDSTONEWIRE) {
+									// wire on north block side
+									type |= 1 << BlockData.RSW_NORTH_CONNECTION;
+									type |= 1 << BlockData.RSW_NORTH_SIDE;
+								}
+								Block southAbove = Block.values[0xFF & octree.get(x, cy + 1, z + 1)];
+								if (south.isSolid && southAbove == Block.REDSTONEWIRE) {
+									// wire on south block side
+									type |= 1 << BlockData.RSW_SOUTH_CONNECTION;
+									type |= 1 << BlockData.RSW_SOUTH_SIDE;
 								}
 							}
-							other = Block.values[0xFF & octree.get(x, cy, z - 1)];
-							if (other.isRedstoneWireConnector()) {
-								type |= 1 << 13;
-							} else {
-								other = Block.values[0xFF & octree.get(x, cy, z + 1)];
-								if (other.isRedstoneWireConnector()) {
-									type |= 1 << 13;
+							
+							if (west.isRedstoneWireConnector()) {
+								type |= 1 << BlockData.RSW_WEST_CONNECTION;
+							} else if (west == Block.AIR) {
+								Block westBelow = Block.values[0xFF & octree.get(x - 1, cy - 1, z)];
+								if (westBelow == Block.REDSTONEWIRE) {
+									type |= 1 << BlockData.RSW_WEST_CONNECTION;
 								}
 							}
+							
+							if (east.isRedstoneWireConnector()) {
+								type |= 1 << BlockData.RSW_EAST_CONNECTION;
+							} else if (east == Block.AIR) {
+								Block eastBelow = Block.values[0xFF & octree.get(x + 1, cy - 1, z)];
+								if (eastBelow == Block.REDSTONEWIRE) {
+									type |= 1 << BlockData.RSW_EAST_CONNECTION;
+								}
+							}
+							
+							if (north.isRedstoneWireConnector() || south.isRedstoneWireConnector()) {
+								type |= 1 << BlockData.RSW_NORTH_CONNECTION;
+							} else if (north == Block.AIR) {
+								Block northBelow = Block.values[0xFF & octree.get(x, cy - 1, z - 1)];
+								if (northBelow == Block.REDSTONEWIRE) {
+									type |= 1 << BlockData.RSW_NORTH_CONNECTION;
+								}
+							}
+							
+							if (south.isRedstoneWireConnector()) {
+								type |= 1 << BlockData.RSW_SOUTH_CONNECTION;
+							} else if (south == Block.AIR) {
+								Block southBelow = Block.values[0xFF & octree.get(x, cy - 1, z + 1)];
+								if (southBelow == Block.REDSTONEWIRE) {
+									type |= 1 << BlockData.RSW_SOUTH_CONNECTION;
+								}
+							}
+							
 							octree.set(type, x, cy, z);
 							break;
 						case Block.MELONSTEM_ID:

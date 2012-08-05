@@ -40,11 +40,29 @@ public class TestModel {
 	private AABB[] boxes;
 	private Quad[] quads;
 	private Triangle[] triangles;
-
+	
 	/**
 	 * Set up the model
 	 */
 	public void setUp() {
+		// north east
+		quads = new Quad[] {
+		// east
+		new Quad(new Vector3d(1, 1, 0), new Vector3d(1, 0, 0),
+			new Vector3d(1, 1, 1), new Vector4d(1, 0, 1, 0)),
+		
+		// west
+		new Quad(new Vector3d(0, 1, 1), new Vector3d(0, 0, 1),
+			new Vector3d(0, 1, 0), new Vector4d(1, 0, 1, 0)),
+		
+		// north
+		new Quad(new Vector3d(0, 1, 0), new Vector3d(0, 0, 0),
+			new Vector3d(1, 1, 0), new Vector4d(1, 0, 1, 0)),
+		
+		// south
+		new Quad(new Vector3d(1, 1, 1), new Vector3d(1, 0, 1),
+			new Vector3d(0, 1, 1), new Vector4d(1, 0, 1, 0)),
+		};
 	}
 	
 	/**
@@ -52,8 +70,10 @@ public class TestModel {
 	 * @param ray
 	 */
 	public void intersect(Ray ray) {
-		ray.currentMaterial = 1 << 12;
-		RedstoneWireModel.intersect(ray);
+		if (quads[3].intersect(ray)) {
+			Texture.redstoneWire.getColor(ray);
+			return;
+		}
 	}
 
 }
