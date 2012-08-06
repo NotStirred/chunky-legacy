@@ -2166,13 +2166,6 @@ public class Scene implements Refreshable {
 	}
 	
 	/**
-	 * @return The world object
-	 */
-	public World loadedWorld() {
-		return loadedWorld;
-	}
-
-	/**
 	 * Move the camera to the player position, if available.
 	 */
 	public void moveCameraToPlayer() {

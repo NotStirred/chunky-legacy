@@ -352,7 +352,7 @@ public class Camera {
 	 * @param world 
 	 */
 	public void moveToPlayer(World world) {
-		if (world.havePlayerPos()) {
+		if (world != null && world.havePlayerPos()) {
 			pitch = (Math.PI / 2) * ( (world.playerPitch() / 90) - 1);
 			yaw = (Math.PI / 2) * ( -(world.playerYaw() / 90) + 1);
 			pos.x = world.playerPosX();
