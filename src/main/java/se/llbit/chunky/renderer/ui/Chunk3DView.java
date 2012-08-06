@@ -54,7 +54,7 @@ public class Chunk3DView extends JDialog {
      */
     public Chunk3DView(final ViewListener listener, JFrame parentFrame) {
     	
-    	super(parentFrame, "3D Chunk View");
+    	super(parentFrame, "Render Preview");
         
         canvas = new RenderCanvas();
         

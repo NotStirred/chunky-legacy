@@ -8,6 +8,8 @@
       two attached redstone torches
     * Fixed possible deadlock when changing canvas size
     * Removed revision number from main window title
+    * Fixed canvas size sometimes not affecting window size for the
+      preview window
     
 1.0.13 - 2012-08-02
     * Chunky does not crash if it can not locate the default
