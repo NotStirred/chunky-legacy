@@ -104,7 +104,7 @@ public class RenderControls extends JDialog implements ViewListener,
 	private JTextField fovField;
 	private JTextField dofField;
 	private JTextField focalOffsetField;
-	private JButton startRenderBtn;
+	private JButton startRenderBtn = new JButton();
 	private JCheckBox enableEmitters;
 	private JCheckBox directLight;
 	private JButton saveSceneBtn;
@@ -116,7 +116,7 @@ public class RenderControls extends JDialog implements ViewListener,
 	private JSlider rayDepthSlider;
 	private JLabel sceneNameLbl;
 	private JCheckBox biomeColorsCB;
-	private JButton stopRenderBtn;
+	private JButton stopRenderBtn = new JButton();
 	private JCheckBox clearWaterCB;
 	private JSlider sunIntensitySlider;
 	private JSlider emitterIntensitySlider;
@@ -253,7 +253,7 @@ public class RenderControls extends JDialog implements ViewListener,
 			}
 		});
 		
-		startRenderBtn = new JButton("START");
+		startRenderBtn.setText("START");
 		startRenderBtn.addActionListener(new ActionListener() {
 			@Override
 			public void actionPerformed(ActionEvent e) {
@@ -276,7 +276,7 @@ public class RenderControls extends JDialog implements ViewListener,
 			}
 		});
 		
-		stopRenderBtn = new JButton("HALT");
+		stopRenderBtn.setText("HALT");
 		stopRenderBtn.setToolTipText("<html>Warning: this will discard the " +
 				"current rendered image!<br>Make sure to save your image " +
 				"before stopping the renderer!");
