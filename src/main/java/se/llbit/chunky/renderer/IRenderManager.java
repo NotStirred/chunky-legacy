@@ -21,6 +21,27 @@ package se.llbit.chunky.renderer;
  * @author Jesper Öqvist <jesper@llbit.se>
  */
 public interface IRenderManager {
+	
+	/**
+	 * Minimum number of worker threads
+	 */
+	int NUM_RENDER_THREADS_MIN = 1;
+	
+	/**
+	 * Maximum number of worker threads
+	 */
+	int NUM_RENDER_THREADS_MAX = 10000;
+	
+	/**
+	 * Maximum width of render tile
+	 */
+	int TILE_WIDTH = 8;
+	
+	/**
+	 * Maximum height of render tile
+	 */
+	int TILE_HEIGHT = TILE_WIDTH;
+	
 
 	/**
 	 * Get a job from the job queue

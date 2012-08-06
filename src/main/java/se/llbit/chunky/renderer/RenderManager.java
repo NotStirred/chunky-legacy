@@ -44,26 +44,6 @@ import se.llbit.resources.ImageLoader;
 public class RenderManager extends Thread implements IRenderManager, Renderer {
 	
 	/**
-	 * Minimum number of worker threads
-	 */
-	public static final int NUM_RENDER_THREADS_MIN = 1;
-	
-	/**
-	 * Maximum number of worker threads
-	 */
-	public static final int NUM_RENDER_THREADS_MAX = 10000;
-	
-	/**
-	 * Maximum width of render tile
-	 */
-	public static final int TILE_WIDTH = 8;
-	
-	/**
-	 * Maximum height of render tile
-	 */
-	public static final int TILE_HEIGHT = TILE_WIDTH;
-	
-	/**
 	 * Default number of worker threads.
 	 * Is set to the number of available CPU cores.
 	 */
