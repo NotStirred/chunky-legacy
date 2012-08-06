@@ -236,10 +236,11 @@ public class RenderControls extends JDialog implements ViewListener,
 		showPreviewBtn.addActionListener(new ActionListener() {
 			@Override
 			public void actionPerformed(ActionEvent e) {
-				if (view.isVisible())
+				if (view.isVisible()) {
 					view.setVisible(false);
-				else
-					view.displayRightOf(RenderControls.this);
+				} else {
+					show3DView();
+				}
 			}
 		});
 		
