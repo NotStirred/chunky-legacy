@@ -2562,9 +2562,9 @@ public class Scene implements Refreshable {
 			out.writeInt(height);
 			out.writeInt(spp);
 			out.writeLong(renderTime);
-			for (int y = 0; y < width; ++y) {
-				progressListener.setProgress(task, y, 0, height-1);
-				for (int x = 0; x < height; ++x) {
+			for (int x = 0; x < width; ++x) {
+				progressListener.setProgress(task, x, 0, width-1);
+				for (int y = 0; y < height; ++y) {
 					out.writeDouble(samples[x][y][0]);
 					out.writeDouble(samples[x][y][1]);
 					out.writeDouble(samples[x][y][2]);
@@ -2645,9 +2645,9 @@ public class Scene implements Refreshable {
 			renderListener.setSamplesPerSecond(
 					(int) (totalSamples / (renderTime / 1000.0)));
 			
-			for (int y = 0; y < height; ++y) {
-				renderListener.setProgress(task, y, 0, height-1);
-				for (int x = 0; x < width; ++x) {
+			for (int x = 0; x < width; ++x) {
+				renderListener.setProgress(task, x, 0, width-1);
+				for (int y = 0; y < height; ++y) {
 					samples[x][y][0] = in.readDouble();
 					samples[x][y][1] = in.readDouble();
 					samples[x][y][2] = in.readDouble();
