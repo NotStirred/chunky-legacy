@@ -1,9 +1,12 @@
 1.0.15 - TBD
-    * Fixed tripped detector rail rendering bug
-    * Canvas size should update correctly when loading a new scene
-    * The octree is saved alongside the scene description in order
+    * Fixed activated detector rail rendering bug
+    * Canvas size should update correctly when loading a new scene now
+      even on Mac
+    * The octree is saved with the scene description in order
       to accelerate scene loading and simplify sharing of scenes
       between different machines
+    * Fixed error when saving render dump for a scene with width
+      and height not equal
 
 1.0.14 - 2012-08-05
     * Silverfish blocks are now rendered with the correct texture
