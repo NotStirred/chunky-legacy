@@ -17,6 +17,10 @@
 package se.llbit.chunky.renderer;
 
 import java.io.File;
+import java.io.FileInputStream;
+import java.io.FileNotFoundException;
+import java.io.FileOutputStream;
+import java.io.InputStream;
 
 /**
  * Rendering context.
@@ -48,5 +52,27 @@ public class RenderContext {
 	 */
 	public int numRenderThreads() {
 		return numThreads;
+	}
+	
+	/**
+	 * @param fileName
+	 * @return Input stream for the given scene file
+	 * @throws FileNotFoundException 
+	 */
+	public InputStream getSceneFileInputStream(String fileName)
+			throws FileNotFoundException {
+		
+		return new FileInputStream(new File(sceneDirectory, fileName));
+	}
+	
+	/**
+	 * @param fileName
+	 * @return Output stream for the given scene file
+	 * @throws FileNotFoundException 
+	 */
+	public FileOutputStream getSceneFileOutputStream(String fileName)
+			throws FileNotFoundException {
+		
+		return new FileOutputStream(new File(sceneDirectory, fileName));
 	}
 }

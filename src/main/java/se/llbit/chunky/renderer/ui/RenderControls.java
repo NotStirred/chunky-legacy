@@ -170,8 +170,7 @@ public class RenderControls extends JDialog implements ViewListener,
 		
 		view.setRenderer(renderManager);
 		
-		sceneManager = new SceneManager(renderManager,
-				context.getSceneDirectory());
+		sceneManager = new SceneManager(renderManager);
 		sceneManager.start();
 		
 		setDefaultCloseOperation(JDialog.DO_NOTHING_ON_CLOSE);

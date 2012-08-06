@@ -24,8 +24,6 @@ import java.awt.image.DataBufferInt;
 import java.io.DataInputStream;
 import java.io.DataOutputStream;
 import java.io.File;
-import java.io.FileInputStream;
-import java.io.FileOutputStream;
 import java.io.IOException;
 import java.util.Collection;
 import java.util.HashSet;
@@ -37,7 +35,6 @@ import java.util.zip.GZIPInputStream;
 import java.util.zip.GZIPOutputStream;
 
 import javax.imageio.ImageIO;
-import javax.swing.JOptionPane;
 
 import org.apache.log4j.Logger;
 
@@ -331,22 +328,22 @@ public class Scene implements Refreshable {
 	 * Save the scene description
 	 * @param context 
 	 * @param renderListener 
-	 * @param targetFile 
+	 * @param fileName 
 	 * @throws IOException
 	 * @throws InterruptedException
 	 */
 	public synchronized void saveSceneDescription(
 			RenderContext context,
 			RenderStatusListener renderListener,
-			File targetFile)
+			String fileName)
 		throws IOException, InterruptedException {
 		
 		String task = "Saving scene";
 		renderListener.setProgress(task, 0, 0, 2);
 		
-		name = getFrameName(targetFile.getName());
+		name = getFrameName(fileName);
 		DataOutputStream out = new DataOutputStream(
-				new FileOutputStream(targetFile));
+				context.getSceneFileOutputStream(fileName));
 		
 		CompoundTag chunkView = new CompoundTag();
 		chunkView.addItem(new NamedTag("version", new IntTag(CVF_VERSION)));
@@ -415,18 +412,18 @@ public class Scene implements Refreshable {
 	 * Load scene description
 	 * @param context 
 	 * @param renderListener
-	 * @param targetFile
+	 * @param fileName 
 	 * @throws IOException
 	 * @throws SceneLoadingError
 	 * @throws InterruptedException
 	 */
 	public synchronized void loadSceneDescription(
 			RenderContext context,
-			RenderStatusListener renderListener, File targetFile)
+			RenderStatusListener renderListener,
+			String fileName)
 			throws IOException, SceneLoadingError, InterruptedException {
 		
-		DataInputStream in = new DataInputStream(
-				new FileInputStream(targetFile));
+		DataInputStream in = new DataInputStream(context.getSceneFileInputStream(fileName));
 		
 		String cvf_ver = "chunkView.version";
 		String cvf_canvas = "chunkView.canvas";
@@ -458,7 +455,7 @@ public class Scene implements Refreshable {
 				throw new SceneLoadingError("Could not read CVF version!");
 		}
 		
-		name = getFrameName(targetFile.getName());
+		name = getFrameName(fileName);
 		
 		if (result.containsKey(cvf_canvas)) {
 			CompoundTag tag = (CompoundTag) result.get(cvf_canvas);
@@ -481,25 +478,21 @@ public class Scene implements Refreshable {
 			int dimension = worldTag.get("dimension").intValue();
 			if (!worldDirectoryPath.isEmpty()) {
 				File worldDirectory = new File(worldDirectoryPath);
-				if (worldDirectory.exists() && worldDirectory.isDirectory()) {
-					File levelDat = new File(worldDirectory, "level.dat");
-					if (!levelDat.exists()) {
-						JOptionPane.showMessageDialog(null,
-								"Could not load world: " + worldDirectoryPath);
-					} else {
-						if (loadedWorld == null ||
-								loadedWorld.getWorldDirectory() == null ||
-								!loadedWorld.getWorldDirectory().getAbsolutePath().equals(worldDirectoryPath)) {
-							
-							loadedWorld = new World(worldDirectory, true);
-							loadedWorld.setDimension(dimension);
-							
-						} else if (loadedWorld.currentDimension() != dimension) {
-							
-							loadedWorld.setDimension(dimension);
-							
-						}
+				if (World.isWorldDir(worldDirectory)) {
+					if (loadedWorld == null ||
+							loadedWorld.getWorldDirectory() == null ||
+							!loadedWorld.getWorldDirectory().getAbsolutePath().equals(worldDirectoryPath)) {
+						
+						loadedWorld = new World(worldDirectory, true);
+						loadedWorld.setDimension(dimension);
+						
+					} else if (loadedWorld.currentDimension() != dimension) {
+						
+						loadedWorld.setDimension(dimension);
+						
 					}
+				} else {
+					logger.warn("Could not load world: " + worldDirectoryPath);
 				}
 			}
 			emittersEnabled =
@@ -2534,9 +2527,8 @@ public class Scene implements Refreshable {
 			String task = "Saving octree";
 			progressListener.setProgress(task, 0, 0, 1);
 			logger.info("Saving octree " + fileName);
-			out = new DataOutputStream(
-					new GZIPOutputStream(new FileOutputStream(
-					new File(context.getSceneDirectory(), fileName))));
+			out = new DataOutputStream(new GZIPOutputStream(
+					context.getSceneFileOutputStream(fileName)));
 			
 			octree.store(out);
 			
@@ -2564,9 +2556,8 @@ public class Scene implements Refreshable {
 			String task = "Saving render dump";
 			progressListener.setProgress(task, 0, 0, 1);
 			logger.info("Saving render dump " + fileName);
-			out = new DataOutputStream(
-					new GZIPOutputStream(new FileOutputStream(
-					new File(context.getSceneDirectory(), fileName))));
+			out = new DataOutputStream(new GZIPOutputStream(
+					context.getSceneFileOutputStream(fileName)));
 			out.writeInt(width);
 			out.writeInt(height);
 			out.writeInt(spp);
@@ -2603,9 +2594,8 @@ public class Scene implements Refreshable {
 			String task = "Loading octree";
 			renderListener.setProgress(task, 0, 0, 1);
 			logger.info("Loading octree " + fileName);
-			in = new DataInputStream(
-					new GZIPInputStream(new FileInputStream(
-					new File(context.getSceneDirectory(), fileName))));
+			in = new DataInputStream(new GZIPInputStream(
+					context.getSceneFileInputStream(fileName)));
 			
 			octree = Octree.load(in);
 			
@@ -2632,12 +2622,12 @@ public class Scene implements Refreshable {
 		
 		DataInputStream in = null;
 		try {
+			in = new DataInputStream(new GZIPInputStream(
+					context.getSceneFileInputStream(fileName)));
+			
 			String task = "Loading render dump";
 			renderListener.setProgress(task, 0, 0, 1);
 			logger.info("Loading render dump " + fileName);
-			in = new DataInputStream(
-					new GZIPInputStream(new FileInputStream(
-					new File(context.getSceneDirectory(), fileName))));
 			int dumpWidth = in.readInt();
 			int dumpHeight= in.readInt();
 			if (dumpWidth != width || dumpHeight != height) {
@@ -2666,7 +2656,7 @@ public class Scene implements Refreshable {
 			}
 			logger.info("Render dump loaded");
 		} catch (IOException e) {
-			logger.warn("Could not load render dump: Missing file or incorrect format!", e);
+			logger.info("Render dump not loaded");
 		} finally {
 			if (in != null) {
 				try {

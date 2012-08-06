@@ -60,7 +60,6 @@ public class SceneManager extends Thread {
 			Logger.getLogger(SceneManager.class);
 	
 	private final RenderManager renderManager;
-	private final File sceneDir;
 	private String sceneName = "";
 	private Action action = Action.NONE;
 	private Collection<ChunkPosition> chunksToLoad;
@@ -69,16 +68,11 @@ public class SceneManager extends Thread {
 	/**
 	 * Create new scene manager
 	 * @param manager
-	 * @param sceneDir 
 	 */
-	public SceneManager(
-			RenderManager manager,
-			File sceneDir) {
-		
+	public SceneManager(RenderManager manager) {
 		super("Scene Manager");
 		
 		this.renderManager = manager;
-		this.sceneDir = sceneDir;
 	}
 	
 	public void run() {
@@ -95,8 +89,7 @@ public class SceneManager extends Thread {
 					switch (currentAction) {
 					case LOAD_SCENE:
 						try {
-							renderManager.loadScene(
-									new File(sceneDir, sceneName + ".cvf"));
+							renderManager.loadScene(sceneName + ".cvf");
 						} catch (IOException e) {
 							logger.warn("Could not load scene.\n" +
 									"Reason: " + e.getMessage());
@@ -109,8 +102,7 @@ public class SceneManager extends Thread {
 						break;
 					case SAVE_SCENE:
 						try {
-							renderManager.saveScene(
-									new File(sceneDir, sceneName + ".cvf"));
+							renderManager.saveScene(sceneName + ".cvf");
 						} catch (InterruptedException e1) {
 							logger.warn("Scene saving was interrupted.");
 						}

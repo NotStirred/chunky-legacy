@@ -27,7 +27,6 @@ import se.llbit.util.VectorPool;
 
 /**
  * Performs rendering work.
- * 
  * @author Jesper Öqvist <jesper@llbit.se>
  */
 public class RenderWorker extends Thread {
@@ -36,7 +35,7 @@ public class RenderWorker extends Thread {
 			Logger.getLogger(RenderWorker.class);
 	
 	private int id;
-	private RenderManager manager;
+	private IRenderManager manager;
 	
 	private final Vector3d d = new Vector3d();
 	private final Vector3d o = new Vector3d();
@@ -51,7 +50,7 @@ public class RenderWorker extends Thread {
 	 * @param id
 	 * @param seed 
 	 */
-	public RenderWorker(RenderManager manager, int id, long seed) {
+	public RenderWorker(IRenderManager manager, int id, long seed) {
 		super("3D Render Worker " + id);
 		
 		this.manager = manager;

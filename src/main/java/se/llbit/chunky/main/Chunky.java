@@ -28,6 +28,7 @@ import javax.swing.JOptionPane;
 import javax.swing.SwingUtilities;
 import javax.swing.UIManager;
 
+import se.llbit.chunky.renderer.BenchmarkManager;
 import se.llbit.chunky.renderer.LoggingRenderListener;
 import se.llbit.chunky.renderer.PlaceholderRenderCanvas;
 import se.llbit.chunky.renderer.RenderContext;
@@ -192,7 +193,7 @@ public class Chunky implements ChunkDiscoveryListener {
 			renderManager.start();
 		
 			try {
-				renderManager.loadScene(new File(sceneName));
+				renderManager.loadScene(sceneName);
 				if (!renderManager.scene().pathTrace()) {
 					renderManager.scene().startRender();
 				} else {
@@ -914,5 +915,14 @@ public class Chunky implements ChunkDiscoveryListener {
 				getWorld(),
 				getSelectedChunks());
 		renderer.start();
+	}
+
+	/**
+	 * Benchmark the path tracing renderer.
+	 */
+	public void runBenchmark() {
+		RenderContext context = new RenderContext(null, getControls().getNumThreads());
+		BenchmarkManager benchmark = new BenchmarkManager(context, new LoggingRenderListener());
+		benchmark.start();
 	}
 }

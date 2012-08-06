@@ -41,7 +41,8 @@ import se.llbit.resources.ImageLoader;
  * 
  * @author Jesper Öqvist <jesper@llbit.se>
  */
-public class RenderManager extends Thread implements Renderer {
+public class RenderManager extends Thread implements IRenderManager, Renderer {
+	
 	/**
 	 * Minimum number of worker threads
 	 */
@@ -114,9 +115,9 @@ public class RenderManager extends Thread implements Renderer {
 	 */
 	public static boolean useWatermark = false;
 	
-	private RenderContext context;
+	private final RenderContext context;
 
-	private RenderStatusListener renderListener;
+	private final RenderStatusListener renderListener;
 	
 	private Object bufferMonitor = new Object();
 	
@@ -243,8 +244,7 @@ public class RenderManager extends Thread implements Renderer {
 				backupFile(scene.name() + ".cvf");
 				
 				// save scene description and render dump
-				saveScene(new File(context.getSceneDirectory(),
-						scene.name() + ".cvf"));
+				saveScene(scene.name() + ".cvf");
 			}
 			
 			if (bufferedScene.spp >= bufferedScene.getTargetSPP()) {
@@ -331,11 +331,7 @@ public class RenderManager extends Thread implements Renderer {
 		notifyAll();
 	}
 
-	/**
-	 * Get a job from the job queue
-	 * @return Next job Id
-	 * @throws InterruptedException
-	 */
+	@Override
 	public int getNextJob() throws InterruptedException {
 		int jobId = nextJob.getAndIncrement();
 		if (jobId >= numJobs) {
@@ -349,9 +345,7 @@ public class RenderManager extends Thread implements Renderer {
 		return jobId;
 	}
 	
-	/**
-	 * Report finished job
-	 */
+	@Override
 	public void jobDone() {
 		int finished = finishedJobs.incrementAndGet();
 		if (finished >= numJobs) {
@@ -363,22 +357,22 @@ public class RenderManager extends Thread implements Renderer {
 	
 	/**
 	 * Save the current scene
-	 * @param targetFile
+	 * @param fileName
 	 * @throws InterruptedException
 	 */
-	public void saveScene(File targetFile) throws InterruptedException {
+	public void saveScene(String fileName) throws InterruptedException {
 		
 		try {
 			synchronized (bufferMonitor) {
-				logger.info("Saving scene description " + targetFile.getName());
+				logger.info("Saving scene description " + fileName);
 		
 				// create backup of scene description
-				backupFile(targetFile.getName());
+				backupFile(fileName);
 				
 				// synchronize the transients
 				bufferedScene.copyTransients(scene);
 				
-				bufferedScene.saveSceneDescription(context, renderListener, targetFile);
+				bufferedScene.saveSceneDescription(context, renderListener, fileName);
 				
 				logger.info("Scene saved");
 			}
@@ -391,18 +385,18 @@ public class RenderManager extends Thread implements Renderer {
 	
 	/**
 	 * Load a saved scene
-	 * @param targetFile
+	 * @param fileName
 	 * @throws IOException
 	 * @throws SceneLoadingError
 	 * @throws InterruptedException
 	 */
-	public void loadScene(File targetFile)
+	public void loadScene(String fileName)
 			throws IOException, SceneLoadingError, InterruptedException {
 		
 		synchronized (bufferMonitor) {
 			renderListener.setProgress("Loading scene", 0, 0, 1);
 			
-			bufferedScene.loadSceneDescription(context, renderListener, targetFile);
+			bufferedScene.loadSceneDescription(context, renderListener, fileName);
 			
 			synchronized (this) {
 				int canvasWidth = bufferedScene.canvasWidth();
@@ -508,9 +502,7 @@ public class RenderManager extends Thread implements Renderer {
 		renderListener.chunksLoaded();
 	}
 
-	/**
-	 * @return The buffered scene object
-	 */
+	@Override
 	public Scene bufferedScene() {
 		return bufferedScene;
 	}

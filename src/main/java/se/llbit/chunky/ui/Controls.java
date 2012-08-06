@@ -356,6 +356,14 @@ public class Controls extends JPanel {
 			}
 		});
 		
+		JButton benchmarkBtn = new JButton("Run Benchmark");
+		benchmarkBtn.addActionListener(new ActionListener() {
+			@Override
+			public void actionPerformed(ActionEvent e) {
+				chunky.runBenchmark();
+			}
+		});
+		
 		JButton loadSceneBtn = new JButton("Load Scene");
 		loadSceneBtn.addActionListener(new ActionListener() {
 			@Override
@@ -377,6 +385,7 @@ public class Controls extends JPanel {
 					.addComponent(numThreadsField, GroupLayout.PREFERRED_SIZE, GroupLayout.PREFERRED_SIZE, GroupLayout.PREFERRED_SIZE)
 				)
 				//.addComponent(testCLBtn)
+				.addComponent(benchmarkBtn)
 			)
 			.addContainerGap()
 		);
@@ -391,6 +400,8 @@ public class Controls extends JPanel {
 					.addComponent(numThreadsField, GroupLayout.PREFERRED_SIZE, GroupLayout.PREFERRED_SIZE, GroupLayout.PREFERRED_SIZE))
 				//.addPreferredGap(ComponentPlacement.UNRELATED)
 				//.addComponent(testCLBtn)
+				.addPreferredGap(ComponentPlacement.UNRELATED)
+				.addComponent(benchmarkBtn)
 				.addContainerGap());
 		
 		return renderPanel;
