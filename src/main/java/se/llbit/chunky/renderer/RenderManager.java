@@ -60,7 +60,7 @@ public class RenderManager extends Thread implements Renderer {
 	/**
 	 * Maximum height of render tile
 	 */
-	public static final int TILE_HEIGHT = 8;
+	public static final int TILE_HEIGHT = TILE_WIDTH;
 	
 	/**
 	 * Default number of worker threads.
@@ -324,7 +324,8 @@ public class RenderManager extends Thread implements Renderer {
 		
 		int canvasWidth = bufferedScene.canvasWidth();
 		int canvasHeight = bufferedScene.canvasHeight();
-		numJobs = ((canvasWidth+1) / TILE_WIDTH) * ((canvasHeight+1) / TILE_HEIGHT);
+		numJobs = ((canvasWidth+(TILE_WIDTH-1)) / TILE_WIDTH) *
+				((canvasHeight+(TILE_HEIGHT-1)) / TILE_HEIGHT);
 		nextJob.set(0);
 		finishedJobs.set(0);
 		notifyAll();

@@ -88,7 +88,7 @@ public class RenderWorker extends Thread {
 		int canvasWidth = scene.canvasWidth();
 		int canvasHeight = scene.canvasHeight();
 		
-		int xjobs = (canvasWidth+1)/RenderManager.TILE_WIDTH;
+		int xjobs = (canvasWidth+(RenderManager.TILE_WIDTH-1))/RenderManager.TILE_WIDTH;
 		int x0 = RenderManager.TILE_WIDTH * (jobId % xjobs);
 		int x1 = Math.min(x0 + RenderManager.TILE_WIDTH, canvasWidth);
 		int y0 = RenderManager.TILE_HEIGHT * (jobId / xjobs);
