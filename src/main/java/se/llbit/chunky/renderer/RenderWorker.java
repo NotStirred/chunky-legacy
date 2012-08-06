@@ -88,13 +88,19 @@ public class RenderWorker extends Thread {
 		int canvasWidth = scene.canvasWidth();
 		int canvasHeight = scene.canvasHeight();
 		
-		int x = jobId % canvasWidth;
-		int y = jobId / canvasWidth;
+		int xjobs = (canvasWidth+1)/RenderManager.TILE_WIDTH;
+		int x0 = RenderManager.TILE_WIDTH * (jobId % xjobs);
+		int x1 = Math.min(x0 + RenderManager.TILE_WIDTH, canvasWidth);
+		int y0 = RenderManager.TILE_HEIGHT * (jobId / xjobs);
+		int y1 = Math.min(y0 + RenderManager.TILE_HEIGHT, canvasHeight);
 		
 		double aspect = canvasWidth / (double) canvasHeight;
 		double[][][] samples = scene.getSampleBuffer();
 		
 		if (scene.pathTrace()) {
+			for (int x = x0; x < x1; ++x) {
+			for (int y = y0; y < y1; ++y) {
+				
 			double sr = 0;
 			double sg = 0;
 			double sb = 0;
@@ -132,19 +138,23 @@ public class RenderWorker extends Thread {
 			
 			if (scene.finalizeBuffer())
 				scene.finalizePixel(x, y);
+			
+			}}
 				
 		} else {
 			
-
+			for (int x = x0; x < x1; ++x) {
+			for (int y = y0; y < y1; ++y) {
+				
 			boolean firstFrame = scene.previewCount > 1;
 			if (firstFrame) {
 				if (((x+y)%2) == 0) {
-					return;
+					continue;
 				}
 			} else {
 				if (((x+y)%2) != 0) {
 					scene.finalizePixel(x, y);
-					return;
+					continue;
 				}
 			}
 			
@@ -170,12 +180,14 @@ public class RenderWorker extends Thread {
 			if (firstFrame) {
 				if (y%2 == 0 && x < (canvasWidth-1)) {
 					// copy forward
-					scene.copyPixel(jobId, 1);
+					scene.copyPixel(x + y * canvasWidth, 1);
 				} else if (y%2 != 0 && x > 0) {
 					// copy backward
-					scene.copyPixel(jobId, -1);
+					scene.copyPixel(x + y * canvasWidth, -1);
 				}
 			}
+			
+			}}
 		}
 		
 	}
