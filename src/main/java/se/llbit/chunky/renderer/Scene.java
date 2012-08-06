@@ -1311,7 +1311,7 @@ public class Scene implements Refreshable {
 			World world,
 			Collection<ChunkPosition> chunksToLoad) {
 		
-		if (loadedWorld == null)
+		if (world == null)
 			return;
 		
 		String task = "Loading regions";
