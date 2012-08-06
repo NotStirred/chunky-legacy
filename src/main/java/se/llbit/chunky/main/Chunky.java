@@ -404,6 +404,8 @@ public class Chunky implements ChunkDiscoveryListener {
 							chunkSelection.getSelection();
 					if (!selection.isEmpty())
 						renderControls.loadChunks(world, selection);
+					else
+						renderControls.show3DView();
 				}
 			}
 		}

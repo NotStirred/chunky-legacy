@@ -354,8 +354,10 @@ public class Scene implements Refreshable {
 		canvas.addItem("height", new IntTag(height));
 		canvas.addItem("gamma", new DoubleTag(gamma));
 		
-		worldTag.addItem("worldDirectoryPath",
-				new StringTag(loadedWorld.getWorldDirectory().getAbsolutePath()));
+		if (loadedWorld != null) {
+			worldTag.addItem("worldDirectoryPath",
+					new StringTag(loadedWorld.getWorldDirectory().getAbsolutePath()));
+		}
 		worldTag.addItem("dimension",
 				new IntTag(loadedDimension));
 		worldTag.addItem("emittersEnabled",
@@ -1300,6 +1302,9 @@ public class Scene implements Refreshable {
 			ProgressListener controls,
 			World world,
 			Collection<ChunkPosition> chunksToLoad) {
+		
+		if (loadedWorld == null)
+			return;
 		
 		String task = "Loading regions";
 		controls.setProgress(task, 0, 0, 1);
