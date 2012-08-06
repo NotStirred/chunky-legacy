@@ -404,10 +404,8 @@ public class Scene implements Refreshable {
 		rootTag.write(out);
 		out.close();
 		
-		renderListener.setProgress(task, 1, 0, 2);
-		saveDump(context);
+		saveDump(context, renderListener);
 		
-		renderListener.setProgress(task, 2, 0, 2);
 		renderListener.sceneSaved();
 	}
 	
@@ -2508,10 +2506,14 @@ public class Scene implements Refreshable {
 		g.dispose();
 	}
 
-	private synchronized void saveDump(RenderContext context) {
+	private synchronized void saveDump(RenderContext context,
+			ProgressListener progressListener) {
+		
 		String fileName = name + ".dump";
 		DataOutputStream out = null;
 		try {
+			String task = "Saving render dump";
+			progressListener.setProgress(task, 0, 0, 1);
 			logger.info("Saving render dump " + fileName);
 			out = new DataOutputStream(
 					new GZIPOutputStream(new FileOutputStream(
@@ -2521,6 +2523,7 @@ public class Scene implements Refreshable {
 			out.writeInt(spp);
 			out.writeLong(renderTime);
 			for (int y = 0; y < width; ++y) {
+				progressListener.setProgress(task, y, 0, height-1);
 				for (int x = 0; x < height; ++x) {
 					out.writeDouble(samples[x][y][0]);
 					out.writeDouble(samples[x][y][1]);
