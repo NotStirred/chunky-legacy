@@ -16,6 +16,7 @@
  */
 package se.llbit.chunky.renderer.ui;
 
+import java.awt.Dimension;
 import java.awt.Point;
 import java.awt.event.ComponentEvent;
 import java.awt.event.ComponentListener;
@@ -237,5 +238,18 @@ public class Chunk3DView extends JDialog {
 		Point loc = parent.getLocation();
 		setLocation(loc.x + parent.getWidth(), loc.y);
 		setVisible(true);
+	}
+
+	/**
+	 * Resize the render canvas to a preferred size
+	 * @param width width
+	 * @param height height
+	 */
+	public void setCanvasSize(int width, int height) {
+		// NB: avoid setting the same preferred size twice
+		if (width != canvas.getWidth() || height != canvas.getHeight()) {
+			canvas.setPreferredSize(new Dimension(width, height));
+			pack();
+		}
 	}
 }

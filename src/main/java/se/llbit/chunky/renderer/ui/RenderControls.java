@@ -19,7 +19,6 @@ package se.llbit.chunky.renderer.ui;
 import java.awt.Color;
 import java.awt.Component;
 import java.awt.Desktop;
-import java.awt.Dimension;
 import java.awt.FileDialog;
 import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
@@ -1607,12 +1606,11 @@ public class RenderControls extends JDialog implements ViewListener,
 	
 	protected void setCanvasSize(int width, int height) {
 		renderManager.scene().setCanvasSize(width, height);
-		final int canvasWidth = renderManager.scene().canvasWidth();
-		final int canvasHeight = renderManager.scene().canvasHeight();
+		int canvasWidth = renderManager.scene().canvasWidth();
+		int canvasHeight = renderManager.scene().canvasHeight();
 		widthField.setText("" + canvasWidth);
 		heightField.setText("" + canvasHeight);
-		view.getCanvas().setPreferredSize(new Dimension(canvasWidth, canvasHeight));
-		view.pack();
+		view.setCanvasSize(canvasWidth, canvasHeight);
 	}
 
 	/**
@@ -1654,8 +1652,6 @@ public class RenderControls extends JDialog implements ViewListener,
 		int height = renderManager.scene().canvasHeight();
 		widthField.setText("" + width);
 		heightField.setText("" + height);
-		view.getCanvas().setPreferredSize(new Dimension(width, height));
-		view.pack();
 		show3DView();
 	}
 
@@ -1725,6 +1721,8 @@ public class RenderControls extends JDialog implements ViewListener,
 	 * Show the 3D view window
 	 */
 	public void show3DView() {
+		view.setCanvasSize(renderManager.scene().canvasWidth(),
+				renderManager.scene().canvasHeight());
 		view.displayRightOf(this);
 	}
 

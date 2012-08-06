@@ -79,5 +79,4 @@ public class RenderCanvas extends JPanel implements RenderableCanvas {
 			}.start();
 		}
 	}
-
 }
