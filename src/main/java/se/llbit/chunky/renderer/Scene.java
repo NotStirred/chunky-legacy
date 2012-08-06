@@ -208,7 +208,7 @@ public class Scene implements Refreshable {
 	/**
 	 * Target SPP for the scene
 	 */
-	private int sppTarget = DEFAULT_SPP_TARGET;
+	private int sppTarget;
 	
 	/**
 	 * Total rendering time in milliseconds.
@@ -241,6 +241,9 @@ public class Scene implements Refreshable {
         		RenderableCanvas.DEFAULT_WIDTH);
         height = ProgramProperties.getIntProperty("3dcanvas.height",
         		RenderableCanvas.DEFAULT_HEIGHT);
+        
+        sppTarget = ProgramProperties.getIntProperty("sppTargetDefault",
+        		DEFAULT_SPP_TARGET);
 		
 		initBuffers();
 		
@@ -261,6 +264,7 @@ public class Scene implements Refreshable {
 	 */
 	public Scene(Scene other) {
 		set(other);
+		copyTransients(other);
 	}
 
 	/**
@@ -509,10 +513,14 @@ public class Scene implements Refreshable {
 			volumetricFogEnabled = worldTag.get("volumetricFogEnabled").byteValue() != 0;
 			pathTrace = worldTag.get("pathTrace").byteValue(1) != 0;
 			saveDumps = worldTag.get("saveDumps").byteValue(1) != 0;
-			emitterIntensity = worldTag.get("emitterIntensity").doubleValue(DEFAULT_EMITTER_INTENSITY);
+			emitterIntensity = worldTag.get("emitterIntensity").
+					doubleValue(DEFAULT_EMITTER_INTENSITY);
 			waterHeight = worldTag.get("waterHeight").intValue(0);
-			dumpFrequency = worldTag.get("dumpFrequency").intValue(DEFAULT_DUMP_FREQUENCY);
-			sppTarget = worldTag.get("sppTarget").intValue(DEFAULT_SPP_TARGET);
+			dumpFrequency = worldTag.get("dumpFrequency").
+					intValue(DEFAULT_DUMP_FREQUENCY);
+			sppTarget = worldTag.get("sppTarget").intValue(
+					ProgramProperties.getIntProperty("sppTargetDefault",
+							DEFAULT_SPP_TARGET));
 			sky.load(worldTag);
 		}
 		

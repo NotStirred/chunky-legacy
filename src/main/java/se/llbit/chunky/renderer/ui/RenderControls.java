@@ -223,6 +223,15 @@ public class RenderControls extends JDialog implements ViewListener,
 		sppTargetLbl.setToolTipText("The render will be paused at this SPP count");
 		
 		JButton setDefaultBtn = new JButton("Set Default");
+		setDefaultBtn.setToolTipText("Make the current SPP target the default");
+		setDefaultBtn.addActionListener(new ActionListener() {
+			@Override
+			public void actionPerformed(ActionEvent e) {
+				ProgramProperties.setProperty("sppTargetDefault",
+						"" + renderManager.scene().getTargetSPP());
+				ProgramProperties.saveProperties();
+			}
+		});
 		
 		sppTargetField = new JTextField(10);
 		sppTargetField.getDocument().addDocumentListener(sppTargetListener);
