@@ -389,7 +389,7 @@ public class Block {
 		@Override
 		public boolean intersect(Ray ray) {
 			return RailModel.intersect(ray, Texture.detectorRails,
-					ray.getBlockData() % 6);
+					(ray.getBlockData() & 7) % 6);
 		}
 	};
 	public static final Block STICKYPISTON = new Block(0x1D, "Sticky Piston", Texture.stickyPistonArm) {

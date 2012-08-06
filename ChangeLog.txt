@@ -1,3 +1,6 @@
+1.0.15 - TBD
+    * Fixed tripped detector rail rendering bug
+
 1.0.14 - 2012-08-05
     * Silverfish blocks are now rendered with the correct texture
     * Fixed a case where blocks behind chests would be replaced by
