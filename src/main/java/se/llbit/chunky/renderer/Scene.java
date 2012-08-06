@@ -404,6 +404,8 @@ public class Scene implements Refreshable {
 		rootTag.write(out);
 		out.close();
 		
+		saveOctree(context, renderListener);
+		
 		saveDump(context, renderListener);
 		
 		renderListener.sceneSaved();
@@ -534,17 +536,27 @@ public class Scene implements Refreshable {
 		
 		loadDump(context, renderListener);
 		
-		// Load the chunks from the world
+		Collection<ChunkPosition> chunksToLoad =
+				new LinkedList<ChunkPosition>();
+		
 		if (result.containsKey(cvf_chunkList)) {
 			ListTag chunkList = (ListTag) result.get(cvf_chunkList);
 			
-			Collection<ChunkPosition> chunksToLoad =
-				new LinkedList<ChunkPosition>();
-			for (int i = 0; i < chunkList.getNumItem(); ++i) {
-				chunksToLoad.add(ChunkPosition.get(
-							chunkList.getItem(i).longValue()));
-			}
+				for (int i = 0; i < chunkList.getNumItem(); ++i) {
+					chunksToLoad.add(ChunkPosition.get(
+								chunkList.getItem(i).longValue()));
+				}
+		}
+				
 			
+			
+		
+		if (loadOctree(context, renderListener)) {
+			calculateOctreeOrigin(chunksToLoad);
+			loadedChunks = new HashSet<ChunkPosition>(chunksToLoad);
+		} else {
+			// Could not load stored octree
+			// Load the chunks from the world
 			loadChunks(renderListener, loadedWorld, chunksToLoad);
 		}
 		
@@ -1328,51 +1340,22 @@ public class Scene implements Refreshable {
 		
 		loadedChunks = new HashSet<ChunkPosition>();
 		
-		int xmin = Integer.MAX_VALUE;
-		int xmax = Integer.MIN_VALUE;
-		int zmin = Integer.MAX_VALUE;
-		int zmax = Integer.MIN_VALUE;
-		for (ChunkPosition cp: chunksToLoad) {
-			if (cp.x < xmin)
-				xmin = cp.x;
-			if (cp.x > xmax)
-				xmax = cp.x;
-			if (cp.z < zmin)
-				zmin = cp.z;
-			if (cp.z > zmax)
-				zmax = cp.z;
-		}
-		
-		xmax += 1;
-		zmax += 1;
-		xmin *= 16;
-		xmax *= 16;
-		zmin *= 16;
-		zmax *= 16;
-		
-		int maxDimension = Math.max(Chunk.Y_MAX, Math.max(xmax-xmin, zmax-zmin));
-		int requiredDepth = QuickMath.log2(QuickMath.nextPow2(maxDimension));
+		int requiredDepth = calculateOctreeOrigin(chunksToLoad);
 		
 		// create new octree to fit all chunks
 		octree = new Octree(requiredDepth);
 		
-		int xroom = (1<<requiredDepth)-(xmax-xmin);
-		int yroom = (1<<requiredDepth)-Chunk.Y_MAX;
-		int zroom = (1<<requiredDepth)-(zmax-zmin);
-		
-		origin.set(xmin - xroom/2, -yroom/2, zmin - zroom/2);
-		
 		if (waterHeight > 0) {
 			for (int x = 0; x < (1<<octree.depth); ++x) {
 				for (int z = 0; z < (1<<octree.depth); ++z) {
-					for (int y = yroom/2; y < (yroom/2)+waterHeight-1; ++y) {
+					for (int y = -origin.y; y < (-origin.y)+waterHeight-1; ++y) {
 						octree.set(Block.WATER.id | (1<<WaterModel.FULL_BLOCK), x, y, z);
 					}
 				}
 			}
 			for (int x = 0; x < (1<<octree.depth); ++x) {
 				for (int z = 0; z < (1<<octree.depth); ++z) {
-					octree.set(Block.WATER.id, x, (yroom/2)+waterHeight-1, z);
+					octree.set(Block.WATER.id, x, (-origin.y)+waterHeight-1, z);
 				}
 			}
 		}
@@ -1977,6 +1960,41 @@ public class Scene implements Refreshable {
 						chunks, emitters, fence));
 	}
 
+	private int calculateOctreeOrigin(Collection<ChunkPosition> chunksToLoad) {
+		
+		int xmin = Integer.MAX_VALUE;
+		int xmax = Integer.MIN_VALUE;
+		int zmin = Integer.MAX_VALUE;
+		int zmax = Integer.MIN_VALUE;
+		for (ChunkPosition cp: chunksToLoad) {
+			if (cp.x < xmin)
+				xmin = cp.x;
+			if (cp.x > xmax)
+				xmax = cp.x;
+			if (cp.z < zmin)
+				zmin = cp.z;
+			if (cp.z > zmax)
+				zmax = cp.z;
+		}
+		
+		xmax += 1;
+		zmax += 1;
+		xmin *= 16;
+		xmax *= 16;
+		zmin *= 16;
+		zmax *= 16;
+		
+		int maxDimension = Math.max(Chunk.Y_MAX, Math.max(xmax-xmin, zmax-zmin));
+		int requiredDepth = QuickMath.log2(QuickMath.nextPow2(maxDimension));
+		
+		int xroom = (1<<requiredDepth)-(xmax-xmin);
+		int yroom = (1<<requiredDepth)-Chunk.Y_MAX;
+		int zroom = (1<<requiredDepth)-(zmax-zmin);
+		
+		origin.set(xmin - xroom/2, -yroom/2, zmin - zroom/2);
+		return requiredDepth;
+	}
+
 	/**
 	 * @return The currently loaded chunks
 	 */
@@ -2506,7 +2524,38 @@ public class Scene implements Refreshable {
 		g.dispose();
 	}
 
-	private synchronized void saveDump(RenderContext context,
+	private synchronized void saveOctree(
+			RenderContext context,
+			ProgressListener progressListener) {
+		
+		String fileName = name + ".octree";
+		DataOutputStream out = null;
+		try {
+			String task = "Saving octree";
+			progressListener.setProgress(task, 0, 0, 1);
+			logger.info("Saving octree " + fileName);
+			out = new DataOutputStream(
+					new GZIPOutputStream(new FileOutputStream(
+					new File(context.getSceneDirectory(), fileName))));
+			
+			octree.store(out);
+			
+			progressListener.setProgress(task, 1, 0, 1);
+			logger.info("Octree saved");
+		} catch (IOException e) {
+			logger.warn("IO exception while saving octree!", e);
+		} finally {
+			if (out != null) {
+				try {
+					out.close();
+				} catch (IOException e) {
+				}
+			}
+		}
+	}
+	
+	private synchronized void saveDump(
+			RenderContext context,
 			ProgressListener progressListener) {
 		
 		String fileName = name + ".dump";
@@ -2543,6 +2592,38 @@ public class Scene implements Refreshable {
 		}
 	}
 	
+	private synchronized boolean loadOctree(
+			RenderContext context,
+			RenderStatusListener renderListener) {
+		
+		String fileName = name + ".octree";
+		
+		DataInputStream in = null;
+		try {
+			String task = "Loading octree";
+			renderListener.setProgress(task, 0, 0, 1);
+			logger.info("Loading octree " + fileName);
+			in = new DataInputStream(
+					new GZIPInputStream(new FileInputStream(
+					new File(context.getSceneDirectory(), fileName))));
+			
+			octree = Octree.load(in);
+			
+			logger.info("Octree loaded");
+			return true;
+		} catch (IOException e) {
+			logger.info("Failed to load chunk octree: Missing file or incorrect format!", e);
+			return false;
+		} finally {
+			if (in != null) {
+				try {
+					in.close();
+				} catch (IOException e) {
+				}
+			}
+		}
+	}
+
 	private synchronized void loadDump(
 			RenderContext context,
 			RenderStatusListener renderListener) {

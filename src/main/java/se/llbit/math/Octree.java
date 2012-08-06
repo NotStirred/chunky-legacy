@@ -16,6 +16,10 @@
  */
 package se.llbit.math;
 
+import java.io.DataInputStream;
+import java.io.DataOutputStream;
+import java.io.IOException;
+
 /**
  * A simple voxel Octree.
  * 
@@ -91,10 +95,8 @@ public class Octree {
 		 * @return A dump of the octree data in this node
 		 */
 		public int dumpData(int index, int[] data) {
-			if (type != -1) {
-				data[index++] = type;
-			} else {
-				data[index++] = type;
+			data[index++] = type;
+			if (type == -1) {
 				int childIndex = index;
 				index += 8;
 				for (int i = 0; i < 8; ++i) {
@@ -103,6 +105,36 @@ public class Octree {
 				}
 			}
 			return index;
+		}
+
+		/**
+		 * Serialize this node
+		 * @param out
+		 * @throws IOException 
+		 */
+		public void store(DataOutputStream out) throws IOException {
+			out.writeInt(type);
+			if (type == -1) {
+				for (int i = 0; i < 8; ++i) {
+					children[i].store(out);
+				}
+			}
+		}
+
+		/**
+		 * Deserialize node
+		 * @param in
+		 * @throws IOException 
+		 */
+		public void load(DataInputStream in) throws IOException {
+			type = in.readInt();
+			if (type == -1) {
+				children = new Node[8];
+				for (int i = 0; i < 8; ++i) {
+					children[i] = new Node(0);
+					children[i].load(in);
+				}
+			}
 		}
 	}
 
@@ -223,5 +255,28 @@ public class Octree {
 		int[] data = new int[size];
 		root.dumpData(0, data);
 		return data;
+	}
+
+	/**
+	 * Serialize this octree to a data output stream
+	 * @param out
+	 * @throws IOException
+	 */
+	public void store(DataOutputStream out) throws IOException {
+		out.writeInt(depth);
+		root.store(out);
+	}
+
+	/**
+	 * Deserialize the octree from a data input stream
+	 * @param in
+	 * @return The deserialized octree
+	 * @throws IOException
+	 */
+	public static Octree load(DataInputStream in) throws IOException {
+		int treeDepth = in.readInt();
+		Octree tree = new Octree(treeDepth);
+		tree.root.load(in);
+		return tree;
 	}
 }
