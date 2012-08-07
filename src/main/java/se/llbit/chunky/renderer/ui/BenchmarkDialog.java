@@ -16,15 +16,19 @@
  */
 package se.llbit.chunky.renderer.ui;
 
-import java.awt.BorderLayout;
 import java.awt.Dimension;
+import java.awt.event.ActionEvent;
+import java.awt.event.ActionListener;
 import java.awt.event.WindowEvent;
 import java.awt.event.WindowListener;
 
+import javax.swing.GroupLayout;
+import javax.swing.JButton;
 import javax.swing.JDialog;
 import javax.swing.JFrame;
 import javax.swing.JPanel;
 import javax.swing.JProgressBar;
+import javax.swing.LayoutStyle.ComponentPlacement;
 
 import se.llbit.chunky.renderer.BenchmarkManager;
 import se.llbit.chunky.renderer.RenderContext;
@@ -38,6 +42,10 @@ import se.llbit.chunky.renderer.RenderStatusListener;
 public class BenchmarkDialog extends JDialog implements RenderStatusListener {
 	
 	private JProgressBar progressBar = new JProgressBar();
+	private JButton startBtn = new JButton();
+	private JButton stopBtn = new JButton();
+	private BenchmarkManager benchmark = null;
+	private RenderContext context;
 	
 	/**
 	 * Constructor
@@ -45,21 +53,60 @@ public class BenchmarkDialog extends JDialog implements RenderStatusListener {
 	 * @param context 
 	 */
 	public BenchmarkDialog(JFrame parent, RenderContext context) {
-		super(parent, "Running Benchmark...");
+		super(parent, "Benchmark");
+		
+		this.context = context;
 		
 		setModalityType(ModalityType.MODELESS);
 		
-		progressBar.setPreferredSize(new Dimension(400, 50));
+		startBtn.setText("Start");
+		startBtn.addActionListener(new ActionListener() {
+			@Override
+			public void actionPerformed(ActionEvent e) {
+				startBenchmark();
+			}
+		});
 		
-		JPanel panel = new JPanel(new BorderLayout());
-		panel.add(progressBar, BorderLayout.CENTER);
-		setContentPane(progressBar);
+		stopBtn.setText("Stop");
+		stopBtn.addActionListener(new ActionListener() {
+			@Override
+			public void actionPerformed(ActionEvent e) {
+				stopBenchmark();
+			}
+		});
+		stopBtn.setEnabled(false);
+		
+		progressBar.setPreferredSize(new Dimension(400, 25));
+		
+		JPanel panel = new JPanel();
+		GroupLayout layout = new GroupLayout(panel);
+		panel.setLayout(layout);
+		layout.setHorizontalGroup(layout.createSequentialGroup()
+			.addContainerGap()
+			.addGroup(layout.createParallelGroup()
+				.addGroup(layout.createSequentialGroup()
+					.addComponent(startBtn)
+					.addPreferredGap(ComponentPlacement.UNRELATED, GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+					.addComponent(stopBtn)
+				)
+				.addComponent(progressBar)
+			)
+			.addContainerGap()
+		);
+		layout.setVerticalGroup(layout.createSequentialGroup()
+			.addContainerGap()
+			.addGroup(layout.createParallelGroup()
+				.addComponent(startBtn)
+				.addComponent(stopBtn)
+			)
+			.addPreferredGap(ComponentPlacement.UNRELATED)
+			.addComponent(progressBar)
+			.addContainerGap()
+		);
+		setContentPane(panel);
 		pack();
 		setLocationRelativeTo(parent);
 		setVisible(true);
-		
-		final BenchmarkManager benchmark = new BenchmarkManager(context, this);
-		benchmark.start();
 		
 		addWindowListener(new WindowListener() {
 			@Override
@@ -76,7 +123,9 @@ public class BenchmarkDialog extends JDialog implements RenderStatusListener {
 			}
 			@Override
 			public void windowClosing(WindowEvent e) {
-				benchmark.interrupt();
+				stopBenchmark();
+				if (benchmark != null)
+					benchmark.interrupt();
 			}
 			@Override
 			public void windowClosed(WindowEvent e) {
@@ -86,12 +135,35 @@ public class BenchmarkDialog extends JDialog implements RenderStatusListener {
 			}
 		});
 	}
+	
+	private synchronized void startBenchmark() {
+		if (benchmark == null) {
+			benchmark = new BenchmarkManager(context, BenchmarkDialog.this);
+			benchmark.start();
+			startBtn.setEnabled(false);
+			stopBtn.setEnabled(true);
+		}
+	}
+
+	private synchronized void stopBenchmark() {
+		if (benchmark != null) {
+			benchmark.interrupt();
+			benchmark = null;
+			startBtn.setEnabled(true);
+			stopBtn.setEnabled(false);
+			progressBar.setValue(0);
+		}
+	}
 
 	@Override
 	public void setProgress(String task, int done, int start, int target) {
 		progressBar.setMaximum(target);
 		progressBar.setMinimum(start);
 		progressBar.setValue(done);
+		if (done == target) {
+			startBtn.setEnabled(true);
+			stopBtn.setEnabled(false);
+		}
 	}
 
 	@Override

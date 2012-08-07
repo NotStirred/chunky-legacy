@@ -356,7 +356,8 @@ public class Controls extends JPanel {
 			}
 		});
 		
-		JButton benchmarkBtn = new JButton("Run Benchmark");
+		JButton benchmarkBtn = new JButton("Benchmark");
+		benchmarkBtn.setToolTipText("Benchmark the renderer.");
 		benchmarkBtn.addActionListener(new ActionListener() {
 			@Override
 			public void actionPerformed(ActionEvent e) {
