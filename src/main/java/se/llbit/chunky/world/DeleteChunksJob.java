@@ -23,7 +23,7 @@ import se.llbit.chunky.ui.ProgressPanel;
 /**
  * A job for deleting selected chunks.
  * 
- * @author Jesper Öqvist (jesper@llbit.se)
+ * @author Jesper Öqvist <jesper@llbit.se>
  */
 public class DeleteChunksJob extends Thread {
 

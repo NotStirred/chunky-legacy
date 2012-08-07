@@ -1717,11 +1717,7 @@ public class RenderControls extends JDialog implements ViewListener,
 	@Override
 	public void setProgress(String task, int done, int start, int target, String eta) {
 		if (progressBar != null && progressLbl != null && etaLbl != null) {
-			progressLbl.setText(String.format("%s: %s of %s",
-					task, decimalFormat.format(done), decimalFormat.format(target)));
-			progressBar.setMinimum(start);
-			progressBar.setMaximum(target);
-			progressBar.setValue(Math.min(target, done));
+			setProgress(task, done, start, target);
 			etaLbl.setText("ETA: " + eta);
 		}
 	}

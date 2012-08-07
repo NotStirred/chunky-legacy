@@ -20,6 +20,8 @@ import java.io.IOException;
 import java.text.DecimalFormat;
 import java.util.concurrent.atomic.AtomicInteger;
 
+import javax.swing.JOptionPane;
+
 import org.apache.log4j.Logger;
 
 import se.llbit.chunky.renderer.RenderWorker;
@@ -64,6 +66,8 @@ public class BenchmarkManager extends Thread implements IRenderManager {
 	
 	private final DecimalFormat decimalFormat;
 	
+	private final String benchmarkName = "benchmark-1";
+	
 	/**
 	 * Constructor
 	 * @param context 
@@ -87,7 +91,7 @@ public class BenchmarkManager extends Thread implements IRenderManager {
 		// TODO load the benchmark scene
 		try {
 			scene.loadSceneDescription(context,
-					renderStatusListener, "benchmark.cvf");
+					renderStatusListener, benchmarkName + ".cvf");
 		} catch (IOException e) {
 			logger.warn("Failed to load benchmark scene!", e);
 		} catch (SceneLoadingError e) {
@@ -154,7 +158,8 @@ public class BenchmarkManager extends Thread implements IRenderManager {
 			int canvasHeight = scene.canvasHeight();
 			long pixelsPerFrame = (long) (canvasWidth * canvasHeight);
 			int sps = (int) ((100 * pixelsPerFrame) / (millis / 1000.0));
-			logger.info("Benchmark result: " + decimalFormat.format(sps));
+			JOptionPane.showMessageDialog(null, "Benchmark " + benchmarkName +
+					" completed. Score = " + decimalFormat.format(sps));
 				
 		} catch (InterruptedException e) {
 			// 3D view was closed

@@ -28,13 +28,13 @@ import javax.swing.JOptionPane;
 import javax.swing.SwingUtilities;
 import javax.swing.UIManager;
 
-import se.llbit.chunky.renderer.BenchmarkManager;
 import se.llbit.chunky.renderer.LoggingRenderListener;
 import se.llbit.chunky.renderer.PlaceholderRenderCanvas;
 import se.llbit.chunky.renderer.RenderContext;
 import se.llbit.chunky.renderer.RenderManager;
 import se.llbit.chunky.renderer.SceneLoadingError;
 import se.llbit.chunky.renderer.cl.CLRenderManager;
+import se.llbit.chunky.renderer.ui.BenchmarkDialog;
 import se.llbit.chunky.renderer.ui.NewSceneDialog;
 import se.llbit.chunky.renderer.ui.RenderControls;
 import se.llbit.chunky.renderer.ui.SceneDirectoryPicker;
@@ -922,7 +922,6 @@ public class Chunky implements ChunkDiscoveryListener {
 	 */
 	public void runBenchmark() {
 		RenderContext context = new RenderContext(null, getControls().getNumThreads());
-		BenchmarkManager benchmark = new BenchmarkManager(context, new LoggingRenderListener());
-		benchmark.start();
+		new BenchmarkDialog(getFrame(), context);
 	}
 }
