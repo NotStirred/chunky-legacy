@@ -156,11 +156,12 @@ public class BenchmarkDialog extends JDialog implements RenderStatusListener {
 	}
 
 	@Override
-	public void setProgress(String task, int done, int start, int target) {
+	public synchronized void setProgress(String task, int done, int start, int target) {
 		progressBar.setMaximum(target);
 		progressBar.setMinimum(start);
 		progressBar.setValue(done);
 		if (done == target) {
+			benchmark = null;
 			startBtn.setEnabled(true);
 			stopBtn.setEnabled(false);
 		}
