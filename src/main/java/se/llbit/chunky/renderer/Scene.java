@@ -1415,16 +1415,6 @@ public class Scene implements Refreshable {
 						int type = block.id;
 						// store metadata
 						switch (block.id) {
-						case Block.MOVEDBYPISTON_ID:
-							// don't render this block at all
-							type = 0;
-							break;
-							
-						case Block.LILY_PAD_ID:
-							// set lily pad to AIR
-							type = 0;
-							break;
-							
 						case Block.WATER_ID:
 							if (cy < 255) {
 								// is there water above?
@@ -1502,8 +1492,8 @@ public class Scene implements Refreshable {
 						}
 						if (block.isEmitter)
 							emitters += 1;
-						if (block == Block.AIR)
-							type = 0;// air should always have type 0
+						if (block.isInvisible)
+							type = 0;
 						octree.set(type, cx + cp.x*16 - origin.x,
 								cy - origin.y, cz + cp.z*16 - origin.z);
 					}
