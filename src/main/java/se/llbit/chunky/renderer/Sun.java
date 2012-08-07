@@ -38,6 +38,16 @@ public class Sun {
 	 */
 	public static final double DEFAULT_INTENSITY = 1.5;
 	
+	/**
+	 * Maximum sun intensity
+	 */
+	public static final double MAX_INTENSITY = 10;
+	
+	/**
+	 * Minimum sun intensity
+	 */
+	public static final double MIN_INTENSITY = 0;
+	
 	private static final double xZenithChroma[][] = {
 		{0.00166, -0.00375, 0.00209, 0},
 		{-0.02903, 0.06377, -0.03203, 0.00394},

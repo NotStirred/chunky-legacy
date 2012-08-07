@@ -63,6 +63,7 @@ import se.llbit.chunky.renderer.RenderManager;
 import se.llbit.chunky.renderer.RenderStatusListener;
 import se.llbit.chunky.renderer.Scene;
 import se.llbit.chunky.renderer.SceneManager;
+import se.llbit.chunky.renderer.Sun;
 import se.llbit.chunky.ui.CenteredFileDialog;
 import se.llbit.chunky.world.ChunkPosition;
 import se.llbit.chunky.world.World;
@@ -724,7 +725,7 @@ public class RenderControls extends JDialog implements ViewListener,
 		updateEmitterIntensitySlider();
 		
 		JLabel sunIntensityLbl = new JLabel("Sun intensity: ");
-		sunIntensitySlider = new JSlider(0, 75);
+		sunIntensitySlider = new JSlider(0, 100);
 		sunIntensitySlider.addChangeListener(sunIntensityListener);
 		updateSunIntensitySlider();
 		
@@ -1154,7 +1155,10 @@ public class RenderControls extends JDialog implements ViewListener,
 		@Override
 		public void stateChanged(ChangeEvent e) {
 			JSlider source = (JSlider) e.getSource();
-			renderManager.scene().sun().setIntensity(source.getValue() / 25.);
+			double value = (double) (source.getValue() - source.getMinimum()) /
+					(source.getMaximum() - source.getMinimum());
+			double scale = Sun.MAX_INTENSITY - Sun.MIN_INTENSITY;
+			renderManager.scene().sun().setIntensity(value * scale + Sun.MIN_INTENSITY);
 		}
 	};
 	ChangeListener sunYawListener = new ChangeListener() {
@@ -1407,7 +1411,10 @@ public class RenderControls extends JDialog implements ViewListener,
 	
 	protected void updateSunIntensitySlider() {
 		sunIntensitySlider.removeChangeListener(sunIntensityListener);
-		sunIntensitySlider.setValue((int) (renderManager.scene().sun().getIntensity() * 25));
+		double value = (renderManager.scene().sun().getIntensity() - Sun.MIN_INTENSITY) /
+				(Sun.MAX_INTENSITY - Sun.MIN_INTENSITY);
+		double scale = sunIntensitySlider.getMaximum() - sunIntensitySlider.getMinimum();
+		sunIntensitySlider.setValue((int) (value * scale + sunIntensitySlider.getMinimum()));
 		sunIntensitySlider.addChangeListener(sunIntensityListener);
 	}
 	
