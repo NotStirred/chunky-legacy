@@ -88,7 +88,6 @@ public class BenchmarkManager extends Thread implements IRenderManager {
 		context = new EmbeddedResourceContext(context);
 		
 		scene = new Scene();
-		// TODO load the benchmark scene
 		try {
 			scene.loadSceneDescription(context,
 					renderStatusListener, benchmarkName + ".cvf");
