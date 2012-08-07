@@ -1415,6 +1415,11 @@ public class Scene implements Refreshable {
 						int type = block.id;
 						// store metadata
 						switch (block.id) {
+						case Block.MOVEDBYPISTON_ID:
+							// don't render this block at all
+							type = 0;
+							break;
+							
 						case Block.LILY_PAD_ID:
 							// set lily pad to AIR
 							type = 0;

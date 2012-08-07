@@ -470,7 +470,9 @@ public class Block {
 					Texture.wool[ray.getBlockData()]);
 		}
 	};
-	public static final Block MOVEDBYPISTON = new Block(0x24, "Block moved by Piston", Texture.unknown) {
+	
+	public static final int MOVEDBYPISTON_ID = 0x24;
+	public static final Block MOVEDBYPISTON = new Block(MOVEDBYPISTON_ID, "Block moved by Piston", Texture.unknown) {
 		{
 			isOpaque = false;
 			isSolid = false;
