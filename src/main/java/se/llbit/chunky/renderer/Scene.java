@@ -1557,7 +1557,7 @@ public class Scene implements Refreshable {
 							if (Block.values[0xFF & data] == Block.WATER) {
 								fullBlock = (data >> WaterModel.FULL_BLOCK) & 1;
 								level = 8 - (1-fullBlock) * (7 & (data >> 8));
-							} else if (!Block.values[0xFF & data].isOpaque) {
+							} else if (!Block.values[0xFF & data].isSolid) {
 								level = 0;
 							}
 							corner3 += level;
@@ -1568,7 +1568,7 @@ public class Scene implements Refreshable {
 							if (Block.values[0xFF & data] == Block.WATER) {
 								fullBlock = (data >> WaterModel.FULL_BLOCK) & 1;
 								level = 8 - (1-fullBlock) * (7 & (data >> 8));
-							} else if (!Block.values[0xFF & data].isOpaque) {
+							} else if (!Block.values[0xFF & data].isSolid) {
 								level = 0;
 							}
 							corner0 += level;
@@ -1578,7 +1578,7 @@ public class Scene implements Refreshable {
 							if (Block.values[0xFF & data] == Block.WATER) {
 								fullBlock = (data >> WaterModel.FULL_BLOCK) & 1;
 								level = 8 - (1-fullBlock) * (7 & (data >> 8));
-							} else if (!Block.values[0xFF & data].isOpaque) {
+							} else if (!Block.values[0xFF & data].isSolid) {
 								level = 0;
 							}
 							corner0 += level;
@@ -1589,7 +1589,7 @@ public class Scene implements Refreshable {
 							if (Block.values[0xFF & data] == Block.WATER) {
 								fullBlock = (data >> WaterModel.FULL_BLOCK) & 1;
 								level = 8 - (1-fullBlock) * (7 & (data >> 8));
-							} else if (!Block.values[0xFF & data].isOpaque) {
+							} else if (!Block.values[0xFF & data].isSolid) {
 								level = 0;
 							}
 							corner1 += level;
@@ -1599,7 +1599,7 @@ public class Scene implements Refreshable {
 							if (Block.values[0xFF & data] == Block.WATER) {
 								fullBlock = (data >> WaterModel.FULL_BLOCK) & 1;
 								level = 8 - (1-fullBlock) * (7 & (data >> 8));
-							} else if (!Block.values[0xFF & data].isOpaque) {
+							} else if (!Block.values[0xFF & data].isSolid) {
 								level = 0;
 							}
 							corner1 += level;
@@ -1610,7 +1610,7 @@ public class Scene implements Refreshable {
 							if (Block.values[0xFF & data] == Block.WATER) {
 								fullBlock = (data >> WaterModel.FULL_BLOCK) & 1;
 								level = 8 - (1-fullBlock) * (7 & (data >> 8));
-							} else if (!Block.values[0xFF & data].isOpaque) {
+							} else if (!Block.values[0xFF & data].isSolid) {
 								level = 0;
 							}
 							corner2 += level;
@@ -1620,7 +1620,7 @@ public class Scene implements Refreshable {
 							if (Block.values[0xFF & data] == Block.WATER) {
 								fullBlock = (data >> WaterModel.FULL_BLOCK) & 1;
 								level = 8 - (1-fullBlock) * (7 & (data >> 8));
-							} else if (!Block.values[0xFF & data].isOpaque) {
+							} else if (!Block.values[0xFF & data].isSolid) {
 								level = 0;
 							}
 							corner2 += level;
@@ -1631,7 +1631,7 @@ public class Scene implements Refreshable {
 							if (Block.values[0xFF & data] == Block.WATER) {
 								fullBlock = (data >> WaterModel.FULL_BLOCK) & 1;
 								level = 8 - (1-fullBlock) * (7 & (data >> 8));
-							} else if (!Block.values[0xFF & data].isOpaque) {
+							} else if (!Block.values[0xFF & data].isSolid) {
 								level = 0;
 							}
 							corner3 += level;
@@ -1661,7 +1661,7 @@ public class Scene implements Refreshable {
 							if (Block.values[0xFF & data] == Block.LAVA) {
 								fullBlock = (data >> WaterModel.FULL_BLOCK) & 1;
 								level = 8 - (1-fullBlock) * (7 & (data >> 8));
-							} else if (!Block.values[0xFF & data].isOpaque) {
+							} else if (!Block.values[0xFF & data].isSolid) {
 								level = 0;
 							}
 							corner3 += level;
@@ -1672,7 +1672,7 @@ public class Scene implements Refreshable {
 							if (Block.values[0xFF & data] == Block.LAVA) {
 								fullBlock = (data >> WaterModel.FULL_BLOCK) & 1;
 								level = 8 - (1-fullBlock) * (7 & (data >> 8));
-							} else if (!Block.values[0xFF & data].isOpaque) {
+							} else if (!Block.values[0xFF & data].isSolid) {
 								level = 0;
 							}
 							corner0 += level;
@@ -1682,7 +1682,7 @@ public class Scene implements Refreshable {
 							if (Block.values[0xFF & data] == Block.LAVA) {
 								fullBlock = (data >> WaterModel.FULL_BLOCK) & 1;
 								level = 8 - (1-fullBlock) * (7 & (data >> 8));
-							} else if (!Block.values[0xFF & data].isOpaque) {
+							} else if (!Block.values[0xFF & data].isSolid) {
 								level = 0;
 							}
 							corner0 += level;
@@ -1693,7 +1693,7 @@ public class Scene implements Refreshable {
 							if (Block.values[0xFF & data] == Block.LAVA) {
 								fullBlock = (data >> WaterModel.FULL_BLOCK) & 1;
 								level = 8 - (1-fullBlock) * (7 & (data >> 8));
-							} else if (!Block.values[0xFF & data].isOpaque) {
+							} else if (!Block.values[0xFF & data].isSolid) {
 								level = 0;
 							}
 							corner1 += level;
@@ -1703,7 +1703,7 @@ public class Scene implements Refreshable {
 							if (Block.values[0xFF & data] == Block.LAVA) {
 								fullBlock = (data >> WaterModel.FULL_BLOCK) & 1;
 								level = 8 - (1-fullBlock) * (7 & (data >> 8));
-							} else if (!Block.values[0xFF & data].isOpaque) {
+							} else if (!Block.values[0xFF & data].isSolid) {
 								level = 0;
 							}
 							corner1 += level;
@@ -1714,7 +1714,7 @@ public class Scene implements Refreshable {
 							if (Block.values[0xFF & data] == Block.LAVA) {
 								fullBlock = (data >> WaterModel.FULL_BLOCK) & 1;
 								level = 8 - (1-fullBlock) * (7 & (data >> 8));
-							} else if (!Block.values[0xFF & data].isOpaque) {
+							} else if (!Block.values[0xFF & data].isSolid) {
 								level = 0;
 							}
 							corner2 += level;
@@ -1724,7 +1724,7 @@ public class Scene implements Refreshable {
 							if (Block.values[0xFF & data] == Block.LAVA) {
 								fullBlock = (data >> WaterModel.FULL_BLOCK) & 1;
 								level = 8 - (1-fullBlock) * (7 & (data >> 8));
-							} else if (!Block.values[0xFF & data].isOpaque) {
+							} else if (!Block.values[0xFF & data].isSolid) {
 								level = 0;
 							}
 							corner2 += level;
@@ -1735,7 +1735,7 @@ public class Scene implements Refreshable {
 							if (Block.values[0xFF & data] == Block.LAVA) {
 								fullBlock = (data >> WaterModel.FULL_BLOCK) & 1;
 								level = 8 - (1-fullBlock) * (7 & (data >> 8));
-							} else if (!Block.values[0xFF & data].isOpaque) {
+							} else if (!Block.values[0xFF & data].isSolid) {
 								level = 0;
 							}
 							corner3 += level;
