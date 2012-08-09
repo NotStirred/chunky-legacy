@@ -66,7 +66,7 @@ public class BenchmarkManager extends Thread implements IRenderManager {
 	
 	private final DecimalFormat decimalFormat;
 	
-	private final String benchmarkName = "benchmark-1";
+	private final String benchmarkName = "outdoors-1";
 	
 	/**
 	 * Constructor
