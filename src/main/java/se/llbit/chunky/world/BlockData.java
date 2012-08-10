@@ -26,4 +26,5 @@ public interface BlockData {
 	int RSW_WEST_SIDE = 17;
 	int RSW_NORTH_SIDE = 18;
 	int RSW_SOUTH_SIDE = 19;
+	int VINE_TOP = 12;
 }

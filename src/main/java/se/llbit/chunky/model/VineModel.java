@@ -17,6 +17,7 @@
 package se.llbit.chunky.model;
 
 import se.llbit.chunky.resources.Texture;
+import se.llbit.chunky.world.BlockData;
 import se.llbit.math.DoubleSidedQuad;
 import se.llbit.math.Quad;
 import se.llbit.math.Ray;
@@ -27,33 +28,33 @@ import se.llbit.math.Vector4d;
 public class VineModel {
 	protected static Quad[] quads = {
 		// south
-		new DoubleSidedQuad(new Vector3d(1, 0, 1), new Vector3d(0, 0, 1),
-				new Vector3d(1, 1, 1), new Vector4d(1, 0, 0, 1)),
+		new DoubleSidedQuad(new Vector3d(1, 0, 15/16.), new Vector3d(0, 0, 15/16.),
+				new Vector3d(1, 1, 15/16.), new Vector4d(1, 0, 0, 1)),
 				
 		// west
-		new DoubleSidedQuad(new Vector3d(0, 0, 1), new Vector3d(0, 0, 0),
-				new Vector3d(0, 1, 1), new Vector4d(1, 0, 0, 1)),
+		new DoubleSidedQuad(new Vector3d(1/16., 0, 1), new Vector3d(1/16., 0, 0),
+				new Vector3d(1/16., 1, 1), new Vector4d(1, 0, 0, 1)),
 
 		// north
-		new DoubleSidedQuad(new Vector3d(0, 0, 0), new Vector3d(1, 0, 0),
-				new Vector3d(0, 1, 0), new Vector4d(0, 1, 0, 1)),
+		new DoubleSidedQuad(new Vector3d(0, 0, 1/16.), new Vector3d(1, 0, 1/16.),
+				new Vector3d(0, 1, 1/16.), new Vector4d(0, 1, 0, 1)),
 		
 		// east
-		new DoubleSidedQuad(new Vector3d(1, 0, 0), new Vector3d(1, 0, 1),
-				new Vector3d(1, 1, 0), new Vector4d(0, 1, 0, 1)),
+		new DoubleSidedQuad(new Vector3d(15/16., 0, 0), new Vector3d(15/16., 0, 1),
+				new Vector3d(15/16., 1, 0), new Vector4d(0, 1, 0, 1)),
 
-//		TODO
-//		// top
-//		new Quad(new Vector(0, 1, 0), new Vector(1, 1, 0),
-//				new Vector(0, 1, 1), new Vector4(0, 1, 0, 1)),
+		// top
+		new Quad(new Vector3d(0, 1, 0), new Vector3d(1, 1, 0),
+				new Vector3d(0, 1, 1), new Vector4d(0, 1, 0, 1)),
 				
 	};
 
 	public static boolean intersect(Ray ray) {
+		int data = ray.getBlockData();
 		boolean hit = false;
 		ray.t = Double.POSITIVE_INFINITY;
 		for (int i = 0; i < quads.length; ++i) {
-			if ((ray.getBlockData() & (1<<i)) != 0) {
+			if ((data & (1<<i)) != 0) {
 				Quad quad = quads[i];
 				if (quad.intersect(ray)) {
 					float[] color = Texture.vines.getColor(ray.u, ray.v);
@@ -68,6 +69,23 @@ public class VineModel {
 						ray.n.scale(Math.signum(-ray.d.dot(quad.n)));
 						hit = true;
 					}
+				}
+			}
+		}
+		if (data == 0 || (ray.currentMaterial & BlockData.VINE_TOP) != 0) {
+			Quad quad = quads[4];
+			if (quad.intersect(ray)) {
+				float[] color = Texture.vines.getColor(ray.u, ray.v);
+				if (color[3] > Ray.EPSILON) {
+					ray.color.set(color);
+					float[] biomeColor = ray.getBiomeColor();
+					ray.color.x *= biomeColor[0];
+					ray.color.y *= biomeColor[1];
+					ray.color.z *= biomeColor[2];
+					ray.t = ray.tNear;
+					ray.n.set(quad.n);
+					ray.n.scale(Math.signum(-ray.d.dot(quad.n)));
+					hit = true;
 				}
 			}
 		}

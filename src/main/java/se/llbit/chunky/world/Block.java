@@ -1543,7 +1543,9 @@ public class Block {
 			return MelonStemModel.intersect(ray);
 		}
 	};
-	public static final Block VINES = new Block(0x6A, "Vines", Texture.vines) {
+	
+	public static final int VINES_ID = 0x6A;
+	public static final Block VINES = new Block(VINES_ID, "Vines", Texture.vines) {
 		{
 			isOpaque = false;
 			isSolid = false;

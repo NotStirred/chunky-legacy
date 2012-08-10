@@ -1415,6 +1415,17 @@ public class Scene implements Refreshable {
 						int type = block.id;
 						// store metadata
 						switch (block.id) {
+						case Block.VINES_ID:
+							if (cy < 255) {
+								// is this the top vine block?
+								index = Chunk.chunkIndex(cx, cy+1, cz);
+								Block above = Block.values[0xFF & blocks[index]];
+								if (above.isSolid) {
+									type = type | (1<<BlockData.VINE_TOP);
+								}
+							}
+							break;
+							
 						case Block.WATER_ID:
 							if (cy < 255) {
 								// is there water above?
@@ -1425,7 +1436,6 @@ public class Scene implements Refreshable {
 								} else if (above == Block.LILY_PAD) {
 									type = type | (1<<13);
 								}
-								type |= metadata << 8;
 							}
 							break;
 							
@@ -1437,7 +1447,6 @@ public class Scene implements Refreshable {
 								if (above.isLava()) {
 									type = type | (1<<WaterModel.FULL_BLOCK);
 								}
-								type |= metadata << 8;
 							}
 							break;
 							
@@ -1457,7 +1466,6 @@ public class Scene implements Refreshable {
 							// save biome ID
 							int biomeId = 0xFF & biomes[Chunk.chunkXZIndex(cx, cz)];
 							type |= biomeId << 24;
-							type |= metadata << 8;
 							break;
 							
 						case Block.WOODENDOOR_ID:
@@ -1471,7 +1479,6 @@ public class Scene implements Refreshable {
 									bottom &= 7;// clear top-flag
 								}
 								// store bottom door info in biomeId field
-								type |= metadata << 8;
 								type |= bottom << 24;
 							} else {
 								// bottom
@@ -1483,13 +1490,13 @@ public class Scene implements Refreshable {
 								}
 								// store bottom door info in biomeId field
 								type |= top << 8;
-								type |= metadata << 24;
 							}
 							break;
 							
 						default:
-							 type |= metadata << 8;
+							break;
 						}
+						type |= metadata << 8;
 						if (block.isEmitter)
 							emitters += 1;
 						if (block.isInvisible)

@@ -23,7 +23,9 @@ import se.llbit.chunky.model.RedstoneWireModel;
 import se.llbit.chunky.model.SignPostModel;
 import se.llbit.chunky.model.SpriteModel;
 import se.llbit.chunky.model.TripwireHookModel;
+import se.llbit.chunky.model.VineModel;
 import se.llbit.chunky.resources.Texture;
+import se.llbit.chunky.world.BlockData;
 import se.llbit.math.AABB;
 import se.llbit.math.DoubleSidedQuad;
 import se.llbit.math.Quad;
@@ -71,8 +73,8 @@ public class TestModel {
 	 * @param ray
 	 */
 	public void intersect(Ray ray) {
-		ray.currentMaterial = (2<<10) | (3<<8);
-		RedstoneRepeaterModel.intersect(ray, 1);
+		ray.currentMaterial = 0;
+		VineModel.intersect(ray);
 	}
 
 }
