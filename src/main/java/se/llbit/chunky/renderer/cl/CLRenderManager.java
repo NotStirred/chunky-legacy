@@ -45,6 +45,7 @@ import org.jocl.cl_mem;
 import org.jocl.cl_platform_id;
 import org.jocl.cl_program;
 
+import se.llbit.chunky.renderer.Camera;
 import se.llbit.chunky.renderer.ProgressListener;
 import se.llbit.chunky.renderer.Renderer;
 import se.llbit.chunky.renderer.Scene;
@@ -112,6 +113,7 @@ public class CLRenderManager extends Thread implements Renderer,
 	private final Matrix3d tmpTransform = new Matrix3d();
 	private int numSamples = 0;
 	private long renderTime = 0;
+	private double fov = 100;
 	
 	public CLRenderManager(JFrame parent, World world,
 			Collection<ChunkPosition> chunks) {
@@ -389,9 +391,10 @@ public class CLRenderManager extends Thread implements Renderer,
 		        clSetKernelArg(kernel, 2, Sizeof.cl_mem, Pointer.to(octreeBuffer));
 		        clSetKernelArg(kernel, 3, Sizeof.cl_uint, Pointer.to(new int[] {octree.depth}));
 		        clSetKernelArg(kernel, 4, Sizeof.cl_mem, Pointer.to(transformBuffer));
-		        clSetKernelArg(kernel, 5, Sizeof.cl_mem, Pointer.to(seedBuffer));
-		        clSetKernelArg(kernel, 6, Sizeof.cl_uint, Pointer.to(new int[] {numSamples}));
-		        clSetKernelArg(kernel, 7, Sizeof.cl_mem, Pointer.to(blockColorBuffer));
+		        clSetKernelArg(kernel, 5, Sizeof.cl_float, Pointer.to(new float[] { (float) fov }));
+		        clSetKernelArg(kernel, 6, Sizeof.cl_mem, Pointer.to(seedBuffer));
+		        clSetKernelArg(kernel, 7, Sizeof.cl_uint, Pointer.to(new int[] {numSamples}));
+		        clSetKernelArg(kernel, 8, Sizeof.cl_mem, Pointer.to(blockColorBuffer));
 	
 		        clEnqueueNDRangeKernel(commandQueue, kernel, 2, null, 
 		                globalWorkSize, localWorkSize, 0, null, null);
@@ -585,7 +588,10 @@ public class CLRenderManager extends Thread implements Renderer,
 
 	@Override
 	public void zoom(int diff) {
-		// TODO Auto-generated method stub
-		
+		double scale = Camera.MAX_FOV - Camera.MIN_FOV;
+		fov = fov + diff * scale/20;
+		fov = Math.max(Camera.MIN_FOV, fov);
+		fov = Math.min(Camera.MAX_FOV, fov);
+		refresh();
 	}
 }

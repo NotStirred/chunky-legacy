@@ -5,7 +5,6 @@
 #define RAY_OFFSET (.0005f)
 #define absf(f) (f > 0 ? f : -f)
 #define OCTREE (0)
-#define FOV (100)
 #define RAY_DEPTH (5)
 
 #ifdef AMBIENT_OCCLUSION
@@ -220,6 +219,7 @@ __kernel void path_trace(
 		__global int* octree,
 		uint depth,
 		__global float* transform,
+		float fov,
 		__global uint2* seeds,
 		uint num_samples,
 		__global float* block_color)
@@ -243,7 +243,7 @@ __kernel void path_trace(
 	float3 t1 = (float3) (transform[3], transform[4], transform[5]);
 	float3 t2 = (float3) (transform[6], transform[7], transform[8]);
 	
-	float fov_tan = tanpi(FOV / 360.f);
+	float fov_tan = tanpi(fov / 360.f);
 
 	// set sun vector
 	float3 su, sv, sw;
@@ -292,13 +292,21 @@ __kernel void path_trace(
 	uint ray_depth = 0;
 	float3 light = 0;
 #ifdef AMBIENT_OCCLUSION
-	uint block = 0xFF & intersect(octree, depth, &d, &o, &n);
-	if (block) {
-		reflect_diffuse(&o, &d, &n, &seed);
-		if (!intersect(octree, depth, &d, &o, &n)) {
-			light = 1;
+	bool hit = false;
+	while (intersect(octree, depth, &d, &o, &n)) {
+		
+		if (kill(ray_depth, &seed)) {
+			// ray was terminated: reset hit indicator
+			hit = false;
+			break;
 		}
+		ray_depth += 1;
+
+		hit = true;
+
+		reflect_diffuse(&o, &d, &n, &seed);
 	}
+	if (hit) light = 1;
 #else
 	float3 attenuation = 1;
 	while (1) {
