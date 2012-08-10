@@ -18,6 +18,8 @@
 #define SUN_THETA (PI / 3)
 #define RADIUS_COS (cos(.03f))
 
+#define WATER_ID (0x08)
+
 float3 cross_fp3(float3 a, float3 b)
 {
 	return (float3) (
@@ -266,7 +268,6 @@ __kernel void path_trace(
 	sv = normalize(cross_fp3(sw, su));
 	su = cross_fp3(sv, sw);
 
-	uint ray_depth;
 	
 	float sinv = 1.f / (num_samples + 1);
 
@@ -288,8 +289,17 @@ __kernel void path_trace(
 	d = (float3) (dot(d, t0), dot(d, t1), dot(d, t2));
 	o = *origin;
 	
-	ray_depth = 0;
+	uint ray_depth = 0;
 	float3 light = 0;
+#ifdef AMBIENT_OCCLUSION
+	uint block = 0xFF & intersect(octree, depth, &d, &o, &n);
+	if (block) {
+		reflect_diffuse(&o, &d, &n, &seed);
+		if (!intersect(octree, depth, &d, &o, &n)) {
+			light = 1;
+		}
+	}
+#else
 	float3 attenuation = 1;
 	while (1) {
 		uint block = 0xFF & intersect(octree, depth, &d, &o, &n);
@@ -300,15 +310,9 @@ __kernel void path_trace(
 		ro = o + rd * RAY_OFFSET;
 		rn = n;
 
-#ifdef AMBIENT_OCCLUSION
-		attenuation.x *= .8f;
-		attenuation.y *= .8f;
-		attenuation.z *= .8f;
-#else
 		attenuation.x *= block_color[block*3];
 		attenuation.y *= block_color[block*3+1];
 		attenuation.z *= block_color[block*3+2];
-#endif
 
 		// test sun visibility
 		if (!intersect(octree, depth, &rd, &ro, &rn)) {
@@ -326,6 +330,7 @@ __kernel void path_trace(
 		// find diffuse reflected ray
 		reflect_diffuse(&o, &d, &n, &seed);
 	}
+#endif
 
 	output[index*3] = sinv * (output[index*3] * num_samples + light.x);
 	output[index*3+1] = sinv * (output[index*3+1] * num_samples + light.y);
