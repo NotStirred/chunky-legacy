@@ -32,7 +32,7 @@ public class CLDevice {
 			int workGroupSize) {
 		
 		this.type = type;
-		this.name = name;
+		this.name = name.trim();
 		this.computeUnits = computeUnits;
 		this.workGroupSize = workGroupSize;
 	}
