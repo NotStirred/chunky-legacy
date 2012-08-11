@@ -7,11 +7,8 @@
 #define OCTREE (0)
 #define RAY_DEPTH (5)
 
-#ifdef AMBIENT_OCCLUSION
-#define LIGHT_INTENSITY (.8f)
-#else
-#define LIGHT_INTENSITY (3.f)
-#endif
+#define SUN_INTENSITY (.8f)
+#define AMBIENT_INTENSITY (.4f)
 
 #define SUN_POLAR_ANGLE (PI / 2.5f)
 #define SUN_THETA (PI / 3)
@@ -234,9 +231,6 @@ __kernel void path_trace(
 	
 	float3 d;
 	float3 o;
-	float3 rd;
-	float3 ro;
-	float3 rn;
 	float3 n;
 
 	float3 t0 = (float3) (transform[0], transform[1], transform[2]);
@@ -289,19 +283,18 @@ __kernel void path_trace(
 	d = (float3) (dot(d, t0), dot(d, t1), dot(d, t2));
 	o = *origin;
 	
+	bool hit = false;
 	uint ray_depth = 0;
 	float3 light = 0;
 #ifdef AMBIENT_OCCLUSION
-	bool hit = false;
 	while (intersect(octree, depth, &d, &o, &n)) {
 		
 		if (kill(ray_depth, &seed)) {
-			// ray was terminated: reset hit indicator
 			hit = false;
 			break;
 		}
-		ray_depth += 1;
 
+		ray_depth += 1;
 		hit = true;
 
 		reflect_diffuse(&o, &d, &n, &seed);
@@ -310,30 +303,38 @@ __kernel void path_trace(
 #else
 	float3 attenuation = 1;
 	while (1) {
-		uint block = 0xFF & intersect(octree, depth, &d, &o, &n);
-		if (!block)
-			break;
-		
-		rd = get_sun_direction(&su, &sv, &sw, &seed);
-		ro = o + rd * RAY_OFFSET;
-		rn = n;
+		float3 prev_o = o;
+		float3 prev_n = n;
 
+		uint material = intersect(octree, depth, &d, &o, &n);
+
+		float3 rd = get_sun_direction(&su, &sv, &sw, &seed);
+		float3 ro = prev_o + rd * RAY_OFFSET;
+		float3 rn = prev_n;
+
+		if (!material) {
+			if (hit && !intersect(octree, depth, &rd, &ro, &rn)) {
+				float direct_light = dot(prev_n, rd);
+				if (direct_light > 0) {
+					light = (direct_light * SUN_INTENSITY +
+							AMBIENT_INTENSITY) * attenuation;
+				}
+			}
+			break;
+		}
+		
+		if (kill(ray_depth, &seed)) {
+			hit = false;
+			break;
+		}
+
+		ray_depth += 1;
+		hit = true;
+
+		uint block = 0xFF & material;
 		attenuation.x *= block_color[block*3];
 		attenuation.y *= block_color[block*3+1];
 		attenuation.z *= block_color[block*3+2];
-
-		// test sun visibility
-		if (!intersect(octree, depth, &rd, &ro, &rn)) {
-			float direct_light = dot(n, rd);
-			if (direct_light > 0) {
-				light += direct_light * LIGHT_INTENSITY * attenuation;
-			}
-		}
-
-		// kill ray
-		if (kill(ray_depth, &seed))
-			break;
-		ray_depth += 1;
 
 		// find diffuse reflected ray
 		reflect_diffuse(&o, &d, &n, &seed);
