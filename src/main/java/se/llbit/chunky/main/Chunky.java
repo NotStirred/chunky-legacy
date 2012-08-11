@@ -33,8 +33,8 @@ import se.llbit.chunky.renderer.PlaceholderRenderCanvas;
 import se.llbit.chunky.renderer.RenderContext;
 import se.llbit.chunky.renderer.RenderManager;
 import se.llbit.chunky.renderer.SceneLoadingError;
-import se.llbit.chunky.renderer.cl.CLRenderManager;
 import se.llbit.chunky.renderer.ui.BenchmarkDialog;
+import se.llbit.chunky.renderer.ui.CLRenderControls;
 import se.llbit.chunky.renderer.ui.NewSceneDialog;
 import se.llbit.chunky.renderer.ui.RenderControls;
 import se.llbit.chunky.renderer.ui.SceneDirectoryPicker;
@@ -910,11 +910,8 @@ public class Chunky implements ChunkDiscoveryListener {
 	 * Open the OpenCL test renderer
 	 */
 	public void openCLTestRenderer() {
-		CLRenderManager renderer = new CLRenderManager(
-				getFrame(),
-				getWorld(),
-				getSelectedChunks());
-		renderer.start();
+		new CLRenderControls(getFrame(),
+				getWorld(), getSelectedChunks());
 	}
 
 	/**

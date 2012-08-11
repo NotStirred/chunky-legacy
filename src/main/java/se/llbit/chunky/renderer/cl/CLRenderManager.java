@@ -28,7 +28,10 @@ import java.io.InputStream;
 import java.io.Reader;
 import java.util.ArrayList;
 import java.util.Collection;
+import java.util.HashMap;
 import java.util.LinkedList;
+import java.util.List;
+import java.util.Map;
 import java.util.Random;
 
 import javax.swing.JFrame;
@@ -115,6 +118,17 @@ public class CLRenderManager extends Thread implements Renderer,
 	private long renderTime = 0;
 	private double fov = 100;
 	
+	/**
+	 * The available CL platforms
+	 */
+	public List<CLPlatform> platforms = new ArrayList<CLPlatform>();
+	
+	/**
+	 * CL device map
+	 */
+	public Map<CLPlatform, List<CLDevice>> deviceMap =
+			new HashMap<CLPlatform, List<CLDevice>>();
+	
 	public CLRenderManager(JFrame parent, World world,
 			Collection<ChunkPosition> chunks) {
 		
@@ -135,16 +149,17 @@ public class CLRenderManager extends Thread implements Renderer,
 		backBuffer = new BufferedImage(bufferWidth, bufferHeight,
 				BufferedImage.TYPE_INT_ARGB);
         
-        try {
+        /*try {
 			setupOpenCL(world, chunks);
         } catch (InterruptedException e) {
         	logger.warn("OpenCL renderer setup was interrupted", e);
-        }
+        }*/
 	}
 	
-	@SuppressWarnings("unused")
-	private void setupOpenCL(World world, Collection<ChunkPosition> chunksToLoad)
-			throws InterruptedException {
+	/**
+	 * Enumerate all available OpenCL platforms and devices.
+	 */
+	public void enumeratePlatforms() {
 		
 		// don't want to do error checks
 		setExceptionsEnabled(true);
@@ -157,149 +172,149 @@ public class CLRenderManager extends Thread implements Renderer,
 			return;
 		}
 		
-		cl_platform_id[] platforms = new cl_platform_id[num_platforms[0]];
-		clGetPlatformIDs(platforms.length, platforms, null);
+		cl_platform_id[] platform_id = new cl_platform_id[num_platforms[0]];
+		clGetPlatformIDs(platform_id.length, platform_id, null);
 		
-		for (int i = 0; i < platforms.length; ++i) {
-			byte[] data = new byte[500];
-			Pointer dataPtr = Pointer.to(data);
-			long[] dataSize = new long[1];
+		// enumerate platforms and devices
+		
+		byte[] data = new byte[500];
+		Pointer dataPtr = Pointer.to(data);
+		long[] dataSize = new long[1];
+		long[] cl_long = new long[1];
+		int[] cl_uint = new int[1];
 			
-			clGetPlatformInfo(platforms[i], CL_PLATFORM_NAME, 500, dataPtr, dataSize);
+		for (int plaf = 0; plaf < platform_id.length; ++plaf) {
+			
+			clGetPlatformInfo(platform_id[plaf], CL_PLATFORM_NAME, 500, dataPtr, dataSize);
 			String name = new String(data, 0, (int) dataSize[0] - 1);
 			
-			clGetPlatformInfo(platforms[i], CL_PLATFORM_VERSION, 500, dataPtr, dataSize);
+			clGetPlatformInfo(platform_id[plaf], CL_PLATFORM_VERSION, 500, dataPtr, dataSize);
 			String version = new String(data, 0, (int) dataSize[0] - 1);
 			
-			logger.info(String.format("Platform %d: %s (%s)", i, name, version));
-		}
+			CLPlatform platform = new CLPlatform(platform_id[plaf], name, version);
+			platforms.add(platform);
 		
-		int[] num_devices = new int[1];
-		clGetDeviceIDs(platforms[0], CL_DEVICE_TYPE_ALL, 0, null, num_devices);
-		
-		if (num_devices[0] == 0) {
-			logger.error("No devices available for the platform!");
-			return;
-		}
-		
-		cl_device_id[] devices = new cl_device_id[num_devices[0]];
-		clGetDeviceIDs(platforms[0], CL_DEVICE_TYPE_ALL, num_devices[0], devices, null);
-		
-		for (int i = 0; i < devices.length; ++i) {
-			long[] cl_long = new long[1];
-			int[] cl_uint = new int[1];
-			byte[] data = new byte[500];
-			Pointer dataPtr = Pointer.to(data);
-			long[] dataSize = new long[1];
-			clGetDeviceInfo(devices[i], CL_DEVICE_TYPE, Sizeof.cl_long, Pointer.to(cl_long), null);
+			int[] num_devices = new int[1];
+			clGetDeviceIDs(platform_id[plaf], CL_DEVICE_TYPE_ALL, 0, null, num_devices);
 			
-			String deviceType = "Unknown";
-			switch ((int) cl_long[0]) {
-			case (int) CL_DEVICE_TYPE_CPU:
-				deviceType = "CPU";
-				break;
-			case (int) CL_DEVICE_TYPE_GPU:
-				deviceType = "GPU";
-				break;
-			case (int) CL_DEVICE_TYPE_ACCELERATOR:
-				deviceType = "ACCELERATOR";
-				break;
-			case (int) CL_DEVICE_TYPE_DEFAULT:
-				deviceType = "DEFAULT";
-				break;
+			cl_device_id[] devices = new cl_device_id[num_devices[0]];
+			clGetDeviceIDs(platform_id[plaf], CL_DEVICE_TYPE_ALL, num_devices[0], devices, null);
+			
+			List<CLDevice> deviceList = new ArrayList<CLDevice>();
+			
+			for (int dev = 0; dev < devices.length; ++dev) {
+				clGetDeviceInfo(devices[dev], CL_DEVICE_TYPE, Sizeof.cl_long, Pointer.to(cl_long), null);
+				
+				String deviceType = "Unknown";
+				switch ((int) cl_long[0]) {
+				case (int) CL_DEVICE_TYPE_CPU:
+					deviceType = "CPU";
+					break;
+				case (int) CL_DEVICE_TYPE_GPU:
+					deviceType = "GPU";
+					break;
+				case (int) CL_DEVICE_TYPE_ACCELERATOR:
+					deviceType = "ACCELERATOR";
+					break;
+				case (int) CL_DEVICE_TYPE_DEFAULT:
+					deviceType = "DEFAULT";
+					break;
+				}
+				
+				clGetDeviceInfo(devices[dev], CL_DEVICE_NAME, 500, dataPtr, dataSize);
+				String deviceName = new String(data, 0, (int) dataSize[0] - 1);
+				
+				clGetDeviceInfo(devices[dev], CL_DEVICE_MAX_COMPUTE_UNITS, Sizeof.cl_uint, Pointer.to(cl_uint), null);
+				
+				int computeUnits = cl_uint[0];
+				
+				clGetDeviceInfo(devices[dev], CL_DEVICE_MAX_WORK_GROUP_SIZE, Sizeof.size_t, Pointer.to(cl_uint), null);
+				
+				int workGroupSize = cl_uint[0];
+				
+				CLDevice device = new CLDevice(deviceType, deviceName, computeUnits, workGroupSize);
+				deviceList.add(device);
 			}
 			
-			clGetDeviceInfo(devices[i], CL_DEVICE_NAME, 500, dataPtr, dataSize);
-			String name = new String(data, 0, (int) dataSize[0] - 1);
-			
-			clGetDeviceInfo(devices[i], CL_DEVICE_MAX_COMPUTE_UNITS, Sizeof.cl_uint, Pointer.to(cl_uint), null);
-			
-			int computeUnits = cl_uint[0];
-			
-			clGetDeviceInfo(devices[i], CL_DEVICE_MAX_WORK_GROUP_SIZE, Sizeof.size_t, Pointer.to(cl_uint), null);
-			
-			int workGroupSize = cl_uint[0];
-
-			logger.info(String.format("Device %d: Type = %s", i, deviceType));
-			logger.info(String.format("Device %d: Name = %s", i, name));
-			logger.info(String.format("Device %d: Max compute units = %d", i, computeUnits));
-			logger.info(String.format("Device %d: Max work group size = %d", i, workGroupSize));
-			
-			cl_context_properties contextProps = new cl_context_properties();
-			contextProps.addProperty(CL_CONTEXT_PLATFORM, platforms[0]);
-			
-			cl_context context = clCreateContext(contextProps, 1, new cl_device_id[] {devices[0]},
-					null, null, null);
-			commandQueue = clCreateCommandQueue(context, devices[0], 0, null);
-			
-			String kernelSource = processKernel();
-			cl_program program = clCreateProgramWithSource(context, 1,
-					new String[] {kernelSource}, null, null);
-			clBuildProgram(program, 0, null, "-cl-mad-enable", null, null);
-			kernel = clCreateKernel(program, "path_trace", null);
-			sampleBuffer = clCreateBuffer(context, CL_MEM_READ_WRITE,
-					3 * bufferWidth * bufferHeight * Sizeof.cl_float, null, null);
-			
-			Scene scene = new Scene();
-			world.setDimension(0);
-			scene.loadChunks(this, world, chunksToLoad);
-			octree = scene.getOctree();
-			origin.set(scene.calcCenterCamera());
-			origin.sub(scene.getOrigin());
-	        int[] octreeData = octree.toDataBuffer();
-	        logger.info("octree size: " + (4 * octreeData.length) + " bytes");
-			octreeBuffer = clCreateBuffer(context, CL_MEM_READ_ONLY,
-					octreeData.length * Sizeof.cl_uint, null, null);
-			clEnqueueWriteBuffer(commandQueue, octreeBuffer, CL_TRUE, 0,
-					octreeData.length * Sizeof.cl_int, Pointer.to(octreeData),
-	        		0, null, null);
-			blockColorBuffer = clCreateBuffer(context, CL_MEM_READ_ONLY,
-					3 * 256 * Sizeof.cl_float, null, null);
-			transformBuffer = clCreateBuffer(context, CL_MEM_READ_ONLY,
-					9 * Sizeof.cl_float, null, null);
-			originBuffer = clCreateBuffer(context, CL_MEM_READ_ONLY,
-					3 * Sizeof.cl_float, null, null);
-			seedBuffer = clCreateBuffer(context, CL_MEM_READ_WRITE,
-					workItems * Sizeof.cl_uint2, null, null);
-			
-			Random random = new Random(System.currentTimeMillis());
-			// seed the RNGs
-	        int[] buf = new int[workItems*2];
-	        for (int y = 0; y < globalWorkSize[1]; ++y) {
-	        	for (int x = 0; x < globalWorkSize[0]; ++x) {
-	        		buf[(int) ((x + y*globalWorkSize[0])*2)] = random.nextInt();
-	        		buf[(int) ((x + y*globalWorkSize[1])*2 + 1)] = random.nextInt();
-	        	}
-	        }
-	        clEnqueueWriteBuffer(commandQueue, seedBuffer, CL_TRUE, 0,
-	        		workItems * Sizeof.cl_uint2, Pointer.to(buf),
-	        		0, null, null);
-	        
-	        float[] blockColor = new float[256*3];
-	        for (int j = 0; j < 256; ++j) {
-	        	Block block = Block.values[j];
-	        	float[] color;
-	        	switch (block.id) {
-	        	case Block.LEAVES_ID:
-	        	case Block.GRASS_ID:
-	        	case Block.TALLGRASS_ID:
-	        		color = Biomes.getColorCorrected(0);
-	        		break;
-        		default:
-		        	color = block.getTexture().getAvgColorLinear();
-	        	}
-	        	blockColor[j*3] = color[0];
-	        	blockColor[j*3 + 1] = color[1];
-	        	blockColor[j*3 + 2] = color[2];
-	        }
-	        clEnqueueWriteBuffer(commandQueue, blockColorBuffer, CL_TRUE, 0,
-	        		3 * 256 * Sizeof.cl_float, Pointer.to(blockColor),
-	        		0, null, null);
-	        
-			updateTransform();
-			updateOrigin();
-			break;
+			deviceMap.put(platform, deviceList);
 		}
+	}
+	
+	public void setupOpenCL(cl_platform_id platform_id, cl_device_id device_id,
+			World world, Collection<ChunkPosition> chunks) {
+		cl_context_properties contextProps = new cl_context_properties();
+		contextProps.addProperty(CL_CONTEXT_PLATFORM, platform_id);
+		
+		cl_context context = clCreateContext(contextProps, 1, new cl_device_id[] { device_id },
+				null, null, null);
+		commandQueue = clCreateCommandQueue(context, device_id, 0, null);
+		
+		String kernelSource = processKernel();
+		cl_program program = clCreateProgramWithSource(context, 1,
+				new String[] {kernelSource}, null, null);
+		clBuildProgram(program, 0, null, "-cl-mad-enable", null, null);
+		kernel = clCreateKernel(program, "path_trace", null);
+		sampleBuffer = clCreateBuffer(context, CL_MEM_READ_WRITE,
+				3 * bufferWidth * bufferHeight * Sizeof.cl_float, null, null);
+		
+		Scene scene = new Scene();
+		world.setDimension(0);
+		scene.loadChunks(this, world, chunks);
+		octree = scene.getOctree();
+		origin.set(scene.calcCenterCamera());
+		origin.sub(scene.getOrigin());
+        int[] octreeData = octree.toDataBuffer();
+        logger.info("octree size: " + (4 * octreeData.length) + " bytes");
+		octreeBuffer = clCreateBuffer(context, CL_MEM_READ_ONLY,
+				octreeData.length * Sizeof.cl_uint, null, null);
+		clEnqueueWriteBuffer(commandQueue, octreeBuffer, CL_TRUE, 0,
+				octreeData.length * Sizeof.cl_int, Pointer.to(octreeData),
+        		0, null, null);
+		blockColorBuffer = clCreateBuffer(context, CL_MEM_READ_ONLY,
+				3 * 256 * Sizeof.cl_float, null, null);
+		transformBuffer = clCreateBuffer(context, CL_MEM_READ_ONLY,
+				9 * Sizeof.cl_float, null, null);
+		originBuffer = clCreateBuffer(context, CL_MEM_READ_ONLY,
+				3 * Sizeof.cl_float, null, null);
+		seedBuffer = clCreateBuffer(context, CL_MEM_READ_WRITE,
+				workItems * Sizeof.cl_uint2, null, null);
+		
+		Random random = new Random(System.currentTimeMillis());
+		// seed the RNGs
+        int[] buf = new int[workItems*2];
+        for (int y = 0; y < globalWorkSize[1]; ++y) {
+        	for (int x = 0; x < globalWorkSize[0]; ++x) {
+        		buf[(int) ((x + y*globalWorkSize[0])*2)] = random.nextInt();
+        		buf[(int) ((x + y*globalWorkSize[1])*2 + 1)] = random.nextInt();
+        	}
+        }
+        clEnqueueWriteBuffer(commandQueue, seedBuffer, CL_TRUE, 0,
+        		workItems * Sizeof.cl_uint2, Pointer.to(buf),
+        		0, null, null);
+        
+        float[] blockColor = new float[256*3];
+        for (int j = 0; j < 256; ++j) {
+        	Block block = Block.values[j];
+        	float[] color;
+        	switch (block.id) {
+        	case Block.LEAVES_ID:
+        	case Block.GRASS_ID:
+        	case Block.TALLGRASS_ID:
+        		color = Biomes.getColorCorrected(0);
+        		break;
+    		default:
+	        	color = block.getTexture().getAvgColorLinear();
+        	}
+        	blockColor[j*3] = color[0];
+        	blockColor[j*3 + 1] = color[1];
+        	blockColor[j*3 + 2] = color[2];
+        }
+        clEnqueueWriteBuffer(commandQueue, blockColorBuffer, CL_TRUE, 0,
+        		3 * 256 * Sizeof.cl_float, Pointer.to(blockColor),
+        		0, null, null);
+        
+		updateTransform();
+		updateOrigin();
 	}
 
 	private String processKernel() {
