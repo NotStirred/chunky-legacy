@@ -94,7 +94,6 @@ public class CLRenderControls extends JDialog {
 		runBtn.addActionListener(new ActionListener() {
 			@Override
 			public void actionPerformed(ActionEvent e) {
-				CLRenderManager manager = new CLRenderManager(parent);
 				CLPlatform platform = null;
 				int plaf = platformList.getSelectedIndex();
 				if (plaf >= 0 && plaf < platforms.size()) {
@@ -105,8 +104,11 @@ public class CLRenderControls extends JDialog {
 				if (dev >= 0 && dev < deviceList.getItemCount()) {
 					device = (CLDevice) deviceList.getItemAt(dev);
 				}
-				manager.setupOpenCL(platform.id, device.id, world, chunks);
-				manager.start();
+				if (platform != null && device != null) {
+					CLRenderManager manager = new CLRenderManager(parent);
+					manager.setupOpenCL(platform.id, device.id, world, chunks);
+					manager.start();
+				}
 			}
 		});
 		

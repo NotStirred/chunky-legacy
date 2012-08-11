@@ -127,6 +127,7 @@ public class CLRenderManager extends Thread implements Renderer,
 		workItems = (int) (globalWorkSize[0] * globalWorkSize[1]);
 		view.getCanvas().setPreferredSize(new Dimension(bufferWidth, bufferHeight));
 		view.pack();
+		view.setLocationRelativeTo(parent);
 		view.setVisible(true);
 		view.getCanvas().setRenderer(this);
 		buffer = new BufferedImage(bufferWidth, bufferHeight,
