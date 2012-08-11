@@ -16,6 +16,8 @@
  */
 package se.llbit.chunky.renderer.cl;
 
+import org.jocl.cl_device_id;
+
 /**
  * OpenCL device information.
  * @author Jesper Öqvist <jesper@llbit.se>
@@ -23,14 +25,17 @@ package se.llbit.chunky.renderer.cl;
 @SuppressWarnings("javadoc")
 public class CLDevice {
 
+	public cl_device_id id;
 	public String type;
 	public String name;
 	public int computeUnits;
 	public int workGroupSize;
 
-	public CLDevice(String type, String name, int computeUnits,
+	public CLDevice(cl_device_id deviceId,
+			String type, String name, int computeUnits,
 			int workGroupSize) {
 		
+		this.id = deviceId;
 		this.type = type;
 		this.name = name.trim();
 		this.computeUnits = computeUnits;
@@ -39,6 +44,16 @@ public class CLDevice {
 	
 	@Override
 	public String toString() {
-		return String.format("%s (%s)", name, type);
+		return name;
+	}
+
+	public String getInfoString() {
+		return String.format(
+				"<html>Device type: %s<br>" +
+				"Compute units: %d<br>" +
+				"Max work group size: %d",
+				type,
+				computeUnits,
+				workGroupSize);
 	}
 }
