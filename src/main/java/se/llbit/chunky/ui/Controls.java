@@ -73,7 +73,7 @@ public class Controls extends JPanel {
 	
 	private static final int WIDTH_BIG = 300;
 
-	private static final int EDIT_TAB_INDEX = 1;
+	private static final int RENDER_TAB_INDEX = 4;
 	
 	private Chunky chunky;
 	private JTextField scaleField;
@@ -900,7 +900,7 @@ public class Controls extends JPanel {
 		exportZipBtn.setEnabled(selected);
 		selectNoneBtn.setEnabled(selected);
 		if (selected)
-			tabbedPane.setSelectedIndex(EDIT_TAB_INDEX);
+			tabbedPane.setSelectedIndex(RENDER_TAB_INDEX);
 	}
 	
 	/**
