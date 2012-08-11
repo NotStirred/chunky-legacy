@@ -5,9 +5,9 @@
 #define RAY_OFFSET (.0005f)
 #define absf(f) (f > 0 ? f : -f)
 #define OCTREE (0)
-#define RAY_DEPTH (5)
+#define RAY_DEPTH (3)
 
-#define SUN_INTENSITY (.8f)
+#define SUN_INTENSITY (3)
 #define AMBIENT_INTENSITY (.4f)
 
 #define SUN_POLAR_ANGLE (PI / 2.5f)
