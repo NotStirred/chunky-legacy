@@ -48,13 +48,14 @@ import se.llbit.chunky.world.ChunkPosition;
 import se.llbit.chunky.world.World;
 
 /**
+ * A dialog to select an OpenCL device to run the OpenCL renderer on.
  * @author Jesper Öqvist <jesper@llbit.se>
  */
 @SuppressWarnings("serial")
-public class CLRenderControls extends JDialog {
+public class CLDeviceSelector extends JDialog {
 	
 	private static final Logger logger =
-			Logger.getLogger(CLRenderControls.class);
+			Logger.getLogger(CLDeviceSelector.class);
 	
 	/**
 	 * The available CL platforms
@@ -77,10 +78,10 @@ public class CLRenderControls extends JDialog {
 	 * @param world
 	 * @param chunks
 	 */
-	public CLRenderControls(final JFrame parent, final World world,
+	public CLDeviceSelector(final JFrame parent, final World world,
 			final Collection<ChunkPosition> chunks) {
 		
-		super(parent, "OpenCL Render Controls");
+		super(parent, "OpenCL Device Selector");
 		
 		enumeratePlatforms();
 		
