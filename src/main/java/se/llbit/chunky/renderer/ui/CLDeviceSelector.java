@@ -109,6 +109,8 @@ public class CLDeviceSelector extends JDialog {
 					CLRenderManager manager = new CLRenderManager(parent);
 					manager.setupOpenCL(platform.id, device.id, world, chunks);
 					manager.start();
+					setVisible(false);
+					dispose();
 				}
 			}
 		});
