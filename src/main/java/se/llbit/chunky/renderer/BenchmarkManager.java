@@ -17,10 +17,7 @@
 package se.llbit.chunky.renderer;
 
 import java.io.IOException;
-import java.text.DecimalFormat;
 import java.util.concurrent.atomic.AtomicInteger;
-
-import javax.swing.JOptionPane;
 
 import org.apache.log4j.Logger;
 
@@ -64,9 +61,9 @@ public class BenchmarkManager extends Thread implements IRenderManager {
 	
 	private final RenderStatusListener renderListener;
 	
-	private final DecimalFormat decimalFormat;
-	
 	private final String benchmarkName = "outdoors-1";
+
+	private int score;
 	
 	/**
 	 * Constructor
@@ -80,10 +77,6 @@ public class BenchmarkManager extends Thread implements IRenderManager {
 		
 		numThreads = context.numRenderThreads();
 		renderListener = renderStatusListener;
-		
-		decimalFormat = new DecimalFormat();
-		decimalFormat.setGroupingSize(3);
-		decimalFormat.setGroupingUsed(true);
 		
 		context = new EmbeddedResourceContext(context);
 		
@@ -129,36 +122,36 @@ public class BenchmarkManager extends Thread implements IRenderManager {
 			java.lang.Compiler.enable();
 			scene.refresh();
 			for (int i = 0; i < 10; ++i) {
+				renderListener.setProgress(task, i, 0, 120);
 				giveTickets();
 				waitOnWorkers();
-				renderListener.setProgress(task, i+1, 0, 120);
 			}
 			
 			// warm up ten iterations with JIT disabled
 			java.lang.Compiler.disable();
 			scene.refresh();
 			for (int i = 0; i < 10; ++i) {
+				renderListener.setProgress(task, i+10, 0, 120);
 				giveTickets();
 				waitOnWorkers();
-				renderListener.setProgress(task, i+11, 0, 120);
 			}
 			
 			// time 100 iterations with JIT disabled
 			millis = System.currentTimeMillis();
 			scene.refresh();
 			for (int i = 0; i < 100; ++i) {
+				renderListener.setProgress(task, i+20, 0, 120);
 				giveTickets();
 				waitOnWorkers();
-				renderListener.setProgress(task, i+21, 0, 120);
 			}
 			millis = System.currentTimeMillis() - millis;
 			
 			int canvasWidth = scene.canvasWidth();
 			int canvasHeight = scene.canvasHeight();
 			long pixelsPerFrame = (long) (canvasWidth * canvasHeight);
-			int sps = (int) ((100 * pixelsPerFrame) / (millis / 1000.0));
-			JOptionPane.showMessageDialog(null, "Benchmark " + benchmarkName +
-					" completed. Score = " + decimalFormat.format(sps));
+			score = (int) ((100 * pixelsPerFrame) / (millis / 1000.0));
+			
+			renderListener.setProgress(task, 120, 0, 120);
 				
 		} catch (InterruptedException e) {
 			// 3D view was closed
@@ -210,5 +203,12 @@ public class BenchmarkManager extends Thread implements IRenderManager {
 	@Override
 	public Scene bufferedScene() {
 		return scene;
+	}
+	
+	/**
+	 * @return The benchmark score
+	 */
+	public int getScore() {
+		return score;
 	}
 }

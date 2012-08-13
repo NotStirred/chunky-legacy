@@ -21,11 +21,13 @@ import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
 import java.awt.event.WindowEvent;
 import java.awt.event.WindowListener;
+import java.text.DecimalFormat;
 
 import javax.swing.GroupLayout;
 import javax.swing.JButton;
 import javax.swing.JDialog;
 import javax.swing.JFrame;
+import javax.swing.JLabel;
 import javax.swing.JPanel;
 import javax.swing.JProgressBar;
 import javax.swing.LayoutStyle.ComponentPlacement;
@@ -46,6 +48,9 @@ public class BenchmarkDialog extends JDialog implements RenderStatusListener {
 	private JButton stopBtn = new JButton();
 	private BenchmarkManager benchmark = null;
 	private RenderContext context;
+	private JLabel statusLbl = new JLabel();
+	private JLabel scoreLbl = new JLabel();
+	private final DecimalFormat decimalFormat;
 	
 	/**
 	 * Constructor
@@ -54,6 +59,10 @@ public class BenchmarkDialog extends JDialog implements RenderStatusListener {
 	 */
 	public BenchmarkDialog(JFrame parent, RenderContext context) {
 		super(parent, "Benchmark");
+		
+		decimalFormat = new DecimalFormat();
+		decimalFormat.setGroupingSize(3);
+		decimalFormat.setGroupingUsed(true);
 		
 		this.context = context;
 		
@@ -76,6 +85,9 @@ public class BenchmarkDialog extends JDialog implements RenderStatusListener {
 		});
 		stopBtn.setEnabled(false);
 		
+		setStatus("not started");
+		setScore("N/A");
+		
 		progressBar.setPreferredSize(new Dimension(400, 25));
 		
 		JPanel panel = new JPanel();
@@ -84,23 +96,30 @@ public class BenchmarkDialog extends JDialog implements RenderStatusListener {
 		layout.setHorizontalGroup(layout.createSequentialGroup()
 			.addContainerGap()
 			.addGroup(layout.createParallelGroup()
+				.addComponent(statusLbl)
+				.addComponent(scoreLbl)
+				.addComponent(progressBar)
 				.addGroup(layout.createSequentialGroup()
-					.addComponent(startBtn)
 					.addPreferredGap(ComponentPlacement.UNRELATED, GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+					.addComponent(startBtn)
+					.addPreferredGap(ComponentPlacement.UNRELATED)
 					.addComponent(stopBtn)
 				)
-				.addComponent(progressBar)
 			)
 			.addContainerGap()
 		);
 		layout.setVerticalGroup(layout.createSequentialGroup()
 			.addContainerGap()
+			.addComponent(statusLbl)
+			.addPreferredGap(ComponentPlacement.RELATED)
+			.addComponent(scoreLbl)
+			.addPreferredGap(ComponentPlacement.RELATED)
+			.addComponent(progressBar)
+			.addPreferredGap(ComponentPlacement.UNRELATED)
 			.addGroup(layout.createParallelGroup()
 				.addComponent(startBtn)
 				.addComponent(stopBtn)
 			)
-			.addPreferredGap(ComponentPlacement.UNRELATED)
-			.addComponent(progressBar)
 			.addContainerGap()
 		);
 		setContentPane(panel);
@@ -140,6 +159,8 @@ public class BenchmarkDialog extends JDialog implements RenderStatusListener {
 		if (benchmark == null) {
 			benchmark = new BenchmarkManager(context, BenchmarkDialog.this);
 			benchmark.start();
+			setStatus("running");
+			setScore("N/A");
 			startBtn.setEnabled(false);
 			stopBtn.setEnabled(true);
 		}
@@ -149,10 +170,20 @@ public class BenchmarkDialog extends JDialog implements RenderStatusListener {
 		if (benchmark != null) {
 			benchmark.interrupt();
 			benchmark = null;
+			setStatus("interrupted");
+			setScore("N/A");
 			startBtn.setEnabled(true);
 			stopBtn.setEnabled(false);
 			progressBar.setValue(0);
 		}
+	}
+	
+	private void setStatus(String statusText) {
+		statusLbl.setText("Status: " + statusText);
+	}
+
+	private void setScore(String scoreText) {
+		scoreLbl.setText("Score: " + scoreText);
 	}
 
 	@Override
@@ -161,9 +192,15 @@ public class BenchmarkDialog extends JDialog implements RenderStatusListener {
 		progressBar.setMinimum(start);
 		progressBar.setValue(done);
 		if (done == target) {
+			int score = benchmark.getScore();
 			benchmark = null;
 			startBtn.setEnabled(true);
 			stopBtn.setEnabled(false);
+			setStatus("completed");
+			setScore(decimalFormat.format(score));
+		} else {
+			setStatus("running (" + ((done*100)/target) + "%)");
+			setScore("N/A");
 		}
 	}
 
