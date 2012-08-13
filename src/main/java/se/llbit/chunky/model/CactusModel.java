@@ -16,6 +16,7 @@
  */
 package se.llbit.chunky.model;
 
+import se.llbit.chunky.renderer.Intersection;
 import se.llbit.chunky.resources.Texture;
 import se.llbit.math.Quad;
 import se.llbit.math.Ray;
@@ -59,7 +60,7 @@ public class CactusModel {
 		Texture.cactusBottom,
 	};
 	
-	public static boolean intersect(Ray ray) {
+	public static Intersection intersect(Ray ray) {
 		ray.t = Double.POSITIVE_INFINITY;
 		boolean hit = false;
 		for (int i = 0; i < quads.length; ++i) {
@@ -77,7 +78,9 @@ public class CactusModel {
 		if (hit) {
 			ray.distance += ray.t;
 			ray.x.scaleAdd(ray.t, ray.d, ray.x);
+			return Intersection.LOCAL;
+		} else {
+			return Intersection.NONE;
 		}
-		return hit;
 	}
 }

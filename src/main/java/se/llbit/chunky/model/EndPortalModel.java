@@ -16,6 +16,7 @@
  */
 package se.llbit.chunky.model;
 
+import se.llbit.chunky.renderer.Intersection;
 import se.llbit.math.DoubleSidedQuad;
 import se.llbit.math.Quad;
 import se.llbit.math.Ray;
@@ -28,7 +29,7 @@ public class EndPortalModel {
 		new DoubleSidedQuad(new Vector3d(1, .75, 0), new Vector3d(0, .75, 0),
 				new Vector3d(1, .75, 1), new Vector4d(1, 0, 0, 1));
 
-	public static boolean intersect(Ray ray) {
+	public static Intersection intersect(Ray ray) {
 		ray.t = Double.POSITIVE_INFINITY;
 		if (quad.intersect(ray)) {
 			ray.color.set(0, 0, 0, 1);
@@ -36,8 +37,9 @@ public class EndPortalModel {
 			ray.n.scale(-Math.signum(ray.d.dot(quad.n)));
 			ray.distance += ray.tNear;
 			ray.x.scaleAdd(ray.tNear, ray.d, ray.x);
-			return true;
+			return Intersection.LOCAL;
+		} else {
+			return Intersection.NONE;
 		}
-		return false;
 	}
 }

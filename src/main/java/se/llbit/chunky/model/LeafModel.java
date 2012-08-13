@@ -16,13 +16,16 @@
  */
 package se.llbit.chunky.model;
 
+import se.llbit.chunky.renderer.Intersection;
 import se.llbit.chunky.resources.Texture;
+import se.llbit.math.AABB;
 import se.llbit.math.Ray;
 
 @SuppressWarnings("javadoc")
-public class LeafModel extends BlockModel {
+public class LeafModel {
+	private static final AABB block = new AABB(0, 1, 0, 1, 0, 1);
 	
-	public static boolean intersect(Ray ray) {
+	public static Intersection intersect(Ray ray) {
 		ray.t = Double.POSITIVE_INFINITY;
 		if (block.intersect(ray)) {
 			float[] color = Texture.leaves[ray.getBlockData() & 3].getColor(ray.u, ray.v);
@@ -34,9 +37,9 @@ public class LeafModel extends BlockModel {
 				ray.color.z *= biomeColor[2];
 				ray.distance += ray.tNear;
 				ray.x.scaleAdd(ray.tNear, ray.d, ray.x);
-				return true;
+				return Intersection.LOCAL;
 			}
 		}
-		return false;
+		return Intersection.NONE;
 	}
 }

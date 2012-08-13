@@ -16,6 +16,7 @@
  */
 package se.llbit.chunky.model;
 
+import se.llbit.chunky.renderer.Intersection;
 import se.llbit.chunky.resources.Texture;
 import se.llbit.chunky.world.BlockData;
 import se.llbit.math.Color;
@@ -140,7 +141,7 @@ public class RedstoneWireModel {
 		}
 	}
 
-	public static boolean intersect(Ray ray) {
+	public static Intersection intersect(Ray ray) {
 		int data = ray.currentMaterial;
 		boolean hit = false;
 		int power = ray.getBlockData();
@@ -218,8 +219,9 @@ public class RedstoneWireModel {
 		if (hit) {
 			ray.distance += ray.tNear;
 			ray.x.scaleAdd(ray.tNear, ray.d, ray.x);
-			return true;
+			return Intersection.LOCAL;
+		} else {
+			return Intersection.NONE;
 		}
-		return false;
 	}
 }

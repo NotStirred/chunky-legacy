@@ -16,6 +16,7 @@
  */
 package se.llbit.chunky.model;
 
+import se.llbit.chunky.renderer.Intersection;
 import se.llbit.chunky.resources.Texture;
 import se.llbit.math.DoubleSidedQuad;
 import se.llbit.math.Quad;
@@ -130,7 +131,7 @@ public class CocoaPlantModel {
 		Texture.cocoaPlantLarge
 	};
 	
-	public static boolean intersect(Ray ray) {
+	public static Intersection intersect(Ray ray) {
 		int data = 0xF & (ray.currentMaterial >> 8);
 		int size = data >> 2;
 		int direction = 3 & data;
@@ -158,8 +159,10 @@ public class CocoaPlantModel {
 		if (hit) {
 			ray.distance += ray.t;
 			ray.x.scaleAdd(ray.t, ray.d, ray.x);
+			return Intersection.LOCAL;
+		} else {
+			return Intersection.NONE;
 		}
-		return hit;
 	}
 
 }

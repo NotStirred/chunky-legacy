@@ -16,6 +16,7 @@
  */
 package se.llbit.chunky.model;
 
+import se.llbit.chunky.renderer.Intersection;
 import se.llbit.chunky.resources.Texture;
 import se.llbit.math.Quad;
 import se.llbit.math.Ray;
@@ -146,7 +147,7 @@ public class PistonExtensionModel {
 	};
 	
 	@SuppressWarnings("javadoc")
-	public static boolean intersect(Ray ray) {
+	public static Intersection intersect(Ray ray) {
 		boolean hit = false;
 		int isSticky = ray.getBlockData() >> 3;
 		Quad[] rot = extension[(ray.getBlockData() & 7) % 6];
@@ -164,7 +165,9 @@ public class PistonExtensionModel {
 			ray.color.w = 1;
 			ray.distance += ray.t;
 			ray.x.scaleAdd(ray.t, ray.d, ray.x);
+			return Intersection.LOCAL;
+		} else {
+			return Intersection.NONE;
 		}
-		return hit;
 	}
 }

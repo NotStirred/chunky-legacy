@@ -16,6 +16,7 @@
  */
 package se.llbit.chunky.model;
 
+import se.llbit.chunky.renderer.Intersection;
 import se.llbit.chunky.resources.Texture;
 import se.llbit.math.AABB;
 import se.llbit.math.QuickMath;
@@ -158,7 +159,7 @@ public class WaterModel {
 	}
 
 	@SuppressWarnings("javadoc")
-	public static boolean intersect(Ray ray) {
+	public static Intersection intersect(Ray ray) {
 		ray.t = Double.POSITIVE_INFINITY;
 		
 		int data = ray.currentMaterial;
@@ -170,7 +171,7 @@ public class WaterModel {
 				// falling water
 				if (fullBlock.intersect(ray)) {
 					if (ray.n.y != 0)
-						return false;
+						return Intersection.NONE;
 					Texture.water.getAvgColorLinear(ray.color);
 					ray.color.w = opacity;
 					ray.distance += ray.tNear;
@@ -184,9 +185,9 @@ public class WaterModel {
 						doWaterDisplacement(ray);
 						ray.n.set(ray.n.x, ray.n.z, ray.n.y*sign);
 					}
-					return true;
+					return Intersection.LOCAL;
 				}
-				return false;
+				return Intersection.NONE;
 			}
 			// stationary full water block
 			if (fullBlock.intersect(ray)) {
@@ -194,15 +195,15 @@ public class WaterModel {
 				ray.color.w = opacity;
 				ray.distance += ray.tNear;
 				ray.x.scaleAdd(ray.tNear, ray.d, ray.x);
-				return true;
+				return Intersection.LOCAL;
 			}
-			return false;
+			return Intersection.NONE;
 		}
 		
 		// lily pad test
 		if (((ray.currentMaterial >> 13) & 1) != 0) {
 			if (LilyPadModel.intersect(ray))
-				return true;
+				return Intersection.LOCAL;
 		}
 		
 		int c0 = (0xF & (data >> 16)) % 8;
@@ -291,9 +292,9 @@ public class WaterModel {
 				doWaterDisplacement(ray);
 			}
 			
-			return true;
+			return Intersection.GLOBAL;
 		}
-		return false;
+		return Intersection.NONE;
 	}
 
 	private final static void doWaterDisplacement(Ray ray) {

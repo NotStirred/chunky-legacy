@@ -16,6 +16,7 @@
  */
 package se.llbit.chunky.model;
 
+import se.llbit.chunky.renderer.Intersection;
 import se.llbit.chunky.resources.Texture;
 import se.llbit.math.Quad;
 import se.llbit.math.Ray;
@@ -82,7 +83,7 @@ public class FurnaceModel {
 	}
 
 	@SuppressWarnings("javadoc")
-	public static boolean intersect(Ray ray, Texture[] texture) {
+	public static Intersection intersect(Ray ray, Texture[] texture) {
 		boolean hit = false;
 		Quad[] rot = sides[ray.getBlockData() % 6];
 		ray.t = Double.POSITIVE_INFINITY;
@@ -99,7 +100,9 @@ public class FurnaceModel {
 			ray.color.w = 1;
 			ray.distance += ray.t;
 			ray.x.scaleAdd(ray.t, ray.d, ray.x);
+			return Intersection.LOCAL;
+		} else {
+			return Intersection.NONE;
 		}
-		return hit;
 	}
 }

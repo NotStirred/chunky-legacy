@@ -754,7 +754,7 @@ public class Scene implements Refreshable {
 				ray.prevMaterial = ray.currentMaterial;
 				ray.currentMaterial = node.type;
 				
-				if (currentBlock.intersect(ray)) {
+				if (currentBlock.intersect(ray) != Intersection.NONE) {
 
 					return true;
 

@@ -16,6 +16,7 @@
  */
 package se.llbit.chunky.model;
 
+import se.llbit.chunky.renderer.Intersection;
 import se.llbit.chunky.resources.Texture;
 import se.llbit.math.AABB;
 import se.llbit.math.Ray;
@@ -36,7 +37,7 @@ public class FarmlandModel {
 		Texture.farmlandWet,
 	};
 	
-	public static boolean intersect(Ray ray) {
+	public static Intersection intersect(Ray ray) {
 		ray.t = Double.POSITIVE_INFINITY;
 		if (block.intersect(ray)) {
 			if (ray.n.y == 1)
@@ -46,8 +47,9 @@ public class FarmlandModel {
 			ray.color.w = 1;
 			ray.distance += ray.tNear;
 			ray.x.scaleAdd(ray.tNear, ray.d, ray.x);
-			return true;
+			return Intersection.LOCAL;
+		} else {
+			return Intersection.NONE;
 		}
-		return false;
 	}
 }

@@ -16,6 +16,7 @@
  */
 package se.llbit.chunky.model;
 
+import se.llbit.chunky.renderer.Intersection;
 import se.llbit.chunky.resources.Texture;
 import se.llbit.math.AABB;
 import se.llbit.math.Ray;
@@ -24,7 +25,7 @@ import se.llbit.math.Ray;
 public class EnchantmentTableModel {
 	private static AABB aabb = new AABB(0, 1, 0, .75, 0, 1);
 
-	public static boolean intersect(Ray ray) {
+	public static Intersection intersect(Ray ray) {
 		ray.t = Double.POSITIVE_INFINITY;
 		if (aabb.intersect(ray)) {
 			if (ray.n.y > 0)
@@ -36,8 +37,8 @@ public class EnchantmentTableModel {
 			ray.color.w = 1;
 			ray.distance += ray.tNear;
 			ray.x.scaleAdd(ray.tNear, ray.d, ray.x);
-			return true;
+			return Intersection.LOCAL;
 		}
-		return false;
+		return Intersection.NONE;
 	}
 }

@@ -20,7 +20,6 @@ import java.util.HashSet;
 import java.util.Set;
 
 import se.llbit.chunky.model.BedModel;
-import se.llbit.chunky.model.BlockModel;
 import se.llbit.chunky.model.BrewingStandModel;
 import se.llbit.chunky.model.ButtonModel;
 import se.llbit.chunky.model.CactusModel;
@@ -69,6 +68,7 @@ import se.llbit.chunky.model.VineModel;
 import se.llbit.chunky.model.WallSignModel;
 import se.llbit.chunky.model.WaterModel;
 import se.llbit.chunky.model.WoodModel;
+import se.llbit.chunky.renderer.Intersection;
 import se.llbit.chunky.resources.Texture;
 import se.llbit.math.Ray;
 
@@ -122,7 +122,7 @@ public class Block {
 			localIntersect = true;
 		}
 		@Override
-		public boolean intersect(Ray ray) {
+		public Intersection intersect(Ray ray) {
 			return GrassModel.intersect(ray);
 		}
 	};
@@ -145,7 +145,7 @@ public class Block {
 			localIntersect = true;
 		}
 		@Override
-		public boolean intersect(Ray ray) {
+		public Intersection intersect(Ray ray) {
 			return TexturedBlockModel.intersect(ray,
 					Texture.woodPlank[ray.getBlockData() % 4]);
 		}
@@ -157,7 +157,7 @@ public class Block {
 			localIntersect = true;
 		}
 		@Override
-		public boolean intersect(Ray ray) {
+		public Intersection intersect(Ray ray) {
 			return SaplingModel.intersect(ray);
 		}
 	};
@@ -171,7 +171,7 @@ public class Block {
 			ior = 1.333f;
 		}
 		@Override
-		public boolean intersect(Ray ray) {
+		public Intersection intersect(Ray ray) {
 			return WaterModel.intersect(ray);
 		}
 	};
@@ -184,7 +184,7 @@ public class Block {
 			ior = 1.333f;
 		}
 		@Override
-		public boolean intersect(Ray ray) {
+		public Intersection intersect(Ray ray) {
 			return WaterModel.intersect(ray);
 		}
 	};
@@ -196,7 +196,7 @@ public class Block {
 			localIntersect = true;
 		}
 		@Override
-		public boolean intersect(Ray ray) {
+		public Intersection intersect(Ray ray) {
 			return LavaModel.intersect(ray);
 		}
 	};
@@ -208,7 +208,7 @@ public class Block {
 			localIntersect = true;
 		}
 		@Override
-		public boolean intersect(Ray ray) {
+		public Intersection intersect(Ray ray) {
 			return LavaModel.intersect(ray);
 		}
 	};
@@ -249,7 +249,7 @@ public class Block {
 			localIntersect = true;
 		}
 		@Override
-		public boolean intersect(Ray ray) {
+		public Intersection intersect(Ray ray) {
 			return WoodModel.intersect(ray);
 		}
 	};
@@ -260,7 +260,7 @@ public class Block {
 			localIntersect = true;
 		}
 		@Override
-		public boolean intersect(Ray ray) {
+		public Intersection intersect(Ray ray) {
 			return LeafModel.intersect(ray);
 		}
 	};
@@ -304,7 +304,7 @@ public class Block {
 				Texture.furnaceTop,
 		};
 		@Override
-		public boolean intersect(Ray ray) {
+		public Intersection intersect(Ray ray) {
 			return FurnaceModel.intersect(ray, tex);
 		}
 	};
@@ -346,7 +346,7 @@ public class Block {
 			},
 		};
 		@Override
-		public boolean intersect(Ray ray) {
+		public Intersection intersect(Ray ray) {
 			return TexturedBlockModel.intersect(ray,
 					tex[ray.getBlockData() % 3]);
 		}
@@ -364,7 +364,7 @@ public class Block {
 			localIntersect = true;
 		}
 		@Override
-		public boolean intersect(Ray ray) {
+		public Intersection intersect(Ray ray) {
 			return BedModel.intersect(ray);
 		}
 	};
@@ -375,7 +375,7 @@ public class Block {
 			localIntersect = true;
 		}
 		@Override
-		public boolean intersect(Ray ray) {
+		public Intersection intersect(Ray ray) {
 			return RailModel.intersect(ray,
 					Texture.poweredRails[ray.getBlockData() >>> 3],
 					(ray.getBlockData() & 7) % 6);
@@ -388,7 +388,7 @@ public class Block {
 			localIntersect = true;
 		}
 		@Override
-		public boolean intersect(Ray ray) {
+		public Intersection intersect(Ray ray) {
 			return RailModel.intersect(ray, Texture.detectorRails,
 					(ray.getBlockData() & 7) % 6);
 		}
@@ -400,7 +400,7 @@ public class Block {
 			localIntersect = true;
 		}
 		@Override
-		public boolean intersect(Ray ray) {
+		public Intersection intersect(Ray ray) {
 			return PistonModel.intersect(ray, 1);
 		}
 	};
@@ -411,7 +411,7 @@ public class Block {
 			localIntersect = true;
 		}
 		@Override
-		public boolean intersect(Ray ray) {
+		public Intersection intersect(Ray ray) {
 			return SpriteModel.intersect(ray, Texture.cobweb);
 		}
 	};
@@ -422,7 +422,7 @@ public class Block {
 			localIntersect = true;
 		}
 		@Override
-		public boolean intersect(Ray ray) {
+		public Intersection intersect(Ray ray) {
 			return TallGrassModel.intersect(ray);
 		}
 	};
@@ -433,7 +433,7 @@ public class Block {
 			localIntersect = true;
 		}
 		@Override
-		public boolean intersect(Ray ray) {
+		public Intersection intersect(Ray ray) {
 			return SpriteModel.intersect(ray, Texture.deadBush);
 		}
 	};
@@ -444,7 +444,7 @@ public class Block {
 			localIntersect = true;
 		}
 		@Override
-		public boolean intersect(Ray ray) {
+		public Intersection intersect(Ray ray) {
 			return PistonModel.intersect(ray, 0);
 		}
 	};
@@ -455,7 +455,7 @@ public class Block {
 			localIntersect = true;
 		}
 		@Override
-		public boolean intersect(Ray ray) {
+		public Intersection intersect(Ray ray) {
 			return PistonExtensionModel.intersect(ray);
 		}
 	};
@@ -466,7 +466,7 @@ public class Block {
 			localIntersect = true;
 		}
 		@Override
-		public boolean intersect(Ray ray) {
+		public Intersection intersect(Ray ray) {
 			return TexturedBlockModel.intersect(ray,
 					Texture.wool[ray.getBlockData()]);
 		}
@@ -487,7 +487,7 @@ public class Block {
 			localIntersect = true;
 		}
 		@Override
-		public boolean intersect(Ray ray) {
+		public Intersection intersect(Ray ray) {
 			return SpriteModel.intersect(ray, Texture.yellowFlower);
 		}
 	};
@@ -498,7 +498,7 @@ public class Block {
 			localIntersect = true;
 		}
 		@Override
-		public boolean intersect(Ray ray) {
+		public Intersection intersect(Ray ray) {
 			return SpriteModel.intersect(ray, Texture.redRose);
 		}
 	};
@@ -509,7 +509,7 @@ public class Block {
 			localIntersect = true;
 		}
 		@Override
-		public boolean intersect(Ray ray) {
+		public Intersection intersect(Ray ray) {
 			return SpriteModel.intersect(ray, Texture.brownMushroom);
 		}
 	};
@@ -520,7 +520,7 @@ public class Block {
 			localIntersect = true;
 		}
 		@Override
-		public boolean intersect(Ray ray) {
+		public Intersection intersect(Ray ray) {
 			return SpriteModel.intersect(ray, Texture.redMushroom);
 		}
 	};
@@ -600,7 +600,7 @@ public class Block {
 		};
 		
 		@Override
-		public boolean intersect(Ray ray) {
+		public Intersection intersect(Ray ray) {
 			switch (ray.getBlockData() & 7) {
 			case 1:
 				return TexturedBlockModel.intersect(ray, sandstone);
@@ -625,7 +625,7 @@ public class Block {
 			localIntersect = true;
 		}
 		@Override
-		public boolean intersect(Ray ray) {
+		public Intersection intersect(Ray ray) {
 			switch (ray.getBlockData() & 7) {
 			case 1:
 				return SlabModel.intersect(ray, Texture.sandstoneSide, Texture.sandstoneTop);
@@ -664,7 +664,7 @@ public class Block {
 			Texture.tntBottom,
 		};
 		@Override
-		public boolean intersect(Ray ray) {
+		public Intersection intersect(Ray ray) {
 			return TexturedBlockModel.intersect(ray, tex);
 		}
 	};
@@ -683,7 +683,7 @@ public class Block {
 			Texture.oakPlanks,
 		};
 		@Override
-		public boolean intersect(Ray ray) {
+		public Intersection intersect(Ray ray) {
 			return TexturedBlockModel.intersect(ray, tex);
 		}
 	};
@@ -707,7 +707,7 @@ public class Block {
 			localIntersect = true;
 		}
 		@Override
-		public boolean intersect(Ray ray) {
+		public Intersection intersect(Ray ray) {
 			return TorchModel.intersect(ray, Texture.torch);
 		}
 	};
@@ -719,7 +719,7 @@ public class Block {
 			localIntersect = true;
 		}
 		@Override
-		public boolean intersect(Ray ray) {
+		public Intersection intersect(Ray ray) {
 			return SpriteModel.intersect(ray, Texture.fire);
 		}
 	};
@@ -736,7 +736,7 @@ public class Block {
 			localIntersect = true;
 		}
 		@Override
-		public boolean intersect(Ray ray) {
+		public Intersection intersect(Ray ray) {
 			return StairModel.intersect(ray, Texture.oakPlanks);
 		}
 	};
@@ -789,7 +789,7 @@ public class Block {
 				}
 		};
 		@Override
-		public boolean intersect(Ray ray) {
+		public Intersection intersect(Ray ray) {
 			return ChestModel.intersect(ray, tex[(ray.currentMaterial >> 16) % 3]);
 		}
 	};
@@ -802,7 +802,7 @@ public class Block {
 			localIntersect = true;
 		}
 		@Override
-		public boolean intersect(Ray ray) {
+		public Intersection intersect(Ray ray) {
 			return RedstoneWireModel.intersect(ray);
 		}
 	};
@@ -835,7 +835,7 @@ public class Block {
 		};
 		
 		@Override
-		public boolean intersect(Ray ray) {
+		public Intersection intersect(Ray ray) {
 			return TexturedBlockModel.intersect(ray, tex);
 		}
 	};
@@ -846,7 +846,7 @@ public class Block {
 			localIntersect = true;
 		}
 		@Override
-		public boolean intersect(Ray ray) {
+		public Intersection intersect(Ray ray) {
 			return CropsModel.intersect(ray,
 					Texture.wheat[ray.getBlockData() % 8]);
 		}
@@ -858,7 +858,7 @@ public class Block {
 			localIntersect = true;
 		}
 		@Override
-		public boolean intersect(Ray ray) {
+		public Intersection intersect(Ray ray) {
 			return FarmlandModel.intersect(ray);
 		}
 	};
@@ -877,7 +877,7 @@ public class Block {
 				Texture.furnaceTop,
 		};
 		@Override
-		public boolean intersect(Ray ray) {
+		public Intersection intersect(Ray ray) {
 			return FurnaceModel.intersect(ray, tex);
 		}
 	};
@@ -896,7 +896,7 @@ public class Block {
 				Texture.furnaceTop,
 		};
 		@Override
-		public boolean intersect(Ray ray) {
+		public Intersection intersect(Ray ray) {
 			return FurnaceModel.intersect(ray, tex);
 		}
 	};
@@ -907,7 +907,7 @@ public class Block {
 			localIntersect = true;
 		}
 		@Override
-		public boolean intersect(Ray ray) {
+		public Intersection intersect(Ray ray) {
 			return SignPostModel.intersect(ray);
 		}
 	};
@@ -918,7 +918,7 @@ public class Block {
 			localIntersect = true;
 		}
 		@Override
-		public boolean intersect(Ray ray) {
+		public Intersection intersect(Ray ray) {
 			return DoorModel.intersect(ray,
 					Texture.woodenDoor[ray.getBlockData() >>> 3]);
 		}
@@ -930,7 +930,7 @@ public class Block {
 			localIntersect = true;
 		}
 		@Override
-		public boolean intersect(Ray ray) {
+		public Intersection intersect(Ray ray) {
 			return LadderModel.intersect(ray);
 		}
 	};
@@ -941,7 +941,7 @@ public class Block {
 			localIntersect = true;
 		}
 		@Override
-		public boolean intersect(Ray ray) {
+		public Intersection intersect(Ray ray) {
 			int type = ray.getBlockData() % 10;
 			return RailModel.intersect(ray, Texture.railsType[type], type);
 		}
@@ -953,7 +953,7 @@ public class Block {
 			localIntersect = true;
 		}
 		@Override
-		public boolean intersect(Ray ray) {
+		public Intersection intersect(Ray ray) {
 			return StairModel.intersect(ray, Texture.stone);
 		}
 	};
@@ -964,7 +964,7 @@ public class Block {
 			localIntersect = true;
 		}
 		@Override
-		public boolean intersect(Ray ray) {
+		public Intersection intersect(Ray ray) {
 			return WallSignModel.intersect(ray);
 		}
 	};
@@ -975,7 +975,7 @@ public class Block {
 			localIntersect = true;
 		}
 		@Override
-		public boolean intersect(Ray ray) {
+		public Intersection intersect(Ray ray) {
 			return LeverModel.intersect(ray);
 		}
 	};
@@ -986,7 +986,7 @@ public class Block {
 			localIntersect = true;
 		}
 		@Override
-		public boolean intersect(Ray ray) {
+		public Intersection intersect(Ray ray) {
 			return PressurePlateModel.intersect(ray, Texture.stone);
 		}
 	};
@@ -997,7 +997,7 @@ public class Block {
 			localIntersect = true;
 		}
 		@Override
-		public boolean intersect(Ray ray) {
+		public Intersection intersect(Ray ray) {
 			return DoorModel.intersect(ray,
 					Texture.ironDoor[ray.getBlockData() >>> 3]);
 		}
@@ -1009,7 +1009,7 @@ public class Block {
 			localIntersect = true;
 		}
 		@Override
-		public boolean intersect(Ray ray) {
+		public Intersection intersect(Ray ray) {
 			return PressurePlateModel.intersect(ray, Texture.oakPlanks);
 		}
 	};
@@ -1032,7 +1032,7 @@ public class Block {
 			localIntersect = true;
 		}
 		@Override
-		public boolean intersect(Ray ray) {
+		public Intersection intersect(Ray ray) {
 			return TorchModel.intersect(ray, Texture.redstoneTorchOff);
 		}
 	};
@@ -1044,7 +1044,7 @@ public class Block {
 			localIntersect = true;
 		}
 		@Override
-		public boolean intersect(Ray ray) {
+		public Intersection intersect(Ray ray) {
 			return TorchModel.intersect(ray, Texture.redstoneTorchOn);
 		}
 	};
@@ -1055,7 +1055,7 @@ public class Block {
 			localIntersect = true;
 		}
 		@Override
-		public boolean intersect(Ray ray) {
+		public Intersection intersect(Ray ray) {
 			return ButtonModel.intersect(ray);
 		}
 	};
@@ -1066,7 +1066,7 @@ public class Block {
 			localIntersect = true;
 		}
 		@Override
-		public boolean intersect(Ray ray) {
+		public Intersection intersect(Ray ray) {
 			return SnowModel.intersect(ray);
 		}
 	};
@@ -1091,7 +1091,7 @@ public class Block {
 			localIntersect = true;
 		}
 		@Override
-		public boolean intersect(Ray ray) {
+		public Intersection intersect(Ray ray) {
 			return CactusModel.intersect(ray);
 		}
 	};
@@ -1108,7 +1108,7 @@ public class Block {
 			localIntersect = true;
 		}
 		@Override
-		public boolean intersect(Ray ray) {
+		public Intersection intersect(Ray ray) {
 			return SpriteModel.intersect(ray, Texture.sugarCane);
 		}
 	};
@@ -1128,7 +1128,7 @@ public class Block {
 		};
 		
 		@Override
-		public boolean intersect(Ray ray) {
+		public Intersection intersect(Ray ray) {
 			return TexturedBlockModel.intersect(ray, tex);
 		}
 	};
@@ -1139,7 +1139,7 @@ public class Block {
 			localIntersect = true;
 		}
 		@Override
-		public boolean intersect(Ray ray) {
+		public Intersection intersect(Ray ray) {
 			return FenceModel.intersect(ray, Texture.oakPlanks);
 		}
 	};
@@ -1158,7 +1158,7 @@ public class Block {
 				Texture.pumpkinTop,
 		};
 		@Override
-		public boolean intersect(Ray ray) {
+		public Intersection intersect(Ray ray) {
 			return PumpkinModel.intersect(ray, tex);
 		}
 	};
@@ -1203,7 +1203,7 @@ public class Block {
 				Texture.pumpkinTop,
 		};
 		@Override
-		public boolean intersect(Ray ray) {
+		public Intersection intersect(Ray ray) {
 			return PumpkinModel.intersect(ray, tex);
 		}
 	};
@@ -1214,7 +1214,7 @@ public class Block {
 			localIntersect = true;
 		}
 		@Override
-		public boolean intersect(Ray ray) {
+		public Intersection intersect(Ray ray) {
 			return CakeModel.intersect(ray);
 		}
 	};
@@ -1225,7 +1225,7 @@ public class Block {
 			localIntersect = true;
 		}
 		@Override
-		public boolean intersect(Ray ray) {
+		public Intersection intersect(Ray ray) {
 			return RedstoneRepeaterModel.intersect(ray, 0);
 		}
 	};
@@ -1236,7 +1236,7 @@ public class Block {
 			localIntersect = true;
 		}
 		@Override
-		public boolean intersect(Ray ray) {
+		public Intersection intersect(Ray ray) {
 			return RedstoneRepeaterModel.intersect(ray, 1);
 		}
 	};
@@ -1260,7 +1260,7 @@ public class Block {
 				Texture.chestLock,
 		};
 		@Override
-		public boolean intersect(Ray ray) {
+		public Intersection intersect(Ray ray) {
 			return ChestModel.intersect(ray, tex);
 		}
 	};
@@ -1271,7 +1271,7 @@ public class Block {
 			localIntersect = true;
 		}
 		@Override
-		public boolean intersect(Ray ray) {
+		public Intersection intersect(Ray ray) {
 			return TrapdoorModel.intersect(ray);
 		}
 	};
@@ -1287,7 +1287,7 @@ public class Block {
 			Texture.stoneBrick
 		};
 		@Override
-		public boolean intersect(Ray ray) {
+		public Intersection intersect(Ray ray) {
 			return TexturedBlockModel.intersect(ray,
 					tex[ray.getBlockData() % tex.length]);
 		}
@@ -1299,8 +1299,9 @@ public class Block {
 			localIntersect = true;
 		}
 		@Override
-		public boolean intersect(Ray ray) {
-			return BlockModel.intersect(ray, Texture.stoneBrickType[(ray.currentMaterial>>8)&3]);
+		public Intersection intersect(Ray ray) {
+			return TexturedBlockModel.intersect(ray,
+					Texture.stoneBrickType[(ray.currentMaterial>>8)&3]);
 		}
 	};
 	public static final Block HUGEBROWNMUSHROOM = new Block(0x63, "Huge Brown Mushroom", Texture.hugeBrownMushroom) {
@@ -1388,7 +1389,7 @@ public class Block {
 				},
 		};
 		@Override
-		public boolean intersect(Ray ray) {
+		public Intersection intersect(Ray ray) {
 			return TexturedBlockModel.intersect(ray, tex[ray.getBlockData() % 11]);
 		}
 	};
@@ -1477,7 +1478,7 @@ public class Block {
 				},
 		};
 		@Override
-		public boolean intersect(Ray ray) {
+		public Intersection intersect(Ray ray) {
 			return TexturedBlockModel.intersect(ray, tex[ray.getBlockData() % 11]);
 		}
 	};
@@ -1488,7 +1489,7 @@ public class Block {
 			localIntersect = true;
 		}
 		@Override
-		public boolean intersect(Ray ray) {
+		public Intersection intersect(Ray ray) {
 			return GlassPaneModel.intersect(ray, Texture.ironBars, Texture.ironBars);
 		}
 	};
@@ -1500,7 +1501,7 @@ public class Block {
 			ior = 1.520f;
 		}
 		@Override
-		public boolean intersect(Ray ray) {
+		public Intersection intersect(Ray ray) {
 			return GlassPaneModel.intersect(ray, Texture.glass, Texture.glassPaneSide);
 		}
 	};
@@ -1517,7 +1518,7 @@ public class Block {
 		};
 		
 		@Override
-		public boolean intersect(Ray ray) {
+		public Intersection intersect(Ray ray) {
 			return TexturedBlockModel.intersect(ray, tex);
 		}
 	};
@@ -1528,7 +1529,7 @@ public class Block {
 			localIntersect = true;
 		}
 		@Override
-		public boolean intersect(Ray ray) {
+		public Intersection intersect(Ray ray) {
 			return MelonStemModel.intersect(ray);
 		}
 	};
@@ -1539,7 +1540,7 @@ public class Block {
 			localIntersect = true;
 		}
 		@Override
-		public boolean intersect(Ray ray) {
+		public Intersection intersect(Ray ray) {
 			return MelonStemModel.intersect(ray);
 		}
 	};
@@ -1552,7 +1553,7 @@ public class Block {
 			localIntersect = true;
 		}
 		@Override
-		public boolean intersect(Ray ray) {
+		public Intersection intersect(Ray ray) {
 			return VineModel.intersect(ray);
 		}
 	};
@@ -1563,7 +1564,7 @@ public class Block {
 			localIntersect = true;
 		}
 		@Override
-		public boolean intersect(Ray ray) {
+		public Intersection intersect(Ray ray) {
 			return FenceGateModel.intersect(ray);
 		}
 	};
@@ -1574,7 +1575,7 @@ public class Block {
 			localIntersect = true;
 		}
 		@Override
-		public boolean intersect(Ray ray) {
+		public Intersection intersect(Ray ray) {
 			return StairModel.intersect(ray, Texture.brick);
 		}
 	};
@@ -1585,7 +1586,7 @@ public class Block {
 			localIntersect = true;
 		}
 		@Override
-		public boolean intersect(Ray ray) {
+		public Intersection intersect(Ray ray) {
 			return StairModel.intersect(ray, Texture.stoneBrick);
 		}
 	};
@@ -1602,7 +1603,7 @@ public class Block {
 		};
 		
 		@Override
-		public boolean intersect(Ray ray) {
+		public Intersection intersect(Ray ray) {
 			return TexturedBlockModel.intersect(ray, tex);
 		}
 	};
@@ -1614,7 +1615,7 @@ public class Block {
 			isInvisible = true;
 		}
 		@Override
-		public boolean intersect(Ray ray) {
+		public Intersection intersect(Ray ray) {
 			return PancakeModel.intersect(ray, Texture.lilyPad);
 		}
 	};
@@ -1631,7 +1632,7 @@ public class Block {
 			localIntersect = true;
 		}
 		@Override
-		public boolean intersect(Ray ray) {
+		public Intersection intersect(Ray ray) {
 			return FenceModel.intersect(ray, Texture.netherBrick);
 		}
 	};
@@ -1642,7 +1643,7 @@ public class Block {
 			localIntersect = true;
 		}
 		@Override
-		public boolean intersect(Ray ray) {
+		public Intersection intersect(Ray ray) {
 			return StairModel.intersect(ray, Texture.netherBrick);
 		}
 	};
@@ -1653,7 +1654,7 @@ public class Block {
 			localIntersect = true;
 		}
 		@Override
-		public boolean intersect(Ray ray) {
+		public Intersection intersect(Ray ray) {
 			return CropsModel.intersect(ray,
 					Texture.netherWart[ray.getBlockData() & 3]);
 		}
@@ -1665,7 +1666,7 @@ public class Block {
 			localIntersect = true;
 		}
 		@Override
-		public boolean intersect(Ray ray) {
+		public Intersection intersect(Ray ray) {
 			return EnchantmentTableModel.intersect(ray);
 		}
 	};
@@ -1676,7 +1677,7 @@ public class Block {
 			localIntersect = true;
 		}
 		@Override
-		public boolean intersect(Ray ray) {
+		public Intersection intersect(Ray ray) {
 			return BrewingStandModel.intersect(ray);
 		}
 	};
@@ -1687,7 +1688,7 @@ public class Block {
 			localIntersect = true;
 		}
 		@Override
-		public boolean intersect(Ray ray) {
+		public Intersection intersect(Ray ray) {
 			return CauldronModel.intersect(ray);
 		}
 	};
@@ -1698,7 +1699,7 @@ public class Block {
 			localIntersect = true;
 		}
 		@Override
-		public boolean intersect(Ray ray) {
+		public Intersection intersect(Ray ray) {
 			return EndPortalModel.intersect(ray);
 		}
 	};
@@ -1709,7 +1710,7 @@ public class Block {
 			localIntersect = true;
 		}
 		@Override
-		public boolean intersect(Ray ray) {
+		public Intersection intersect(Ray ray) {
 			return EndPortalFrameModel.intersect(ray);
 		}
 	};
@@ -1727,7 +1728,7 @@ public class Block {
 			localIntersect = true;
 		}
 		@Override
-		public boolean intersect(Ray ray) {
+		public Intersection intersect(Ray ray) {
 			return DragonEggModel.intersect(ray);
 		}
 	};
@@ -1751,7 +1752,7 @@ public class Block {
 			localIntersect = true;
 		}
 		@Override
-		public boolean intersect(Ray ray) {
+		public Intersection intersect(Ray ray) {
 			switch (ray.getBlockData() & 7) {
 			case 1:
 				return SlabModel.intersect(ray, Texture.sprucePlanks, Texture.sprucePlanks);
@@ -1772,7 +1773,7 @@ public class Block {
 			localIntersect = true;
 		}
 		@Override
-		public boolean intersect(Ray ray) {
+		public Intersection intersect(Ray ray) {
 			switch (ray.getBlockData() & 7) {
 			case 1:
 				return SlabModel.intersect(ray, Texture.sprucePlanks, Texture.sprucePlanks);
@@ -1793,7 +1794,7 @@ public class Block {
 			localIntersect = true;
 		}
 		@Override
-		public boolean intersect(Ray ray) {
+		public Intersection intersect(Ray ray) {
 			return CocoaPlantModel.intersect(ray);
 		}
 	};
@@ -1804,7 +1805,7 @@ public class Block {
 			localIntersect = true;
 		}
 		@Override
-		public boolean intersect(Ray ray) {
+		public Intersection intersect(Ray ray) {
 			return StairModel.intersect(ray, Texture.sandstoneSide,
 					Texture.sandstoneTop, Texture.sandstoneBottom);
 		}
@@ -1835,7 +1836,7 @@ public class Block {
 				Texture.enderChestLock,
 		};
 		@Override
-		public boolean intersect(Ray ray) {
+		public Intersection intersect(Ray ray) {
 			return ChestModel.intersect(ray, tex);
 		}
 	};
@@ -1846,7 +1847,7 @@ public class Block {
 			localIntersect = true;
 		}
 		@Override
-		public boolean intersect(Ray ray) {
+		public Intersection intersect(Ray ray) {
 			return TripwireHookModel.intersect(ray);
 		}
 	};
@@ -1857,7 +1858,7 @@ public class Block {
 			localIntersect = true;
 		}
 		@Override
-		public boolean intersect(Ray ray) {
+		public Intersection intersect(Ray ray) {
 			return TripwireModel.intersection(ray);
 		}
 	};
@@ -1875,7 +1876,7 @@ public class Block {
 			localIntersect = true;
 		}
 		@Override
-		public boolean intersect(Ray ray) {
+		public Intersection intersect(Ray ray) {
 			return StairModel.intersect(ray, Texture.sprucePlanks);
 		}
 	};
@@ -1886,7 +1887,7 @@ public class Block {
 			localIntersect = true;
 		}
 		@Override
-		public boolean intersect(Ray ray) {
+		public Intersection intersect(Ray ray) {
 			return StairModel.intersect(ray, Texture.birchPlanks);
 		}
 	};
@@ -1897,7 +1898,7 @@ public class Block {
 			localIntersect = true;
 		}
 		@Override
-		public boolean intersect(Ray ray) {
+		public Intersection intersect(Ray ray) {
 			return StairModel.intersect(ray, Texture.jungleTreePlanks);
 		}
 	};
@@ -2922,8 +2923,8 @@ public class Block {
 		frontTexture = newTexture;
 	}
 	
-	public boolean intersect(Ray ray) {
-		return BlockModel.intersect(ray, frontTexture);
+	public Intersection intersect(Ray ray) {
+		return TexturedBlockModel.intersect(ray, frontTexture);
 	}
 
 	public Texture getTexture() {

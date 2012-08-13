@@ -16,6 +16,7 @@
  */
 package se.llbit.chunky.model;
 
+import se.llbit.chunky.renderer.Intersection;
 import se.llbit.chunky.resources.Texture;
 import se.llbit.math.DoubleSidedQuad;
 import se.llbit.math.Quad;
@@ -65,7 +66,7 @@ public class MelonStemModel {
 	}
 		
 	@SuppressWarnings("javadoc")
-	public static boolean intersect(Ray ray) {
+	public static Intersection intersect(Ray ray) {
 		boolean hit = false;
 		int connected = (ray.currentMaterial >> 16) % 5;
 		ray.t = Double.POSITIVE_INFINITY;
@@ -120,7 +121,9 @@ public class MelonStemModel {
 		if (hit) {
 			ray.distance += ray.t;
 			ray.x.scaleAdd(ray.t, ray.d, ray.x);
+			return Intersection.LOCAL;
+		} else {
+			return Intersection.NONE;
 		}
-		return hit;
 	}
 }

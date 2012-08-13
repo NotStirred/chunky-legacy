@@ -16,6 +16,7 @@
  */
 package se.llbit.chunky.model;
 
+import se.llbit.chunky.renderer.Intersection;
 import se.llbit.chunky.resources.Texture;
 import se.llbit.math.AABB;
 import se.llbit.math.QuickMath;
@@ -31,7 +32,7 @@ public class LavaModel {
 	private static AABB fullBlock = new AABB(0, 1, 0, 1, 0, 1);
 	
 	@SuppressWarnings("javadoc")
-	public static boolean intersect(Ray ray) {
+	public static Intersection intersect(Ray ray) {
 		ray.t = Double.POSITIVE_INFINITY;
 		int data = ray.currentMaterial;
 		int isFull = (data >> WaterModel.FULL_BLOCK) & 1;
@@ -41,9 +42,9 @@ public class LavaModel {
 				Texture.lava.getColor(ray);
 				ray.distance += ray.tNear;
 				ray.x.scaleAdd(ray.tNear, ray.d, ray.x);
-				return true;
+				return Intersection.LOCAL;
 			}
-			return false;
+			return Intersection.NONE;
 		}
 		
 		int c0 = (0xF & (data >> 16)) % 8;
@@ -166,8 +167,8 @@ public class LavaModel {
 			ray.color.w = 1;
 			ray.distance += ray.tNear;
 			ray.x.scaleAdd(ray.tNear, ray.d, ray.x);
-			return true;
+			return Intersection.GLOBAL;
 		}
-		return false;
+		return Intersection.NONE;
 	}
 }
