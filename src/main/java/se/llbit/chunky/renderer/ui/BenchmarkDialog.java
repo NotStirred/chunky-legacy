@@ -224,7 +224,7 @@ public class BenchmarkDialog extends JDialog implements RenderStatusListener {
 			// append score to benchmark log file
 			File benchmarkFile = new File(ProgramProperties.getSettingsDirectory(), "benchmark.log");
 			PrintStream out = new PrintStream(new FileOutputStream(benchmarkFile, true));
-			SimpleDateFormat fmt = new SimpleDateFormat("yyyy-MM-DD hh:mm:ss");
+			SimpleDateFormat fmt = new SimpleDateFormat("yyyy-MM-DD HH:mm:ss");
 			out.println(fmt.format(new Date()) + "," + benchmarkScene + "," + score);
 			out.close();
 		} catch (IOException e) {
