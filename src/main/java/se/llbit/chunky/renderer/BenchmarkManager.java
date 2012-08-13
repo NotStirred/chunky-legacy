@@ -211,4 +211,11 @@ public class BenchmarkManager extends Thread implements IRenderManager {
 	public int getScore() {
 		return score;
 	}
+
+	/**
+	 * @return The name of the benchmark scene
+	 */
+	public String getSceneName() {
+		return benchmarkName;
+	}
 }

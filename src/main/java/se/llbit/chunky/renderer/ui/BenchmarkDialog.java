@@ -21,7 +21,13 @@ import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
 import java.awt.event.WindowEvent;
 import java.awt.event.WindowListener;
+import java.io.File;
+import java.io.FileOutputStream;
+import java.io.IOException;
+import java.io.PrintStream;
 import java.text.DecimalFormat;
+import java.text.SimpleDateFormat;
+import java.util.Date;
 
 import javax.swing.GroupLayout;
 import javax.swing.JButton;
@@ -32,9 +38,12 @@ import javax.swing.JPanel;
 import javax.swing.JProgressBar;
 import javax.swing.LayoutStyle.ComponentPlacement;
 
+import org.apache.log4j.Logger;
+
 import se.llbit.chunky.renderer.BenchmarkManager;
 import se.llbit.chunky.renderer.RenderContext;
 import se.llbit.chunky.renderer.RenderStatusListener;
+import se.llbit.util.ProgramProperties;
 
 /**
  * Benchmark dialog.
@@ -42,6 +51,9 @@ import se.llbit.chunky.renderer.RenderStatusListener;
  */
 @SuppressWarnings("serial")
 public class BenchmarkDialog extends JDialog implements RenderStatusListener {
+	
+	private static final Logger logger =
+			Logger.getLogger(BenchmarkDialog.class);
 	
 	private JProgressBar progressBar = new JProgressBar();
 	private JButton startBtn = new JButton();
@@ -192,15 +204,31 @@ public class BenchmarkDialog extends JDialog implements RenderStatusListener {
 		progressBar.setMinimum(start);
 		progressBar.setValue(done);
 		if (done == target) {
+			String benchmarkScene = benchmark.getSceneName();
 			int score = benchmark.getScore();
 			benchmark = null;
 			startBtn.setEnabled(true);
 			stopBtn.setEnabled(false);
 			setStatus("completed");
 			setScore(decimalFormat.format(score));
+			
+			recordBenchmarkScore(benchmarkScene, score);
 		} else {
 			setStatus("running (" + ((done*100)/target) + "%)");
 			setScore("N/A");
+		}
+	}
+
+	private void recordBenchmarkScore(String benchmarkScene, int score) {
+		try {
+			// append score to benchmark log file
+			File benchmarkFile = new File(ProgramProperties.getSettingsDirectory(), "benchmark.log");
+			PrintStream out = new PrintStream(new FileOutputStream(benchmarkFile, true));
+			SimpleDateFormat fmt = new SimpleDateFormat("yyyy-MM-DD hh:mm:ss");
+			out.println(fmt.format(new Date()) + "," + benchmarkScene + "," + score);
+			out.close();
+		} catch (IOException e) {
+			logger.warn("Failed to append benchmark result to benchmark log file", e);
 		}
 	}
 
