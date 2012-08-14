@@ -760,7 +760,8 @@ public class Scene implements Refreshable {
 					if (prevBlock != currentBlock)
 						return true;
 					//ray.prevMaterial = ray.currentMaterial;
-					ray.exitBlock(x, y, z);
+					//ray.exitBlock(x, y, z);
+					ray.x.scaleAdd(Ray.OFFSET, ray.d, ray.x);
 					continue;
 				
 				case NONE:

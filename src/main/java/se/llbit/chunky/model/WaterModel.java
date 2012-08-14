@@ -195,7 +195,7 @@ public class WaterModel {
 				ray.color.w = opacity;
 				ray.distance += ray.tNear;
 				ray.x.scaleAdd(ray.tNear, ray.d, ray.x);
-				return Intersection.LOCAL;
+				return Intersection.GLOBAL;
 			}
 			return Intersection.NONE;
 		}
