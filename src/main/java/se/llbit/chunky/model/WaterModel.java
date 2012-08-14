@@ -211,77 +211,87 @@ public class WaterModel {
 		int c2 = (0xF & (data >> 24)) % 8;
 		int c3 = (0xF & (data >> 28)) % 8;
 		Triangle triangle = t012[c0][c1][c2];
-		boolean hit = false;
+		Intersection intersection = Intersection.NONE;
 		if (triangle.intersect(ray)) {
 			ray.n.set(triangle.n);
+			ray.n.scale(Math.signum(-ray.d.dot(triangle.n)));
 			ray.t = ray.tNear;
-			hit = true;
+			intersection = Intersection.LOCAL;
 		}
 		triangle = t230[c2][c3][c0];
 		if (triangle.intersect(ray)) {
 			ray.n.set(triangle.n);
+			ray.n.scale(Math.signum(-ray.d.dot(triangle.n)));
 			ray.t = ray.tNear;
 			ray.u = 1-ray.u;
 			ray.v = 1-ray.v;
-			hit = true;
+			intersection = Intersection.LOCAL;
 		}
 		triangle = westt[c0][c3];
 		if (triangle.intersect(ray)) {
 			ray.n.set(triangle.n);
+			ray.n.scale(Math.signum(-ray.d.dot(triangle.n)));
 			ray.t = ray.tNear;
-			hit = true;
+			intersection = Intersection.GLOBAL;
 		}
 		triangle = westb[c0];
 		if (triangle.intersect(ray)) {
 			ray.n.set(triangle.n);
+			ray.n.scale(Math.signum(-ray.d.dot(triangle.n)));
 			ray.t = ray.tNear;
 			ray.u = 1-ray.u;
 			ray.v = 1-ray.v;
-			hit = true;
+			intersection = Intersection.GLOBAL;
 		}
 		triangle = eastt[c1][c2];
 		if (triangle.intersect(ray)) {
 			ray.n.set(triangle.n);
+			ray.n.scale(Math.signum(-ray.d.dot(triangle.n)));
 			ray.t = ray.tNear;
-			hit = true;
+			intersection = Intersection.GLOBAL;
 		}
 		triangle = eastb[c1];
 		if (triangle.intersect(ray)) {
 			ray.n.set(triangle.n);
+			ray.n.scale(Math.signum(-ray.d.dot(triangle.n)));
 			ray.t = ray.tNear;
 			ray.u = 1-ray.u;
 			ray.v = 1-ray.v;
-			hit = true;
+			intersection = Intersection.GLOBAL;
 		}
 		triangle = southt[c0][c1];
 		if (triangle.intersect(ray)) {
 			ray.n.set(triangle.n);
+			ray.n.scale(Math.signum(-ray.d.dot(triangle.n)));
 			ray.t = ray.tNear;
-			hit = true;
+			intersection = Intersection.GLOBAL;
 		}
 		triangle = southb[c1];
 		if (triangle.intersect(ray)) {
 			ray.n.set(triangle.n);
+			ray.n.scale(Math.signum(-ray.d.dot(triangle.n)));
 			ray.t = ray.tNear;
 			ray.u = 1-ray.u;
 			ray.v = 1-ray.v;
-			hit = true;
+			intersection = Intersection.GLOBAL;
 		}
 		triangle = northt[c2][c3];
 		if (triangle.intersect(ray)) {
 			ray.n.set(triangle.n);
+			ray.n.scale(Math.signum(-ray.d.dot(triangle.n)));
 			ray.t = ray.tNear;
-			hit = true;
+			intersection = Intersection.GLOBAL;
 		}
 		triangle = northb[c2];
 		if (triangle.intersect(ray)) {
 			ray.n.set(triangle.n);
+			ray.n.scale(Math.signum(-ray.d.dot(triangle.n)));
 			ray.t = ray.tNear;
 			ray.u = 1-ray.u;
 			ray.v = 1-ray.v;
-			hit = true;
+			intersection = Intersection.GLOBAL;
 		}
-		if (hit) {
+		if (intersection != Intersection.NONE) {
 			Texture.water.getAvgColorLinear(ray.color);
 			ray.color.w = opacity;
 			ray.distance += ray.t;
@@ -291,10 +301,8 @@ public class WaterModel {
 			if (isFull == 0 && !stillWater && ray.n.y > 0) {
 				doWaterDisplacement(ray);
 			}
-			
-			return Intersection.GLOBAL;
 		}
-		return Intersection.NONE;
+		return intersection;
 	}
 
 	private final static void doWaterDisplacement(Ray ray) {

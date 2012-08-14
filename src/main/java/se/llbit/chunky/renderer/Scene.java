@@ -747,18 +747,23 @@ public class Scene implements Refreshable {
 			Block currentBlock = Block.values[node.type & 0xFF];
 			Block prevBlock = Block.values[ray.currentMaterial & 0xFF];
 
-			if ((currentBlock != Block.WATER || prevBlock != Block.WATER) &&
-					(currentBlock != Block.LAVA || prevBlock != Block.LAVA) &&
-					currentBlock.localIntersect) {
+			if (currentBlock.localIntersect) {
 
 				ray.prevMaterial = ray.currentMaterial;
 				ray.currentMaterial = node.type;
 				
-				if (currentBlock.intersect(ray) != Intersection.NONE) {
-
+				switch (currentBlock.intersect(ray)) {
+				case LOCAL:
 					return true;
-
-				} else {
+					
+				case GLOBAL:
+					if (prevBlock != currentBlock)
+						return true;
+					//ray.prevMaterial = ray.currentMaterial;
+					ray.exitBlock(x, y, z);
+					continue;
+				
+				case NONE:
 					// exit ray from this local block
 					ray.currentMaterial = 0;// current material is air
 					
@@ -1151,14 +1156,14 @@ public class Scene implements Refreshable {
 			}
 			
 			// do water fog
-			if (!clearWater && ray.hit && ray.getPrevBlock() == Block.WATER) {
+			/*if (!clearWater && ray.hit && ray.getPrevBlock() == Block.WATER) {
 				double a = ray.distance / WATER_FOG_DEPTH;
 				double attenuation = 1 - Math.min(1, a*a);
 				ray.color.x *= attenuation;
 				ray.color.y *= attenuation;
 				ray.color.z *= attenuation;
 				ray.color.w = attenuation;
-			}
+			}*/
 			
 			break;
 		}

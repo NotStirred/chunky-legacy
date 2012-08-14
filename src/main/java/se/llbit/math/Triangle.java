@@ -78,7 +78,7 @@ public class Triangle {
 		
 		// test that the ray is heading toward the plane
 		double denom = ray.d.dot(n);
-		if (denom < -Ray.EPSILON) {
+		if (Math.abs(denom) > Ray.EPSILON) {
 			
 			// test for intersection with the plane at origin
 			double t = - (ix*n.x + iy*n.y + iz*n.z + d) / denom;
