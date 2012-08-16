@@ -531,9 +531,9 @@ public class RenderControls extends JDialog implements ViewListener,
 		loadSceneBtn.setToolTipText("This replaces the current scene!");
 		JButton setCanvasSizeBtn = new JButton("Set Canvas Size");
 		setCanvasSizeBtn.addActionListener(canvasSizeListener);
-		JButton halfCanvasSizeBtn = new JButton("Halve");
-		halfCanvasSizeBtn.setToolTipText("Halve the canvas size");
-		halfCanvasSizeBtn.addActionListener(new ActionListener() {
+		JButton halveCanvasSizeBtn = new JButton("Halve");
+		halveCanvasSizeBtn.setToolTipText("Halve the canvas size");
+		halveCanvasSizeBtn.addActionListener(new ActionListener() {
 			@Override
 			public void actionPerformed(ActionEvent e) {
 				int width = renderManager.scene().canvasWidth() / 2;
@@ -542,7 +542,7 @@ public class RenderControls extends JDialog implements ViewListener,
 			}
 		});
 		JButton doubleCanvasSizeBtn = new JButton("Double");
-		halfCanvasSizeBtn.setToolTipText("Double the canvas size");
+		halveCanvasSizeBtn.setToolTipText("Double the canvas size");
 		doubleCanvasSizeBtn.addActionListener(new ActionListener() {
 			@Override
 			public void actionPerformed(ActionEvent e) {
@@ -635,7 +635,7 @@ public class RenderControls extends JDialog implements ViewListener,
 						.addGroup(layout.createSequentialGroup()
 							.addComponent(setCanvasSizeBtn)
 							.addPreferredGap(ComponentPlacement.RELATED)
-							.addComponent(halfCanvasSizeBtn)
+							.addComponent(halveCanvasSizeBtn)
 							.addPreferredGap(ComponentPlacement.RELATED)
 							.addComponent(doubleCanvasSizeBtn)
 							.addPreferredGap(ComponentPlacement.RELATED)
@@ -676,7 +676,7 @@ public class RenderControls extends JDialog implements ViewListener,
 				.addPreferredGap(ComponentPlacement.RELATED)
 				.addGroup(layout.createParallelGroup()
 					.addComponent(setCanvasSizeBtn)
-					.addComponent(halfCanvasSizeBtn)
+					.addComponent(halveCanvasSizeBtn)
 					.addComponent(doubleCanvasSizeBtn)
 					.addComponent(makeDefaultBtn))
 				.addPreferredGap(ComponentPlacement.UNRELATED)
@@ -1665,10 +1665,6 @@ public class RenderControls extends JDialog implements ViewListener,
 		startRenderBtn.setText("RESUME");
 		stopRenderBtn.setEnabled(true);
 		
-		int width = renderManager.scene().canvasWidth();
-		int height = renderManager.scene().canvasHeight();
-		widthField.setText("" + width);
-		heightField.setText("" + height);
 		show3DView();
 	}
 
