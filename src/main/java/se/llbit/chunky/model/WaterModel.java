@@ -18,10 +18,12 @@ package se.llbit.chunky.model;
 
 import se.llbit.chunky.resources.Texture;
 import se.llbit.math.AABB;
+import se.llbit.math.DoubleSidedQuad;
 import se.llbit.math.QuickMath;
 import se.llbit.math.Ray;
 import se.llbit.math.Triangle;
 import se.llbit.math.Vector3d;
+import se.llbit.math.Vector4d;
 
 /**
  * A water block. The height of the top water block is slightly
@@ -32,6 +34,9 @@ public class WaterModel {
 	private static AABB fullBlock = new AABB(0, 1, 0, 1, 0, 1);
 	private static double opacity = .3;
 	
+	static final DoubleSidedQuad bot = new DoubleSidedQuad(
+			new Vector3d(0, 0, 0), new Vector3d(1, 0, 0),
+			new Vector3d(0, 0, 1), new Vector4d(0, 1, 0, 1));
 	static final Triangle[][][] t012 = new Triangle[8][8][8];
 	static final Triangle[][][] t230 = new Triangle[8][8][8];
 	static final Triangle[][] westt = new Triangle[8][8];
@@ -205,20 +210,29 @@ public class WaterModel {
 				return true;
 		}
 		
+		boolean hit = false;
+		if (bot.intersect(ray)) {
+			ray.n.set(bot.n);
+			ray.n.scale(Math.signum(ray.d.dot(bot.n)));
+			ray.t = ray.tNear;
+			hit = true;
+		}
+			
 		int c0 = (0xF & (data >> 16)) % 8;
 		int c1 = (0xF & (data >> 20)) % 8;
 		int c2 = (0xF & (data >> 24)) % 8;
 		int c3 = (0xF & (data >> 28)) % 8;
 		Triangle triangle = t012[c0][c1][c2];
-		boolean hit = false;
 		if (triangle.intersect(ray)) {
 			ray.n.set(triangle.n);
+			ray.n.scale(Math.signum(-ray.d.dot(triangle.n)));
 			ray.t = ray.tNear;
 			hit = true;
 		}
 		triangle = t230[c2][c3][c0];
 		if (triangle.intersect(ray)) {
 			ray.n.set(triangle.n);
+			ray.n.scale(Math.signum(-ray.d.dot(triangle.n)));
 			ray.t = ray.tNear;
 			ray.u = 1-ray.u;
 			ray.v = 1-ray.v;
@@ -227,12 +241,14 @@ public class WaterModel {
 		triangle = westt[c0][c3];
 		if (triangle.intersect(ray)) {
 			ray.n.set(triangle.n);
+			ray.n.scale(Math.signum(-ray.d.dot(triangle.n)));
 			ray.t = ray.tNear;
 			hit = true;
 		}
 		triangle = westb[c0];
 		if (triangle.intersect(ray)) {
 			ray.n.set(triangle.n);
+			ray.n.scale(Math.signum(-ray.d.dot(triangle.n)));
 			ray.t = ray.tNear;
 			ray.u = 1-ray.u;
 			ray.v = 1-ray.v;
@@ -241,12 +257,14 @@ public class WaterModel {
 		triangle = eastt[c1][c2];
 		if (triangle.intersect(ray)) {
 			ray.n.set(triangle.n);
+			ray.n.scale(Math.signum(-ray.d.dot(triangle.n)));
 			ray.t = ray.tNear;
 			hit = true;
 		}
 		triangle = eastb[c1];
 		if (triangle.intersect(ray)) {
 			ray.n.set(triangle.n);
+			ray.n.scale(Math.signum(-ray.d.dot(triangle.n)));
 			ray.t = ray.tNear;
 			ray.u = 1-ray.u;
 			ray.v = 1-ray.v;
@@ -255,12 +273,14 @@ public class WaterModel {
 		triangle = southt[c0][c1];
 		if (triangle.intersect(ray)) {
 			ray.n.set(triangle.n);
+			ray.n.scale(Math.signum(-ray.d.dot(triangle.n)));
 			ray.t = ray.tNear;
 			hit = true;
 		}
 		triangle = southb[c1];
 		if (triangle.intersect(ray)) {
 			ray.n.set(triangle.n);
+			ray.n.scale(Math.signum(-ray.d.dot(triangle.n)));
 			ray.t = ray.tNear;
 			ray.u = 1-ray.u;
 			ray.v = 1-ray.v;
@@ -269,12 +289,14 @@ public class WaterModel {
 		triangle = northt[c2][c3];
 		if (triangle.intersect(ray)) {
 			ray.n.set(triangle.n);
+			ray.n.scale(Math.signum(-ray.d.dot(triangle.n)));
 			ray.t = ray.tNear;
 			hit = true;
 		}
 		triangle = northb[c2];
 		if (triangle.intersect(ray)) {
 			ray.n.set(triangle.n);
+			ray.n.scale(Math.signum(-ray.d.dot(triangle.n)));
 			ray.t = ray.tNear;
 			ray.u = 1-ray.u;
 			ray.v = 1-ray.v;
@@ -290,10 +312,8 @@ public class WaterModel {
 			if (isFull == 0 && !stillWater && ray.n.y > 0) {
 				doWaterDisplacement(ray);
 			}
-			
-			return true;
 		}
-		return false;
+		return hit;
 	}
 
 	private final static void doWaterDisplacement(Ray ray) {

@@ -24,6 +24,7 @@ import se.llbit.chunky.model.SignPostModel;
 import se.llbit.chunky.model.SpriteModel;
 import se.llbit.chunky.model.TripwireHookModel;
 import se.llbit.chunky.model.VineModel;
+import se.llbit.chunky.model.WaterModel;
 import se.llbit.chunky.resources.Texture;
 import se.llbit.chunky.world.BlockData;
 import se.llbit.math.AABB;
@@ -74,7 +75,7 @@ public class TestModel {
 	 */
 	public void intersect(Ray ray) {
 		ray.currentMaterial = 0;
-		VineModel.intersect(ray);
+		WaterModel.intersect(ray);
 	}
 
 }

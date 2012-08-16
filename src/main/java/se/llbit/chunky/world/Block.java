@@ -166,7 +166,7 @@ public class Block {
 		{
 			isOpaque = false;
 			isSolid = false;
-			isShiny = true;
+			//isShiny = true;
 			localIntersect = true;
 			ior = 1.333f;
 		}
