@@ -20,7 +20,6 @@ import java.util.HashSet;
 import java.util.Set;
 
 import se.llbit.chunky.model.BedModel;
-import se.llbit.chunky.model.BlockModel;
 import se.llbit.chunky.model.BrewingStandModel;
 import se.llbit.chunky.model.ButtonModel;
 import se.llbit.chunky.model.CactusModel;
@@ -1300,7 +1299,8 @@ public class Block {
 		}
 		@Override
 		public boolean intersect(Ray ray) {
-			return BlockModel.intersect(ray, Texture.stoneBrickType[(ray.currentMaterial>>8)&3]);
+			return TexturedBlockModel.intersect(ray,
+					Texture.stoneBrickType[(ray.currentMaterial>>8)&3]);
 		}
 	};
 	public static final Block HUGEBROWNMUSHROOM = new Block(0x63, "Huge Brown Mushroom", Texture.hugeBrownMushroom) {
@@ -2923,7 +2923,7 @@ public class Block {
 	}
 	
 	public boolean intersect(Ray ray) {
-		return BlockModel.intersect(ray, frontTexture);
+		return TexturedBlockModel.intersect(ray, frontTexture);
 	}
 
 	public Texture getTexture() {

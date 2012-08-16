@@ -25,7 +25,7 @@ import se.llbit.math.Ray;
  * @author Jesper Öqvist <jesper@llbit.se>
  */
 public class TexturedBlockModel {
-	protected static AABB block = new AABB(0, 1, 0, 1, 0, 1);
+	private static final AABB block = new AABB(0, 1, 0, 1, 0, 1);
 
 	/**
 	 * Find intersection between ray and block

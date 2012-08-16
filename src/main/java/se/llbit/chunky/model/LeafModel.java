@@ -17,10 +17,12 @@
 package se.llbit.chunky.model;
 
 import se.llbit.chunky.resources.Texture;
+import se.llbit.math.AABB;
 import se.llbit.math.Ray;
 
 @SuppressWarnings("javadoc")
-public class LeafModel extends BlockModel {
+public class LeafModel {
+	private static final AABB block = new AABB(0, 1, 0, 1, 0, 1);
 	
 	public static boolean intersect(Ray ray) {
 		ray.t = Double.POSITIVE_INFINITY;
