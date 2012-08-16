@@ -16,15 +16,12 @@
  */
 package se.llbit.chunky.model;
 
-import se.llbit.chunky.renderer.Intersection;
 import se.llbit.chunky.resources.Texture;
 import se.llbit.math.AABB;
-import se.llbit.math.DoubleSidedQuad;
 import se.llbit.math.QuickMath;
 import se.llbit.math.Ray;
 import se.llbit.math.Triangle;
 import se.llbit.math.Vector3d;
-import se.llbit.math.Vector4d;
 
 /**
  * A water block. The height of the top water block is slightly
@@ -35,9 +32,6 @@ public class WaterModel {
 	private static AABB fullBlock = new AABB(0, 1, 0, 1, 0, 1);
 	private static double opacity = .3;
 	
-	static final DoubleSidedQuad bot = new DoubleSidedQuad(
-			new Vector3d(0, 0, 0), new Vector3d(1, 0, 0),
-			new Vector3d(0, 0, 1), new Vector4d(0, 1, 0, 1));
 	static final Triangle[][][] t012 = new Triangle[8][8][8];
 	static final Triangle[][][] t230 = new Triangle[8][8][8];
 	static final Triangle[][] westt = new Triangle[8][8];
@@ -164,7 +158,7 @@ public class WaterModel {
 	}
 
 	@SuppressWarnings("javadoc")
-	public static Intersection intersect(Ray ray) {
+	public static boolean intersect(Ray ray) {
 		ray.t = Double.POSITIVE_INFINITY;
 		
 		int data = ray.currentMaterial;
@@ -176,7 +170,7 @@ public class WaterModel {
 				// falling water
 				if (fullBlock.intersect(ray)) {
 					if (ray.n.y != 0)
-						return Intersection.NONE;
+						return false;
 					Texture.water.getAvgColorLinear(ray.color);
 					ray.color.w = opacity;
 					ray.distance += ray.tNear;
@@ -190,9 +184,9 @@ public class WaterModel {
 						doWaterDisplacement(ray);
 						ray.n.set(ray.n.x, ray.n.z, ray.n.y*sign);
 					}
-					return Intersection.LOCAL;
+					return true;
 				}
-				return Intersection.NONE;
+				return false;
 			}
 			// stationary full water block
 			if (fullBlock.intersect(ray)) {
@@ -200,110 +194,93 @@ public class WaterModel {
 				ray.color.w = opacity;
 				ray.distance += ray.tNear;
 				ray.x.scaleAdd(ray.tNear, ray.d, ray.x);
-				return Intersection.GLOBAL;
+				return true;
 			}
-			return Intersection.NONE;
+			return false;
 		}
 		
 		// lily pad test
 		if (((ray.currentMaterial >> 13) & 1) != 0) {
 			if (LilyPadModel.intersect(ray))
-				return Intersection.LOCAL;
+				return true;
 		}
 		
-		Intersection intersection = Intersection.NONE;
-		if (bot.intersect(ray)) {
-			ray.n.set(bot.n);
-			ray.n.scale(Math.signum(ray.d.dot(bot.n)));
-			ray.t = ray.tNear;
-			intersection = Intersection.GLOBAL;
-		}
-			
 		int c0 = (0xF & (data >> 16)) % 8;
 		int c1 = (0xF & (data >> 20)) % 8;
 		int c2 = (0xF & (data >> 24)) % 8;
 		int c3 = (0xF & (data >> 28)) % 8;
 		Triangle triangle = t012[c0][c1][c2];
+		boolean hit = false;
 		if (triangle.intersect(ray)) {
 			ray.n.set(triangle.n);
-			ray.n.scale(Math.signum(-ray.d.dot(triangle.n)));
 			ray.t = ray.tNear;
-			intersection = Intersection.LOCAL;
+			hit = true;
 		}
 		triangle = t230[c2][c3][c0];
 		if (triangle.intersect(ray)) {
 			ray.n.set(triangle.n);
-			ray.n.scale(Math.signum(-ray.d.dot(triangle.n)));
 			ray.t = ray.tNear;
 			ray.u = 1-ray.u;
 			ray.v = 1-ray.v;
-			intersection = Intersection.LOCAL;
+			hit = true;
 		}
 		triangle = westt[c0][c3];
 		if (triangle.intersect(ray)) {
 			ray.n.set(triangle.n);
-			ray.n.scale(Math.signum(-ray.d.dot(triangle.n)));
 			ray.t = ray.tNear;
-			intersection = Intersection.GLOBAL;
+			hit = true;
 		}
 		triangle = westb[c0];
 		if (triangle.intersect(ray)) {
 			ray.n.set(triangle.n);
-			ray.n.scale(Math.signum(-ray.d.dot(triangle.n)));
 			ray.t = ray.tNear;
 			ray.u = 1-ray.u;
 			ray.v = 1-ray.v;
-			intersection = Intersection.GLOBAL;
+			hit = true;
 		}
 		triangle = eastt[c1][c2];
 		if (triangle.intersect(ray)) {
 			ray.n.set(triangle.n);
-			ray.n.scale(Math.signum(-ray.d.dot(triangle.n)));
 			ray.t = ray.tNear;
-			intersection = Intersection.GLOBAL;
+			hit = true;
 		}
 		triangle = eastb[c1];
 		if (triangle.intersect(ray)) {
 			ray.n.set(triangle.n);
-			ray.n.scale(Math.signum(-ray.d.dot(triangle.n)));
 			ray.t = ray.tNear;
 			ray.u = 1-ray.u;
 			ray.v = 1-ray.v;
-			intersection = Intersection.GLOBAL;
+			hit = true;
 		}
 		triangle = southt[c0][c1];
 		if (triangle.intersect(ray)) {
 			ray.n.set(triangle.n);
-			ray.n.scale(Math.signum(-ray.d.dot(triangle.n)));
 			ray.t = ray.tNear;
-			intersection = Intersection.GLOBAL;
+			hit = true;
 		}
 		triangle = southb[c1];
 		if (triangle.intersect(ray)) {
 			ray.n.set(triangle.n);
-			ray.n.scale(Math.signum(-ray.d.dot(triangle.n)));
 			ray.t = ray.tNear;
 			ray.u = 1-ray.u;
 			ray.v = 1-ray.v;
-			intersection = Intersection.GLOBAL;
+			hit = true;
 		}
 		triangle = northt[c2][c3];
 		if (triangle.intersect(ray)) {
 			ray.n.set(triangle.n);
-			ray.n.scale(Math.signum(-ray.d.dot(triangle.n)));
 			ray.t = ray.tNear;
-			intersection = Intersection.GLOBAL;
+			hit = true;
 		}
 		triangle = northb[c2];
 		if (triangle.intersect(ray)) {
 			ray.n.set(triangle.n);
-			ray.n.scale(Math.signum(-ray.d.dot(triangle.n)));
 			ray.t = ray.tNear;
 			ray.u = 1-ray.u;
 			ray.v = 1-ray.v;
-			intersection = Intersection.GLOBAL;
+			hit = true;
 		}
-		if (intersection != Intersection.NONE) {
+		if (hit) {
 			Texture.water.getAvgColorLinear(ray.color);
 			ray.color.w = opacity;
 			ray.distance += ray.t;
@@ -313,8 +290,10 @@ public class WaterModel {
 			if (isFull == 0 && !stillWater && ray.n.y > 0) {
 				doWaterDisplacement(ray);
 			}
+			
+			return true;
 		}
-		return intersection;
+		return false;
 	}
 
 	private final static void doWaterDisplacement(Ray ray) {

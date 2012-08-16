@@ -636,9 +636,9 @@ public class Scene implements Refreshable {
 		int nx = 0, ny = 0, nz = 0;
 		double tNear = Double.POSITIVE_INFINITY;
 		double t;
-		Vector3d d = ray.d;
 		
 		while (true) {
+			Vector3d d = ray.d;
 			
 			// add small offset past the intersection to avoid
 			// recursion to the same octree node!
@@ -747,23 +747,17 @@ public class Scene implements Refreshable {
 			Block currentBlock = Block.values[node.type & 0xFF];
 			Block prevBlock = Block.values[ray.currentMaterial & 0xFF];
 
-			if (currentBlock.localIntersect) {
-				
+			if ((currentBlock != Block.WATER || prevBlock != Block.WATER) &&
+					(currentBlock != Block.LAVA || prevBlock != Block.LAVA) &&
+					currentBlock.localIntersect) {
+
 				ray.prevMaterial = ray.currentMaterial;
 				ray.currentMaterial = node.type;
 				
-				if (currentBlock == Block.WATER &&
-						prevBlock == Block.WATER) {
-					return exitWater(ray);
-				}
+				if (currentBlock.intersect(ray)) {
 
-				if (currentBlock.intersect(ray) != Intersection.NONE) {
-					if (prevBlock != currentBlock)
-						return true;
-					//ray.prevMaterial = ray.currentMaterial;
-					//ray.exitBlock(x, y, z);
-					ray.x.scaleAdd(Ray.OFFSET, ray.d, ray.x);
-					continue;
+					return true;
+
 				} else {
 					// exit ray from this local block
 					ray.currentMaterial = 0;// current material is air
@@ -826,67 +820,6 @@ public class Scene implements Refreshable {
 			ray.n.set(nx, ny, nz);
 			ray.distance += tNear;
 			tNear = Double.POSITIVE_INFINITY;
-		}
-	}
-	
-	private boolean exitWater(Ray ray) {
-		int level;
-		Octree.Node node;
-
-		int lx, ly, lz;
-		int x, y, z;
-		
-		while (true) {
-			switch (Block.WATER.intersect(ray)) {
-			case NONE:
-				ray.prevMaterial = ray.currentMaterial;
-				ray.currentMaterial = Block.AIR.id;
-				return true;
-			case LOCAL:
-			case GLOBAL:
-				ray.x.scaleAdd(Ray.OFFSET, ray.d, ray.x);
-				break;
-			}
-			
-			// add small offset past the intersection to avoid
-			// recursion to the same octree node!
-			x = QuickMath.floor(ray.x.x + ray.d.x * Ray.OFFSET);
-			y = QuickMath.floor(ray.x.y + ray.d.y * Ray.OFFSET);
-			z = QuickMath.floor(ray.x.z + ray.d.z * Ray.OFFSET);
-			
-			node = octree.root;
-			level = octree.depth;
-			lx = x >>> level;
-			ly = y >>> level;
-			lz = z >>> level;
-			
-			if (lx != 0 || ly != 0 || lz != 0) {
-				
-				// ray origin is outside octree!
-				ray.currentMaterial = Block.AIR.id;
-				return true;
-			}
-			
-			while (node.type == -1) {
-				level -= 1;
-				lx = x >>> level;
-				ly = y >>> level;
-				lz = z >>> level;
-				node = node.children[((lx&1)<<2) | ((ly&1)<<1) | (lz&1)];
-			}
-
-			Block currentBlock = Block.values[node.type & 0xFF];
-			Block prevBlock = Block.values[ray.currentMaterial & 0xFF];
-			
-			ray.prevMaterial = ray.currentMaterial;
-			ray.currentMaterial = node.type;
-
-			if (currentBlock != prevBlock) {
-				if (!currentBlock.localIntersect)
-					getIntersectionColor(ray);
-				ray.n.scale(-1);
-				return true;
-			}
 		}
 	}
 
@@ -1218,14 +1151,14 @@ public class Scene implements Refreshable {
 			}
 			
 			// do water fog
-			/*if (!clearWater && ray.hit && ray.getPrevBlock() == Block.WATER) {
+			if (!clearWater && ray.hit && ray.getPrevBlock() == Block.WATER) {
 				double a = ray.distance / WATER_FOG_DEPTH;
 				double attenuation = 1 - Math.min(1, a*a);
 				ray.color.x *= attenuation;
 				ray.color.y *= attenuation;
 				ray.color.z *= attenuation;
 				ray.color.w = attenuation;
-			}*/
+			}
 			
 			break;
 		}

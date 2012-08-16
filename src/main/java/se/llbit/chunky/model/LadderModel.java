@@ -16,7 +16,6 @@
  */
 package se.llbit.chunky.model;
 
-import se.llbit.chunky.renderer.Intersection;
 import se.llbit.chunky.resources.Texture;
 import se.llbit.math.Quad;
 import se.llbit.math.Ray;
@@ -45,7 +44,7 @@ public class LadderModel {
 
 	};
 
-	public static Intersection intersect(Ray ray) {
+	public static boolean intersect(Ray ray) {
 		Quad quad = quads[ray.getBlockData() % 4];
 		ray.t = Double.POSITIVE_INFINITY;
 		if (quad.intersect(ray)) {
@@ -55,9 +54,9 @@ public class LadderModel {
 				ray.n.set(quad.n);
 				ray.distance += ray.tNear;
 				ray.x.scaleAdd(ray.tNear, ray.d, ray.x);
-				return Intersection.LOCAL;
+				return true;
 			}
 		}
-		return Intersection.NONE;
+		return false;
 	}
 }

@@ -291,43 +291,37 @@ public class Ray {
 			tNear = t;
 			nx = 1;
 			ny = nz = 0;
-		} else {
-			t = ((bx+1) - x.x) / d.x;
-			if (t < tNear && t > Ray.EPSILON) {
-				tNear = t;
-				nx = -1;
-				ny = nz = 0;
-			}
 		}
-		
+		t = ((bx+1) - x.x) / d.x;
+		if (t < tNear && t > Ray.EPSILON) {
+			tNear = t;
+			nx = -1;
+			ny = nz = 0;
+		}
 		t = (by - x.y) / d.y;
 		if (t < tNear && t > Ray.EPSILON) {
 			tNear = t;
 			ny = 1;
 			nx = nz = 0;
-		} else {
-			t = ((by+1) - x.y) / d.y;
-			if (t < tNear && t > Ray.EPSILON) {
-				tNear = t;
-				ny = -1;
-				nx = nz = 0;
-			}
 		}
-		
+		t = ((by+1) - x.y) / d.y;
+		if (t < tNear && t > Ray.EPSILON) {
+			tNear = t;
+			ny = -1;
+			nx = nz = 0;
+		}
 		t = (bz - x.z) / d.z;
 		if (t < tNear && t > Ray.EPSILON) {
 			tNear = t;
 			nz = 1;
 			nx = ny = 0;
-		} else {
-			t = ((bz+1) - x.z) / d.z;
-			if (t < tNear && t > Ray.EPSILON) {
-				tNear = t;
-				nz = -1;
-				nx = ny = 0;
-			}
 		}
-		
+		t = ((bz+1) - x.z) / d.z;
+		if (t < tNear && t > Ray.EPSILON) {
+			tNear = t;
+			nz = -1;
+			nx = ny = 0;
+		}
 		x.scaleAdd(tNear, d, x);
 		n.set(nx, ny, nz);
 		distance += tNear;

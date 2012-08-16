@@ -16,7 +16,6 @@
  */
 package se.llbit.chunky.model;
 
-import se.llbit.chunky.renderer.Intersection;
 import se.llbit.chunky.resources.Texture;
 import se.llbit.math.AABB;
 import se.llbit.math.Quad;
@@ -115,7 +114,7 @@ public class TripwireHookModel {
 		}
 	}
 	
-	public static Intersection intersect(Ray ray) {
+	public static boolean intersect(Ray ray) {
 		int data = ray.getBlockData();
 		int direction = data & 3;
 		boolean hit = false;
@@ -152,9 +151,7 @@ public class TripwireHookModel {
 		if (hit) {
 			ray.distance += ray.t;
 			ray.x.scaleAdd(ray.t, ray.d, ray.x);
-			return Intersection.LOCAL;
-		} else {
-			return Intersection.NONE;
 		}
+		return hit;
 	}
 }

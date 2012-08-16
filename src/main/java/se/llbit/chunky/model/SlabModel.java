@@ -16,7 +16,6 @@
  */
 package se.llbit.chunky.model;
 
-import se.llbit.chunky.renderer.Intersection;
 import se.llbit.chunky.resources.Texture;
 import se.llbit.math.AABB;
 import se.llbit.math.Ray;
@@ -31,7 +30,7 @@ public class SlabModel {
 		new AABB(0, 1, .5, 1, 0, 1),
 	};
 
-	public static Intersection intersect(Ray ray, Texture sideTexture, Texture topTexture) {
+	public static boolean intersect(Ray ray, Texture sideTexture, Texture topTexture) {
 		int which = (ray.getBlockData() & 0x8) >> 3;
 		ray.t = Double.POSITIVE_INFINITY;
 		if (aabb[which].intersect(ray)) {
@@ -42,9 +41,8 @@ public class SlabModel {
 			ray.color.w = 1;
 			ray.distance += ray.tNear;
 			ray.x.scaleAdd(ray.tNear, ray.d, ray.x);
-			return Intersection.LOCAL;
-		} else {
-			return Intersection.NONE;
+			return true;
 		}
+		return false;
 	}
 }

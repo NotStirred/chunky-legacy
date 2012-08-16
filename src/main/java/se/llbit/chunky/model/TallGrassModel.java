@@ -16,7 +16,6 @@
  */
 package se.llbit.chunky.model;
 
-import se.llbit.chunky.renderer.Intersection;
 import se.llbit.chunky.resources.Texture;
 import se.llbit.math.Quad;
 import se.llbit.math.Ray;
@@ -27,7 +26,7 @@ public class TallGrassModel extends SpriteModel {
 	private static final Texture[] tex = {
 		Texture.deadBush, Texture.tallGrass, Texture.fern };
 
-	public static Intersection intersect(Ray ray) {
+	public static boolean intersect(Ray ray) {
 		boolean hit = false;
 		ray.t = Double.POSITIVE_INFINITY;
 		for (Quad quad : quads) {
@@ -52,9 +51,7 @@ public class TallGrassModel extends SpriteModel {
 		if (hit) {
 			ray.distance += ray.t;
 			ray.x.scaleAdd(ray.t, ray.d, ray.x);
-			return Intersection.LOCAL;
-		} else {
-			return Intersection.NONE;
 		}
+		return hit;
 	}
 }

@@ -16,7 +16,6 @@
  */
 package se.llbit.chunky.model;
 
-import se.llbit.chunky.renderer.Intersection;
 import se.llbit.chunky.resources.Texture;
 import se.llbit.math.DoubleSidedQuad;
 import se.llbit.math.Quad;
@@ -35,7 +34,7 @@ public class PancakeModel {
 				new Vector3d(1, 0, 1), new Vector4d(1, 0, 0, 1));
 
 	@SuppressWarnings("javadoc")
-	public static Intersection intersect(Ray ray, Texture texture) {
+	public static boolean intersect(Ray ray, Texture texture) {
 		ray.t = Double.POSITIVE_INFINITY;
 		if (quad.intersect(ray)) {
 			float[] color = texture.getColor(ray.u, ray.v);
@@ -45,9 +44,9 @@ public class PancakeModel {
 				ray.n.scale(-Math.signum(ray.d.dot(quad.n)));
 				ray.distance += ray.tNear;
 				ray.x.scaleAdd(ray.tNear, ray.d, ray.x);
-				return Intersection.LOCAL;
+				return true;
 			}
 		}
-		return Intersection.NONE;
+		return false;
 	}
 }

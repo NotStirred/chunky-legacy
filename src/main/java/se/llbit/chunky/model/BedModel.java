@@ -16,7 +16,6 @@
  */
 package se.llbit.chunky.model;
 
-import se.llbit.chunky.renderer.Intersection;
 import se.llbit.chunky.resources.Texture;
 import se.llbit.math.Quad;
 import se.llbit.math.Ray;
@@ -84,7 +83,7 @@ public class BedModel {
 		}
 	}
 
-	public static Intersection intersect(Ray ray) {
+	public static boolean intersect(Ray ray) {
 		boolean hit = false;
 		int isHead = (ray.getBlockData() >> 3) & 1;
 		int angle = ray.getBlockData() & 3;
@@ -124,9 +123,7 @@ public class BedModel {
 		if (hit) {
 			ray.distance += ray.t;
 			ray.x.scaleAdd(ray.t, ray.d, ray.x);
-			return Intersection.LOCAL;
-		} else {
-			return Intersection.NONE;
 		}
+		return hit;
 	}
 }

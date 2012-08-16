@@ -16,7 +16,6 @@
  */
 package se.llbit.chunky.model;
 
-import se.llbit.chunky.renderer.Intersection;
 import se.llbit.chunky.resources.Texture;
 import se.llbit.math.AABB;
 import se.llbit.math.Ray;
@@ -34,7 +33,7 @@ public class DragonEggModel {
 		new AABB(6/16., 10/16., 15/16., 16/16., 6/16., 10/16.),
 	};
 	
-	public static Intersection intersect(Ray ray) {
+	public static boolean intersect(Ray ray) {
 		boolean hit = false;
 		ray.t = Double.POSITIVE_INFINITY;
 		for (AABB eggPart: egg) {
@@ -48,10 +47,8 @@ public class DragonEggModel {
 			ray.color.w = 1;
 			ray.distance += ray.t;
 			ray.x.scaleAdd(ray.t, ray.d, ray.x);
-			return Intersection.LOCAL;
-		} else {
-			return Intersection.NONE;
 		}
+		return hit;
 	}
 
 }

@@ -16,7 +16,6 @@
  */
 package se.llbit.chunky.model;
 
-import se.llbit.chunky.renderer.Intersection;
 import se.llbit.chunky.resources.Texture;
 import se.llbit.math.DoubleSidedQuad;
 import se.llbit.math.Quad;
@@ -40,7 +39,7 @@ public class CropsModel {
 				new Vector3d(.75, 1, 1), new Vector4d(1, 0, 0, 1)),
 	};
 	
-	public static Intersection intersect(Ray ray, Texture texture) {
+	public static boolean intersect(Ray ray, Texture texture) {
 		boolean hit = false;
 		ray.t = Double.POSITIVE_INFINITY;
 		for (Quad quad : quads) {
@@ -58,9 +57,7 @@ public class CropsModel {
 		if (hit) {
 			ray.distance += ray.t;
 			ray.x.scaleAdd(ray.t, ray.d, ray.x);
-			return Intersection.LOCAL;
-		} else {
-			return Intersection.NONE;
 		}
+		return hit;
 	}
 }
