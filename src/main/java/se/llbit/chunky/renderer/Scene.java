@@ -834,6 +834,7 @@ public class Scene implements Refreshable {
 		
 		double nx, ny, nz;
 		double xx, xy, xz;
+		double cx, cy, cz, cw;
 		double distance;
 		
 		while (true) {
@@ -848,6 +849,10 @@ public class Scene implements Refreshable {
 			nx = ray.n.x;
 			ny = ray.n.y;
 			nz = ray.n.z;
+			cx = ray.color.x;
+			cy = ray.color.y;
+			cz = ray.color.z;
+			cw = ray.color.w;
 			distance = ray.distance;
 			
 			// add small offset past the intersection to avoid
@@ -893,6 +898,7 @@ public class Scene implements Refreshable {
 				if (ray.distance > distance) {
 					ray.x.set(xx, xy, xz);
 					ray.n.set(nx, ny, nz);
+					ray.color.set(cx, cy, cz, cw);
 					ray.distance = distance;
 					ray.currentMaterial = Block.AIR.id;
 					return true;
@@ -1306,12 +1312,10 @@ public class Scene implements Refreshable {
 					ray.d, ray.x);
 			if (!intersect(ray))
 				break;
+			attenuation *= 1 - ray.color.w;
 			if (!clearWater && ray.getPrevBlock() == Block.WATER) {
 				double a = ray.distance / WATER_FOG_DEPTH;
 				attenuation *= 1 - Math.min(1, a*a);
-			}
-			if (ray.currentMaterial != 0) {
-				attenuation *= 1 - ray.color.w;
 			}
 		}
 		return attenuation;
