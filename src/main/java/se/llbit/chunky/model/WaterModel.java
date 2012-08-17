@@ -32,7 +32,7 @@ import se.llbit.math.Vector4d;
  */
 public class WaterModel {
 	
-	private static final double WATER_OPACITY = 0;
+	private static final double WATER_OPACITY = .42;
 	
 	private static Quad[] fullBlock = {
 		// bottom

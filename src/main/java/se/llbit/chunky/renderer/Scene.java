@@ -129,7 +129,11 @@ public class Scene implements Refreshable {
 	 */
 	public static final int CVF_VERSION = 1;
 	
-	private static final double WATER_FOG_DEPTH = 9;
+	private static final double DEFAULT_WATER_VISIBILITY = 9;
+	//private static final double MIN_WATER_VISIBILITY = 0;
+	//private static final double MAX_WATER_VISIBILITY = 62;
+	
+	private double waterVisibility = DEFAULT_WATER_VISIBILITY;
 
 	/**
 	 * Recursive ray depth limit (not including RR)
@@ -1262,7 +1266,7 @@ public class Scene implements Refreshable {
 			
 			// do water fog
 			if (!clearWater && prevBlock == Block.WATER) {
-				double a = ray.distance / WATER_FOG_DEPTH;
+				double a = ray.distance / waterVisibility;
 				double attenuation = 1 - Math.min(1, a*a);
 				ray.color.x *= attenuation;
 				ray.color.y *= attenuation;
@@ -1334,7 +1338,7 @@ public class Scene implements Refreshable {
 				break;
 			attenuation *= 1 - ray.color.w;
 			if (!clearWater && ray.getPrevBlock() == Block.WATER) {
-				double a = ray.distance / WATER_FOG_DEPTH;
+				double a = ray.distance / waterVisibility;
 				attenuation *= 1 - Math.min(1, a*a);
 			}
 		}
