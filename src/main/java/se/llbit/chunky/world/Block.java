@@ -1073,7 +1073,6 @@ public class Block {
 		{
 			isOpaque = false;
 			isSolid = true;
-			localIntersect = true;
 			ior = 1.31f;
 		}
 	};
