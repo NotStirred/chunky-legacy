@@ -741,9 +741,7 @@ public class Scene implements Refreshable {
 
 			if (ray.currentMaterial == -1) {
 				ray.prevMaterial = 0;
-				ray.currentMaterial =
-						Block.values[node.type & 0xFF].localIntersect ?
-						0 : node.type;
+				ray.currentMaterial = node.type;
 			}
 
 			Block currentBlock = Block.values[node.type & 0xFF];
@@ -773,9 +771,7 @@ public class Scene implements Refreshable {
 					ray.exitBlock(x, y, z);
 					continue;
 				}
-			}
-
-			if (currentBlock != prevBlock) {
+			} else if (currentBlock != prevBlock) {
 				getIntersectionColor(ray);
 				return true;
 			}
@@ -841,10 +837,6 @@ public class Scene implements Refreshable {
 		double distance;
 		
 		while (true) {
-			xx = ray.x.x;
-			xy = ray.x.y;
-			xz = ray.x.z;
-			
 			Block.WATER.intersect(ray);
 			ray.n.x = -ray.n.x;
 			ray.n.y = -ray.n.y;
