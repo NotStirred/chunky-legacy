@@ -1041,16 +1041,24 @@ public class Scene implements Refreshable {
 			}
 
 			double pSpecular = 0;
-
+			
 			Block currentBlock = ray.getCurrentBlock();
+			Block prevBlock = ray.getPrevBlock();
+			
+			if (!stillWater && ray.n.y != 0 &&
+					((currentBlock == Block.WATER && prevBlock == Block.AIR) ||
+					(currentBlock == Block.AIR && prevBlock == Block.WATER))) {
+				
+				if (currentBlock == Block.AIR) {
+					ray.n.y = -ray.n.y;
+				}
+				
+				WaterModel.doWaterDisplacement(ray);
+			}
+
 			if (currentBlock.isShiny) {
 				if (currentBlock == Block.WATER) {
 					pSpecular = WATER_SPECULAR;
-					if (!stillWater && ray.getPrevBlock() == Block.AIR &&
-							ray.n.y != 0) {
-						
-						WaterModel.doWaterDisplacement(ray);
-					}
 				} else {
 					pSpecular = SPECULAR_COEFF;
 				}
