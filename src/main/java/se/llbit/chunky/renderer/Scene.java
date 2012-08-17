@@ -1309,8 +1309,10 @@ public class Scene implements Refreshable {
 			if (!clearWater && ray.getPrevBlock() == Block.WATER) {
 				double a = ray.distance / WATER_FOG_DEPTH;
 				attenuation *= 1 - Math.min(1, a*a);
-			} else if (ray.currentMaterial != 0)
+			}
+			if (ray.currentMaterial != 0) {
 				attenuation *= 1 - ray.color.w;
+			}
 		}
 		return attenuation;
 	}
