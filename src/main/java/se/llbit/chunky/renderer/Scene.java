@@ -273,7 +273,6 @@ public class Scene implements Refreshable {
 
 		// the octree reference is overwritten to save time
 		// when the other scene is changed it must create a new octree
-		// TODO: appendable octrees?
 		octree = other.octree;
 		origin.set(other.origin);
 		
@@ -316,7 +315,6 @@ public class Scene implements Refreshable {
 			bufferData = other.bufferData;
 		}
 		
-		WaterModel.stillWater = stillWater;
 		Biomes.biomeColorsEnabled = biomeColors;
 	}
 	
@@ -1046,11 +1044,16 @@ public class Scene implements Refreshable {
 
 			Block currentBlock = ray.getCurrentBlock();
 			if (currentBlock.isShiny) {
-				if (currentBlock == Block.WATER)
-					//pSpecular = WATER_SPECULAR;
-					pSpecular = 0;
-				else
+				if (currentBlock == Block.WATER) {
+					pSpecular = WATER_SPECULAR;
+					if (!stillWater && ray.getPrevBlock() == Block.AIR &&
+							ray.n.y != 0) {
+						
+						WaterModel.doWaterDisplacement(ray);
+					}
+				} else {
 					pSpecular = SPECULAR_COEFF;
+				}
 			}
 
 			double pDiffuse = ray.color.w;

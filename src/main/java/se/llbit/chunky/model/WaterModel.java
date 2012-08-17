@@ -51,7 +51,7 @@ public class WaterModel {
 		new DoubleSidedQuad(new Vector3d(0, 1, 1), new Vector3d(1, 1, 1),
 			new Vector3d(0, 0, 1), new Vector4d(0, 1, 0, 1)),
 	};
-	private static double opacity = .5;
+	private static double opacity = .42;
 	
 	static final DoubleSidedQuad bot = new DoubleSidedQuad(
 			new Vector3d(0, 0, 0), new Vector3d(1, 0, 0),
@@ -73,11 +73,6 @@ public class WaterModel {
 	static final double height[] = {
 		14/16., 12.25/16., 10.5/16, 8.75/16, 7./16, 5.25/16, 3.5/16, 1.75/16
 	};
-	
-	/**
-	 * Control variable for still water rendering
-	 */
-	public static boolean stillWater = false;// TODO: make non-static?
 	
 	private static final float[][][] normalMap;
 	private static final int normalMapW;
@@ -324,16 +319,15 @@ public class WaterModel {
 			ray.color.w = opacity;
 			ray.distance += ray.t;
 			ray.x.scaleAdd(ray.t, ray.d, ray.x);
-			
-			// Water normal displacement
-			/*if (isFull == 0 && !stillWater && ray.n.y > 0) {
-				doWaterDisplacement(ray);
-			}*/
 		}
 		return hit;
 	}
 
-	private final static void doWaterDisplacement(Ray ray) {
+	/**
+	 * Displace the normal using the water displacement map.
+	 * @param ray
+	 */
+	public final static void doWaterDisplacement(Ray ray) {
 		int w = (1<<4);
 		double x = ray.x.x/w - QuickMath.floor(ray.x.x/w);
 		double z = ray.x.z/w - QuickMath.floor(ray.x.z/w);
