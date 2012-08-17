@@ -741,16 +741,19 @@ public class Scene implements Refreshable {
 
 			if (ray.currentMaterial == -1) {
 				ray.prevMaterial = 0;
-				ray.currentMaterial = node.type;
+				ray.currentMaterial =
+						Block.values[node.type & 0xFF].localIntersect ?
+						0 : node.type;
 			}
 
 			Block currentBlock = Block.values[node.type & 0xFF];
 			Block prevBlock = Block.values[ray.currentMaterial & 0xFF];
+			
+			ray.prevMaterial = ray.currentMaterial;
+			ray.currentMaterial = node.type;
+				
 
 			if (currentBlock.localIntersect) {
-				
-				ray.prevMaterial = ray.currentMaterial;
-				ray.currentMaterial = node.type;
 				
 				if (currentBlock == Block.WATER &&
 						prevBlock == Block.WATER) {
@@ -773,8 +776,6 @@ public class Scene implements Refreshable {
 			}
 
 			if (currentBlock != prevBlock) {
-				ray.prevMaterial = ray.currentMaterial;
-				ray.currentMaterial = node.type;
 				getIntersectionColor(ray);
 				return true;
 			}
@@ -835,14 +836,27 @@ public class Scene implements Refreshable {
 		int lx, ly, lz;
 		int x, y, z;
 		
+		double nx, ny, nz;
+		double xx, xy, xz;
+		double distance;
+		
 		while (true) {
-			if (Block.WATER.intersect(ray)) {
-				ray.x.scaleAdd(Ray.OFFSET, ray.d, ray.x);
-			} else {
-				ray.prevMaterial = ray.currentMaterial;
-				ray.currentMaterial = Block.AIR.id;
-				return true;
-			}
+			xx = ray.x.x;
+			xy = ray.x.y;
+			xz = ray.x.z;
+			
+			Block.WATER.intersect(ray);
+			ray.n.x = -ray.n.x;
+			ray.n.y = -ray.n.y;
+			ray.n.z = -ray.n.z;
+			
+			xx = ray.x.x;
+			xy = ray.x.y;
+			xz = ray.x.z;
+			nx = ray.n.x;
+			ny = ray.n.y;
+			nz = ray.n.z;
+			distance = ray.distance;
 			
 			// add small offset past the intersection to avoid
 			// recursion to the same octree node!
@@ -876,10 +890,30 @@ public class Scene implements Refreshable {
 			
 			ray.prevMaterial = ray.currentMaterial;
 			ray.currentMaterial = node.type;
+			
+			if (currentBlock.localIntersect) {
+				
+				if (!currentBlock.intersect(ray)) {
+					ray.currentMaterial = Block.AIR.id;
+					return true;
+				}
+				
+				if (ray.distance > distance) {
+					ray.x.set(xx, xy, xz);
+					ray.n.set(nx, ny, nz);
+					ray.distance = distance;
+					ray.currentMaterial = Block.AIR.id;
+					return true;
+				} else if (currentBlock == Block.WATER) {
+					ray.x.scaleAdd(Ray.OFFSET, ray.d, ray.x);
+					continue;
+				} else {
+					return true;
+				}
+			}
 
 			if (currentBlock != prevBlock) {
-				if (!currentBlock.localIntersect)
-					getIntersectionColor(ray);
+				getIntersectionColor(ray);
 				ray.n.scale(-1);
 				return true;
 			}
@@ -911,7 +945,6 @@ public class Scene implements Refreshable {
 			} else if (ray.currentMaterial != 0 && ray.color.w > 0) {
 				break;
 			} else {
-				ray.t += Ray.OFFSET;
 				ray.x.scaleAdd(Ray.OFFSET, ray.d, ray.x);
 			}
 		}
@@ -1016,7 +1049,8 @@ public class Scene implements Refreshable {
 			Block currentBlock = ray.getCurrentBlock();
 			if (currentBlock.isShiny) {
 				if (currentBlock == Block.WATER)
-					pSpecular = WATER_SPECULAR;
+					//pSpecular = WATER_SPECULAR;
+					pSpecular = 0;
 				else
 					pSpecular = SPECULAR_COEFF;
 			}

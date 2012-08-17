@@ -44,6 +44,7 @@ public class TestModel {
 	private AABB[] boxes;
 	private Quad[] quads;
 	private Triangle[] triangles;
+	private Vector3d light;
 	
 	/**
 	 * Set up the model
@@ -67,6 +68,9 @@ public class TestModel {
 		new Quad(new Vector3d(1, 1, 1), new Vector3d(1, 0, 1),
 			new Vector3d(0, 1, 1), new Vector4d(1, 0, 1, 0)),
 		};
+		
+		light = new Vector3d(.1, 1, -.1);
+		light.normalize();
 	}
 	
 	/**
@@ -74,8 +78,18 @@ public class TestModel {
 	 * @param ray
 	 */
 	public void intersect(Ray ray) {
-		ray.currentMaterial = 0;
-		WaterModel.intersect(ray);
+		int c0 = 4;
+		int c1 = 0;
+		int c2 = 0;
+		int c3 = 0;
+		int isFull = 1;
+		int level = 0;
+		ray.currentMaterial = (level << 8) | (isFull << 12) |
+				(c0 << 16) | (c1 << 20) | (c2 << 24) | (c3 << 28);
+		if (WaterModel.intersect(ray)) {
+			double dot = -ray.n.dot(ray.d);
+			ray.color.scale(dot);
+		}
 	}
 
 }

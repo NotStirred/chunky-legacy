@@ -17,8 +17,8 @@
 package se.llbit.chunky.model;
 
 import se.llbit.chunky.resources.Texture;
-import se.llbit.math.AABB;
 import se.llbit.math.DoubleSidedQuad;
+import se.llbit.math.Quad;
 import se.llbit.math.QuickMath;
 import se.llbit.math.Ray;
 import se.llbit.math.Triangle;
@@ -31,7 +31,26 @@ import se.llbit.math.Vector4d;
  * @author Jesper Öqvist <jesper@llbit.se>
  */
 public class WaterModel {
-	private static AABB fullBlock = new AABB(0, 1, 0, 1, 0, 1);
+	private static Quad[] fullBlock = {
+		// bottom
+		new DoubleSidedQuad(new Vector3d(0, 0, 0), new Vector3d(1, 0, 0),
+			new Vector3d(0, 0, 1), new Vector4d(0, 1, 0, 1)),
+		// top
+		new DoubleSidedQuad(new Vector3d(0, 1, 0), new Vector3d(1, 1, 0),
+			new Vector3d(0, 1, 1), new Vector4d(0, 1, 0, 1)),
+		// west
+		new DoubleSidedQuad(new Vector3d(0, 0, 0), new Vector3d(0, 1, 0),
+			new Vector3d(0, 0, 1), new Vector4d(0, 1, 0, 1)),
+		// east
+		new DoubleSidedQuad(new Vector3d(1, 0, 0), new Vector3d(1, 1, 0),
+			new Vector3d(1, 0, 1), new Vector4d(0, 1, 0, 1)),
+		// north
+		new DoubleSidedQuad(new Vector3d(0, 1, 0), new Vector3d(1, 1, 0),
+			new Vector3d(0, 0, 0), new Vector4d(0, 1, 0, 0)),
+		// south
+		new DoubleSidedQuad(new Vector3d(0, 1, 1), new Vector3d(1, 1, 1),
+			new Vector3d(0, 0, 1), new Vector4d(0, 1, 0, 1)),
+	};
 	private static double opacity = .3;
 	
 	static final DoubleSidedQuad bot = new DoubleSidedQuad(
@@ -171,15 +190,23 @@ public class WaterModel {
 		int level = data >> 8;
 		
 		if (isFull != 0) {
-			if ((level&8) != 0) {
-				// falling water
-				if (fullBlock.intersect(ray)) {
-					if (ray.n.y != 0)
-						return false;
+			boolean hit = false;
+			for (Quad quad: fullBlock) {
+				if (quad.intersect(ray)) {
 					Texture.water.getAvgColorLinear(ray.color);
-					ray.color.w = opacity;
-					ray.distance += ray.tNear;
-					ray.x.scaleAdd(ray.tNear, ray.d, ray.x);
+					ray.t = ray.tNear;
+					ray.n.set(quad.n);
+					ray.n.scale(Math.signum(-ray.d.dot(quad.n)));
+					hit = true;
+				}
+			}
+			if (hit) {
+				ray.distance += ray.t;
+				ray.x.scaleAdd(ray.t, ray.d, ray.x);
+				ray.color.w = opacity;
+				
+				/*if ((level&8) != 0) {
+					// falling water
 					if (ray.n.x != 0) {
 						double sign = Math.signum(ray.n.x);
 						doWaterDisplacement(ray);
@@ -189,19 +216,9 @@ public class WaterModel {
 						doWaterDisplacement(ray);
 						ray.n.set(ray.n.x, ray.n.z, ray.n.y*sign);
 					}
-					return true;
-				}
-				return false;
+				}*/
 			}
-			// stationary full water block
-			if (fullBlock.intersect(ray)) {
-				Texture.water.getAvgColorLinear(ray.color);
-				ray.color.w = opacity;
-				ray.distance += ray.tNear;
-				ray.x.scaleAdd(ray.tNear, ray.d, ray.x);
-				return true;
-			}
-			return false;
+			return hit;
 		}
 		
 		// lily pad test
@@ -213,7 +230,7 @@ public class WaterModel {
 		boolean hit = false;
 		if (bot.intersect(ray)) {
 			ray.n.set(bot.n);
-			ray.n.scale(Math.signum(ray.d.dot(bot.n)));
+			ray.n.scale(-Math.signum(ray.d.dot(bot.n)));
 			ray.t = ray.tNear;
 			hit = true;
 		}
@@ -309,9 +326,9 @@ public class WaterModel {
 			ray.x.scaleAdd(ray.t, ray.d, ray.x);
 			
 			// Water normal displacement
-			if (isFull == 0 && !stillWater && ray.n.y > 0) {
+			/*if (isFull == 0 && !stillWater && ray.n.y > 0) {
 				doWaterDisplacement(ray);
-			}
+			}*/
 		}
 		return hit;
 	}
