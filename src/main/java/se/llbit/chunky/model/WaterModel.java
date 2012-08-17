@@ -51,7 +51,7 @@ public class WaterModel {
 		new DoubleSidedQuad(new Vector3d(0, 1, 1), new Vector3d(1, 1, 1),
 			new Vector3d(0, 0, 1), new Vector4d(0, 1, 0, 1)),
 	};
-	private static double opacity = .3;
+	private static double opacity = .5;
 	
 	static final DoubleSidedQuad bot = new DoubleSidedQuad(
 			new Vector3d(0, 0, 0), new Vector3d(1, 0, 0),
