@@ -939,6 +939,8 @@ public class Scene implements Refreshable {
 					WaterModel.intersect(ray);
 				}
 				break;
+			} else if (ray.getCurrentBlock() == Block.WATER) {
+				break;
 			} else if (ray.currentMaterial != 0 && ray.color.w > 0) {
 				break;
 			} else {

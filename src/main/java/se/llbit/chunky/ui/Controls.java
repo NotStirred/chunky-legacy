@@ -82,7 +82,7 @@ public class Controls extends JPanel {
 	private JSlider layerSlider;
 	private JButton deleteChunksBtn;
 	private ImageIcon faceIcon;
-	private JButton selectNoneBtn;
+	private JButton clearSelectionBtn;
 	private ProgressPanel progressPanel;
 	private Minimap minimap;
 	private JButton exportZipBtn;
@@ -373,11 +373,15 @@ public class Controls extends JPanel {
 			}
 		});
 		
+		JSeparator sep1 = new JSeparator();
+		
 		GroupLayout layout = new GroupLayout(renderPanel);
 		renderPanel.setLayout(layout);
 		layout.setHorizontalGroup(layout.createSequentialGroup()
 			.addContainerGap()
 			.addGroup(layout.createParallelGroup()
+				.addComponent(clearSelectionBtn)
+				.addComponent(sep1)
 				.addComponent(newSceneBtn)
 				.addComponent(loadSceneBtn)
 				.addGroup(layout.createSequentialGroup()
@@ -392,6 +396,10 @@ public class Controls extends JPanel {
 		);
 		layout.setVerticalGroup(layout.createSequentialGroup()
 				.addContainerGap()
+				.addComponent(clearSelectionBtn)
+				.addPreferredGap(ComponentPlacement.UNRELATED)
+				.addComponent(sep1)
+				.addPreferredGap(ComponentPlacement.UNRELATED)
 				.addComponent(newSceneBtn)
 				.addPreferredGap(ComponentPlacement.UNRELATED)
 				.addComponent(loadSceneBtn)
@@ -727,7 +735,7 @@ public class Controls extends JPanel {
 	private JComponent buildEditPanel() {
 		JComponent editPanel = new JPanel();
 		deleteChunksBtn = new JButton();
-		selectNoneBtn = new JButton();
+		clearSelectionBtn = new JButton();
 		progressPanel = new ProgressPanel(chunky.getFrame());
 
 		exportZipBtn = new JButton("Export Chunks to ZIP");
@@ -815,9 +823,9 @@ public class Controls extends JPanel {
 			}
 		});
 		
-		selectNoneBtn.setText(Messages.getString("Controls.ClearSelected_lbl")); //$NON-NLS-1$
-		selectNoneBtn.setEnabled(false);
-		selectNoneBtn.addActionListener(new ActionListener() {
+		clearSelectionBtn.setText(Messages.getString("Controls.ClearSelected_lbl")); //$NON-NLS-1$
+		clearSelectionBtn.setEnabled(false);
+		clearSelectionBtn.addActionListener(new ActionListener() {
 			@Override
 			public void actionPerformed(ActionEvent arg0) {
 				chunky.clearSelectedChunks();
@@ -831,7 +839,7 @@ public class Controls extends JPanel {
 				.addGroup(layout.createSequentialGroup()
 					.addContainerGap()
 					.addGroup(layout.createParallelGroup(Alignment.LEADING)
-						.addComponent(selectNoneBtn)
+						.addComponent(clearSelectionBtn)
 						.addComponent(deleteChunksBtn, GroupLayout.DEFAULT_SIZE, WIDTH_BIG, Short.MAX_VALUE)
 						.addComponent(progressPanel, GroupLayout.DEFAULT_SIZE, WIDTH_BIG, Short.MAX_VALUE)
 						.addComponent(exportZipBtn, GroupLayout.DEFAULT_SIZE, WIDTH_BIG, Short.MAX_VALUE)
@@ -843,7 +851,7 @@ public class Controls extends JPanel {
 			layout.createParallelGroup(Alignment.LEADING)
 			.addGroup(layout.createSequentialGroup()
 				.addContainerGap()
-				.addComponent(selectNoneBtn)
+				.addComponent(clearSelectionBtn)
 				.addPreferredGap(ComponentPlacement.RELATED)
 				.addComponent(deleteChunksBtn, GroupLayout.PREFERRED_SIZE, 33, GroupLayout.PREFERRED_SIZE)
 				.addPreferredGap(ComponentPlacement.UNRELATED)
@@ -898,7 +906,7 @@ public class Controls extends JPanel {
 	public void setChunksSelected(boolean selected) {
 		deleteChunksBtn.setEnabled(selected);
 		exportZipBtn.setEnabled(selected);
-		selectNoneBtn.setEnabled(selected);
+		clearSelectionBtn.setEnabled(selected);
 		if (selected)
 			tabbedPane.setSelectedIndex(RENDER_TAB_INDEX);
 	}

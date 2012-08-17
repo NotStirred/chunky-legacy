@@ -31,6 +31,9 @@ import se.llbit.math.Vector4d;
  * @author Jesper Öqvist <jesper@llbit.se>
  */
 public class WaterModel {
+	
+	private static final double WATER_OPACITY = 0;
+	
 	private static Quad[] fullBlock = {
 		// bottom
 		new DoubleSidedQuad(new Vector3d(0, 0, 0), new Vector3d(1, 0, 0),
@@ -51,7 +54,6 @@ public class WaterModel {
 		new DoubleSidedQuad(new Vector3d(0, 1, 1), new Vector3d(1, 1, 1),
 			new Vector3d(0, 0, 1), new Vector4d(0, 1, 0, 1)),
 	};
-	private static double opacity = .42;
 	
 	static final DoubleSidedQuad bot = new DoubleSidedQuad(
 			new Vector3d(0, 0, 0), new Vector3d(1, 0, 0),
@@ -182,7 +184,7 @@ public class WaterModel {
 		
 		int data = ray.currentMaterial;
 		int isFull = (data >> FULL_BLOCK) & 1;
-		int level = data >> 8;
+		//int level = data >> 8;
 		
 		if (isFull != 0) {
 			boolean hit = false;
@@ -198,7 +200,7 @@ public class WaterModel {
 			if (hit) {
 				ray.distance += ray.t;
 				ray.x.scaleAdd(ray.t, ray.d, ray.x);
-				ray.color.w = opacity;
+				ray.color.w = WATER_OPACITY;
 				
 				/*if ((level&8) != 0) {
 					// falling water
@@ -316,7 +318,7 @@ public class WaterModel {
 		}
 		if (hit) {
 			Texture.water.getAvgColorLinear(ray.color);
-			ray.color.w = opacity;
+			ray.color.w = WATER_OPACITY;
 			ray.distance += ray.t;
 			ray.x.scaleAdd(ray.t, ray.d, ray.x);
 		}
