@@ -39,6 +39,7 @@ import javax.imageio.ImageIO;
 import org.apache.log4j.Logger;
 
 import se.llbit.chunky.model.WaterModel;
+import se.llbit.chunky.resources.Texture;
 import se.llbit.chunky.world.Biomes;
 import se.llbit.chunky.world.Block;
 import se.llbit.chunky.world.BlockData;
@@ -128,7 +129,7 @@ public class Scene implements Refreshable {
 	 */
 	public static final int CVF_VERSION = 1;
 	
-	private static final double WATER_FOG_DEPTH = 7;
+	private static final double WATER_FOG_DEPTH = 9;
 
 	/**
 	 * Recursive ray depth limit (not including RR)
@@ -1049,11 +1050,11 @@ public class Scene implements Refreshable {
 					((currentBlock == Block.WATER && prevBlock == Block.AIR) ||
 					(currentBlock == Block.AIR && prevBlock == Block.WATER))) {
 				
+				WaterModel.doWaterDisplacement(ray);
+				
 				if (currentBlock == Block.AIR) {
 					ray.n.y = -ray.n.y;
 				}
-				
-				WaterModel.doWaterDisplacement(ray);
 			}
 
 			if (currentBlock.isShiny) {
@@ -1066,8 +1067,8 @@ public class Scene implements Refreshable {
 
 			double pDiffuse = ray.color.w;
 			
-			float n1 = ray.getPrevBlock().ior;
-			float n2 = ray.getCurrentBlock().ior;
+			float n1 = prevBlock.ior;
+			float n2 = currentBlock.ior;
 			
 			if (pDiffuse + pSpecular < Ray.EPSILON && n1 == n2)
 				continue;
@@ -1159,10 +1160,11 @@ public class Scene implements Refreshable {
 					}
 				} else if (n1 != n2) {
 					
-					boolean doRefraction = ray.getCurrentBlock() == Block.WATER
-							|| ray.getPrevBlock() == Block.WATER
-							|| ray.getCurrentBlock() == Block.ICE
-							|| ray.getPrevBlock() == Block.ICE;
+					boolean doRefraction =
+							currentBlock == Block.WATER ||
+							prevBlock == Block.WATER ||
+							currentBlock == Block.ICE ||
+							prevBlock == Block.ICE;
 					
 					// refraction
 					float n1n2 = n1 / n2;
@@ -1257,13 +1259,18 @@ public class Scene implements Refreshable {
 			}
 			
 			// do water fog
-			if (!clearWater && ray.hit && ray.getPrevBlock() == Block.WATER) {
+			if (!clearWater && prevBlock == Block.WATER) {
 				double a = ray.distance / WATER_FOG_DEPTH;
 				double attenuation = 1 - Math.min(1, a*a);
 				ray.color.x *= attenuation;
 				ray.color.y *= attenuation;
 				ray.color.z *= attenuation;
+				float[] wc = Texture.water.getAvgColorLinear();
+				ray.color.x += (1-attenuation) * wc[0];
+				ray.color.y += (1-attenuation) * wc[1];
+				ray.color.z += (1-attenuation) * wc[2];
 				ray.color.w = attenuation;
+				ray.hit = true;
 			}
 			
 			break;
