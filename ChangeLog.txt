@@ -6,6 +6,8 @@
     * Improved vine rendering: draw top vines
     * Improved underwater rendering & various water rendering issues
     * Fixed ice block rendering issue
+	* Fixed error causing cobblestone stairs to render with the smooth
+	  stone texture
 
 1.0.15 - 2012-08-07
     * Fixed activated detector rail rendering bug

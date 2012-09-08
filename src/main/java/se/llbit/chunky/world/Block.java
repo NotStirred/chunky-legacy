@@ -945,7 +945,7 @@ public class Block {
 			return RailModel.intersect(ray, Texture.railsType[type], type);
 		}
 	};
-	public static final Block STONESTAIRS = new Block(0x43, "Stone Stairs", Icon.stoneStairs, Texture.stone) {
+	public static final Block STONESTAIRS = new Block(0x43, "Cobblestone Stairs", Icon.stoneStairs, Texture.stone) {
 		{
 			isOpaque = false;
 			isSolid = false;
@@ -953,7 +953,7 @@ public class Block {
 		}
 		@Override
 		public boolean intersect(Ray ray) {
-			return StairModel.intersect(ray, Texture.stone);
+			return StairModel.intersect(ray, Texture.cobblestone);
 		}
 	};
 	public static final Block WALLSIGN = new Block(0x44, "Wall Sign", Icon.wallSign) {
