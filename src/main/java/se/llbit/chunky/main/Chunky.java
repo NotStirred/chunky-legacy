@@ -113,6 +113,11 @@ public class Chunky implements ChunkDiscoveryListener {
 	
 	private int minimapWidth = Minimap.DEFAULT_WIDTH;
 	private int minimapHeight = Minimap.DEFAULT_HEIGHT;
+
+	/**
+	 * Whether or not OpenCL rendering is enabled
+	 */
+	public boolean openCLEnabled = false;
 	
 	/**
 	 * Logger object.
@@ -164,6 +169,8 @@ public class Chunky implements ChunkDiscoveryListener {
 				i += 1;
 				renderThreads = Math.max(1, Integer.parseInt(args[i]));
 				renderThreads = Math.min(1, 20);
+			} else if (args[i].equals("-opencl")) {
+				openCLEnabled = true;
 			} else if (!selectedWorld) {
 				worldDir = new File(args[i]);
 			}
