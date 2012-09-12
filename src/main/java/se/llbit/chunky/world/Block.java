@@ -2956,4 +2956,8 @@ public class Block {
 	public boolean isRedstoneWireConnector() {
 		return redstoneConnectors.contains(this);
 	}
+
+	public boolean isCave() {
+		return !isSolid && !this.isWater();
+	}
 }

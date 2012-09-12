@@ -10,6 +10,7 @@
 	  stone texture
 	* Fixed rare crash when viewing chunks with certain blocks in the
 	  map view
+	* Don't treat water as part of a cave in cave view
 
 1.0.15 - 2012-08-07
     * Fixed activated detector rail rendering bug

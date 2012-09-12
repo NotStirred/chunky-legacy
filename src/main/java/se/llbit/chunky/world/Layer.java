@@ -567,10 +567,10 @@ public class Layer {
 				int luftspalt = 0; 
 				for (; y > 1; --y) {
 					Block block = Block.values[blocksArray[Chunk.chunkIndex(x, y, z)] & 0xFF];
-					if (!block.isSolid) {
+					if (block.isCave()) {
 						y -= 1;
 						Block block1 = Block.values[blocksArray[Chunk.chunkIndex(x, y, z)] & 0xFF];
-						if (!block1.isSolid) {
+						if (block1.isCave()) {
 							luftspalt++;
 							y -= 1;
 						}
