@@ -1268,14 +1268,15 @@ public class Scene implements Refreshable {
 			if (!clearWater && prevBlock == Block.WATER) {
 				double a = ray.distance / waterVisibility;
 				double attenuation = 1 - Math.min(1, a*a);
-				ray.color.x *= attenuation;
+				ray.color.scale(attenuation);
+				/*ray.color.x *= attenuation;
 				ray.color.y *= attenuation;
 				ray.color.z *= attenuation;
 				float[] wc = Texture.water.getAvgColorLinear();
 				ray.color.x += (1-attenuation) * wc[0];
 				ray.color.y += (1-attenuation) * wc[1];
 				ray.color.z += (1-attenuation) * wc[2];
-				ray.color.w = attenuation;
+				ray.color.w = attenuation;*/
 				ray.hit = true;
 			}
 			
