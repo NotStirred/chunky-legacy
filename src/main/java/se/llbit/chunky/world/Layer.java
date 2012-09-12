@@ -418,7 +418,7 @@ public class Layer {
 						y -= 1;
 						
 						for (; y >= 0; --y) {
-							if (Block.values[blocksArray[Chunk.chunkIndex(x, y, z)] & 0xFF].isOpaque) {
+							if (Block.values[0xFF & blocksArray[Chunk.chunkIndex(x, y, z)]].isOpaque) {
 								Color.getRGBAComponents(block.getAvgTopRGB(), blockColor);
 								break;
 							}
@@ -430,7 +430,7 @@ public class Layer {
 						int depth = 1;
 						y -= 1;
 						for (; y >= 0; --y) {
-							Block block1 = Block.values[blocksArray[Chunk.chunkIndex(x, y, z)]];
+							Block block1 = Block.values[0xFF & blocksArray[Chunk.chunkIndex(x, y, z)]];
 							if (!block1.isWater())
 								break;
 							depth += 1;
