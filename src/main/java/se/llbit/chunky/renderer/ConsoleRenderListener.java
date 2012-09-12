@@ -18,22 +18,19 @@ package se.llbit.chunky.renderer;
 
 import java.text.DecimalFormat;
 
-import org.apache.log4j.Logger;
-
 /**
+ * Prints the render progress to the console.
  * @author Jesper Öqvist <jesper@llbit.se>
  */
-public class LoggingRenderListener implements RenderStatusListener {
+public class ConsoleRenderListener implements RenderStatusListener {
 	
-	private static final Logger logger =
-			Logger.getLogger(LoggingRenderListener.class);
-	
+	private boolean first = true;
 	private final DecimalFormat decimalFormat;
 	
 	/**
 	 * Constructor
 	 */
-	public LoggingRenderListener() {
+	public ConsoleRenderListener() {
 		decimalFormat = new DecimalFormat();
 		decimalFormat.setGroupingSize(3);
 		decimalFormat.setGroupingUsed(true);
@@ -41,15 +38,32 @@ public class LoggingRenderListener implements RenderStatusListener {
 
 	@Override
 	public void setProgress(String task, int done, int start, int target) {
-		logger.info(String.format("%s: %s of %s",
-				task, decimalFormat.format(done), decimalFormat.format(target)));
+		if (!first)
+			System.out.print("\r");
+		first = false;
+		System.out.print(String.format("%s: %.1f%% (%s of %s)",
+				task, 100 * done / (float) target,
+				decimalFormat.format(done), decimalFormat.format(target)));
+		
+		if (done == target) {
+			System.out.println();
+			first = true;
+		}
 	}
 	
 	@Override
 	public void setProgress(String task, int done, int start, int target, String eta) {
-		logger.info(String.format("%s: %s of %s",
-				task, decimalFormat.format(done), decimalFormat.format(target)));
-		logger.info("ETA: " + eta);
+		if (!first)
+			System.out.print("\r");
+		first = false;
+		System.out.print(String.format("%s: %s of %s (ETA=%s)",
+				task, done / (float) target,
+				decimalFormat.format(done), decimalFormat.format(target), eta));
+		
+		if (done == target) {
+			System.out.println();
+			first = true;
+		}
 	}
 
 	@Override
@@ -58,22 +72,14 @@ public class LoggingRenderListener implements RenderStatusListener {
 
 	@Override
 	public void setRenderTime(long time) {
-		int seconds = (int) ((time / 1000) % 60);
-		int minutes = (int) ((time / 60000) % 60);
-		int hours = (int) (time / 3600000);
-		logger.info(String.format(
-				"Render time: %d hours, %d minutes, %d seconds",
-				hours, minutes, seconds));
 	}
 
 	@Override
 	public void setSamplesPerSecond(int sps) {
-		logger.info("SPS: " + decimalFormat.format(sps));
 	}
 
 	@Override
 	public void setSPP(int spp) {
-		logger.info("SPP: " + decimalFormat.format(spp));
 	}
 
 	@Override

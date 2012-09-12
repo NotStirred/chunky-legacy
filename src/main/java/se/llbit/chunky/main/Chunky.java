@@ -28,7 +28,8 @@ import javax.swing.JOptionPane;
 import javax.swing.SwingUtilities;
 import javax.swing.UIManager;
 
-import se.llbit.chunky.renderer.LoggingRenderListener;
+import se.llbit.chunky.renderer.BenchmarkManager;
+import se.llbit.chunky.renderer.ConsoleRenderListener;
 import se.llbit.chunky.renderer.PlaceholderRenderCanvas;
 import se.llbit.chunky.renderer.RenderContext;
 import se.llbit.chunky.renderer.RenderManager;
@@ -133,6 +134,13 @@ public class Chunky implements ChunkDiscoveryListener {
 			Messages.getString("Chunky.version")); //$NON-NLS-1$
 	}
 	
+	/**
+	 * @return Chunky revision
+	 */
+	public static final String getRevision() {
+		return Messages.getString("Chunky.revision"); //$NON-NLS-1$
+	}
+	
 	static {
 		// Configure the logger
 		PropertyConfigurator.configure(
@@ -156,6 +164,7 @@ public class Chunky implements ChunkDiscoveryListener {
 		String texturePack = null;
 		int renderThreads = Runtime.getRuntime().availableProcessors();
 		File worldDir = null;
+		boolean doBench = false;
 		for (int i = 0; i < args.length; ++i) {
 			if (args[i].equals("-texture") && args.length > i+1) {
 				i += 1;
@@ -165,6 +174,8 @@ public class Chunky implements ChunkDiscoveryListener {
 			} else if (args[i].equals("-render")) {
 				i += 1;
 				sceneName = args[i];
+			} else if (args[i].equals("-benchmark")) {
+				doBench = true;
 			} else if (args[i].equals("-threads")) {
 				i += 1;
 				renderThreads = Math.max(1, Integer.parseInt(args[i]));
@@ -186,8 +197,14 @@ public class Chunky implements ChunkDiscoveryListener {
 				TexturePackLoader.loadTexturePack(getMinecraftJar());
 		}
 		
+		if (doBench) {
+			doBenchmark(renderThreads);
+			return;
+		}
+		
 		if (sceneName != null) {
 			// start headless mode
+			System.setProperty("java.awt.headless", "true");
 			
 			// use the current working directory as scene directory
 			// TODO: use command-line flag to specify scene directory
@@ -196,7 +213,7 @@ public class Chunky implements ChunkDiscoveryListener {
 			RenderContext renderContext = new RenderContext(sceneDir, renderThreads);
 			RenderManager renderManager = new RenderManager(
 					new PlaceholderRenderCanvas(),
-					renderContext, new LoggingRenderListener());
+					renderContext, new ConsoleRenderListener());
 			renderManager.start();
 		
 			try {
@@ -254,6 +271,30 @@ public class Chunky implements ChunkDiscoveryListener {
 		refreshLoop();
 	}
 	
+	/**
+	 * Perform a benchmark in headless mode
+	 * @param renderThreads 
+	 */
+	private void doBenchmark(int renderThreads) {
+		System.setProperty("java.awt.headless", "true");
+		
+		File sceneDir = ProgramProperties.getPreferredSceneDirectory();
+		RenderContext renderContext = new RenderContext(sceneDir, renderThreads);
+		BenchmarkManager benchmark = new BenchmarkManager(renderContext,
+				new ConsoleRenderListener());
+		benchmark.start();
+		
+		try {
+			benchmark.join();
+			BenchmarkDialog.recordBenchmarkScore(benchmark.getSceneName(),
+					benchmark.getScore());
+			System.out.println("Benchmark completed with score " + benchmark.getScore() +
+					" (" + benchmark.getSceneName() + ")");
+		} catch (InterruptedException e) {
+			logger.warn("Benchmarking interrupted");
+		}
+	}
+
 	protected void buildUI() {
 		frame = new ChunkyFrame(this);
 		frame.initComponents();

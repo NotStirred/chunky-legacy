@@ -176,7 +176,7 @@ public final class ProgramProperties {
 	/**
 	 * @return The default scene directory
 	 */
-	public static File getDefaultSceneDirectory() {
+	public static File getPreferredSceneDirectory() {
 		if (containsKey("sceneDirectory")) {
 			return new File(getProperty("sceneDirectory"));
 		} else {

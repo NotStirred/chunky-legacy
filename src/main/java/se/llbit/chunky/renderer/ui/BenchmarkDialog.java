@@ -40,6 +40,7 @@ import javax.swing.LayoutStyle.ComponentPlacement;
 
 import org.apache.log4j.Logger;
 
+import se.llbit.chunky.main.Chunky;
 import se.llbit.chunky.renderer.BenchmarkManager;
 import se.llbit.chunky.renderer.RenderContext;
 import se.llbit.chunky.renderer.RenderStatusListener;
@@ -219,13 +220,20 @@ public class BenchmarkDialog extends JDialog implements RenderStatusListener {
 		}
 	}
 
-	private void recordBenchmarkScore(String benchmarkScene, int score) {
+	/**
+	 * Record the benchmark score in the benchmark log file
+	 * @param benchmarkScene
+	 * @param score
+	 */
+	public static void recordBenchmarkScore(String benchmarkScene, int score) {
 		try {
 			// append score to benchmark log file
 			File benchmarkFile = new File(ProgramProperties.getSettingsDirectory(), "benchmark.log");
 			PrintStream out = new PrintStream(new FileOutputStream(benchmarkFile, true));
 			SimpleDateFormat fmt = new SimpleDateFormat("yyyy-MM-DD HH:mm:ss");
-			out.println(fmt.format(new Date()) + "," + benchmarkScene + "," + score);
+			out.println(String.format("%s,%s,%s,%d",
+					fmt.format(new Date()), Chunky.getRevision(),
+					benchmarkScene, score));
 			out.close();
 		} catch (IOException e) {
 			logger.warn("Failed to append benchmark result to benchmark log file", e);
