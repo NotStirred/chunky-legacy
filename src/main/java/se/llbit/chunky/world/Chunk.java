@@ -162,6 +162,9 @@ public class Chunk {
 	 */
 	public synchronized void delete() {
 	    RegionFileCache.deleteChunk(world.getRegionDirectory(), position.x, position.z);
+	    layer = Layer.unknownLayer;
+	    caves = Layer.unknownLayer;
+	    surface = Layer.unknownLayer;
 	}
 
 	/**

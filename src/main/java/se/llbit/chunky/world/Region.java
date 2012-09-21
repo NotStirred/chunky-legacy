@@ -70,7 +70,7 @@ public class Region {
 	}
 	
 	/**
-	 * @param pos
+	 * @param pos Chunk position
 	 * @return Chunk at given position
 	 */
 	public Chunk getChunk(ChunkPosition pos) {

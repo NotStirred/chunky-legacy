@@ -264,7 +264,7 @@ public class World {
 	}
 
 	/**
-	 * @param pos
+	 * @param pos Region position
 	 * @return The region at the given position
 	 */
 	public synchronized Region getRegion(ChunkPosition pos) {
@@ -862,7 +862,7 @@ public class World {
 	/**
 	 * Called when chunks have been deleted from this world.
 	 * Triggers the chunk deletion listeners.
-	 * @param pos
+	 * @param pos Position of deleted chunk
 	 */
 	public void chunkDeleted(ChunkPosition pos) {
 		fireChunkDeleted(pos);
