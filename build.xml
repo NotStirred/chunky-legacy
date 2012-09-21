@@ -5,6 +5,8 @@
 	<property name="bin.dir"		value="bin"/>
 	<property name="tools.dir"		value="tools"/>
 	<property name="nbt.package"	value="se.llbit.nbt"/>
+	
+	<property file="${src.dir}/main/res/se/llbit/chunky/main/messages.properties"/>
 
 	<taskdef name="jastadd" classname="jastadd.JastAddTask" classpath="${tools.dir}/jastadd2.jar"/>
 
@@ -93,10 +95,7 @@
 	<target name="release" description="build a release">
 		<antcall target="clean"/>
 		<antcall target="jar"/>
-		<tstamp>
-			<format property="build.date" pattern="yyyyMMdd"/>
-		</tstamp>
-		<zip destfile="build/Chunky-R${build.date}.zip">
+		<zip destfile="build/Chunky-${Chunky.version}.zip">
 			<zipfileset dir="." prefix="Chunky">
 				<include name="README.txt"/>
 				<include name="ChangeLog.txt"/>
