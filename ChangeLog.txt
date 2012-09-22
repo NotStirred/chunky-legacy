@@ -1,3 +1,6 @@
+1.1.1 - TBD
+    * Don't warn when not able to load the world of the loaded scene
+
 1.1.0 - 2012-09-21
     * The Moved By Piston block is not rendered
     * Unknown block types are not rendered (used to be rendered as

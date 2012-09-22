@@ -494,7 +494,7 @@ public class Scene implements Refreshable {
 						
 					}
 				} else {
-					logger.warn("Could not load world: " + worldDirectoryPath);
+					logger.debug("Could not load world: " + worldDirectoryPath);
 				}
 			}
 			emittersEnabled =
@@ -542,9 +542,6 @@ public class Scene implements Refreshable {
 								chunkList.getItem(i).longValue()));
 				}
 		}
-				
-			
-			
 		
 		if (loadOctree(context, renderListener)) {
 			calculateOctreeOrigin(chunksToLoad);
@@ -552,7 +549,11 @@ public class Scene implements Refreshable {
 		} else {
 			// Could not load stored octree
 			// Load the chunks from the world
-			loadChunks(renderListener, loadedWorld, chunksToLoad);
+			if (loadedWorld == null) {
+				logger.warn("Could not load chunks (no world found for scene)");
+			} else {
+				loadChunks(renderListener, loadedWorld, chunksToLoad);
+			}
 		}
 		
 		notifyAll();
