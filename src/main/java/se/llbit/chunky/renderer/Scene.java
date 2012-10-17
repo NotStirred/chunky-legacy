@@ -1590,28 +1590,28 @@ public class Scene implements Refreshable {
 							
 						case Block.WOODENDOOR_ID:
 						case Block.IRONDOOR_ID:
+						{
+							int top = 0;
+							int bottom = 0;
 							if ((metadata & 8) != 0) {
-								// top
-								int bottom = 0;
+								// this is the top part of the door
+								top = metadata;
 								if (cy > 0) {
 									bottom = 0xFF & data[Chunk.chunkIndex(cx, cy-1, cz)/2];
-									bottom >>= (cx % 2) * 4;
-									bottom &= 7;// clear top-flag
+									bottom >>= (cx % 2) * 4;// extract metadata
 								}
-								// store bottom door info in biomeId field
-								type |= bottom << 24;
 							} else {
-								// bottom
-								int top = 0;
+								// this is the bottom part of the door
+								bottom = metadata;
 								if (cy < 255) {
 									top = 0xFF & data[Chunk.chunkIndex(cx, cy+1, cz)/2];
-									top >>= (cx % 2) * 4;
-									top &= 7;// clear top-flag
+									top >>= (cx % 2) * 4;// extract metadata
 								}
-								// store bottom door info in biomeId field
-								type |= top << 8;
 							}
+							type |= (top << BlockData.DOOR_TOP);
+							type |= (bottom << BlockData.DOOR_BOTTOM);
 							break;
+						}
 							
 						default:
 							break;

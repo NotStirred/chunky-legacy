@@ -84,8 +84,6 @@ public class Block {
 	public static final int TALLGRASS_ID = 0x1F;
 	public static final int LEAVES_ID = 0x12;
 	public static final int WOOL_ID = 0x23;
-	public static final int WOODENDOOR_ID = 0x40;
-	public static final int IRONDOOR_ID = 0x47;
 	public static final int ICE_ID = 0x4F;
 	public static final int TRIPWIRE_ID = 0x84;
 	public static final int MELONSTEM_ID = 0x69;
@@ -910,6 +908,8 @@ public class Block {
 			return SignPostModel.intersect(ray);
 		}
 	};
+	
+	public static final int WOODENDOOR_ID = 0x40;
 	public static final Block WOODENDOOR = new Block(WOODENDOOR_ID, "Wooden Door", Icon.woodenDoor) {
 		{
 			isOpaque = false;
@@ -989,6 +989,8 @@ public class Block {
 			return PressurePlateModel.intersect(ray, Texture.stone);
 		}
 	};
+	
+	public static final int IRONDOOR_ID = 0x47;
 	public static final Block IRONDOOR = new Block(IRONDOOR_ID, "Iron Door", Icon.ironDoor) {
 		{
 			isOpaque = false;

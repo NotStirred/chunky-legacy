@@ -27,4 +27,14 @@ public interface BlockData {
 	int RSW_NORTH_SIDE = 18;
 	int RSW_SOUTH_SIDE = 19;
 	int VINE_TOP = 12;
+	
+	/**
+	 * Offset to bottom door metadata
+	 */
+	int DOOR_BOTTOM = 12;
+	
+	/**
+	 * Offset to top door metadata
+	 */
+	int DOOR_TOP = 16;
 }

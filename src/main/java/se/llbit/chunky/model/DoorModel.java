@@ -17,6 +17,7 @@
 package se.llbit.chunky.model;
 
 import se.llbit.chunky.resources.Texture;
+import se.llbit.chunky.world.BlockData;
 import se.llbit.math.Quad;
 import se.llbit.math.Ray;
 import se.llbit.math.Vector3d;
@@ -85,32 +86,25 @@ public class DoorModel {
 		rot[1][1] = faces[1];
 		
 		for (int mirror = 0; mirror < 2; ++mirror) {
-			rot[mirror][2] = new Quad[faces[0].length];
-			for (int i = 0; i < faces[0].length; ++i) {
-				rot[mirror][2][i] = rot[mirror][1][i].getYRotated();
-			}
+			rot[mirror][2] = Model.rotateY(rot[mirror][1]);
 		}
 		
 		for (int mirror = 0; mirror < 2; ++mirror) {
-			rot[mirror][3] = new Quad[faces[0].length];
-			for (int i = 0; i < faces[0].length; ++i) {
-				rot[mirror][3][i] = rot[mirror][2][i].getYRotated();
-			}
+			rot[mirror][3] = Model.rotateY(rot[mirror][2]);
 		}
 		
 		for (int mirror = 0; mirror < 2; ++mirror) {
-			rot[mirror][0] = new Quad[faces[0].length];
-			for (int i = 0; i < faces[0].length; ++i) {
-				rot[mirror][0][i] = rot[mirror][3][i].getYRotated();
-			}
+			rot[mirror][0] = Model.rotateY(rot[mirror][3]);
 		}
 	}
 
 	public static boolean intersect(Ray ray, Texture texture) {
 		boolean hit = false;
-		int bottom = ray.getBiomeId();
+		int data = ray.currentMaterial;
+		int top = 7 & (data >> BlockData.DOOR_TOP);
+		int bottom = 7 & (data >> BlockData.DOOR_BOTTOM);
 		int rotation = ((bottom & 3) + (bottom >> 2)) % 4;
-		int mirror = ((ray.getBlockData() & 1) + ((bottom >> 2) & 1)) % 2;
+		int mirror = ((top & 1) + ((bottom >> 2) & 1)) % 2;
 		ray.t = Double.POSITIVE_INFINITY;
 		for (Quad quad : rot[mirror][rotation]) {
 			if (quad.intersect(ray)) {
