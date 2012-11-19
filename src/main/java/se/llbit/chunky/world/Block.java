@@ -1942,11 +1942,17 @@ public class Block {
 					Texture.carrots[ray.getBlockData() % 8]);
 		}
 	};
-	public static final Block UNKNOWN0x8E = new Block(0x8E, "Unknown Block 0x8E", Texture.unknown) {
+	public static final int POTATOES_ID = 0x8E;
+	public static final Block POTATOES = new Block(POTATOES_ID, "Potatoes", Texture.potatoesMature) {
 		{
 			isOpaque = false;
 			isSolid = false;
-			isInvisible = true;
+			localIntersect = true;
+		}
+		@Override
+		public boolean intersect(Ray ray) {
+			return CropsModel.intersect(ray,
+					Texture.carrots[ray.getBlockData() % 8]);
 		}
 	};
 	public static final Block UNKNOWN0x8F = new Block(0x8F, "Unknown Block 0x8F", Texture.unknown) {
@@ -2777,7 +2783,7 @@ public class Block {
 		SANDSTONESTAIRS, EMERALDORE, ENDERCHEST, TRIPWIREHOOK,
 		TRIPWIRE, EMERALDBLOCK, SPRUCEWOODSTAIRS, BIRCHWOODSTAIRS,
 		JUNGLEWOODSTAIRS, UNKNOWN0x89, UNKNOWN0x8A, UNKNOWN0x8B,
-		UNKNOWN0x8C, CARROTS, UNKNOWN0x8E, UNKNOWN0x8F,
+		UNKNOWN0x8C, CARROTS, POTATOES, UNKNOWN0x8F,
 		UNKNOWN0x90, UNKNOWN0x91, UNKNOWN0x92, UNKNOWN0x93,
 		UNKNOWN0x94, UNKNOWN0x95, UNKNOWN0x96, UNKNOWN0x97,
 		UNKNOWN0x98, UNKNOWN0x99, UNKNOWN0x9A, UNKNOWN0x9B,
