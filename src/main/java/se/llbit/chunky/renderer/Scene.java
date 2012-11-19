@@ -1445,6 +1445,7 @@ public class Scene implements Refreshable {
 		
 		int emitters = 0;
 		int fence = 0;
+		int walls = 0;
 		int chunks = 0;
 		
 		if (chunksToLoad.isEmpty()) {
@@ -2030,6 +2031,22 @@ public class Scene implements Refreshable {
 								type |= 8 << 8;
 							octree.set(type, x, cy, z);
 							break;
+						case Block.STONEWALL_ID:
+							other = Block.values[0xFF & octree.get(x, cy, z - 1)];
+							if (other.isStoneWallConnector())
+								type |= 1 << BlockData.STONEWALL_CONN;
+							other = Block.values[0xFF & octree.get(x, cy, z + 1)];
+							if (other.isStoneWallConnector())
+								type |= 2 << BlockData.STONEWALL_CONN;
+							other = Block.values[0xFF & octree.get(x + 1, cy, z)];
+							if (other.isStoneWallConnector())
+								type |= 4 << BlockData.STONEWALL_CONN;
+							other = Block.values[0xFF & octree.get(x - 1, cy, z)];
+							if (other.isStoneWallConnector())
+								type |= 8 << BlockData.STONEWALL_CONN;
+							octree.set(type, x, cy, z);
+							walls++;
+							break;
 						case Block.FENCE_ID:
 							other = Block.values[0xFF & octree.get(x, cy, z - 1)];
 							if (other.isFenceConnector())
@@ -2071,8 +2088,8 @@ public class Scene implements Refreshable {
 		}
 		
 		logger.info(
-				String.format("Loaded %d chunks, %d emitters, %d fence posts",
-						chunks, emitters, fence));
+				String.format("Loaded %d chunks, %d emitters, %d fence posts, %d walls",
+						chunks, emitters, fence, walls));
 	}
 
 	private int calculateOctreeOrigin(Collection<ChunkPosition> chunksToLoad) {

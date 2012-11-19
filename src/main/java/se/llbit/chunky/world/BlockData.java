@@ -37,4 +37,9 @@ public interface BlockData {
 	 * Offset to top door metadata
 	 */
 	int DOOR_TOP = 16;
+	
+	/**
+	 * Offset for stone wall data
+	 */
+	int STONEWALL_CONN = 9;
 }

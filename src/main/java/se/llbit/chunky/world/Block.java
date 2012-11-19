@@ -58,6 +58,7 @@ import se.llbit.chunky.model.SlabModel;
 import se.llbit.chunky.model.SnowModel;
 import se.llbit.chunky.model.SpriteModel;
 import se.llbit.chunky.model.StairModel;
+import se.llbit.chunky.model.StoneWallModel;
 import se.llbit.chunky.model.TexturedBlockModel;
 import se.llbit.chunky.model.TallGrassModel;
 import se.llbit.chunky.model.TorchModel;
@@ -1918,11 +1919,20 @@ public class Block {
 			ior = 1.520f;
 		}
 	};
-	public static final Block UNKNOWN0x8B = new Block(0x8B, "Unknown Block 0x8B", Texture.unknown) {
+	public static final int STONEWALL_ID = 0x8B;
+	public static final Block STONEWALL = new Block(STONEWALL_ID, "Cobblestone Wall", Texture.unknown) {
 		{
 			isOpaque = false;
 			isSolid = false;
-			isInvisible = true;
+			localIntersect = true;
+		}
+		final Texture[] tex = {
+				Texture.cobblestone,
+				Texture.mossStone
+		};
+		@Override
+		public boolean intersect(Ray ray) {
+			return StoneWallModel.intersect(ray, tex[ray.getBlockData() & 1]);
 		}
 	};
 	public static final Block UNKNOWN0x8C = new Block(0x8C, "Unknown Block 0x8C", Texture.unknown) {
@@ -1955,7 +1965,7 @@ public class Block {
 		@Override
 		public boolean intersect(Ray ray) {
 			return CropsModel.intersect(ray,
-					Texture.carrots[ray.getBlockData() % 8]);
+					Texture.potatoes[ray.getBlockData() % 8]);
 		}
 	};
 	public static final int WOODENBUTTON_ID = 0x8F;
@@ -2790,7 +2800,7 @@ public class Block {
 		REDSTONELAMPON, DOUBLEWOODENSLAB, SINGLEWOODENSLAB, COCOAPLANT,
 		SANDSTONESTAIRS, EMERALDORE, ENDERCHEST, TRIPWIREHOOK,
 		TRIPWIRE, EMERALDBLOCK, SPRUCEWOODSTAIRS, BIRCHWOODSTAIRS,
-		JUNGLEWOODSTAIRS, COMMANDBLOCK, BEACON, UNKNOWN0x8B,
+		JUNGLEWOODSTAIRS, COMMANDBLOCK, BEACON, STONEWALL,
 		UNKNOWN0x8C, CARROTS, POTATOES, WOODENBUTTON,
 		UNKNOWN0x90, UNKNOWN0x91, UNKNOWN0x92, UNKNOWN0x93,
 		UNKNOWN0x94, UNKNOWN0x95, UNKNOWN0x96, UNKNOWN0x97,
@@ -2964,6 +2974,10 @@ public class Block {
 	
 	public boolean isFenceConnector() {
 		return isSolid || this == FENCEGATE || this == FENCE;
+	}
+	
+	public boolean isStoneWallConnector() {
+		return isSolid || this == FENCEGATE || this == STONEWALL;
 	}
 	
 	public boolean isGlassPaneConnector() {
