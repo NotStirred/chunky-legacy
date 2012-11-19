@@ -1,4 +1,4 @@
-1.1.1 - TBD
+1.1.1 - 2012-11-19
     * Don't warn when not able to load the world of the loaded scene
     * Fixed door rendering issues
     * Implemented new blocks from Minecraft 1.4.2:
