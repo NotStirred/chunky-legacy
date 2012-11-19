@@ -45,6 +45,7 @@
 	<target name="build" depends="gen">
 		<mkdir dir="${bin.dir}"/>
 		<javac
+			encoding="utf-8"
 			debug="${debug}"
 			nowarn="true"
 			destdir="${bin.dir}"
