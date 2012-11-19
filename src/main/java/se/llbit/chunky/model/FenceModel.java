@@ -27,98 +27,25 @@ import se.llbit.math.Vector4d;
 public class FenceModel {
 	private static AABB post = new AABB(.375, .625, 0, 1, .375, .625);
 	
-	private static Quad[][] plank = {
-		// front
+	private static AABB[][] plank = {
 		{
-			// -- bottom plank
-			
-			// left
-			new Quad(new Vector3d(.4375, .5625, .4), new Vector3d(.4375, .5625, 0),
-					new Vector3d(.4375, .375, .4), new Vector4d(.4, 0, .5625, .375)),
-	
-			// right
-			new Quad(new Vector3d(.5625, .5625, 0), new Vector3d(.5625, .5625, .4),
-					new Vector3d(.5625, .375, 0), new Vector4d(0, .4, .5625, .375)),
-		
-			// top
-			new Quad(new Vector3d(.4375, .5625, 0), new Vector3d(.4375, .5625, .4),
-					new Vector3d(.5625, .5625, 0), new Vector4d(0, .4, .4375, .5625)),
-					
-			// bottom
-			new Quad(new Vector3d(.5625, .375, 0), new Vector3d(.5625, .375, .4),
-					new Vector3d(.4375, .375, 0), new Vector4d(0, .4, .5625, .4375)),
-			
-			// -- top plank
-					
-			// left
-			new Quad(new Vector3d(.4375, .9375, .4), new Vector3d(.4375, .9375, 0),
-					new Vector3d(.4375, .75, .4), new Vector4d(.4, 0, .9375, .75)),
-	
-			// right
-			new Quad(new Vector3d(.5625, .9375, 0), new Vector3d(.5625, .9375, .4),
-					new Vector3d(.5625, .75, 0), new Vector4d(0, .4, .9375, .75)),
-		
-			// top
-			new Quad(new Vector3d(.4375, .9375, 0), new Vector3d(.4375, .9375, .4),
-					new Vector3d(.5625, .9375, 0), new Vector4d(0, .4, .4375, .5625)),
-					
-			// bottom
-			new Quad(new Vector3d(.5625, .75, 0), new Vector3d(.5625, .75, .4),
-					new Vector3d(.4375, .75, 0), new Vector4d(0, .4, .5625, .4375)),
+			new AABB(7/16.0, 9/16.0, 6/16.0, 9/16.0, 0, .4),
+			new AABB(7/16.0, 9/16.0, 12/16.0, 15/16.0, 0, .4),
 		},
-		// back
 		{
-			// -- bottom plank
-			
-			// left
-			new Quad(new Vector3d(.4375, .5625, 1), new Vector3d(.4375, .5625, .6),
-					new Vector3d(.4375, .375, 1), new Vector4d(1, .6, .5625, .375)),
-	
-			// right
-			new Quad(new Vector3d(.5625, .5625, .6), new Vector3d(.5625, .5625, 1),
-					new Vector3d(.5625, .375, .6), new Vector4d(.6, 1, .5625, .375)),
-		
-			// top
-			new Quad(new Vector3d(.4375, .5625, .6), new Vector3d(.4375, .5625, 1),
-					new Vector3d(.5625, .5625, .6), new Vector4d(.6, 1, .4375, .5625)),
-					
-			// bottom
-			new Quad(new Vector3d(.5625, .375, .6), new Vector3d(.5625, .375, 1),
-					new Vector3d(.4375, .375, .6), new Vector4d(.6, 1, .5625, .4375)),
-					
-			// -- top plank
-			
-			// left
-			new Quad(new Vector3d(.4375, .9375, 1), new Vector3d(.4375, .9375, .6),
-					new Vector3d(.4375, .75, 1), new Vector4d(1, .6, .9375, .75)),
-	
-			// right
-			new Quad(new Vector3d(.5625, .9375, .6), new Vector3d(.5625, .9375, 1),
-					new Vector3d(.5625, .75, .6), new Vector4d(.6, 1, .9375, .75)),
-		
-			// top
-			new Quad(new Vector3d(.4375, .9375, .6), new Vector3d(.4375, .9375, 1),
-					new Vector3d(.5625, .9375, .6), new Vector4d(.6, 1, .4375, .5625)),
-					
-			// bottom
-			new Quad(new Vector3d(.5625, .75, .6), new Vector3d(.5625, .75, 1),
-					new Vector3d(.4375, .75, .6), new Vector4d(.6, 1, .5625, .4375)),
+			new AABB(7/16.0, 9/16.0, 6/16.0, 9/16.0, .6, 1),
+			new AABB(7/16.0, 9/16.0, 12/16.0, 15/16.0, .6, 1),
+		},
+		{
+			new AABB(.6, 1, 6/16.0, 9/16.0, 7/16.0, 9/16.0),
+			new AABB(.6, 1, 12/16.0, 15/16.0, 7/16.0, 9/16.0),
+		},
+		{
+			new AABB(0, .4, 6/16.0, 9/16.0, 7/16.0, 9/16.0),
+			new AABB(0, .4, 12/16.0, 15/16.0, 7/16.0, 9/16.0),
 		},
 	};
 	
-	private static Quad[][] rotPlank = new Quad[4][];
-	
-	static {
-		rotPlank[0] = plank[0];
-		rotPlank[1] = plank[1];
-		for (int j = 2; j < 4; ++j) {
-			rotPlank[j] = new Quad[plank[j-2].length];
-			for (int i = 0; i < plank[j-2].length; ++i) {
-				rotPlank[j][i] = plank[j-2][i].getYRotated();
-			}
-		}
-	}
-
 	public static boolean intersect(Ray ray, Texture texture) {
 		boolean hit = false;
 		ray.t = Double.POSITIVE_INFINITY;
@@ -129,10 +56,9 @@ public class FenceModel {
 		}
 		for (int i = 0; i < 4; ++i) {
 			if ((ray.getBlockData() & (1 << i)) != 0) {
-				for (Quad quad : rotPlank[i]) {
-					if (quad.intersect(ray)) {
+				for (AABB aabb : plank[i]) {
+					if (aabb.intersect(ray)) {
 						texture.getColor(ray);
-						ray.n.set(quad.n);
 						ray.t = ray.tNear;
 						hit = true;
 					}
