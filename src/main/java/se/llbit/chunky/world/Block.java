@@ -76,29 +76,6 @@ import se.llbit.math.Ray;
  */
 @SuppressWarnings("javadoc")
 public class Block {
-	public static final int GRASS_ID = 0x02;
-	public static final int LILY_PAD_ID = 0x6F;
-	public static final int WATER_ID = 0x08;
-	public static final int STATIONARYWATER_ID = 0x09;
-	public static final int LAVA_ID = 0x0A;
-	public static final int TALLGRASS_ID = 0x1F;
-	public static final int LEAVES_ID = 0x12;
-	public static final int WOOL_ID = 0x23;
-	public static final int ICE_ID = 0x4F;
-	public static final int TRIPWIRE_ID = 0x84;
-	public static final int MELONSTEM_ID = 0x69;
-	public static final int PUMPKINSTEM_ID = 0x68;
-	public static final int CHEST_ID = 0x36;
-	public static final int IRONBARS_ID = 0x65;
-	public static final int GLASSPANE_ID = 0x66;
-	public static final int FENCE_ID = 0x55;
-	public static final int NETHERBRICKFENCE_ID = 0x71;
-	public static final int TORCH_ID = 0x32;
-	public static final int REDSTONETORCHOFF_ID = 0x4B;
-	public static final int REDSTONETORCHON_ID = 0x4C;
-	public static final int COCOAPLANT_ID = 0x7F;
-	public static final int WOOD_ID = 0x11;
-	
 	public static final Block AIR = new Block(0x00, "Air", Texture.air) {
 		{
 			isOpaque = false;
@@ -112,6 +89,7 @@ public class Block {
 			isSolid = true;
 		}
 	};
+	public static final int GRASS_ID = 0x02;
 	public static final Block GRASS = new Block(GRASS_ID, "Grass", Texture.grassTop) {
 		{
 			isOpaque = true;
@@ -135,6 +113,7 @@ public class Block {
 			isSolid = true;
 		}
 	};
+	public static final int WOOD_ID = 0x11;
 	public static final Block WOODENPLANKS = new Block(0x05, "Wooden Planks", Texture.oakPlanks) {
 		{
 			isOpaque = true;
@@ -159,6 +138,7 @@ public class Block {
 		}
 	};
 	public static final Block BEDROCK = new Block(0x07, "Bedrock", Texture.bedrock);
+	public static final int WATER_ID = 0x08;
 	public static final Block WATER = new Block(WATER_ID, "Water", Texture.water) {
 		{
 			isOpaque = false;
@@ -172,6 +152,7 @@ public class Block {
 			return WaterModel.intersect(ray);
 		}
 	};
+	public static final int STATIONARYWATER_ID = 0x09;
 	public static final Block STATIONARYWATER = new Block(STATIONARYWATER_ID, "Stationary Water", Texture.water) {
 		{
 			isOpaque = false;
@@ -185,6 +166,7 @@ public class Block {
 			return WaterModel.intersect(ray);
 		}
 	};
+	public static final int LAVA_ID = 0x0A;
 	public static final Block LAVA = new Block(LAVA_ID, "Lava", Texture.lava) {
 		{
 			isOpaque = false;
@@ -227,6 +209,7 @@ public class Block {
 			isSolid = true;
 		}
 	};
+	public static final int IRONBARS_ID = 0x65;
 	public static final Block IRONORE = new Block(0x0F, "Iron Ore", Texture.ironOre) {
 		{
 			isOpaque = true;
@@ -250,6 +233,7 @@ public class Block {
 			return WoodModel.intersect(ray);
 		}
 	};
+	public static final int LEAVES_ID = 0x12;
 	public static final Block LEAVES = new Block(LEAVES_ID, "Leaves", Texture.oakLeaves) {
 		{
 			isOpaque = false;
@@ -267,6 +251,7 @@ public class Block {
 			isSolid = true;
 		}
 	};
+	public static final int GLASSPANE_ID = 0x66;
 	public static final Block GLASS = new Block(0x14, "Glass", Texture.glass) {
 		{
 			isOpaque = false;
@@ -412,6 +397,7 @@ public class Block {
 			return SpriteModel.intersect(ray, Texture.cobweb);
 		}
 	};
+	public static final int TALLGRASS_ID = 0x1F;
 	public static final Block TALLGRASS = new Block(TALLGRASS_ID, "Tall Grass", Texture.tallGrass) {
 		{
 			isOpaque = false;
@@ -456,6 +442,7 @@ public class Block {
 			return PistonExtensionModel.intersect(ray);
 		}
 	};
+	public static final int WOOL_ID = 0x23;
 	public static final Block WOOL = new Block(WOOL_ID, "Wool", Texture.lightGrayWool) {
 		{
 			isOpaque = true;
@@ -696,6 +683,7 @@ public class Block {
 			isSolid = true;
 		}
 	};
+	public static final int TORCH_ID = 0x32;
 	public static final Block TORCH = new Block(TORCH_ID, "Torch", Texture.torch) {
 		{
 			isOpaque = false;
@@ -737,6 +725,7 @@ public class Block {
 			return StairModel.intersect(ray, Texture.oakPlanks);
 		}
 	};
+	public static final int CHEST_ID = 0x36;
 	public static final Block CHEST = new Block(CHEST_ID, "Chest", Texture.chestFront) {
 		{
 			isOpaque = false;
@@ -1026,6 +1015,7 @@ public class Block {
 			isSolid = true;
 		}
 	};
+	public static final int REDSTONETORCHOFF_ID = 0x4B;
 	public static final Block REDSTONETORCHOFF = new Block(REDSTONETORCHOFF_ID, "Redstone Torch (off)", Texture.redstoneTorchOff) {
 		{
 			isOpaque = false;
@@ -1037,6 +1027,7 @@ public class Block {
 			return TorchModel.intersect(ray, Texture.redstoneTorchOff);
 		}
 	};
+	public static final int REDSTONETORCHON_ID = 0x4C;
 	public static final Block REDSTONETORCHON = new Block(REDSTONETORCHON_ID, "Redstone Torch (on)", Texture.redstoneTorchOn) {
 		{
 			isOpaque = false;
@@ -1071,6 +1062,7 @@ public class Block {
 			return SnowModel.intersect(ray);
 		}
 	};
+	public static final int ICE_ID = 0x4F;
 	public static final Block ICE = new Block(ICE_ID, "Ice", Texture.ice) {
 		{
 			isOpaque = false;
@@ -1132,6 +1124,7 @@ public class Block {
 			return TexturedBlockModel.intersect(ray, tex);
 		}
 	};
+	public static final int FENCE_ID = 0x55;
 	public static final Block FENCE = new Block(FENCE_ID, "Fence", Icon.fence) {
 		{
 			isOpaque = false;
@@ -1143,6 +1136,7 @@ public class Block {
 			return FenceModel.intersect(ray, Texture.oakPlanks);
 		}
 	};
+	public static final int PUMPKINSTEM_ID = 0x68;
 	public static final Block PUMPKIN = new Block(0x56, "Pumpkin", Texture.pumpkinSide) {
 		{
 			isOpaque = true;
@@ -1533,6 +1527,7 @@ public class Block {
 			return MelonStemModel.intersect(ray);
 		}
 	};
+	public static final int MELONSTEM_ID = 0x69;
 	public static final Block MELONSTEM = new Block(MELONSTEM_ID, "Melon Stem", Texture.melonStem) {
 		{
 			isOpaque = false;
@@ -1607,6 +1602,7 @@ public class Block {
 			return TexturedBlockModel.intersect(ray, tex);
 		}
 	};
+	public static final int LILY_PAD_ID = 0x6F;
 	public static final Block LILY_PAD = new Block(LILY_PAD_ID, "Lily Pad", Texture.lilyPad) {
 		{
 			isOpaque = false;
@@ -1625,6 +1621,7 @@ public class Block {
 			isSolid = true;
 		}
 	};
+	public static final int NETHERBRICKFENCE_ID = 0x71;
 	public static final Block NETHERBRICKFENCE = new Block(NETHERBRICKFENCE_ID, "Nether Brick Fence", Texture.unknown) {
 		{
 			isOpaque = false;
@@ -1787,6 +1784,7 @@ public class Block {
 			}
 		}
 	};
+	public static final int COCOAPLANT_ID = 0x7F;
 	public static final Block COCOAPLANT = new Block(COCOAPLANT_ID, "Cocoa Plant", Texture.cocoaPlantLarge) {
 		{
 			isOpaque = false;
@@ -1840,6 +1838,7 @@ public class Block {
 			return ChestModel.intersect(ray, tex);
 		}
 	};
+	public static final int TRIPWIRE_ID = 0x84;
 	public static final Block TRIPWIREHOOK = new Block(0x83, "Tripwire Hook", Texture.tripwireHook) {
 		{
 			isOpaque = false;
