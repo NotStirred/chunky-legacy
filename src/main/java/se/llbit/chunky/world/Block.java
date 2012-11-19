@@ -1935,7 +1935,8 @@ public class Block {
 			return StoneWallModel.intersect(ray, tex[ray.getBlockData() & 1]);
 		}
 	};
-	public static final Block UNKNOWN0x8C = new Block(0x8C, "Unknown Block 0x8C", Texture.unknown) {
+	public static final int FLOWERPOT_ID = 0x8C;
+	public static final Block FLOWERPOT = new Block(FLOWERPOT_ID, "Flower Pot", Texture.unknown) {
 		{
 			isOpaque = false;
 			isSolid = false;
@@ -1980,14 +1981,16 @@ public class Block {
 			return ButtonModel.intersect(ray, Texture.oakPlanks);
 		}
 	};
-	public static final Block UNKNOWN0x90 = new Block(0x90, "Unknown Block 0x90", Texture.unknown) {
+	public static final int HEAD_ID = 0x90;
+	public static final Block HEAD = new Block(HEAD_ID, "Head", Texture.unknown) {
 		{
 			isOpaque = false;
 			isSolid = false;
 			isInvisible = true;
 		}
 	};
-	public static final Block UNKNOWN0x91 = new Block(0x91, "Unknown Block 0x91", Texture.unknown) {
+	public static final int ANVIL_ID = 0x91;
+	public static final Block ANVIL = new Block(ANVIL_ID, "Anvil", Texture.unknown) {
 		{
 			isOpaque = false;
 			isSolid = false;
@@ -2801,8 +2804,8 @@ public class Block {
 		SANDSTONESTAIRS, EMERALDORE, ENDERCHEST, TRIPWIREHOOK,
 		TRIPWIRE, EMERALDBLOCK, SPRUCEWOODSTAIRS, BIRCHWOODSTAIRS,
 		JUNGLEWOODSTAIRS, COMMANDBLOCK, BEACON, STONEWALL,
-		UNKNOWN0x8C, CARROTS, POTATOES, WOODENBUTTON,
-		UNKNOWN0x90, UNKNOWN0x91, UNKNOWN0x92, UNKNOWN0x93,
+		FLOWERPOT, CARROTS, POTATOES, WOODENBUTTON,
+		HEAD, ANVIL, UNKNOWN0x92, UNKNOWN0x93,
 		UNKNOWN0x94, UNKNOWN0x95, UNKNOWN0x96, UNKNOWN0x97,
 		UNKNOWN0x98, UNKNOWN0x99, UNKNOWN0x9A, UNKNOWN0x9B,
 		UNKNOWN0x9C, UNKNOWN0x9D, UNKNOWN0x9E, UNKNOWN0x9F,
