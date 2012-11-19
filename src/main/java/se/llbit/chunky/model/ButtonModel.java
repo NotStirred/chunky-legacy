@@ -64,13 +64,13 @@ public class ButtonModel {
 		}
 	}
 
-	public static boolean intersect(Ray ray) {
+	public static boolean intersect(Ray ray, Texture texture) {
 		boolean hit = false;
 		Quad[] rotated = rot[index[ray.getBlockData() & 3]];
 		ray.t = Double.POSITIVE_INFINITY;
 		for (Quad quad : rotated) {
 			if (quad.intersect(ray)) {
-				Texture.stone.getColor(ray);
+				texture.getColor(ray);
 				ray.n.set(quad.n);
 				ray.t = ray.tNear;
 				hit = true;

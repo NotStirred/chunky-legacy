@@ -1040,7 +1040,8 @@ public class Block {
 			return TorchModel.intersect(ray, Texture.redstoneTorchOn);
 		}
 	};
-	public static final Block STONEBUTTON = new Block(0x4D, "Stone Button", Icon.stoneButton) {
+	public static final int STONEBUTTON_ID = 0x4D;
+	public static final Block STONEBUTTON = new Block(STONEBUTTON_ID, "Stone Button", Icon.stoneButton) {
 		{
 			isOpaque = false;
 			isSolid = false;
@@ -1048,7 +1049,7 @@ public class Block {
 		}
 		@Override
 		public boolean intersect(Ray ray) {
-			return ButtonModel.intersect(ray);
+			return ButtonModel.intersect(ray, Texture.stone);
 		}
 	};
 	public static final Block SNOW = new Block(0x4E, "Snow", Texture.snowBlock) {
@@ -1955,11 +1956,16 @@ public class Block {
 					Texture.carrots[ray.getBlockData() % 8]);
 		}
 	};
-	public static final Block UNKNOWN0x8F = new Block(0x8F, "Unknown Block 0x8F", Texture.unknown) {
+	public static final int WOODENBUTTON_ID = 0x8F;
+	public static final Block WOODENBUTTON = new Block(WOODENBUTTON_ID, "Wooden Button", Texture.unknown) {
 		{
 			isOpaque = false;
 			isSolid = false;
-			isInvisible = true;
+			localIntersect = true;
+		}
+		@Override
+		public boolean intersect(Ray ray) {
+			return ButtonModel.intersect(ray, Texture.oakPlanks);
 		}
 	};
 	public static final Block UNKNOWN0x90 = new Block(0x90, "Unknown Block 0x90", Texture.unknown) {
@@ -2783,7 +2789,7 @@ public class Block {
 		SANDSTONESTAIRS, EMERALDORE, ENDERCHEST, TRIPWIREHOOK,
 		TRIPWIRE, EMERALDBLOCK, SPRUCEWOODSTAIRS, BIRCHWOODSTAIRS,
 		JUNGLEWOODSTAIRS, UNKNOWN0x89, UNKNOWN0x8A, UNKNOWN0x8B,
-		UNKNOWN0x8C, CARROTS, POTATOES, UNKNOWN0x8F,
+		UNKNOWN0x8C, CARROTS, POTATOES, WOODENBUTTON,
 		UNKNOWN0x90, UNKNOWN0x91, UNKNOWN0x92, UNKNOWN0x93,
 		UNKNOWN0x94, UNKNOWN0x95, UNKNOWN0x96, UNKNOWN0x97,
 		UNKNOWN0x98, UNKNOWN0x99, UNKNOWN0x9A, UNKNOWN0x9B,
