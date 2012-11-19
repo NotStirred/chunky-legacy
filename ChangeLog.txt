@@ -5,6 +5,7 @@
       + Carrot Block
       + Potato Block
       + Wooden Button
+      + Beacon (PLACEHOLDER)
 
 1.1.0 - 2012-09-21
     * The Moved By Piston block is not rendered

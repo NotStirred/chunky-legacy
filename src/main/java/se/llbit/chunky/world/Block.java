@@ -251,8 +251,8 @@ public class Block {
 			isSolid = true;
 		}
 	};
-	public static final int GLASSPANE_ID = 0x66;
-	public static final Block GLASS = new Block(0x14, "Glass", Texture.glass) {
+	public static final int GLASS_ID = 0x14;
+	public static final Block GLASS = new Block(GLASS_ID, "Glass", Texture.glass) {
 		{
 			isOpaque = false;
 			isSolid = true;
@@ -1488,6 +1488,7 @@ public class Block {
 			return GlassPaneModel.intersect(ray, Texture.ironBars, Texture.ironBars);
 		}
 	};
+	public static final int GLASSPANE_ID = 0x66;
 	public static final Block GLASSPANE = new Block(GLASSPANE_ID, "Glass Pane", Texture.glass) {
 		{
 			isOpaque = false;
@@ -1909,11 +1910,12 @@ public class Block {
 			isInvisible = true;
 		}
 	};
-	public static final Block UNKNOWN0x8A = new Block(0x8A, "Unknown Block 0x8A", Texture.unknown) {
+	public static final int BEACON_ID = 0x8A;
+	public static final Block BEACON = new Block(BEACON_ID, "Beacon", Texture.glass) {
 		{
 			isOpaque = false;
-			isSolid = false;
-			isInvisible = true;
+			isSolid = true;
+			ior = 1.520f;
 		}
 	};
 	public static final Block UNKNOWN0x8B = new Block(0x8B, "Unknown Block 0x8B", Texture.unknown) {
@@ -2788,7 +2790,7 @@ public class Block {
 		REDSTONELAMPON, DOUBLEWOODENSLAB, SINGLEWOODENSLAB, COCOAPLANT,
 		SANDSTONESTAIRS, EMERALDORE, ENDERCHEST, TRIPWIREHOOK,
 		TRIPWIRE, EMERALDBLOCK, SPRUCEWOODSTAIRS, BIRCHWOODSTAIRS,
-		JUNGLEWOODSTAIRS, UNKNOWN0x89, UNKNOWN0x8A, UNKNOWN0x8B,
+		JUNGLEWOODSTAIRS, UNKNOWN0x89, BEACON, UNKNOWN0x8B,
 		UNKNOWN0x8C, CARROTS, POTATOES, WOODENBUTTON,
 		UNKNOWN0x90, UNKNOWN0x91, UNKNOWN0x92, UNKNOWN0x93,
 		UNKNOWN0x94, UNKNOWN0x95, UNKNOWN0x96, UNKNOWN0x97,
