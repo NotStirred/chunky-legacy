@@ -1903,11 +1903,11 @@ public class Block {
 			return StairModel.intersect(ray, Texture.jungleTreePlanks);
 		}
 	};
-	public static final Block UNKNOWN0x89 = new Block(0x89, "Unknown Block 0x89", Texture.unknown) {
+	public static final int COMMANDBLOCK_ID = 0x89;
+	public static final Block COMMANDBLOCK = new Block(COMMANDBLOCK_ID, "Command Block", Texture.commandBlock) {
 		{
-			isOpaque = false;
-			isSolid = false;
-			isInvisible = true;
+			isOpaque = true;
+			isSolid = true;
 		}
 	};
 	public static final int BEACON_ID = 0x8A;
@@ -2790,7 +2790,7 @@ public class Block {
 		REDSTONELAMPON, DOUBLEWOODENSLAB, SINGLEWOODENSLAB, COCOAPLANT,
 		SANDSTONESTAIRS, EMERALDORE, ENDERCHEST, TRIPWIREHOOK,
 		TRIPWIRE, EMERALDBLOCK, SPRUCEWOODSTAIRS, BIRCHWOODSTAIRS,
-		JUNGLEWOODSTAIRS, UNKNOWN0x89, BEACON, UNKNOWN0x8B,
+		JUNGLEWOODSTAIRS, COMMANDBLOCK, BEACON, UNKNOWN0x8B,
 		UNKNOWN0x8C, CARROTS, POTATOES, WOODENBUTTON,
 		UNKNOWN0x90, UNKNOWN0x91, UNKNOWN0x92, UNKNOWN0x93,
 		UNKNOWN0x94, UNKNOWN0x95, UNKNOWN0x96, UNKNOWN0x97,

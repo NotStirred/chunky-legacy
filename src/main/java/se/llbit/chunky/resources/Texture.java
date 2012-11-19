@@ -230,6 +230,7 @@ public class Texture {
 	public static final Texture enchantmentTableSide = new Texture();
 	public static final Texture enchantmentTableTop = new Texture();
 	public static final Texture enchantmentTableBottom = new Texture();
+	public static final Texture commandBlock = new Texture();
 	public static final Texture eyeOfTheEnder = new Texture();
 	public static final Texture dragonEgg = new Texture();
 	public static final Texture cocoaPlantSmall = new Texture();

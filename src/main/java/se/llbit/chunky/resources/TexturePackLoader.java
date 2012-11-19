@@ -607,6 +607,7 @@ public class TexturePackLoader {
 		//skip B4, B5
 		Texture.enchantmentTableSide.setTexture(texture[0xB6]);
 		Texture.enchantmentTableBottom.setTexture(texture[0xB7]);
+		Texture.commandBlock.setTexture(texture[0xB8]);
 		
 		Texture.sandstoneSide.setTexture(texture[0xC0]);
 		Texture.purpleWool.setTexture(texture[0xC1]);
