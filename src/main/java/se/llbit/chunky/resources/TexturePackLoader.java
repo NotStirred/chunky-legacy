@@ -616,8 +616,13 @@ public class TexturePackLoader {
 		// skip C5
 		Texture.sprucePlanks.setTexture(texture[0xC6]);
 		Texture.jungleTreePlanks.setTexture(texture[0xC7]);
-		// skip C8-CC
+		Texture.carrotsPotatoes1.setTexture(texture[0xC8]);
+		Texture.carrotsPotatoes2.setTexture(texture[0xC9]);
+		Texture.carrotsPotatoes3.setTexture(texture[0xCA]);
+		Texture.carrotsMature.setTexture(texture[0xCB]);
+		Texture.potatoesMature.setTexture(texture[0xCC]);
 		Texture.water.setTexture(texture[0xCD]);
+		// skip CE, CF (water)
 		
 		Texture.sandstoneBottom.setTexture(texture[0xD0]);
 		Texture.cyanWool.setTexture(texture[0xD1]);

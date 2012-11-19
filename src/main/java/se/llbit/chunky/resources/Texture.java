@@ -239,6 +239,11 @@ public class Texture {
 	public static final Texture emeraldBlock = new Texture();
 	public static final Texture tripwireHook = new Texture();
 	public static final Texture tripwire = new Texture();
+	public static final Texture carrotsPotatoes1 = new Texture();
+	public static final Texture carrotsPotatoes2 = new Texture();
+	public static final Texture carrotsPotatoes3 = new Texture();
+	public static final Texture carrotsMature = new Texture();
+	public static final Texture potatoesMature = new Texture();
 	public static final Texture unknown = new Texture("unknown");
 	
 	public static final Texture signPost = new Texture();
@@ -276,6 +281,14 @@ public class Texture {
 	
 	public static final Texture[] wheat =
 		{ wheat1, wheat2, wheat3, wheat4, wheat5, wheat6, wheat7, wheat8 };
+	
+	public static final Texture[] carrots =
+		{ carrotsPotatoes1, carrotsPotatoes1, carrotsPotatoes2, carrotsPotatoes2,
+		carrotsPotatoes3, carrotsPotatoes3, carrotsPotatoes3, carrotsMature };
+	
+	public static final Texture[] potatoes =
+		{ carrotsPotatoes1, carrotsPotatoes1, carrotsPotatoes2, carrotsPotatoes2,
+		carrotsPotatoes3, carrotsPotatoes3, carrotsPotatoes3, potatoesMature };
 	
 	public static final Texture[] netherWart =
 		{ netherWart1, netherWart2, netherWart2, netherWart3 };
