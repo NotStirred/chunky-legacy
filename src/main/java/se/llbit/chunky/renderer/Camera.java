@@ -440,4 +440,18 @@ public class Camera {
 	public Vector3d getPosition() {
 		return pos;
 	}
+
+	/**
+	 * @return The current yaw angle
+	 */
+	public double getYaw() {
+		return yaw;
+	}
+	
+	/**
+	 * @return The current pitch angle
+	 */
+	public double getPitch() {
+		return pitch;
+	}
 }
