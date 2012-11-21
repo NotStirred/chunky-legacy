@@ -39,6 +39,7 @@ import se.llbit.chunky.resources.Texture;
 import se.llbit.chunky.world.Block;
 import se.llbit.math.AABB;
 import se.llbit.math.Color;
+import se.llbit.math.Matrix3d;
 import se.llbit.math.Quad;
 import se.llbit.math.Ray;
 import se.llbit.math.Ray.RayPool;
@@ -64,6 +65,10 @@ public class TestRenderer extends Thread implements ViewListener,
 	private final RayPool rayPool = new RayPool();
 	private final Camera camera;
 	private boolean refresh = true;
+	private Vector3d camPos = new Vector3d();
+	private Matrix3d rot = new Matrix3d();
+	private Matrix3d tmpRot = new Matrix3d();
+	private double distance = 1.5;
 	
 	private static final Texture[] tex = {
 		new Texture("east"),
@@ -134,6 +139,13 @@ public class TestRenderer extends Thread implements ViewListener,
 		
 		Ray ray = rayPool.get();
 		
+		camPos.set(0, 0, distance);
+		tmpRot.rotX(-camera.getPitch() - Math.PI / 2);
+		rot.rotY(camera.getYaw() + Math.PI / 2);
+		rot.mul(tmpRot);
+		rot.transform(camPos);
+		camPos.add(.5, .5, .5);
+		
 		for (int x = 0; x < width; ++x) {
 			
 			double rayx = camera.fovTan * aspect *
@@ -148,7 +160,7 @@ public class TestRenderer extends Thread implements ViewListener,
 				ray.d.normalize();
 				camera.transform(ray.d);
 				
-				ray.x.set(camera.getPosition());
+				ray.x.set(camPos);
 				raytrace(ray);
 					
 				ray.color.x = Math.min(1, Math.sqrt(ray.color.x));
@@ -242,14 +254,16 @@ public class TestRenderer extends Thread implements ViewListener,
 
 	@Override
 	public void onMoveForward() {
-        camera.moveForward(.5);
-        refresh();
+		distance -= .1;
+		distance = Math.max(.1, distance);
+		refresh();
 	}
 
 	@Override
 	public void onMoveBackward() {
-        camera.moveBackward(.5);
-        refresh();
+		distance += .1;
+		distance = Math.max(.1, distance);
+		refresh();
 	}
 
 	@Override
@@ -292,7 +306,9 @@ public class TestRenderer extends Thread implements ViewListener,
 
 	@Override
 	public void zoom(int diff) {
-		// do nothing
+		distance += .1 * diff;
+		distance = Math.max(.1, distance);
+		refresh();
 	}
 
 	@Override
