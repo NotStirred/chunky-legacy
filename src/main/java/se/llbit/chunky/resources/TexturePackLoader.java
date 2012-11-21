@@ -31,6 +31,7 @@ import org.apache.log4j.Logger;
 
 import se.llbit.chunky.main.Chunky;
 import se.llbit.chunky.renderer.Sun;
+import se.llbit.chunky.world.Clouds;
 import se.llbit.chunky.world.Icon;
 import se.llbit.util.ProgramProperties;
 
@@ -50,6 +51,7 @@ public class TexturePackLoader {
 		ENDERCHEST,
 		SUN,
 		SIGN,
+		CLOUDS,
 	}
 	
 	/**
@@ -115,6 +117,15 @@ public class TexturePackLoader {
 						logger.info("Could not load file item/sign.png from default texture pack!");
 					} else {
 						loadSignTexture(imageStream);
+					}
+					break;
+					
+				case CLOUDS:
+					imageStream = tpZip.getInputStream(new ZipEntry("environment/clouds.png"));
+					if (imageStream == null) {
+						logger.info("Could not load file environment/clouds.png from default texture pack!");
+					} else {
+						loadCloudsTexture(imageStream);
 					}
 					break;
 				}
@@ -188,6 +199,14 @@ public class TexturePackLoader {
 				loadSignTexture(imageStream);
 			}
 			
+			imageStream = tpZip.getInputStream(new ZipEntry("environment/clouds.png"));
+			if (imageStream == null) {
+				logger.info("Could not load file environment/clouds.png from texture pack!");
+				defaultTextures.add(TextureFile.CLOUDS);
+			} else {
+				loadCloudsTexture(imageStream);
+			}
+			
 			tpZip.close();
 			
 			ProgramProperties.setProperty("lastTexturePack", tpFile.getAbsolutePath());
@@ -208,6 +227,23 @@ public class TexturePackLoader {
 	private static void loadSunTexture(InputStream imageStream) throws IOException {
 		BufferedImage image = ImageIO.read(imageStream);
 		Sun.texture = new Texture(image);
+	}
+	
+	private static void loadCloudsTexture(InputStream imageStream)
+			throws IOException {
+		
+		BufferedImage texture = ImageIO.read(imageStream);
+		if (texture.getWidth() != texture.getHeight() ||
+				texture.getWidth() != 256) {
+			throw new IOException("Error: Clouds texture size must be 256 by 256 pixels!");
+		}
+
+		for (int y = 0; y < 256; ++y) {
+			for (int x = 0; x < 256; ++x) {
+				int v = texture.getRGB(x, y) & 1;
+				Clouds.setCloud(x, y, v);
+			}
+		}
 	}
 	
 	private static void loadChestTextures(InputStream imageStream)
