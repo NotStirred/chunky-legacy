@@ -903,6 +903,66 @@ public class RenderControls extends JDialog implements ViewListener,
 			}
 		});
 		
+		JButton xposBtn = new JButton("+X");
+		xposBtn.addActionListener(new ActionListener() {
+			@Override
+			public void actionPerformed(ActionEvent e) {
+				Camera camera = renderManager.scene().camera();
+				camera.setFoV(90);
+				camera.setView(Math.PI, -Math.PI/2);
+			}
+		});
+		
+		JButton xnegBtn = new JButton("-X");
+		xnegBtn.addActionListener(new ActionListener() {
+			@Override
+			public void actionPerformed(ActionEvent e) {
+				Camera camera = renderManager.scene().camera();
+				camera.setFoV(90);
+				camera.setView(0, -Math.PI/2);
+			}
+		});
+		
+		JButton yposBtn = new JButton("+Y");
+		yposBtn.addActionListener(new ActionListener() {
+			@Override
+			public void actionPerformed(ActionEvent e) {
+				Camera camera = renderManager.scene().camera();
+				camera.setFoV(90);
+				camera.setView(-Math.PI/2, Math.PI);
+			}
+		});
+		
+		JButton ynegBtn = new JButton("-Y");
+		ynegBtn.addActionListener(new ActionListener() {
+			@Override
+			public void actionPerformed(ActionEvent e) {
+				Camera camera = renderManager.scene().camera();
+				camera.setFoV(90);
+				camera.setView(-Math.PI/2, 0);
+			}
+		});
+		
+		JButton zposBtn = new JButton("+Z");
+		zposBtn.addActionListener(new ActionListener() {
+			@Override
+			public void actionPerformed(ActionEvent e) {
+				Camera camera = renderManager.scene().camera();
+				camera.setFoV(90);
+				camera.setView(Math.PI/2, -Math.PI/2);
+			}
+		});
+		
+		JButton znegBtn = new JButton("-Z");
+		znegBtn.addActionListener(new ActionListener() {
+			@Override
+			public void actionPerformed(ActionEvent e) {
+				Camera camera = renderManager.scene().camera();
+				camera.setFoV(90);
+				camera.setView(-Math.PI/2, -Math.PI/2);
+			}
+		});
+		
 		JButton centerCameraBtn = new JButton("Center camera");
 		centerCameraBtn.setToolTipText("Center camera above loaded chunks");
 		centerCameraBtn.addActionListener(new ActionListener() {
@@ -922,6 +982,19 @@ public class RenderControls extends JDialog implements ViewListener,
 			.addGroup(layout.createParallelGroup()
 				.addComponent(cameraToPlayerBtn)
 				.addComponent(centerCameraBtn)
+				.addGroup(layout.createSequentialGroup()
+					.addComponent(xposBtn)
+					.addPreferredGap(ComponentPlacement.RELATED)
+					.addComponent(xnegBtn)
+					.addPreferredGap(ComponentPlacement.RELATED)
+					.addComponent(yposBtn)
+					.addPreferredGap(ComponentPlacement.RELATED)
+					.addComponent(ynegBtn)
+					.addPreferredGap(ComponentPlacement.RELATED)
+					.addComponent(zposBtn)
+					.addPreferredGap(ComponentPlacement.RELATED)
+					.addComponent(znegBtn)
+				)
 				.addComponent(sep1)
 				.addGroup(layout.createSequentialGroup()
 					.addGroup(layout.createParallelGroup()
@@ -944,6 +1017,15 @@ public class RenderControls extends JDialog implements ViewListener,
 			.addComponent(cameraToPlayerBtn)
 			.addPreferredGap(ComponentPlacement.RELATED)
 			.addComponent(centerCameraBtn)
+			.addPreferredGap(ComponentPlacement.UNRELATED)
+			.addGroup(layout.createParallelGroup()
+				.addComponent(xposBtn)
+				.addComponent(xnegBtn)
+				.addComponent(yposBtn)
+				.addComponent(ynegBtn)
+				.addComponent(zposBtn)
+				.addComponent(znegBtn)
+			)
 			.addPreferredGap(ComponentPlacement.UNRELATED)
 			.addComponent(sep1)
 			.addPreferredGap(ComponentPlacement.UNRELATED)
