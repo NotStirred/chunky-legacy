@@ -40,6 +40,8 @@ uint intersect(__global int* octree, uint depth,
 	float tNear = INFINITY;
 	float t;
 	
+	float3	rd = (float3) (1.f / (*d).x, 1.f / (*d).y, 1.f / (*d).z);
+	
 	while (1) {
 		
 		// add small offset past the intersection to avoid
@@ -70,36 +72,36 @@ uint intersect(__global int* octree, uint depth,
 
 		// exit current octree node:
 
-		t = ((l.x<<level) - (*o).x) / (*d).x;
+		t = ((l.x<<level) - (*o).x) * rd.x;
 		if (t > EPSILON) {
 			tNear = t;
 			(*n) = (float3) (1, 0, 0);
 		} else {
-			t = (((l.x+1)<<level) - (*o).x) / (*d).x;
+			t = (((l.x+1)<<level) - (*o).x) * rd.x;
 			if (t < tNear && t > EPSILON) {
 				tNear = t;
 				(*n) = (float3) (-1, 0, 0);
 			}
 		}
 
-		t = ((l.y<<level) - (*o).y) / (*d).y;
+		t = ((l.y<<level) - (*o).y) * rd.y;
 		if (t < tNear && t > EPSILON) {
 			tNear = t;
 			(*n) = (float3) (0, 1, 0);
 		} else {
-			t = (((l.y+1)<<level) - (*o).y) / (*d).y;
+			t = (((l.y+1)<<level) - (*o).y) * rd.y;
 			if (t < tNear && t > EPSILON) {
 				tNear = t;
 				(*n) = (float3) (0, -1, 0);
 			}
 		}
 
-		t = ((l.z<<level) - (*o).z) / (*d).z;
+		t = ((l.z<<level) - (*o).z) * rd.z;
 		if (t < tNear && t > EPSILON) {
 			tNear = t;
 			(*n) = (float3) (0, 0, 1);
 		} else {
-			t = (((l.z+1)<<level) - (*o).z) / (*d).z;
+			t = (((l.z+1)<<level) - (*o).z) * rd.z;
 			if (t < tNear && t > EPSILON) {
 				tNear = t;
 				(*n) = (float3) (0, 0, -1);
@@ -344,7 +346,7 @@ __kernel void path_trace(
 	output[index*3] = sinv * (output[index*3] * num_samples + light.x);
 	output[index*3+1] = sinv * (output[index*3+1] * num_samples + light.y);
 	output[index*3+2] = sinv * (output[index*3+2] * num_samples + light.z);
-	#endif
+#endif
 	
 	seeds[index] = seed;
 }
