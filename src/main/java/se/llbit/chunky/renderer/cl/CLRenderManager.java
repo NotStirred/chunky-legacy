@@ -197,10 +197,14 @@ public class CLRenderManager extends Thread implements Renderer,
         	case Block.GRASS_ID:
         	case Block.TALLGRASS_ID:
         		color = Biomes.getColorCorrected(0);
+        		System.out.print(String.format("\t0x%08X,", Biomes.getColor(0)));
         		break;
     		default:
 	        	color = block.getTexture().getAvgColorLinear();
+	        	System.out.print(String.format("\t0x%08X,", block.getTexture().getAvgColor()));
         	}
+        	if (j > 0 && j % 8 == 0)
+        		System.out.println();
         	blockColor[j*3] = color[0];
         	blockColor[j*3 + 1] = color[1];
         	blockColor[j*3 + 2] = color[2];
