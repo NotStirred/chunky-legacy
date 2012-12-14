@@ -77,7 +77,7 @@ uint intersect(__global int* octree, uint depth,
 			tNear = t;
 			(*n) = (float3) (1, 0, 0);
 		} else {
-			t = (((l.x+1)<<level) - (*o).x) * rd.x;
+			t += (1<<level) * rd.x;
 			if (t < tNear && t > EPSILON) {
 				tNear = t;
 				(*n) = (float3) (-1, 0, 0);
@@ -89,7 +89,7 @@ uint intersect(__global int* octree, uint depth,
 			tNear = t;
 			(*n) = (float3) (0, 1, 0);
 		} else {
-			t = (((l.y+1)<<level) - (*o).y) * rd.y;
+			t += (1<<level) * rd.y;
 			if (t < tNear && t > EPSILON) {
 				tNear = t;
 				(*n) = (float3) (0, -1, 0);
@@ -101,7 +101,7 @@ uint intersect(__global int* octree, uint depth,
 			tNear = t;
 			(*n) = (float3) (0, 0, 1);
 		} else {
-			t = (((l.z+1)<<level) - (*o).z) * rd.z;
+			t += (1<<level) * rd.z;
 			if (t < tNear && t > EPSILON) {
 				tNear = t;
 				(*n) = (float3) (0, 0, -1);
@@ -267,11 +267,11 @@ __kernel void path_trace(
 	
 	float sinv = 1.f / (num_samples + 1);
 
-	#ifdef RNGTEST
+#ifdef RNGTEST
 	output[index*3] = rand_float(&seed);
 	output[index*3+1] = rand_float(&seed);
 	output[index*3+2] = rand_float(&seed);
-	#else
+#else
 	float ox = 2 * rand_float(&seed);
 	float oy = 2 * rand_float(&seed);
 	ox = ox<1 ? sqrt(ox)-1 : 1-sqrt(2-ox);
